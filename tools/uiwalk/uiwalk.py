@@ -1,6 +1,16 @@
 """CTP2 UI-walkthrough harness: launch the game deterministically, drive it with
 scripted keys/clicks, screenshot checkpoints, and assert regions against goldens.
 
+| Stage | Mechanism | Tag | Refs |
+|---|---|---|---|
+| LAUNCH | Start the selected game executable through the crash-capture overlay | [mandatory] | R1 |
+| FLOOD | Optionally post queued WM_MOUSEMOVE messages before the first step | [opt] | R1 |
+| DRIVE | Run the requested scripted UI steps | [mandatory] | R1 |
+| OBSERVE | Capture checkpoints and compare them with goldens | [mandatory] | R1 |
+
+R1: WHEN --mouse-flood N is supplied, THEN post N client-relative mouse moves
+after launch and before the first UI step; WHEN omitted, THEN post none.
+
 Purpose: automated in-game verification of UI/art changes (e.g. Great Library
 advance icons) without a human clicking through every build.
 
@@ -760,6 +770,27 @@ class PostInput:
         time.sleep(0.05)
         self._drop_focus()
 
+    def mouse_flood(self, count: int):
+        """Queue distinct WM_MOUSEMOVE messages immediately after launch.
+
+        Require: count is a positive message count and the game window exists.
+        Guarantee: posts count client-coordinate mouse moves without focus or
+        global cursor changes, allowing queued-input behavior during load to be
+        reproduced before run_steps begins.
+        Maintain: coordinates cycle within the current client rectangle.
+        Assert: the resolved window handle is live before the first post.
+        """
+        hwnd = self.hwnd
+        width, height = self.game.client_size()
+        if count < 1 or width < 1 or height < 1:
+            raise ValueError(f"mouse flood needs positive count and client size; got {count}, {width}x{height}")
+        for i in range(count):
+            x = i % width
+            y = (i // width) % height
+            win32api.PostMessage(hwnd, win32con.WM_MOUSEMOVE, 0,
+                                 win32api.MAKELONG(x, y))
+        print(f"[mouse-flood] posted {count} WM_MOUSEMOVE messages to hwnd={hwnd} during load")
+
     def drag(self, x1: int, y1: int, x2: int, y2: int, steps: int = 12):
         """Press at (x1,y1), move in steps to (x2,y2), release. For slider thumbs."""
         self._spoof_focus()
@@ -1385,6 +1416,8 @@ def main():
     ap.add_argument("--global-input", action="store_true", help="fallback: real-cursor pyautogui input (FAILSAFE on)")
     ap.add_argument("--marker", default="MagicMenu", help="string that MUST be present in the exe under test ('none' to skip the check)")
     ap.add_argument("--use-debug-exe", action="store_true", help="prefer ctp2-dbg.exe (Debug-SDL); default is ctp2.exe, which build.bat actually refreshes")
+    ap.add_argument("--mouse-flood", type=int, default=0, metavar="N",
+                    help="post N WM_MOUSEMOVE messages immediately after launch, before the first UI step (default off)")
     ap.add_argument("--skip-display-check", action="store_true", help="run even if the primary display cannot supply 1024x768 (expect black captures)")
     ap.add_argument("--wait-display", type=int, default=0, metavar="SECONDS",
                     help="park until the primary display can supply the wanted mode, then run "
@@ -1433,6 +1466,9 @@ def main():
         _stash_offscreen(game.hwnd)
     else:
         game.launch(None if args.save == "none" else args.save, args.game_args)
+
+    if args.mouse_flood and not args.attach:
+        PostInput(game).mouse_flood(args.mouse_flood)
 
     attempt = 0
     try:
