@@ -432,3 +432,50 @@ alertbox 'MomMsgNotChaos' {
     Show();
     Text(ID_MOM_MSG_NOT_CHAOS);
 }
+
+// Shared second page keeps the sphere hub within CTP2's five-button limit while
+// preserving Very Rare spells and the existing MagicMenu summon/status actions.
+alertbox 'MomSpellHub_More' {
+    Show();
+    Text(ID_MOM_SPELLHUB_MORE);
+
+    Button(ID_MOM_SPELL_CLOSE) {
+        Kill();
+    }
+    Button(ID_MOM_SPELLHUB_BTN_BACK) {
+        Kill();
+        if (MomSphere[player[0]] == 5) {
+            Message(player[0], 'MomSpellHub_chaos');
+        } elseif (MomSphere[player[0]] == 4) {
+            Message(player[0], 'MomSpellHub_death');
+        } elseif (MomSphere[player[0]] == 3) {
+            Message(player[0], 'MomSpellHub_sorcery');
+        } elseif (MomSphere[player[0]] == 2) {
+            Message(player[0], 'MomSpellHub_nature');
+        } else {
+            Message(player[0], 'MomSpellHub_life');
+        }
+    }
+    Button(ID_MOM_SPELLHUB_BTN_STATUS) {
+        Kill();
+        Message(player[0], 'MagicMenu');
+    }
+    Button(ID_MOM_SPELLHUB_BTN_VERY_RARE) {
+        Kill();
+        if (MomSphereRung[player[0]] >= 1 && MomSpellHandRarity[player[0]] >= 3) {
+            if (MomSphere[player[0]] == 5) {
+                Message(player[0], 'MomSpell_chaos_VERY_RARE_1');
+            } elseif (MomSphere[player[0]] == 4) {
+                Message(player[0], 'MomSpell_death_VERY_RARE_1');
+            } elseif (MomSphere[player[0]] == 3) {
+                Message(player[0], 'MomSpell_sorcery_VERY_RARE_1');
+            } elseif (MomSphere[player[0]] == 2) {
+                Message(player[0], 'MomSpell_nature_VERY_RARE_1');
+            } else {
+                Message(player[0], 'MomSpell_life_VERY_RARE_1');
+            }
+        } else {
+            Message(player[0], 'MomSpellLocked');
+        }
+    }
+}

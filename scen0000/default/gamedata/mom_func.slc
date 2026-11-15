@@ -463,6 +463,10 @@ int_t MomSpellMaxDisp;
 // 0 = no pending order. Set by an alertbox arm, consumed and cleared by
 // MomSummonOrderTick in mom_msg.slc.
 int_t MomSummonChoice[31];
+// A picker choice remains provisional until the review popup's 1 button commits it.
+int_t MomSummonPendingChoice[31];
+int_t MomSummonReviewCostDisp; // scalar shown by the summon review popup
+int_t MomSummonReviewTurnsDisp; // channel turns shown by the summon review popup
 
 // ---------------------------------------------------------------------------
 // SUMMON PREPARATION (2026-08-01)

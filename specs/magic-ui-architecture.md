@@ -1,14 +1,12 @@
 ---
-description: 'Where each magic menu lives and why. One hub reached by the j hotkey, spokes reached from its arms, and the control-panel button as a shortcut INTO a spoke rather than a second system. Placement follows trigger semantics: a key that means "show me my state" opens the hub; a button that means "I want to act" jumps to the action. This is the v4 plan.'
+description: 'The J hotkey and Workings entry open the same sphere-specific spellbook landing page. Magic status and summon ordering remain a separate panel.'
 ---
 
 ***definitions***
 
-- :Hub: is the segment the `j` hotkey opens — player state plus navigation, no
-  irreversible action of its own.
+- :Hub: is the player’s sphere-specific `MomSpellHub_<sphere>` landing page, opened by `j` and by the Workings entry.
 - :Spoke: is a segment reached from a :Hub: arm, owning one kind of action.
-- :Shortcut: is a control-panel trigger that opens a :Spoke: directly, skipping
-  the :Hub:. It is an accelerator, never the only way in.
+- :StatusPanel: is the separate `MagicMenu` panel showing mana state and summon actions; it is not the spellbook landing page.
 - :NavArm: is a button whose whole job is to open another segment.
 - :ActArm: is a button that spends, casts or commits.
 - :Affordance: is an arm shown only when its precondition holds — you do not see
@@ -16,26 +14,19 @@ description: 'Where each magic menu lives and why. One hub reached by the j hotk
 
 ***requirements***
 
-**Placement SHALL follow trigger semantics.** `j` reads as "show me my magic", so
-it opens the :Hub:. The control-panel Magic button reads as "I want to cast", so
-it is a :Shortcut: into the Workings :Spoke:.
+**J and Workings SHALL open the same spellbook landing page.** The engine reads the active player’s `MomSphere` value and opens the corresponding `MomSpellHub_<sphere>`. The separate `MagicMenu` status panel remains available through its existing entry.
 
-> The defect this repairs is TWO DISCONNECTED SYSTEMS. Today `j` gives status and
-> Summon while the control-panel button gives a spellbook, and a player who finds
-> one has no reason to suspect the other. Same tree, two doors, one of which each
-> player never discovers.
+> This repairs the reported route mismatch: `j` and Workings must land on the same spellbook page. The status panel is a separate magic surface.
 
-**A :Shortcut: SHALL open a :Spoke: that is ALSO reachable from the :Hub:.** No
-segment may be reachable only by a route the player has to be told about.
+**The spellbook landing page SHALL remain reachable from both `j` and Workings.** Both entries resolve to the same sphere-specific segment.
+
+**The spellbook hub SHALL keep Very Rare spells and Magic Status reachable.** Its `More` arm opens a second page with Very Rare spells, Magic Status, and Back, while Close remains available on both pages.
 
 **There SHALL be no new hotkeys.**
 
-> `j` is not a SLIC binding, it is a bespoke engine patch
-> (`keypress.cpp:410`), hardcoded to one key and one segment name, and the stock
-> keyboard machinery it works around is dead — `RunKeyboardTrigger` iterates
-> `m_triggerKey[]` into `TRIGGER_LIST_KEY_PRESSED`, which has zero subscribers.
-> So every additional hotkey costs an engine patch and a rebuild, while a
-> control-panel trigger costs nothing. Grow the tree, not the keymap.
+> `j` remains the single bespoke engine hotkey. Its route reads the active
+> player's sphere and chooses one of the five existing spellbook hub segments;
+> the change adds no new hotkey.
 
 **A :NavArm: SHALL `Kill()` its own box before opening the next.**
 
@@ -106,20 +97,18 @@ Three questions were left open when this tree was first drafted. Settled:
 ***the tree***
 
 ```
-MAGIC  (j -- the Hub)
-   status: mana / income - upkeep = net / sphere rung / preparation
-   |
-   +-- Summon a Creature ......... Spoke: the existing commit path
-   +-- Cast a Working ............ Spoke: Workings   <-- control-panel Shortcut
-   |      +-- Flame Strike (50)
-   |      +-- Demon Strike (100)      [Chaos only]
-   |      +-- Store Power             <-- MOM_MSG_BTN_STORE, authored, unbound
+SPELLBOOK  (j / Workings -- same sphere-specific Hub)
+   |-- Common / Uncommon / Rare / More
+   |      +-- Very Rare
+   |      +-- Magic Status -> Summon / Artifacts / Workings
    |      +-- Back
-   +-- Artifacts ................. Spoke: only while holding one
-   |      +-- <lamp, gem, ...>
-   |      +-- Wishes .............. Spoke: only while holding a lamp
-   |      +-- Back
+   |      +-- numbered spell list
+   |      +-- spell detail -> 0 cancel / 1 cast
    +-- Close
+
+MAGIC STATUS  (MagicMenu -- separate panel)
+   |-- Summon Creature -> pending creature review -> 0 cancel / 1 commit
+   +-- Artifacts / Wishes / Workings
 ```
 
 Every leaf already exists in some form. `MOM_MSG_BTN_STORE` ("Store Power") was
@@ -129,34 +118,17 @@ for later"* — true. `MomMsgSlicAlive` is dead PoC scaffolding and is deleted.
 
 ***scenarios***
 
-**Given** a player pressing `j`, **when** the :Hub: opens, **then** it SHALL show
-state and navigation and SHALL spend nothing.
+**Given** a player pressing `j`, **when** the spellbook opens, **then** it SHALL display the same sphere-specific page as the Workings entry and SHALL spend nothing.
 
-**Given** the control-panel Magic button, **when** it is fired, **then** the
-Workings :Spoke: SHALL open directly, and that same :Spoke: SHALL also be
-reachable from the :Hub:.
+**Given** the Workings entry, **when** it is selected, **then** the same sphere-specific :Hub: opened by `j` SHALL be displayed.
 
 **Given** a :NavArm:, **when** it is clicked, **then** exactly one box SHALL be
 on screen afterwards.
 
-**Given** a player with no lamp, **when** the :Hub: opens, **then** no Wishes arm
-SHALL appear.
+**Given** a player with no lamp, **when** the Artifacts spoke opens, **then**
+Wishes SHALL be refused with the existing message.
 
-> BUILT 2026-08-04, AND THIS ONE IS NOT MET AT THE HUB. The `j` key reaches the
-> hub as `SlicObject("MagicMenu")` from keypress.cpp, so the segment's NAME is
-> fixed in the exe. SLIC can substitute a variant with a different arm set only
-> where IT controls the `Message()` call — which is how the Chaos spellbook works
-> — and nothing controls this one. An alertbox's arms are static per segment and
-> no body runs on open, so there is no way to add or drop a hub arm at runtime.
->
-> The Artifacts arm is therefore ALWAYS present, and the affordance moves one
-> level in: pressing it empty-handed opens `MomMsgNoArtifact`, which says so and
-> says where vessels come from. The Wishes arm itself IS gated as specified — it
-> lives on the Artifacts spoke, which SLIC opens, so an empty lamp routes to
-> `MomMsgWishesSpent` instead.
->
-> The requirement stands as written for every spoke. It is unreachable only for
-> the one segment whose name the engine owns.
+> The engine now selects among the five existing `MomSpellHub_<sphere>` segments by reading the active player’s `MomSphere` SLIC array value. The static `MagicMenu` panel remains separate; its artifact affordance limitations apply only there.
 
 **Given** a working the player cannot afford, **when** the Workings :Spoke:
 opens, **then** that arm SHALL be absent or SHALL refuse with a stated reason.
@@ -172,7 +144,7 @@ opens, **then** that arm SHALL be absent or SHALL refuse with a stated reason.
 3. No `Button` uses a stock `ID_BUTTON_*` string — that is what made a finished
    spellbook read as "Research" and "Goal".
 4. Every :NavArm: body contains a `Kill()`.
-5. No new engine hotkey: `keypress.cpp` names exactly one segment.
+5. No new engine hotkey: `J` selects only among the existing sphere-specific spellbook hub segments.
 
 **Diagnostics**:
 
@@ -182,8 +154,7 @@ opens, **then** that arm SHALL be absent or SHALL refuse with a stated reason.
 ***rejected***
 
 - **A second hotkey per menu.** Each one is an engine patch; the tree is free.
-- **A menu reachable only by the control-panel button.** That is the current
-  defect, not a design.
+- **Different landing pages for `J` and Workings.** Both must open the same sphere-specific hub.
 - **Opening a box without killing the caller.** Stacks, then freezes the turn.
 
 ***open***

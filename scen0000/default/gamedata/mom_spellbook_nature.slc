@@ -41,13 +41,9 @@ alertbox 'MomSpellHub_nature' {
         }
     }
     // Very Rare (8 spells) -- requires rung >= 1
-    Button(ID_MOM_SPELLHUB_BTN_VERY_RARE) {
+    Button(ID_MOM_SPELLHUB_BTN_MORE) {
         Kill();
-        if (MomSphereRung[player[0]] >= 1 && MomSpellHandRarity[player[0]] >= 3) {
-            Message(player[0], 'MomSpell_nature_VERY_RARE_1');
-        } else {
-            Message(player[0], 'MomSpellLocked');
-        }
+        Message(player[0], 'MomSpellHub_More');
     }
 }
 
