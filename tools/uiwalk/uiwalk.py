@@ -4,12 +4,25 @@ scripted keys/clicks, screenshot checkpoints, and assert regions against goldens
 | Stage | Mechanism | Tag | Refs |
 |---|---|---|---|
 | LAUNCH | Start the selected game executable through the crash-capture overlay | [mandatory] | R1 |
+| STASH | Place owned windows outside the virtual desktop at fixed coordinates | [mandatory] | R2 |
 | FLOOD | Optionally post queued WM_MOUSEMOVE messages before the first step | [opt] | R1 |
-| DRIVE | Run the requested scripted UI steps | [mandatory] | R1 |
-| OBSERVE | Capture checkpoints and compare them with goldens | [mandatory] | R1 |
+| DRIVE | Verify client geometry before input and run the scripted UI steps | [mandatory] | R1, R5 |
+| OBSERVE | Request the engine's rendered surface and compare checkpoints | [mandatory] | R6 |
 
 R1: WHEN --mouse-flood N is supplied, THEN post N client-relative mouse moves
 after launch and before the first UI step; WHEN omitted, THEN post none.
+R2: WHEN the PostMessage backend stashes the game, THEN its window MUST remain
+outside the virtual desktop; positioning MUST NOT depend on the OS cursor.
+R3: WHEN background input finishes, THEN release synthetic focus without global
+keyboard input or foreground activation.
+R4: IF a startup assertion or UI step fails, THEN stop that run without relaunching.
+R5: WHEN delivering an input step, THEN the client size MUST match the requested
+profile size; a mismatch aborts before the input is delivered.
+R6: WHEN capturing a background run, THEN request a fresh engine surface through
+the SDL test hook; stale or absent captures abort without a desktop fallback.
+
+CLOSED: Centering the window around GetCursorPos made the game follow the user's
+mouse (operator report, 2026-11-14); fixed offscreen coordinates replace it.
 
 Purpose: automated in-game verification of UI/art changes (e.g. Great Library
 advance icons) without a human clicking through every build.
@@ -19,6 +32,9 @@ window handle and captures via PrintWindow — the game can sit unfocused in the
 background and the user's physical mouse/keyboard are never touched. The
 `--global-input` fallback uses pyautogui (real cursor; pyautogui FAILSAFE on:
 slam the mouse into the top-left corner to abort).
+
+Stash contract: window placement never follows the physical cursor; background
+input uses window-scoped messages and releases synthetic focus after each action.
 
 Preconditions:
   - ctp2_program/ctp holds a runnable exe (ctp2-dbg.exe / ctp2-log.exe / ctp2.exe)
@@ -49,13 +65,11 @@ from pathlib import Path
 
 import cv2
 import numpy as np
-import mss
 import pygetwindow
 import win32api
 import win32con
 import win32gui
 import win32process
-import win32ui
 
 TOOL_DIR = Path(__file__).resolve().parent
 INSTALL = TOOL_DIR.parents[3]                     # <install>/Scenarios/mom/tools/uiwalk
@@ -242,7 +256,7 @@ def profile_screen_res(default=(1024, 768)):
 
 
 def preflight_display(want=None):
-    """ABORT when the PRIMARY display cannot supply `want`.
+    """Validate windowed profile bounds, or fullscreen display-mode support.
 
     `want` defaults to whatever userprofile.txt asks for -- see
     profile_screen_res(). Passing an explicit tuple is for tests only.
@@ -275,6 +289,14 @@ def preflight_display(want=None):
     Both are now applied automatically. What is left is a CLICK-AIM defect,
     which is fatal -- hence the abort.
     """
+    profile = (EXE_DIR / "userprofile.txt").read_text(errors="replace")
+    settings = dict(line.split("=", 1) for line in profile.splitlines() if "=" in line)
+    if settings.get("WindowedMode", "").strip().lower() == "yes":
+        width, height = want or profile_screen_res()
+        if width < 800 or height < 600:
+            raise SystemExit("[preflight] windowed size is below the 800x600 UI minimum")
+        print(f"[preflight] windowed {width}x{height}; actual client size will be checked before input")
+        return
     import ctypes.wintypes
 
     if want is None:
@@ -429,72 +451,42 @@ LAUNCH_TIMEOUT_S = 90
 GOLDENS = TOOL_DIR / "goldens"
 RUNS = TOOL_DIR / "runs"
 
-def _stash_position() -> tuple[int, int]:
-    """Top-left corner to park the game window at: just past the RIGHT edge of
-    the whole virtual desktop, vertically aligned with its top.
-
-    NOT (-32000, -32000).  That pair is Windows' *minimized* sentinel, and a
-    window parked there can be treated as minimized.  Note the honest history:
-    this was first written up as the cause of a run whose 14 shots were all
-    BYTE-IDENTICAL on the startup "Loading..." frame -- that attribution was
-    FALSIFIED (re-running from this position froze identically).  The actual
-    cause was a modal 'Load save game Error' dialog (class #32770) blocking the
-    engine ~2s after launch, raised because --save defaults to the nonexistent
-    save "uiwalk_start"; see Game.launch().  Found by enumerating the process's
-    top-level windows, not by reasoning about coordinates.
-
-    The position is kept anyway on its own merits, not on that false story:
-    just past the virtual right edge is equally invisible to the user (no
-    monitor covers it) but is an ordinary coordinate, so it carries no
-    minimized semantics at all.
-
-    Guarantee: returned x is >= the right edge of every monitor.
-    """
-    x = (win32api.GetSystemMetrics(win32con.SM_XVIRTUALSCREEN)
-         + win32api.GetSystemMetrics(win32con.SM_CXVIRTUALSCREEN))
-    y = win32api.GetSystemMetrics(win32con.SM_YVIRTUALSCREEN)
-    return x + 8, y
-
-
 def _stash_offscreen(hwnd):
-    """Move the game window off every monitor so runs are invisible to the user.
-    Safe: input is PostMessage with CLIENT-relative coords and capture is
-    PrintWindow, so neither depends on the window being on-screen or focused.
-    Set UIWALK_VISIBLE=1 to keep it on-screen for debugging."""
-    import os
+    """Keep the test window outside the user's desktop without following input.
+
+    Args:
+        hwnd: Live window owned by the launched game.
+
+    Require: The PostMessage backend owns this window.
+    Guarantee: Fixed coordinates place it above and left of the virtual desktop.
+    Maintain: No cursor or global keyboard input is synthesized.
+    Called by: Window acquisition and the stash watchdog.
+    Depends on: Win32 window geometry and ``_release_focus``.
+    Failure modes: Invalid handles or failed positioning raise a Win32 error.
+    """
     if os.environ.get("UIWALK_VISIBLE") == "1":
         return
-    try:
-        x, y = _stash_position()
-        win32gui.SetWindowPos(hwnd, 0, x, y, 0, 0,
-                              win32con.SWP_NOSIZE | win32con.SWP_NOZORDER
-                              | win32con.SWP_NOACTIVATE)
-    except Exception:
-        pass
+    win32gui.SetWindowPos(hwnd, 0, -32000, -32000, 0, 0,
+                          win32con.SWP_NOSIZE | win32con.SWP_NOZORDER
+                          | win32con.SWP_NOACTIVATE | win32con.SWP_ASYNCWINDOWPOS)
     _release_focus(hwnd)
 
 
 def _release_focus(hwnd):
-    """Hand foreground focus away from the stashed game window.
+    """Release SDL's synthetic focus using only messages to the game window.
 
-    Why: the engine edge-scrolls the map while its window holds focus, reading
-    the REAL cursor. A stashed window's client rect sits past the virtual
-    desktop's right edge, so any real cursor position is far outside it and the
-    map scrolls without end (run 181504, operator at the machine).
-    Focus moves to the shell window via a synthetic ALT tap, the same
-    foreground-lock workaround _foreground() uses.
+    Args:
+        hwnd: Live window owned by the launched game.
+
+    Require: The window belongs to this run.
+    Guarantee: Focus-loss messages are posted to its event queue.
+    Maintain: No foreground transfer or global input is requested.
+    Called by: ``_stash_offscreen`` and PostInput after each input action.
+    Depends on: The game's SDL Windows message pump.
+    Failure modes: Invalid handles raise a Win32 error.
     """
-    try:
-        if win32gui.GetForegroundWindow() != hwnd:
-            return
-        shell = win32gui.GetShellWindow()
-        win32api.keybd_event(win32con.VK_MENU, 0, 0, 0)
-        try:
-            win32gui.SetForegroundWindow(shell)
-        finally:
-            win32api.keybd_event(win32con.VK_MENU, 0, win32con.KEYEVENTF_KEYUP, 0)
-    except Exception:
-        pass
+    win32api.PostMessage(hwnd, win32con.WM_KILLFOCUS, 0, 0)
+    win32api.PostMessage(hwnd, win32con.WM_ACTIVATE, win32con.WA_INACTIVE, 0)
 
 
 def _assert_on_virtual_desktop(sx, sy):
@@ -725,9 +717,7 @@ class PostInput:
         is always re-armed immediately before it is needed. Never touch the real
         cursor or ClipCursor to fix this -- the operator is using the machine.
         """
-        win32api.PostMessage(self.hwnd, win32con.WM_KILLFOCUS, 0, 0)
-        win32api.PostMessage(self.hwnd, win32con.WM_ACTIVATE,
-                             win32con.WA_INACTIVE, 0)
+        _release_focus(self.hwnd)
 
     def _key(self, vk, down):
         msg = win32con.WM_KEYDOWN if down else win32con.WM_KEYUP
@@ -962,6 +952,7 @@ class Game:
             _WATCHED_PROCS.add(self.proc)
             _start_stash_watchdog(self.proc.pid)
             self._wait_for_window()
+            self.screenshot(timeout_s=60)
             return
         script = EXE_DIR / "run-ctp2-dbg-crashcapture.ps1"
         if not script.exists():
@@ -977,7 +968,7 @@ class Game:
         # Debug-SDL artifact that build.bat NEVER refreshes, so the default
         # debug-first order silently runs a stale binary. See preflight_exe().
         pref = " -PreferRelease" if PREFER_RELEASE else ""
-        cmd = f"& '{script}'{pref} -GameArgs {ps_args}"
+        cmd = f"& '{script}' -SourceRoot '{SOURCE_ROOT}'{pref} -GameArgs {ps_args}"
         self.proc = subprocess.Popen(
             ["powershell", "-NoProfile", "-ExecutionPolicy", "Bypass", "-Command", cmd],
             cwd=str(EXE_DIR), env=env,
@@ -985,6 +976,7 @@ class Game:
         _WATCHED_PROCS.add(self.proc)
         _start_stash_watchdog(self.proc.pid)
         self._wait_for_window()
+        self.screenshot(timeout_s=60)
 
     def _find_window(self):
         """Resolve OUR game window, keyed on process ownership.
@@ -1051,7 +1043,7 @@ class Game:
                 if win32gui.GetClassName(hwnd) != "#32770":
                     return
                 _, pid = win32process.GetWindowThreadProcessId(hwnd)
-                if pid != self.proc.pid:
+                if pid not in _game_pids(self.proc):
                     return
                 # The TITLE alone ('DB Error') names the error CLASS but not the
                 # offending ident, which is the only thing that shortens the
@@ -1140,68 +1132,42 @@ class Game:
         ox, oy = self.client_origin()
         return ox + x, oy + y
 
-    def screenshot(self) -> np.ndarray:
-        """Capture the client area WITHOUT requiring focus: PrintWindow with
-        PW_RENDERFULLCONTENT (flag 2), cropped to the client rect. Retries once
-        on a stale handle (the engine recreates its window after loading);
-        falls back to an mss desktop grab if PrintWindow yields nothing."""
-        why = None
-        for attempt in (0, 1):
-            try:
-                return self._grab_printwindow()
-            except Exception as e:
-                why = e
-                if attempt:
-                    break
-                self.hwnd = None          # force re-resolve, then retry
-                time.sleep(1.0)
-        # NEVER fall back silently. A silent fallback is how every frame of an
-        # entire run came back black 1080x1920 while the harness reported only
-        # "score 0.000" -- a capture failure wearing the costume of a content
-        # mismatch. Say what broke, and describe the window we actually hold.
-        hwnd = self.get_hwnd()
-        print(f"[capture] PrintWindow failed: {why!r}\n"
-              f"[capture] hwnd={hwnd} title={win32gui.GetWindowText(hwnd)!r} "
-              f"class={win32gui.GetClassName(hwnd)!r} "
-              f"pid={win32process.GetWindowThreadProcessId(hwnd)[1]} "
-              f"rect={win32gui.GetWindowRect(hwnd)} client={self.client_size()}",
-              file=sys.stderr)
-        ox, oy = self.client_origin()
-        cw, ch = self.client_size()
-        with mss.mss() as sct:
-            raw = sct.grab({"left": ox, "top": oy, "width": cw, "height": ch})
-        return np.array(raw)[:, :, :3].copy()
+    def screenshot(self, timeout_s: int = 5) -> np.ndarray:
+        """Capture the engine's primary SDL surface without foreground access.
 
-    def _grab_printwindow(self) -> np.ndarray:
+        Returns:
+            Fresh BGR pixels from the engine's composed primary surface.
+
+        Args:
+            timeout_s: Bounded capture wait, extended only for startup readiness.
+
+        Require: The launched build supports the existing SDL test hook.
+        Guarantee: A stale file is removed before requesting each capture.
+        Maintain: No physical cursor, foreground, or desktop capture is used.
+        Called by: Checkpoints and frame-stability checks.
+        Depends on: ``capture:`` in the SDL Windows message hook and OpenCV.
+        Failure modes: Missing or incomplete engine output times out in 5 seconds.
+        """
         hwnd = self.get_hwnd()
-        left, top, right, bottom = win32gui.GetWindowRect(hwnd)
-        w, h = right - left, bottom - top
-        hwnd_dc = win32gui.GetWindowDC(hwnd)
-        mfc_dc = win32ui.CreateDCFromHandle(hwnd_dc)
-        save_dc = mfc_dc.CreateCompatibleDC()
-        bmp = win32ui.CreateBitmap()
-        try:
-            bmp.CreateCompatibleBitmap(mfc_dc, w, h)
-            save_dc.SelectObject(bmp)
-            ok = ctypes.windll.user32.PrintWindow(hwnd, save_dc.GetSafeHdc(), 2)
-            info = bmp.GetInfo()
-            data = bmp.GetBitmapBits(True)
-            img = np.frombuffer(data, dtype=np.uint8).reshape((info["bmHeight"], info["bmWidth"], 4))[:, :, :3]
-        finally:
-            for cleanup in (lambda: win32gui.DeleteObject(bmp.GetHandle()),
-                            lambda: save_dc.DeleteDC(),
-                            lambda: mfc_dc.DeleteDC(),
-                            lambda: win32gui.ReleaseDC(hwnd, hwnd_dc)):
-                try:
-                    cleanup()
-                except Exception:
-                    pass
-        if not ok or not img.any():
-            raise RuntimeError("PrintWindow produced no content")
-        cox, coy = self.client_origin()
-        cx, cy = cox - left, coy - top
+        RUNS.mkdir(parents=True, exist_ok=True)
+        target = RUNS / f"native-{os.getpid()}.bmp"
+        target.unlink(missing_ok=True)
+        inject_trigger(hwnd, "capture:" + str(target))
+        deadline = time.monotonic() + timeout_s
+        next_request = time.monotonic() + 1
         cw, ch = self.client_size()
-        return img[cy:cy + ch, cx:cx + cw].copy()
+        while time.monotonic() < deadline:
+            if target.exists() and target.stat().st_size > 54:
+                pixels = cv2.imread(str(target))
+                if pixels is not None and pixels.shape[:2] == (ch, cw):
+                    return pixels
+            if time.monotonic() >= next_request:
+                # The initial HWND can exist before SDL installs its message hook.
+                # A fresh native frame is the readiness gate before driving input.
+                inject_trigger(self.get_hwnd(), "capture:" + str(target))
+                next_request = time.monotonic() + 1
+            time.sleep(0.05)
+        raise RuntimeError(f"fresh native capture missing or incomplete: {target}")
 
     def kill(self):
         """Terminate the GAME by the PID owning our window handle (never
@@ -1279,10 +1245,28 @@ def match_template(shot: np.ndarray, golden: np.ndarray, region, scales,
 
 
 def wait_stable(game: Game, timeout_ms: int, interval_ms: int = 300):
-    """Block until two consecutive client screenshots are identical (UI settled)."""
-    deadline = time.time() + timeout_ms / 1000
+    """Wait for an unchanged frame.
+
+    Args:
+        game: Launched CTP2 window to capture.
+        timeout_ms: Maximum wait duration in milliseconds.
+        interval_ms: Delay between stability captures.
+
+    Returns:
+        None.
+
+    Raises:
+        RuntimeError: Window capture fails.
+
+    Require: ``game`` has a live window.
+    Guarantee: Returns early only after two consecutive identical captures.
+    Called by: ``run_steps`` for wait_stable steps.
+    Depends on: ``Game.screenshot`` and OpenCV frame comparison.
+    Failure modes: A destroyed or un-capturable window raises from screenshot.
+    """
+    deadline = time.monotonic() + timeout_ms / 1000
     prev = game.screenshot()
-    while time.time() < deadline:
+    while time.monotonic() < deadline:
         time.sleep(interval_ms / 1000)
         cur = game.screenshot()
         if prev.shape == cur.shape and not np.any(cv2.absdiff(prev, cur)):
@@ -1298,6 +1282,11 @@ def run_steps(game: Game, inp, steps: list[dict], run_dir: Path, baseline: bool,
         if "do" not in step:
             continue                      # {"_comment": ...} documentation entry
         verb = step["do"]
+        if verb in ("key", "type", "press", "select", "trigger", "click", "drag", "hover"):
+            expected = profile_screen_res()
+            actual = game.client_size()
+            if actual != expected:
+                raise RuntimeError(f"input refused: client {actual} differs from requested {expected}")
         if verb == "key":
             for _ in range(step.get("times", 1)):
                 inp.hotkey(step["keys"].split("+"))
@@ -1465,12 +1454,16 @@ def main():
         game.hwnd = wins[0]._hWnd
         _stash_offscreen(game.hwnd)
     else:
-        game.launch(None if args.save == "none" else args.save, args.game_args)
+        try:
+            game.launch(None if args.save == "none" else args.save, args.game_args)
+        except BaseException:
+            game.kill()
+            raise
 
     if args.mouse_flood and not args.attach:
         PostInput(game).mouse_flood(args.mouse_flood)
 
-    attempt = 0
+    completed = False
     try:
         if args.record:
             record(game)
@@ -1482,21 +1475,7 @@ def main():
         steps = json.loads((TOOL_DIR / args.run).read_text())
         run_dir = RUNS / time.strftime("%Y%m%d-%H%M%S")
         run_dir.mkdir(parents=True, exist_ok=True)
-        while True:
-            try:
-                results = run_steps(game, inp, steps, run_dir, args.baseline, args.dry)
-                break
-            except (RuntimeError, TimeoutError) as e:
-                # Known intermittent load/setup crash class: retry once (see
-                # lessons_learned / mom-intermittent-setup-crash — retry, don't
-                # re-investigate).
-                if attempt >= 1 or args.attach:
-                    raise
-                attempt += 1
-                print(f"WARN: run aborted ({e}); retrying once after relaunch", file=sys.stderr)
-                game.kill()
-                game.hwnd = None
-                game.launch(None if args.save == "none" else args.save, args.game_args)
+        results = run_steps(game, inp, steps, run_dir, args.baseline, args.dry)
         (run_dir / "report.json").write_text(json.dumps(
             [{"name": n, "score": round(s, 3), "threshold": t, "pass": ok} for n, s, t, ok in results], indent=2))
         print(f"\n{'CHECK':32s} {'SCORE':>6s} {'THR':>5s}  RESULT")
@@ -1504,9 +1483,10 @@ def main():
             print(f"{n:32s} {s:6.3f} {t:5.2f}  {'PASS' if ok else 'FAIL'}")
         failed = [r for r in results if not r[3]]
         print(f"\n{len(results) - len(failed)}/{len(results)} passed; artifacts in {run_dir}")
+        completed = not failed
         return 1 if failed else 0
     finally:
-        if not (args.keep or args.attach or args.record):
+        if not (args.attach or args.record) and (not args.keep or not completed):
             game.kill()
 
 
