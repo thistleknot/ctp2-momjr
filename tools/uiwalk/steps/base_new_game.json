@@ -1,0 +1,77 @@
+[
+  {
+    "_comment": "BASE GAME WALK (no scenario): esc x2 past EULA/intro, then New Game -> Start. Read-receipt walk proving the base game reaches the map with the initial settler."
+  },
+  {
+    "do": "wait",
+    "ms": 6000
+  },
+  {
+    "do": "key",
+    "keys": "esc"
+  },
+  {
+    "do": "wait",
+    "ms": 3000
+  },
+  {
+    "do": "key",
+    "keys": "esc"
+  },
+  {
+    "do": "wait_stable",
+    "ms": 20000
+  },
+  {
+    "do": "shot",
+    "name": "menu_before"
+  },
+  {
+    "do": "press",
+    "path": "InitPlayWindow.NewGameButton"
+  },
+  {
+    "do": "wait",
+    "ms": 4000
+  },
+  {
+    "do": "wait_stable",
+    "ms": 15000
+  },
+  {
+    "do": "shot",
+    "name": "new_game_screen"
+  },
+  {
+    "do": "press",
+    "path": "SPNewGameWindow.StartButton"
+  },
+  {
+    "do": "wait",
+    "ms": 15000
+  },
+  {
+    "do": "wait_stable",
+    "ms": 60000
+  },
+  {
+    "do": "shot",
+    "name": "in_game_0"
+  },
+  {
+    "do": "wait",
+    "ms": 5000
+  },
+  {
+    "do": "shot",
+    "name": "in_game_1"
+  },
+  {
+    "do": "wait",
+    "ms": 5000
+  },
+  {
+    "do": "shot",
+    "name": "in_game_2"
+  }
+]

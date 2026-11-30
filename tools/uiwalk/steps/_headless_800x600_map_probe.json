@@ -1,0 +1,9 @@
+[
+ {"do":"wait_stable","ms":15000},
+ {"do":"press","path":"InitPlayWindow.NewGameButton"},
+ {"do":"wait","ms":2500},
+ {"do":"shot","name":"new_game_800x600"},
+ {"do":"press","path":"SPNewGameWindow.MapSizeButton"},
+ {"do":"wait","ms":1000},
+ {"do":"shot","name":"map_popup_800x600"}
+]

@@ -1,0 +1,13 @@
+[
+  {"_comment": "Launch the new game from the setup screen (LAUNCH at ~512,650 client). Wait for map load, then capture the initial settler."},
+  {"do": "wait", "ms": 2000},
+  {"do": "shot", "name": "setup_before"},
+  {"do": "click", "x": 512, "y": 650},
+  {"do": "wait", "ms": 15000},
+  {"do": "wait_stable", "ms": 60000},
+  {"do": "shot", "name": "in_game_0"},
+  {"do": "wait", "ms": 5000},
+  {"do": "shot", "name": "in_game_1"},
+  {"do": "wait", "ms": 5000},
+  {"do": "shot", "name": "in_game_2"}
+]

@@ -55,7 +55,10 @@
       "_source_outlier_cutoff": "civ2 values >= this are excluded when measuring the SOURCE distribution, so one broken row cannot stretch the scale for everyone. Infernal Device is 99a at cost 480 -- 6.6x the next attack for a seventh of the price. It is still cast, it just no longer defines the maximum.",
       "source_outlier_cutoff": 90,
       "_source_exclude": "Units MoM ADDS that have no civ2 original (clones like Centaur Bowman). They are still cast, but must not define the source distribution: two clone rows moved the attack median and silently re-scaled ~30 other units (measured 2026-09-26).",
-      "source_exclude": ["Centaur Bowman", "Minotaur Crossbow"],
+      "source_exclude": [
+        "Centaur Bowman",
+        "Minotaur Crossbow"
+      ],
       "attack": [
         10,
         40,
@@ -169,7 +172,16 @@
     "vessels": [
       "UNIT_LAMP"
     ],
-    "_doc_vessels": "Artifact VESSELS. Never buildable in any city by any tribe -- they are FOUND, or left behind when a genie is defeated. The generator emits an unconditional block for these in mod_CanCityBuildUnit, ahead of the per-sphere walls, so the rule does not depend on a vessel having a sphere."
+    "_doc_vessels": "Artifact vessels found in-world or left behind after a genie is defeated. These are immobile; mobile spell-only units use spell_only_units.",
+    "spell_only_units": [
+      "UNIT_FLOATING_ISLAND",
+      "UNIT_SPRITES"
+    ],
+    "_doc_spell_only_units": "Summon-only units denied from city construction and AI build lists; they may retain movement, combat, and cargo behavior required by their summon effect, but use shared mana upkeep instead of ShieldHunger.",
+    "noncombat_spell_only_units": [
+      "UNIT_FLOATING_ISLAND"
+    ],
+    "_doc_noncombat_spell_only_units": "Spell-only records whose authored zero attack and defense must survive the unit stat scaling floor; ShieldHunger is zeroed for all spell-only units."
   },
   "icon_bad_tokens": [
     "\"CM2_Upap001l.tga\"",
@@ -314,9 +326,9 @@
       "max_cost": 180,
       "rarity_factors": {
         "common": 0.06,
-        "uncommon": 0.10,
+        "uncommon": 0.1,
         "rare": 0.15,
-        "very rare": 0.20
+        "very rare": 0.2
       }
     }
   },
@@ -332,4 +344,3 @@
     "SPRITE_GALLEY"
   ]
 }
-

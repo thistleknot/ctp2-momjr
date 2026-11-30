@@ -1,0 +1,20 @@
+[
+ {"do":"wait_stable","ms":12000},
+ {"do":"press","path":"InitPlayWindow.NewGameButton"},
+ {"do":"wait","ms":1200},
+ {"do":"press","path":"SPNewGameWindow.ScenarioButton"},
+ {"do":"wait","ms":1200},
+ {"do":"select","path":"ScenarioWindow.AvailableListBox","pack":"mom"},
+ {"do":"press","path":"ScenarioWindow.LoadButton"},
+ {"do":"wait","ms":1800},
+ {"do":"wait_stable","ms":15000},
+ {"do":"select","path":"ScenarioWindow.AvailableListBox","index":0},
+ {"do":"wait","ms":1000},
+ {"do":"press","path":"ScenarioWindow.LoadButton"},
+ {"do":"wait","ms":15000},
+ {"do":"press","path":"SPNewGameWindow.StartButton"},
+ {"do":"wait","ms":30000},
+ {"do":"trigger","path":"message:MomSummonPick_life_1"},
+ {"do":"wait","ms":700},
+ {"do":"shot","name":"summon_picker_800x600"}
+]

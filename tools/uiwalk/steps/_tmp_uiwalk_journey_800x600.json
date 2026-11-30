@@ -1,0 +1,153 @@
+[
+  {
+    "ms": 6000,
+    "do": "wait"
+  },
+  {
+    "keys": "esc",
+    "do": "key"
+  },
+  {
+    "ms": 1000,
+    "do": "wait"
+  },
+  {
+    "keys": "esc",
+    "do": "key"
+  },
+  {
+    "ms": 1000,
+    "do": "wait"
+  },
+  {
+    "path": "InitPlayWindow.NewGameButton",
+    "do": "press"
+  },
+  {
+    "ms": 1500,
+    "do": "wait"
+  },
+  {
+    "path": "SPNewGameWindow.ScenarioButton",
+    "do": "press"
+  },
+  {
+    "ms": 1500,
+    "do": "wait"
+  },
+  {
+    "do": "select",
+    "path": "ScenarioWindow.AvailableListBox",
+    "pack": "mom"
+  },
+  {
+    "path": "ScenarioWindow.LoadButton",
+    "do": "press"
+  },
+  {
+    "ms": 2000,
+    "do": "wait"
+  },
+  {
+    "do": "select",
+    "path": "ScenarioWindow.AvailableListBox",
+    "index": 0
+  },
+  {
+    "path": "ScenarioWindow.LoadButton",
+    "do": "press"
+  },
+  {
+    "ms": 2000,
+    "do": "wait"
+  },
+  {
+    "path": "SPNewGameWindow.StartButton",
+    "do": "press"
+  },
+  {
+    "ms": 40000,
+    "do": "wait"
+  },
+  {
+    "name": "01_mom_map_800x600",
+    "do": "shot"
+  },
+  {
+    "keys": "b",
+    "do": "key"
+  },
+  {
+    "ms": 6000,
+    "do": "wait"
+  },
+  {
+    "name": "02_city_founded_800x600",
+    "do": "shot"
+  },
+  {
+    "do": "select",
+    "path": "BuildEditorWindow.ItemsBox.UnitsList",
+    "index": 0
+  },
+  {
+    "path": "BuildEditorWindow.ItemsBox.AddButton",
+    "do": "press"
+  },
+  {
+    "ms": 2000,
+    "do": "wait"
+  },
+  {
+    "name": "03_unit_queued_800x600",
+    "do": "shot"
+  },
+  {
+    "keys": "esc",
+    "do": "key"
+  },
+  {
+    "ms": 1500,
+    "do": "wait"
+  },
+  {
+    "keys": "n",
+    "do": "key"
+  },
+  {
+    "ms": 1000,
+    "do": "wait"
+  },
+  {
+    "keys": "right",
+    "do": "key"
+  },
+  {
+    "ms": 1500,
+    "do": "wait"
+  },
+  {
+    "keys": "left",
+    "do": "key"
+  },
+  {
+    "ms": 1500,
+    "do": "wait"
+  },
+  {
+    "name": "04_unit_moved_800x600",
+    "do": "shot"
+  },
+  {
+    "keys": "i",
+    "do": "key"
+  },
+  {
+    "ms": 1500,
+    "do": "wait"
+  },
+  {
+    "name": "05_auto_explore_i_800x600",
+    "do": "shot"
+  }
+]

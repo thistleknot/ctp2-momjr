@@ -3,10 +3,10 @@ scripted keys/clicks, screenshot checkpoints, and assert regions against goldens
 
 | Stage | Mechanism | Tag | Refs |
 |---|---|---|---|
-| LAUNCH | Start the selected game executable through the crash-capture overlay | [mandatory] | R1 |
+| LAUNCH | Resolve the install root, then start the selected executable through the crash-capture overlay | [mandatory] | R1, R7 |
 | STASH | Place owned windows outside the virtual desktop at fixed coordinates | [mandatory] | R2 |
 | FLOOD | Optionally post queued WM_MOUSEMOVE messages before the first step | [opt] | R1 |
-| DRIVE | Verify client geometry before input and run the scripted UI steps | [mandatory] | R1, R5 |
+| DRIVE | Verify client geometry and run scripted input, including bounded turn transitions | [mandatory] | R1, R5, R8 |
 | OBSERVE | Request the engine's rendered surface and compare checkpoints | [mandatory] | R6 |
 
 R1: WHEN --mouse-flood N is supplied, THEN post N client-relative mouse moves
@@ -20,6 +20,13 @@ R5: WHEN delivering an input step, THEN the client size MUST match the requested
 profile size; a mismatch aborts before the input is delivered.
 R6: WHEN capturing a background run, THEN request a fresh engine surface through
 the SDL test hook; stale or absent captures abort without a desktop fallback.
+R7: WHEN UIWALK_INSTALL_ROOT is set, THEN profile reads, scenario discovery,
+executable lookup and process working directory MUST use that install root; the
+root MUST contain ctp2_program/ctp and Scenarios. WHEN omitted, use the harness
+parent install. Never silently fall back from an invalid override.
+R8: WHEN a step requests end_turn, THEN dismiss the current turn message, post
+mouse movement, invoke the native End Turn button, and require a changed date
+before proceeding; retry only the configured bounded number of times.
 
 CLOSED: Centering the window around GetCursorPos made the game follow the user's
 mouse (operator report, 2026-11-14); fixed offscreen coordinates replace it.
@@ -72,8 +79,16 @@ import win32gui
 import win32process
 
 TOOL_DIR = Path(__file__).resolve().parent
-INSTALL = TOOL_DIR.parents[3]                     # <install>/Scenarios/mom/tools/uiwalk
+_INSTALL_ROOT_OVERRIDE = os.environ.get("UIWALK_INSTALL_ROOT")
+INSTALL = (Path(_INSTALL_ROOT_OVERRIDE).resolve() if _INSTALL_ROOT_OVERRIDE
+           else TOOL_DIR.parents[3])               # <install>/Scenarios/mom/tools/uiwalk
 EXE_DIR = INSTALL / "ctp2_program" / "ctp"
+
+if _INSTALL_ROOT_OVERRIDE and not (EXE_DIR / "userprofile.txt").is_file():
+    raise SystemExit(
+        "UIWALK_INSTALL_ROOT must contain ctp2_program/ctp/userprofile.txt; "
+        f"resolved root: {INSTALL}"
+    )
 
 
 def scenario_pack_index(pack: str = "mom") -> int:
@@ -1156,18 +1171,25 @@ class Game:
         deadline = time.monotonic() + timeout_s
         next_request = time.monotonic() + 1
         cw, ch = self.client_size()
+        observed_shape = None
         while time.monotonic() < deadline:
             if target.exists() and target.stat().st_size > 54:
                 pixels = cv2.imread(str(target))
-                if pixels is not None and pixels.shape[:2] == (ch, cw):
-                    return pixels
+                if pixels is not None:
+                    observed_shape = pixels.shape[:2]
+                    if observed_shape == (ch, cw):
+                        return pixels
             if time.monotonic() >= next_request:
                 # The initial HWND can exist before SDL installs its message hook.
                 # A fresh native frame is the readiness gate before driving input.
                 inject_trigger(self.get_hwnd(), "capture:" + str(target))
                 next_request = time.monotonic() + 1
             time.sleep(0.05)
-        raise RuntimeError(f"fresh native capture missing or incomplete: {target}")
+        raise RuntimeError(
+            f"fresh native capture mismatch: {target}; "
+            f"client={(ch, cw)}, frame={observed_shape}, "
+            f"bytes={target.stat().st_size if target.exists() else 0}"
+        )
 
     def kill(self):
         """Terminate the GAME by the PID owning our window handle (never
@@ -1282,7 +1304,7 @@ def run_steps(game: Game, inp, steps: list[dict], run_dir: Path, baseline: bool,
         if "do" not in step:
             continue                      # {"_comment": ...} documentation entry
         verb = step["do"]
-        if verb in ("key", "type", "press", "select", "trigger", "click", "drag", "hover"):
+        if verb in ("key", "type", "press", "select", "trigger", "click", "drag", "hover", "end_turn"):
             expected = profile_screen_res()
             actual = game.client_size()
             if actual != expected:
@@ -1334,6 +1356,25 @@ def run_steps(game: Game, inp, steps: list[dict], run_dir: Path, baseline: bool,
                 inp.hover(int(step["fx"] * cw), step["y"])
             else:
                 inp.hover(step["x"], step["y"])
+        elif verb == "end_turn":
+            # Reuse the measured turn-loop controls so this step proves an actual
+            # owner-turn transition, not merely a dispatched button action.
+            import turnloop
+
+            turnloop.dismiss_message(game, inp)
+            before = game.screenshot()
+            advanced = False
+            for attempt in range(turnloop.END_TURN_ATTEMPTS):
+                turnloop.engine_ping(inp)
+                turnloop.end_turn(game, inp, "button")
+                time.sleep(1.0)
+                wait_stable(game, step.get("stable_ms", 8000))
+                after = game.screenshot()
+                if turnloop.date_changed(before, after):
+                    advanced = True
+                    break
+            if not advanced:
+                raise RuntimeError("end_turn step did not observe a changed game date")
         elif verb == "type":
             inp.type_text(step["text"])
         elif verb == "wait":

@@ -1,0 +1,11 @@
+[
+  {"_comment": "Probe 2: window now on-screen, client 1024x768. Try ui_map capture coord (216,590) then ui_map send coord (270,738) on the New Game button."},
+  {"do": "wait", "ms": 2000},
+  {"do": "shot", "name": "before"},
+  {"do": "click", "x": 216, "y": 590},
+  {"do": "wait", "ms": 3000},
+  {"do": "shot", "name": "after_native"},
+  {"do": "click", "x": 270, "y": 738},
+  {"do": "wait", "ms": 3000},
+  {"do": "shot", "name": "after_scaled"}
+]

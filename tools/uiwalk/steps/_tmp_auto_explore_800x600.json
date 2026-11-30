@@ -1,0 +1,88 @@
+[
+  {
+    "do": "wait_stable",
+    "ms": 12000
+  },
+  {
+    "do": "press",
+    "path": "InitPlayWindow.NewGameButton"
+  },
+  {
+    "do": "wait",
+    "ms": 1200
+  },
+  {
+    "do": "press",
+    "path": "SPNewGameWindow.ScenarioButton"
+  },
+  {
+    "do": "wait",
+    "ms": 1200
+  },
+  {
+    "do": "select",
+    "path": "ScenarioWindow.AvailableListBox",
+    "pack": "mom"
+  },
+  {
+    "do": "press",
+    "path": "ScenarioWindow.LoadButton"
+  },
+  {
+    "do": "wait",
+    "ms": 1800
+  },
+  {
+    "do": "wait_stable",
+    "ms": 15000
+  },
+  {
+    "index": 0,
+    "do": "select",
+    "path": "ScenarioWindow.AvailableListBox"
+  },
+  {
+    "do": "wait",
+    "ms": 1000
+  },
+  {
+    "do": "press",
+    "path": "ScenarioWindow.LoadButton"
+  },
+  {
+    "do": "wait",
+    "ms": 15000
+  },
+  {
+    "do": "shot",
+    "name": "before_auto_explore_800x600"
+  },
+  {
+    "do": "press",
+    "path": "SPNewGameWindow.StartButton"
+  },
+  {
+    "do": "wait",
+    "ms": 30000
+  },
+  {
+    "do": "wait_stable",
+    "ms": 45000
+  },
+  {
+    "do": "shot",
+    "name": "gameplay_before_i_800x600"
+  },
+  {
+    "do": "key",
+    "keys": "i"
+  },
+  {
+    "do": "wait",
+    "ms": 3000
+  },
+  {
+    "do": "shot",
+    "name": "gameplay_after_i_800x600"
+  }
+]

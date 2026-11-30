@@ -2,7 +2,7 @@
 
 Status: ACTIVE
 Created: 2026-08-07
-Disposition: Implementing
+Disposition: Built and audited; in-game verification pending
 
 ## Summary
 
@@ -10,10 +10,75 @@ Each sphere gets a full roster of thematic units that define its faction identit
 The roster is tiered by advance prerequisite (early → mid → late game).
 Neutral units serve as shared infrastructure available to any tribe.
 
+## Current rule — natural-terrain movement and Sprite identity (2026-11-03)
+
+The reviewed land roster is Alorra, Elven Archers, Drow, Goblin, Orc, Troll,
+War Troll, War Mammoth, Centaurs, Centaur Bowman, Treant, and Warbears. This
+covers the operator's elves, Goblins, Orcs, Trolls, centaurs, and forest
+creatures; Drow follow the pointed-ear rule. War Mammoth follows its Troll
+race, and Warbears/Treant have direct forest identity evidence. Pegasus already
+uses Air movement. The earlier 12-land-unit roster is superseded for spell
+identity by the separate Sprite disposition below: `spells.csv` explicitly
+gives Sprites both Flying and Forester, so it needs a distinct summon record.
+Do not extend the roster to other Nature/wild units without direct race or
+habitat evidence.
+
+Each roster unit uses `move_bonus=100`, giving it a fixed standard tile cost
+on every traversable land tile, including roads; roads therefore provide no
+movement reduction to these units. Other units retain terrain- and road-based
+costs. This scalar also normalizes ordinary plains, city, and river costs for
+the roster, as well as the requested forest, mountain, hill, swamp, and desert
+costs. Water access remains governed by movement type, not `move_bonus`. Guardian Spirit is a separate incorporeal case: it keeps Land+Mountain movement, gets a fixed 100-point cost across traversable land, and receives no road discount. It does not receive Sea or ShallowWater movement; current movement masks cannot express continental-shelf-only access.
+
+| Requirement | Contract |
+|---|---|
+| R1 | When a MoM unit row has `move_bonus=100`, the system shall emit `MoveBonus 100` in that unit's `Units.txt` block. |
+| R2 | When a MoM unit row omits `move_bonus`, the system shall remove legacy `MoveBonus 100` from that unit's block. |
+| R3 | When a reviewed natural-terrain unit or Guardian Spirit moves over any traversable land tile, the system shall charge 100 movement points regardless of terrain or road improvement. |
+| R4 | When a non-roster human unit moves, the system shall retain terrain-dependent movement costs. |
+| R5 | When a non-roster human unit moves over a road, the system shall apply the normal road movement reduction. |
+| R6 | The 12 reviewed land units and Guardian Spirit shall each have `move_bonus=100` in `units.csv`; Pegasus and other non-roster units shall not gain it from these rules. |
+| R7 | When an army mixes a reviewed unit with a non-roster unit, movement shall follow the engine's all-members eligibility rule; the fixed-cost bonus is not guaranteed for mixed armies. |
+| R8 | Guardian Spirit shall retain Land+Mountain movement types and shall not gain Sea or ShallowWater movement from its incorporeal terrain-cost rule. |
+
+The unit roster CSV is the source of truth; the generator owns the corresponding
+field in `Units.txt`. The engine applies `MoveBonus` only when every army member
+has a move bonus, so mixed armies retain ordinary tile costs and require an
+in-game confirmation after the build.
+
+## Current rule — Sprites (R132)
+
+Sprites are a distinct Nature summon, not Guardian Spirits. The source spell
+records four figures, Flying, Forester, and four ranged attacks; CTP2's single
+unit record cannot preserve the source figure count or repeated ranged attacks.
+The mod must preserve the high-impact identity and travel roles with a separate
+Air-domain unit carrying Forester, and disclose the combat aggregation limits.
+Air movement gives Sprites no road discount. Their Forester trait still guides
+other current army members through Forest at 100 movement points per tile.
+Use the existing Air Elemental icon and sprite only as a visible placeholder;
+record that mismatch for Sweep F. The source's four figures and repeated
+ranged attacks are not mechanically reproduced. Keep Sprites unavailable from
+city production and AI build lists; the spell creates the unit and registers
+its summon upkeep.
+
+| Requirement | Contract |
+|---|---|
+| R9 | When the Sprites spell succeeds, it shall create `UNIT_SPRITES`, a distinct Nature Air unit with Forester, rather than `UNIT_GUARDIAN_SPIRIT`. |
+| R10 | `UNIT_SPRITES` shall use two overland moves and retain the source Flying and Forester travel roles; it shall not receive a land `MoveBonus` or road discount. |
+| R11 | The generated Great Library and cast message shall disclose that the four source figures and repeated ranged attacks are not mechanically reproduced, and that Air Elemental art is temporary proxy art. |
+| R12 | `UNIT_SPRITES` shall be spell-only, enter the shared summon-upkeep ledger only after successful creation, and appear in neither city-build nor AI unit-build lists. |
+| R13 | `UNIT_SPRITES` shall keep its own `ICON_UNIT_SPRITES` Great Library link while that icon record points to the existing Air Elemental icon image. |
+
+R121 added `Floating Island` as an 83rd live unit record, preserving the Airship record. R132 adds Sprites as the 84th. Floating Island is a spell-only, noncombat Air transport with capacity for eight small/medium/large land units. It currently reuses Airship icon/sprite and fighter sound identifiers. Its icon/sprite mismatch remains open for dedicated art; audition the inherited sounds under Sweep F.
+
+`unit_factions.csv` is a review catalog, not the runtime gate authority. Its live
+unit rows mirror each `units.csv` sphere and current prerequisite exactly; keep
+IDs unique and omit placeholders that are absent from the live unit roster.
+
 ## Current State (before this change)
 
 - Life: 7 units (mostly summon-tier angels/guardians, lacks buildable infantry)
-- Nature: 13 units (strong, well-rounded)
+- Nature: 14 units (strong, well-rounded)
 - Sorcery: 7 units (lacks early/mid options)
 - Death: 11 units (strong undead roster)
 - Chaos: 9 units (missing conventional infantry)

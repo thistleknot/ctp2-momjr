@@ -1,0 +1,20 @@
+[
+ {"do":"wait_stable","ms":12000},
+ {"do":"press","path":"InitPlayWindow.NewGameButton"},
+ {"do":"wait","ms":1500},
+ {"do":"press","path":"SPNewGameWindow.MapSizeButton"},
+ {"do":"wait","ms":700},
+ {"do":"shot","name":"map_popup_800x600"},
+ {"do":"click","x":398,"y":292},
+ {"do":"wait","ms":500},
+ {"do":"shot","name":"regular_selected_800x600"},
+ {"do":"click","x":548,"y":365},
+ {"do":"wait","ms":700},
+ {"do":"shot","name":"regular_committed_800x600"},
+ {"do":"press","path":"SPNewGameWindow.ScenarioButton"},
+ {"do":"wait","ms":1800},
+ {"do":"shot","name":"scenario_window_800x600"},
+ {"do":"select","path":"ScenarioWindow.AvailableListBox","pack":"mom"},
+ {"do":"wait","ms":700},
+ {"do":"shot","name":"mom_selected_800x600"}
+]

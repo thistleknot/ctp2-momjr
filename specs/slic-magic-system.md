@@ -19,8 +19,7 @@ import:
   uses it, and MoM has no GOOD_GOLD/GEMS), so M4 counts ANY good, not a specific one.
 - :Spell: is a power-costed effect a player casts: spend :MagicPool: power to summon a
   school unit or apply an effect to a target.
-- :Cast: is the trigger→afford→spend→effect sequence. The trigger is a SELECTED army/city
-  or a capital-summon — NEVER a keypress (the engine has no keyboard event).
+- :Cast: is the trigger→afford→spend→effect sequence. The trigger is a numbered spellbook confirmation button; it calls `MomCastSpell` and, for summons, performs the staged spawn handoff.
 - :ManaVerbs: is the base-verified builtin set this layer is restricted to —
   `CreateUnit(pIdx,UnitDB(),loc,dist)`, `MakeLocation`, `HasGood`/`ResourceDB`,
   `PlayerHasWonder`/`CityHasBuilding`, `GetCityByIndex`, `IsHumanPlayer`, `Message`+`{var}`
@@ -35,11 +34,20 @@ import:
 
 ***implementation reqs***
 
+***summon review interaction***
+
+- **Pick and review are separate states.** A creature button on `MomSummonPick_<sphere>_<rung>` stores the selected unit in `MomSummonPendingChoice[p]`; it MUST NOT set `MomSummonChoice[p]` or start preparation.
+- **The review page is the click/key destination.** The selected creature's review popup shows its combat summary, the effective mana cost `((45 + 30 * rung) * MomSummonCivPct[p]) / 100`, and channel time equal to its rung. Button `1` commits the pending unit to `MomSummonChoice[p]`; the existing BeginTurn processor remains responsible for the debit and arrival countdown.
+- **Summon review cancel returns to the spellbook landing hub.** Button `0` clears pending selection and returns to the matching sphere's spellbook hub without creating an order or debiting mana.
+- **Keyboard and mouse share the response.** Pressing a displayed response number invokes the same SLIC button action as clicking it; selecting a creature therefore opens its review page, and `1`/`0` perform confirm/cancel there.
+- **Eligibility is checked before review and again at commit.** A busy preparation or insufficient mana must not create a committed order.
+
 - Module `mom_magic.slc`, `#include`d after `mom_msg.slc` in the entry point; ASCII/LF only.
 - Config: MAGIC_BASE_PER_TURN — base power gained per player per turn, tuning, varies by scenario.
 - Config: MAGIC_POP_COEF — power per city population point, tuning, varies by scenario.
 - Config: MANA_NODE_BONUS — per-turn power added per owned Gold/Gems node, tuning, varies by scenario.
 - Constant: MAGIC_SLOTS — per-player array width (31, one slot per engine player index).
+- Summon upkeep ledger: five player rows of 32 rung slots in `MomSummonRung`; it records upkeep debt, not unit handles. Natural death may leave a slot billed until the insolvency release path clears it.
 - Pool storage: `int_t MomMagicCur[31]`, `MomMagicMax[31]`, `MomMagicPerTurn[31]` at file scope.
 - School storage: `int_t MomMagicSchoolPct[31]` at file scope — per-player per-turn multiplier
   as an integer PERCENT (SLIC is integer-only; scaling is `gen * pct / 100`). Default 0, read as
@@ -62,10 +70,13 @@ import:
 
 ***test reqs***
 
+- The live UIWalk SLIC regression MUST launch the actual candidate CTP2 executable in an isolated windowed 800x600 profile and found a city before casting the city-bound Guardian Spirit spell. It MUST reach the Life spell list through `j` and the Common response, capture a click-selected spell detail, then re-enter the same list and assert that pressing the displayed number reaches a visually equivalent detail screen. It MUST also exercise numeric `0` cancel and numeric `1` confirmation as separate responses; mocked input dispatch and direct `message:` triggers do not satisfy this gate.
+- The regression MUST retain screenshots for the hub, numbered list, click-selected detail, key-selected detail, cancel destination, and confirmation result, and MUST assert that the real game process exits and the test overlay is restored.
 - `test_mom_slic.py` extended: `mom_magic.slc` present, ASCII/LF, braces balanced; the pool
-  handler ticks in `BeginTurn`; the cast path uses `CreateUnit(p, UnitDB(...), ...)` (integer
-  index) and `MakeLocation`, never a string unit or a keypress; every spell/mana `{var}`
-  string key exists in `scen_str.txt`; no forbidden `:ManaVerbs:` (KeyPress/NotifyPlayer/etc.).
+  handler ticks in `BeginTurn`; spellbook buttons call `MomCastSpell`; summon buttons resolve
+  `MomSummonRungOf` then call `MomSpawnSphereUnit` as sequential depth-1 calls; costs are charged
+  only after the spawn result and ledger slot succeed; every spell/mana `{var}` key exists; no
+  forbidden `:ManaVerbs:` (KeyPress/NotifyPlayer/etc.).
 - In-game gate (human = Life), per phase: pool popup shows the correct `{power}`; a cast
   deducts power and summons/affects the target; a Gold/Gems node raises per-turn power; the
   AI casts without a crash. Retry past the intermittent New-Game-setup crash.
@@ -85,11 +96,12 @@ import:
 - A player casts a :Spell: only While `MomMagicCur[p] >= spellCost`; casting MUST deduct
   `spellCost` and MUST fail closed (no effect, power refunded) if the target location is invalid.
   (Behavioral: cast sequence.)
-  - Cast trigger is a selected army/city (`HandleEvent(ArmySelected|CitySelected)`, target =
-    `army[0]`/`city[0]`) or a capital summon (reuse `MomSpawnSphereUnit`); the summon location
-    is `city.location` or `MakeLocation(loc,x,y)` — distance 0 = the exact tile.
-  - Given a player with power ≥ spellCost, When they cast a summon spell, Then a school unit
-    MUST appear at the target and power MUST drop by exactly spellCost.
+  - Cast trigger is the numbered spellbook confirmation button. For a summon, `MomCastSpell`
+    stages unit and cost; the button resolves the rung and calls `MomSpawnSphereUnit` as a
+    sequential user-function call, not nested inside `MomCastSpell`.
+  - Given a player with power ≥ spellCost, a valid city, and an available upkeep slot, When the
+    spellbook button casts a summon, Then exactly one unit MUST spawn through `MomSpawnSphereUnit`,
+    one rung MUST be recorded, and power MUST drop by exactly spellCost.
   - Given a player with power < spellCost, When they attempt a cast, Then nothing MUST happen
     and power MUST be unchanged.
 - Where a player owns/works a :ManaNode: (a tile where `HasGood(loc) == ResourceDB(GOOD_GOLD)`
@@ -171,26 +183,30 @@ import:
     gen ← gen · pct / 100                                         (Guarantee: integer-scaled, ℤ≥0)
     return gen
 
-***behavioral: SpellCast (M3 — pool-overflow auto-summon)***
+***behavioral: SpellbookSummonCast***
 
-    CTP2 SLIC has NO interactive cast trigger (no keypress, and ArmySelected/CitySelected
-    fire on every click → would spam). The base-verified spend is POOL OVERFLOW: when a
-    player's magic pool caps, the accumulated power discharges into a summoned school
-    creature at the capital. Deterministic, needs no UI, and applies to human AND AI (so it
-    also seeds M5). Runs at the end of the BeginTurn pool tick, after accrual+cap.
+    Input: p — current player, from the spellbook button's player[0]
+    Input: spellId — included summon spell, 0..134
+    State: MomCastSummonType — pending UnitDB handle, reset to 0 before each cast
+    State: MomCastSummonCost — pending shipped cost, reset to 0 before each cast
+    State: MomCastSummonRung — pending target-unit rung, reset to 0 before each cast
+    State: MomSpawnResult — helper outcome, reset to 0 at each helper entry
 
-    Uses: MomSphereSummonUnit(p) — the player's sphere creature UnitDB, 0 if no sphere
-    Uses: MomSpawnSphereUnit(p, unitType) — spawn in player's first city (guards on cities)
+    When the player selects a summon and presses its numbered confirm button:
+        MomCastSpell(p, spellId) stages type and cost after checking mana and a valid city
+        When MomCastSummonType != 0:
+            MomCastSummonRung ← MomSummonRungOf(MomCastSummonType)
+            When MomCastSummonRung < 1: MomCastSummonRung ← 1
+            MomSpawnResult ← 0
+            MomSpawnSphereUnit(p, MomCastSummonType, MomCastSummonRung)
+            When MomSpawnResult == 1:
+                MomMagicCur[p] ← MomMagicCur[p] - MomCastSummonCost
+                show success message and refresh the human mana display
+            Otherwise: show failure with no mana charge
+            clear all pending summon fields
 
-    When MomMagicMax[p] > 0 and MomMagicCur[p] >= MomMagicMax[p]:
-        summon ← MomSphereSummonUnit(p)
-        When summon != 0 and player[p].cities > 0:
-            MomMagicCur[p] ← 0                       (Guarantee: full pool spent on the summon)
-            MomSpawnSphereUnit(p, summon)            (Guarantee: creature manifests at the capital)
-        Otherwise: retain power                      (fail-closed: no sphere or no city → no summon)
-
-    Per-sphere creature (reuses the blessing units): Life=UNIT_GUARDIAN_SPIRIT,
-    Nature=UNIT_WARBEARS, Sorcery=UNIT_MAGE, Death=UNIT_ZOMBIES, Chaos=UNIT_HELL_HOUNDS.
-    The summoned unit appearing IS the player feedback (no BeginTurn Message — unproven to
-    surface). A future richer cast (choose spell/target) is deferred until a base-verified
-    interactive trigger exists.
+    MomCastSpell, MomSummonRungOf, and MomSpawnSphereUnit are sequential calls from the
+    button body. No user function calls another user function; nested argument calls are
+    forbidden. The helper must reserve one ledger slot before creating any repeatable unit.
+    The ledger stores rung debt without a unit handle; natural death is not detected and
+    can leave upkeep billed until insolvency clears a slot.
