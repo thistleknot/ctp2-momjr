@@ -50,6 +50,10 @@ int_t MomWindMasteryActive[31];
 int_f MomCastSpell(int_t p, int_t spellId)
 {
     city_t tmpCity;
+    army_t recallArmy;
+    int_t recallFound;
+    int_t recallLand;
+    int_t recallOk;
     unit_t scanUnit;
     unit_t killUnit;
     unit_t bestKill;
@@ -4302,3 +4306,112 @@ messagebox 'MomSpellResisted' {
     Show();
     Text(ID_MOM_MSG_SPELL_RESISTED);
 }
+
+// R144 STASIS BEGIN
+// Stasis: immobilize units at clicked tile until owner's next turn (GENERATED)
+messagebox 'MomStasisTarget' {
+    int_t sp;
+    int_t ci;
+    int_t cellCount;
+    int_t marked;
+    unit_t targetUnit;
+    sp = player[0];
+    cellCount = GetUnitsAtLocation(location[0]);
+    marked = 0;
+    if (MomMagicCur[sp] < 37) {
+        Message(sp, 'MomNotEnoughMana');
+    } else {
+        for (ci = 0; ci < cellCount; ci = ci + 1) {
+            GetUnitFromCell(location[0], ci, targetUnit);
+            if (UnitHasUserFlag(targetUnit, 9) != 1) {
+                SetUnitUserFlag(targetUnit, 9);
+                marked = marked + 1;
+            }
+        }
+        if (marked > 0) {
+            MomMagicCur[sp] = MomMagicCur[sp] - 37;
+
+            Message(sp, 'MomStasisDone');
+        } else {
+            Message(sp, 'MomStasisEmpty');
+        }
+    }
+}
+
+messagebox 'MomStasisDone' {
+    Show();
+    Text(ID_MOM_STASIS_DONE);
+}
+messagebox 'MomStasisEmpty' {
+    Show();
+    Text(ID_MOM_STASIS_EMPTY);
+}
+HandleEvent(BeginTurnUnit) 'MomStasisTurn' post {
+    if (UnitHasUserFlag(unit[0], 8) == 1) { ClearUnitUserFlag(unit[0], 8); }
+    if (UnitHasUserFlag(unit[0], 9) == 1) {
+        ClearUnitUserFlag(unit[0], 9);
+        SetUnitUserFlag(unit[0], 8);
+    }
+}
+HandleEvent(MoveOrder) 'MomStasisMoveOrder' pre {
+    int_t i;
+    unit_t u;
+    army_t a;
+    a = army[0];
+    for (i = 0; i < a.size; i = i + 1) {
+        GetUnitFromArmy(a, i, u);
+        if (UnitHasUserFlag(u, 8) == 1) { return STOP; }
+    }
+}
+HandleEvent(MoveToOrder) 'MomStasisMoveToOrder' pre {
+    int_t i;
+    unit_t u;
+    army_t a;
+    a = army[0];
+    for (i = 0; i < a.size; i = i + 1) {
+        GetUnitFromArmy(a, i, u);
+        if (UnitHasUserFlag(u, 8) == 1) { return STOP; }
+    }
+}
+HandleEvent(MoveArmy) 'MomStasisMoveArmy' pre {
+    int_t i;
+    unit_t u;
+    army_t a;
+    a = army[0];
+    for (i = 0; i < a.size; i = i + 1) {
+        GetUnitFromArmy(a, i, u);
+        if (UnitHasUserFlag(u, 8) == 1) { return STOP; }
+    }
+}
+HandleEvent(MoveIntoTransport) 'MomStasisMoveIntoTransport' pre {
+    int_t i;
+    unit_t u;
+    army_t a;
+    a = army[0];
+    for (i = 0; i < a.size; i = i + 1) {
+        GetUnitFromArmy(a, i, u);
+        if (UnitHasUserFlag(u, 8) == 1) { return STOP; }
+    }
+}
+HandleEvent(Battle) 'MomStasisBattle' pre {
+    int_t i;
+    unit_t u;
+    army_t a;
+    a = army[0];
+    for (i = 0; i < a.size; i = i + 1) {
+        GetUnitFromArmy(a, i, u);
+        if (UnitHasUserFlag(u, 8) == 1) { return STOP; }
+    }
+}
+// R144 STASIS END
+
+// R145 RECALL BEGIN
+messagebox 'MomRecallDone' {
+    Show();
+    Text(ID_MOM_RECALL_DONE);
+}
+messagebox 'MomRecallBlocked' {
+    Show();
+    Text(ID_MOM_RECALL_BLOCKED);
+}
+// R145 RECALL END
