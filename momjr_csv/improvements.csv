@@ -1,16 +1,21 @@
 cell_index,name,cost,upkeep,prereq,icon,sphere,effects,terrain_prereq
 1,Wizard's Fortress,10,0,Mas,ICON_IMPROVE_WIZARDS_FORTRESS,neutral,Capitol; HappyInc 1; DefendersPercent 25,
 2,Barracks,4,1,nil,ICON_IMPROVE_BARRACKS,neutral,EnablesLandVeterans; DefendersPercent 10,
-3,Granary,6,1,Pot,ICON_IMPROVE_GRANARY,neutral,FoodPercent 0.1; StarvationProtection 2,
+3,Granary,6,1,Pot,ICON_IMPROVE_GRANARY,neutral,FoodPercent 0.1; StarvationProtection 2; RaiseOvercrowdingLevel 2; RaiseMaxPopulation 2,
 4,Temple,4,1,Cer,ICON_IMPROVE_TEMPLE,neutral,HappyInc 1; IsReligious; Cathedral,
+5,Sawmill,10,2,Cst,ICON_IMPROVE_SAWMILL,neutral,ProductionPercent 0.25,TERRAIN_FOREST
 6,Library,8,1,Wri,ICON_IMPROVE_LIBRARY,neutral,SciencePercent 0.1,
 7,Courthouse,8,1,CoL,ICON_IMPROVE_COURTHOUSE,neutral,LowerCrime -0.1,
 8,City Walls,8,0,Mas,ICON_IMPROVE_CITY_WALLS,neutral,DefendersPercent 15; PreventConversion 0.5; PreventSlavery 0.5; CityWalls; CantBuildInSea,
 9,Aqueduct,8,2,Cst,ICON_IMPROVE_AQUEDUCT,neutral,RaiseOvercrowdingLevel 6; RaiseMaxPopulation 14,
+10,Foresters' Guild,16,2,Eng,ICON_IMPROVE_FORESTERS_GUILD,nature,FoodPercent 0.15; ProductionPercent 0.25; PrerequisiteBuilding IMPROVE_SAWMILL,TERRAIN_FOREST
 11,Cathedral,12,3,MT,ICON_IMPROVE_CATHEDRAL,neutral,HappyInc 3; IsReligious; Cathedral,
 12,University,16,3,Uni,ICON_IMPROVE_UNIVERSITY,neutral,SciencePercent 0.15,
+13,Miners' Guild,20,3,Bro,ICON_IMPROVE_MINERS_GUILD,neutral,ProductionPercent 0.5,TERRAIN_HILL|TERRAIN_BROWN_HILL|TERRAIN_WHITE_HILL|TERRAIN_MOUNTAIN|TERRAIN_BROWN_MOUNTAIN|TERRAIN_WHITE_MOUNTAIN
 14,Colosseum,10,4,Cst,ICON_IMPROVE_COLOSSEUM,neutral,HappyInc 2,
 15,Mechanician's Guild,20,4,X3,ICON_IMPROVE_MECHANICIANS_GUILD,neutral,ProductionPercent 0.15; AllowGrunts,
+16,Shipwrights' Guild,10,1,Sea,ICON_IMPROVE_SHIPWRIGHTS_GUILD,neutral,CoastalBuilding; EnablesSeaVeterans,TERRAIN_WATER_SHALLOW|TERRAIN_WATER_BEACH|TERRAIN_WATER_SHELF|TERRAIN_WATER_KELP|TERRAIN_WATER_REEF
+17,Farmers' Market,10,2,Cur,ICON_IMPROVE_FARMERS_MARKET,neutral,FoodPercent 0.2; FoodVat 2; RaiseOvercrowdingLevel 3; RaiseMaxPopulation 3; PrerequisiteBuilding IMPROVE_GRANARY,
 19,xPower Plant,16,4,no,ICON_IMPROVE_POWER_PLANT,neutral,,
 20,xHydro Plant,24,4,no,ICON_IMPROVE_HYDRO_PLANT,neutral,,
 21,Primal Source,16,2,U1,ICON_IMPROVE_PRIMAL_SOURCE,nature,FoodPercent 0.15; HappyInc 1,TERRAIN_FOREST|TERRAIN_JUNGLE|TERRAIN_SWAMP
