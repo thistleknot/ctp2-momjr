@@ -2583,7 +2583,7 @@ Food Hunger: {UnitDB(UnitRecord[0]).FoodHunger}
 <c:245,240,225><h:0,0,0>Alorra: attack 36, defense 21, 35 hit points, firepower 1. Moves 2 tiles per turn and sees 2 tiles. Costs 2910 production to build. Requires <L:DATABASE_ADVANCES,ADVANCE_NATURE_WIZARD>Nature Wizard<e>. This unit can entrench for a defensive bonus, can expel enemy units without killing them, can pillage tile improvements, can raid trade routes and exerts martial law in a city.
 [END]
 [UNIT_ALORRA_HISTORICAL]
-<c:245,240,225><h:0,0,0>This unit is part of the Master of Magic roster.
+<c:245,240,225><h:0,0,0>Alorra is an Elven Archer. Her Forester ability allows eligible units in her current army to enter forest for 100 movement points per tile. Path Finding takes precedence at 50 points.
 [END]
 [UNIT_CENTAURS_PREREQ]
 <c:245,240,225><h:0,0,0>Requires:
@@ -2629,7 +2629,7 @@ Food Hunger: {UnitDB(UnitRecord[0]).FoodHunger}
 <c:245,240,225><h:0,0,0>Elven Archers: attack 19, defense 10, 10 hit points, firepower 1. Moves 1 tile per turn and sees 2 tiles. Costs 460 production to build. Requires <L:DATABASE_ADVANCES,ADVANCE_PANTHEISM>Pantheism<e>. This unit can entrench for a defensive bonus, can expel enemy units without killing them, can pillage tile improvements, can raid trade routes and exerts martial law in a city.
 [END]
 [UNIT_ELVEN_ARCHERS_HISTORICAL]
-<c:245,240,225><h:0,0,0>This unit is part of the Master of Magic roster.
+<c:245,240,225><h:0,0,0>Elven Archers are High Elf bowmen. Their Forester ability allows eligible units in their current army to enter forest for 100 movement points per tile. Path Finding takes precedence at 50 points.
 [END]
 [UNIT_MAGE_PREREQ]
 <c:245,240,225><h:0,0,0>Requires:
@@ -4171,8 +4171,7 @@ Food Hunger: {UnitDB(UnitRecord[0]).FoodHunger}
 <c:245,240,225><h:0,0,0>A noncombat air transport that carries up to eight land units across ocean tiles. This mod reuses Airship icon and sprite art until dedicated art is available.
 [END]
 [UNIT_SPRITES_PREREQ]
-<c:245,240,225><h:0,0,0>Requires:
-<L:DATABASE_ADVANCES,ADVANCE_NATURE_LORE>Nature Lore<e>
+<c:245,240,225><h:0,0,0>Sprites are created by the Nature spell and cannot be built in cities.
 [END]
 [UNIT_SPRITES_STATISTICS]
 <c:245,240,225><h:0,0,0>Attack: {UnitDB(UnitRecord[0]).Attack / 100}
@@ -8156,17 +8155,6 @@ Keywords: enchanted attempting harmful associated magical
 
 See every spell in the <L:DATABASE_CONCEPTS,CONCEPT_SPELLBOOK>Spellbook<e>.
 [END]
-[CONCEPT_SPELL_WORD_OF_RECALL_GAMEPLAY]
-<c:245,240,225><h:0,0,0>Word of Recall: Sorcery spell, Common, 10 mana.
-
-In this mod: Unavailable in this mod. Casting it spends no mana.
-
-Original Master of Magic effect: Instantly returns a friendly unit to the Town currently containing the wizard's Summoning Circle .
-
-Keywords: instantly returns friendly currently circle
-
-See every spell in the <L:DATABASE_CONCEPTS,CONCEPT_SPELLBOOK>Spellbook<e>.
-[END]
 [CONCEPT_SPELL_AURA_OF_MAJESTY_GAMEPLAY]
 <c:245,240,225><h:0,0,0>Aura of Majesty: Sorcery spell, Uncommon, 40 mana.
 
@@ -8274,17 +8262,6 @@ In this mod: Sets a 95% resistance roll against harmful unit-targeted spells tha
 Original Master of Magic effect: Magic Immunity is one of the many Unit Abilities available in Master of Magic . It is arguably the most powerful immunity in the game. A unit with Magic Immunity will shrug off the vast majority of enemy spells cast directly at it - being completely unaffected by them. Many indirect spells will also fail to affect the unit. Furthermore, whenever a unit with Magic Immunity is struck by Magical Damage of any kind, its Defense rating is temporarily raised to 50 for purposes of averting that damage. Almost all Special Attacks will fail to do any harm to the Magic-Immune unit. Only Poison Damage and certain types of Doom Damage can get through.
 
 Keywords: unit master arguably powerful shrug
-
-See every spell in the <L:DATABASE_CONCEPTS,CONCEPT_SPELLBOOK>Spellbook<e>.
-[END]
-[CONCEPT_SPELL_STASIS_GAMEPLAY]
-<c:245,240,225><h:0,0,0>Stasis: Sorcery spell, Rare, 37 mana.
-
-In this mod: Click a tile to immobilize every unit there, regardless of owner: each loses all remaining movement at the start of its owner's next turn. It costs mana only if at least one unit is newly marked. CTP2 has no per-turn resistance rolls, so the source spell's repeated resistance rolls (-5 each later turn) are not represented and the effect lasts exactly one owner turn. The mark is runtime-only and is lost on save/reload; Disenchant True does not remove it.
-
-Original Master of Magic effect: Each unit in the targeted map tile remains motionless during its controller's next turn. While a unit is affected by Stasis , it must make a Resistance roll at -5 at the start of each subsequent turn: Failure means the unit remains motionless for another turn, and remains under the effect of Stasis . Success means the Stasis effect is immediately dispelled from this unit, and it can move.
-
-Keywords: targeted motionless controller affected start
 
 See every spell in the <L:DATABASE_CONCEPTS,CONCEPT_SPELLBOOK>Spellbook<e>.
 [END]
@@ -8916,4 +8893,10 @@ Sorcery: <L:DATABASE_CONCEPTS,CONCEPT_SPELL_FLOATING_ISLAND>Floating Island<e>, 
 Death: <L:DATABASE_CONCEPTS,CONCEPT_SPELL_CLOAK_OF_FEAR>Cloak of Fear<e>, <L:DATABASE_CONCEPTS,CONCEPT_SPELL_DARK_RITUALS>Dark Rituals<e>, <L:DATABASE_CONCEPTS,CONCEPT_SPELL_GHOULS>Ghouls<e>, <L:DATABASE_CONCEPTS,CONCEPT_SPELL_SKELETONS>Skeletons<e>, <L:DATABASE_CONCEPTS,CONCEPT_SPELL_BLACK_CHANNELS>Black Channels<e>, <L:DATABASE_CONCEPTS,CONCEPT_SPELL_DRAIN_POWER>Drain Power<e>, <L:DATABASE_CONCEPTS,CONCEPT_SPELL_LYCANTHROPY>Lycanthropy<e>, <L:DATABASE_CONCEPTS,CONCEPT_SPELL_NIGHT_STALKER>Night Stalker<e>, <L:DATABASE_CONCEPTS,CONCEPT_SPELL_SHADOW_DEMONS>Shadow Demons<e>, <L:DATABASE_CONCEPTS,CONCEPT_SPELL_SUBVERSION>Subversion<e>, <L:DATABASE_CONCEPTS,CONCEPT_SPELL_WALL_OF_DARKNESS>Wall of Darkness<e>, <L:DATABASE_CONCEPTS,CONCEPT_SPELL_BLACK_WIND>Black Wind<e>, <L:DATABASE_CONCEPTS,CONCEPT_SPELL_CLOUD_OF_SHADOW>Cloud of Shadow<e>, <L:DATABASE_CONCEPTS,CONCEPT_SPELL_WARP_NODE>Warp Node<e>, <L:DATABASE_CONCEPTS,CONCEPT_SPELL_WRAITH_FORM>Wraith Form<e>, <L:DATABASE_CONCEPTS,CONCEPT_SPELL_WRAITHS>Wraiths<e>, <L:DATABASE_CONCEPTS,CONCEPT_SPELL_ZOMBIE_MASTERY>Zombie Mastery<e>, <L:DATABASE_CONCEPTS,CONCEPT_SPELL_CRUEL_UNMINDING>Cruel Unminding<e>, <L:DATABASE_CONCEPTS,CONCEPT_SPELL_DEATH_KNIGHTS>Death Knights<e>, <L:DATABASE_CONCEPTS,CONCEPT_SPELL_DEATH_WISH>Death Wish<e>, <L:DATABASE_CONCEPTS,CONCEPT_SPELL_DEMON_LORD>Demon Lord<e>, <L:DATABASE_CONCEPTS,CONCEPT_SPELL_ETERNAL_NIGHT>Eternal Night<e>, <L:DATABASE_CONCEPTS,CONCEPT_SPELL_EVIL_OMENS>Evil Omens<e>
 
 Chaos: <L:DATABASE_CONCEPTS,CONCEPT_SPELL_CORRUPTION>Corruption<e>, <L:DATABASE_CONCEPTS,CONCEPT_SPELL_ELDRITCH_WEAPON>Eldritch Weapon<e>, <L:DATABASE_CONCEPTS,CONCEPT_SPELL_HELL_HOUNDS>Hell Hounds<e>, <L:DATABASE_CONCEPTS,CONCEPT_SPELL_WALL_OF_FIRE>Wall of Fire<e>, <L:DATABASE_CONCEPTS,CONCEPT_SPELL_CHAOS_CHANNELS>Chaos Channels<e>, <L:DATABASE_CONCEPTS,CONCEPT_SPELL_CHIMERAS>Chimeras<e>, <L:DATABASE_CONCEPTS,CONCEPT_SPELL_DOOM_BAT>Doom Bat<e>, <L:DATABASE_CONCEPTS,CONCEPT_SPELL_FIRE_GIANT>Fire Giant<e>, <L:DATABASE_CONCEPTS,CONCEPT_SPELL_FLAME_BLADE>Flame Blade<e>, <L:DATABASE_CONCEPTS,CONCEPT_SPELL_GARGOYLES>Gargoyles<e>, <L:DATABASE_CONCEPTS,CONCEPT_SPELL_IMMOLATION>Immolation<e>, <L:DATABASE_CONCEPTS,CONCEPT_SPELL_RAISE_VOLCANO>Raise Volcano<e>, <L:DATABASE_CONCEPTS,CONCEPT_SPELL_CHAOS_SPAWN>Chaos Spawn<e>, <L:DATABASE_CONCEPTS,CONCEPT_SPELL_EFREET>Efreet<e>, <L:DATABASE_CONCEPTS,CONCEPT_SPELL_FIRE_STORM>Fire Storm<e>, <L:DATABASE_CONCEPTS,CONCEPT_SPELL_ARMAGEDDON>Armageddon<e>, <L:DATABASE_CONCEPTS,CONCEPT_SPELL_CALL_THE_VOID>Call the Void<e>, <L:DATABASE_CONCEPTS,CONCEPT_SPELL_CHAOS_SURGE>Chaos Surge<e>, <L:DATABASE_CONCEPTS,CONCEPT_SPELL_DOOM_MASTERY>Doom Mastery<e>, <L:DATABASE_CONCEPTS,CONCEPT_SPELL_GREAT_DRAKE>Great Drake<e>, <L:DATABASE_CONCEPTS,CONCEPT_SPELL_GREAT_WASTING>Great Wasting<e>, <L:DATABASE_CONCEPTS,CONCEPT_SPELL_HYDRA>Hydra<e>, <L:DATABASE_CONCEPTS,CONCEPT_SPELL_METEOR_STORM>Meteor Storm<e>
+[END]
+[CONCEPT_SPELL_STASIS_GAMEPLAY]
+<c:245,240,225><h:0,0,0>Stasis costs 37 mana. Click a tile to mark its units. Each loses normal movement and direct battles for its next owner turn; a mixed army is blocked while grouped. No upkeep. Pending and active marks vanish on reload. Forced movement and transported passengers are not covered; bombardment remains possible. The source resistance rolls and Disenchant True are not supported.
+[END]
+[CONCEPT_SPELL_WORD_OF_RECALL_GAMEPLAY]
+<c:245,240,225><h:0,0,0>Word of Recall costs 10 mana. Returns your selected single land unit to your first city. The city must be empty and on a different land tile. Transport units and transported units are ineligible. The first city is a proxy for the summoning circle. No upkeep or combat effect. The instant move persists on save/reload.
 [END]

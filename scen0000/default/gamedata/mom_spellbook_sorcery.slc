@@ -497,10 +497,7 @@ alertbox 'MomSpellConfirm_67' {
         Kill();
         Message(player[0], 'MomSpellHub_sorcery');
     }
-    Button(ID_MOM_SPELL_INFO) {
-        Kill();
-        LibraryConcept(ConceptDB(CONCEPT_SPELL_WORD_OF_RECALL));
-    }
+    Button(ID_MOM_RECALL_INFO) { Kill(); LibraryConcept(ConceptDB(CONCEPT_SPELL_WORD_OF_RECALL)); }
     Button(ID_MOM_SPELL_BTN_1) {
         if (MomMagicCur[player[0]] >= 10) {
             MomCastSpell(player[0], 67);
@@ -739,10 +736,7 @@ alertbox 'MomSpellConfirm_78' {
         Kill();
         Message(player[0], 'MomSpellHub_sorcery');
     }
-    Button(ID_MOM_SPELL_INFO) {
-        Kill();
-        LibraryConcept(ConceptDB(CONCEPT_SPELL_STASIS));
-    }
+    Button(ID_MOM_STASIS_INFO) { Kill(); LibraryConcept(ConceptDB(CONCEPT_SPELL_STASIS)); }
     Button(ID_MOM_SPELL_BTN_1) {
         if (MomMagicCur[player[0]] >= 37) {
             MomCastSpell(player[0], 78);

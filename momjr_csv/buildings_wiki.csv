@@ -8,10 +8,10 @@ BUILDING_SMITHY,Smithy,40,1,0,,,,All,,,Smithy__46b4f9d35d,Smithy is a type of To
 BUILDING_STABLES,Stables,80,2,0,Smithy,,,All except Halflings and Dwarves,,,Stables__4f2cd90c98,Stables are a type of Town Building.
 BUILDING_ANIMISTS_GUILD,Animists' Guild,300,5,0,Stables;Temple,,,High Elves|High Men|Nomads|Orcs|Beastmen|Dark Elves|Draconians|Trolls,"Farmers Food x3, -1 Unrest, stationed troups heal 66.7% faster",,Animists__Guild__75ec94f657,Animists' Guild is a type of Town Building.
 BUILDING_FANTASTIC_STABLE,Fantastic Stable,600,6,0,Armorers' Guild;Animists' Guild,,,High Elves|Nomads|Orcs|Dark Elves,,Fantastic Stable,Fantastic_Stable__9730a3d187,Fantastic Stable is a type of Town Building.
-BUILDING_SHIPWRIGHTS_GUILD,Shipwrights' Guild,100,1,0,,Shore,Shore,All except Lizardmen,,,Shipwrights__Guild__9e14acc2b8,Shipwrights' Guild is a type of Town Building.
+BUILDING_SHIPWRIGHTS_GUILD,Shipwrights' Guild,100,1,0,,Shore,Shore,All except Lizardmen,,Shipwrights' Guild,Shipwrights__Guild__9e14acc2b8,Shipwrights' Guild is a type of Town Building.
 BUILDING_SHIP_YARD,Ship Yard,200,2,0,Shipwrights' Guild;Sawmill,,Shore;Forest,Barbarians|Gnolls|High Elves|High Men|Nomads|Orcs|Dark Elves|Draconians,,,Ship_Yard__747e2c5889,
 BUILDING_MARITIME_GUILD,Maritime Guild,400,4,0,Armory;Ship Yard,,Shore;Forest,Barbarians|High Men|Orcs,,,Maritime_Guild__352db81586,Maritime Guild is a type of Town Building.
-BUILDING_SAWMILL,Sawmill,100,2,0,,Forest,Forest,All except Lizardmen,Production +25%,,Sawmill__e890e0b358,Sawmill is a type of Town Building.
+BUILDING_SAWMILL,Sawmill,100,2,0,,Forest,Forest,All except Lizardmen,Production +25%,Sawmill,Sawmill__e890e0b358,Sawmill is a type of Town Building.
 BUILDING_LIBRARY,Library,60,1,0,Builders' Hall,,,All,Research Points +2,Library,Library__b8100f5ba8,Library is a type of Town Building.
 BUILDING_SAGES_GUILD,Sages' Guild,120,2,0,Library,,,"All except Gnolls, Klackons, Lizardmen and Trolls.",Research Points +3,,Sages__Guild__8f82272989,Sages' Guild is a type of Town Building.
 BUILDING_ORACLE,Oracle,500,4,0,University;Parthenon,,,High Men|Nomads|Orcs|Beastmen|Dark Elves|Draconians,"Sight Range 4, -2 Unrest",Oracle,Oracle__8a1681e612,Oracle is a type of Town Building.
@@ -26,9 +26,9 @@ BUILDING_MARKETPLACE,Marketplace,100,1,0,Smithy,,,All,Gold +50%,,Marketplace__98
 BUILDING_BANK,Bank,250,3,0,University;Marketplace,,,High Elves|High Men|Nomads|Orcs|Beastmen|Dark Elves|Draconians,Gold +50%,,Bank__9e89988cc3,Bank is a type of Town Building.
 BUILDING_MERCHANTS_GUILD,Merchants' Guild,600,5,0,Ship Yard;Bank,,Shore;Forest,High Elves|High Men|Nomads|Orcs|Dark Elves|Draconians,Gold +100%,Merchant's Guild,Merchants__Guild__a1a9ec70dc,Merchants' Guild is a type of Town Building.
 BUILDING_GRANARY,Granary,40,1,0,Builders' Hall,,,All,"Food +2, +20 Population Growth, +2 Maximum Population",Granary,Granary__5d9e05ea45,Granary is a type of Town Building.
-BUILDING_FARMERS_MARKET,Farmers' Market,100,2,0,Marketplace;Granary,,,All,"Food +3, +30 Population Growth, +3 Maximum Population",,Farmers__Market__8cba841727,Farmers' Market is a type of Town Building.
-BUILDING_FORESTERS_GUILD,Foresters' Guild,200,2,0,Sawmill,,Forest,All except Lizardmen,"Food +2, Production +25%",,Foresters__Guild__551eb9f981,Foresters' Guild is a type of Town Building.
+BUILDING_FARMERS_MARKET,Farmers' Market,100,2,0,Marketplace;Granary,,,All,"Food +3, +30 Population Growth, +3 Maximum Population",Farmers' Market,Farmers__Market__8cba841727,Farmers' Market is a type of Town Building.
+BUILDING_FORESTERS_GUILD,Foresters' Guild,200,2,0,Sawmill,,Forest,All except Lizardmen,"Food +2, Production +25%",Foresters' Guild,Foresters__Guild__551eb9f981,Foresters' Guild is a type of Town Building.
 BUILDING_BUILDERS_HALL,Builders' Hall,60,1,0,,,,All,,,Builders__Hall__e64a9b813b,Builders' Hall is a type of Town Building.
 BUILDING_MECHANICIANS_GUILD,Mechanicians' Guild,600,5,0,University;Miners' Guild,,Hill|Mountain|Volcano,High Elves|High Men|Nomads|Orcs|Beastmen|Dark Elves,Production +50%,Mechanician's Guild,Mechanicians__Guild__ff1c8b4aa8,Mechanicians' Guild is a type of Town Building.
-BUILDING_MINERS_GUILD,Miners' Guild,300,3,0,Builders' Hall,Hill|Mountain|Volcano,Hill|Mountain|Volcano,All except Lizardmen and Trolls.,"Minerals +50%, Production +50%",,Miners__Guild__89f144ecda,Miners' Guild is a type of Town Building.
+BUILDING_MINERS_GUILD,Miners' Guild,300,3,0,Builders' Hall,Hill|Mountain|Volcano,Hill|Mountain|Volcano,All except Lizardmen and Trolls.,"Minerals +50%, Production +50%",Miners' Guild,Miners__Guild__89f144ecda,Miners' Guild is a type of Town Building.
 BUILDING_CITY_WALLS,City Walls,150,2,0,Builders' Hall,,,All,Sight Range 3,City Walls,City_Walls__50221a9361,City Walls are a type of Town Building.
