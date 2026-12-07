@@ -15,6 +15,10 @@
 int_f MomCastSpell(int_t p, int_t spellId)
 {
     city_t tmpCity;
+    army_t recallArmy;
+    int_t recallFound;
+    int_t recallLand;
+    int_t recallOk;
     unit_t scanUnit;
     unit_t killUnit;
     unit_t bestKill;
@@ -530,8 +534,115 @@ int_f MomCastSpell(int_t p, int_t spellId)
         Message(p, 'MomSpellCast');
     } elseif (spellId == 67) {
         // Word of Recall (instant_damage) - cost 10
-        MomMagicCur[p] = MomMagicCur[p] - 10;
-        Message(p, 'MomSpellCast');
+        recallFound = 0;
+        recallLand = 0;
+        recallOk = 0;
+        for (uIdx = 0; uIdx < numUnits; uIdx = uIdx + 1) {
+            GetUnitByIndex(p, uIdx, scanUnit);
+            if (IsUnitSelected(scanUnit)) {
+                killUnit = scanUnit;
+                recallFound = 1;
+            }
+        }
+        if (recallFound == 1) {
+            if (killUnit.type == UnitDB(UNIT_ZOMBIES)) { recallLand = 1; }
+            if (killUnit.type == UnitDB(UNIT_SPEARMEN)) { recallLand = 1; }
+            if (killUnit.type == UnitDB(UNIT_SWORDSMEN)) { recallLand = 1; }
+            if (killUnit.type == UnitDB(UNIT_PHANTOM_WARRIORS)) { recallLand = 1; }
+            if (killUnit.type == UnitDB(UNIT_HELL_HOUNDS)) { recallLand = 1; }
+            if (killUnit.type == UnitDB(UNIT_WARBEARS)) { recallLand = 1; }
+            if (killUnit.type == UnitDB(UNIT_WARLOCK)) { recallLand = 1; }
+            if (killUnit.type == UnitDB(UNIT_ARIEL)) { recallLand = 1; }
+            if (killUnit.type == UnitDB(UNIT_JAFAR)) { recallLand = 1; }
+            if (killUnit.type == UnitDB(UNIT_RJAK)) { recallLand = 1; }
+            if (killUnit.type == UnitDB(UNIT_TAURON)) { recallLand = 1; }
+            if (killUnit.type == UnitDB(UNIT_SERENA)) { recallLand = 1; }
+            if (killUnit.type == UnitDB(UNIT_FREYA)) { recallLand = 1; }
+            if (killUnit.type == UnitDB(UNIT_ALORRA)) { recallLand = 1; }
+            if (killUnit.type == UnitDB(UNIT_CENTAURS)) { recallLand = 1; }
+            if (killUnit.type == UnitDB(UNIT_ELVEN_ARCHERS)) { recallLand = 1; }
+            if (killUnit.type == UnitDB(UNIT_MAGE)) { recallLand = 1; }
+            if (killUnit.type == UnitDB(UNIT_KNIGHTS)) { recallLand = 1; }
+            if (killUnit.type == UnitDB(UNIT_PALADINS)) { recallLand = 1; }
+            if (killUnit.type == UnitDB(UNIT_UNICORN)) { recallLand = 1; }
+            if (killUnit.type == UnitDB(UNIT_IRON_GOLEM)) { recallLand = 1; }
+            if (killUnit.type == UnitDB(UNIT_CATAPULT)) { recallLand = 1; }
+            if (killUnit.type == UnitDB(UNIT_STEAM_CANNON)) { recallLand = 1; }
+            if (killUnit.type == UnitDB(UNIT_EFREET)) { recallLand = 1; }
+            if (killUnit.type == UnitDB(UNIT_WRAITH)) { recallLand = 1; }
+            if (killUnit.type == UnitDB(UNIT_HYDRA)) { recallLand = 1; }
+            if (killUnit.type == UnitDB(UNIT_MINOTAUR_WARRIOR)) { recallLand = 1; }
+            if (killUnit.type == UnitDB(UNIT_WAR_TROLL)) { recallLand = 1; }
+            if (killUnit.type == UnitDB(UNIT_GUARDIAN_SPIRIT)) { recallLand = 1; }
+            if (killUnit.type == UnitDB(UNIT_SALAMANDER)) { recallLand = 1; }
+            if (killUnit.type == UnitDB(UNIT_MINION)) { recallLand = 1; }
+            if (killUnit.type == UnitDB(UNIT_CARAVAN)) { recallLand = 1; }
+            if (killUnit.type == UnitDB(UNIT_WAR_MAMMOTH)) { recallLand = 1; }
+            if (killUnit.type == UnitDB(UNIT_STORM_GIANT)) { recallLand = 1; }
+            if (killUnit.type == UnitDB(UNIT_WARRAX)) { recallLand = 1; }
+            if (killUnit.type == UnitDB(UNIT_GREAT_WYRM)) { recallLand = 1; }
+            if (killUnit.type == UnitDB(UNIT_BEHEMOTH)) { recallLand = 1; }
+            if (killUnit.type == UnitDB(UNIT_MALLEUS)) { recallLand = 1; }
+            if (killUnit.type == UnitDB(UNIT_SKELETONS)) { recallLand = 1; }
+            if (killUnit.type == UnitDB(UNIT_DEATH_KNIGHT)) { recallLand = 1; }
+            if (killUnit.type == UnitDB(UNIT_LICH)) { recallLand = 1; }
+            if (killUnit.type == UnitDB(UNIT_LAMP)) { recallLand = 1; }
+            if (killUnit.type == UnitDB(UNIT_WAR_MAGE)) { recallLand = 1; }
+            if (killUnit.type == UnitDB(UNIT_ARCH_MAGE)) { recallLand = 1; }
+            if (killUnit.type == UnitDB(UNIT_DWARF_WARRIOR)) { recallLand = 1; }
+            if (killUnit.type == UnitDB(UNIT_DWARF_CROSSBOW)) { recallLand = 1; }
+            if (killUnit.type == UnitDB(UNIT_DWARF_RUNESMITH)) { recallLand = 1; }
+            if (killUnit.type == UnitDB(UNIT_PRIEST)) { recallLand = 1; }
+            if (killUnit.type == UnitDB(UNIT_CRUSADER)) { recallLand = 1; }
+            if (killUnit.type == UnitDB(UNIT_TEMPLAR)) { recallLand = 1; }
+            if (killUnit.type == UnitDB(UNIT_TREANT)) { recallLand = 1; }
+            if (killUnit.type == UnitDB(UNIT_DRUID)) { recallLand = 1; }
+            if (killUnit.type == UnitDB(UNIT_APPRENTICE)) { recallLand = 1; }
+            if (killUnit.type == UnitDB(UNIT_CRYSTAL_GOLEM)) { recallLand = 1; }
+            if (killUnit.type == UnitDB(UNIT_VAMPIRE)) { recallLand = 1; }
+            if (killUnit.type == UnitDB(UNIT_BONE_GOLEM)) { recallLand = 1; }
+            if (killUnit.type == UnitDB(UNIT_GOBLIN)) { recallLand = 1; }
+            if (killUnit.type == UnitDB(UNIT_ORC)) { recallLand = 1; }
+            if (killUnit.type == UnitDB(UNIT_OGRE)) { recallLand = 1; }
+            if (killUnit.type == UnitDB(UNIT_TROLL)) { recallLand = 1; }
+            if (killUnit.type == UnitDB(UNIT_DROW)) { recallLand = 1; }
+            if (killUnit.type == UnitDB(UNIT_CENTAUR_BOWMAN)) { recallLand = 1; }
+            if (killUnit.type == UnitDB(UNIT_MINOTAUR_CROSSBOW)) { recallLand = 1; }
+            if (killUnit.type == UnitDB(UNIT_SETTLER)) { recallLand = 1; }
+            if (killUnit.type == UnitDB(UNIT_PEASANTS)) { recallLand = 1; }
+            if (killUnit.type == UnitDB(UNIT_CITY)) { recallLand = 1; }
+        }
+        if (recallFound == 1) {
+            if (recallLand == 1) {
+                if (player[0].cities > 0) {
+                    GetCityByIndex(p, 0, tmpCity);
+                    if (CityIsValid(tmpCity)) {
+                        if (GetArmyFromUnit(killUnit, recallArmy)) {
+                            if (recallArmy.size == 1) {
+                                if (MaxCargoSize(killUnit) == 0) {
+                                    if (IsWater(killUnit.location) == 0) {
+                                        if (IsWater(tmpCity.location) == 0) {
+                                            if (Distance(killUnit.location, tmpCity.location) > 0) {
+                                                if (GetUnitsAtLocation(tmpCity.location) == 0) { recallOk = 1; }
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        if (MomMagicCur[p] < 10) {
+            Message(p, 'MomNotEnoughMana');
+        } elseif (recallOk == 1) {
+            MomMagicCur[p] = MomMagicCur[p] - 10;
+            Event:Teleport(recallArmy, tmpCity.location);
+            Message(p, 'MomRecallDone');
+        } else {
+            Message(p, 'MomRecallBlocked');
+        }
     } elseif (spellId == 68) {
         // Aura of Majesty (global_enchant) - cost 40
         MomMagicCur[p] = MomMagicCur[p] - 40;
@@ -595,28 +706,7 @@ int_f MomCastSpell(int_t p, int_t spellId)
         Message(p, 'MomSpellCast');
     } elseif (spellId == 78) {
         // Stasis (instant_damage) - cost 37
-        // BOUND to UNIT_STORM_DRAKE (range 2)
-        boundFound = 0;
-        if (tgtFound == 1) {
-            for (uIdx = 0; uIdx < numUnits; uIdx = uIdx + 1) {
-                GetUnitByIndex(p, uIdx, scanUnit);
-                if (scanUnit.type == UnitDB(UNIT_STORM_DRAKE)) {
-                    if (Distance(scanUnit.location, tgtLoc) <= 2) {
-                        boundFound = 1;
-                    }
-                }
-            }
-        }
-        if (boundFound == 1) {
-            MomMagicCur[p] = MomMagicCur[p] - 37;
-            CreateUnit(p, UnitDB(UNIT_PHANTOM_WARRIORS), tgtLoc, 0);
-            Message(p, 'MomSpellCast');
-        } elseif (tgtFound == 1) {
-            MomMagicCur[p] = MomMagicCur[p] - 37;
-            Message(p, 'MomNoRequiredUnit');
-        } else {
-            Message(p, 'MomNoTargetInRange');
-        }
+        BeginTargetMode("MomStasisTarget");
     } elseif (spellId == 79) {
         // Storm Giant (summon) - cost 75
         MomMagicCur[p] = MomMagicCur[p] - 75;
@@ -1813,3 +1903,112 @@ messagebox 'MomSpellResisted' {
     Show();
     Text(ID_MOM_MSG_SPELL_RESISTED);
 }
+
+// R144 STASIS BEGIN
+// Stasis: immobilize units at clicked tile until owner's next turn (GENERATED)
+messagebox 'MomStasisTarget' {
+    int_t sp;
+    int_t ci;
+    int_t cellCount;
+    int_t marked;
+    unit_t targetUnit;
+    sp = player[0];
+    cellCount = GetUnitsAtLocation(location[0]);
+    marked = 0;
+    if (MomMagicCur[sp] < 37) {
+        Message(sp, 'MomNotEnoughMana');
+    } else {
+        for (ci = 0; ci < cellCount; ci = ci + 1) {
+            GetUnitFromCell(location[0], ci, targetUnit);
+            if (UnitHasUserFlag(targetUnit, 9) != 1) {
+                SetUnitUserFlag(targetUnit, 9);
+                marked = marked + 1;
+            }
+        }
+        if (marked > 0) {
+            MomMagicCur[sp] = MomMagicCur[sp] - 37;
+
+            Message(sp, 'MomStasisDone');
+        } else {
+            Message(sp, 'MomStasisEmpty');
+        }
+    }
+}
+
+messagebox 'MomStasisDone' {
+    Show();
+    Text(ID_MOM_STASIS_DONE);
+}
+messagebox 'MomStasisEmpty' {
+    Show();
+    Text(ID_MOM_STASIS_EMPTY);
+}
+HandleEvent(BeginTurnUnit) 'MomStasisTurn' post {
+    if (UnitHasUserFlag(unit[0], 8) == 1) { ClearUnitUserFlag(unit[0], 8); }
+    if (UnitHasUserFlag(unit[0], 9) == 1) {
+        ClearUnitUserFlag(unit[0], 9);
+        SetUnitUserFlag(unit[0], 8);
+    }
+}
+HandleEvent(MoveOrder) 'MomStasisMoveOrder' pre {
+    int_t i;
+    unit_t u;
+    army_t a;
+    a = army[0];
+    for (i = 0; i < a.size; i = i + 1) {
+        GetUnitFromArmy(a, i, u);
+        if (UnitHasUserFlag(u, 8) == 1) { return STOP; }
+    }
+}
+HandleEvent(MoveToOrder) 'MomStasisMoveToOrder' pre {
+    int_t i;
+    unit_t u;
+    army_t a;
+    a = army[0];
+    for (i = 0; i < a.size; i = i + 1) {
+        GetUnitFromArmy(a, i, u);
+        if (UnitHasUserFlag(u, 8) == 1) { return STOP; }
+    }
+}
+HandleEvent(MoveArmy) 'MomStasisMoveArmy' pre {
+    int_t i;
+    unit_t u;
+    army_t a;
+    a = army[0];
+    for (i = 0; i < a.size; i = i + 1) {
+        GetUnitFromArmy(a, i, u);
+        if (UnitHasUserFlag(u, 8) == 1) { return STOP; }
+    }
+}
+HandleEvent(MoveIntoTransport) 'MomStasisMoveIntoTransport' pre {
+    int_t i;
+    unit_t u;
+    army_t a;
+    a = army[0];
+    for (i = 0; i < a.size; i = i + 1) {
+        GetUnitFromArmy(a, i, u);
+        if (UnitHasUserFlag(u, 8) == 1) { return STOP; }
+    }
+}
+HandleEvent(Battle) 'MomStasisBattle' pre {
+    int_t i;
+    unit_t u;
+    army_t a;
+    a = army[0];
+    for (i = 0; i < a.size; i = i + 1) {
+        GetUnitFromArmy(a, i, u);
+        if (UnitHasUserFlag(u, 8) == 1) { return STOP; }
+    }
+}
+// R144 STASIS END
+
+// R145 RECALL BEGIN
+messagebox 'MomRecallDone' {
+    Show();
+    Text(ID_MOM_RECALL_DONE);
+}
+messagebox 'MomRecallBlocked' {
+    Show();
+    Text(ID_MOM_RECALL_BLOCKED);
+}
+// R145 RECALL END

@@ -3260,7 +3260,6 @@ Food Hunger: {UnitDB(UnitRecord[0]).FoodHunger}
 [UNIT_STORM_DRAKE_GAMEPLAY]
 <c:245,240,225><h:0,0,0>Storm Drake: attack 65, defense 66, 50 hit points, firepower 4. Moves 5 tiles per turn and sees 2 tiles. Costs 4000 production to build. Requires <L:DATABASE_ADVANCES,ADVANCE_SORCERY_MASTER>Sorcery Master<e>.
 
-Signature Spell: Stasis (deploys Phantom Warriors at a city within 2 tiles).
 [END]
 [UNIT_STORM_DRAKE_HISTORICAL]
 <c:245,240,225><h:0,0,0>The Storm Drake is represented here as a proxy unit while the final MoM art swap is in progress.
@@ -7302,4 +7301,9 @@ Conservation
 [TILEIMP_TRADING_POST_HISTORICAL]
 <c:245,240,225><h:0,0,0>A shed, a scale and an agreed price, at the point where two peoples find it easier to deal than to raid.
 [END]
-
+[CONCEPT_SPELL_STASIS_GAMEPLAY]
+<c:245,240,225><h:0,0,0>Stasis costs 37 mana. Click a tile to mark its units. Each loses normal movement and direct battles for its next owner turn; a mixed army is blocked while grouped. No upkeep. Pending and active marks vanish on reload. Forced movement and transported passengers are not covered; bombardment remains possible. The source resistance rolls and Disenchant True are not supported.
+[END]
+[CONCEPT_SPELL_WORD_OF_RECALL_GAMEPLAY]
+<c:245,240,225><h:0,0,0>Word of Recall costs 10 mana. Returns your selected single land unit to your first city. The city must be empty and on a different land tile. Transport units and transported units are ineligible. The first city is a proxy for the summoning circle. No upkeep or combat effect. The instant move persists on save/reload.
+[END]
