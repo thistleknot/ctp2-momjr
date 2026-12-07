@@ -27,6 +27,8 @@ IMPROVE_GRANARY {
 	Upkeep 1
 	FoodPercent 0.1
 	StarvationProtection 2
+	RaiseOvercrowdingLevel 2
+	RaiseMaxPopulation 2
 }
 
 IMPROVE_TEMPLE {
@@ -38,6 +40,15 @@ IMPROVE_TEMPLE {
 	HappyInc 1
 	IsReligious
 	Cathedral
+}
+
+IMPROVE_SAWMILL {
+	DefaultIcon ICON_IMPROVE_SAWMILL
+	Description DESCRIPTION_IMPROVE_SAWMILL
+	EnableAdvance ADVANCE_CONSTRUCTION
+	ProductionCost 370
+	Upkeep 2
+	ProductionPercent 0.25
 }
 
 IMPROVE_LIBRARY {
@@ -81,6 +92,17 @@ IMPROVE_AQUEDUCT {
 	RaiseMaxPopulation 14
 }
 
+IMPROVE_FORESTERS_GUILD {
+	DefaultIcon ICON_IMPROVE_FORESTERS_GUILD
+	Description DESCRIPTION_IMPROVE_FORESTERS_GUILD
+	EnableAdvance ADVANCE_SEA_MASTERY
+	ProductionCost 1350
+	Upkeep 2
+	FoodPercent 0.15
+	ProductionPercent 0.25
+	PrerequisiteBuilding IMPROVE_SAWMILL
+}
+
 IMPROVE_CATHEDRAL {
 	DefaultIcon ICON_IMPROVE_CATHEDRAL
 	Description DESCRIPTION_IMPROVE_CATHEDRAL
@@ -101,6 +123,15 @@ IMPROVE_UNIVERSITY {
 	SciencePercent 0.15
 }
 
+IMPROVE_MINERS_GUILD {
+	DefaultIcon ICON_IMPROVE_MINERS_GUILD
+	Description DESCRIPTION_IMPROVE_MINERS_GUILD
+	EnableAdvance ADVANCE_BRONZE_WORKING
+	ProductionCost 440
+	Upkeep 3
+	ProductionPercent 0.5
+}
+
 IMPROVE_COLOSSEUM {
 	DefaultIcon ICON_IMPROVE_COLOSSEUM
 	Description DESCRIPTION_IMPROVE_COLOSSEUM
@@ -118,6 +149,29 @@ IMPROVE_MECHANICIANS_GUILD {
 	Upkeep 4
 	ProductionPercent 0.15
 	AllowGrunts
+}
+
+IMPROVE_SHIPWRIGHTS_GUILD {
+	DefaultIcon ICON_IMPROVE_SHIPWRIGHTS_GUILD
+	Description DESCRIPTION_IMPROVE_SHIPWRIGHTS_GUILD
+	EnableAdvance ADVANCE_SEAFARING
+	ProductionCost 620
+	Upkeep 1
+	CoastalBuilding
+	EnablesSeaVeterans
+}
+
+IMPROVE_FARMERS_MARKET {
+	DefaultIcon ICON_IMPROVE_FARMERS_MARKET
+	Description DESCRIPTION_IMPROVE_FARMERS_MARKET
+	EnableAdvance ADVANCE_CURRENCY
+	ProductionCost 370
+	Upkeep 2
+	FoodPercent 0.2
+	FoodVat 2
+	RaiseOvercrowdingLevel 3
+	RaiseMaxPopulation 3
+	PrerequisiteBuilding IMPROVE_GRANARY
 }
 
 IMPROVE_XPOWER_PLANT {

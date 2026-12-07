@@ -39,3 +39,9 @@ import:
 
 - `C:\Users\user\Documents\wiki\games\ctp2\mom min maxing.txt`
 - MoM wiki buildings pages (~35 articles)
+
+## Status (2026-12-07)
+
+- **SHIPPED (`mana_economy`):** Single source for pool (200), upkeep, base/pop/node generation, school and summon percentages, building bonuses, and summon price curve (`summon_price_base` + `summon_price_rung_step` * rung). `gate_mana_upkeep.py` assertion 15 enforces policy/SLIC parity and the 200-pool anchor.
+- **SHIPPED (Terrain-Gating & Build-Chains):** Imported Phase 2 `buildings_wiki.csv` (`d213b09`); wired `Sawmill`, `Foresters' Guild`, `Miners' Guild`, `Shipwrights' Guild`, and `Farmers' Market` into `improvements.csv` (`cell_index < 40`), `building_uniticon.csv`, `gl_descriptions.csv`; added `PrerequisiteBuilding` (`IMPROVE_SAWMILL` -> `Foresters' Guild`, `IMPROVE_GRANARY` -> `Farmers' Market`) to `tools/ctp2_generator.py`; regenerated `scen0000/default/gamedata/mom_gating.slc`, `buildings.txt`, and `mom.zip` (685 files).
+- **SHIPPED (Food/Growth Rebalance):** `Granary` (`FoodPercent 0.1; StarvationProtection 2; RaiseOvercrowdingLevel 2; RaiseMaxPopulation 2`), `Farmers' Market` (`FoodPercent 0.2; FoodVat 2; RaiseOvercrowdingLevel 3; RaiseMaxPopulation 3; PrerequisiteBuilding IMPROVE_GRANARY`), `Foresters' Guild` (`FoodPercent 0.15; ProductionPercent 0.25; PrerequisiteBuilding IMPROVE_SAWMILL`). Live in-game playtest remains open.
