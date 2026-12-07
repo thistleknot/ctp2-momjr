@@ -338,7 +338,7 @@
     "_doc": "Phase 3 QoL: research pacing ensures mid-tier magic is reachable by turn 50-80. Tuned via advance_cost_bands.csv (already generator-owned since v4.1.0).",
     "target_mid_magic_turn": 60,
     "target_late_magic_turn": 120,
-    "_status": "PENDING: needs in-game calibration after Phase 0 verify"
+    "_status": "NOT TESTED (2026-12-07): no in-game science-per-turn measurement exists, so the cost bands were left unchanged. Calibrate against a recorded turn-by-turn research log before editing advance_cost_bands.csv."
   },
   "sprite_overrides": [
     "SPRITE_SETTLER",
