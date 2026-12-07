@@ -65,17 +65,17 @@ import:
 - Food/growth chain rebalanced (Granary, Farmer's Market, Sawmill, Foresters' Guild).
 - `gate_mana_upkeep.py` extended to assert policy-sourced dials preserve ANCHOR-200.
 
-## Phase 2 — Wiki Corpus Import (PENDING)
+## Phase 2 — Wiki Corpus Import (DATA IMPORTED 2026-12-07; spellbook shipped; prose not imported)
 
-- Import pipeline reads `index.json` from :Wiki-Corpus:, extracts per bucket:
-  - Spells/enchantments (~50+) → `spells.csv`
-  - Heroes (~45) → `heroes.csv`
-  - Buildings (~35) → fold into `improvements.csv` with `terrain_prereq`
-  - Race units (per-race rosters) → `units.csv`
-  - Terrain specials (~21) → terrain tables
-  - Minerals/goods (~12) → goods tables
-  - Encounter sites (~9) → ruins/goody-hut content
-  - Retorts (~2+) → captured as data (no CTP2 home yet)
+- Import pipeline reads the :Wiki-Corpus: (`index.json` to find pages, `p/<slug>.html` for tables), extracts per bucket. Bucket CSVs are control-plane data linked by crosswalk columns, never rows appended to generator inputs (detail and counts: `mom-wiki-import.spec.md`):
+  - Spells/enchantments (214) → `spells.csv` (the one generator input)
+  - Heroes (35) → `heroes.csv`, crosswalk `ctp2_unit`
+  - Buildings (33) → `buildings_wiki.csv` with `terrain_prereq` / `terrain_closure`, crosswalk `ctp2_improvement`; Phase 1 reads it to set `improvements.csv` `terrain_prereq`
+  - Race units (118) → `race_units_wiki.csv`, crosswalk `ctp2_unit`
+  - Terrain specials (20) → `terrain_specials_wiki.csv`
+  - Minerals/goods (11) → `minerals_wiki.csv`
+  - Encounter sites (19) → `encounter_sites_wiki.csv`
+  - Retorts (18) → `retorts_wiki.csv` (no CTP2 home yet)
 - :Spellbook: rebuilt: paged UI driven off `spells.csv` instead of two hand-wired buttons.
   - Given spells.csv with 40 Life spells, When player opens Life spellbook, Then pages show 5 spells at a time with navigation.
 - Spell effect_kinds: `summon`, `unit_enchant`, `city_enchant`, `global_enchant`, `instant_damage`, `dispel`. Others masked but imported.

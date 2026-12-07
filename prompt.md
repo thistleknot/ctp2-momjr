@@ -11,7 +11,7 @@ Released: **v4.0.0** (tag `xxvA.0.0xx` / see `CHANGELOG.md`).
 |---|-------|--------|
 | 0 | Call-depth spike — flat dispatcher verified | **CLOSED** |
 | 1 | Min-maxing — terrain-gated buildings + mana constants → policy | **next** |
-| 2 | Import the MoM corpus (spells + units/heroes/buildings/terrain) from the wiki mirror | **partially done** (spells.csv + paged spellbook shipped) |
+| 2 | Import the MoM corpus (spells + units/heroes/buildings/terrain) from the wiki mirror | **data imported** (all 8 bucket CSVs gated; spells.csv + paged spellbook shipped; prose not imported) |
 | 3 | 2022-review QoL pass | pending |
 | 4 | Retune mana economy with spells in it | pending |
 
@@ -39,7 +39,7 @@ The wiki import pipeline produced `spells.csv` (216 spells, all 5 spheres + arca
 - Research gating: rarity tiers locked behind sphere ladder rung + `MomSpellHandRarity[]` roll.
 - The old `MomMsgSpellbook` / `MomMsgSpellbookChaos` alertboxes redirect into the per-sphere hub page 1.
 
-Remaining Phase 2 buckets (heroes, race-units, buildings, terrain specials, minerals, encounter sites) are NOT yet imported.
+The remaining Phase 2 data buckets were imported 2026-12-07 (heroes, race units, buildings, terrain specials, minerals, encounter sites, retorts); see `docs/reference/wiki-import.md`. They are control-plane data only; nothing new reaches gamedata. Mechanics prose is not imported.
 
 ---
 

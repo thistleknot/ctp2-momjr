@@ -338,6 +338,12 @@
     "target_late_magic_turn": 120,
     "_status": "PENDING: needs in-game calibration after Phase 0 verify"
   },
+  "wiki_import": {
+    "_doc": "Phase 2 wiki corpus import (mom-wiki-import.spec.md). Every bucket CSV under momjr_csv/ written by tools/wiki_import is control-plane DATA. generator_inputs lists the only ones ctp2_generator.py may read; promoting another bucket into gamedata is an edit here plus a generator change, tested alone. gate_wiki_import.py fails if the generator names a bucket CSV missing from this list.",
+    "generator_inputs": [
+      "spells.csv"
+    ]
+  },
   "sprite_overrides": [
     "SPRITE_SETTLER",
     "SPRITE_CATAPULT",
