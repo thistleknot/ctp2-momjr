@@ -1,5 +1,13 @@
 # Spell Effects Specification
 
+## Current delivery limitation — compact summon dispatcher (2026-12-07)
+
+The compact spell dispatcher creates Sprites and War Bears directly. These casts
+do not register the created units in the shared summon-upkeep ledger. The R12
+ledger requirement remains open until that dispatcher is integrated with a
+verified upkeep path. Sprite movement and upkeep require in-game verification.
+The compact Path Finding spell branch charges mana and reports success without setting its engine flag, so Forester's 50-point precedence remains an engine contract unverified through this branch's spellbook.
+
 Status: ACTIVE
 Disposition: 37 spell behavior elements remain open. R141 implements Wind Mastery as a saved net transport movement allowance effect with 5-mana upkeep and unpaid expiry; CTP2 uses positive cargo capacity as the transport proxy and does not alter tactical combat movement. Live movement, competing-caster, upkeep, expiry, and reload checks remain open. R140 implements Planar Seal as a saved, 5-mana-upkeep global block on Planar Travel Step; because CTP2 has one overland map and no separate plane boundary, all Step teleports are blocked while active, including the caster's. Haste and Host remain unaffected; live cast, scope, upkeep, expiry, and reload checks remain open. R139 implements Aura of Majesty as a bounded AI-regard proxy using native `ChangeGlobalRegard` events; scenario-regard decay and the absence of treaty/displayed-attitude effects are disclosed, and live diplomacy checks remain open. R138 implements Nature Awareness through persistent owner state and CTP2 Global Radar, with one-map and visibility limitations disclosed; live behavior remains open. R137 implements Charm of Life as a save-persistent owner-wide +25% unit-level HP proxy (minimum +1, rounded up), with immediate and future-unit application, upkeep, and unpaid expiry; CTP2 does not reproduce the source per-figure calculation. R136 confirms Holy Arms' owner state persists through save/reload. R134 implements a bounded Holy Arms effect. R131 implements a bounded Wall of Fire city-tile melee proxy using city-typed runtime user flags; source-boundary fidelity and live checks remain open. R129 implements a bounded Cloak of Fear melee-suppression proxy; CTP2 has no imported MoM base-resistance stat or source figure count, and live behavior remains open. R128 implements a bounded Immolation melee-triggered fire-damage proxy; Fire Resistance is not modeled. R123 implements bounded Invisibility attack-strength effects; R125 implements bounded Wraith Form movement/direct-attack immunity; R122 implements bounded True Sight detection. No game was launched.
 

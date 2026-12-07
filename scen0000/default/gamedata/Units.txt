@@ -305,6 +305,8 @@ UNIT_WARBEARS {
       Sound SOUND_ID_REFORM_CITY
       Effect SPECEFFECT_REFORMCITY
    }
+   Forester
+   MoveBonus 100
 }
 
 UNIT_WARLOCK {
@@ -720,6 +722,8 @@ UNIT_ALORRA {
       Effect SPECEFFECT_REFORMCITY
    }
    CantBuild
+   Forester
+   MoveBonus 100
 }
 
 UNIT_CENTAURS {
@@ -771,6 +775,7 @@ UNIT_CENTAURS {
       Sound SOUND_ID_REFORM_CITY
       Effect SPECEFFECT_REFORMCITY
    }
+   MoveBonus 100
 }
 
 UNIT_ELVEN_ARCHERS {
@@ -822,6 +827,8 @@ UNIT_ELVEN_ARCHERS {
       Sound SOUND_ID_REFORM_CITY
       Effect SPECEFFECT_REFORMCITY
    }
+   Forester
+   MoveBonus 100
 }
 
 UNIT_MAGE {
@@ -1694,6 +1701,7 @@ UNIT_WAR_TROLL {
       Sound SOUND_ID_REFORM_CITY
       Effect SPECEFFECT_REFORMCITY
    }
+   MoveBonus 100
 }
 
 UNIT_GARGOYLE {
@@ -1788,6 +1796,7 @@ UNIT_GUARDIAN_SPIRIT {
       Sound SOUND_ID_REFORM_CITY
       Effect SPECEFFECT_REFORMCITY
    }
+   MoveBonus 100
 }
 
 UNIT_COCKATRICE {
@@ -2121,6 +2130,7 @@ UNIT_WAR_MAMMOTH {
       Sound SOUND_ID_REFORM_CITY
       Effect SPECEFFECT_REFORMCITY
    }
+   MoveBonus 100
 }
 
 UNIT_STORM_GIANT {
@@ -3293,6 +3303,7 @@ UNIT_TREANT {
       Sound SOUND_ID_REFORM_CITY
       Effect SPECEFFECT_REFORMCITY
    }
+   MoveBonus 100
 }
 
 UNIT_DRUID {
@@ -3642,6 +3653,7 @@ UNIT_GOBLIN {
       Sound SOUND_ID_REFORM_CITY
       Effect SPECEFFECT_REFORMCITY
    }
+   MoveBonus 100
 }
 
 UNIT_ORC {
@@ -3693,6 +3705,7 @@ UNIT_ORC {
       Sound SOUND_ID_REFORM_CITY
       Effect SPECEFFECT_REFORMCITY
    }
+   MoveBonus 100
 }
 
 UNIT_OGRE {
@@ -3795,6 +3808,7 @@ UNIT_TROLL {
       Sound SOUND_ID_REFORM_CITY
       Effect SPECEFFECT_REFORMCITY
    }
+   MoveBonus 100
 }
 
 UNIT_DROW {
@@ -3846,6 +3860,7 @@ UNIT_DROW {
       Sound SOUND_ID_REFORM_CITY
       Effect SPECEFFECT_REFORMCITY
    }
+   MoveBonus 100
 }
 
 UNIT_CENTAUR_BOWMAN {
@@ -3897,6 +3912,7 @@ UNIT_CENTAUR_BOWMAN {
       Sound SOUND_ID_REFORM_CITY
       Effect SPECEFFECT_REFORMCITY
    }
+   MoveBonus 100
 }
 
 UNIT_MINOTAUR_CROSSBOW {
@@ -4118,3 +4134,48 @@ UNIT_CITY {
 }
 
 
+
+
+UNIT_SPRITES {
+   Description DESCRIPTION_UNIT_SPRITES
+   DefaultIcon ICON_UNIT_SPRITES
+   DefaultSprite SPRITE_AIR_ELEMENTAL
+   Category UNIT_CATEGORY_AERIAL
+   Attack 12
+   Defense 21
+   ZBRangeAttack 0
+   Firepower 1
+   Armor 1
+   MaxHP 20
+   ShieldCost 150
+   PowerPoints 100
+   ShieldHunger 0
+   GoldHunger 0
+   FoodHunger 0
+   MaxMovePoints 200
+   VisionRange 2
+   EnableAdvance ADVANCE_NATURE_MAGIC
+   ActiveDefenseRange 0
+   LossMoveToDmgNone
+   MaxFuel 0
+   CantCaptureCity
+   DeathEffectsHappy
+   SoundSelect1 SOUND_SELECT1_FIGHTER
+   SoundSelect2 SOUND_SELECT2_FIGHTER
+   SoundMove SOUND_MOVE_FIGHTER
+   SoundAcknowledge SOUND_ACKNOWLEDGE_FIGHTER
+   SoundCantMove SOUND_CANTMOVE_FIGHTER
+   SoundAttack SOUND_ATTACK_FIGHTER
+   SoundWork SOUND_WORK_FIGHTER
+   SoundVictory SOUND_VICTORY_FIGHTER
+   SoundDeath SOUND_DEATH_FIGHTER
+
+   CanAttack: Land
+   CanAttack: Mountain
+   CanAttack: Air
+   CanSee: Standard
+   MovementType: Air
+   Size: Small
+   VisionClass: Standard
+   Forester
+}

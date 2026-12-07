@@ -2331,7 +2331,7 @@ Food Hunger: {UnitDB(UnitRecord[0]).FoodHunger}
 <c:245,240,225><h:0,0,0>Warbears: attack 16, defense 35, 35 hit points, firepower 1. Moves 1 tile per turn and sees 2 tiles. Costs 350 production to build. Requires <L:DATABASE_ADVANCES,ADVANCE_NATURE_MAGIC>Nature Magic<e>. This unit can entrench for a defensive bonus, can expel enemy units without killing them, can pillage tile improvements, can raid trade routes and exerts martial law in a city.
 [END]
 [UNIT_WARBEARS_HISTORICAL]
-<c:245,240,225><h:0,0,0>The Warbears is represented here as a proxy unit while the final MoM art swap is in progress.
+<c:245,240,225><h:0,0,0>War Bears are basic Nature melee creatures in Master of Magic. Their Forester ability makes them useful forest scouts and lets them guide other units through forests.
 [END]
 [UNIT_WARLOCK_PREREQ]
 <c:245,240,225><h:0,0,0>Requires:
@@ -2517,7 +2517,7 @@ Food Hunger: {UnitDB(UnitRecord[0]).FoodHunger}
 <c:245,240,225><h:0,0,0>Alorra: attack 49, defense 12, 20 hit points, firepower 1. Moves 2 tiles per turn and sees 2 tiles. Costs 2910 production to build. Requires <L:DATABASE_ADVANCES,ADVANCE_NATURE_WIZARD>Nature Wizard<e>. This unit can entrench for a defensive bonus, can expel enemy units without killing them, can pillage tile improvements, can raid trade routes and exerts martial law in a city.
 [END]
 [UNIT_ALORRA_HISTORICAL]
-<c:245,240,225><h:0,0,0>The Alorra is represented here as a proxy unit while the final MoM art swap is in progress.
+<c:245,240,225><h:0,0,0>Alorra is an Elven Archer. Her Forester ability allows eligible units in her current army to enter forest for 100 movement points per tile. Path Finding takes precedence at 50 points.
 [END]
 [UNIT_CENTAURS_PREREQ]
 <c:245,240,225><h:0,0,0>Requires:
@@ -2563,7 +2563,7 @@ Food Hunger: {UnitDB(UnitRecord[0]).FoodHunger}
 <c:245,240,225><h:0,0,0>Elven Archers: attack 19, defense 10, 10 hit points, firepower 1. Moves 1 tile per turn and sees 2 tiles. Costs 460 production to build. Requires <L:DATABASE_ADVANCES,ADVANCE_PANTHEISM>Pantheism<e>. This unit can entrench for a defensive bonus, can expel enemy units without killing them, can pillage tile improvements, can raid trade routes and exerts martial law in a city.
 [END]
 [UNIT_ELVEN_ARCHERS_HISTORICAL]
-<c:245,240,225><h:0,0,0>The Elven Archers is represented here as a proxy unit while the final MoM art swap is in progress.
+<c:245,240,225><h:0,0,0>Elven Archers are High Elf bowmen. Their Forester ability allows eligible units in their current army to enter forest for 100 movement points per tile. Path Finding takes precedence at 50 points.
 [END]
 [UNIT_MAGE_PREREQ]
 <c:245,240,225><h:0,0,0>Requires:
@@ -7303,3 +7303,33 @@ Conservation
 <c:245,240,225><h:0,0,0>A shed, a scale and an agreed price, at the point where two peoples find it easier to deal than to raid.
 [END]
 
+
+[UNIT_SPRITES_PREREQ]
+<c:245,240,225><h:0,0,0>Sprites are created by the Nature spell and cannot be built in cities.
+[END]
+
+[UNIT_SPRITES_STATISTICS]
+<c:245,240,225><h:0,0,0>Attack: {UnitDB(UnitRecord[0]).Attack / 100}
+Ranged: {UnitDB(UnitRecord[0]).ZBRangeAttack}
+Defense: {UnitDB(UnitRecord[0]).Defense / 100}
+Armor: {UnitDB(UnitRecord[0]).Armor / 100}
+Damage: {UnitDB(UnitRecord[0]).Firepower}
+Vision: {UnitDB(UnitRecord[0]).VisionRange}
+Movement: {UnitDB(UnitRecord[0]).MaxMovePoints / 10000}
+Max HP: {UnitDB(UnitRecord[0]).MaxHP}
+Costs: {UnitDB(UnitRecord[0]).ShieldCost}
+Upkeep: {UnitDB(UnitRecord[0]).ShieldHunger} Shields
+Food Hunger: {UnitDB(UnitRecord[0]).FoodHunger}
+[END]
+
+[UNIT_SPRITES_GAMEPLAY]
+<c:245,240,225><h:0,0,0>Sprites are spell-only flying scouts with two moves per turn. Their Forester ability lets eligible members of their current army enter forest for 100 movement points per tile. Path Finding takes precedence at 50 points.
+[END]
+
+[UNIT_SPRITES_HISTORICAL]
+<c:245,240,225><h:0,0,0>Spell-only unit; it cannot be built in cities. Source Sprites have four figures and Ranged Attack x4; these figures and repeated ranged attacks are not mechanically reproduced in CTP2. The unit uses temporary Air Elemental icon and sprite art.
+[END]
+
+[UNIT_SPRITES_SUMMARY]
+<c:245,240,225><h:0,0,0>Summary of Sprites.
+[END]

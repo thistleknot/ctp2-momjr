@@ -81,6 +81,7 @@ int_f mod_CanCityBuildUnit(city_t theCity, int_t theUnit)
 {
     // VESSELS -- 1, never buildable by anyone
     if (theUnit == UnitDB(UNIT_LAMP)
+    || theUnit == UnitDB(UNIT_SPRITES)
     ) { return 0; }
     // DWARVES -- terrain-gated: hill/mountain cities only
     if (theUnit == UnitDB(UNIT_DWARF_WARRIOR)

@@ -69,6 +69,21 @@ its summon upkeep.
 | R12 | `UNIT_SPRITES` shall be spell-only, enter the shared summon-upkeep ledger only after successful creation, and appear in neither city-build nor AI unit-build lists. |
 | R13 | `UNIT_SPRITES` shall keep its own `ICON_UNIT_SPRITES` Great Library link while that icon record points to the existing Air Elemental icon image. |
 
+## Current rule — source-backed Forester carriers (2026-12-07)
+
+Alorra, Elven Archers, Warbears, and Sprites carry Forester. The offline MoM
+Forester roster names Alorra, Longbowmen, War Bears, and Sprites. Elven Archers
+represent the High Elf Longbowmen in this roster. Centaurs retain their separate
+natural-terrain movement rule. Unicorns have tactical Teleporting in the source,
+and Stag Beetle has no current unit record.
+
+| Requirement | Contract |
+|---|---|
+| R14 | The generator shall emit `Forester` in Alorra's and Elven Archers' unit records. |
+| R15 | When a current army contains a Forester, the system shall charge eligible members 100 movement points to enter forest. |
+| R16 | When Path Finding applies, the system shall charge its 50-point forest entry cost. |
+| R17 | When the Great Library describes Alorra or Elven Archers, it shall identify their forest guidance. |
+
 R121 added `Floating Island` as an 83rd live unit record, preserving the Airship record. R132 adds Sprites as the 84th. Floating Island is a spell-only, noncombat Air transport with capacity for eight small/medium/large land units. It currently reuses Airship icon/sprite and fighter sound identifiers. Its icon/sprite mismatch remains open for dedicated art; audition the inherited sounds under Sweep F.
 
 `unit_factions.csv` is a review catalog, not the runtime gate authority. Its live

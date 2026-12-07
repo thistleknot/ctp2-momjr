@@ -302,7 +302,7 @@ int_f MomCastSpell(int_t p, int_t spellId)
         // Sprites (summon) - cost 10
         MomMagicCur[p] = MomMagicCur[p] - 10;
         GetCityByIndex(p, 0, tmpCity);
-        CreateUnit(p, UnitDB(UNIT_GUARDIAN_SPIRIT), tmpCity.location, 0);
+        CreateUnit(p, UnitDB(UNIT_SPRITES), tmpCity.location, 0);
         Message(p, 'MomSpellCast');
     } elseif (spellId == 35) {
         // Stone Skin (unit_enchant) - cost 10
