@@ -298,3 +298,187 @@ messagebox 'MomMsgLampLost' {
     Text(ID_MOM_MSG_LAMP_LOST);
     Button(ID_BUTTON_CLOSE) { Kill(); }
 }
+
+// ---------------------------------------------------------------------------
+// MOD-5: Fame-Gated Hero, Mercenary & Merchant Offers
+// ---------------------------------------------------------------------------
+HandleEvent(BeginTurn) 'MomHireOffersTick' post {
+    int_t p;
+    int_t offerRoll;
+    int_t unitPick;
+    int_t hRoll;
+    int_t cost;
+    city_t capCity;
+
+    p = player[0];
+    if (p >= 1 && p <= 5 && player[0].cities > 0) {
+        // Fame scales with sphere rung, cities, and campaign progress
+        MomFame[p] = MomSphereRung[p] * 5 + player[0].cities * 4 + g.year / 4;
+
+        if (MomHireCooldown[p] > 0) {
+            MomHireCooldown[p] = MomHireCooldown[p] - 1;
+        }
+
+        if (MomHireCooldown[p] == 0 && g.year >= 6 && Random(100) < 12) {
+            offerRoll = Random(3);
+            if (offerRoll == 0 && MomFame[p] >= 15) {
+                // Fame-gated Hero offer
+                cost = 200;
+                if (MomFame[p] >= 30) { cost = 300; }
+                hRoll = Random(6);
+                unitPick = UnitDB(UNIT_WARLOCK);
+                if (hRoll == 1) { unitPick = UnitDB(UNIT_ARIEL); }
+                elseif (hRoll == 2) { unitPick = UnitDB(UNIT_JAFAR); }
+                elseif (hRoll == 3) { unitPick = UnitDB(UNIT_TAURON); }
+                elseif (hRoll == 4) { unitPick = UnitDB(UNIT_SERENA); }
+                elseif (hRoll == 5) { unitPick = UnitDB(UNIT_FREYA); }
+                if (MomFame[p] >= 30) {
+                    if (Random(2) == 0) { unitPick = UnitDB(UNIT_WARRAX); }
+                    else { unitPick = UnitDB(UNIT_MALLEUS); }
+                }
+
+                if (player[0].gold >= cost) {
+                    MomHireCooldown[p] = 10;
+                    if (IsHumanPlayer(p)) {
+                        MomOfferType[p] = 1;
+                        MomOfferUnit[p] = unitPick;
+                        MomOfferCost[p] = cost;
+                        MomOfferCostDisp = cost;
+                        MomOfferFameDisp = MomFame[p];
+                        Message(p, 'MomMsgOfferHero');
+                    } else {
+                        GetCityByIndex(player[0], 0, capCity);
+                        if (CityIsValid(capCity)) {
+                            AddGold(p, -cost);
+                            CreateUnit(p, unitPick, capCity.location, 0);
+                        }
+                    }
+                }
+            } elseif (offerRoll == 1) {
+                // Mercenary offer
+                cost = 120;
+                hRoll = Random(5);
+                unitPick = UnitDB(UNIT_DWARF_WARRIOR);
+                if (hRoll == 1) { unitPick = UnitDB(UNIT_CENTAURS); }
+                elseif (hRoll == 2) { unitPick = UnitDB(UNIT_ELVEN_ARCHERS); }
+                elseif (hRoll == 3) { unitPick = UnitDB(UNIT_MINOTAUR_WARRIOR); }
+                elseif (hRoll == 4) { unitPick = UnitDB(UNIT_OGRE); }
+
+                if (player[0].gold >= cost) {
+                    MomHireCooldown[p] = 8;
+                    if (IsHumanPlayer(p)) {
+                        MomOfferType[p] = 2;
+                        MomOfferUnit[p] = unitPick;
+                        MomOfferCost[p] = cost;
+                        MomOfferCostDisp = cost;
+                        MomOfferFameDisp = MomFame[p];
+                        Message(p, 'MomMsgOfferMerc');
+                    } else {
+                        GetCityByIndex(player[0], 0, capCity);
+                        if (CityIsValid(capCity)) {
+                            AddGold(p, -cost);
+                            CreateUnit(p, unitPick, capCity.location, 0);
+                        }
+                    }
+                }
+            } elseif (offerRoll == 2) {
+                // Merchant artifact / arcane goods offer
+                cost = 150;
+                if (MomHasLamp[p] == 0 && player[0].gold >= 300) {
+                    cost = 300;
+                    unitPick = UnitDB(UNIT_LAMP);
+                } else {
+                    unitPick = 0;
+                }
+                if (player[0].gold >= cost) {
+                    MomHireCooldown[p] = 10;
+                    if (IsHumanPlayer(p)) {
+                        MomOfferType[p] = 3;
+                        MomOfferUnit[p] = unitPick;
+                        MomOfferCost[p] = cost;
+                        MomOfferCostDisp = cost;
+                        MomOfferFameDisp = MomFame[p];
+                        Message(p, 'MomMsgOfferMerchant');
+                    } else {
+                        AddGold(p, -cost);
+                        if (unitPick != 0) {
+                            GetCityByIndex(player[0], 0, capCity);
+                            if (CityIsValid(capCity)) {
+                                CreateUnit(p, unitPick, capCity.location, 0);
+                            }
+                        } else {
+                            MomMagicCur[p] = MomMagicCur[p] + 50;
+                            if (MomMagicMax[p] > 0 && MomMagicCur[p] > MomMagicMax[p]) {
+                                MomMagicCur[p] = MomMagicMax[p];
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+alertbox 'MomMsgOfferHero' {
+    Text(ID_MOM_MSG_OFFER_HERO);
+    Button(ID_BUTTON_CLOSE) { Kill(); }
+    Button(ID_MOM_OFFER_ACCEPT) {
+        int_t hp;
+        city_t hCity;
+        Kill();
+        hp = g.player;
+        if (MomOfferType[hp] == 1 && MomOfferUnit[hp] != 0) {
+            GetCityByIndex(hp, 0, hCity);
+            if (CityIsValid(hCity)) {
+                AddGold(hp, -MomOfferCost[hp]);
+                CreateUnit(hp, MomOfferUnit[hp], hCity.location, 0);
+            }
+            MomOfferType[hp] = 0;
+        }
+    }
+}
+
+alertbox 'MomMsgOfferMerc' {
+    Text(ID_MOM_MSG_OFFER_MERC);
+    Button(ID_BUTTON_CLOSE) { Kill(); }
+    Button(ID_MOM_OFFER_ACCEPT) {
+        int_t mp;
+        city_t mCity;
+        Kill();
+        mp = g.player;
+        if (MomOfferType[mp] == 2 && MomOfferUnit[mp] != 0) {
+            GetCityByIndex(mp, 0, mCity);
+            if (CityIsValid(mCity)) {
+                AddGold(mp, -MomOfferCost[mp]);
+                CreateUnit(mp, MomOfferUnit[mp], mCity.location, 0);
+            }
+            MomOfferType[mp] = 0;
+        }
+    }
+}
+
+alertbox 'MomMsgOfferMerchant' {
+    Text(ID_MOM_MSG_OFFER_MERCHANT);
+    Button(ID_BUTTON_CLOSE) { Kill(); }
+    Button(ID_MOM_OFFER_ACCEPT) {
+        int_t ap;
+        city_t aCity;
+        Kill();
+        ap = g.player;
+        if (MomOfferType[ap] == 3) {
+            AddGold(ap, -MomOfferCost[ap]);
+            if (MomOfferUnit[ap] != 0) {
+                GetCityByIndex(ap, 0, aCity);
+                if (CityIsValid(aCity)) {
+                    CreateUnit(ap, MomOfferUnit[ap], aCity.location, 0);
+                }
+            } else {
+                MomMagicCur[ap] = MomMagicCur[ap] + 50;
+                if (MomMagicMax[ap] > 0 && MomMagicCur[ap] > MomMagicMax[ap]) {
+                    MomMagicCur[ap] = MomMagicMax[ap];
+                }
+            }
+            MomOfferType[ap] = 0;
+        }
+    }
+}
