@@ -38,3 +38,141 @@ HandleEvent(BeginTurn) 'MomSphereTurnBlessings' post {
         AddGold(p, turnGold);
     }
 }
+
+// ---------------------------------------------------------------------------
+// MOD-2: MoM Random Events Calendar
+// (et_Good_Moon, et_Bad_Moon, et_New_Mine, et_Population_Boom, et_Plague,
+//  et_Meteor, et_Disjunction)
+// ---------------------------------------------------------------------------
+HandleEvent(BeginTurn) 'MomRandomEventsCalendar' post {
+    int_t p;
+    int_t ev;
+    int_t k;
+    city_t evCity;
+
+    p = player[0];
+    if (p >= 1 && p <= 5) {
+        // Apply active Good Moon / Bad Moon per-turn mana shifts
+        if (MomEventMoonTurns > 0) {
+            if (MomEventMoonState == 1) {
+                if (MomSphere[p] == 1) { MomMagicCur[p] = MomMagicCur[p] + 10; }
+                if (MomSphere[p] == 4) { MomMagicCur[p] = MomMagicCur[p] - 5; }
+            } elseif (MomEventMoonState == 2) {
+                if (MomSphere[p] == 4) { MomMagicCur[p] = MomMagicCur[p] + 10; }
+                if (MomSphere[p] == 1) { MomMagicCur[p] = MomMagicCur[p] - 5; }
+            }
+            if (MomMagicCur[p] < 0) { MomMagicCur[p] = 0; }
+            if (MomMagicMax[p] > 0 && MomMagicCur[p] > MomMagicMax[p]) {
+                MomMagicCur[p] = MomMagicMax[p];
+            }
+        }
+
+        // Global calendar tick once per round
+        if (MomEventLastYear != g.year) {
+            MomEventLastYear = g.year;
+            if (MomEventMoonTurns > 0) {
+                MomEventMoonTurns = MomEventMoonTurns - 1;
+                if (MomEventMoonTurns <= 0) {
+                    MomEventMoonTurns = 0;
+                    MomEventMoonState = 0;
+                }
+            } elseif (g.year >= 6 && Random(100) < 5) {
+                ev = Random(7);
+                if (ev == 0) {
+                    // et_Good_Moon
+                    MomEventMoonState = 1;
+                    MomEventMoonTurns = 4;
+                    if (IsHumanPlayer(g.player)) {
+                        Message(g.player, 'MomMsgEventGoodMoon');
+                    }
+                } elseif (ev == 1) {
+                    // et_Bad_Moon
+                    MomEventMoonState = 2;
+                    MomEventMoonTurns = 4;
+                    if (IsHumanPlayer(g.player)) {
+                        Message(g.player, 'MomMsgEventBadMoon');
+                    }
+                } elseif (ev == 2) {
+                    // et_New_Mine: mineral/gem strike feeding gold & M4 mana
+                    AddGold(p, 100);
+                    MomMagicCur[p] = MomMagicCur[p] + 15;
+                    if (IsHumanPlayer(p)) {
+                        Message(p, 'MomMsgEventNewMine');
+                    }
+                } elseif (ev == 3 && player[0].cities > 0) {
+                    // et_Population_Boom
+                    GetCityByIndex(player[0], 0, evCity);
+                    if (CityIsValid(evCity)) {
+                        Event:AddHappyTimer(evCity, 10, 3, 14);
+                        AddGold(p, 75);
+                        if (IsHumanPlayer(p)) {
+                            Message(p, 'MomMsgEventPopBoom');
+                        }
+                    }
+                } elseif (ev == 4 && player[0].cities > 0) {
+                    // et_Plague
+                    GetCityByIndex(player[0], 0, evCity);
+                    if (CityIsValid(evCity)) {
+                        Event:AddHappyTimer(evCity, 8, -3, 14);
+                        if (IsHumanPlayer(p)) {
+                            Message(p, 'MomMsgEventPlague');
+                        }
+                    }
+                } elseif (ev == 5) {
+                    // et_Meteor: star-metal deposit
+                    AddGold(p, 50);
+                    MomMagicCur[p] = MomMagicCur[p] + 20;
+                    if (IsHumanPlayer(p)) {
+                        Message(p, 'MomMsgEventMeteor');
+                    }
+                } elseif (ev == 6) {
+                    // et_Disjunction: global mana drain
+                    for (k = 1; k <= 5; k = k + 1) {
+                        MomMagicCur[k] = MomMagicCur[k] - 25;
+                        if (MomMagicCur[k] < 0) {
+                            MomMagicCur[k] = 0;
+                        }
+                    }
+                    if (IsHumanPlayer(g.player)) {
+                        Message(g.player, 'MomMsgEventDisjunction');
+                    }
+                }
+            }
+        }
+    }
+}
+
+messagebox 'MomMsgEventGoodMoon' {
+    Text(ID_MOM_MSG_EVENT_GOOD_MOON);
+    Button(ID_BUTTON_CLOSE) { Kill(); }
+}
+
+messagebox 'MomMsgEventBadMoon' {
+    Text(ID_MOM_MSG_EVENT_BAD_MOON);
+    Button(ID_BUTTON_CLOSE) { Kill(); }
+}
+
+messagebox 'MomMsgEventNewMine' {
+    Text(ID_MOM_MSG_EVENT_NEW_MINE);
+    Button(ID_BUTTON_CLOSE) { Kill(); }
+}
+
+messagebox 'MomMsgEventPopBoom' {
+    Text(ID_MOM_MSG_EVENT_POP_BOOM);
+    Button(ID_BUTTON_CLOSE) { Kill(); }
+}
+
+messagebox 'MomMsgEventPlague' {
+    Text(ID_MOM_MSG_EVENT_PLAGUE);
+    Button(ID_BUTTON_CLOSE) { Kill(); }
+}
+
+messagebox 'MomMsgEventMeteor' {
+    Text(ID_MOM_MSG_EVENT_METEOR);
+    Button(ID_BUTTON_CLOSE) { Kill(); }
+}
+
+messagebox 'MomMsgEventDisjunction' {
+    Text(ID_MOM_MSG_EVENT_DISJUNCTION);
+    Button(ID_BUTTON_CLOSE) { Kill(); }
+}
