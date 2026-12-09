@@ -529,3 +529,11 @@ int_t MomSummonCostDisp;     // price the summon arm quotes: 45 + 30*rung.
 
 int_t MomMagicShownTurn[31]; // per-round re-entry latch for the popup (flood safety)
 int_t MomMagicSchoolPct[31]; // per-turn multiplier as integer percent (M2); 0 read as 100
+
+// MOD-1: Conjunctions, Mana Short & Warped Nodes
+int_t MomConjunctionSphere;    // 0 = none, 1..5 = sphere, 6 = Mana Short
+int_t MomConjunctionTurns;     // turns remaining for active conjunction/mana short
+int_t MomConjunctionLastYear;  // round latch so global event ticks once per turn
+int_t MomConjunctionDisp;      // scalar duration for message interpolation
+int_t MomWarpedNodes[31];      // active warped nodes draining -5/node for player p
+int_t MomWarpedTurns[31];      // turns remaining before warped nodes clear

@@ -17,6 +17,7 @@ int_f MomRecalcMagicPerTurn(int_t mp_1)
     int_t upkeep;
     int_t base;
     int_t idx;
+    int_t nodeMana;
     city_t tmpCity;
     location_t cloc;
     location_t nloc;
@@ -84,12 +85,30 @@ int_f MomRecalcMagicPerTurn(int_t mp_1)
             }
         }
     }
-    gen = gen + nodes * 5;   // MANA_NODE_BONUS = 5 per node, before school scaling
+    // MOD-1: Warped nodes drain -5 mana per warped node from the M4 node pool.
+    nodeMana = nodes * 5 - MomWarpedNodes[mp_1] * 5;
+    if (nodeMana < 0) {
+        nodeMana = 0;
+    }
+    gen = gen + nodeMana;
     pct = MomMagicSchoolPct[mp_1];
     if (pct == 0) {
         pct = 100;
     }
     gen = gen * pct / 100;
+
+    // MOD-1: Global Conjunctions (x2 matching sphere, x0.5 others) and Mana Short (x0.5 all).
+    if (MomConjunctionTurns > 0) {
+        if (MomConjunctionSphere == 6) {
+            gen = gen * 50 / 100;
+        } elseif (MomConjunctionSphere >= 1 && MomConjunctionSphere <= 5) {
+            if (MomSphere[mp_1] == MomConjunctionSphere) {
+                gen = gen * 2;
+            } else {
+                gen = gen / 2;
+            }
+        }
+    }
 
     // ---------------------------------------------------------------------
     // UPKEEP (2026-08-01) -- the deduction half of "tally - upkeep".
@@ -555,4 +574,98 @@ HandleEvent(GrantAdvance) 'MomCataclysm' post {
 messagebox 'MomCataclysmMsg' {
     Show();
     Text(ID_MOM_MSG_CATACLYSM);
+}
+
+// ---------------------------------------------------------------------------
+// MOD-1: Conjunctions, Mana Short & Warped Nodes calendar
+// ---------------------------------------------------------------------------
+HandleEvent(BeginTurn) 'MomConjunctionTick' post {
+    int_t p;
+    int_t cRoll;
+
+    p = player[0];
+    if (p >= 1 && p <= 5) {
+        // Global conjunction/mana-short ticker: once per game year/turn
+        if (MomConjunctionLastYear != g.year) {
+            MomConjunctionLastYear = g.year;
+            if (MomConjunctionTurns > 0) {
+                MomConjunctionTurns = MomConjunctionTurns - 1;
+                if (MomConjunctionTurns <= 0) {
+                    MomConjunctionTurns = 0;
+                    MomConjunctionSphere = 0;
+                    if (IsHumanPlayer(g.player)) {
+                        Message(g.player, 'MomMsgConjunctionEnd');
+                    }
+                }
+            } elseif (g.year >= 8 && Random(100) < 4) {
+                cRoll = Random(6) + 1;
+                MomConjunctionSphere = cRoll;
+                MomConjunctionTurns = 3 + Random(3);
+                MomConjunctionDisp = MomConjunctionTurns;
+                if (IsHumanPlayer(g.player)) {
+                    if (cRoll == 1) { Message(g.player, 'MomMsgConjunctionLife'); }
+                    elseif (cRoll == 2) { Message(g.player, 'MomMsgConjunctionNature'); }
+                    elseif (cRoll == 3) { Message(g.player, 'MomMsgConjunctionSorcery'); }
+                    elseif (cRoll == 4) { Message(g.player, 'MomMsgConjunctionDeath'); }
+                    elseif (cRoll == 5) { Message(g.player, 'MomMsgConjunctionChaos'); }
+                    else { Message(g.player, 'MomMsgManaShort'); }
+                }
+            }
+        }
+
+        // Per-player warped node decay & periodic warp
+        if (MomWarpedTurns[p] > 0) {
+            MomWarpedTurns[p] = MomWarpedTurns[p] - 1;
+            if (MomWarpedTurns[p] <= 0) {
+                MomWarpedTurns[p] = 0;
+                MomWarpedNodes[p] = 0;
+            }
+        } elseif (g.year >= 10 && Random(100) < 2) {
+            MomWarpedNodes[p] = 1;
+            MomWarpedTurns[p] = 4 + Random(3);
+            if (IsHumanPlayer(p)) {
+                Message(p, 'MomMsgNodeWarped');
+            }
+        }
+    }
+}
+
+messagebox 'MomMsgConjunctionLife' {
+    Text(ID_MOM_MSG_CONJUNCTION_LIFE);
+    Button(ID_BUTTON_CLOSE) { Kill(); }
+}
+
+messagebox 'MomMsgConjunctionNature' {
+    Text(ID_MOM_MSG_CONJUNCTION_NATURE);
+    Button(ID_BUTTON_CLOSE) { Kill(); }
+}
+
+messagebox 'MomMsgConjunctionSorcery' {
+    Text(ID_MOM_MSG_CONJUNCTION_SORCERY);
+    Button(ID_BUTTON_CLOSE) { Kill(); }
+}
+
+messagebox 'MomMsgConjunctionDeath' {
+    Text(ID_MOM_MSG_CONJUNCTION_DEATH);
+    Button(ID_BUTTON_CLOSE) { Kill(); }
+}
+
+messagebox 'MomMsgConjunctionChaos' {
+    Text(ID_MOM_MSG_CONJUNCTION_CHAOS);
+    Button(ID_BUTTON_CLOSE) { Kill(); }
+}
+
+messagebox 'MomMsgManaShort' {
+    Text(ID_MOM_MSG_MANA_SHORT);
+    Button(ID_BUTTON_CLOSE) { Kill(); }
+}
+
+messagebox 'MomMsgConjunctionEnd' {
+    Text(ID_MOM_MSG_CONJUNCTION_END);
+    Button(ID_BUTTON_CLOSE) { Kill(); }
+}
+
+messagebox 'MomMsgNodeWarped' {
+    Text(ID_MOM_MSG_NODE_WARPED);
+    Button(ID_BUTTON_CLOSE) { Kill(); }
 }
