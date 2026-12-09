@@ -8,6 +8,7 @@
 // ===== NATURE SPELLBOOK HUB =====
 alertbox 'MomSpellHub_nature' {
     Show();
+    VerticalButtons();
     Text(ID_MOM_SPELLHUB_NATURE);
 
     Button(ID_MOM_SPELL_CLOSE) {
@@ -52,6 +53,7 @@ alertbox 'MomSpellHub_nature' {
 // Page 1 of 3
 alertbox 'MomSpell_nature_COMMON_1' {
     Show();
+    VerticalButtons();
     Text(ID_MOM_SPELL_PAGE_NATURE_COMMON_1);
 
     // [X] Close
@@ -84,6 +86,7 @@ alertbox 'MomSpell_nature_COMMON_1' {
 // Page 2 of 3
 alertbox 'MomSpell_nature_COMMON_2' {
     Show();
+    VerticalButtons();
     Text(ID_MOM_SPELL_PAGE_NATURE_COMMON_2);
 
     // [X] Close
@@ -116,6 +119,7 @@ alertbox 'MomSpell_nature_COMMON_2' {
 // Page 3 of 3
 alertbox 'MomSpell_nature_COMMON_3' {
     Show();
+    VerticalButtons();
     Text(ID_MOM_SPELL_PAGE_NATURE_COMMON_3);
 
     // [X] Close
@@ -150,6 +154,7 @@ alertbox 'MomSpell_nature_COMMON_3' {
 // Page 1 of 3
 alertbox 'MomSpell_nature_UNCOMMON_1' {
     Show();
+    VerticalButtons();
     Text(ID_MOM_SPELL_PAGE_NATURE_UNCOMMON_1);
 
     // [X] Close
@@ -182,6 +187,7 @@ alertbox 'MomSpell_nature_UNCOMMON_1' {
 // Page 2 of 3
 alertbox 'MomSpell_nature_UNCOMMON_2' {
     Show();
+    VerticalButtons();
     Text(ID_MOM_SPELL_PAGE_NATURE_UNCOMMON_2);
 
     // [X] Close
@@ -214,6 +220,7 @@ alertbox 'MomSpell_nature_UNCOMMON_2' {
 // Page 3 of 3
 alertbox 'MomSpell_nature_UNCOMMON_3' {
     Show();
+    VerticalButtons();
     Text(ID_MOM_SPELL_PAGE_NATURE_UNCOMMON_3);
 
     // [X] Close
@@ -248,6 +255,7 @@ alertbox 'MomSpell_nature_UNCOMMON_3' {
 // Page 1 of 3
 alertbox 'MomSpell_nature_RARE_1' {
     Show();
+    VerticalButtons();
     Text(ID_MOM_SPELL_PAGE_NATURE_RARE_1);
 
     // [X] Close
@@ -280,6 +288,7 @@ alertbox 'MomSpell_nature_RARE_1' {
 // Page 2 of 3
 alertbox 'MomSpell_nature_RARE_2' {
     Show();
+    VerticalButtons();
     Text(ID_MOM_SPELL_PAGE_NATURE_RARE_2);
 
     // [X] Close
@@ -312,6 +321,7 @@ alertbox 'MomSpell_nature_RARE_2' {
 // Page 3 of 3
 alertbox 'MomSpell_nature_RARE_3' {
     Show();
+    VerticalButtons();
     Text(ID_MOM_SPELL_PAGE_NATURE_RARE_3);
 
     // [X] Close
@@ -346,6 +356,7 @@ alertbox 'MomSpell_nature_RARE_3' {
 // Page 1 of 3
 alertbox 'MomSpell_nature_VERY_RARE_1' {
     Show();
+    VerticalButtons();
     Text(ID_MOM_SPELL_PAGE_NATURE_VERY_RARE_1);
 
     // [X] Close
@@ -378,6 +389,7 @@ alertbox 'MomSpell_nature_VERY_RARE_1' {
 // Page 2 of 3
 alertbox 'MomSpell_nature_VERY_RARE_2' {
     Show();
+    VerticalButtons();
     Text(ID_MOM_SPELL_PAGE_NATURE_VERY_RARE_2);
 
     // [X] Close
@@ -410,6 +422,7 @@ alertbox 'MomSpell_nature_VERY_RARE_2' {
 // Page 3 of 3
 alertbox 'MomSpell_nature_VERY_RARE_3' {
     Show();
+    VerticalButtons();
     Text(ID_MOM_SPELL_PAGE_NATURE_VERY_RARE_3);
 
     // [X] Close
@@ -442,6 +455,7 @@ alertbox 'MomSpell_nature_VERY_RARE_3' {
 // Confirmation for Earth Lore
 alertbox 'MomSpellConfirm_31' {
     Show();
+    VerticalButtons();
     Text(ID_MOM_SPELL_DESC_31);
     Button(ID_MOM_SPELL_CLOSE) {
         Kill();
@@ -460,6 +474,7 @@ alertbox 'MomSpellConfirm_31' {
 // Confirmation for Giant Strength
 alertbox 'MomSpellConfirm_32' {
     Show();
+    VerticalButtons();
     Text(ID_MOM_SPELL_DESC_32);
     Button(ID_MOM_SPELL_CLOSE) {
         Kill();
@@ -478,6 +493,7 @@ alertbox 'MomSpellConfirm_32' {
 // Confirmation for Resist Elements
 alertbox 'MomSpellConfirm_33' {
     Show();
+    VerticalButtons();
     Text(ID_MOM_SPELL_DESC_33);
     Button(ID_MOM_SPELL_CLOSE) {
         Kill();
@@ -496,6 +512,7 @@ alertbox 'MomSpellConfirm_33' {
 // Confirmation for Sprites
 alertbox 'MomSpellConfirm_34' {
     Show();
+    VerticalButtons();
     Text(ID_MOM_SPELL_DESC_34);
     Button(ID_MOM_SPELL_CLOSE) {
         Kill();
@@ -514,6 +531,7 @@ alertbox 'MomSpellConfirm_34' {
 // Confirmation for Stone Skin
 alertbox 'MomSpellConfirm_35' {
     Show();
+    VerticalButtons();
     Text(ID_MOM_SPELL_DESC_35);
     Button(ID_MOM_SPELL_CLOSE) {
         Kill();
@@ -532,6 +550,7 @@ alertbox 'MomSpellConfirm_35' {
 // Confirmation for Wall of Stone
 alertbox 'MomSpellConfirm_36' {
     Show();
+    VerticalButtons();
     Text(ID_MOM_SPELL_DESC_36);
     Button(ID_MOM_SPELL_CLOSE) {
         Kill();
@@ -550,6 +569,7 @@ alertbox 'MomSpellConfirm_36' {
 // Confirmation for War Bears
 alertbox 'MomSpellConfirm_37' {
     Show();
+    VerticalButtons();
     Text(ID_MOM_SPELL_DESC_37);
     Button(ID_MOM_SPELL_CLOSE) {
         Kill();
@@ -568,6 +588,7 @@ alertbox 'MomSpellConfirm_37' {
 // Confirmation for Water Walking
 alertbox 'MomSpellConfirm_38' {
     Show();
+    VerticalButtons();
     Text(ID_MOM_SPELL_DESC_38);
     Button(ID_MOM_SPELL_CLOSE) {
         Kill();
@@ -586,6 +607,7 @@ alertbox 'MomSpellConfirm_38' {
 // Confirmation for Basilisk
 alertbox 'MomSpellConfirm_39' {
     Show();
+    VerticalButtons();
     Text(ID_MOM_SPELL_DESC_39);
     Button(ID_MOM_SPELL_CLOSE) {
         Kill();
@@ -604,6 +626,7 @@ alertbox 'MomSpellConfirm_39' {
 // Confirmation for Change Terrain
 alertbox 'MomSpellConfirm_40' {
     Show();
+    VerticalButtons();
     Text(ID_MOM_SPELL_DESC_40);
     Button(ID_MOM_SPELL_CLOSE) {
         Kill();
@@ -622,6 +645,7 @@ alertbox 'MomSpellConfirm_40' {
 // Confirmation for Cockatrices
 alertbox 'MomSpellConfirm_41' {
     Show();
+    VerticalButtons();
     Text(ID_MOM_SPELL_DESC_41);
     Button(ID_MOM_SPELL_CLOSE) {
         Kill();
@@ -640,6 +664,7 @@ alertbox 'MomSpellConfirm_41' {
 // Confirmation for Giant Spiders
 alertbox 'MomSpellConfirm_42' {
     Show();
+    VerticalButtons();
     Text(ID_MOM_SPELL_DESC_42);
     Button(ID_MOM_SPELL_CLOSE) {
         Kill();
@@ -658,6 +683,7 @@ alertbox 'MomSpellConfirm_42' {
 // Confirmation for Nature's Cures
 alertbox 'MomSpellConfirm_43' {
     Show();
+    VerticalButtons();
     Text(ID_MOM_SPELL_DESC_43);
     Button(ID_MOM_SPELL_CLOSE) {
         Kill();
@@ -676,6 +702,7 @@ alertbox 'MomSpellConfirm_43' {
 // Confirmation for Nature's Eye
 alertbox 'MomSpellConfirm_44' {
     Show();
+    VerticalButtons();
     Text(ID_MOM_SPELL_DESC_44);
     Button(ID_MOM_SPELL_CLOSE) {
         Kill();
@@ -694,6 +721,7 @@ alertbox 'MomSpellConfirm_44' {
 // Confirmation for Path Finding
 alertbox 'MomSpellConfirm_45' {
     Show();
+    VerticalButtons();
     Text(ID_MOM_SPELL_DESC_45);
     Button(ID_MOM_SPELL_CLOSE) {
         Kill();
@@ -712,6 +740,7 @@ alertbox 'MomSpellConfirm_45' {
 // Confirmation for Transmute
 alertbox 'MomSpellConfirm_46' {
     Show();
+    VerticalButtons();
     Text(ID_MOM_SPELL_DESC_46);
     Button(ID_MOM_SPELL_CLOSE) {
         Kill();
@@ -730,6 +759,7 @@ alertbox 'MomSpellConfirm_46' {
 // Confirmation for Earthquake
 alertbox 'MomSpellConfirm_47' {
     Show();
+    VerticalButtons();
     Text(ID_MOM_SPELL_DESC_47);
     Button(ID_MOM_SPELL_CLOSE) {
         Kill();
@@ -748,6 +778,7 @@ alertbox 'MomSpellConfirm_47' {
 // Confirmation for Elemental Armor
 alertbox 'MomSpellConfirm_48' {
     Show();
+    VerticalButtons();
     Text(ID_MOM_SPELL_DESC_48);
     Button(ID_MOM_SPELL_CLOSE) {
         Kill();
@@ -766,6 +797,7 @@ alertbox 'MomSpellConfirm_48' {
 // Confirmation for Gaia's Blessing
 alertbox 'MomSpellConfirm_49' {
     Show();
+    VerticalButtons();
     Text(ID_MOM_SPELL_DESC_49);
     Button(ID_MOM_SPELL_CLOSE) {
         Kill();
@@ -784,6 +816,7 @@ alertbox 'MomSpellConfirm_49' {
 // Confirmation for Gorgons
 alertbox 'MomSpellConfirm_50' {
     Show();
+    VerticalButtons();
     Text(ID_MOM_SPELL_DESC_50);
     Button(ID_MOM_SPELL_CLOSE) {
         Kill();
@@ -802,6 +835,7 @@ alertbox 'MomSpellConfirm_50' {
 // Confirmation for Ice Storm
 alertbox 'MomSpellConfirm_51' {
     Show();
+    VerticalButtons();
     Text(ID_MOM_SPELL_DESC_51);
     Button(ID_MOM_SPELL_CLOSE) {
         Kill();
@@ -820,6 +854,7 @@ alertbox 'MomSpellConfirm_51' {
 // Confirmation for Iron Skin
 alertbox 'MomSpellConfirm_52' {
     Show();
+    VerticalButtons();
     Text(ID_MOM_SPELL_DESC_52);
     Button(ID_MOM_SPELL_CLOSE) {
         Kill();
@@ -838,6 +873,7 @@ alertbox 'MomSpellConfirm_52' {
 // Confirmation for Move Fortress
 alertbox 'MomSpellConfirm_53' {
     Show();
+    VerticalButtons();
     Text(ID_MOM_SPELL_DESC_53);
     Button(ID_MOM_SPELL_CLOSE) {
         Kill();
@@ -856,6 +892,7 @@ alertbox 'MomSpellConfirm_53' {
 // Confirmation for Stone Giant
 alertbox 'MomSpellConfirm_54' {
     Show();
+    VerticalButtons();
     Text(ID_MOM_SPELL_DESC_54);
     Button(ID_MOM_SPELL_CLOSE) {
         Kill();
@@ -874,6 +911,7 @@ alertbox 'MomSpellConfirm_54' {
 // Confirmation for Behemoth
 alertbox 'MomSpellConfirm_55' {
     Show();
+    VerticalButtons();
     Text(ID_MOM_SPELL_DESC_55);
     Button(ID_MOM_SPELL_CLOSE) {
         Kill();
@@ -892,6 +930,7 @@ alertbox 'MomSpellConfirm_55' {
 // Confirmation for Colossus
 alertbox 'MomSpellConfirm_56' {
     Show();
+    VerticalButtons();
     Text(ID_MOM_SPELL_DESC_56);
     Button(ID_MOM_SPELL_CLOSE) {
         Kill();
@@ -910,6 +949,7 @@ alertbox 'MomSpellConfirm_56' {
 // Confirmation for Earth Gate
 alertbox 'MomSpellConfirm_57' {
     Show();
+    VerticalButtons();
     Text(ID_MOM_SPELL_DESC_57);
     Button(ID_MOM_SPELL_CLOSE) {
         Kill();
@@ -928,6 +968,7 @@ alertbox 'MomSpellConfirm_57' {
 // Confirmation for Great Wyrm
 alertbox 'MomSpellConfirm_58' {
     Show();
+    VerticalButtons();
     Text(ID_MOM_SPELL_DESC_58);
     Button(ID_MOM_SPELL_CLOSE) {
         Kill();
@@ -946,6 +987,7 @@ alertbox 'MomSpellConfirm_58' {
 // Confirmation for Herb Mastery
 alertbox 'MomSpellConfirm_59' {
     Show();
+    VerticalButtons();
     Text(ID_MOM_SPELL_DESC_59);
     Button(ID_MOM_SPELL_CLOSE) {
         Kill();
@@ -964,6 +1006,7 @@ alertbox 'MomSpellConfirm_59' {
 // Confirmation for Nature Awareness
 alertbox 'MomSpellConfirm_60' {
     Show();
+    VerticalButtons();
     Text(ID_MOM_SPELL_DESC_60);
     Button(ID_MOM_SPELL_CLOSE) {
         Kill();
@@ -982,6 +1025,7 @@ alertbox 'MomSpellConfirm_60' {
 // Confirmation for Nature's Wrath
 alertbox 'MomSpellConfirm_61' {
     Show();
+    VerticalButtons();
     Text(ID_MOM_SPELL_DESC_61);
     Button(ID_MOM_SPELL_CLOSE) {
         Kill();
@@ -1000,6 +1044,7 @@ alertbox 'MomSpellConfirm_61' {
 // Confirmation for Regeneration
 alertbox 'MomSpellConfirm_62' {
     Show();
+    VerticalButtons();
     Text(ID_MOM_SPELL_DESC_62);
     Button(ID_MOM_SPELL_CLOSE) {
         Kill();

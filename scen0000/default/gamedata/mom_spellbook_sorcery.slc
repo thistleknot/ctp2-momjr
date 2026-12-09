@@ -8,6 +8,7 @@
 // ===== SORCERY SPELLBOOK HUB =====
 alertbox 'MomSpellHub_sorcery' {
     Show();
+    VerticalButtons();
     Text(ID_MOM_SPELLHUB_SORCERY);
 
     Button(ID_MOM_SPELL_CLOSE) {
@@ -52,6 +53,7 @@ alertbox 'MomSpellHub_sorcery' {
 // Page 1 of 2
 alertbox 'MomSpell_sorcery_COMMON_1' {
     Show();
+    VerticalButtons();
     Text(ID_MOM_SPELL_PAGE_SORCERY_COMMON_1);
 
     // [X] Close
@@ -84,6 +86,7 @@ alertbox 'MomSpell_sorcery_COMMON_1' {
 // Page 2 of 2
 alertbox 'MomSpell_sorcery_COMMON_2' {
     Show();
+    VerticalButtons();
     Text(ID_MOM_SPELL_PAGE_SORCERY_COMMON_2);
 
     // [X] Close
@@ -113,6 +116,7 @@ alertbox 'MomSpell_sorcery_COMMON_2' {
 // Page 1 of 3
 alertbox 'MomSpell_sorcery_UNCOMMON_1' {
     Show();
+    VerticalButtons();
     Text(ID_MOM_SPELL_PAGE_SORCERY_UNCOMMON_1);
 
     // [X] Close
@@ -145,6 +149,7 @@ alertbox 'MomSpell_sorcery_UNCOMMON_1' {
 // Page 2 of 3
 alertbox 'MomSpell_sorcery_UNCOMMON_2' {
     Show();
+    VerticalButtons();
     Text(ID_MOM_SPELL_PAGE_SORCERY_UNCOMMON_2);
 
     // [X] Close
@@ -177,6 +182,7 @@ alertbox 'MomSpell_sorcery_UNCOMMON_2' {
 // Page 3 of 3
 alertbox 'MomSpell_sorcery_UNCOMMON_3' {
     Show();
+    VerticalButtons();
     Text(ID_MOM_SPELL_PAGE_SORCERY_UNCOMMON_3);
 
     // [X] Close
@@ -206,6 +212,7 @@ alertbox 'MomSpell_sorcery_UNCOMMON_3' {
 // Page 1 of 2
 alertbox 'MomSpell_sorcery_RARE_1' {
     Show();
+    VerticalButtons();
     Text(ID_MOM_SPELL_PAGE_SORCERY_RARE_1);
 
     // [X] Close
@@ -238,6 +245,7 @@ alertbox 'MomSpell_sorcery_RARE_1' {
 // Page 2 of 2
 alertbox 'MomSpell_sorcery_RARE_2' {
     Show();
+    VerticalButtons();
     Text(ID_MOM_SPELL_PAGE_SORCERY_RARE_2);
 
     // [X] Close
@@ -272,6 +280,7 @@ alertbox 'MomSpell_sorcery_RARE_2' {
 // Page 1 of 3
 alertbox 'MomSpell_sorcery_VERY_RARE_1' {
     Show();
+    VerticalButtons();
     Text(ID_MOM_SPELL_PAGE_SORCERY_VERY_RARE_1);
 
     // [X] Close
@@ -304,6 +313,7 @@ alertbox 'MomSpell_sorcery_VERY_RARE_1' {
 // Page 2 of 3
 alertbox 'MomSpell_sorcery_VERY_RARE_2' {
     Show();
+    VerticalButtons();
     Text(ID_MOM_SPELL_PAGE_SORCERY_VERY_RARE_2);
 
     // [X] Close
@@ -336,6 +346,7 @@ alertbox 'MomSpell_sorcery_VERY_RARE_2' {
 // Page 3 of 3
 alertbox 'MomSpell_sorcery_VERY_RARE_3' {
     Show();
+    VerticalButtons();
     Text(ID_MOM_SPELL_PAGE_SORCERY_VERY_RARE_3);
 
     // [X] Close
@@ -368,6 +379,7 @@ alertbox 'MomSpell_sorcery_VERY_RARE_3' {
 // Confirmation for Floating Island
 alertbox 'MomSpellConfirm_63' {
     Show();
+    VerticalButtons();
     Text(ID_MOM_SPELL_DESC_63);
     Button(ID_MOM_SPELL_CLOSE) {
         Kill();
@@ -386,6 +398,7 @@ alertbox 'MomSpellConfirm_63' {
 // Confirmation for Guardian Wind
 alertbox 'MomSpellConfirm_64' {
     Show();
+    VerticalButtons();
     Text(ID_MOM_SPELL_DESC_64);
     Button(ID_MOM_SPELL_CLOSE) {
         Kill();
@@ -404,6 +417,7 @@ alertbox 'MomSpellConfirm_64' {
 // Confirmation for Nagas
 alertbox 'MomSpellConfirm_65' {
     Show();
+    VerticalButtons();
     Text(ID_MOM_SPELL_DESC_65);
     Button(ID_MOM_SPELL_CLOSE) {
         Kill();
@@ -422,6 +436,7 @@ alertbox 'MomSpellConfirm_65' {
 // Confirmation for Resist Magic
 alertbox 'MomSpellConfirm_66' {
     Show();
+    VerticalButtons();
     Text(ID_MOM_SPELL_DESC_66);
     Button(ID_MOM_SPELL_CLOSE) {
         Kill();
@@ -440,6 +455,7 @@ alertbox 'MomSpellConfirm_66' {
 // Confirmation for Word of Recall
 alertbox 'MomSpellConfirm_67' {
     Show();
+    VerticalButtons();
     Text(ID_MOM_SPELL_DESC_67);
     Button(ID_MOM_SPELL_CLOSE) {
         Kill();
@@ -458,6 +474,7 @@ alertbox 'MomSpellConfirm_67' {
 // Confirmation for Aura of Majesty
 alertbox 'MomSpellConfirm_68' {
     Show();
+    VerticalButtons();
     Text(ID_MOM_SPELL_DESC_68);
     Button(ID_MOM_SPELL_CLOSE) {
         Kill();
@@ -476,6 +493,7 @@ alertbox 'MomSpellConfirm_68' {
 // Confirmation for Disenchant True
 alertbox 'MomSpellConfirm_69' {
     Show();
+    VerticalButtons();
     Text(ID_MOM_SPELL_DESC_69);
     Button(ID_MOM_SPELL_CLOSE) {
         Kill();
@@ -494,6 +512,7 @@ alertbox 'MomSpellConfirm_69' {
 // Confirmation for Enchant Road
 alertbox 'MomSpellConfirm_70' {
     Show();
+    VerticalButtons();
     Text(ID_MOM_SPELL_DESC_70);
     Button(ID_MOM_SPELL_CLOSE) {
         Kill();
@@ -512,6 +531,7 @@ alertbox 'MomSpellConfirm_70' {
 // Confirmation for Flight
 alertbox 'MomSpellConfirm_71' {
     Show();
+    VerticalButtons();
     Text(ID_MOM_SPELL_DESC_71);
     Button(ID_MOM_SPELL_CLOSE) {
         Kill();
@@ -530,6 +550,7 @@ alertbox 'MomSpellConfirm_71' {
 // Confirmation for Spell Blast
 alertbox 'MomSpellConfirm_72' {
     Show();
+    VerticalButtons();
     Text(ID_MOM_SPELL_DESC_72);
     Button(ID_MOM_SPELL_CLOSE) {
         Kill();
@@ -548,6 +569,7 @@ alertbox 'MomSpellConfirm_72' {
 // Confirmation for Spell Lock
 alertbox 'MomSpellConfirm_73' {
     Show();
+    VerticalButtons();
     Text(ID_MOM_SPELL_DESC_73);
     Button(ID_MOM_SPELL_CLOSE) {
         Kill();
@@ -566,6 +588,7 @@ alertbox 'MomSpellConfirm_73' {
 // Confirmation for Wind Mastery
 alertbox 'MomSpellConfirm_74' {
     Show();
+    VerticalButtons();
     Text(ID_MOM_SPELL_DESC_74);
     Button(ID_MOM_SPELL_CLOSE) {
         Kill();
@@ -584,6 +607,7 @@ alertbox 'MomSpellConfirm_74' {
 // Confirmation for Disjunction True
 alertbox 'MomSpellConfirm_75' {
     Show();
+    VerticalButtons();
     Text(ID_MOM_SPELL_DESC_75);
     Button(ID_MOM_SPELL_CLOSE) {
         Kill();
@@ -602,6 +626,7 @@ alertbox 'MomSpellConfirm_75' {
 // Confirmation for Invisibility
 alertbox 'MomSpellConfirm_76' {
     Show();
+    VerticalButtons();
     Text(ID_MOM_SPELL_DESC_76);
     Button(ID_MOM_SPELL_CLOSE) {
         Kill();
@@ -620,6 +645,7 @@ alertbox 'MomSpellConfirm_76' {
 // Confirmation for Magic Immunity
 alertbox 'MomSpellConfirm_77' {
     Show();
+    VerticalButtons();
     Text(ID_MOM_SPELL_DESC_77);
     Button(ID_MOM_SPELL_CLOSE) {
         Kill();
@@ -638,6 +664,7 @@ alertbox 'MomSpellConfirm_77' {
 // Confirmation for Stasis
 alertbox 'MomSpellConfirm_78' {
     Show();
+    VerticalButtons();
     Text(ID_MOM_SPELL_DESC_78);
     Button(ID_MOM_SPELL_CLOSE) {
         Kill();
@@ -656,6 +683,7 @@ alertbox 'MomSpellConfirm_78' {
 // Confirmation for Storm Giant
 alertbox 'MomSpellConfirm_79' {
     Show();
+    VerticalButtons();
     Text(ID_MOM_SPELL_DESC_79);
     Button(ID_MOM_SPELL_CLOSE) {
         Kill();
@@ -674,6 +702,7 @@ alertbox 'MomSpellConfirm_79' {
 // Confirmation for Wind Walking
 alertbox 'MomSpellConfirm_80' {
     Show();
+    VerticalButtons();
     Text(ID_MOM_SPELL_DESC_80);
     Button(ID_MOM_SPELL_CLOSE) {
         Kill();
@@ -692,6 +721,7 @@ alertbox 'MomSpellConfirm_80' {
 // Confirmation for Djinn
 alertbox 'MomSpellConfirm_81' {
     Show();
+    VerticalButtons();
     Text(ID_MOM_SPELL_DESC_81);
     Button(ID_MOM_SPELL_CLOSE) {
         Kill();
@@ -710,6 +740,7 @@ alertbox 'MomSpellConfirm_81' {
 // Confirmation for Flying Fortress
 alertbox 'MomSpellConfirm_82' {
     Show();
+    VerticalButtons();
     Text(ID_MOM_SPELL_DESC_82);
     Button(ID_MOM_SPELL_CLOSE) {
         Kill();
@@ -728,6 +759,7 @@ alertbox 'MomSpellConfirm_82' {
 // Confirmation for Great Unsummoning
 alertbox 'MomSpellConfirm_83' {
     Show();
+    VerticalButtons();
     Text(ID_MOM_SPELL_DESC_83);
     Button(ID_MOM_SPELL_CLOSE) {
         Kill();
@@ -746,6 +778,7 @@ alertbox 'MomSpellConfirm_83' {
 // Confirmation for Sky Drake
 alertbox 'MomSpellConfirm_84' {
     Show();
+    VerticalButtons();
     Text(ID_MOM_SPELL_DESC_84);
     Button(ID_MOM_SPELL_CLOSE) {
         Kill();
@@ -764,6 +797,7 @@ alertbox 'MomSpellConfirm_84' {
 // Confirmation for Spell Binding
 alertbox 'MomSpellConfirm_85' {
     Show();
+    VerticalButtons();
     Text(ID_MOM_SPELL_DESC_85);
     Button(ID_MOM_SPELL_CLOSE) {
         Kill();
@@ -782,6 +816,7 @@ alertbox 'MomSpellConfirm_85' {
 // Confirmation for Spell Ward
 alertbox 'MomSpellConfirm_86' {
     Show();
+    VerticalButtons();
     Text(ID_MOM_SPELL_DESC_86);
     Button(ID_MOM_SPELL_CLOSE) {
         Kill();
@@ -800,6 +835,7 @@ alertbox 'MomSpellConfirm_86' {
 // Confirmation for Suppress Magic
 alertbox 'MomSpellConfirm_87' {
     Show();
+    VerticalButtons();
     Text(ID_MOM_SPELL_DESC_87);
     Button(ID_MOM_SPELL_CLOSE) {
         Kill();
@@ -818,6 +854,7 @@ alertbox 'MomSpellConfirm_87' {
 // Confirmation for Time Stop
 alertbox 'MomSpellConfirm_88' {
     Show();
+    VerticalButtons();
     Text(ID_MOM_SPELL_DESC_88);
     Button(ID_MOM_SPELL_CLOSE) {
         Kill();

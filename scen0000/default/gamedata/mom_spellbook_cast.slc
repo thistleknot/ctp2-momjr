@@ -1783,33 +1783,39 @@ int_f MomCastSpell(int_t p, int_t spellId)
 // Message segments for spell cast feedback
 messagebox 'MomSpellCast' {
     Show();
+    VerticalButtons();
     Text(ID_MOM_MSG_SPELL_CAST);
 }
 
 messagebox 'MomNotEnoughMana' {
     Show();
+    VerticalButtons();
     Text(ID_MOM_MSG_NOT_ENOUGH_MANA);
 }
 
 messagebox 'MomSpellLocked' {
     Show();
+    VerticalButtons();
     Text(ID_MOM_MSG_SPELL_LOCKED);
 }
 
 // Out-of-range feedback when no mage is close enough to an enemy city
 messagebox 'MomNoTargetInRange' {
     Show();
+    VerticalButtons();
     Text(ID_MOM_MSG_NO_TARGET_IN_RANGE);
 }
 
 // Feedback when the signature unit is not in range for a bound spell
 messagebox 'MomNoRequiredUnit' {
     Show();
+    VerticalButtons();
     Text(ID_MOM_MSG_NO_REQUIRED_UNIT);
 }
 
 // Feedback when a target unit resists or is immune to a kill spell
 messagebox 'MomSpellResisted' {
     Show();
+    VerticalButtons();
     Text(ID_MOM_MSG_SPELL_RESISTED);
 }

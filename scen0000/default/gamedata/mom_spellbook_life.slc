@@ -8,6 +8,7 @@
 // ===== LIFE SPELLBOOK HUB =====
 alertbox 'MomSpellHub_life' {
     Show();
+    VerticalButtons();
     Text(ID_MOM_SPELLHUB_LIFE);
 
     Button(ID_MOM_SPELL_CLOSE) {
@@ -52,6 +53,7 @@ alertbox 'MomSpellHub_life' {
 // Page 1 of 3
 alertbox 'MomSpell_life_COMMON_1' {
     Show();
+    VerticalButtons();
     Text(ID_MOM_SPELL_PAGE_LIFE_COMMON_1);
 
     // [X] Close
@@ -84,6 +86,7 @@ alertbox 'MomSpell_life_COMMON_1' {
 // Page 2 of 3
 alertbox 'MomSpell_life_COMMON_2' {
     Show();
+    VerticalButtons();
     Text(ID_MOM_SPELL_PAGE_LIFE_COMMON_2);
 
     // [X] Close
@@ -116,6 +119,7 @@ alertbox 'MomSpell_life_COMMON_2' {
 // Page 3 of 3
 alertbox 'MomSpell_life_COMMON_3' {
     Show();
+    VerticalButtons();
     Text(ID_MOM_SPELL_PAGE_LIFE_COMMON_3);
 
     // [X] Close
@@ -145,6 +149,7 @@ alertbox 'MomSpell_life_COMMON_3' {
 // Page 1 of 3
 alertbox 'MomSpell_life_UNCOMMON_1' {
     Show();
+    VerticalButtons();
     Text(ID_MOM_SPELL_PAGE_LIFE_UNCOMMON_1);
 
     // [X] Close
@@ -177,6 +182,7 @@ alertbox 'MomSpell_life_UNCOMMON_1' {
 // Page 2 of 3
 alertbox 'MomSpell_life_UNCOMMON_2' {
     Show();
+    VerticalButtons();
     Text(ID_MOM_SPELL_PAGE_LIFE_UNCOMMON_2);
 
     // [X] Close
@@ -209,6 +215,7 @@ alertbox 'MomSpell_life_UNCOMMON_2' {
 // Page 3 of 3
 alertbox 'MomSpell_life_UNCOMMON_3' {
     Show();
+    VerticalButtons();
     Text(ID_MOM_SPELL_PAGE_LIFE_UNCOMMON_3);
 
     // [X] Close
@@ -238,6 +245,7 @@ alertbox 'MomSpell_life_UNCOMMON_3' {
 // Page 1 of 3
 alertbox 'MomSpell_life_RARE_1' {
     Show();
+    VerticalButtons();
     Text(ID_MOM_SPELL_PAGE_LIFE_RARE_1);
 
     // [X] Close
@@ -270,6 +278,7 @@ alertbox 'MomSpell_life_RARE_1' {
 // Page 2 of 3
 alertbox 'MomSpell_life_RARE_2' {
     Show();
+    VerticalButtons();
     Text(ID_MOM_SPELL_PAGE_LIFE_RARE_2);
 
     // [X] Close
@@ -302,6 +311,7 @@ alertbox 'MomSpell_life_RARE_2' {
 // Page 3 of 3
 alertbox 'MomSpell_life_RARE_3' {
     Show();
+    VerticalButtons();
     Text(ID_MOM_SPELL_PAGE_LIFE_RARE_3);
 
     // [X] Close
@@ -336,6 +346,7 @@ alertbox 'MomSpell_life_RARE_3' {
 // Page 1 of 3
 alertbox 'MomSpell_life_VERY_RARE_1' {
     Show();
+    VerticalButtons();
     Text(ID_MOM_SPELL_PAGE_LIFE_VERY_RARE_1);
 
     // [X] Close
@@ -368,6 +379,7 @@ alertbox 'MomSpell_life_VERY_RARE_1' {
 // Page 2 of 3
 alertbox 'MomSpell_life_VERY_RARE_2' {
     Show();
+    VerticalButtons();
     Text(ID_MOM_SPELL_PAGE_LIFE_VERY_RARE_2);
 
     // [X] Close
@@ -400,6 +412,7 @@ alertbox 'MomSpell_life_VERY_RARE_2' {
 // Page 3 of 3
 alertbox 'MomSpell_life_VERY_RARE_3' {
     Show();
+    VerticalButtons();
     Text(ID_MOM_SPELL_PAGE_LIFE_VERY_RARE_3);
 
     // [X] Close
@@ -427,6 +440,7 @@ alertbox 'MomSpell_life_VERY_RARE_3' {
 // Confirmation for Bless
 alertbox 'MomSpellConfirm_0' {
     Show();
+    VerticalButtons();
     Text(ID_MOM_SPELL_DESC_0);
     Button(ID_MOM_SPELL_CLOSE) {
         Kill();
@@ -445,6 +459,7 @@ alertbox 'MomSpellConfirm_0' {
 // Confirmation for Endurance
 alertbox 'MomSpellConfirm_1' {
     Show();
+    VerticalButtons();
     Text(ID_MOM_SPELL_DESC_1);
     Button(ID_MOM_SPELL_CLOSE) {
         Kill();
@@ -463,6 +478,7 @@ alertbox 'MomSpellConfirm_1' {
 // Confirmation for Guardian Spirit
 alertbox 'MomSpellConfirm_2' {
     Show();
+    VerticalButtons();
     Text(ID_MOM_SPELL_DESC_2);
     Button(ID_MOM_SPELL_CLOSE) {
         Kill();
@@ -481,6 +497,7 @@ alertbox 'MomSpellConfirm_2' {
 // Confirmation for Heroism
 alertbox 'MomSpellConfirm_3' {
     Show();
+    VerticalButtons();
     Text(ID_MOM_SPELL_DESC_3);
     Button(ID_MOM_SPELL_CLOSE) {
         Kill();
@@ -499,6 +516,7 @@ alertbox 'MomSpellConfirm_3' {
 // Confirmation for Holy Armor
 alertbox 'MomSpellConfirm_4' {
     Show();
+    VerticalButtons();
     Text(ID_MOM_SPELL_DESC_4);
     Button(ID_MOM_SPELL_CLOSE) {
         Kill();
@@ -517,6 +535,7 @@ alertbox 'MomSpellConfirm_4' {
 // Confirmation for Holy Weapon
 alertbox 'MomSpellConfirm_5' {
     Show();
+    VerticalButtons();
     Text(ID_MOM_SPELL_DESC_5);
     Button(ID_MOM_SPELL_CLOSE) {
         Kill();
@@ -535,6 +554,7 @@ alertbox 'MomSpellConfirm_5' {
 // Confirmation for Just Cause
 alertbox 'MomSpellConfirm_6' {
     Show();
+    VerticalButtons();
     Text(ID_MOM_SPELL_DESC_6);
     Button(ID_MOM_SPELL_CLOSE) {
         Kill();
@@ -553,6 +573,7 @@ alertbox 'MomSpellConfirm_6' {
 // Confirmation for Heavenly Light
 alertbox 'MomSpellConfirm_7' {
     Show();
+    VerticalButtons();
     Text(ID_MOM_SPELL_DESC_7);
     Button(ID_MOM_SPELL_CLOSE) {
         Kill();
@@ -571,6 +592,7 @@ alertbox 'MomSpellConfirm_7' {
 // Confirmation for Planar Seal
 alertbox 'MomSpellConfirm_8' {
     Show();
+    VerticalButtons();
     Text(ID_MOM_SPELL_DESC_8);
     Button(ID_MOM_SPELL_CLOSE) {
         Kill();
@@ -589,6 +611,7 @@ alertbox 'MomSpellConfirm_8' {
 // Confirmation for Planar Travel
 alertbox 'MomSpellConfirm_9' {
     Show();
+    VerticalButtons();
     Text(ID_MOM_SPELL_DESC_9);
     Button(ID_MOM_SPELL_CLOSE) {
         Kill();
@@ -607,6 +630,7 @@ alertbox 'MomSpellConfirm_9' {
 // Confirmation for Plane Shift
 alertbox 'MomSpellConfirm_10' {
     Show();
+    VerticalButtons();
     Text(ID_MOM_SPELL_DESC_10);
     Button(ID_MOM_SPELL_CLOSE) {
         Kill();
@@ -625,6 +649,7 @@ alertbox 'MomSpellConfirm_10' {
 // Confirmation for Resurrection
 alertbox 'MomSpellConfirm_11' {
     Show();
+    VerticalButtons();
     Text(ID_MOM_SPELL_DESC_11);
     Button(ID_MOM_SPELL_CLOSE) {
         Kill();
@@ -643,6 +668,7 @@ alertbox 'MomSpellConfirm_11' {
 // Confirmation for True Sight
 alertbox 'MomSpellConfirm_12' {
     Show();
+    VerticalButtons();
     Text(ID_MOM_SPELL_DESC_12);
     Button(ID_MOM_SPELL_CLOSE) {
         Kill();
@@ -661,6 +687,7 @@ alertbox 'MomSpellConfirm_12' {
 // Confirmation for Unicorns
 alertbox 'MomSpellConfirm_13' {
     Show();
+    VerticalButtons();
     Text(ID_MOM_SPELL_DESC_13);
     Button(ID_MOM_SPELL_CLOSE) {
         Kill();
@@ -679,6 +706,7 @@ alertbox 'MomSpellConfirm_13' {
 // Confirmation for Altar of Battle
 alertbox 'MomSpellConfirm_14' {
     Show();
+    VerticalButtons();
     Text(ID_MOM_SPELL_DESC_14);
     Button(ID_MOM_SPELL_CLOSE) {
         Kill();
@@ -697,6 +725,7 @@ alertbox 'MomSpellConfirm_14' {
 // Confirmation for Angel
 alertbox 'MomSpellConfirm_15' {
     Show();
+    VerticalButtons();
     Text(ID_MOM_SPELL_DESC_15);
     Button(ID_MOM_SPELL_CLOSE) {
         Kill();
@@ -715,6 +744,7 @@ alertbox 'MomSpellConfirm_15' {
 // Confirmation for Incarnation
 alertbox 'MomSpellConfirm_16' {
     Show();
+    VerticalButtons();
     Text(ID_MOM_SPELL_DESC_16);
     Button(ID_MOM_SPELL_CLOSE) {
         Kill();
@@ -733,6 +763,7 @@ alertbox 'MomSpellConfirm_16' {
 // Confirmation for Invulnerability
 alertbox 'MomSpellConfirm_17' {
     Show();
+    VerticalButtons();
     Text(ID_MOM_SPELL_DESC_17);
     Button(ID_MOM_SPELL_CLOSE) {
         Kill();
@@ -751,6 +782,7 @@ alertbox 'MomSpellConfirm_17' {
 // Confirmation for Lionheart
 alertbox 'MomSpellConfirm_18' {
     Show();
+    VerticalButtons();
     Text(ID_MOM_SPELL_DESC_18);
     Button(ID_MOM_SPELL_CLOSE) {
         Kill();
@@ -769,6 +801,7 @@ alertbox 'MomSpellConfirm_18' {
 // Confirmation for Prosperity
 alertbox 'MomSpellConfirm_19' {
     Show();
+    VerticalButtons();
     Text(ID_MOM_SPELL_DESC_19);
     Button(ID_MOM_SPELL_CLOSE) {
         Kill();
@@ -787,6 +820,7 @@ alertbox 'MomSpellConfirm_19' {
 // Confirmation for Righteousness
 alertbox 'MomSpellConfirm_20' {
     Show();
+    VerticalButtons();
     Text(ID_MOM_SPELL_DESC_20);
     Button(ID_MOM_SPELL_CLOSE) {
         Kill();
@@ -805,6 +839,7 @@ alertbox 'MomSpellConfirm_20' {
 // Confirmation for Stream of Life
 alertbox 'MomSpellConfirm_21' {
     Show();
+    VerticalButtons();
     Text(ID_MOM_SPELL_DESC_21);
     Button(ID_MOM_SPELL_CLOSE) {
         Kill();
@@ -823,6 +858,7 @@ alertbox 'MomSpellConfirm_21' {
 // Confirmation for Arch Angel
 alertbox 'MomSpellConfirm_22' {
     Show();
+    VerticalButtons();
     Text(ID_MOM_SPELL_DESC_22);
     Button(ID_MOM_SPELL_CLOSE) {
         Kill();
@@ -841,6 +877,7 @@ alertbox 'MomSpellConfirm_22' {
 // Confirmation for Astral Gate
 alertbox 'MomSpellConfirm_23' {
     Show();
+    VerticalButtons();
     Text(ID_MOM_SPELL_DESC_23);
     Button(ID_MOM_SPELL_CLOSE) {
         Kill();
@@ -859,6 +896,7 @@ alertbox 'MomSpellConfirm_23' {
 // Confirmation for Charm of Life
 alertbox 'MomSpellConfirm_24' {
     Show();
+    VerticalButtons();
     Text(ID_MOM_SPELL_DESC_24);
     Button(ID_MOM_SPELL_CLOSE) {
         Kill();
@@ -877,6 +915,7 @@ alertbox 'MomSpellConfirm_24' {
 // Confirmation for Consecration
 alertbox 'MomSpellConfirm_25' {
     Show();
+    VerticalButtons();
     Text(ID_MOM_SPELL_DESC_25);
     Button(ID_MOM_SPELL_CLOSE) {
         Kill();
@@ -895,6 +934,7 @@ alertbox 'MomSpellConfirm_25' {
 // Confirmation for Crusade
 alertbox 'MomSpellConfirm_26' {
     Show();
+    VerticalButtons();
     Text(ID_MOM_SPELL_DESC_26);
     Button(ID_MOM_SPELL_CLOSE) {
         Kill();
@@ -913,6 +953,7 @@ alertbox 'MomSpellConfirm_26' {
 // Confirmation for Holy Arms
 alertbox 'MomSpellConfirm_27' {
     Show();
+    VerticalButtons();
     Text(ID_MOM_SPELL_DESC_27);
     Button(ID_MOM_SPELL_CLOSE) {
         Kill();
@@ -931,6 +972,7 @@ alertbox 'MomSpellConfirm_27' {
 // Confirmation for Inspirations
 alertbox 'MomSpellConfirm_28' {
     Show();
+    VerticalButtons();
     Text(ID_MOM_SPELL_DESC_28);
     Button(ID_MOM_SPELL_CLOSE) {
         Kill();
@@ -949,6 +991,7 @@ alertbox 'MomSpellConfirm_28' {
 // Confirmation for Life Force
 alertbox 'MomSpellConfirm_29' {
     Show();
+    VerticalButtons();
     Text(ID_MOM_SPELL_DESC_29);
     Button(ID_MOM_SPELL_CLOSE) {
         Kill();
@@ -967,6 +1010,7 @@ alertbox 'MomSpellConfirm_29' {
 // Confirmation for Tranquility
 alertbox 'MomSpellConfirm_30' {
     Show();
+    VerticalButtons();
     Text(ID_MOM_SPELL_DESC_30);
     Button(ID_MOM_SPELL_CLOSE) {
         Kill();

@@ -450,6 +450,7 @@ int_f MomSummonRungOf(int_t unitType)
 
 alertbox 'MomSummonConfirm_priest' {
     Show();
+    VerticalButtons();
     Text(ID_MOM_SUMMON_DETAIL_PRIEST);
     Button(ID_MOM_SPELL_CLOSE) {
         MomSummonPendingChoice[player[0]] = 0;
@@ -473,6 +474,7 @@ alertbox 'MomSummonConfirm_priest' {
 
 alertbox 'MomSummonConfirm_crusader' {
     Show();
+    VerticalButtons();
     Text(ID_MOM_SUMMON_DETAIL_CRUSADER);
     Button(ID_MOM_SPELL_CLOSE) {
         MomSummonPendingChoice[player[0]] = 0;
@@ -496,6 +498,7 @@ alertbox 'MomSummonConfirm_crusader' {
 
 alertbox 'MomSummonConfirm_guardian_spirit' {
     Show();
+    VerticalButtons();
     Text(ID_MOM_SUMMON_DETAIL_GUARDIAN_SPIRIT);
     Button(ID_MOM_SPELL_CLOSE) {
         MomSummonPendingChoice[player[0]] = 0;
@@ -519,6 +522,7 @@ alertbox 'MomSummonConfirm_guardian_spirit' {
 
 alertbox 'MomSummonConfirm_templar' {
     Show();
+    VerticalButtons();
     Text(ID_MOM_SUMMON_DETAIL_TEMPLAR);
     Button(ID_MOM_SPELL_CLOSE) {
         MomSummonPendingChoice[player[0]] = 0;
@@ -542,6 +546,7 @@ alertbox 'MomSummonConfirm_templar' {
 
 alertbox 'MomSummonConfirm_treant' {
     Show();
+    VerticalButtons();
     Text(ID_MOM_SUMMON_DETAIL_TREANT);
     Button(ID_MOM_SPELL_CLOSE) {
         MomSummonPendingChoice[player[0]] = 0;
@@ -565,6 +570,7 @@ alertbox 'MomSummonConfirm_treant' {
 
 alertbox 'MomSummonConfirm_warbears' {
     Show();
+    VerticalButtons();
     Text(ID_MOM_SUMMON_DETAIL_WARBEARS);
     Button(ID_MOM_SPELL_CLOSE) {
         MomSummonPendingChoice[player[0]] = 0;
@@ -588,6 +594,7 @@ alertbox 'MomSummonConfirm_warbears' {
 
 alertbox 'MomSummonConfirm_cockatrice' {
     Show();
+    VerticalButtons();
     Text(ID_MOM_SUMMON_DETAIL_COCKATRICE);
     Button(ID_MOM_SPELL_CLOSE) {
         MomSummonPendingChoice[player[0]] = 0;
@@ -611,6 +618,7 @@ alertbox 'MomSummonConfirm_cockatrice' {
 
 alertbox 'MomSummonConfirm_druid' {
     Show();
+    VerticalButtons();
     Text(ID_MOM_SUMMON_DETAIL_DRUID);
     Button(ID_MOM_SPELL_CLOSE) {
         MomSummonPendingChoice[player[0]] = 0;
@@ -634,6 +642,7 @@ alertbox 'MomSummonConfirm_druid' {
 
 alertbox 'MomSummonConfirm_apprentice' {
     Show();
+    VerticalButtons();
     Text(ID_MOM_SUMMON_DETAIL_APPRENTICE);
     Button(ID_MOM_SPELL_CLOSE) {
         MomSummonPendingChoice[player[0]] = 0;
@@ -657,6 +666,7 @@ alertbox 'MomSummonConfirm_apprentice' {
 
 alertbox 'MomSummonConfirm_phantom_warriors' {
     Show();
+    VerticalButtons();
     Text(ID_MOM_SUMMON_DETAIL_PHANTOM_WARRIORS);
     Button(ID_MOM_SPELL_CLOSE) {
         MomSummonPendingChoice[player[0]] = 0;
@@ -680,6 +690,7 @@ alertbox 'MomSummonConfirm_phantom_warriors' {
 
 alertbox 'MomSummonConfirm_air_elemental' {
     Show();
+    VerticalButtons();
     Text(ID_MOM_SUMMON_DETAIL_AIR_ELEMENTAL);
     Button(ID_MOM_SPELL_CLOSE) {
         MomSummonPendingChoice[player[0]] = 0;
@@ -703,6 +714,7 @@ alertbox 'MomSummonConfirm_air_elemental' {
 
 alertbox 'MomSummonConfirm_crystal_golem' {
     Show();
+    VerticalButtons();
     Text(ID_MOM_SUMMON_DETAIL_CRYSTAL_GOLEM);
     Button(ID_MOM_SPELL_CLOSE) {
         MomSummonPendingChoice[player[0]] = 0;
@@ -726,6 +738,7 @@ alertbox 'MomSummonConfirm_crystal_golem' {
 
 alertbox 'MomSummonConfirm_skeletons' {
     Show();
+    VerticalButtons();
     Text(ID_MOM_SUMMON_DETAIL_SKELETONS);
     Button(ID_MOM_SPELL_CLOSE) {
         MomSummonPendingChoice[player[0]] = 0;
@@ -749,6 +762,7 @@ alertbox 'MomSummonConfirm_skeletons' {
 
 alertbox 'MomSummonConfirm_zombies' {
     Show();
+    VerticalButtons();
     Text(ID_MOM_SUMMON_DETAIL_ZOMBIES);
     Button(ID_MOM_SPELL_CLOSE) {
         MomSummonPendingChoice[player[0]] = 0;
@@ -772,6 +786,7 @@ alertbox 'MomSummonConfirm_zombies' {
 
 alertbox 'MomSummonConfirm_vampire' {
     Show();
+    VerticalButtons();
     Text(ID_MOM_SUMMON_DETAIL_VAMPIRE);
     Button(ID_MOM_SPELL_CLOSE) {
         MomSummonPendingChoice[player[0]] = 0;
@@ -795,6 +810,7 @@ alertbox 'MomSummonConfirm_vampire' {
 
 alertbox 'MomSummonConfirm_wraith' {
     Show();
+    VerticalButtons();
     Text(ID_MOM_SUMMON_DETAIL_WRAITH);
     Button(ID_MOM_SPELL_CLOSE) {
         MomSummonPendingChoice[player[0]] = 0;
@@ -818,6 +834,7 @@ alertbox 'MomSummonConfirm_wraith' {
 
 alertbox 'MomSummonConfirm_goblin' {
     Show();
+    VerticalButtons();
     Text(ID_MOM_SUMMON_DETAIL_GOBLIN);
     Button(ID_MOM_SPELL_CLOSE) {
         MomSummonPendingChoice[player[0]] = 0;
@@ -841,6 +858,7 @@ alertbox 'MomSummonConfirm_goblin' {
 
 alertbox 'MomSummonConfirm_hell_hounds' {
     Show();
+    VerticalButtons();
     Text(ID_MOM_SUMMON_DETAIL_HELL_HOUNDS);
     Button(ID_MOM_SPELL_CLOSE) {
         MomSummonPendingChoice[player[0]] = 0;
@@ -864,6 +882,7 @@ alertbox 'MomSummonConfirm_hell_hounds' {
 
 alertbox 'MomSummonConfirm_orc' {
     Show();
+    VerticalButtons();
     Text(ID_MOM_SUMMON_DETAIL_ORC);
     Button(ID_MOM_SPELL_CLOSE) {
         MomSummonPendingChoice[player[0]] = 0;
@@ -887,6 +906,7 @@ alertbox 'MomSummonConfirm_orc' {
 
 alertbox 'MomSummonConfirm_gargoyle' {
     Show();
+    VerticalButtons();
     Text(ID_MOM_SUMMON_DETAIL_GARGOYLE);
     Button(ID_MOM_SPELL_CLOSE) {
         MomSummonPendingChoice[player[0]] = 0;
@@ -911,6 +931,7 @@ alertbox 'MomSummonConfirm_gargoyle' {
 // --- SUMMON SELECTION PAGES (player picks creature) ---
 alertbox 'MomSummonPick_life_1' {
     Show();
+    VerticalButtons();
     Text(ID_MOM_SUMMON_PAGE_LIFE_1);
 
     Button(ID_MOM_SPELL_CLOSE) {
@@ -968,6 +989,7 @@ alertbox 'MomSummonPick_life_1' {
 
 alertbox 'MomSummonPick_life_2' {
     Show();
+    VerticalButtons();
     Text(ID_MOM_SUMMON_PAGE_LIFE_2);
 
     Button(ID_MOM_SPELL_CLOSE) {
@@ -1041,6 +1063,7 @@ alertbox 'MomSummonPick_life_2' {
 
 alertbox 'MomSummonPick_life_3' {
     Show();
+    VerticalButtons();
     Text(ID_MOM_SUMMON_PAGE_LIFE_3);
 
     Button(ID_MOM_SPELL_CLOSE) {
@@ -1114,6 +1137,7 @@ alertbox 'MomSummonPick_life_3' {
 
 alertbox 'MomSummonPick_life_4' {
     Show();
+    VerticalButtons();
     Text(ID_MOM_SUMMON_PAGE_LIFE_4);
 
     Button(ID_MOM_SPELL_CLOSE) {
@@ -1187,6 +1211,7 @@ alertbox 'MomSummonPick_life_4' {
 
 alertbox 'MomSummonPick_life_5' {
     Show();
+    VerticalButtons();
     Text(ID_MOM_SUMMON_PAGE_LIFE_5);
 
     Button(ID_MOM_SPELL_CLOSE) {
@@ -1260,6 +1285,7 @@ alertbox 'MomSummonPick_life_5' {
 
 alertbox 'MomSummonPick_nature_1' {
     Show();
+    VerticalButtons();
     Text(ID_MOM_SUMMON_PAGE_NATURE_1);
 
     Button(ID_MOM_SPELL_CLOSE) {
@@ -1301,6 +1327,7 @@ alertbox 'MomSummonPick_nature_1' {
 
 alertbox 'MomSummonPick_nature_2' {
     Show();
+    VerticalButtons();
     Text(ID_MOM_SUMMON_PAGE_NATURE_2);
 
     Button(ID_MOM_SPELL_CLOSE) {
@@ -1374,6 +1401,7 @@ alertbox 'MomSummonPick_nature_2' {
 
 alertbox 'MomSummonPick_nature_3' {
     Show();
+    VerticalButtons();
     Text(ID_MOM_SUMMON_PAGE_NATURE_3);
 
     Button(ID_MOM_SPELL_CLOSE) {
@@ -1447,6 +1475,7 @@ alertbox 'MomSummonPick_nature_3' {
 
 alertbox 'MomSummonPick_nature_4' {
     Show();
+    VerticalButtons();
     Text(ID_MOM_SUMMON_PAGE_NATURE_4);
 
     Button(ID_MOM_SPELL_CLOSE) {
@@ -1520,6 +1549,7 @@ alertbox 'MomSummonPick_nature_4' {
 
 alertbox 'MomSummonPick_nature_5' {
     Show();
+    VerticalButtons();
     Text(ID_MOM_SUMMON_PAGE_NATURE_5);
 
     Button(ID_MOM_SPELL_CLOSE) {
@@ -1593,6 +1623,7 @@ alertbox 'MomSummonPick_nature_5' {
 
 alertbox 'MomSummonPick_sorcery_1' {
     Show();
+    VerticalButtons();
     Text(ID_MOM_SUMMON_PAGE_SORCERY_1);
 
     Button(ID_MOM_SPELL_CLOSE) {
@@ -1634,6 +1665,7 @@ alertbox 'MomSummonPick_sorcery_1' {
 
 alertbox 'MomSummonPick_sorcery_2' {
     Show();
+    VerticalButtons();
     Text(ID_MOM_SUMMON_PAGE_SORCERY_2);
 
     Button(ID_MOM_SPELL_CLOSE) {
@@ -1707,6 +1739,7 @@ alertbox 'MomSummonPick_sorcery_2' {
 
 alertbox 'MomSummonPick_sorcery_3' {
     Show();
+    VerticalButtons();
     Text(ID_MOM_SUMMON_PAGE_SORCERY_3);
 
     Button(ID_MOM_SPELL_CLOSE) {
@@ -1780,6 +1813,7 @@ alertbox 'MomSummonPick_sorcery_3' {
 
 alertbox 'MomSummonPick_sorcery_4' {
     Show();
+    VerticalButtons();
     Text(ID_MOM_SUMMON_PAGE_SORCERY_4);
 
     Button(ID_MOM_SPELL_CLOSE) {
@@ -1853,6 +1887,7 @@ alertbox 'MomSummonPick_sorcery_4' {
 
 alertbox 'MomSummonPick_sorcery_5' {
     Show();
+    VerticalButtons();
     Text(ID_MOM_SUMMON_PAGE_SORCERY_5);
 
     Button(ID_MOM_SPELL_CLOSE) {
@@ -1926,6 +1961,7 @@ alertbox 'MomSummonPick_sorcery_5' {
 
 alertbox 'MomSummonPick_death_1' {
     Show();
+    VerticalButtons();
     Text(ID_MOM_SUMMON_PAGE_DEATH_1);
 
     Button(ID_MOM_SPELL_CLOSE) {
@@ -1967,6 +2003,7 @@ alertbox 'MomSummonPick_death_1' {
 
 alertbox 'MomSummonPick_death_2' {
     Show();
+    VerticalButtons();
     Text(ID_MOM_SUMMON_PAGE_DEATH_2);
 
     Button(ID_MOM_SPELL_CLOSE) {
@@ -2040,6 +2077,7 @@ alertbox 'MomSummonPick_death_2' {
 
 alertbox 'MomSummonPick_death_3' {
     Show();
+    VerticalButtons();
     Text(ID_MOM_SUMMON_PAGE_DEATH_3);
 
     Button(ID_MOM_SPELL_CLOSE) {
@@ -2113,6 +2151,7 @@ alertbox 'MomSummonPick_death_3' {
 
 alertbox 'MomSummonPick_death_4' {
     Show();
+    VerticalButtons();
     Text(ID_MOM_SUMMON_PAGE_DEATH_4);
 
     Button(ID_MOM_SPELL_CLOSE) {
@@ -2186,6 +2225,7 @@ alertbox 'MomSummonPick_death_4' {
 
 alertbox 'MomSummonPick_death_5' {
     Show();
+    VerticalButtons();
     Text(ID_MOM_SUMMON_PAGE_DEATH_5);
 
     Button(ID_MOM_SPELL_CLOSE) {
@@ -2259,6 +2299,7 @@ alertbox 'MomSummonPick_death_5' {
 
 alertbox 'MomSummonPick_chaos_1' {
     Show();
+    VerticalButtons();
     Text(ID_MOM_SUMMON_PAGE_CHAOS_1);
 
     Button(ID_MOM_SPELL_CLOSE) {
@@ -2316,6 +2357,7 @@ alertbox 'MomSummonPick_chaos_1' {
 
 alertbox 'MomSummonPick_chaos_2' {
     Show();
+    VerticalButtons();
     Text(ID_MOM_SUMMON_PAGE_CHAOS_2);
 
     Button(ID_MOM_SPELL_CLOSE) {
@@ -2389,6 +2431,7 @@ alertbox 'MomSummonPick_chaos_2' {
 
 alertbox 'MomSummonPick_chaos_3' {
     Show();
+    VerticalButtons();
     Text(ID_MOM_SUMMON_PAGE_CHAOS_3);
 
     Button(ID_MOM_SPELL_CLOSE) {
@@ -2462,6 +2505,7 @@ alertbox 'MomSummonPick_chaos_3' {
 
 alertbox 'MomSummonPick_chaos_4' {
     Show();
+    VerticalButtons();
     Text(ID_MOM_SUMMON_PAGE_CHAOS_4);
 
     Button(ID_MOM_SPELL_CLOSE) {
@@ -2535,6 +2579,7 @@ alertbox 'MomSummonPick_chaos_4' {
 
 alertbox 'MomSummonPick_chaos_5' {
     Show();
+    VerticalButtons();
     Text(ID_MOM_SUMMON_PAGE_CHAOS_5);
 
     Button(ID_MOM_SPELL_CLOSE) {

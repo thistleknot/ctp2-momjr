@@ -62,6 +62,7 @@ Failure modes:
 
 import argparse
 import ctypes
+from ctypes import wintypes
 import json
 import os
 import subprocess
@@ -141,6 +142,7 @@ EXE_CANDIDATES = ["ctp2-dbg.exe", "ctp2-log.exe", "ctp2.exe"]  # unused; real
 # run, so THIS is the binary actually under test -- not whatever sits installed.
 SOURCE_ROOT = Path(os.environ.get("UIWALK_SOURCE_ROOT", r"H:\Games\civctp2\ctp2_code\ctp"))
 PREFER_RELEASE = False
+NO_HOOK = False
 
 
 INJECT_FILE = r"H:\mom_inject.txt"
@@ -242,6 +244,7 @@ def _child_env():
     env = dict(os.environ)
     env["SDL_RENDER_DRIVER"] = "software"
     env["SDL_FRAMEBUFFER_ACCELERATION"] = "0"
+    env.setdefault("UIWALK_VIRTUAL_MOUSE", "1")
     return env
 
 
@@ -816,6 +819,9 @@ class PostInput:
         self._drop_focus()
 
     def click(self, x: int, y: int):
+        if os.environ.get("UIWALK_VIRTUAL_MOUSE", "1") == "1" and not NO_HOOK:
+            inject_trigger(self.hwnd, f"mouse:click:{x},{y}")
+            return
         """THESIS (2026-07-24): only the FIRST synthetic click registers unless the
         button state is cleared first -- aui appears to latch 'button still held'
         after a posted down/up pair, swallowing every later click. So post a
@@ -1148,22 +1154,32 @@ class Game:
         return ox + x, oy + y
 
     def screenshot(self, timeout_s: int = 5) -> np.ndarray:
-        """Capture the engine's primary SDL surface without foreground access.
-
-        Returns:
-            Fresh BGR pixels from the engine's composed primary surface.
-
-        Args:
-            timeout_s: Bounded capture wait, extended only for startup readiness.
-
-        Require: The launched build supports the existing SDL test hook.
-        Guarantee: A stale file is removed before requesting each capture.
-        Maintain: No physical cursor, foreground, or desktop capture is used.
-        Called by: Checkpoints and frame-stability checks.
-        Depends on: ``capture:`` in the SDL Windows message hook and OpenCV.
-        Failure modes: Missing or incomplete engine output times out in 5 seconds.
-        """
+        """Capture the engine's primary SDL surface without foreground access."""
         hwnd = self.get_hwnd()
+        if NO_HOOK:
+            wrect = wintypes.RECT()
+            ctypes.windll.user32.GetWindowRect(hwnd, ctypes.byref(wrect))
+            ww, wh = max(1, wrect.right - wrect.left), max(1, wrect.bottom - wrect.top)
+            hdc_win = ctypes.windll.user32.GetWindowDC(hwnd)
+            hdc_mem = ctypes.windll.gdi32.CreateCompatibleDC(hdc_win)
+            hbmp = ctypes.windll.gdi32.CreateCompatibleBitmap(hdc_win, ww, wh)
+            ctypes.windll.gdi32.SelectObject(hdc_mem, hbmp)
+            ctypes.windll.user32.PrintWindow(hwnd, hdc_mem, 2)
+            class _BMIH(ctypes.Structure):
+                _fields_ = [
+                    ("biSize", wintypes.DWORD), ("biWidth", wintypes.LONG), ("biHeight", wintypes.LONG),
+                    ("biPlanes", wintypes.WORD), ("biBitCount", wintypes.WORD), ("biCompression", wintypes.DWORD),
+                    ("biSizeImage", wintypes.DWORD), ("biXPelsPerMeter", wintypes.LONG), ("biYPelsPerMeter", wintypes.LONG),
+                    ("biClrUsed", wintypes.DWORD), ("biClrImportant", wintypes.DWORD),
+                ]
+            bmi = _BMIH(ctypes.sizeof(_BMIH), ww, -wh, 1, 32, 0, 0, 0, 0, 0, 0)
+            buf = ctypes.create_string_buffer(ww * wh * 4)
+            ctypes.windll.gdi32.GetDIBits(hdc_mem, hbmp, 0, wh, buf, ctypes.byref(bmi), 0)
+            arr = np.frombuffer(buf, dtype=np.uint8).reshape((wh, ww, 4))[:, :, :3].copy()
+            ctypes.windll.gdi32.DeleteObject(hbmp)
+            ctypes.windll.gdi32.DeleteDC(hdc_mem)
+            ctypes.windll.user32.ReleaseDC(hwnd, hdc_win)
+            return arr
         RUNS.mkdir(parents=True, exist_ok=True)
         target = RUNS / f"native-{os.getpid()}.bmp"
         target.unlink(missing_ok=True)
@@ -1446,6 +1462,7 @@ def main():
     ap.add_argument("--global-input", action="store_true", help="fallback: real-cursor pyautogui input (FAILSAFE on)")
     ap.add_argument("--marker", default="MagicMenu", help="string that MUST be present in the exe under test ('none' to skip the check)")
     ap.add_argument("--use-debug-exe", action="store_true", help="prefer ctp2-dbg.exe (Debug-SDL); default is ctp2.exe, which build.bat actually refreshes")
+    ap.add_argument("--no-hook", action="store_true", help="use Win32 PrintWindow + PostMessage instead of MoM_WindowsMessageHook")
     ap.add_argument("--mouse-flood", type=int, default=0, metavar="N",
                     help="post N WM_MOUSEMOVE messages immediately after launch, before the first UI step (default off)")
     ap.add_argument("--skip-display-check", action="store_true", help="run even if the primary display cannot supply 1024x768 (expect black captures)")
@@ -1457,8 +1474,9 @@ def main():
     ap.add_argument("game_args", nargs="*", help="extra engine args")
     args = ap.parse_args()
 
-    global PREFER_RELEASE
+    global PREFER_RELEASE, NO_HOOK
     PREFER_RELEASE = not args.use_debug_exe
+    NO_HOOK = args.no_hook
     if args.marker.lower() != "none" and not args.attach:
         preflight_exe(args.marker)
     if not args.skip_display_check and not args.attach:

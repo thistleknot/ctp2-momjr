@@ -1,4 +1,10 @@
 {
+  "tileimp_added_blocks": [
+    {
+      "id": "TILEIMP_PLANE_PORTAL",
+      "text": "TILEIMP_PLANE_PORTAL {\n   Icon ICON_TILEIMP_PROCESSING_TOWER\n   Tooltip TOOLTIP_TILEIMP_SELECT_OBELISK_BUTTON\n   Statusbar STATUSBAR_TILEIMP_SELECT_OBELISK_BUTTON\n   Sound SOUND_ID_SCIFI_SCREEN\n   Level 1\n   Class:Structure1\n\n   ConstructionTiles 77\n   ConstructionTiles 78\n   ConstructionTiles 78\n\n   Effect {\n      IsPlanePortal\n      PlacedAtStart\n   }\n\n   TerrainEffect {\n      Terrain TERRAIN_BROWN_HILL\n      Terrain TERRAIN_DESERT\n      Terrain TERRAIN_FOREST\n      Terrain TERRAIN_GRASSLAND\n      Terrain TERRAIN_HILL\n      Terrain TERRAIN_JUNGLE\n      Terrain TERRAIN_PLAINS\n      Terrain TERRAIN_SWAMP\n      Terrain TERRAIN_TUNDRA\n      Terrain TERRAIN_MOUNTAIN\n      Terrain TERRAIN_BROWN_MOUNTAIN\n      Terrain TERRAIN_WHITE_HILL\n      Terrain TERRAIN_WHITE_MOUNTAIN\n\n      ProductionCost 0\n      ProductionTime 1\n      TilesetIndex 79\n   }\n}"
+    }
+  ],
   "start_government_advance": "ADVANCE_MONARCHY",
   "start_guaranteed_advances": [
     "ADVANCE_MONARCHY",
