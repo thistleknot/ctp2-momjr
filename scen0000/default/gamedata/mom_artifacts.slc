@@ -337,7 +337,7 @@ HandleEvent(BeginTurn) 'MomLairGuardianTick' post {
                 nUnits = GetUnitsAtLocation(MomLairLoc[i]);
                 for (j = 0; j < nUnits; j = j + 1) {
                     GetUnitFromCell(MomLairLoc[i], j, cellUnit);
-                    if (UnitIsValid(cellUnit)) {
+                    if (cellUnit.valid) {
                         if (cellUnit.owner == 0) {
                             barbs = barbs + 1;
                         } elseif (cellUnit.owner == p) {
