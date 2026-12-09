@@ -337,7 +337,7 @@ HandleEvent(BeginTurn) 'MomHireOffersTick' post {
                     else { unitPick = UnitDB(UNIT_MALLEUS); }
                 }
 
-                if (player[0].gold >= cost) {
+                if (PlayerGold(p) >= cost) {
                     MomHireCooldown[p] = 10;
                     if (IsHumanPlayer(p)) {
                         MomOfferType[p] = 1;
@@ -364,7 +364,7 @@ HandleEvent(BeginTurn) 'MomHireOffersTick' post {
                 elseif (hRoll == 3) { unitPick = UnitDB(UNIT_MINOTAUR_WARRIOR); }
                 elseif (hRoll == 4) { unitPick = UnitDB(UNIT_OGRE); }
 
-                if (player[0].gold >= cost) {
+                if (PlayerGold(p) >= cost) {
                     MomHireCooldown[p] = 8;
                     if (IsHumanPlayer(p)) {
                         MomOfferType[p] = 2;
@@ -384,13 +384,13 @@ HandleEvent(BeginTurn) 'MomHireOffersTick' post {
             } elseif (offerRoll == 2) {
                 // Merchant artifact / arcane goods offer
                 cost = 150;
-                if (MomHasLamp[p] == 0 && player[0].gold >= 300) {
+                if (MomHasLamp[p] == 0 && PlayerGold(p) >= 300) {
                     cost = 300;
                     unitPick = UnitDB(UNIT_LAMP);
                 } else {
                     unitPick = 0;
                 }
-                if (player[0].gold >= cost) {
+                if (PlayerGold(p) >= cost) {
                     MomHireCooldown[p] = 10;
                     if (IsHumanPlayer(p)) {
                         MomOfferType[p] = 3;
