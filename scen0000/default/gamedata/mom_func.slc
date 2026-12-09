@@ -529,3 +529,13 @@ int_t MomSummonCostDisp;     // price the summon arm quotes: 45 + 30*rung.
 
 int_t MomMagicShownTurn[31]; // per-round re-entry latch for the popup (flood safety)
 int_t MomMagicSchoolPct[31]; // per-turn multiplier as integer percent (M2); 0 read as 100
+
+// MOD-4: Lair / Node Guardian Tracking & Tiered Treasure
+location_t MomLairLoc[16];
+int_t MomLairTier[16];
+int_t MomLairInitGuard[16];
+int_t MomLairRemGuard[16];
+int_t MomLairActive[16];
+int_t MomLairLastYear;
+int_t MomLairRewardGoldDisp;
+int_t MomLairRewardManaDisp;

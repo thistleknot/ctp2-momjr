@@ -298,3 +298,126 @@ messagebox 'MomMsgLampLost' {
     Text(ID_MOM_MSG_LAMP_LOST);
     Button(ID_BUTTON_CLOSE) { Kill(); }
 }
+
+// ---------------------------------------------------------------------------
+// MOD-4: Lair / Node Guardian Tracking & Tiered Treasure
+// ---------------------------------------------------------------------------
+HandleEvent(BeginTurn) 'MomLairGuardianTick' post {
+    int_t p;
+    int_t i;
+    int_t j;
+    int_t nUnits;
+    int_t barbs;
+    int_t hasPlayerUnit;
+    int_t activeCount;
+    int_t freeSlot;
+    int_t tier;
+    int_t initGuard;
+    int_t d1;
+    int_t d2;
+    int_t tt;
+    int_t rewardGold;
+    int_t rewardMana;
+    int_t gIdx;
+    unit_t cellUnit;
+    city_t seedCity;
+    location_t loc1;
+    location_t loc2;
+
+    p = player[0];
+    if (p >= 1 && p <= 5) {
+        // Check existing active lairs for guardian attrition & clearing
+        activeCount = 0;
+        freeSlot = -1;
+        for (i = 0; i < 16; i = i + 1) {
+            if (MomLairActive[i] == 1) {
+                activeCount = activeCount + 1;
+                barbs = 0;
+                hasPlayerUnit = 0;
+                nUnits = GetUnitsAtLocation(MomLairLoc[i]);
+                for (j = 0; j < nUnits; j = j + 1) {
+                    GetUnitFromCell(MomLairLoc[i], j, cellUnit);
+                    if (UnitIsValid(cellUnit)) {
+                        if (cellUnit.owner == 0) {
+                            barbs = barbs + 1;
+                        } elseif (cellUnit.owner == p) {
+                            hasPlayerUnit = 1;
+                        }
+                    }
+                }
+                // Track remaining guardian count; weakened lairs never respawn full stacks
+                if (barbs < MomLairRemGuard[i]) {
+                    MomLairRemGuard[i] = barbs;
+                }
+                // Lair cleared by player p
+                if (MomLairRemGuard[i] <= 0 && hasPlayerUnit == 1) {
+                    MomLairActive[i] = 0;
+                    activeCount = activeCount - 1;
+                    rewardGold = 100 * MomLairTier[i];
+                    rewardMana = 25 * MomLairTier[i];
+                    if (MomLairTier[i] == 3) {
+                        rewardGold = 450;
+                        rewardMana = 100;
+                        if (MomHasLamp[p] == 0) {
+                            CreateUnit(p, UnitDB(UNIT_LAMP), MomLairLoc[i], 0);
+                        }
+                    }
+                    AddGold(p, rewardGold);
+                    MomMagicCur[p] = MomMagicCur[p] + rewardMana;
+                    if (MomMagicMax[p] > 0 && MomMagicCur[p] > MomMagicMax[p]) {
+                        MomMagicCur[p] = MomMagicMax[p];
+                    }
+                    if (IsHumanPlayer(p)) {
+                        MomLairRewardGoldDisp = rewardGold;
+                        MomLairRewardManaDisp = rewardMana;
+                        Message(p, 'MomMsgLairCleared');
+                    }
+                }
+            } elseif (freeSlot < 0) {
+                freeSlot = i;
+            }
+        }
+
+        // Periodically spawn a new guarded lair/node site (once per round, max 5 active)
+        if (MomLairLastYear != g.year) {
+            MomLairLastYear = g.year;
+            if (g.year >= 5 && activeCount < 5 && freeSlot >= 0 && player[0].cities > 0 && Random(100) < 15) {
+                GetCityByIndex(player[0], 0, seedCity);
+                if (CityIsValid(seedCity)) {
+                    d1 = Random(8);
+                    d2 = Random(8);
+                    if (GetNeighbor(seedCity.location, d1, loc1)) {
+                        if (GetNeighbor(loc1, d2, loc2)) {
+                            tt = TerrainType(loc2);
+                            if (tt < 10 && tt != 8 && tt != 9 && GetUnitsAtLocation(loc2) == 0) {
+                                tier = 1 + Random(3);
+                                initGuard = tier;
+                                MomLairLoc[freeSlot] = loc2;
+                                MomLairTier[freeSlot] = tier;
+                                MomLairInitGuard[freeSlot] = initGuard;
+                                MomLairRemGuard[freeSlot] = initGuard;
+                                MomLairActive[freeSlot] = 1;
+                                if (tier == 1) {
+                                    CreateUnit(0, UnitDB(UNIT_HELL_HOUNDS), loc2, 0);
+                                } elseif (tier == 2) {
+                                    for (gIdx = 0; gIdx < 2; gIdx = gIdx + 1) {
+                                        CreateUnit(0, UnitDB(UNIT_MINOTAUR_WARRIOR), loc2, 0);
+                                    }
+                                } else {
+                                    CreateUnit(0, UnitDB(UNIT_GARGOYLE), loc2, 0);
+                                    CreateUnit(0, UnitDB(UNIT_GARGOYLE), loc2, 0);
+                                    CreateUnit(0, UnitDB(UNIT_WYVERN), loc2, 0);
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+messagebox 'MomMsgLairCleared' {
+    Text(ID_MOM_MSG_LAIR_CLEARED);
+    Button(ID_BUTTON_CLOSE) { Kill(); }
+}
