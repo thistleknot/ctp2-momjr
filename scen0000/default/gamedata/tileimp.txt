@@ -1336,3 +1336,45 @@ TILEIMP_TRADING_POST {
    }
 }
 
+
+## Plane portal (DM-ENG-REQ-027..030): same x,y on every plane; any army crosses with the plane key ##
+
+TILEIMP_PLANE_PORTAL {
+   Icon ICON_TILEIMP_PROCESSING_TOWER
+   Tooltip TOOLTIP_TILEIMP_SELECT_OBELISK_BUTTON
+   Statusbar STATUSBAR_TILEIMP_SELECT_OBELISK_BUTTON
+   Sound SOUND_ID_SCIFI_SCREEN
+   Level 1
+   Class:Structure1
+
+   ConstructionTiles 77
+   ConstructionTiles 78
+   ConstructionTiles 78
+
+   Effect {
+      IsPlanePortal
+      PlacedAtStart
+   }
+
+   TerrainEffect {
+      Terrain TERRAIN_BROWN_HILL
+      Terrain TERRAIN_DESERT
+      Terrain TERRAIN_FOREST
+      Terrain TERRAIN_GRASSLAND
+      Terrain TERRAIN_HILL
+      Terrain TERRAIN_JUNGLE
+      Terrain TERRAIN_PLAINS
+      Terrain TERRAIN_SWAMP
+      Terrain TERRAIN_TUNDRA
+      Terrain TERRAIN_MOUNTAIN
+      Terrain TERRAIN_BROWN_MOUNTAIN
+      Terrain TERRAIN_WHITE_HILL
+      Terrain TERRAIN_WHITE_MOUNTAIN
+
+      ProductionCost 0
+      ProductionTime 1
+      TilesetIndex 79
+   }
+}
+
+
