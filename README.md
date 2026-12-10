@@ -43,6 +43,11 @@ Hidden records never appear in the game, so they are counted but not drawn.
 ### Tile improvements
 ![All 22 tile improvement icons](docs/img/sheets/tile_improvements.png)
 
+> **What Dual-Plane Myrror + Civic Feats adds — `abyss555/565.til` & 12 Composable Unit Feats.**
+> - **Myrror ("Abyss") Plane 1 Tileset (`scen0000/default/graphics/tiles/abyss555.til`, `abyss565.til`):** Extracted from 1994 Master of Magic LBX assets (`tools/extract_mom_lbx.py`), upscaled at 512x512 via ComfyUI (`tools/comfy_upscale_mom.py` with `4x-PixelPerfectV4.pth`, `dreamshaperXL_lightningDPMSDE.safetensors`, and `BiRefNetRMBG`), and packed via `tools/build_abyss_tileset.py`. Covers all 26 CTP2 terrain types (Myrror Grasslands `162`, Forest `163`, Jungle `183`, Mountains `164`, Hills `171`, Desert `165`, Swamp `166`, Tundra `167`, Volcano `179`, Deep Ocean `168`, Beach shallow coastal water `197`) plus `TILEIMP_PLANE_PORTAL` (Tower of Wizardry, `TilesetIndex 79`).
+> - **Dual-Plane Controls (`v`):** Pressing `v` on a portal crosses the selected army (spending remaining movement unless departing a friendly city); pressing `v` elsewhere toggles the camera between Arcanus and Myrror only if you have at least one unit or city on the target plane.
+> - **12 Composable Unit Feats & Scaled Spells (`mom_feats.slc`):** Adds `UNIT_EMPATHIC_DIPLOMAT` (Clairvoyant Sight `VisionRange 4`, stealth detection, *Whispered Goodwill* / *Grand Conclave*), `UNIT_DRAMATIST` (city happiness, doubled near `IMPROVE_COLOSSEUM`), `UNIT_CHARLATAN` (Stealth, siphons gold & unrest from foreign `IMPROVE_TEMPLE`/`CATHEDRAL`), and `UNIT_PHILOSOPHER` (stability + anti-Charlatan ward near `IMPROVE_LIBRARY`/`UNIVERSITY`), plus `FEAT_ARCANE_CONDUIT` (*Arcane Focus* / *Wizard's Circle*), `FEAT_MYRROR_BORN`, `FEAT_SYLVAN_STRIDE`, `FEAT_DEEP_DELVER`, `FEAT_BOG_STALKER`, `FEAT_SKY_BORN`, and `FEAT_SEA_DOMINION`.
+
 > **What 7.0.1 fixes — sprite wiring and spellbook usability.**
 > 20 faction units now have their own art (extracted from HoMM2 + custom
 > Treant/Drow). Icon TGAs no longer show magenta Civ2 backgrounds. Spellbook
