@@ -1,0 +1,226 @@
+// mom_feats.slc -- Composable Unit Feats & Scaled Civic Spells (Wave 1)
+// PURE ASCII ONLY.
+//
+// Feat IDs (resolved by unit type via MomUnitHasFeat, zero collision with UnitUserFlag 1..32):
+//   1 = FEAT_CLAIRVOYANT_SIGHT  (UNIT_EMPATHIC_DIPLOMAT: VisionRange 4 + Stealth detection)
+//   2 = FEAT_EMPATHIC_CHARM     (UNIT_EMPATHIC_DIPLOMAT: eligible for Whispered Goodwill / Grand Conclave)
+//   3 = FEAT_DRAMATIST_MUSE     (UNIT_DRAMATIST: +2 happiness near friendly city, +4 with Colosseum/Theater)
+//   4 = FEAT_CHARLATAN_SIPHON   (UNIT_CHARLATAN: siphons 15 gold & -3 happiness near foreign Temple/Cathedral)
+//   5 = FEAT_DIALECTIC_WARD     (UNIT_PHILOSOPHER: shields cities <= 3 tiles from Charlatans; +1 stability near Library/University)
+
+int_t MomCivicSpellUsedTurn[31];
+
+int_f MomUnitHasFeat(unit_t u, int_t featId) {
+    if (featId == 1 || featId == 2) {
+        if (u.type == UnitDB(UNIT_EMPATHIC_DIPLOMAT)) {
+            return 1;
+        }
+    } elseif (featId == 3) {
+        if (u.type == UnitDB(UNIT_DRAMATIST)) {
+            return 1;
+        }
+    } elseif (featId == 4) {
+        if (u.type == UnitDB(UNIT_CHARLATAN)) {
+            return 1;
+        }
+    } elseif (featId == 5) {
+        if (u.type == UnitDB(UNIT_PHILOSOPHER)) {
+            return 1;
+        }
+    }
+    return 0;
+}
+
+int_f MomCityHasPhilosopherWard(int_t ownerP, location_t cityLoc) {
+    int_t i;
+    unit_t scanU;
+
+    if (ownerP <= 0 || ownerP > 8) {
+        return 0;
+    }
+    for (i = 0; i < 256; i = i + 1) {
+        if (GetUnitByIndex(ownerP, i, scanU) == 0) {
+            return 0;
+        }
+        if (MomUnitHasFeat(scanU, 5) == 1) {
+            if (Distance(scanU.location, cityLoc) <= 3) {
+                return 1;
+            }
+        }
+    }
+    return 0;
+}
+
+HandleEvent(BeginTurn) 'MomFeatsTurnTick' post {
+    int_t p;
+    int_t nUnits;
+    int_t nCities;
+    int_t ui;
+    int_t ci;
+    int_t op;
+    int_t oci;
+    int_t happyDelta;
+    unit_t u;
+    city_t c;
+    city_t fc;
+
+    p = player[0];
+    if (p <= 0 || p > 8) {
+        return CONTINUE;
+    }
+
+    nUnits = player[0].units;
+    nCities = player[0].cities;
+
+    for (ui = 0; ui < nUnits; ui = ui + 1) {
+        if (GetUnitByIndex(p, ui, u) == 1) {
+            // Feat 3: Dramatist Muse -> +2 happiness in friendly cities <= 2 tiles (+4 with Colosseum)
+            if (MomUnitHasFeat(u, 3) == 1) {
+                for (ci = 0; ci < nCities; ci = ci + 1) {
+                    GetCityByIndex(p, ci, c);
+                    if (CityIsValid(c) && Distance(u.location, c.location) <= 2) {
+                        happyDelta = 2;
+                        if (CityHasBuilding(c, "IMPROVE_COLOSSEUM")) {
+                            happyDelta = 4;
+                        }
+                        Event:AddHappyTimer(c, 1, happyDelta, 0);
+                    }
+                }
+            }
+
+            // Feat 5: Philosopher Dialectic Ward -> +1 stability & riot immunity near Library/University
+            if (MomUnitHasFeat(u, 5) == 1) {
+                for (ci = 0; ci < nCities; ci = ci + 1) {
+                    GetCityByIndex(p, ci, c);
+                    if (CityIsValid(c) && Distance(u.location, c.location) <= 2) {
+                        if (CityHasBuilding(c, "IMPROVE_LIBRARY") || CityHasBuilding(c, "IMPROVE_UNIVERSITY")) {
+                            Event:AddHappyTimer(c, 1, 2, 0);
+                            CityCantRiotOrRevolt(c);
+                        }
+                    }
+                }
+            }
+
+            // Feat 4: Charlatan Siphon -> siphons 15 gold & incites -3 unrest near foreign Temple/Cathedral
+            if (MomUnitHasFeat(u, 4) == 1) {
+                for (op = 1; op <= 8; op = op + 1) {
+                    if (op != p) {
+                        for (oci = 0; oci < 64; oci = oci + 1) {
+                            GetCityByIndex(op, oci, fc);
+                            if (CityIsValid(fc) && Distance(u.location, fc.location) <= 2) {
+                                if (CityHasBuilding(fc, "IMPROVE_TEMPLE") || CityHasBuilding(fc, "IMPROVE_CATHEDRAL")) {
+                                    if (MomCityHasPhilosopherWard(op, fc.location) == 0) {
+                                        AddGold(p, 15);
+                                        Event:AddHappyTimer(fc, 1, -3, 0);
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+    return CONTINUE;
+}
+
+// Scaled Charisma Spell 1 (Common, 25 mana): Whispered Goodwill (single Empathic Diplomat)
+int_f MomCastWhisperedGoodwill(int_t p) {
+    int_t nUnits;
+    int_t ui;
+    int_t found;
+    unit_t u;
+
+    if (p <= 0 || p >= 31) {
+        return 0;
+    }
+    if (MomCivicSpellUsedTurn[p] == g.year) {
+        return 0;
+    }
+    if (MomMagicCur[p] < 25) {
+        return 0;
+    }
+    found = 0;
+    nUnits = player[0].units;
+    for (ui = 0; ui < nUnits; ui = ui + 1) {
+        if (GetUnitByIndex(p, ui, u) == 1 && MomUnitHasFeat(u, 2) == 1) {
+            found = 1;
+        }
+    }
+    if (found == 0) {
+        return 0;
+    }
+    MomMagicCur[p] = MomMagicCur[p] - 25;
+    MomCivicSpellUsedTurn[p] = g.year;
+    ChangeGlobalRegard(p, 5, ID_MOM_CIVIC_REGARD_REASON, -1);
+    return 1;
+}
+
+// Scaled Charisma Spell 2 (Higher Tier, 90 mana): Grand Conclave (all Empathic Diplomats)
+int_f MomCastGrandConclave(int_t p) {
+    int_t nUnits;
+    int_t ui;
+    int_t empathicCount;
+    unit_t u;
+
+    if (p <= 0 || p >= 31) {
+        return 0;
+    }
+    if (MomCivicSpellUsedTurn[p] == g.year) {
+        return 0;
+    }
+    if (MomMagicCur[p] < 90) {
+        return 0;
+    }
+    empathicCount = 0;
+    nUnits = player[0].units;
+    for (ui = 0; ui < nUnits; ui = ui + 1) {
+        if (GetUnitByIndex(p, ui, u) == 1 && MomUnitHasFeat(u, 2) == 1) {
+            empathicCount = empathicCount + 1;
+        }
+    }
+    if (empathicCount == 0) {
+        return 0;
+    }
+    MomMagicCur[p] = MomMagicCur[p] - 90;
+    MomCivicSpellUsedTurn[p] = g.year;
+    ChangeGlobalRegard(p, 4 * empathicCount, ID_MOM_CIVIC_REGARD_REASON, -1);
+    return empathicCount;
+}
+
+alertbox 'MomCivicCircleMenu' {
+    Show();
+    Text(ID_MOM_CIVIC_MENU);
+
+    Button(ID_MOM_CIVIC_BTN_WHISPER) {
+        Kill();
+        if (MomCastWhisperedGoodwill(player[0]) > 0) {
+            Message(player[0], 'MomCivicCastOk');
+        } else {
+            Message(player[0], 'MomCivicCastBlocked');
+        }
+    }
+
+    Button(ID_MOM_CIVIC_BTN_CONCLAVE) {
+        Kill();
+        if (MomCastGrandConclave(player[0]) > 0) {
+            Message(player[0], 'MomCivicCastOk');
+        } else {
+            Message(player[0], 'MomCivicCastBlocked');
+        }
+    }
+
+    Button(ID_MOM_CIVIC_BTN_CLOSE) {
+        Kill();
+    }
+}
+
+messagebox 'MomCivicCastOk' {
+    Show();
+    Text(ID_MOM_CIVIC_CAST_OK);
+}
+
+messagebox 'MomCivicCastBlocked' {
+    Show();
+    Text(ID_MOM_CIVIC_CAST_BLOCKED);
+}

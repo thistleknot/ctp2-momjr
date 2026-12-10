@@ -84,6 +84,7 @@
 // TEMPORARY: test harness. Before mom_gating.slc so ordinary event and
 // messagebox segments are registered before the terminal mod_* definitions.
 #include "mom_test_builtins.slc"
+#include "mom_feats.slc"
 
 // Per-tribe gating via the engine's four mod functions. Last: it defines only
 // int_f mod_* segments, calls into nothing, and must be able to name every

@@ -8801,3 +8801,40 @@ Death: <L:DATABASE_CONCEPTS,CONCEPT_SPELL_CLOAK_OF_FEAR>Cloak of Fear<e>, <L:DAT
 
 Chaos: <L:DATABASE_CONCEPTS,CONCEPT_SPELL_CORRUPTION>Corruption<e>, <L:DATABASE_CONCEPTS,CONCEPT_SPELL_ELDRITCH_WEAPON>Eldritch Weapon<e>, <L:DATABASE_CONCEPTS,CONCEPT_SPELL_HELL_HOUNDS>Hell Hounds<e>, <L:DATABASE_CONCEPTS,CONCEPT_SPELL_WALL_OF_FIRE>Wall of Fire<e>, <L:DATABASE_CONCEPTS,CONCEPT_SPELL_CHAOS_CHANNELS>Chaos Channels<e>, <L:DATABASE_CONCEPTS,CONCEPT_SPELL_CHIMERAS>Chimeras<e>, <L:DATABASE_CONCEPTS,CONCEPT_SPELL_DOOM_BAT>Doom Bat<e>, <L:DATABASE_CONCEPTS,CONCEPT_SPELL_FIRE_GIANT>Fire Giant<e>, <L:DATABASE_CONCEPTS,CONCEPT_SPELL_FLAME_BLADE>Flame Blade<e>, <L:DATABASE_CONCEPTS,CONCEPT_SPELL_GARGOYLES>Gargoyles<e>, <L:DATABASE_CONCEPTS,CONCEPT_SPELL_IMMOLATION>Immolation<e>, <L:DATABASE_CONCEPTS,CONCEPT_SPELL_RAISE_VOLCANO>Raise Volcano<e>, <L:DATABASE_CONCEPTS,CONCEPT_SPELL_CHAOS_SPAWN>Chaos Spawn<e>, <L:DATABASE_CONCEPTS,CONCEPT_SPELL_EFREET>Efreet<e>, <L:DATABASE_CONCEPTS,CONCEPT_SPELL_FIRE_STORM>Fire Storm<e>, <L:DATABASE_CONCEPTS,CONCEPT_SPELL_ARMAGEDDON>Armageddon<e>, <L:DATABASE_CONCEPTS,CONCEPT_SPELL_CALL_THE_VOID>Call the Void<e>, <L:DATABASE_CONCEPTS,CONCEPT_SPELL_CHAOS_SURGE>Chaos Surge<e>, <L:DATABASE_CONCEPTS,CONCEPT_SPELL_DOOM_MASTERY>Doom Mastery<e>, <L:DATABASE_CONCEPTS,CONCEPT_SPELL_GREAT_DRAKE>Great Drake<e>, <L:DATABASE_CONCEPTS,CONCEPT_SPELL_GREAT_WASTING>Great Wasting<e>, <L:DATABASE_CONCEPTS,CONCEPT_SPELL_HYDRA>Hydra<e>, <L:DATABASE_CONCEPTS,CONCEPT_SPELL_METEOR_STORM>Meteor Storm<e>
 [END]
+
+[UNIT_EMPATHIC_DIPLOMAT_GAMEPLAY]
+<c:245,240,225><h:0,0,0>Feats: Clairvoyant Sight (VisionRange 4, detects Stealth, NoZoc, 400 Move) and Empathic Target. Eligible for Whispered Goodwill (single Empathic Diplomat, 25 mana) and Grand Conclave (all Empathic Diplomats, 90 mana) to build diplomatic regard and trade goodwill without siphoning gold.
+[END]
+[UNIT_EMPATHIC_DIPLOMAT_HISTORICAL]
+<c:245,240,225><h:0,0,0>Masters of whispers and statecraft who travel ahead of armies, reading intent across borders and securing peaceful trade.
+[END]
+[UNIT_EMPATHIC_DIPLOMAT_PREREQ]
+<c:245,240,225><h:0,0,0>Requires Trade.
+[END]
+[UNIT_DRAMATIST_GAMEPLAY]
+<c:245,240,225><h:0,0,0>Feat: Dramatist Muse. Raises happiness (+2) in friendly cities within 2 tiles each turn, doubled (+4) when the city has a Colosseum/Theater.
+[END]
+[UNIT_DRAMATIST_HISTORICAL]
+<c:245,240,225><h:0,0,0>Civic playwrights whose festivals bind townsfolk together and soothe unrest.
+[END]
+[UNIT_DRAMATIST_PREREQ]
+<c:245,240,225><h:0,0,0>Requires Drama.
+[END]
+[UNIT_CHARLATAN_GAMEPLAY]
+<c:245,240,225><h:0,0,0>Feat: Charlatan Siphon (Stealth). Near a foreign city with a Temple or Cathedral (distance <= 2), siphons 15 gold per turn and lowers city happiness (-3), risking revolt unless blocked by an enemy Philosopher.
+[END]
+[UNIT_CHARLATAN_HISTORICAL]
+<c:245,240,225><h:0,0,0>Silver-tongued demagogues who exploit superstition at unguarded temples for personal coin.
+[END]
+[UNIT_CHARLATAN_PREREQ]
+<c:245,240,225><h:0,0,0>Requires Mysticism.
+[END]
+[UNIT_PHILOSOPHER_GAMEPLAY]
+<c:245,240,225><h:0,0,0>Feat: Dialectic Ward. Near friendly cities (distance <= 2) with a Library or University, grants bonus science (+5) and shields cities within 3 tiles from Charlatan temple-siphoning and unrest.
+[END]
+[UNIT_PHILOSOPHER_HISTORICAL]
+<c:245,240,225><h:0,0,0>Reasoned statesmen in the Platonic tradition who fortify civic institutions against demagoguery.
+[END]
+[UNIT_PHILOSOPHER_PREREQ]
+<c:245,240,225><h:0,0,0>Requires Philosophy.
+[END]

@@ -4073,6 +4073,171 @@ UNIT_PEASANTS {
    }
 }
 
+UNIT_EMPATHIC_DIPLOMAT {
+   Description DESCRIPTION_UNIT_EMPATHIC_DIPLOMAT
+   DefaultIcon ICON_UNIT_EMPATHIC_DIPLOMAT
+   DefaultSprite SPRITE_EMPATHIC_DIPLOMAT
+   Category UNIT_CATEGORY_SPECIAL
+   Attack 0
+   Defense 10
+   ZBRangeAttack 0
+   Firepower 1
+   Armor 1
+   MaxHP 10
+   ShieldCost 320
+   PowerPoints 160
+   ShieldHunger 0
+   GoldHunger 1
+   FoodHunger 0
+   MaxMovePoints 400
+   VisionRange 4
+   EnableAdvance ADVANCE_TRADE
+   ActiveDefenseRange 0
+   LossMoveToDmgNone
+   MaxFuel 0
+   IgnoreZOC
+   NoZoc
+   CantCaptureCity
+   SoundSelect1 SOUND_SELECT1_WARRIOR
+   SoundSelect2 SOUND_SELECT2_WARRIOR
+   SoundMove SOUND_MOVE_WARRIOR
+   SoundAcknowledge SOUND_ACKNOWLEDGE_WARRIOR
+   SoundCantMove SOUND_CANTMOVE_WARRIOR
+   SoundAttack SOUND_ATTACK_WARRIOR
+   SoundWork SOUND_WORK_WARRIOR
+   SoundVictory SOUND_VICTORY_WARRIOR
+   SoundDeath SOUND_DEATH_WARRIOR
+
+   CanSee: Standard
+   CanSee: Stealth
+   MovementType: Land
+   MovementType: Mountain
+   Size: Small
+   VisionClass: Standard
+}
+
+UNIT_DRAMATIST {
+   Description DESCRIPTION_UNIT_DRAMATIST
+   DefaultIcon ICON_UNIT_DRAMATIST
+   DefaultSprite SPRITE_DIPLOMAT
+   Category UNIT_CATEGORY_SPECIAL
+   Attack 0
+   Defense 10
+   ZBRangeAttack 0
+   Firepower 1
+   Armor 1
+   MaxHP 10
+   ShieldCost 300
+   PowerPoints 150
+   ShieldHunger 0
+   GoldHunger 1
+   FoodHunger 0
+   MaxMovePoints 200
+   VisionRange 2
+   EnableAdvance ADVANCE_DRAMA
+   ActiveDefenseRange 0
+   LossMoveToDmgNone
+   MaxFuel 0
+   NoZoc
+   CantCaptureCity
+   SoundSelect1 SOUND_SELECT1_WARRIOR
+   SoundSelect2 SOUND_SELECT2_WARRIOR
+   SoundMove SOUND_MOVE_WARRIOR
+   SoundAcknowledge SOUND_ACKNOWLEDGE_WARRIOR
+   SoundCantMove SOUND_CANTMOVE_WARRIOR
+   SoundAttack SOUND_ATTACK_WARRIOR
+   SoundWork SOUND_WORK_WARRIOR
+   SoundVictory SOUND_VICTORY_WARRIOR
+   SoundDeath SOUND_DEATH_WARRIOR
+
+   CanSee: Standard
+   MovementType: Land
+   Size: Small
+   VisionClass: Standard
+}
+
+UNIT_CHARLATAN {
+   Description DESCRIPTION_UNIT_CHARLATAN
+   DefaultIcon ICON_UNIT_CHARLATAN
+   DefaultSprite SPRITE_DIPLOMAT
+   Category UNIT_CATEGORY_SPECIAL
+   Attack 0
+   Defense 10
+   ZBRangeAttack 0
+   Firepower 1
+   Armor 1
+   MaxHP 10
+   ShieldCost 360
+   PowerPoints 180
+   ShieldHunger 0
+   GoldHunger 1
+   FoodHunger 0
+   MaxMovePoints 250
+   VisionRange 2
+   EnableAdvance ADVANCE_MYSTICISM
+   ActiveDefenseRange 0
+   LossMoveToDmgNone
+   MaxFuel 0
+   IgnoreZOC
+   NoZoc
+   CantCaptureCity
+   SoundSelect1 SOUND_SELECT1_WARRIOR
+   SoundSelect2 SOUND_SELECT2_WARRIOR
+   SoundMove SOUND_MOVE_WARRIOR
+   SoundAcknowledge SOUND_ACKNOWLEDGE_WARRIOR
+   SoundCantMove SOUND_CANTMOVE_WARRIOR
+   SoundAttack SOUND_ATTACK_WARRIOR
+   SoundWork SOUND_WORK_WARRIOR
+   SoundVictory SOUND_VICTORY_WARRIOR
+   SoundDeath SOUND_DEATH_WARRIOR
+
+   CanSee: Standard
+   MovementType: Land
+   MovementType: Mountain
+   Size: Small
+   VisionClass: Stealth
+}
+
+UNIT_PHILOSOPHER {
+   Description DESCRIPTION_UNIT_PHILOSOPHER
+   DefaultIcon ICON_UNIT_PHILOSOPHER
+   DefaultSprite SPRITE_APPRENTICE
+   Category UNIT_CATEGORY_SPECIAL
+   Attack 0
+   Defense 15
+   ZBRangeAttack 0
+   Firepower 1
+   Armor 1
+   MaxHP 10
+   ShieldCost 380
+   PowerPoints 190
+   ShieldHunger 0
+   GoldHunger 1
+   FoodHunger 0
+   MaxMovePoints 200
+   VisionRange 3
+   EnableAdvance ADVANCE_PHILOSOPHY
+   ActiveDefenseRange 0
+   LossMoveToDmgNone
+   MaxFuel 0
+   NoZoc
+   CantCaptureCity
+   SoundSelect1 SOUND_SELECT1_WARRIOR
+   SoundSelect2 SOUND_SELECT2_WARRIOR
+   SoundMove SOUND_MOVE_WARRIOR
+   SoundAcknowledge SOUND_ACKNOWLEDGE_WARRIOR
+   SoundCantMove SOUND_CANTMOVE_WARRIOR
+   SoundAttack SOUND_ATTACK_WARRIOR
+   SoundWork SOUND_WORK_WARRIOR
+   SoundVictory SOUND_VICTORY_WARRIOR
+   SoundDeath SOUND_DEATH_WARRIOR
+
+   CanSee: Standard
+   MovementType: Land
+   Size: Small
+   VisionClass: Standard
+}
+
 UNIT_CITY {
    Description DESCRIPTION_UNIT_CITY
    DefaultIcon ICON_UNIT_CITY
