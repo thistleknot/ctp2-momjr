@@ -1,30 +1,78 @@
-// mom_feats.slc -- Composable Unit Feats & Scaled Civic Spells (Wave 1)
+// mom_feats.slc -- Composable Unit Feats & Scaled Spells (Waves 1, 2, 3)
 // PURE ASCII ONLY.
 //
-// Feat IDs (resolved by unit type via MomUnitHasFeat, zero collision with UnitUserFlag 1..32):
-//   1 = FEAT_CLAIRVOYANT_SIGHT  (UNIT_EMPATHIC_DIPLOMAT: VisionRange 4 + Stealth detection)
-//   2 = FEAT_EMPATHIC_CHARM     (UNIT_EMPATHIC_DIPLOMAT: eligible for Whispered Goodwill / Grand Conclave)
-//   3 = FEAT_DRAMATIST_MUSE     (UNIT_DRAMATIST: +2 happiness near friendly city, +4 with Colosseum/Theater)
-//   4 = FEAT_CHARLATAN_SIPHON   (UNIT_CHARLATAN: siphons 15 gold & -3 happiness near foreign Temple/Cathedral)
-//   5 = FEAT_DIALECTIC_WARD     (UNIT_PHILOSOPHER: shields cities <= 3 tiles from Charlatans; +1 stability near Library/University)
+// Feat IDs (resolved by unit type via MomUnitHasFeat):
+//   1 = FEAT_CLAIRVOYANT_SIGHT  (UNIT_EMPATHIC_DIPLOMAT)
+//   2 = FEAT_EMPATHIC_CHARM     (UNIT_EMPATHIC_DIPLOMAT: Whispered Goodwill / Grand Conclave)
+//   3 = FEAT_DRAMATIST_MUSE     (UNIT_DRAMATIST: +2/+4 happiness near city/Colosseum)
+//   4 = FEAT_CHARLATAN_SIPHON   (UNIT_CHARLATAN: siphons 15 gold & -3 happiness near foreign Temple)
+//   5 = FEAT_DIALECTIC_WARD     (UNIT_PHILOSOPHER: shields cities <= 3 tiles + Library/University stability)
+//   6 = FEAT_ARCANE_CONDUIT     (Wizards/Casters: +3 mana on Portal or Wizard's Fortress; Arcane Focus / Wizard's Circle)
+//   7 = FEAT_MYRROR_BORN        (Myrran/Abyssal units: +2 HP/turn regen & +2 Atk/Def once via UserFlag 2)
+//   8 = FEAT_SYLVAN_STRIDE      (Sylvan units: +2 HP/turn & +100 move once via UserFlag 3 on Forest/Jungle)
+//   9 = FEAT_DEEP_DELVER        (Dwarves/Golems/Minotaurs: +2 HP/turn on Mountain/Hill; +10 gold near Miners' Guild)
+//  10 = FEAT_BOG_STALKER        (Trolls/Orcs/Goblins/Cockatrice/Hydra: +2 HP/turn on Swamp/Jungle)
+//  11 = FEAT_SKY_BORN           (Flyers: +1 HP/turn tailwind & +100 move once via UserFlag 4)
+//  12 = FEAT_SEA_DOMINION       (Naval/Merfolk/Hydra: +3 HP/turn on Water or near Harbor/Shipwrights' Guild)
 
 int_t MomCivicSpellUsedTurn[31];
 
 int_f MomUnitHasFeat(unit_t u, int_t featId) {
+    int_t t;
+    t = u.type;
+
     if (featId == 1 || featId == 2) {
-        if (u.type == UnitDB(UNIT_EMPATHIC_DIPLOMAT)) {
-            return 1;
-        }
+        if (t == UnitDB(UNIT_EMPATHIC_DIPLOMAT)) { return 1; }
     } elseif (featId == 3) {
-        if (u.type == UnitDB(UNIT_DRAMATIST)) {
-            return 1;
-        }
+        if (t == UnitDB(UNIT_DRAMATIST)) { return 1; }
     } elseif (featId == 4) {
-        if (u.type == UnitDB(UNIT_CHARLATAN)) {
+        if (t == UnitDB(UNIT_CHARLATAN)) { return 1; }
+    } elseif (featId == 5) {
+        if (t == UnitDB(UNIT_PHILOSOPHER)) { return 1; }
+    } elseif (featId == 6) {
+        if (t == UnitDB(UNIT_MAGE) || t == UnitDB(UNIT_WAR_MAGE) || t == UnitDB(UNIT_ARCH_MAGE)
+            || t == UnitDB(UNIT_APPRENTICE) || t == UnitDB(UNIT_WARLOCK) || t == UnitDB(UNIT_LICH)
+            || t == UnitDB(UNIT_DRUID) || t == UnitDB(UNIT_UNICORN)
+            || t == UnitDB(UNIT_ARIEL) || t == UnitDB(UNIT_JAFAR) || t == UnitDB(UNIT_RJAK)
+            || t == UnitDB(UNIT_TAURON) || t == UnitDB(UNIT_SERENA) || t == UnitDB(UNIT_FREYA)
+            || t == UnitDB(UNIT_ALORRA) || t == UnitDB(UNIT_WARRAX) || t == UnitDB(UNIT_MALLEUS)) {
             return 1;
         }
-    } elseif (featId == 5) {
-        if (u.type == UnitDB(UNIT_PHILOSOPHER)) {
+    } elseif (featId == 7) {
+        if (t == UnitDB(UNIT_TROLL) || t == UnitDB(UNIT_WAR_TROLL) || t == UnitDB(UNIT_DROW)
+            || t == UnitDB(UNIT_MINOTAUR_WARRIOR) || t == UnitDB(UNIT_MINOTAUR_CROSSBOW)
+            || t == UnitDB(UNIT_DEMON) || t == UnitDB(UNIT_MINION) || t == UnitDB(UNIT_HELL_HOUNDS)
+            || t == UnitDB(UNIT_EFREET) || t == UnitDB(UNIT_SALAMANDER) || t == UnitDB(UNIT_RJAK)
+            || t == UnitDB(UNIT_TAURON) || t == UnitDB(UNIT_WARRAX) || t == UnitDB(UNIT_LICH)) {
+            return 1;
+        }
+    } elseif (featId == 8) {
+        if (t == UnitDB(UNIT_ELVEN_ARCHERS) || t == UnitDB(UNIT_CENTAURS) || t == UnitDB(UNIT_CENTAUR_BOWMAN)
+            || t == UnitDB(UNIT_UNICORN) || t == UnitDB(UNIT_TREANT) || t == UnitDB(UNIT_DRUID)
+            || t == UnitDB(UNIT_WARBEARS)) {
+            return 1;
+        }
+    } elseif (featId == 9) {
+        if (t == UnitDB(UNIT_DWARF_WARRIOR) || t == UnitDB(UNIT_DWARF_CROSSBOW) || t == UnitDB(UNIT_DWARF_RUNESMITH)
+            || t == UnitDB(UNIT_IRON_GOLEM) || t == UnitDB(UNIT_CRYSTAL_GOLEM)
+            || t == UnitDB(UNIT_MINOTAUR_WARRIOR) || t == UnitDB(UNIT_MINOTAUR_CROSSBOW)) {
+            return 1;
+        }
+    } elseif (featId == 10) {
+        if (t == UnitDB(UNIT_TROLL) || t == UnitDB(UNIT_WAR_TROLL) || t == UnitDB(UNIT_ORC)
+            || t == UnitDB(UNIT_GOBLIN) || t == UnitDB(UNIT_COCKATRICE) || t == UnitDB(UNIT_HYDRA)) {
+            return 1;
+        }
+    } elseif (featId == 11) {
+        if (t == UnitDB(UNIT_WYVERN) || t == UnitDB(UNIT_GRIFFIN) || t == UnitDB(UNIT_PEGASUS)
+            || t == UnitDB(UNIT_AIRSHIP) || t == UnitDB(UNIT_GARGOYLE) || t == UnitDB(UNIT_AIR_ELEMENTAL)
+            || t == UnitDB(UNIT_STORM_DRAKE) || t == UnitDB(UNIT_UNDEAD_DRAGON) || t == UnitDB(UNIT_GREAT_WYRM)
+            || t == UnitDB(UNIT_DJINN) || t == UnitDB(UNIT_ARCHANGEL) || t == UnitDB(UNIT_GUARDIAN_SPIRIT)) {
+            return 1;
+        }
+    } elseif (featId == 12) {
+        if (t == UnitDB(UNIT_GALLEY) || t == UnitDB(UNIT_WARSHIP) || t == UnitDB(UNIT_MERFOLK)
+            || t == UnitDB(UNIT_HYDRA)) {
             return 1;
         }
     }
@@ -60,6 +108,9 @@ HandleEvent(BeginTurn) 'MomFeatsTurnTick' post {
     int_t op;
     int_t oci;
     int_t happyDelta;
+    int_t ter;
+    int_t healed;
+    int_t manaGain;
     unit_t u;
     city_t c;
     city_t fc;
@@ -74,7 +125,9 @@ HandleEvent(BeginTurn) 'MomFeatsTurnTick' post {
 
     for (ui = 0; ui < nUnits; ui = ui + 1) {
         if (GetUnitByIndex(p, ui, u) == 1) {
-            // Feat 3: Dramatist Muse -> +2 happiness in friendly cities <= 2 tiles (+4 with Colosseum)
+            ter = TerrainType(u.location);
+
+            // Wave 1: Feat 3 (Dramatist Muse)
             if (MomUnitHasFeat(u, 3) == 1) {
                 for (ci = 0; ci < nCities; ci = ci + 1) {
                     GetCityByIndex(p, ci, c);
@@ -88,7 +141,7 @@ HandleEvent(BeginTurn) 'MomFeatsTurnTick' post {
                 }
             }
 
-            // Feat 5: Philosopher Dialectic Ward -> +1 stability & riot immunity near Library/University
+            // Wave 1: Feat 5 (Philosopher Dialectic Ward)
             if (MomUnitHasFeat(u, 5) == 1) {
                 for (ci = 0; ci < nCities; ci = ci + 1) {
                     GetCityByIndex(p, ci, c);
@@ -101,7 +154,7 @@ HandleEvent(BeginTurn) 'MomFeatsTurnTick' post {
                 }
             }
 
-            // Feat 4: Charlatan Siphon -> siphons 15 gold & incites -3 unrest near foreign Temple/Cathedral
+            // Wave 1: Feat 4 (Charlatan Siphon)
             if (MomUnitHasFeat(u, 4) == 1) {
                 for (op = 1; op <= 8; op = op + 1) {
                     if (op != p) {
@@ -119,6 +172,97 @@ HandleEvent(BeginTurn) 'MomFeatsTurnTick' post {
                     }
                 }
             }
+
+            // Wave 2: Feat 6 (Arcane Conduit -> +3 mana on Plane Portal or Wizard's Fortress)
+            if (MomUnitHasFeat(u, 6) == 1) {
+                manaGain = 0;
+                if (TileHasImprovement(u.location, TerrainImprovementDB(TILEIMP_PLANE_PORTAL))) {
+                    manaGain = 3;
+                } else {
+                    for (ci = 0; ci < nCities; ci = ci + 1) {
+                        GetCityByIndex(p, ci, c);
+                        if (CityIsValid(c) && Distance(u.location, c.location) == 0) {
+                            if (CityHasBuilding(c, "IMPROVE_WIZARDS_FORTRESS")) {
+                                manaGain = 3;
+                            }
+                        }
+                    }
+                }
+                if (manaGain > 0) {
+                    MomMagicCur[p] = MomMagicCur[p] + manaGain;
+                    if (MomMagicCur[p] > MomMagicMax[p]) {
+                        MomMagicCur[p] = MomMagicMax[p];
+                    }
+                }
+            }
+
+            // Wave 2: Feat 7 (Myrror Born -> +2 HP/turn regen & one-time +2 Atk/Def via UserFlag 2)
+            if (MomUnitHasFeat(u, 7) == 1) {
+                healed = HealUnit(u, 2);
+                if (UnitHasUserFlag(u, 2) == 0) {
+                    SetUnitUserFlag(u, 2);
+                    ModifyUnitStat(u, 0, 2);
+                    ModifyUnitStat(u, 1, 2);
+                }
+            }
+
+            // Wave 3: Feat 8 (Sylvan Stride -> Forest/Jungle regen + one-time +100 move via UserFlag 3)
+            if (MomUnitHasFeat(u, 8) == 1) {
+                if (ter == TerrainDB(TERRAIN_FOREST) || ter == TerrainDB(TERRAIN_JUNGLE)) {
+                    healed = HealUnit(u, 2);
+                }
+                if (UnitHasUserFlag(u, 3) == 0) {
+                    SetUnitUserFlag(u, 3);
+                    ModifyUnitStat(u, 3, 100);
+                }
+            }
+
+            // Wave 3: Feat 9 (Deep Delver -> Mountain/Hill regen + +10 gold near Miners' Guild)
+            if (MomUnitHasFeat(u, 9) == 1) {
+                if (ter == TerrainDB(TERRAIN_MOUNTAIN) || ter == TerrainDB(TERRAIN_HILL)) {
+                    healed = HealUnit(u, 2);
+                }
+                for (ci = 0; ci < nCities; ci = ci + 1) {
+                    GetCityByIndex(p, ci, c);
+                    if (CityIsValid(c) && Distance(u.location, c.location) <= 2) {
+                        if (CityHasBuilding(c, "IMPROVE_MINERS_GUILD")) {
+                            AddGold(p, 10);
+                        }
+                    }
+                }
+            }
+
+            // Wave 3: Feat 10 (Bog Stalker -> Swamp/Jungle regen)
+            if (MomUnitHasFeat(u, 10) == 1) {
+                if (ter == TerrainDB(TERRAIN_SWAMP) || ter == TerrainDB(TERRAIN_JUNGLE)) {
+                    healed = HealUnit(u, 2);
+                }
+            }
+
+            // Wave 3: Feat 11 (Sky Born -> tailwind regen + one-time +100 move via UserFlag 4)
+            if (MomUnitHasFeat(u, 11) == 1) {
+                healed = HealUnit(u, 1);
+                if (UnitHasUserFlag(u, 4) == 0) {
+                    SetUnitUserFlag(u, 4);
+                    ModifyUnitStat(u, 3, 100);
+                }
+            }
+
+            // Wave 3: Feat 12 (Sea Dominion -> Water or Harbor/Shipwrights regen)
+            if (MomUnitHasFeat(u, 12) == 1) {
+                if (ter == TerrainDB(TERRAIN_WATER_SHALLOW) || ter == TerrainDB(TERRAIN_WATER_DEEP)) {
+                    healed = HealUnit(u, 3);
+                } else {
+                    for (ci = 0; ci < nCities; ci = ci + 1) {
+                        GetCityByIndex(p, ci, c);
+                        if (CityIsValid(c) && Distance(u.location, c.location) <= 2) {
+                            if (CityHasBuilding(c, "IMPROVE_HARBOR") || CityHasBuilding(c, "IMPROVE_SHIPWRIGHTS_GUILD")) {
+                                healed = HealUnit(u, 3);
+                            }
+                        }
+                    }
+                }
+            }
         }
     }
     return CONTINUE;
@@ -131,13 +275,7 @@ int_f MomCastWhisperedGoodwill(int_t p) {
     int_t found;
     unit_t u;
 
-    if (p <= 0 || p >= 31) {
-        return 0;
-    }
-    if (MomCivicSpellUsedTurn[p] == g.year) {
-        return 0;
-    }
-    if (MomMagicCur[p] < 25) {
+    if (p <= 0 || p >= 31 || MomCivicSpellUsedTurn[p] == g.year || MomMagicCur[p] < 25) {
         return 0;
     }
     found = 0;
@@ -163,13 +301,7 @@ int_f MomCastGrandConclave(int_t p) {
     int_t empathicCount;
     unit_t u;
 
-    if (p <= 0 || p >= 31) {
-        return 0;
-    }
-    if (MomCivicSpellUsedTurn[p] == g.year) {
-        return 0;
-    }
-    if (MomMagicCur[p] < 90) {
+    if (p <= 0 || p >= 31 || MomCivicSpellUsedTurn[p] == g.year || MomMagicCur[p] < 90) {
         return 0;
     }
     empathicCount = 0;
@@ -188,6 +320,61 @@ int_f MomCastGrandConclave(int_t p) {
     return empathicCount;
 }
 
+// Scaled Arcane Spell 1 (Common, 20 mana): Arcane Focus (single Conduit caster +2 Atk/Def once)
+int_f MomCastArcaneFocus(int_t p) {
+    int_t nUnits;
+    int_t ui;
+    unit_t u;
+
+    if (p <= 0 || p >= 31 || MomCivicSpellUsedTurn[p] == g.year || MomMagicCur[p] < 20) {
+        return 0;
+    }
+    nUnits = player[0].units;
+    for (ui = 0; ui < nUnits; ui = ui + 1) {
+        if (GetUnitByIndex(p, ui, u) == 1 && MomUnitHasFeat(u, 6) == 1 && UnitHasUserFlag(u, 1) == 0) {
+            SetUnitUserFlag(u, 1);
+            ModifyUnitStat(u, 0, 2);
+            ModifyUnitStat(u, 1, 2);
+            MomMagicCur[p] = MomMagicCur[p] - 20;
+            MomCivicSpellUsedTurn[p] = g.year;
+            return 1;
+        }
+    }
+    return 0;
+}
+
+// Scaled Arcane Spell 2 (Higher Tier, 80 mana): Wizard's Circle (all Conduits empower + heal)
+int_f MomCastWizardsCircle(int_t p) {
+    int_t nUnits;
+    int_t ui;
+    int_t conduitCount;
+    int_t healed;
+    unit_t u;
+
+    if (p <= 0 || p >= 31 || MomCivicSpellUsedTurn[p] == g.year || MomMagicCur[p] < 80) {
+        return 0;
+    }
+    conduitCount = 0;
+    nUnits = player[0].units;
+    for (ui = 0; ui < nUnits; ui = ui + 1) {
+        if (GetUnitByIndex(p, ui, u) == 1 && MomUnitHasFeat(u, 6) == 1) {
+            conduitCount = conduitCount + 1;
+            healed = HealUnit(u, 5);
+            if (UnitHasUserFlag(u, 1) == 0) {
+                SetUnitUserFlag(u, 1);
+                ModifyUnitStat(u, 0, 2);
+                ModifyUnitStat(u, 1, 2);
+            }
+        }
+    }
+    if (conduitCount == 0) {
+        return 0;
+    }
+    MomMagicCur[p] = MomMagicCur[p] - 80;
+    MomCivicSpellUsedTurn[p] = g.year;
+    return conduitCount;
+}
+
 alertbox 'MomCivicCircleMenu' {
     Show();
     Text(ID_MOM_CIVIC_MENU);
@@ -204,6 +391,24 @@ alertbox 'MomCivicCircleMenu' {
     Button(ID_MOM_CIVIC_BTN_CONCLAVE) {
         Kill();
         if (MomCastGrandConclave(player[0]) > 0) {
+            Message(player[0], 'MomCivicCastOk');
+        } else {
+            Message(player[0], 'MomCivicCastBlocked');
+        }
+    }
+
+    Button(ID_MOM_CIVIC_BTN_FOCUS) {
+        Kill();
+        if (MomCastArcaneFocus(player[0]) > 0) {
+            Message(player[0], 'MomCivicCastOk');
+        } else {
+            Message(player[0], 'MomCivicCastBlocked');
+        }
+    }
+
+    Button(ID_MOM_CIVIC_BTN_CIRCLE) {
+        Kill();
+        if (MomCastWizardsCircle(player[0]) > 0) {
             Message(player[0], 'MomCivicCastOk');
         } else {
             Message(player[0], 'MomCivicCastBlocked');
