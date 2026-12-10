@@ -50,21 +50,21 @@ BASE_TYPE_TO_MOM_TILES: Dict[int, List[int]] = {
     7:  [163, 183, 184],                      # TERRAIN_JUNGLE -> Myrror Forest
     8:  [164, 259, 260, 261, 262],            # TERRAIN_MOUNTAIN -> Myrror Mountains
     9:  [171, 275, 276, 277, 278],            # TERRAIN_HILL -> Myrror Hills
-    10: [0, 601, 2, 3],                       # TERRAIN_WATER_SHALLOW -> Myrror Ocean/Shore
-    11: [0, 601],                             # TERRAIN_WATER_DEEP -> Myrror Ocean
+    10: [168],                                # TERRAIN_WATER_SHALLOW -> Solid Myrror Ocean
+    11: [168],                                # TERRAIN_WATER_DEEP -> Solid Myrror Ocean
     12: [179],                                # TERRAIN_WATER_VOLCANO -> Myrror Volcano
-    13: [2, 3, 4, 5],                         # TERRAIN_WATER_BEACH -> Myrror Shore
-    14: [197, 198, 199, 200],                 # TERRAIN_WATER_SHELF -> Myrror Lake
-    15: [0, 601],                             # TERRAIN_WATER_TRENCH -> Myrror Ocean
-    16: [179, 0],                             # TERRAIN_WATER_RIFT -> Myrror Volcano/Ocean
+    13: [168, 197],                           # TERRAIN_WATER_BEACH -> Myrror Shore/Lake
+    14: [168, 197, 198, 199],                 # TERRAIN_WATER_SHELF -> Myrror Lake
+    15: [168],                                # TERRAIN_WATER_TRENCH -> Solid Myrror Ocean
+    16: [179, 168],                           # TERRAIN_WATER_RIFT -> Myrror Volcano/Ocean
     17: [179, 165],                           # TERRAIN_DEAD -> Myrror Volcano/Desert
     18: [275, 276, 277, 278],                 # TERRAIN_BROWN_HILL -> Myrror Hills
     19: [259, 260, 261, 262],                 # TERRAIN_BROWN_MOUNTAIN -> Myrror Mountains
     20: [275, 279, 280],                      # TERRAIN_WHITE_HILL -> Myrror Hills
     21: [259, 263, 264],                      # TERRAIN_WHITE_MOUNTAIN -> Myrror Mountains
     22: [163, 183, 184],                      # TERRAIN_FOREST -> Myrror Forest
-    23: [197, 198, 199, 200],                 # TERRAIN_WATER_KELP -> Myrror Lake
-    24: [2, 6, 7, 8],                         # TERRAIN_WATER_REEF -> Myrror Shore
+    23: [168, 197, 198],                      # TERRAIN_WATER_KELP -> Myrror Lake
+    24: [168, 197],                           # TERRAIN_WATER_REEF -> Myrror Shore
     25: [168, 169, 170],                      # TERRAIN_SPECIAL1 -> Myrror Nodes
     26: [168, 169, 170],                      # TERRAIN_SPECIAL2 -> Myrror Nodes
 }
@@ -78,7 +78,9 @@ def rgb_to_555(r: int, g: int, b: int, min_val: int = 4) -> int:
     val = ((r >> 3) << 10) | ((g >> 3) << 5) | (b >> 3)
     if val < min_val:
         val = 0x0421  # dark non-zero pixel (>= 4 so it is never a transition marker 0..3)
-    if val == K_16_SHADOW or val == K_16_COLORIZE:
+    if val == K_16_SHADOW or val == 0x7C1E:
+        val = (30 << 10) | (2 << 5) | 30
+    elif val == K_16_COLORIZE:
         val ^= 0x0001
     return val
 
@@ -87,10 +89,12 @@ def convert_555_to_565(p555: int) -> int:
     return ((p555 & 0x7FE0) << 1) | (p555 & 0x001F)
 
 
-def warp_mom_to_diamond_555(img: Image.Image) -> List[int]:
-    """Warp a 20x18 (or WxH) MoM tile into CTP2's 2304-pixel isometric diamond (94x48)."""
+def warp_mom_to_diamond_555(img: Image.Image, fallback_img: Image.Image) -> List[int]:
+    """Warp a 20x18 MoM tile into CTP2's 2304-pixel isometric diamond, compositing black/transparent onto fallback_img."""
     w, h = img.size
+    fw, fh = fallback_img.size
     px = img.load()
+    fpx = fallback_img.load()
     out: List[int] = []
     for y in range(TILE_HEIGHT):
         sx = start_pixel(y)
@@ -100,7 +104,9 @@ def warp_mom_to_diamond_555(img: Image.Image) -> List[int]:
             dy = (y - 24.0) / 24.0
             u = min(max((dx + dy + 1.0) * 0.5, 0.0), 0.999)
             v = min(max((dy - dx + 1.0) * 0.5, 0.0), 0.999)
-            r, g, b, _a = px[int(u * w), int(v * h)]
+            r, g, b, a = px[int(u * w), int(v * h)]
+            if a < 128 or (r < 10 and g < 10 and b < 10):
+                r, g, b, _ = fpx[int(u * fw), int(v * fh)]
             out.append(rgb_to_555(r, g, b, min_val=4))
     assert len(out) == 2304
     return out
@@ -222,7 +228,7 @@ def sprite_to_timp_555(sprite: Image.Image, width: int, height: int) -> List[int
     sw, sh = sprite.size
     scale = min((width - 8) / sw, (height - 6) / sh, 3.0)
     nw, nh = max(1, int(round(sw * scale))), max(1, int(round(sh * scale)))
-    resized = sprite.resize((nw, nh), Image.Resampling.NEAREST)
+    resized = sprite.resize((nw, nh), Image.Resampling.LANCZOS if max(sw, sh) > 64 else Image.Resampling.NEAREST)
     ox = (width - nw) // 2
     oy = (height - nh) // 2
     canvas = [K_16_SKIP] * (width * height)
@@ -245,11 +251,14 @@ def build_til_pair(
     d555 = gtset555_path.read_bytes()
     d565 = gtset565_path.read_bytes()
 
-    # Load extracted MoM terrain PNGs
+    # Load extracted MoM terrain PNGs (prefer ComfyUI upscaled/ when present)
     mom_terrain: Dict[int, Image.Image] = {}
     for idx in range(762):
+        up_p = extracted_dir / "upscaled" / f"myrror_{idx:03d}.png"
         p = extracted_dir / "terrain_myrror" / f"myrror_{idx:03d}.png"
-        if p.exists():
+        if up_p.exists():
+            mom_terrain[idx] = Image.open(up_p).convert("RGBA").resize((94, 94), Image.Resampling.LANCZOS)
+        elif p.exists():
             mom_terrain[idx] = Image.open(p).convert("RGBA")
 
     # Load chriver PNGs (non-empty)
@@ -257,8 +266,10 @@ def build_til_pair(
         Image.open(p).convert("RGBA")
         for p in sorted((extracted_dir / "chriver").glob("chriver_???.png"))
     ]
-    # Load Tower of Wizardry (mapback_069.png) for portal TilesetIndex 79
-    tower_img = Image.open(extracted_dir / "mapback" / "mapback_069.png").convert("RGBA")
+    # Load Tower of Wizardry (prefer ComfyUI upscaled/mapback_069.png when present)
+    up_tower = extracted_dir / "upscaled" / "mapback_069.png"
+    tower_path = up_tower if up_tower.exists() else (extracted_dir / "mapback" / "mapback_069.png")
+    tower_img = Image.open(tower_path).convert("RGBA")
 
     # Parse gtset555.til structure
     off = 0
@@ -292,7 +303,8 @@ def build_til_pair(
 
         mom_choices = BASE_TYPE_TO_MOM_TILES.get(btype, [162])
         mom_idx = mom_choices[tnum % len(mom_choices)]
-        warped_555 = warp_mom_to_diamond_555(mom_terrain[mom_idx])
+        fb_idx = 168 if btype in (10, 11, 13, 14, 15, 16, 23, 24) else 162
+        warped_555 = warp_mom_to_diamond_555(mom_terrain[mom_idx], mom_terrain[fb_idx])
 
         # Preserve <4 transition markers from template BaseTile
         tmpl_words = struct.unpack(f"<{len(tmpl_tdata) // 2}H", tmpl_tdata)
@@ -345,7 +357,7 @@ def build_til_pair(
         rdata = d555[off : off + rlen]
         off += rlen
 
-        if rlen > 0 and chriver_imgs:
+        if False and rlen > 0 and chriver_imgs:
             c_img = chriver_imgs[i % len(chriver_imgs)]
             # Warp chriver onto 94x68 (centered in 94x48 diamond at y_off=20)
             rive_555 = [K_16_SKIP] * (TILE_WIDTH * RIVE_HEIGHT)
