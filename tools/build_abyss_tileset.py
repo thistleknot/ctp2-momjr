@@ -41,32 +41,32 @@ K_TILE_EOLN_ID = 0xE0
 
 # Map CTP2 TerrainRecord::TilesetIndex (baseType 1..26) -> MoM TerrType.h local indices (0..761)
 BASE_TYPE_TO_MOM_TILES: Dict[int, List[int]] = {
-    1:  [162, 172, 173, 180],                 # TERRAIN_PLAINS -> Myrror Grasslands
-    2:  [167, 181, 182],                      # TERRAIN_TUNDRA -> Myrror Tundra
-    3:  [602, 603, 604, 605],                 # TERRAIN_GLACIER -> Myrror Tundra/Ice
-    4:  [162, 172, 173, 180],                 # TERRAIN_GRASSLAND -> Myrror Grasslands
-    5:  [165, 174, 175, 176],                 # TERRAIN_DESERT -> Myrror Desert
-    6:  [166, 177, 178],                      # TERRAIN_SWAMP -> Myrror Swamp
-    7:  [163, 183, 184],                      # TERRAIN_JUNGLE -> Myrror Forest
-    8:  [164, 259, 260, 261, 262],            # TERRAIN_MOUNTAIN -> Myrror Mountains
-    9:  [171, 275, 276, 277, 278],            # TERRAIN_HILL -> Myrror Hills
+    1:  [162],                                # TERRAIN_PLAINS -> Myrror Grasslands
+    2:  [167],                                # TERRAIN_TUNDRA -> Myrror Tundra
+    3:  [167],                                # TERRAIN_GLACIER -> Myrror Frozen Tundra
+    4:  [162],                                # TERRAIN_GRASSLAND -> Myrror Grasslands
+    5:  [165],                                # TERRAIN_DESERT -> Myrror Desert
+    6:  [166],                                # TERRAIN_SWAMP -> Myrror Swamp
+    7:  [183],                                # TERRAIN_JUNGLE -> Myrror Jungle
+    8:  [164],                                # TERRAIN_MOUNTAIN -> Myrror Mountains
+    9:  [171],                                # TERRAIN_HILL -> Myrror Hills
     10: [168],                                # TERRAIN_WATER_SHALLOW -> Solid Myrror Ocean
     11: [168],                                # TERRAIN_WATER_DEEP -> Solid Myrror Ocean
     12: [179],                                # TERRAIN_WATER_VOLCANO -> Myrror Volcano
-    13: [168, 197],                           # TERRAIN_WATER_BEACH -> Myrror Shore/Lake
-    14: [168, 197, 198, 199],                 # TERRAIN_WATER_SHELF -> Myrror Lake
+    13: [197],                                # TERRAIN_WATER_BEACH -> Myrror Shallow Coastal Water
+    14: [197, 168],                           # TERRAIN_WATER_SHELF -> Myrror Shelf/Ocean
     15: [168],                                # TERRAIN_WATER_TRENCH -> Solid Myrror Ocean
     16: [179, 168],                           # TERRAIN_WATER_RIFT -> Myrror Volcano/Ocean
     17: [179, 165],                           # TERRAIN_DEAD -> Myrror Volcano/Desert
-    18: [275, 276, 277, 278],                 # TERRAIN_BROWN_HILL -> Myrror Hills
-    19: [259, 260, 261, 262],                 # TERRAIN_BROWN_MOUNTAIN -> Myrror Mountains
-    20: [275, 279, 280],                      # TERRAIN_WHITE_HILL -> Myrror Hills
-    21: [259, 263, 264],                      # TERRAIN_WHITE_MOUNTAIN -> Myrror Mountains
-    22: [163, 183, 184],                      # TERRAIN_FOREST -> Myrror Forest
-    23: [168, 197, 198],                      # TERRAIN_WATER_KELP -> Myrror Lake
-    24: [168, 197],                           # TERRAIN_WATER_REEF -> Myrror Shore
-    25: [168, 169, 170],                      # TERRAIN_SPECIAL1 -> Myrror Nodes
-    26: [168, 169, 170],                      # TERRAIN_SPECIAL2 -> Myrror Nodes
+    18: [171],                                # TERRAIN_BROWN_HILL -> Myrror Hills
+    19: [164],                                # TERRAIN_BROWN_MOUNTAIN -> Myrror Mountains
+    20: [171],                                # TERRAIN_WHITE_HILL -> Myrror Hills
+    21: [164],                                # TERRAIN_WHITE_MOUNTAIN -> Myrror Mountains
+    22: [163],                                # TERRAIN_FOREST -> Myrror Forest
+    23: [197, 168],                           # TERRAIN_WATER_KELP -> Myrror Coastal/Ocean
+    24: [197, 168],                           # TERRAIN_WATER_REEF -> Myrror Coastal/Ocean
+    25: [168],                                # TERRAIN_SPECIAL1 -> Myrror Ocean/Node
+    26: [168],                                # TERRAIN_SPECIAL2 -> Myrror Ocean/Node
 }
 
 
@@ -300,6 +300,10 @@ def build_til_pair(
         off += 2
         hdata = d555[off : off + hsize]
         off += hsize
+        if btype in (7, 22):
+            # Drop Arcanus bright-green forest/jungle overhang so Myrror uses its own canopy
+            hdata = b""
+            hsize = 0
 
         mom_choices = BASE_TYPE_TO_MOM_TILES.get(btype, [162])
         mom_idx = mom_choices[tnum % len(mom_choices)]

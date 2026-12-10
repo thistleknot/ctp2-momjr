@@ -28,15 +28,16 @@ CKPT_NAME = "dreamshaperXL_lightningDPMSDE.safetensors"
 # Core Myrror terrain tiles (terrain_myrror/myrror_XXX.png) + augmented descriptions
 TERRAIN_JOBS: Dict[int, str] = {
     162: "dark purple-tinted fantasy grassland terrain texture, Master of Magic Myrror plane, subtle obsidian moss and glowing violet grass blades, top-down strategy game map tile, seamless, no text, no border",
-    163: "dense enchanted dark purple fantasy forest canopy on dark moss ground, Master of Magic Myrror plane, gnarled ancient trees, top-down strategy game map tile, no text, no border",
-    164: "jagged dark obsidian and amethyst mountain peaks, Master of Magic Myrror plane, fantasy strategy game terrain tile, crisp rocky ridges, no text, no border",
-    165: "barren dark crimson and ash desert dunes, Master of Magic Myrror plane, cracked volcanic sand, top-down fantasy strategy game terrain tile, no text, no border",
-    166: "dark toxic bog and glowing purple marsh pools, Master of Magic Myrror plane, misty swamp terrain tile, top-down fantasy strategy game, no text, no border",
-    167: "frozen dark slate tundra with pale lavender frost, Master of Magic Myrror plane, cold barren terrain tile, top-down fantasy strategy game, no text, no border",
-    168: "deep dark indigo and sapphire ocean water with subtle ripples, Master of Magic Myrror plane, top-down fantasy strategy game water tile, no text, no border",
-    171: "dark purple-brown rocky hills and ridges, Master of Magic Myrror plane, top-down fantasy strategy game terrain tile, no text, no border",
-    179: "glowing molten lava volcano crater on dark basalt rock, Master of Magic Myrror plane, top-down fantasy strategy game terrain tile, no text, no border",
-    197: "dark enchanted lake water with subtle violet shimmer, Master of Magic Myrror plane, top-down fantasy strategy game terrain tile, no text, no border",
+    163: "top-down strategy game map terrain texture, dense enchanted dark purple and deep emerald Myrror forest canopy, gnarled ancient trees and dark moss floor, painterly pixel-art texture, seamless, no symmetry",
+    164: "top-down strategy game map terrain texture, jagged dark obsidian and amethyst mountain ridges on dark rocky ground, Master of Magic Myrror plane, painterly fantasy map texture, seamless",
+    165: "top-down strategy game map terrain texture, barren dark crimson and volcanic ash desert sand dunes, cracked red-brown earth, Master of Magic Myrror plane, painterly map texture, seamless",
+    166: "top-down strategy game map terrain texture, dark toxic bog with deep purple marsh pools and twisted reeds, Master of Magic Myrror plane, painterly map texture, seamless",
+    167: "top-down strategy game map terrain texture, frozen dark slate tundra with pale lavender frost and snow patches, Master of Magic Myrror plane, painterly map texture, seamless",
+    168: "top-down strategy game map terrain texture, deep dark indigo and sapphire ocean water with subtle natural wave ripples, Master of Magic Myrror plane, matte painterly water, seamless",
+    171: "top-down strategy game map terrain texture, dark purple-brown rocky hills and weathered stone ridges, Master of Magic Myrror plane, painterly map texture, seamless",
+    179: "top-down strategy game map terrain texture, dark basalt volcanic rock with glowing molten lava fissures, Master of Magic Myrror plane, painterly map texture, seamless",
+    183: "top-down strategy game map terrain texture, dense dark Myrror jungle canopy with giant alien ferns, purple-tinted tropical foliage and vines, Master of Magic Myrror plane, painterly map texture, seamless",
+    197: "top-down strategy game map terrain texture, shallow dark turquoise-indigo coastal water over dark volcanic sandbar shoals, gentle shoreline ripples, Master of Magic Myrror plane, matte painterly water, seamless",
 }
 
 
@@ -78,8 +79,8 @@ def build_img2img_workflow(
             "inputs": {
                 "image": ["12", 0],
                 "upscale_method": "lanczos",
-                "width": 256,
-                "height": 256,
+                "width": 512,
+                "height": 512,
                 "crop": "disabled",
             },
         },
@@ -160,7 +161,7 @@ def download_output(comfy_url: str, filename: str, subfolder: str, ftype: str, d
 
 def run_job(comfy_url: str, src: Path, dest: Path, prompt: str, denoise: float, remove_bg: bool, seed: int) -> None:
     uploaded = upload_image(comfy_url, src)
-    neg = "text, watermark, ui, frame, border, blurry, modern buildings, neon magenta"
+    neg = "text, watermark, ui, frame, border, blurry, modern buildings, neon magenta, glossy, plastic, 3d render, glass orbs, spheres, symmetrical emblem, tarot, abstract ribbons"
     wf = build_img2img_workflow(uploaded, prompt, neg, denoise, seed, remove_bg, f"mom_{src.stem}")
     fn, sub, ftype = submit_and_wait(comfy_url, wf)
     download_output(comfy_url, fn, sub, ftype, dest)
@@ -172,7 +173,7 @@ def main() -> None:
     parser = argparse.ArgumentParser(description="Upscale MoM terrain & tower sprites via ComfyUI.")
     parser.add_argument("--comfy-url", default=COMFY_URL)
     parser.add_argument("--only-sample", action="store_true", help="Only run myrror_162 and mapback_069")
-    parser.add_argument("--denoise", type=float, default=0.68)
+    parser.add_argument("--denoise", type=float, default=0.45)
     args = parser.parse_args()
 
     ext_dir = repo_root / "tools" / "extracted_mom"
