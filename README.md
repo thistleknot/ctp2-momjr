@@ -12,24 +12,26 @@ the packed `.zfs` archives). Regenerate with `python tools/dimension_sheets.py`.
 
 | Part | Shown to players | Mod's own art | Stock game art | Missing | Hidden (not drawn) |
 |---|---:|---:|---:|---:|---:|
-| Units | 81 | 81 | 0 | 0 | 2 |
+| Units | 83 | 83 | 0 | 0 | 2 |
 | Advances | 85 | 85 | 0 | 0 | 59 |
-| Buildings | 21 | 21 | 0 | 0 | 0 |
+| Buildings | 26 | 21 | 0 | 0 | 0 |
 | Wonders | 23 | 23 | 0 | 0 | 0 |
 | Governments | 4 | 4 | 0 | 0 | 0 |
 | Terrain | 23 | 0 | 23 | 0 | 3 |
 | Tile improvements | 22 | 0 | 22 | 0 | 2 |
+| Arcanus tileset (Plane 0) | 25 | 0 | 25 | 0 | 0 |
+| Myrror "Abyss" tileset (Plane 1) | 26 | 26 | 0 | 0 | 0 |
 
-Hidden records never appear in the game, so they are counted but not drawn.
+Hidden records never appear in the game, so they are counted but not drawn. (5 buildings currently use the stock placeholder picture.)
 
 ### Units
-![All 81 unit icons](docs/img/sheets/units.png)
+![All 83 unit icons](docs/img/sheets/units.png)
 
 ### Advances
 ![All 85 advance icons](docs/img/sheets/advances.png)
 
 ### Buildings
-![All 21 building icons](docs/img/sheets/buildings.png)
+![All 26 building icons](docs/img/sheets/buildings.png)
 
 ### Wonders
 ![All 23 wonder icons](docs/img/sheets/wonders.png)
@@ -42,6 +44,12 @@ Hidden records never appear in the game, so they are counted but not drawn.
 
 ### Tile improvements
 ![All 22 tile improvement icons](docs/img/sheets/tile_improvements.png)
+
+### Arcanus tileset (Plane 0 — `gtset555.til`)
+![Arcanus base terrain tileset](docs/img/sheets/arcanus_tileset.png)
+
+### Myrror "Abyss" tileset (Plane 1 — `abyss555.til`)
+![Myrror abyss terrain tileset and portal obelisk](docs/img/sheets/abyss_tileset.png)
 
 > **What Dual-Plane Myrror + Civic Feats adds — `abyss555/565.til` & 12 Composable Unit Feats.**
 > - **Myrror ("Abyss") Plane 1 Tileset (`scen0000/default/graphics/tiles/abyss555.til`, `abyss565.til`):** Extracted from 1994 Master of Magic LBX assets (`tools/extract_mom_lbx.py`), upscaled at 512x512 via ComfyUI (`tools/comfy_upscale_mom.py` with `4x-PixelPerfectV4.pth`, `dreamshaperXL_lightningDPMSDE.safetensors`, and `BiRefNetRMBG`), and packed via `tools/build_abyss_tileset.py`. Covers all 26 CTP2 terrain types (Myrror Grasslands `162`, Forest `163`, Jungle `183`, Mountains `164`, Hills `171`, Desert `165`, Swamp `166`, Tundra `167`, Volcano `179`, Deep Ocean `168`, Beach shallow coastal water `197`) plus the **Myrror Obelisk** (`TILEIMP_PLANE_PORTAL`, `TilesetIndex 79`, `mapback_069.png` isolated with `BiRefNetRMBG` as the Tower of Wizardry portal placed on each player's paired start tile).
