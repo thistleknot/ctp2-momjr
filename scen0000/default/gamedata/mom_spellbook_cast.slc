@@ -520,10 +520,37 @@ int_f MomCastSpell(int_t p, int_t spellId)
         Message(p, 'MomSpellCast');
     } elseif (spellId == 65) {
         // Nagas (summon) - cost 10
-        MomMagicCur[p] = MomMagicCur[p] - 10;
-        GetCityByIndex(p, 0, tmpCity);
-        CreateUnit(p, UnitDB(UNIT_MERFOLK), tmpCity.location, 0);
-        Message(p, 'MomSpellCast');
+        // UNIT_MERFOLK moves on Sea/ShallowWater only, so CreateUnit on a land
+        // tile (the capital) places nothing. Spawn on a free water tile next to
+        // any of the caster's cities; charge only when one exists.
+        // Builtins only (GetNeighbor returns 0 at a map edge and then leaves
+        // its out-arg unwritten, so its return value gates every read).
+        boundFound = 0;
+        for (ci = 0; ci < player[0].cities; ci = ci + 1) {
+            if (boundFound == 0) {
+                GetCityByIndex(p, ci, tmpCity);
+                if (CityIsValid(tmpCity)) {
+                    for (ki = 0; ki < 8; ki = ki + 1) {
+                        if (boundFound == 0) {
+                            if (GetNeighbor(tmpCity.location, ki, tgtLoc)) {
+                                if (IsWater(tgtLoc)) {
+                                    if (GetUnitsAtLocation(tgtLoc) == 0) {
+                                        boundFound = 1;
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        if (boundFound == 1) {
+            MomMagicCur[p] = MomMagicCur[p] - 10;
+            CreateUnit(p, UnitDB(UNIT_MERFOLK), tgtLoc, 0);
+            Message(p, 'MomSpellCast');
+        } else {
+            Message(p, 'MomNoTargetInRange');
+        }
     } elseif (spellId == 66) {
         // Resist Magic (unit_enchant) - cost 10
         MomMagicCur[p] = MomMagicCur[p] - 10;
