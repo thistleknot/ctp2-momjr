@@ -8,7 +8,7 @@
 //   * advance hook -> g.player. The thePlayer PARAMETER CANNOT carry identity:
 //     CallMod builds it as SLIC_SYM_PLAYER and SetIntValue only writes when the
 //     type is SLIC_SYM_IVAR, so the index is never stored and reads return 0.
-//   * build hooks -> validate theCity.valid first, then read theCity.owner.
+//   * build hooks -> theCity.owner, proven to resolve (probe B2).
 //
 // CONSTRAINTS honoured here (slic-two-crash-classes):
 //   * bodies are FLAT -- a 2-level user-function chain from an engine callback
@@ -79,11 +79,8 @@ int_f mod_CanPlayerHaveAdvance(int_t thePlayer, int_t theAdvance)
 
 int_f mod_CanCityBuildUnit(city_t theCity, int_t theUnit)
 {
-    if (theCity.valid == 0) { return 1; }
-    // VESSELS/SPELL-ONLY -- 3, never city-buildable
+    // VESSELS -- 1, never buildable by anyone
     if (theUnit == UnitDB(UNIT_LAMP)
-    || theUnit == UnitDB(UNIT_FLOATING_ISLAND)
-    || theUnit == UnitDB(UNIT_SPRITES)
     ) { return 0; }
     // DWARVES -- terrain-gated: hill/mountain cities only
     if (theUnit == UnitDB(UNIT_DWARF_WARRIOR)
@@ -113,7 +110,7 @@ int_f mod_CanCityBuildUnit(city_t theCity, int_t theUnit)
         || theUnit == UnitDB(UNIT_UNICORN)
         ) { return 0; }
     }
-    // NATURE -- 17 block(s)
+    // NATURE -- 16 block(s)
     if (MomSphere[theCity.owner] != 2) {
         if (theUnit == UnitDB(UNIT_ALORRA)
         || theUnit == UnitDB(UNIT_BEHEMOTH)
@@ -126,7 +123,6 @@ int_f mod_CanCityBuildUnit(city_t theCity, int_t theUnit)
         || theUnit == UnitDB(UNIT_GREAT_WYRM)
         || theUnit == UnitDB(UNIT_GRIFFIN)
         || theUnit == UnitDB(UNIT_MERFOLK)
-        || theUnit == UnitDB(UNIT_SPRITES)
         || theUnit == UnitDB(UNIT_TREANT)
         || theUnit == UnitDB(UNIT_WARBEARS)
         || theUnit == UnitDB(UNIT_WAR_MAMMOTH)
@@ -134,13 +130,12 @@ int_f mod_CanCityBuildUnit(city_t theCity, int_t theUnit)
         || theUnit == UnitDB(UNIT_WYVERN)
         ) { return 0; }
     }
-    // SORCERY -- 11 block(s)
+    // SORCERY -- 10 block(s)
     if (MomSphere[theCity.owner] != 3) {
         if (theUnit == UnitDB(UNIT_AIR_ELEMENTAL)
         || theUnit == UnitDB(UNIT_APPRENTICE)
         || theUnit == UnitDB(UNIT_CRYSTAL_GOLEM)
         || theUnit == UnitDB(UNIT_DJINN)
-        || theUnit == UnitDB(UNIT_FLOATING_ISLAND)
         || theUnit == UnitDB(UNIT_JAFAR)
         || theUnit == UnitDB(UNIT_MAGE)
         || theUnit == UnitDB(UNIT_PHANTOM_WARRIORS)
@@ -190,7 +185,6 @@ int_f mod_CanCityBuildUnit(city_t theCity, int_t theUnit)
 
 int_f mod_CanCityBuildBuilding(city_t theCity, int_t theBuilding)
 {
-    if (theCity.valid == 0) { return 1; }
     if (theCity.owner < 1 || theCity.owner > 5) { return 1; }
     // NATURE -- 2 block(s)
     if (MomSphere[theCity.owner] != 2) {
@@ -246,7 +240,6 @@ int_f mod_CanCityBuildBuilding(city_t theCity, int_t theBuilding)
 
 int_f mod_CanCityBuildWonder(city_t theCity, int_t theWonder)
 {
-    if (theCity.valid == 0) { return 1; }
     if (theCity.owner < 1 || theCity.owner > 5) { return 1; }
     // LIFE -- 2 block(s)
     if (MomSphere[theCity.owner] != 1) {

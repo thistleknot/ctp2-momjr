@@ -12,8 +12,8 @@ UNIT_ZOMBIES {
    Firepower 1
    Armor 1
    MaxHP 35
-   ShieldCost 440
-   PowerPoints 220
+   ShieldCost 350
+   PowerPoints 175
    ShieldHunger 1
    GoldHunger 0
    FoodHunger 0
@@ -165,8 +165,8 @@ UNIT_PHANTOM_WARRIORS {
    Firepower 4
    Armor 1
    MaxHP 20
-   ShieldCost 370
-   PowerPoints 185
+   ShieldCost 250
+   PowerPoints 125
    ShieldHunger 1
    GoldHunger 0
    FoodHunger 0
@@ -216,8 +216,8 @@ UNIT_HELL_HOUNDS {
    Firepower 1
    Armor 1
    MaxHP 20
-   ShieldCost 590
-   PowerPoints 295
+   ShieldCost 540
+   PowerPoints 270
    ShieldHunger 1
    GoldHunger 0
    FoodHunger 0
@@ -267,8 +267,8 @@ UNIT_WARBEARS {
    Firepower 1
    Armor 1
    MaxHP 35
-   ShieldCost 440
-   PowerPoints 220
+   ShieldCost 350
+   PowerPoints 175
    ShieldHunger 1
    GoldHunger 0
    FoodHunger 0
@@ -305,7 +305,6 @@ UNIT_WARBEARS {
       Sound SOUND_ID_REFORM_CITY
       Effect SPECEFFECT_REFORMCITY
    }
-   MoveBonus 100
 }
 
 UNIT_WARLOCK {
@@ -364,12 +363,12 @@ UNIT_ARIEL {
    DefaultIcon ICON_UNIT_ARIEL
    DefaultSprite SPRITE_ARIEL
    Category UNIT_CATEGORY_ATTACK
-   Attack 16
-   Defense 84
+   Attack 19
+   Defense 79
    ZBRangeAttack 0
-   Firepower 4
+   Firepower 5
    Armor 1
-   MaxHP 35
+   MaxHP 20
    ShieldCost 1125
    PowerPoints 562
    ShieldHunger 1
@@ -416,14 +415,14 @@ UNIT_JAFAR {
    DefaultIcon ICON_UNIT_JAFAR
    DefaultSprite SPRITE_JAFAR
    Category UNIT_CATEGORY_ATTACK
-   Attack 36
-   Defense 46
+   Attack 49
+   Defense 29
    ZBRangeAttack 0
-   Firepower 4
+   Firepower 5
    Armor 1
-   MaxHP 35
-   ShieldCost 590
-   PowerPoints 295
+   MaxHP 20
+   ShieldCost 540
+   PowerPoints 270
    ShieldHunger 1
    GoldHunger 0
    FoodHunger 0
@@ -468,12 +467,12 @@ UNIT_RJAK {
    DefaultIcon ICON_UNIT_RJAK
    DefaultSprite SPRITE_RJAK
    Category UNIT_CATEGORY_ATTACK
-   Attack 36
-   Defense 66
+   Attack 49
+   Defense 56
    ZBRangeAttack 0
-   Firepower 4
+   Firepower 5
    Armor 1
-   MaxHP 35
+   MaxHP 20
    ShieldCost 740
    PowerPoints 370
    ShieldHunger 1
@@ -520,14 +519,14 @@ UNIT_TAURON {
    DefaultIcon ICON_UNIT_TAURON
    DefaultSprite SPRITE_TAURON
    Category UNIT_CATEGORY_ATTACK
-   Attack 47
-   Defense 35
+   Attack 66
+   Defense 15
    ZBRangeAttack 0
-   Firepower 5
+   Firepower 6
    Armor 1
-   MaxHP 35
-   ShieldCost 520
-   PowerPoints 260
+   MaxHP 20
+   ShieldCost 440
+   PowerPoints 220
    ShieldHunger 1
    GoldHunger 0
    FoodHunger 0
@@ -572,14 +571,14 @@ UNIT_SERENA {
    DefaultIcon ICON_UNIT_SERENA
    DefaultSprite SPRITE_SERENA
    Category UNIT_CATEGORY_ATTACK
-   Attack 16
-   Defense 46
+   Attack 19
+   Defense 29
    ZBRangeAttack 0
    Firepower 1
    Armor 1
-   MaxHP 35
-   ShieldCost 590
-   PowerPoints 295
+   MaxHP 20
+   ShieldCost 540
+   PowerPoints 270
    ShieldHunger 1
    GoldHunger 0
    FoodHunger 0
@@ -624,14 +623,14 @@ UNIT_FREYA {
    DefaultIcon ICON_UNIT_FREYA
    DefaultSprite SPRITE_FREYA
    Category UNIT_CATEGORY_ATTACK
-   Attack 23
-   Defense 56
+   Attack 29
+   Defense 43
    ZBRangeAttack 0
-   Firepower 4
+   Firepower 5
    Armor 1
-   MaxHP 35
-   ShieldCost 440
-   PowerPoints 220
+   MaxHP 20
+   ShieldCost 350
+   PowerPoints 175
    ShieldHunger 1
    GoldHunger 0
    FoodHunger 0
@@ -676,12 +675,12 @@ UNIT_ALORRA {
    DefaultIcon ICON_UNIT_ALORRA
    DefaultSprite SPRITE_ALORRA
    Category UNIT_CATEGORY_ATTACK
-   Attack 36
-   Defense 21
+   Attack 49
+   Defense 12
    ZBRangeAttack 0
    Firepower 1
    Armor 1
-   MaxHP 35
+   MaxHP 20
    ShieldCost 2910
    PowerPoints 1455
    ShieldHunger 2
@@ -720,7 +719,6 @@ UNIT_ALORRA {
       Sound SOUND_ID_REFORM_CITY
       Effect SPECEFFECT_REFORMCITY
    }
-   MoveBonus 100
    CantBuild
 }
 
@@ -773,7 +771,6 @@ UNIT_CENTAURS {
       Sound SOUND_ID_REFORM_CITY
       Effect SPECEFFECT_REFORMCITY
    }
-   MoveBonus 100
 }
 
 UNIT_ELVEN_ARCHERS {
@@ -825,7 +822,6 @@ UNIT_ELVEN_ARCHERS {
       Sound SOUND_ID_REFORM_CITY
       Effect SPECEFFECT_REFORMCITY
    }
-   MoveBonus 100
 }
 
 UNIT_MAGE {
@@ -1647,7 +1643,6 @@ UNIT_MINOTAUR_WARRIOR {
       Sound SOUND_ID_REFORM_CITY
       Effect SPECEFFECT_REFORMCITY
    }
-   MoveBonus 100
 }
 
 UNIT_WAR_TROLL {
@@ -1699,7 +1694,6 @@ UNIT_WAR_TROLL {
       Sound SOUND_ID_REFORM_CITY
       Effect SPECEFFECT_REFORMCITY
    }
-   MoveBonus 100
 }
 
 UNIT_GARGOYLE {
@@ -1756,8 +1750,8 @@ UNIT_GUARDIAN_SPIRIT {
    Firepower 1
    Armor 1
    MaxHP 50
-   ShieldCost 440
-   PowerPoints 220
+   ShieldCost 350
+   PowerPoints 175
    ShieldHunger 1
    GoldHunger 0
    FoodHunger 0
@@ -1794,7 +1788,6 @@ UNIT_GUARDIAN_SPIRIT {
       Sound SOUND_ID_REFORM_CITY
       Effect SPECEFFECT_REFORMCITY
    }
-   MoveBonus 100
 }
 
 UNIT_COCKATRICE {
@@ -2128,7 +2121,6 @@ UNIT_WAR_MAMMOTH {
       Sound SOUND_ID_REFORM_CITY
       Effect SPECEFFECT_REFORMCITY
    }
-   MoveBonus 100
 }
 
 UNIT_STORM_GIANT {
@@ -2273,12 +2265,12 @@ UNIT_WARRAX {
    DefaultIcon ICON_UNIT_WARRAX
    DefaultSprite SPRITE_WARRAX
    Category UNIT_CATEGORY_ATTACK
-   Attack 47
-   Defense 35
+   Attack 66
+   Defense 15
    ZBRangeAttack 0
-   Firepower 4
+   Firepower 5
    Armor 1
-   MaxHP 35
+   MaxHP 20
    ShieldCost 3500
    PowerPoints 1750
    ShieldHunger 2
@@ -2470,12 +2462,12 @@ UNIT_MALLEUS {
    DefaultIcon ICON_UNIT_MALLEUS
    DefaultSprite SPRITE_MALLEUS
    Category UNIT_CATEGORY_ATTACK
-   Attack 47
-   Defense 21
+   Attack 66
+   Defense 12
    ZBRangeAttack 0
    Firepower 1
    Armor 1
-   MaxHP 35
+   MaxHP 20
    ShieldCost 2980
    PowerPoints 1490
    ShieldHunger 2
@@ -2616,8 +2608,8 @@ UNIT_SKELETONS {
    Firepower 1
    Armor 1
    MaxHP 20
-   ShieldCost 370
-   PowerPoints 185
+   ShieldCost 250
+   PowerPoints 125
    ShieldHunger 1
    GoldHunger 0
    FoodHunger 0
@@ -2755,12 +2747,12 @@ UNIT_LICH {
    DefaultIcon ICON_UNIT_LICH
    DefaultSprite SPRITE_LICH
    Category UNIT_CATEGORY_ATTACK
-   Attack 36
-   Defense 84
+   Attack 49
+   Defense 79
    ZBRangeAttack 0
-   Firepower 4
+   Firepower 5
    Armor 1
-   MaxHP 50
+   MaxHP 35
    ShieldCost 2980
    PowerPoints 1490
    ShieldHunger 2
@@ -2957,8 +2949,8 @@ UNIT_DWARF_WARRIOR {
    Firepower 1
    Armor 1
    MaxHP 35
-   ShieldCost 590
-   PowerPoints 295
+   ShieldCost 540
+   PowerPoints 270
    ShieldHunger 1
    GoldHunger 0
    FoodHunger 0
@@ -3161,8 +3153,8 @@ UNIT_CRUSADER {
    Firepower 1
    Armor 1
    MaxHP 35
-   ShieldCost 520
-   PowerPoints 260
+   ShieldCost 440
+   PowerPoints 220
    ShieldHunger 1
    GoldHunger 0
    FoodHunger 0
@@ -3263,8 +3255,8 @@ UNIT_TREANT {
    Firepower 1
    Armor 1
    MaxHP 62
-   ShieldCost 590
-   PowerPoints 295
+   ShieldCost 540
+   PowerPoints 270
    ShieldHunger 1
    GoldHunger 0
    FoodHunger 0
@@ -3301,7 +3293,6 @@ UNIT_TREANT {
       Sound SOUND_ID_REFORM_CITY
       Effect SPECEFFECT_REFORMCITY
    }
-   MoveBonus 100
 }
 
 UNIT_DRUID {
@@ -3613,8 +3604,8 @@ UNIT_GOBLIN {
    Firepower 1
    Armor 1
    MaxHP 20
-   ShieldCost 300
-   PowerPoints 150
+   ShieldCost 150
+   PowerPoints 100
    ShieldHunger 1
    GoldHunger 0
    FoodHunger 0
@@ -3651,7 +3642,6 @@ UNIT_GOBLIN {
       Sound SOUND_ID_REFORM_CITY
       Effect SPECEFFECT_REFORMCITY
    }
-   MoveBonus 100
 }
 
 UNIT_ORC {
@@ -3665,8 +3655,8 @@ UNIT_ORC {
    Firepower 1
    Armor 1
    MaxHP 35
-   ShieldCost 440
-   PowerPoints 220
+   ShieldCost 350
+   PowerPoints 175
    ShieldHunger 1
    GoldHunger 0
    FoodHunger 0
@@ -3703,7 +3693,6 @@ UNIT_ORC {
       Sound SOUND_ID_REFORM_CITY
       Effect SPECEFFECT_REFORMCITY
    }
-   MoveBonus 100
 }
 
 UNIT_OGRE {
@@ -3755,7 +3744,6 @@ UNIT_OGRE {
       Sound SOUND_ID_REFORM_CITY
       Effect SPECEFFECT_REFORMCITY
    }
-   MoveBonus 100
 }
 
 UNIT_TROLL {
@@ -3807,7 +3795,6 @@ UNIT_TROLL {
       Sound SOUND_ID_REFORM_CITY
       Effect SPECEFFECT_REFORMCITY
    }
-   MoveBonus 100
 }
 
 UNIT_DROW {
@@ -3859,7 +3846,6 @@ UNIT_DROW {
       Sound SOUND_ID_REFORM_CITY
       Effect SPECEFFECT_REFORMCITY
    }
-   MoveBonus 100
 }
 
 UNIT_CENTAUR_BOWMAN {
@@ -3911,7 +3897,6 @@ UNIT_CENTAUR_BOWMAN {
       Sound SOUND_ID_REFORM_CITY
       Effect SPECEFFECT_REFORMCITY
    }
-   MoveBonus 100
 }
 
 UNIT_MINOTAUR_CROSSBOW {
@@ -3963,98 +3948,6 @@ UNIT_MINOTAUR_CROSSBOW {
       Sound SOUND_ID_REFORM_CITY
       Effect SPECEFFECT_REFORMCITY
    }
-   MoveBonus 100
-}
-
-UNIT_FLOATING_ISLAND {
-   Description DESCRIPTION_UNIT_FLOATING_ISLAND
-   DefaultIcon ICON_UNIT_FLOATING_ISLAND
-   DefaultSprite SPRITE_AIRSHIP
-   Category UNIT_CATEGORY_GENERIC
-   Attack 0
-   Defense 0
-   ZBRangeAttack 0
-   Firepower 1
-   Armor 1
-   MaxHP 62
-   ShieldCost 150
-   PowerPoints 100
-   ShieldHunger 0
-   GoldHunger 0
-   FoodHunger 0
-   MaxMovePoints 200
-   VisionRange 2
-   EnableAdvance ADVANCE_SORCERY
-   ActiveDefenseRange 0
-   LossMoveToDmgNone
-   MaxFuel 0
-   Civilian
-   CantCaptureCity
-   NoZoc
-   CanBeExpelled
-   SoundSelect1 SOUND_SELECT1_FIGHTER
-   SoundSelect2 SOUND_SELECT2_FIGHTER
-   SoundMove SOUND_MOVE_FIGHTER
-   SoundAcknowledge SOUND_ACKNOWLEDGE_FIGHTER
-   SoundCantMove SOUND_CANTMOVE_FIGHTER
-   SoundAttack SOUND_ATTACK_FIGHTER
-   SoundWork SOUND_WORK_FIGHTER
-   SoundVictory SOUND_VICTORY_FIGHTER
-   SoundDeath SOUND_DEATH_FIGHTER
-
-   CanSee: Standard
-   Size: Medium
-   VisionClass: Standard
-   MovementType: Air
-   CanCarry: SmallLand
-   CanCarry: MedLand
-   CanCarry: LargeLand
-   CargoData {
-      MaxCargo 8
-   }
-}
-
-UNIT_SPRITES {
-   Description DESCRIPTION_UNIT_SPRITES
-   DefaultIcon ICON_UNIT_SPRITES
-   DefaultSprite SPRITE_AIR_ELEMENTAL
-   Category UNIT_CATEGORY_AERIAL
-   Attack 12
-   Defense 21
-   ZBRangeAttack 0
-   Firepower 1
-   Armor 1
-   MaxHP 20
-   ShieldCost 150
-   PowerPoints 100
-   ShieldHunger 0
-   GoldHunger 0
-   FoodHunger 0
-   MaxMovePoints 200
-   VisionRange 2
-   EnableAdvance ADVANCE_NATURE_MAGIC
-   ActiveDefenseRange 0
-   LossMoveToDmgNone
-   MaxFuel 0
-   CantCaptureCity
-   DeathEffectsHappy
-   SoundSelect1 SOUND_SELECT1_FIGHTER
-   SoundSelect2 SOUND_SELECT2_FIGHTER
-   SoundMove SOUND_MOVE_FIGHTER
-   SoundAcknowledge SOUND_ACKNOWLEDGE_FIGHTER
-   SoundCantMove SOUND_CANTMOVE_FIGHTER
-   SoundAttack SOUND_ATTACK_FIGHTER
-   SoundWork SOUND_WORK_FIGHTER
-   SoundVictory SOUND_VICTORY_FIGHTER
-   SoundDeath SOUND_DEATH_FIGHTER
-
-   CanAttack: Land
-   CanAttack: Mountain
-   CanAttack: Air
-   CanSee: Standard
-   MovementType: Air
-   Size: Small
-   VisionClass: Standard
 }
 
 UNIT_SETTLER {
@@ -4070,7 +3963,7 @@ UNIT_SETTLER {
    MaxHP 10
    ShieldCost 740
    PowerPoints 400
-   ShieldHunger 1
+   ShieldHunger 0
    FoodHunger 0
    MaxMovePoints 100
    VisionRange 1
@@ -4141,6 +4034,7 @@ UNIT_PEASANTS {
    SettleSize 1
    CanBeExpelled
    CantCaptureCity
+   DeathEffectsHappy
    BuildingRemovesAPop
    OnlyBuildOne
    IsSpecialForces

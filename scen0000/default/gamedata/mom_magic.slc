@@ -273,7 +273,7 @@ HandleEvent(BeginTurn) 'MomMagicPoolTick' post {
                 insIdx = insBase + insSlot;
                 // SAVE/LOAD FIX: no unit_t handle to kill. Just free the slot
                 // and refund the upkeep. The creature lives but its magical
-                // bond snaps - it no longer costs upkeep.
+                // bond snaps — it no longer costs upkeep.
                 MomMagicCur[p] = MomMagicCur[p] + MomSummonRung[insIdx] * MomUpkeepRate;
                 MomSummonRung[insIdx] = 0;
                 if (IsHumanPlayer(p)) {

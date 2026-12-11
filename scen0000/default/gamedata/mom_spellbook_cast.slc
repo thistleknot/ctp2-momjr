@@ -12,41 +12,6 @@
 // MomCastSpell: generated per-spell effect bodies with proximity targeting
 // and unit-spell bindings. DO NOT HAND-EDIT.
 // ---------------------------------------------------------------------------
-// Set by a multi-version spell's confirm button before it calls
-// MomCastSpell (Planar Travel: 1 Haste, 2 Step, 3 Host).
-int_t MomSpellVariant;
-// Counts shown in spell result messages ({scalar} interpolation).
-int_t MomCastCountDisp;
-int_t MomCastMoveDisp;
-// Unit enchantment readout: attack, defense, moves (before/after) and elite.
-int_t MomStatOff0;
-int_t MomStatDef0;
-int_t MomStatMov0;
-int_t MomStatOff1;
-int_t MomStatDef1;
-int_t MomStatMov1;
-int_t MomStatElite;
-int_t MomStatVet;
-int_t MomCastPlayer;
-// Pending spellbook summon staged by MomCastSpell; consumed by its button arm.
-int_t MomCastSummonType;
-int_t MomCastSummonCost;
-int_t MomCastSummonRung;
-// Owner-scoped Holy Arms state; SLIC integer arrays are serialized with saves.
-int_t MomHolyArmsActive[31];
-// Owner-scoped Charm of Life state; unit HP modifiers are stored in UnitData.
-int_t MomCharmLifeActive[31];
-// HealUnit return value consumed by the Charm of Life / Raise Dead / Nature's Cures arms.
-int_t healed;
-// Owner-scoped Nature Awareness state; native radar is rebuilt from this saved array.
-int_t MomNatureAwarenessActive[31];
-// Owner-scoped Aura of Majesty state; regard events accumulate each paid turn.
-int_t MomAuraMajestyActive[31];
-// Owner-scoped Planar Seal state; any active owner blocks Planar Travel Step.
-int_t MomPlanarSealActive[31];
-// Owner-scoped Wind Mastery state; UnitData applies its net transport allowance modifier.
-int_t MomWindMasteryActive[31];
-
 int_f MomCastSpell(int_t p, int_t spellId)
 {
     city_t tmpCity;
@@ -72,18 +37,9 @@ int_f MomCastSpell(int_t p, int_t spellId)
     int_t killCount;
     int_t resisted;
     int_t roll;
-    int_t charmHpMod;
-    int_t charmBaseHP;
-    int_t charmBonus;
-    int_t charmDelta;
     int_t ai;
     int_t auraCount;
     unit_t auraUnit;
-    army_t tmpArmy;
-
-    MomCastSummonType = 0;
-    MomCastSummonCost = 0;
-    MomCastSummonRung = 0;
 
     // --- TARGETING PREAMBLE: find the player's best mage and resolve range ---
     mageRange = 0;
@@ -133,185 +89,30 @@ int_f MomCastSpell(int_t p, int_t spellId)
     // Generated from spells.csv -- DO NOT HAND-EDIT
     if (spellId == 0) {
         // Bless (unit_enchant) - cost 10
-        boundFound = 0;
-        for (uIdx = 0; uIdx < numUnits; uIdx = uIdx + 1) {
-            GetUnitByIndex(p, uIdx, scanUnit);
-            if (boundFound == 0) {
-                if (IsUnitSelected(scanUnit)) {
-                    killUnit = scanUnit;
-                    boundFound = 1;
-                }
-            }
-        }
-        if (boundFound == 0) {
-            Message(p, 'MomEnchNoUnit');
-        } elseif (UnitHasUserFlag(killUnit, 26) == 1) {
-            Message(p, 'MomEnchAlready');
-        } else {
-            MomStatOff0 = GetUnitOffense(killUnit);
-            MomStatDef0 = GetUnitDefense(killUnit);
-            MomStatMov0 = UnitMovementLeft(killUnit) / 100;
-            MomCastPlayer = p;
-            MomMagicCur[p] = MomMagicCur[p] - 10;
-            SetUnitUserFlag(killUnit, 26);
-            MomStatOff1 = GetUnitOffense(killUnit);
-            MomStatDef1 = GetUnitDefense(killUnit);
-            MomStatMov1 = UnitMovementLeft(killUnit) / 100;
-            MomStatElite = IsUnitElite(killUnit);
-            MomStatVet = IsVeteran(killUnit);
-            if (IsHumanPlayer(MomCastPlayer)) {
-                MomMagicCurDisp = MomMagicCur[MomCastPlayer];
-            }
-            Message(MomCastPlayer, 'MomEnchDone');
-        }
+        MomMagicCur[p] = MomMagicCur[p] - 10;
+        Message(p, 'MomSpellCast');
     } elseif (spellId == 1) {
         // Endurance (unit_enchant) - cost 10
-        boundFound = 0;
-        for (uIdx = 0; uIdx < numUnits; uIdx = uIdx + 1) {
-            GetUnitByIndex(p, uIdx, scanUnit);
-            if (boundFound == 0) {
-                if (IsUnitSelected(scanUnit)) {
-                    killUnit = scanUnit;
-                    boundFound = 1;
-                }
-            }
-        }
-        if (boundFound == 0) {
-            Message(p, 'MomEnchNoUnit');
-        } elseif (UnitHasUserFlag(killUnit, 14) == 1) {
-            Message(p, 'MomEnchAlready');
-        } else {
-            MomStatOff0 = GetUnitOffense(killUnit);
-            MomStatDef0 = GetUnitDefense(killUnit);
-            MomStatMov0 = UnitMovementLeft(killUnit) / 100;
-            MomCastPlayer = p;
-            MomMagicCur[p] = MomMagicCur[p] - 10;
-            SetUnitUserFlag(killUnit, 14);
-            bestAtk = ModifyUnitStat(killUnit, 3, 100);
-            AddMovement(killUnit, 100);
-            MomStatOff1 = GetUnitOffense(killUnit);
-            MomStatDef1 = GetUnitDefense(killUnit);
-            MomStatMov1 = UnitMovementLeft(killUnit) / 100;
-            MomStatElite = IsUnitElite(killUnit);
-            MomStatVet = IsVeteran(killUnit);
-            if (IsHumanPlayer(MomCastPlayer)) {
-                MomMagicCurDisp = MomMagicCur[MomCastPlayer];
-            }
-            Message(MomCastPlayer, 'MomEnchDone');
-        }
+        MomMagicCur[p] = MomMagicCur[p] - 10;
+        Message(p, 'MomSpellCast');
     } elseif (spellId == 2) {
         // Guardian Spirit (summon) - cost 10
-        if (MomMagicCur[p] >= 10 && player[0].cities > 0) {
-            GetCityByIndex(p, 0, tmpCity);
-            if (CityIsValid(tmpCity)) {
-                MomCastSummonType = UnitDB(UNIT_GUARDIAN_SPIRIT);
-                MomCastSummonCost = 10;
-            } else {
-                Message(p, 'MomSpellUnavailable');
-            }
-        } else {
-            Message(p, 'MomSpellUnavailable');
-        }
+        MomMagicCur[p] = MomMagicCur[p] - 10;
+        GetCityByIndex(p, 0, tmpCity);
+        CreateUnit(p, UnitDB(UNIT_GUARDIAN_SPIRIT), tmpCity.location, 0);
+        Message(p, 'MomSpellCast');
     } elseif (spellId == 3) {
         // Heroism (unit_enchant) - cost 10
-        boundFound = 0;
-        for (uIdx = 0; uIdx < numUnits; uIdx = uIdx + 1) {
-            GetUnitByIndex(p, uIdx, scanUnit);
-            if (boundFound == 0) {
-                if (IsUnitSelected(scanUnit)) {
-                    killUnit = scanUnit;
-                    boundFound = 1;
-                }
-            }
-        }
-        if (boundFound == 0) {
-            Message(p, 'MomEnchNoUnit');
-        } elseif (UnitHasUserFlag(killUnit, 25) == 1) {
-            Message(p, 'MomEnchAlready');
-        } else {
-            MomStatOff0 = GetUnitOffense(killUnit);
-            MomStatDef0 = GetUnitDefense(killUnit);
-            MomStatMov0 = UnitMovementLeft(killUnit) / 100;
-            MomCastPlayer = p;
-            MomMagicCur[p] = MomMagicCur[p] - 10;
-            SetUnitUserFlag(killUnit, 25);
-            SetVeteran(killUnit);
-            MomStatOff1 = GetUnitOffense(killUnit);
-            MomStatDef1 = GetUnitDefense(killUnit);
-            MomStatMov1 = UnitMovementLeft(killUnit) / 100;
-            MomStatElite = IsUnitElite(killUnit);
-            MomStatVet = IsVeteran(killUnit);
-            if (IsHumanPlayer(MomCastPlayer)) {
-                MomMagicCurDisp = MomMagicCur[MomCastPlayer];
-            }
-            Message(MomCastPlayer, 'MomEnchDone');
-        }
+        MomMagicCur[p] = MomMagicCur[p] - 10;
+        Message(p, 'MomSpellCast');
     } elseif (spellId == 4) {
         // Holy Armor (unit_enchant) - cost 10
-        boundFound = 0;
-        for (uIdx = 0; uIdx < numUnits; uIdx = uIdx + 1) {
-            GetUnitByIndex(p, uIdx, scanUnit);
-            if (boundFound == 0) {
-                if (IsUnitSelected(scanUnit)) {
-                    killUnit = scanUnit;
-                    boundFound = 1;
-                }
-            }
-        }
-        if (boundFound == 0) {
-            Message(p, 'MomEnchNoUnit');
-        } elseif (UnitHasUserFlag(killUnit, 30) == 1) {
-            Message(p, 'MomEnchAlready');
-        } else {
-            MomStatOff0 = GetUnitOffense(killUnit);
-            MomStatDef0 = GetUnitDefense(killUnit);
-            MomStatMov0 = UnitMovementLeft(killUnit) / 100;
-            MomCastPlayer = p;
-            MomMagicCur[p] = MomMagicCur[p] - 10;
-            SetUnitUserFlag(killUnit, 30);
-            MomStatOff1 = GetUnitOffense(killUnit);
-            MomStatDef1 = GetUnitDefense(killUnit);
-            MomStatMov1 = UnitMovementLeft(killUnit) / 100;
-            MomStatElite = IsUnitElite(killUnit);
-            MomStatVet = IsVeteran(killUnit);
-            if (IsHumanPlayer(MomCastPlayer)) {
-                MomMagicCurDisp = MomMagicCur[MomCastPlayer];
-            }
-            Message(MomCastPlayer, 'MomEnchDone');
-        }
+        MomMagicCur[p] = MomMagicCur[p] - 10;
+        Message(p, 'MomSpellCast');
     } elseif (spellId == 5) {
         // Holy Weapon (unit_enchant) - cost 10
-        boundFound = 0;
-        for (uIdx = 0; uIdx < numUnits; uIdx = uIdx + 1) {
-            GetUnitByIndex(p, uIdx, scanUnit);
-            if (boundFound == 0) {
-                if (IsUnitSelected(scanUnit)) {
-                    killUnit = scanUnit;
-                    boundFound = 1;
-                }
-            }
-        }
-        if (boundFound == 0) {
-            Message(p, 'MomEnchNoUnit');
-        } elseif (UnitHasUserFlag(killUnit, 24) == 1) {
-            Message(p, 'MomEnchAlready');
-        } else {
-            MomStatOff0 = GetUnitOffense(killUnit);
-            MomStatDef0 = GetUnitDefense(killUnit);
-            MomStatMov0 = UnitMovementLeft(killUnit) / 100;
-            MomCastPlayer = p;
-            MomMagicCur[p] = MomMagicCur[p] - 10;
-            SetUnitUserFlag(killUnit, 24);
-            MomStatOff1 = GetUnitOffense(killUnit);
-            MomStatDef1 = GetUnitDefense(killUnit);
-            MomStatMov1 = UnitMovementLeft(killUnit) / 100;
-            MomStatElite = IsUnitElite(killUnit);
-            MomStatVet = IsVeteran(killUnit);
-            if (IsHumanPlayer(MomCastPlayer)) {
-                MomMagicCurDisp = MomMagicCur[MomCastPlayer];
-            }
-            Message(MomCastPlayer, 'MomEnchDone');
-        }
+        MomMagicCur[p] = MomMagicCur[p] - 10;
+        Message(p, 'MomSpellCast');
     } elseif (spellId == 6) {
         // Just Cause (global_enchant) - cost 10
         MomMagicCur[p] = MomMagicCur[p] - 10;
@@ -330,112 +131,35 @@ int_f MomCastSpell(int_t p, int_t spellId)
         Message(p, 'MomSpellCast');
     } elseif (spellId == 8) {
         // Planar Seal (global_enchant) - cost 50
-        if (MomPlanarSealActive[p] == 1) {
-            Message(p, 'MomPlanarSealAlready');
-        } elseif (MomMagicCur[p] < 50) {
-            Message(p, 'MomNotEnoughMana');
-        } else {
-            MomMagicCur[p] = MomMagicCur[p] - 50;
-            MomPlanarSealActive[p] = 1;
-            MomMagicCurDisp = MomMagicCur[p];
-            Message(p, 'MomPlanarSealDone');
+        MomMagicCur[p] = MomMagicCur[p] - 50;
+        if (MomEnchantStack[8] < 3) {
+            MomEnchantStack[8] = MomEnchantStack[8] + 1;
         }
+        Message(p, 'MomSpellCast');
     } elseif (spellId == 9) {
         // Planar Travel (unit_enchant) - cost 15
-        if (MomSpellVariant == 3) {
-            MomMagicCur[p] = MomMagicCur[p] - 45;
-            for (uIdx = 0; uIdx < numUnits; uIdx = uIdx + 1) {
-                GetUnitByIndex(p, uIdx, scanUnit);
-                AddMovement(scanUnit, 100);
-            }
-            MomCastCountDisp = numUnits;
-            Message(p, 'MomPlanarHostDone');
-        } else {
-            boundFound = 0;
-            for (uIdx = 0; uIdx < numUnits; uIdx = uIdx + 1) {
-                GetUnitByIndex(p, uIdx, scanUnit);
-                if (boundFound == 0) {
-                    if (IsUnitSelected(scanUnit)) {
-                        killUnit = scanUnit;
-                        boundFound = 1;
-                    }
-                }
-            }
-            if (boundFound == 0) {
-                Message(p, 'MomPlanarNoUnit');
-            } elseif (MomSpellVariant == 2) {
-                BeginTargetMode("MomPlanarStepTarget");
-            } else {
-                MomMagicCur[p] = MomMagicCur[p] - 15;
-                GetArmyFromUnit(killUnit, tmpArmy);
-                for (ki = 0; ki < tmpArmy.size; ki = ki + 1) {
-                    GetUnitFromArmy(tmpArmy, ki, auraUnit);
-                    AddMovement(auraUnit, UnitMovementLeft(auraUnit));
-                }
-                MomCastCountDisp = tmpArmy.size;
-                MomCastMoveDisp = UnitMovementLeft(killUnit) / 100;
-                Message(p, 'MomPlanarHasteDone');
-            }
-        }
+        MomMagicCur[p] = MomMagicCur[p] - 15;
+        Message(p, 'MomSpellCast');
     } elseif (spellId == 10) {
         // Plane Shift (instant_damage) - cost 12
-        Message(p, 'MomSpellUnavailable');
+        MomMagicCur[p] = MomMagicCur[p] - 12;
+        Message(p, 'MomSpellCast');
     } elseif (spellId == 11) {
         // Resurrection (instant_damage) - cost 25
-        GetCityByIndex(p, 0, tmpCity);
-        if (CityIsValid(tmpCity)) {
         MomMagicCur[p] = MomMagicCur[p] - 25;
+        GetCityByIndex(p, 0, tmpCity);
         CreateUnit(p, UnitDB(UNIT_ARCHANGEL), tmpCity.location, 0);
         Message(p, 'MomSpellCast');
-        } else {
-            Message(p, 'MomSpellUnavailable');
-        }
     } elseif (spellId == 12) {
         // True Sight (unit_enchant) - cost 10
-        boundFound = 0;
-        for (uIdx = 0; uIdx < numUnits; uIdx = uIdx + 1) {
-            GetUnitByIndex(p, uIdx, scanUnit);
-            if (boundFound == 0) {
-                if (IsUnitSelected(scanUnit)) {
-                    killUnit = scanUnit;
-                    boundFound = 1;
-                }
-            }
-        }
-        if (boundFound == 0) {
-            Message(p, 'MomEnchNoUnit');
-        } elseif (UnitHasUserFlag(killUnit, 20) == 1) {
-            Message(p, 'MomEnchAlready');
-        } else {
-            MomStatOff0 = GetUnitOffense(killUnit);
-            MomStatDef0 = GetUnitDefense(killUnit);
-            MomStatMov0 = UnitMovementLeft(killUnit) / 100;
-            MomCastPlayer = p;
-            MomMagicCur[p] = MomMagicCur[p] - 10;
-            SetUnitUserFlag(killUnit, 20);
-            MomStatOff1 = GetUnitOffense(killUnit);
-            MomStatDef1 = GetUnitDefense(killUnit);
-            MomStatMov1 = UnitMovementLeft(killUnit) / 100;
-            MomStatElite = IsUnitElite(killUnit);
-            MomStatVet = IsVeteran(killUnit);
-            if (IsHumanPlayer(MomCastPlayer)) {
-                MomMagicCurDisp = MomMagicCur[MomCastPlayer];
-            }
-            Message(MomCastPlayer, 'MomTrueSightDone');
-        }
+        MomMagicCur[p] = MomMagicCur[p] - 10;
+        Message(p, 'MomSpellCast');
     } elseif (spellId == 13) {
         // Unicorns (summon) - cost 25
-        if (MomMagicCur[p] >= 25 && player[0].cities > 0) {
-            GetCityByIndex(p, 0, tmpCity);
-            if (CityIsValid(tmpCity)) {
-                MomCastSummonType = UnitDB(UNIT_UNICORN);
-                MomCastSummonCost = 25;
-            } else {
-                Message(p, 'MomSpellUnavailable');
-            }
-        } else {
-            Message(p, 'MomSpellUnavailable');
-        }
+        MomMagicCur[p] = MomMagicCur[p] - 25;
+        GetCityByIndex(p, 0, tmpCity);
+        CreateUnit(p, UnitDB(UNIT_UNICORN), tmpCity.location, 0);
+        Message(p, 'MomSpellCast');
     } elseif (spellId == 14) {
         // Altar of Battle (city_enchant) - cost 45
         MomMagicCur[p] = MomMagicCur[p] - 45;
@@ -446,96 +170,24 @@ int_f MomCastSpell(int_t p, int_t spellId)
         Message(p, 'MomSpellCast');
     } elseif (spellId == 15) {
         // Angel (summon) - cost 82
-        if (MomMagicCur[p] >= 82 && player[0].cities > 0) {
-            GetCityByIndex(p, 0, tmpCity);
-            if (CityIsValid(tmpCity)) {
-                MomCastSummonType = UnitDB(UNIT_ARCHANGEL);
-                MomCastSummonCost = 82;
-            } else {
-                Message(p, 'MomSpellUnavailable');
-            }
-        } else {
-            Message(p, 'MomSpellUnavailable');
-        }
+        MomMagicCur[p] = MomMagicCur[p] - 82;
+        GetCityByIndex(p, 0, tmpCity);
+        CreateUnit(p, UnitDB(UNIT_ARCHANGEL), tmpCity.location, 0);
+        Message(p, 'MomSpellCast');
     } elseif (spellId == 16) {
         // Incarnation (summon) - cost 75
-        if (MomMagicCur[p] >= 75 && player[0].cities > 0) {
-            GetCityByIndex(p, 0, tmpCity);
-            if (CityIsValid(tmpCity)) {
-                MomCastSummonType = UnitDB(UNIT_ARCHANGEL);
-                MomCastSummonCost = 75;
-            } else {
-                Message(p, 'MomSpellUnavailable');
-            }
-        } else {
-            Message(p, 'MomSpellUnavailable');
-        }
+        MomMagicCur[p] = MomMagicCur[p] - 75;
+        GetCityByIndex(p, 0, tmpCity);
+        CreateUnit(p, UnitDB(UNIT_ARCHANGEL), tmpCity.location, 0);
+        Message(p, 'MomSpellCast');
     } elseif (spellId == 17) {
         // Invulnerability (unit_enchant) - cost 30
-        boundFound = 0;
-        for (uIdx = 0; uIdx < numUnits; uIdx = uIdx + 1) {
-            GetUnitByIndex(p, uIdx, scanUnit);
-            if (boundFound == 0) {
-                if (IsUnitSelected(scanUnit)) {
-                    killUnit = scanUnit;
-                    boundFound = 1;
-                }
-            }
-        }
-        if (boundFound == 0) {
-            Message(p, 'MomEnchNoUnit');
-        } elseif (UnitHasUserFlag(killUnit, 32) == 1) {
-            Message(p, 'MomEnchAlready');
-        } else {
-            MomStatOff0 = GetUnitOffense(killUnit);
-            MomStatDef0 = GetUnitDefense(killUnit);
-            MomStatMov0 = UnitMovementLeft(killUnit) / 100;
-            MomCastPlayer = p;
-            MomMagicCur[p] = MomMagicCur[p] - 30;
-            SetUnitUserFlag(killUnit, 32);
-            MomStatOff1 = GetUnitOffense(killUnit);
-            MomStatDef1 = GetUnitDefense(killUnit);
-            MomStatMov1 = UnitMovementLeft(killUnit) / 100;
-            MomStatElite = IsUnitElite(killUnit);
-            MomStatVet = IsVeteran(killUnit);
-            if (IsHumanPlayer(MomCastPlayer)) {
-                MomMagicCurDisp = MomMagicCur[MomCastPlayer];
-            }
-            Message(MomCastPlayer, 'MomEnchDone');
-        }
+        MomMagicCur[p] = MomMagicCur[p] - 30;
+        Message(p, 'MomSpellCast');
     } elseif (spellId == 18) {
         // Lionheart (unit_enchant) - cost 30
-        boundFound = 0;
-        for (uIdx = 0; uIdx < numUnits; uIdx = uIdx + 1) {
-            GetUnitByIndex(p, uIdx, scanUnit);
-            if (boundFound == 0) {
-                if (IsUnitSelected(scanUnit)) {
-                    killUnit = scanUnit;
-                    boundFound = 1;
-                }
-            }
-        }
-        if (boundFound == 0) {
-            Message(p, 'MomEnchNoUnit');
-        } elseif (UnitHasUserFlag(killUnit, 27) == 1) {
-            Message(p, 'MomEnchAlready');
-        } else {
-            MomStatOff0 = GetUnitOffense(killUnit);
-            MomStatDef0 = GetUnitDefense(killUnit);
-            MomStatMov0 = UnitMovementLeft(killUnit) / 100;
-            MomCastPlayer = p;
-            MomMagicCur[p] = MomMagicCur[p] - 30;
-            SetUnitUserFlag(killUnit, 27);
-            MomStatOff1 = GetUnitOffense(killUnit);
-            MomStatDef1 = GetUnitDefense(killUnit);
-            MomStatMov1 = UnitMovementLeft(killUnit) / 100;
-            MomStatElite = IsUnitElite(killUnit);
-            MomStatVet = IsVeteran(killUnit);
-            if (IsHumanPlayer(MomCastPlayer)) {
-                MomMagicCurDisp = MomMagicCur[MomCastPlayer];
-            }
-            Message(MomCastPlayer, 'MomEnchDone');
-        }
+        MomMagicCur[p] = MomMagicCur[p] - 30;
+        Message(p, 'MomSpellCast');
     } elseif (spellId == 19) {
         // Prosperity (city_enchant) - cost 37
         MomMagicCur[p] = MomMagicCur[p] - 37;
@@ -544,37 +196,8 @@ int_f MomCastSpell(int_t p, int_t spellId)
         Message(p, 'MomSpellCast');
     } elseif (spellId == 20) {
         // Righteousness (unit_enchant) - cost 30
-        boundFound = 0;
-        for (uIdx = 0; uIdx < numUnits; uIdx = uIdx + 1) {
-            GetUnitByIndex(p, uIdx, scanUnit);
-            if (boundFound == 0) {
-                if (IsUnitSelected(scanUnit)) {
-                    killUnit = scanUnit;
-                    boundFound = 1;
-                }
-            }
-        }
-        if (boundFound == 0) {
-            Message(p, 'MomEnchNoUnit');
-        } elseif (UnitHasUserFlag(killUnit, 31) == 1) {
-            Message(p, 'MomEnchAlready');
-        } else {
-            MomStatOff0 = GetUnitOffense(killUnit);
-            MomStatDef0 = GetUnitDefense(killUnit);
-            MomStatMov0 = UnitMovementLeft(killUnit) / 100;
-            MomCastPlayer = p;
-            MomMagicCur[p] = MomMagicCur[p] - 30;
-            SetUnitUserFlag(killUnit, 31);
-            MomStatOff1 = GetUnitOffense(killUnit);
-            MomStatDef1 = GetUnitDefense(killUnit);
-            MomStatMov1 = UnitMovementLeft(killUnit) / 100;
-            MomStatElite = IsUnitElite(killUnit);
-            MomStatVet = IsVeteran(killUnit);
-            if (IsHumanPlayer(MomCastPlayer)) {
-                MomMagicCurDisp = MomMagicCur[MomCastPlayer];
-            }
-            Message(MomCastPlayer, 'MomEnchDone');
-        }
+        MomMagicCur[p] = MomMagicCur[p] - 30;
+        Message(p, 'MomSpellCast');
     } elseif (spellId == 21) {
         // Stream of Life (city_enchant) - cost 45
         MomMagicCur[p] = MomMagicCur[p] - 45;
@@ -585,17 +208,10 @@ int_f MomCastSpell(int_t p, int_t spellId)
         Message(p, 'MomSpellCast');
     } elseif (spellId == 22) {
         // Arch Angel (summon) - cost 180
-        if (MomMagicCur[p] >= 180 && player[0].cities > 0) {
-            GetCityByIndex(p, 0, tmpCity);
-            if (CityIsValid(tmpCity)) {
-                MomCastSummonType = UnitDB(UNIT_ARCHANGEL);
-                MomCastSummonCost = 180;
-            } else {
-                Message(p, 'MomSpellUnavailable');
-            }
-        } else {
-            Message(p, 'MomSpellUnavailable');
-        }
+        MomMagicCur[p] = MomMagicCur[p] - 180;
+        GetCityByIndex(p, 0, tmpCity);
+        CreateUnit(p, UnitDB(UNIT_ARCHANGEL), tmpCity.location, 0);
+        Message(p, 'MomSpellCast');
     } elseif (spellId == 23) {
         // Astral Gate (city_enchant) - cost 70
         MomMagicCur[p] = MomMagicCur[p] - 70;
@@ -606,28 +222,11 @@ int_f MomCastSpell(int_t p, int_t spellId)
         Message(p, 'MomSpellCast');
     } elseif (spellId == 24) {
         // Charm of Life (global_enchant) - cost 180
-        if (MomCharmLifeActive[p] == 1) {
-            Message(p, 'MomCharmLifeAlready');
-        } elseif (MomMagicCur[p] < 180) {
-            Message(p, 'MomNotEnoughMana');
-        } else {
-            MomMagicCur[p] = MomMagicCur[p] - 180;
-            MomCharmLifeActive[p] = 1;
-            numUnits = player[0].units;
-            for (uIdx = 0; uIdx < numUnits; uIdx = uIdx + 1) {
-                GetUnitByIndex(p, uIdx, scanUnit);
-                charmHpMod = GetUnitHPMaxMod(scanUnit);
-                charmBaseHP = GetUnitMaxHP(scanUnit) - charmHpMod;
-                charmBonus = (charmBaseHP + 3) / 4;
-                if (charmBonus < 1) { charmBonus = 1; }
-                charmDelta = charmBonus - charmHpMod;
-                if (charmDelta != 0) {
-                    ModifyUnitStat(scanUnit, 2, charmDelta);
-                    healed = HealUnit(scanUnit, charmDelta);
-                }
-            }
-            Message(p, 'MomCharmLifeDone');
+        MomMagicCur[p] = MomMagicCur[p] - 180;
+        if (MomEnchantStack[24] < 3) {
+            MomEnchantStack[24] = MomEnchantStack[24] + 1;
         }
+        Message(p, 'MomSpellCast');
     } elseif (spellId == 25) {
         // Consecration (city_enchant) - cost 80
         MomMagicCur[p] = MomMagicCur[p] - 80;
@@ -636,30 +235,22 @@ int_f MomCastSpell(int_t p, int_t spellId)
         Message(p, 'MomSpellCast');
     } elseif (spellId == 26) {
         // Crusade (global_enchant) - cost 180
-        GetCityByIndex(p, 0, tmpCity);
-        if (CityIsValid(tmpCity)) {
         MomMagicCur[p] = MomMagicCur[p] - 180;
         if (MomEnchantStack[26] < 3) {
             MomEnchantStack[26] = MomEnchantStack[26] + 1;
         }
+        GetCityByIndex(p, 0, tmpCity);
         for (ki = 0; ki < MomEnchantStack[26]; ki = ki + 1) {
             CreateUnit(p, UnitDB(UNIT_PALADINS), tmpCity.location, 0);
         }
         Message(p, 'MomSpellCast');
-        } else {
-            Message(p, 'MomSpellUnavailable');
-        }
     } elseif (spellId == 27) {
         // Holy Arms (global_enchant) - cost 180
-        if (MomHolyArmsActive[p] == 1) {
-            Message(p, 'MomHolyArmsAlready');
-        } elseif (MomMagicCur[p] < 180) {
-            Message(p, 'MomNotEnoughMana');
-        } else {
-            MomMagicCur[p] = MomMagicCur[p] - 180;
-            MomHolyArmsActive[p] = 1;
-            Message(p, 'MomHolyArmsDone');
+        MomMagicCur[p] = MomMagicCur[p] - 180;
+        if (MomEnchantStack[27] < 3) {
+            MomEnchantStack[27] = MomEnchantStack[27] + 1;
         }
+        Message(p, 'MomSpellCast');
     } elseif (spellId == 28) {
         // Inspirations (city_enchant) - cost 70
         MomMagicCur[p] = MomMagicCur[p] - 70;
@@ -694,300 +285,73 @@ int_f MomCastSpell(int_t p, int_t spellId)
         Message(p, 'MomSpellCast');
     } elseif (spellId == 31) {
         // Earth Lore (instant_damage) - cost 10
-        Message(p, 'MomSpellUnavailable');
+        MomMagicCur[p] = MomMagicCur[p] - 10;
+        GetCityByIndex(p, 0, tmpCity);
+        CreateUnit(p, UnitDB(UNIT_AIR_ELEMENTAL), tmpCity.location, 8, killUnit);
+        KillUnit(killUnit);
+        Message(p, 'MomSpellCast');
     } elseif (spellId == 32) {
         // Giant Strength (unit_enchant) - cost 10
-        boundFound = 0;
-        for (uIdx = 0; uIdx < numUnits; uIdx = uIdx + 1) {
-            GetUnitByIndex(p, uIdx, scanUnit);
-            if (boundFound == 0) {
-                if (IsUnitSelected(scanUnit)) {
-                    killUnit = scanUnit;
-                    boundFound = 1;
-                }
-            }
-        }
-        if (boundFound == 0) {
-            Message(p, 'MomEnchNoUnit');
-        } elseif (UnitHasUserFlag(killUnit, 28) == 1) {
-            Message(p, 'MomEnchAlready');
-        } else {
-            MomStatOff0 = GetUnitOffense(killUnit);
-            MomStatDef0 = GetUnitDefense(killUnit);
-            MomStatMov0 = UnitMovementLeft(killUnit) / 100;
-            MomCastPlayer = p;
-            MomMagicCur[p] = MomMagicCur[p] - 10;
-            SetUnitUserFlag(killUnit, 28);
-            MomStatOff1 = GetUnitOffense(killUnit);
-            MomStatDef1 = GetUnitDefense(killUnit);
-            MomStatMov1 = UnitMovementLeft(killUnit) / 100;
-            MomStatElite = IsUnitElite(killUnit);
-            MomStatVet = IsVeteran(killUnit);
-            if (IsHumanPlayer(MomCastPlayer)) {
-                MomMagicCurDisp = MomMagicCur[MomCastPlayer];
-            }
-            Message(MomCastPlayer, 'MomEnchDone');
-        }
+        MomMagicCur[p] = MomMagicCur[p] - 10;
+        Message(p, 'MomSpellCast');
     } elseif (spellId == 33) {
         // Resist Elements (unit_enchant) - cost 10
-        boundFound = 0;
-        for (uIdx = 0; uIdx < numUnits; uIdx = uIdx + 1) {
-            GetUnitByIndex(p, uIdx, scanUnit);
-            if (boundFound == 0) {
-                if (IsUnitSelected(scanUnit)) {
-                    killUnit = scanUnit;
-                    boundFound = 1;
-                }
-            }
-        }
-        if (boundFound == 0) {
-            Message(p, 'MomEnchNoUnit');
-        } elseif (UnitHasUserFlag(killUnit, 10) == 1) {
-            Message(p, 'MomEnchAlready');
-        } else {
-            MomStatOff0 = GetUnitOffense(killUnit);
-            MomStatDef0 = GetUnitDefense(killUnit);
-            MomStatMov0 = UnitMovementLeft(killUnit) / 100;
-            MomCastPlayer = p;
-            MomMagicCur[p] = MomMagicCur[p] - 10;
-            SetUnitUserFlag(killUnit, 10);
-            MomStatOff1 = GetUnitOffense(killUnit);
-            MomStatDef1 = GetUnitDefense(killUnit);
-            MomStatMov1 = UnitMovementLeft(killUnit) / 100;
-            MomStatElite = IsUnitElite(killUnit);
-            MomStatVet = IsVeteran(killUnit);
-            if (IsHumanPlayer(MomCastPlayer)) {
-                MomMagicCurDisp = MomMagicCur[MomCastPlayer];
-            }
-            Message(MomCastPlayer, 'MomEnchDone');
-        }
+        MomMagicCur[p] = MomMagicCur[p] - 10;
+        Message(p, 'MomSpellCast');
     } elseif (spellId == 34) {
         // Sprites (summon) - cost 10
-        if (MomMagicCur[p] >= 10 && player[0].cities > 0) {
-            GetCityByIndex(p, 0, tmpCity);
-            if (CityIsValid(tmpCity)) {
-                MomCastSummonType = UnitDB(UNIT_SPRITES);
-                MomCastSummonCost = 10;
-            } else {
-                Message(p, 'MomSpellUnavailable');
-            }
-        } else {
-            Message(p, 'MomSpellUnavailable');
-        }
+        MomMagicCur[p] = MomMagicCur[p] - 10;
+        GetCityByIndex(p, 0, tmpCity);
+        CreateUnit(p, UnitDB(UNIT_GUARDIAN_SPIRIT), tmpCity.location, 0);
+        Message(p, 'MomSpellCast');
     } elseif (spellId == 35) {
         // Stone Skin (unit_enchant) - cost 10
-        boundFound = 0;
-        for (uIdx = 0; uIdx < numUnits; uIdx = uIdx + 1) {
-            GetUnitByIndex(p, uIdx, scanUnit);
-            if (boundFound == 0) {
-                if (IsUnitSelected(scanUnit)) {
-                    killUnit = scanUnit;
-                    boundFound = 1;
-                }
-            }
-        }
-        if (boundFound == 0) {
-            Message(p, 'MomEnchNoUnit');
-        } elseif (UnitHasUserFlag(killUnit, 12) == 1) {
-            Message(p, 'MomEnchAlready');
-        } else {
-            MomStatOff0 = GetUnitOffense(killUnit);
-            MomStatDef0 = GetUnitDefense(killUnit);
-            MomStatMov0 = UnitMovementLeft(killUnit) / 100;
-            MomCastPlayer = p;
-            MomMagicCur[p] = MomMagicCur[p] - 10;
-            SetUnitUserFlag(killUnit, 12);
-            MomStatOff1 = GetUnitOffense(killUnit);
-            MomStatDef1 = GetUnitDefense(killUnit);
-            MomStatMov1 = UnitMovementLeft(killUnit) / 100;
-            MomStatElite = IsUnitElite(killUnit);
-            MomStatVet = IsVeteran(killUnit);
-            if (IsHumanPlayer(MomCastPlayer)) {
-                MomMagicCurDisp = MomMagicCur[MomCastPlayer];
-            }
-            Message(MomCastPlayer, 'MomEnchDone');
-        }
+        MomMagicCur[p] = MomMagicCur[p] - 10;
+        Message(p, 'MomSpellCast');
     } elseif (spellId == 36) {
         // Wall of Stone (instant_damage) - cost 10
-        GetCityByIndex(p, 0, tmpCity);
-        if (CityIsValid(tmpCity)) {
         MomMagicCur[p] = MomMagicCur[p] - 10;
+        GetCityByIndex(p, 0, tmpCity);
         CreateBuilding(tmpCity, BuildingDB(IMPROVE_CITY_WALLS));
         Message(p, 'MomSpellCast');
-        } else {
-            Message(p, 'MomSpellUnavailable');
-        }
     } elseif (spellId == 37) {
         // War Bears (summon) - cost 10
-        if (MomMagicCur[p] >= 10 && player[0].cities > 0) {
-            GetCityByIndex(p, 0, tmpCity);
-            if (CityIsValid(tmpCity)) {
-                MomCastSummonType = UnitDB(UNIT_WARBEARS);
-                MomCastSummonCost = 10;
-            } else {
-                Message(p, 'MomSpellUnavailable');
-            }
-        } else {
-            Message(p, 'MomSpellUnavailable');
-        }
+        MomMagicCur[p] = MomMagicCur[p] - 10;
+        GetCityByIndex(p, 0, tmpCity);
+        CreateUnit(p, UnitDB(UNIT_WARBEARS), tmpCity.location, 0);
+        Message(p, 'MomSpellCast');
     } elseif (spellId == 38) {
         // Water Walking (unit_enchant) - cost 10
-        boundFound = 0;
-        for (uIdx = 0; uIdx < numUnits; uIdx = uIdx + 1) {
-            GetUnitByIndex(p, uIdx, scanUnit);
-            if (boundFound == 0) {
-                if (IsUnitSelected(scanUnit)) {
-                    killUnit = scanUnit;
-                    boundFound = 1;
-                }
-            }
-        }
-        if (boundFound == 0) {
-            Message(p, 'MomEnchNoUnit');
-        } elseif (UnitHasUserFlag(killUnit, 17) == 1) {
-            Message(p, 'MomEnchAlready');
-        } elseif (
-            killUnit.type == UnitDB(UNIT_PEASANTS)
-            || killUnit.type == UnitDB(UNIT_ZOMBIES)
-            || killUnit.type == UnitDB(UNIT_SPEARMEN)
-            || killUnit.type == UnitDB(UNIT_SWORDSMEN)
-            || killUnit.type == UnitDB(UNIT_PHANTOM_WARRIORS)
-            || killUnit.type == UnitDB(UNIT_HELL_HOUNDS)
-            || killUnit.type == UnitDB(UNIT_WARBEARS)
-            || killUnit.type == UnitDB(UNIT_WARLOCK)
-            || killUnit.type == UnitDB(UNIT_ARIEL)
-            || killUnit.type == UnitDB(UNIT_JAFAR)
-            || killUnit.type == UnitDB(UNIT_RJAK)
-            || killUnit.type == UnitDB(UNIT_TAURON)
-            || killUnit.type == UnitDB(UNIT_SERENA)
-            || killUnit.type == UnitDB(UNIT_FREYA)
-            || killUnit.type == UnitDB(UNIT_ALORRA)
-            || killUnit.type == UnitDB(UNIT_CENTAURS)
-            || killUnit.type == UnitDB(UNIT_ELVEN_ARCHERS)
-            || killUnit.type == UnitDB(UNIT_MAGE)
-            || killUnit.type == UnitDB(UNIT_KNIGHTS)
-            || killUnit.type == UnitDB(UNIT_PALADINS)
-            || killUnit.type == UnitDB(UNIT_UNICORN)
-            || killUnit.type == UnitDB(UNIT_IRON_GOLEM)
-            || killUnit.type == UnitDB(UNIT_CATAPULT)
-            || killUnit.type == UnitDB(UNIT_STEAM_CANNON)
-            || killUnit.type == UnitDB(UNIT_EFREET)
-            || killUnit.type == UnitDB(UNIT_WRAITH)
-            || killUnit.type == UnitDB(UNIT_HYDRA)
-            || killUnit.type == UnitDB(UNIT_MINOTAUR_WARRIOR)
-            || killUnit.type == UnitDB(UNIT_WAR_TROLL)
-            || killUnit.type == UnitDB(UNIT_GUARDIAN_SPIRIT)
-            || killUnit.type == UnitDB(UNIT_SALAMANDER)
-            || killUnit.type == UnitDB(UNIT_MINION)
-            || killUnit.type == UnitDB(UNIT_CARAVAN)
-            || killUnit.type == UnitDB(UNIT_WAR_MAMMOTH)
-            || killUnit.type == UnitDB(UNIT_STORM_GIANT)
-            || killUnit.type == UnitDB(UNIT_WARRAX)
-            || killUnit.type == UnitDB(UNIT_GREAT_WYRM)
-            || killUnit.type == UnitDB(UNIT_BEHEMOTH)
-            || killUnit.type == UnitDB(UNIT_MALLEUS)
-            || killUnit.type == UnitDB(UNIT_SETTLER)
-            || killUnit.type == UnitDB(UNIT_SKELETONS)
-            || killUnit.type == UnitDB(UNIT_DEATH_KNIGHT)
-            || killUnit.type == UnitDB(UNIT_LICH)
-            || killUnit.type == UnitDB(UNIT_LAMP)
-            || killUnit.type == UnitDB(UNIT_WAR_MAGE)
-            || killUnit.type == UnitDB(UNIT_ARCH_MAGE)
-            || killUnit.type == UnitDB(UNIT_DWARF_WARRIOR)
-            || killUnit.type == UnitDB(UNIT_DWARF_CROSSBOW)
-            || killUnit.type == UnitDB(UNIT_DWARF_RUNESMITH)
-            || killUnit.type == UnitDB(UNIT_PRIEST)
-            || killUnit.type == UnitDB(UNIT_CRUSADER)
-            || killUnit.type == UnitDB(UNIT_TEMPLAR)
-            || killUnit.type == UnitDB(UNIT_TREANT)
-            || killUnit.type == UnitDB(UNIT_DRUID)
-            || killUnit.type == UnitDB(UNIT_APPRENTICE)
-            || killUnit.type == UnitDB(UNIT_CRYSTAL_GOLEM)
-            || killUnit.type == UnitDB(UNIT_VAMPIRE)
-            || killUnit.type == UnitDB(UNIT_BONE_GOLEM)
-            || killUnit.type == UnitDB(UNIT_GOBLIN)
-            || killUnit.type == UnitDB(UNIT_ORC)
-            || killUnit.type == UnitDB(UNIT_OGRE)
-            || killUnit.type == UnitDB(UNIT_TROLL)
-            || killUnit.type == UnitDB(UNIT_DROW)
-            || killUnit.type == UnitDB(UNIT_CENTAUR_BOWMAN)
-            || killUnit.type == UnitDB(UNIT_MINOTAUR_CROSSBOW)
-        ) {
-            MomStatOff0 = GetUnitOffense(killUnit);
-            MomStatDef0 = GetUnitDefense(killUnit);
-            MomStatMov0 = UnitMovementLeft(killUnit) / 100;
-            MomCastPlayer = p;
-            MomMagicCur[p] = MomMagicCur[p] - 10;
-            SetUnitUserFlag(killUnit, 17);
-            MomStatOff1 = GetUnitOffense(killUnit);
-            MomStatDef1 = GetUnitDefense(killUnit);
-            MomStatMov1 = UnitMovementLeft(killUnit) / 100;
-            MomStatElite = IsUnitElite(killUnit);
-            MomStatVet = IsVeteran(killUnit);
-            if (IsHumanPlayer(MomCastPlayer)) {
-                MomMagicCurDisp = MomMagicCur[MomCastPlayer];
-            }
-            Message(MomCastPlayer, 'MomEnchDone');
-        }
-        else {
-            Message(p, 'MomWaterWalkingIneligible');
-        }
+        MomMagicCur[p] = MomMagicCur[p] - 10;
+        Message(p, 'MomSpellCast');
     } elseif (spellId == 39) {
         // Basilisk (summon) - cost 32
-        if (MomMagicCur[p] >= 32 && player[0].cities > 0) {
-            GetCityByIndex(p, 0, tmpCity);
-            if (CityIsValid(tmpCity)) {
-                MomCastSummonType = UnitDB(UNIT_SALAMANDER);
-                MomCastSummonCost = 32;
-            } else {
-                Message(p, 'MomSpellUnavailable');
-            }
-        } else {
-            Message(p, 'MomSpellUnavailable');
-        }
+        MomMagicCur[p] = MomMagicCur[p] - 32;
+        GetCityByIndex(p, 0, tmpCity);
+        CreateUnit(p, UnitDB(UNIT_SALAMANDER), tmpCity.location, 0);
+        Message(p, 'MomSpellCast');
     } elseif (spellId == 40) {
         // Change Terrain (instant_damage) - cost 10
-        GetCityByIndex(p, 0, tmpCity);
-        if (CityIsValid(tmpCity)) {
         MomMagicCur[p] = MomMagicCur[p] - 10;
+        GetCityByIndex(p, 0, tmpCity);
         Terraform(tmpCity.location, 4);
         Message(p, 'MomSpellCast');
-        } else {
-            Message(p, 'MomSpellUnavailable');
-        }
     } elseif (spellId == 41) {
         // Cockatrices (summon) - cost 27
-        if (MomMagicCur[p] >= 27 && player[0].cities > 0) {
-            GetCityByIndex(p, 0, tmpCity);
-            if (CityIsValid(tmpCity)) {
-                MomCastSummonType = UnitDB(UNIT_COCKATRICE);
-                MomCastSummonCost = 27;
-            } else {
-                Message(p, 'MomSpellUnavailable');
-            }
-        } else {
-            Message(p, 'MomSpellUnavailable');
-        }
+        MomMagicCur[p] = MomMagicCur[p] - 27;
+        GetCityByIndex(p, 0, tmpCity);
+        CreateUnit(p, UnitDB(UNIT_COCKATRICE), tmpCity.location, 0);
+        Message(p, 'MomSpellCast');
     } elseif (spellId == 42) {
         // Giant Spiders (summon) - cost 20
-        if (MomMagicCur[p] >= 20 && player[0].cities > 0) {
-            GetCityByIndex(p, 0, tmpCity);
-            if (CityIsValid(tmpCity)) {
-                MomCastSummonType = UnitDB(UNIT_COCKATRICE);
-                MomCastSummonCost = 20;
-            } else {
-                Message(p, 'MomSpellUnavailable');
-            }
-        } else {
-            Message(p, 'MomSpellUnavailable');
-        }
+        MomMagicCur[p] = MomMagicCur[p] - 20;
+        GetCityByIndex(p, 0, tmpCity);
+        CreateUnit(p, UnitDB(UNIT_COCKATRICE), tmpCity.location, 0);
+        Message(p, 'MomSpellCast');
     } elseif (spellId == 43) {
         // Nature's Cures (instant_damage) - cost 10
-        if (MomMagicCur[p] >= 10) {
-            BeginTargetMode("MomNatureCuresTarget");
-        } else {
-            Message(p, 'MomNotEnoughMana');
-        }
+        MomMagicCur[p] = MomMagicCur[p] - 10;
+        Message(p, 'MomSpellCast');
     } elseif (spellId == 44) {
         // Nature's Eye (city_enchant) - cost 10
         MomMagicCur[p] = MomMagicCur[p] - 10;
@@ -998,40 +362,12 @@ int_f MomCastSpell(int_t p, int_t spellId)
         Message(p, 'MomSpellCast');
     } elseif (spellId == 45) {
         // Path Finding (unit_enchant) - cost 10
-        boundFound = 0;
-        for (uIdx = 0; uIdx < numUnits; uIdx = uIdx + 1) {
-            GetUnitByIndex(p, uIdx, scanUnit);
-            if (boundFound == 0) {
-                if (IsUnitSelected(scanUnit)) {
-                    killUnit = scanUnit;
-                    boundFound = 1;
-                }
-            }
-        }
-        if (boundFound == 0) {
-            Message(p, 'MomEnchNoUnit');
-        } elseif (UnitHasUserFlag(killUnit, 15) == 1) {
-            Message(p, 'MomEnchAlready');
-        } else {
-            MomStatOff0 = GetUnitOffense(killUnit);
-            MomStatDef0 = GetUnitDefense(killUnit);
-            MomStatMov0 = UnitMovementLeft(killUnit) / 100;
-            MomCastPlayer = p;
-            MomMagicCur[p] = MomMagicCur[p] - 10;
-            SetUnitUserFlag(killUnit, 15);
-            MomStatOff1 = GetUnitOffense(killUnit);
-            MomStatDef1 = GetUnitDefense(killUnit);
-            MomStatMov1 = UnitMovementLeft(killUnit) / 100;
-            MomStatElite = IsUnitElite(killUnit);
-            MomStatVet = IsVeteran(killUnit);
-            if (IsHumanPlayer(MomCastPlayer)) {
-                MomMagicCurDisp = MomMagicCur[MomCastPlayer];
-            }
-            Message(MomCastPlayer, 'MomEnchDone');
-        }
+        MomMagicCur[p] = MomMagicCur[p] - 10;
+        Message(p, 'MomSpellCast');
     } elseif (spellId == 46) {
         // Transmute (instant_damage) - cost 10
         MomMagicCur[p] = MomMagicCur[p] - 10;
+        GetCityByIndex(p, 0, tmpCity);
         AddGold(p, 150);
         Message(p, 'MomSpellCast');
     } elseif (spellId == 47) {
@@ -1060,37 +396,8 @@ int_f MomCastSpell(int_t p, int_t spellId)
         }
     } elseif (spellId == 48) {
         // Elemental Armor (unit_enchant) - cost 26
-        boundFound = 0;
-        for (uIdx = 0; uIdx < numUnits; uIdx = uIdx + 1) {
-            GetUnitByIndex(p, uIdx, scanUnit);
-            if (boundFound == 0) {
-                if (IsUnitSelected(scanUnit)) {
-                    killUnit = scanUnit;
-                    boundFound = 1;
-                }
-            }
-        }
-        if (boundFound == 0) {
-            Message(p, 'MomEnchNoUnit');
-        } elseif (UnitHasUserFlag(killUnit, 11) == 1) {
-            Message(p, 'MomEnchAlready');
-        } else {
-            MomStatOff0 = GetUnitOffense(killUnit);
-            MomStatDef0 = GetUnitDefense(killUnit);
-            MomStatMov0 = UnitMovementLeft(killUnit) / 100;
-            MomCastPlayer = p;
-            MomMagicCur[p] = MomMagicCur[p] - 26;
-            SetUnitUserFlag(killUnit, 11);
-            MomStatOff1 = GetUnitOffense(killUnit);
-            MomStatDef1 = GetUnitDefense(killUnit);
-            MomStatMov1 = UnitMovementLeft(killUnit) / 100;
-            MomStatElite = IsUnitElite(killUnit);
-            MomStatVet = IsVeteran(killUnit);
-            if (IsHumanPlayer(MomCastPlayer)) {
-                MomMagicCurDisp = MomMagicCur[MomCastPlayer];
-            }
-            Message(MomCastPlayer, 'MomEnchDone');
-        }
+        MomMagicCur[p] = MomMagicCur[p] - 26;
+        Message(p, 'MomSpellCast');
     } elseif (spellId == 49) {
         // Gaia's Blessing (city_enchant) - cost 45
         MomMagicCur[p] = MomMagicCur[p] - 45;
@@ -1101,17 +408,10 @@ int_f MomCastSpell(int_t p, int_t spellId)
         Message(p, 'MomSpellCast');
     } elseif (spellId == 50) {
         // Gorgons (summon) - cost 90
-        if (MomMagicCur[p] >= 90 && player[0].cities > 0) {
-            GetCityByIndex(p, 0, tmpCity);
-            if (CityIsValid(tmpCity)) {
-                MomCastSummonType = UnitDB(UNIT_HYDRA);
-                MomCastSummonCost = 90;
-            } else {
-                Message(p, 'MomSpellUnavailable');
-            }
-        } else {
-            Message(p, 'MomSpellUnavailable');
-        }
+        MomMagicCur[p] = MomMagicCur[p] - 90;
+        GetCityByIndex(p, 0, tmpCity);
+        CreateUnit(p, UnitDB(UNIT_HYDRA), tmpCity.location, 0);
+        Message(p, 'MomSpellCast');
     } elseif (spellId == 51) {
         // Ice Storm (instant_damage) - cost 30
         // BOUND to UNIT_STORM_GIANT (range 2)
@@ -1138,79 +438,30 @@ int_f MomCastSpell(int_t p, int_t spellId)
         }
     } elseif (spellId == 52) {
         // Iron Skin (unit_enchant) - cost 30
-        boundFound = 0;
-        for (uIdx = 0; uIdx < numUnits; uIdx = uIdx + 1) {
-            GetUnitByIndex(p, uIdx, scanUnit);
-            if (boundFound == 0) {
-                if (IsUnitSelected(scanUnit)) {
-                    killUnit = scanUnit;
-                    boundFound = 1;
-                }
-            }
-        }
-        if (boundFound == 0) {
-            Message(p, 'MomEnchNoUnit');
-        } elseif (UnitHasUserFlag(killUnit, 13) == 1) {
-            Message(p, 'MomEnchAlready');
-        } else {
-            MomStatOff0 = GetUnitOffense(killUnit);
-            MomStatDef0 = GetUnitDefense(killUnit);
-            MomStatMov0 = UnitMovementLeft(killUnit) / 100;
-            MomCastPlayer = p;
-            MomMagicCur[p] = MomMagicCur[p] - 30;
-            SetUnitUserFlag(killUnit, 13);
-            MomStatOff1 = GetUnitOffense(killUnit);
-            MomStatDef1 = GetUnitDefense(killUnit);
-            MomStatMov1 = UnitMovementLeft(killUnit) / 100;
-            MomStatElite = IsUnitElite(killUnit);
-            MomStatVet = IsVeteran(killUnit);
-            if (IsHumanPlayer(MomCastPlayer)) {
-                MomMagicCurDisp = MomMagicCur[MomCastPlayer];
-            }
-            Message(MomCastPlayer, 'MomEnchDone');
-        }
+        MomMagicCur[p] = MomMagicCur[p] - 30;
+        Message(p, 'MomSpellCast');
     } elseif (spellId == 53) {
         // Move Fortress (instant_damage) - cost 30
-        Message(p, 'MomSpellUnavailable');
+        MomMagicCur[p] = MomMagicCur[p] - 30;
+        Message(p, 'MomSpellCast');
     } elseif (spellId == 54) {
         // Stone Giant (summon) - cost 67
-        if (MomMagicCur[p] >= 67 && player[0].cities > 0) {
-            GetCityByIndex(p, 0, tmpCity);
-            if (CityIsValid(tmpCity)) {
-                MomCastSummonType = UnitDB(UNIT_STORM_GIANT);
-                MomCastSummonCost = 67;
-            } else {
-                Message(p, 'MomSpellUnavailable');
-            }
-        } else {
-            Message(p, 'MomSpellUnavailable');
-        }
+        MomMagicCur[p] = MomMagicCur[p] - 67;
+        GetCityByIndex(p, 0, tmpCity);
+        CreateUnit(p, UnitDB(UNIT_STORM_GIANT), tmpCity.location, 0);
+        Message(p, 'MomSpellCast');
     } elseif (spellId == 55) {
         // Behemoth (summon) - cost 140
-        if (MomMagicCur[p] >= 140 && player[0].cities > 0) {
-            GetCityByIndex(p, 0, tmpCity);
-            if (CityIsValid(tmpCity)) {
-                MomCastSummonType = UnitDB(UNIT_BEHEMOTH);
-                MomCastSummonCost = 140;
-            } else {
-                Message(p, 'MomSpellUnavailable');
-            }
-        } else {
-            Message(p, 'MomSpellUnavailable');
-        }
+        MomMagicCur[p] = MomMagicCur[p] - 140;
+        GetCityByIndex(p, 0, tmpCity);
+        CreateUnit(p, UnitDB(UNIT_BEHEMOTH), tmpCity.location, 0);
+        Message(p, 'MomSpellCast');
     } elseif (spellId == 56) {
         // Colossus (summon) - cost 160
-        if (MomMagicCur[p] >= 160 && player[0].cities > 0) {
-            GetCityByIndex(p, 0, tmpCity);
-            if (CityIsValid(tmpCity)) {
-                MomCastSummonType = UnitDB(UNIT_WAR_MAMMOTH);
-                MomCastSummonCost = 160;
-            } else {
-                Message(p, 'MomSpellUnavailable');
-            }
-        } else {
-            Message(p, 'MomSpellUnavailable');
-        }
+        MomMagicCur[p] = MomMagicCur[p] - 160;
+        GetCityByIndex(p, 0, tmpCity);
+        CreateUnit(p, UnitDB(UNIT_WAR_MAMMOTH), tmpCity.location, 0);
+        Message(p, 'MomSpellCast');
     } elseif (spellId == 57) {
         // Earth Gate (city_enchant) - cost 50
         MomMagicCur[p] = MomMagicCur[p] - 50;
@@ -1221,17 +472,10 @@ int_f MomCastSpell(int_t p, int_t spellId)
         Message(p, 'MomSpellCast');
     } elseif (spellId == 58) {
         // Great Wyrm (summon) - cost 180
-        if (MomMagicCur[p] >= 180 && player[0].cities > 0) {
-            GetCityByIndex(p, 0, tmpCity);
-            if (CityIsValid(tmpCity)) {
-                MomCastSummonType = UnitDB(UNIT_GREAT_WYRM);
-                MomCastSummonCost = 180;
-            } else {
-                Message(p, 'MomSpellUnavailable');
-            }
-        } else {
-            Message(p, 'MomSpellUnavailable');
-        }
+        MomMagicCur[p] = MomMagicCur[p] - 180;
+        GetCityByIndex(p, 0, tmpCity);
+        CreateUnit(p, UnitDB(UNIT_GREAT_WYRM), tmpCity.location, 0);
+        Message(p, 'MomSpellCast');
     } elseif (spellId == 59) {
         // Herb Mastery (global_enchant) - cost 180
         MomMagicCur[p] = MomMagicCur[p] - 180;
@@ -1242,17 +486,11 @@ int_f MomCastSpell(int_t p, int_t spellId)
         Message(p, 'MomSpellCast');
     } elseif (spellId == 60) {
         // Nature Awareness (global_enchant) - cost 160
-        if (MomNatureAwarenessActive[p] == 1) {
-            Message(p, 'MomNatureAwarenessAlready');
-        } elseif (MomMagicCur[p] < 160) {
-            Message(p, 'MomNotEnoughMana');
-        } else {
-            MomMagicCur[p] = MomMagicCur[p] - 160;
-            MomNatureAwarenessActive[p] = 1;
-            SetGlobalRadar(p, 1);
-            MomMagicCurDisp = MomMagicCur[p];
-            Message(p, 'MomNatureAwarenessDone');
+        MomMagicCur[p] = MomMagicCur[p] - 160;
+        if (MomEnchantStack[60] < 3) {
+            MomEnchantStack[60] = MomEnchantStack[60] + 1;
         }
+        Message(p, 'MomSpellCast');
     } elseif (spellId == 61) {
         // Nature's Wrath (global_enchant) - cost 180
         MomMagicCur[p] = MomMagicCur[p] - 180;
@@ -1268,511 +506,133 @@ int_f MomCastSpell(int_t p, int_t spellId)
         Message(p, 'MomSpellCast');
     } elseif (spellId == 62) {
         // Regeneration (unit_enchant) - cost 60
-        boundFound = 0;
-        for (uIdx = 0; uIdx < numUnits; uIdx = uIdx + 1) {
-            GetUnitByIndex(p, uIdx, scanUnit);
-            if (boundFound == 0) {
-                if (IsUnitSelected(scanUnit)) {
-                    killUnit = scanUnit;
-                    boundFound = 1;
-                }
-            }
-        }
-        if (boundFound == 0) {
-            Message(p, 'MomEnchNoUnit');
-        } elseif (UnitHasUserFlag(killUnit, 7) == 1) {
-            Message(p, 'MomEnchAlready');
-        } else {
-            MomStatOff0 = GetUnitOffense(killUnit);
-            MomStatDef0 = GetUnitDefense(killUnit);
-            MomStatMov0 = UnitMovementLeft(killUnit) / 100;
-            MomCastPlayer = p;
-            MomMagicCur[p] = MomMagicCur[p] - 60;
-            SetUnitUserFlag(killUnit, 7);
-            MomStatOff1 = GetUnitOffense(killUnit);
-            MomStatDef1 = GetUnitDefense(killUnit);
-            MomStatMov1 = UnitMovementLeft(killUnit) / 100;
-            MomStatElite = IsUnitElite(killUnit);
-            MomStatVet = IsVeteran(killUnit);
-            if (IsHumanPlayer(MomCastPlayer)) {
-                MomMagicCurDisp = MomMagicCur[MomCastPlayer];
-            }
-            Message(MomCastPlayer, 'MomEnchDone');
-        }
+        MomMagicCur[p] = MomMagicCur[p] - 60;
+        Message(p, 'MomSpellCast');
     } elseif (spellId == 63) {
         // Floating Island (summon) - cost 10
-        if (MomMagicCur[p] >= 10 && player[0].cities > 0) {
-            GetCityByIndex(p, 0, tmpCity);
-            if (CityIsValid(tmpCity)) {
-                MomCastSummonType = UnitDB(UNIT_FLOATING_ISLAND);
-                MomCastSummonCost = 10;
-            } else {
-                Message(p, 'MomSpellUnavailable');
-            }
-        } else {
-            Message(p, 'MomSpellUnavailable');
-        }
+        MomMagicCur[p] = MomMagicCur[p] - 10;
+        GetCityByIndex(p, 0, tmpCity);
+        CreateUnit(p, UnitDB(UNIT_AIRSHIP), tmpCity.location, 0);
+        Message(p, 'MomSpellCast');
     } elseif (spellId == 64) {
         // Guardian Wind (unit_enchant) - cost 10
-        boundFound = 0;
-        for (uIdx = 0; uIdx < numUnits; uIdx = uIdx + 1) {
-            GetUnitByIndex(p, uIdx, scanUnit);
-            if (boundFound == 0) {
-                if (IsUnitSelected(scanUnit)) {
-                    killUnit = scanUnit;
-                    boundFound = 1;
-                }
-            }
-        }
-        if (boundFound == 0) {
-            Message(p, 'MomEnchNoUnit');
-        } elseif (UnitHasUserFlag(killUnit, 2) == 1) {
-            Message(p, 'MomEnchAlready');
-        } else {
-            MomStatOff0 = GetUnitOffense(killUnit);
-            MomStatDef0 = GetUnitDefense(killUnit);
-            MomStatMov0 = UnitMovementLeft(killUnit) / 100;
-            MomCastPlayer = p;
-            MomMagicCur[p] = MomMagicCur[p] - 10;
-            SetUnitUserFlag(killUnit, 2);
-            MomStatOff1 = GetUnitOffense(killUnit);
-            MomStatDef1 = GetUnitDefense(killUnit);
-            MomStatMov1 = UnitMovementLeft(killUnit) / 100;
-            MomStatElite = IsUnitElite(killUnit);
-            MomStatVet = IsVeteran(killUnit);
-            if (IsHumanPlayer(MomCastPlayer)) {
-                MomMagicCurDisp = MomMagicCur[MomCastPlayer];
-            }
-            Message(MomCastPlayer, 'MomEnchDone');
-        }
+        MomMagicCur[p] = MomMagicCur[p] - 10;
+        Message(p, 'MomSpellCast');
     } elseif (spellId == 65) {
         // Nagas (summon) - cost 10
-        if (MomMagicCur[p] >= 10 && player[0].cities > 0) {
-            GetCityByIndex(p, 0, tmpCity);
-            if (CityIsValid(tmpCity)) {
-                MomCastSummonType = UnitDB(UNIT_MERFOLK);
-                MomCastSummonCost = 10;
-            } else {
-                Message(p, 'MomSpellUnavailable');
-            }
-        } else {
-            Message(p, 'MomSpellUnavailable');
-        }
+        MomMagicCur[p] = MomMagicCur[p] - 10;
+        GetCityByIndex(p, 0, tmpCity);
+        CreateUnit(p, UnitDB(UNIT_MERFOLK), tmpCity.location, 0);
+        Message(p, 'MomSpellCast');
     } elseif (spellId == 66) {
         // Resist Magic (unit_enchant) - cost 10
-        boundFound = 0;
-        for (uIdx = 0; uIdx < numUnits; uIdx = uIdx + 1) {
-            GetUnitByIndex(p, uIdx, scanUnit);
-            if (boundFound == 0) {
-                if (IsUnitSelected(scanUnit)) {
-                    killUnit = scanUnit;
-                    boundFound = 1;
-                }
-            }
-        }
-        if (boundFound == 0) {
-            Message(p, 'MomEnchNoUnit');
-        } elseif (UnitHasUserFlag(killUnit, 29) == 1) {
-            Message(p, 'MomEnchAlready');
-        } else {
-            MomStatOff0 = GetUnitOffense(killUnit);
-            MomStatDef0 = GetUnitDefense(killUnit);
-            MomStatMov0 = UnitMovementLeft(killUnit) / 100;
-            MomCastPlayer = p;
-            MomMagicCur[p] = MomMagicCur[p] - 10;
-            SetUnitUserFlag(killUnit, 29);
-            MomStatOff1 = GetUnitOffense(killUnit);
-            MomStatDef1 = GetUnitDefense(killUnit);
-            MomStatMov1 = UnitMovementLeft(killUnit) / 100;
-            MomStatElite = IsUnitElite(killUnit);
-            MomStatVet = IsVeteran(killUnit);
-            if (IsHumanPlayer(MomCastPlayer)) {
-                MomMagicCurDisp = MomMagicCur[MomCastPlayer];
-            }
-            Message(MomCastPlayer, 'MomEnchDone');
-        }
+        MomMagicCur[p] = MomMagicCur[p] - 10;
+        Message(p, 'MomSpellCast');
     } elseif (spellId == 67) {
         // Word of Recall (instant_damage) - cost 10
-        Message(p, 'MomSpellUnavailable');
+        MomMagicCur[p] = MomMagicCur[p] - 10;
+        Message(p, 'MomSpellCast');
     } elseif (spellId == 68) {
         // Aura of Majesty (global_enchant) - cost 40
-        if (MomAuraMajestyActive[p] == 1) {
-            Message(p, 'MomAuraMajestyAlready');
-        } elseif (MomMagicCur[p] < 40) {
-            Message(p, 'MomNotEnoughMana');
-        } else {
-            MomMagicCur[p] = MomMagicCur[p] - 40;
-            MomAuraMajestyActive[p] = 1;
-            ChangeGlobalRegard(p, 10, ID_MOM_MSG_AURA_MAJESTY_REASON, -1);
-            MomMagicCurDisp = MomMagicCur[p];
-            Message(p, 'MomAuraMajestyDone');
+        MomMagicCur[p] = MomMagicCur[p] - 40;
+        if (MomEnchantStack[68] < 3) {
+            MomEnchantStack[68] = MomEnchantStack[68] + 1;
         }
+        Message(p, 'MomSpellCast');
     } elseif (spellId == 69) {
         // Disenchant True (instant_damage) - cost 10
-        if (MomMagicCur[p] >= 10) {
-            BeginTargetMode("MomDisenchantTrueTarget");
-        } else {
-            Message(p, 'MomNotEnoughMana');
-        }
+        MomMagicCur[p] = MomMagicCur[p] - 10;
+        Message(p, 'MomSpellCast');
     } elseif (spellId == 70) {
         // Enchant Road (instant_damage) - cost 10
         MomMagicCur[p] = MomMagicCur[p] - 10;
+        GetCityByIndex(p, 0, tmpCity);
         AddGold(p, 100);
         Message(p, 'MomSpellCast');
     } elseif (spellId == 71) {
         // Flight (unit_enchant) - cost 12
-        boundFound = 0;
-        for (uIdx = 0; uIdx < numUnits; uIdx = uIdx + 1) {
-            GetUnitByIndex(p, uIdx, scanUnit);
-            if (boundFound == 0) {
-                if (IsUnitSelected(scanUnit)) {
-                    killUnit = scanUnit;
-                    boundFound = 1;
-                }
-            }
-        }
-        if (boundFound == 0) {
-            Message(p, 'MomEnchNoUnit');
-        } elseif (UnitHasUserFlag(killUnit, 18) == 1) {
-            Message(p, 'MomEnchAlready');
-        } elseif (
-            killUnit.type == UnitDB(UNIT_PEASANTS)
-            || killUnit.type == UnitDB(UNIT_ZOMBIES)
-            || killUnit.type == UnitDB(UNIT_SPEARMEN)
-            || killUnit.type == UnitDB(UNIT_SWORDSMEN)
-            || killUnit.type == UnitDB(UNIT_PHANTOM_WARRIORS)
-            || killUnit.type == UnitDB(UNIT_HELL_HOUNDS)
-            || killUnit.type == UnitDB(UNIT_WARBEARS)
-            || killUnit.type == UnitDB(UNIT_WARLOCK)
-            || killUnit.type == UnitDB(UNIT_ARIEL)
-            || killUnit.type == UnitDB(UNIT_JAFAR)
-            || killUnit.type == UnitDB(UNIT_RJAK)
-            || killUnit.type == UnitDB(UNIT_TAURON)
-            || killUnit.type == UnitDB(UNIT_SERENA)
-            || killUnit.type == UnitDB(UNIT_FREYA)
-            || killUnit.type == UnitDB(UNIT_ALORRA)
-            || killUnit.type == UnitDB(UNIT_CENTAURS)
-            || killUnit.type == UnitDB(UNIT_ELVEN_ARCHERS)
-            || killUnit.type == UnitDB(UNIT_MAGE)
-            || killUnit.type == UnitDB(UNIT_KNIGHTS)
-            || killUnit.type == UnitDB(UNIT_PALADINS)
-            || killUnit.type == UnitDB(UNIT_UNICORN)
-            || killUnit.type == UnitDB(UNIT_IRON_GOLEM)
-            || killUnit.type == UnitDB(UNIT_CATAPULT)
-            || killUnit.type == UnitDB(UNIT_STEAM_CANNON)
-            || killUnit.type == UnitDB(UNIT_EFREET)
-            || killUnit.type == UnitDB(UNIT_WRAITH)
-            || killUnit.type == UnitDB(UNIT_HYDRA)
-            || killUnit.type == UnitDB(UNIT_MINOTAUR_WARRIOR)
-            || killUnit.type == UnitDB(UNIT_WAR_TROLL)
-            || killUnit.type == UnitDB(UNIT_GUARDIAN_SPIRIT)
-            || killUnit.type == UnitDB(UNIT_SALAMANDER)
-            || killUnit.type == UnitDB(UNIT_MINION)
-            || killUnit.type == UnitDB(UNIT_CARAVAN)
-            || killUnit.type == UnitDB(UNIT_WAR_MAMMOTH)
-            || killUnit.type == UnitDB(UNIT_STORM_GIANT)
-            || killUnit.type == UnitDB(UNIT_WARRAX)
-            || killUnit.type == UnitDB(UNIT_GREAT_WYRM)
-            || killUnit.type == UnitDB(UNIT_BEHEMOTH)
-            || killUnit.type == UnitDB(UNIT_MALLEUS)
-            || killUnit.type == UnitDB(UNIT_SETTLER)
-            || killUnit.type == UnitDB(UNIT_SKELETONS)
-            || killUnit.type == UnitDB(UNIT_DEATH_KNIGHT)
-            || killUnit.type == UnitDB(UNIT_LICH)
-            || killUnit.type == UnitDB(UNIT_LAMP)
-            || killUnit.type == UnitDB(UNIT_WAR_MAGE)
-            || killUnit.type == UnitDB(UNIT_ARCH_MAGE)
-            || killUnit.type == UnitDB(UNIT_DWARF_WARRIOR)
-            || killUnit.type == UnitDB(UNIT_DWARF_CROSSBOW)
-            || killUnit.type == UnitDB(UNIT_DWARF_RUNESMITH)
-            || killUnit.type == UnitDB(UNIT_PRIEST)
-            || killUnit.type == UnitDB(UNIT_CRUSADER)
-            || killUnit.type == UnitDB(UNIT_TEMPLAR)
-            || killUnit.type == UnitDB(UNIT_TREANT)
-            || killUnit.type == UnitDB(UNIT_DRUID)
-            || killUnit.type == UnitDB(UNIT_APPRENTICE)
-            || killUnit.type == UnitDB(UNIT_CRYSTAL_GOLEM)
-            || killUnit.type == UnitDB(UNIT_VAMPIRE)
-            || killUnit.type == UnitDB(UNIT_BONE_GOLEM)
-            || killUnit.type == UnitDB(UNIT_GOBLIN)
-            || killUnit.type == UnitDB(UNIT_ORC)
-            || killUnit.type == UnitDB(UNIT_OGRE)
-            || killUnit.type == UnitDB(UNIT_TROLL)
-            || killUnit.type == UnitDB(UNIT_DROW)
-            || killUnit.type == UnitDB(UNIT_CENTAUR_BOWMAN)
-            || killUnit.type == UnitDB(UNIT_MINOTAUR_CROSSBOW)
-        ) {
-            MomStatOff0 = GetUnitOffense(killUnit);
-            MomStatDef0 = GetUnitDefense(killUnit);
-            MomStatMov0 = UnitMovementLeft(killUnit) / 100;
-            MomCastPlayer = p;
-            MomMagicCur[p] = MomMagicCur[p] - 12;
-            SetUnitUserFlag(killUnit, 18);
-            MomStatOff1 = GetUnitOffense(killUnit);
-            MomStatDef1 = GetUnitDefense(killUnit);
-            MomStatMov1 = UnitMovementLeft(killUnit) / 100;
-            MomStatElite = IsUnitElite(killUnit);
-            MomStatVet = IsVeteran(killUnit);
-            if (IsHumanPlayer(MomCastPlayer)) {
-                MomMagicCurDisp = MomMagicCur[MomCastPlayer];
-            }
-            Message(MomCastPlayer, 'MomEnchDone');
-        }
-        else {
-            Message(p, 'MomFlightIneligible');
-        }
+        MomMagicCur[p] = MomMagicCur[p] - 12;
+        Message(p, 'MomSpellCast');
     } elseif (spellId == 72) {
         // Spell Blast (instant_damage) - cost 10
-        Message(p, 'MomSpellUnavailable');
+        if (tgtFound == 1) {
+            MomMagicCur[p] = MomMagicCur[p] - 10;
+            CreateUnit(p, UnitDB(UNIT_GUARDIAN_SPIRIT), tgtLoc, 0);
+            Message(p, 'MomSpellCast');
+        } else {
+            Message(p, 'MomNoTargetInRange');
+        }
     } elseif (spellId == 73) {
         // Spell Lock (unit_enchant) - cost 10
-        boundFound = 0;
-        for (uIdx = 0; uIdx < numUnits; uIdx = uIdx + 1) {
-            GetUnitByIndex(p, uIdx, scanUnit);
-            if (boundFound == 0) {
-                if (IsUnitSelected(scanUnit)) {
-                    killUnit = scanUnit;
-                    boundFound = 1;
-                }
-            }
-        }
-        if (boundFound == 0) {
-            Message(p, 'MomEnchNoUnit');
-        } elseif (UnitHasUserFlag(killUnit, 16) == 1) {
-            Message(p, 'MomEnchAlready');
-        } else {
-            MomStatOff0 = GetUnitOffense(killUnit);
-            MomStatDef0 = GetUnitDefense(killUnit);
-            MomStatMov0 = UnitMovementLeft(killUnit) / 100;
-            MomCastPlayer = p;
-            MomMagicCur[p] = MomMagicCur[p] - 10;
-            SetUnitUserFlag(killUnit, 16);
-            MomStatOff1 = GetUnitOffense(killUnit);
-            MomStatDef1 = GetUnitDefense(killUnit);
-            MomStatMov1 = UnitMovementLeft(killUnit) / 100;
-            MomStatElite = IsUnitElite(killUnit);
-            MomStatVet = IsVeteran(killUnit);
-            if (IsHumanPlayer(MomCastPlayer)) {
-                MomMagicCurDisp = MomMagicCur[MomCastPlayer];
-            }
-            Message(MomCastPlayer, 'MomEnchDone');
-        }
+        MomMagicCur[p] = MomMagicCur[p] - 10;
+        Message(p, 'MomSpellCast');
     } elseif (spellId == 74) {
         // Wind Mastery (global_enchant) - cost 40
-        if (MomWindMasteryActive[p] == 1) {
-            Message(p, 'MomWindMasteryAlready');
-        } elseif (MomMagicCur[p] < 40) {
-            Message(p, 'MomNotEnoughMana');
-        } else {
-            MomMagicCur[p] = MomMagicCur[p] - 40;
-            MomWindMasteryActive[p] = 1;
-            MomMagicCurDisp = MomMagicCur[p];
-            Message(p, 'MomWindMasteryDone');
+        MomMagicCur[p] = MomMagicCur[p] - 40;
+        if (MomEnchantStack[74] < 3) {
+            MomEnchantStack[74] = MomEnchantStack[74] + 1;
         }
+        Message(p, 'MomSpellCast');
     } elseif (spellId == 75) {
         // Disjunction True (dispel) - cost 30
-        Message(p, 'MomSpellUnavailable');
+        if (tgtFound == 1) {
+            MomMagicCur[p] = MomMagicCur[p] - 30;
+            if (tgtOwner >= 1 && tgtOwner <= 5) {
+                MomMagicCur[tgtOwner] = MomMagicCur[tgtOwner] - 50;
+                if (MomMagicCur[tgtOwner] < 0) { MomMagicCur[tgtOwner] = 0; }
+            }
+            Message(p, 'MomSpellCast');
+        } else {
+            Message(p, 'MomNoTargetInRange');
+        }
     } elseif (spellId == 76) {
         // Invisibility (unit_enchant) - cost 26
-        boundFound = 0;
-        for (uIdx = 0; uIdx < numUnits; uIdx = uIdx + 1) {
-            GetUnitByIndex(p, uIdx, scanUnit);
-            if (boundFound == 0) {
-                if (IsUnitSelected(scanUnit)) {
-                    killUnit = scanUnit;
-                    boundFound = 1;
-                }
-            }
-        }
-        if (boundFound == 0) {
-            Message(p, 'MomEnchNoUnit');
-        } elseif (UnitHasUserFlag(killUnit, 1) == 1) {
-            Message(p, 'MomEnchAlready');
-        } else {
-            MomStatOff0 = GetUnitOffense(killUnit);
-            MomStatDef0 = GetUnitDefense(killUnit);
-            MomStatMov0 = UnitMovementLeft(killUnit) / 100;
-            MomCastPlayer = p;
-            MomMagicCur[p] = MomMagicCur[p] - 26;
-            SetUnitUserFlag(killUnit, 1);
-            MomStatOff1 = GetUnitOffense(killUnit);
-            MomStatDef1 = GetUnitDefense(killUnit);
-            MomStatMov1 = UnitMovementLeft(killUnit) / 100;
-            MomStatElite = IsUnitElite(killUnit);
-            MomStatVet = IsVeteran(killUnit);
-            if (IsHumanPlayer(MomCastPlayer)) {
-                MomMagicCurDisp = MomMagicCur[MomCastPlayer];
-            }
-            Message(MomCastPlayer, 'MomInvisibilityDone');
-        }
+        MomMagicCur[p] = MomMagicCur[p] - 26;
+        Message(p, 'MomSpellCast');
     } elseif (spellId == 77) {
         // Magic Immunity (unit_enchant) - cost 37
+        MomMagicCur[p] = MomMagicCur[p] - 37;
+        Message(p, 'MomSpellCast');
+    } elseif (spellId == 78) {
+        // Stasis (instant_damage) - cost 37
+        // BOUND to UNIT_STORM_DRAKE (range 2)
         boundFound = 0;
-        for (uIdx = 0; uIdx < numUnits; uIdx = uIdx + 1) {
-            GetUnitByIndex(p, uIdx, scanUnit);
-            if (boundFound == 0) {
-                if (IsUnitSelected(scanUnit)) {
-                    killUnit = scanUnit;
-                    boundFound = 1;
+        if (tgtFound == 1) {
+            for (uIdx = 0; uIdx < numUnits; uIdx = uIdx + 1) {
+                GetUnitByIndex(p, uIdx, scanUnit);
+                if (scanUnit.type == UnitDB(UNIT_STORM_DRAKE)) {
+                    if (Distance(scanUnit.location, tgtLoc) <= 2) {
+                        boundFound = 1;
+                    }
                 }
             }
         }
-        if (boundFound == 0) {
-            Message(p, 'MomEnchNoUnit');
-        } elseif (UnitHasUserFlag(killUnit, 23) == 1) {
-            Message(p, 'MomEnchAlready');
-        } else {
-            MomStatOff0 = GetUnitOffense(killUnit);
-            MomStatDef0 = GetUnitDefense(killUnit);
-            MomStatMov0 = UnitMovementLeft(killUnit) / 100;
-            MomCastPlayer = p;
+        if (boundFound == 1) {
             MomMagicCur[p] = MomMagicCur[p] - 37;
-            SetUnitUserFlag(killUnit, 23);
-            MomStatOff1 = GetUnitOffense(killUnit);
-            MomStatDef1 = GetUnitDefense(killUnit);
-            MomStatMov1 = UnitMovementLeft(killUnit) / 100;
-            MomStatElite = IsUnitElite(killUnit);
-            MomStatVet = IsVeteran(killUnit);
-            if (IsHumanPlayer(MomCastPlayer)) {
-                MomMagicCurDisp = MomMagicCur[MomCastPlayer];
-            }
-            Message(MomCastPlayer, 'MomEnchDone');
-        }
-    } elseif (spellId == 78) {
-        // Stasis (instant_damage) - cost 37
-        if (MomMagicCur[p] >= 37) {
-            BeginTargetMode("MomStasisTarget");
+            CreateUnit(p, UnitDB(UNIT_PHANTOM_WARRIORS), tgtLoc, 0);
+            Message(p, 'MomSpellCast');
+        } elseif (tgtFound == 1) {
+            MomMagicCur[p] = MomMagicCur[p] - 37;
+            Message(p, 'MomNoRequiredUnit');
         } else {
-            Message(p, 'MomNotEnoughMana');
+            Message(p, 'MomNoTargetInRange');
         }
     } elseif (spellId == 79) {
         // Storm Giant (summon) - cost 75
-        if (MomMagicCur[p] >= 75 && player[0].cities > 0) {
-            GetCityByIndex(p, 0, tmpCity);
-            if (CityIsValid(tmpCity)) {
-                MomCastSummonType = UnitDB(UNIT_STORM_GIANT);
-                MomCastSummonCost = 75;
-            } else {
-                Message(p, 'MomSpellUnavailable');
-            }
-        } else {
-            Message(p, 'MomSpellUnavailable');
-        }
+        MomMagicCur[p] = MomMagicCur[p] - 75;
+        GetCityByIndex(p, 0, tmpCity);
+        CreateUnit(p, UnitDB(UNIT_STORM_GIANT), tmpCity.location, 0);
+        Message(p, 'MomSpellCast');
     } elseif (spellId == 80) {
         // Wind Walking (unit_enchant) - cost 37
-        boundFound = 0;
-        for (uIdx = 0; uIdx < numUnits; uIdx = uIdx + 1) {
-            GetUnitByIndex(p, uIdx, scanUnit);
-            if (boundFound == 0) {
-                if (IsUnitSelected(scanUnit)) {
-                    killUnit = scanUnit;
-                    boundFound = 1;
-                }
-            }
-        }
-        if (boundFound == 0) {
-            Message(p, 'MomEnchNoUnit');
-        } elseif (UnitHasUserFlag(killUnit, 19) == 1) {
-            Message(p, 'MomEnchAlready');
-        } elseif (
-            killUnit.type == UnitDB(UNIT_PEASANTS)
-            || killUnit.type == UnitDB(UNIT_ZOMBIES)
-            || killUnit.type == UnitDB(UNIT_SPEARMEN)
-            || killUnit.type == UnitDB(UNIT_SWORDSMEN)
-            || killUnit.type == UnitDB(UNIT_PHANTOM_WARRIORS)
-            || killUnit.type == UnitDB(UNIT_HELL_HOUNDS)
-            || killUnit.type == UnitDB(UNIT_WARBEARS)
-            || killUnit.type == UnitDB(UNIT_WARLOCK)
-            || killUnit.type == UnitDB(UNIT_ARIEL)
-            || killUnit.type == UnitDB(UNIT_JAFAR)
-            || killUnit.type == UnitDB(UNIT_RJAK)
-            || killUnit.type == UnitDB(UNIT_TAURON)
-            || killUnit.type == UnitDB(UNIT_SERENA)
-            || killUnit.type == UnitDB(UNIT_FREYA)
-            || killUnit.type == UnitDB(UNIT_ALORRA)
-            || killUnit.type == UnitDB(UNIT_CENTAURS)
-            || killUnit.type == UnitDB(UNIT_ELVEN_ARCHERS)
-            || killUnit.type == UnitDB(UNIT_MAGE)
-            || killUnit.type == UnitDB(UNIT_KNIGHTS)
-            || killUnit.type == UnitDB(UNIT_PALADINS)
-            || killUnit.type == UnitDB(UNIT_UNICORN)
-            || killUnit.type == UnitDB(UNIT_IRON_GOLEM)
-            || killUnit.type == UnitDB(UNIT_CATAPULT)
-            || killUnit.type == UnitDB(UNIT_STEAM_CANNON)
-            || killUnit.type == UnitDB(UNIT_EFREET)
-            || killUnit.type == UnitDB(UNIT_WRAITH)
-            || killUnit.type == UnitDB(UNIT_HYDRA)
-            || killUnit.type == UnitDB(UNIT_MINOTAUR_WARRIOR)
-            || killUnit.type == UnitDB(UNIT_WAR_TROLL)
-            || killUnit.type == UnitDB(UNIT_GUARDIAN_SPIRIT)
-            || killUnit.type == UnitDB(UNIT_SALAMANDER)
-            || killUnit.type == UnitDB(UNIT_MINION)
-            || killUnit.type == UnitDB(UNIT_CARAVAN)
-            || killUnit.type == UnitDB(UNIT_WAR_MAMMOTH)
-            || killUnit.type == UnitDB(UNIT_STORM_GIANT)
-            || killUnit.type == UnitDB(UNIT_WARRAX)
-            || killUnit.type == UnitDB(UNIT_GREAT_WYRM)
-            || killUnit.type == UnitDB(UNIT_BEHEMOTH)
-            || killUnit.type == UnitDB(UNIT_MALLEUS)
-            || killUnit.type == UnitDB(UNIT_SETTLER)
-            || killUnit.type == UnitDB(UNIT_SKELETONS)
-            || killUnit.type == UnitDB(UNIT_DEATH_KNIGHT)
-            || killUnit.type == UnitDB(UNIT_LICH)
-            || killUnit.type == UnitDB(UNIT_LAMP)
-            || killUnit.type == UnitDB(UNIT_WAR_MAGE)
-            || killUnit.type == UnitDB(UNIT_ARCH_MAGE)
-            || killUnit.type == UnitDB(UNIT_DWARF_WARRIOR)
-            || killUnit.type == UnitDB(UNIT_DWARF_CROSSBOW)
-            || killUnit.type == UnitDB(UNIT_DWARF_RUNESMITH)
-            || killUnit.type == UnitDB(UNIT_PRIEST)
-            || killUnit.type == UnitDB(UNIT_CRUSADER)
-            || killUnit.type == UnitDB(UNIT_TEMPLAR)
-            || killUnit.type == UnitDB(UNIT_TREANT)
-            || killUnit.type == UnitDB(UNIT_DRUID)
-            || killUnit.type == UnitDB(UNIT_APPRENTICE)
-            || killUnit.type == UnitDB(UNIT_CRYSTAL_GOLEM)
-            || killUnit.type == UnitDB(UNIT_VAMPIRE)
-            || killUnit.type == UnitDB(UNIT_BONE_GOLEM)
-            || killUnit.type == UnitDB(UNIT_GOBLIN)
-            || killUnit.type == UnitDB(UNIT_ORC)
-            || killUnit.type == UnitDB(UNIT_OGRE)
-            || killUnit.type == UnitDB(UNIT_TROLL)
-            || killUnit.type == UnitDB(UNIT_DROW)
-            || killUnit.type == UnitDB(UNIT_CENTAUR_BOWMAN)
-            || killUnit.type == UnitDB(UNIT_MINOTAUR_CROSSBOW)
-        ) {
-            MomStatOff0 = GetUnitOffense(killUnit);
-            MomStatDef0 = GetUnitDefense(killUnit);
-            MomStatMov0 = UnitMovementLeft(killUnit) / 100;
-            MomCastPlayer = p;
-            MomMagicCur[p] = MomMagicCur[p] - 37;
-            SetUnitUserFlag(killUnit, 19);
-            MomStatOff1 = GetUnitOffense(killUnit);
-            MomStatDef1 = GetUnitDefense(killUnit);
-            MomStatMov1 = UnitMovementLeft(killUnit) / 100;
-            MomStatElite = IsUnitElite(killUnit);
-            MomStatVet = IsVeteran(killUnit);
-            if (IsHumanPlayer(MomCastPlayer)) {
-                MomMagicCurDisp = MomMagicCur[MomCastPlayer];
-            }
-            Message(MomCastPlayer, 'MomWindWalkingDone');
-        }
-        else {
-            Message(p, 'MomWindWalkingIneligible');
-        }
+        MomMagicCur[p] = MomMagicCur[p] - 37;
+        Message(p, 'MomSpellCast');
     } elseif (spellId == 81) {
         // Djinn (summon) - cost 130
-        if (MomMagicCur[p] >= 130 && player[0].cities > 0) {
-            GetCityByIndex(p, 0, tmpCity);
-            if (CityIsValid(tmpCity)) {
-                MomCastSummonType = UnitDB(UNIT_AIR_ELEMENTAL);
-                MomCastSummonCost = 130;
-            } else {
-                Message(p, 'MomSpellUnavailable');
-            }
-        } else {
-            Message(p, 'MomSpellUnavailable');
-        }
+        MomMagicCur[p] = MomMagicCur[p] - 130;
+        GetCityByIndex(p, 0, tmpCity);
+        CreateUnit(p, UnitDB(UNIT_AIR_ELEMENTAL), tmpCity.location, 0);
+        Message(p, 'MomSpellCast');
     } elseif (spellId == 82) {
         // Flying Fortress (city_enchant) - cost 100
         MomMagicCur[p] = MomMagicCur[p] - 100;
@@ -1807,7 +667,7 @@ int_f MomCastSpell(int_t p, int_t spellId)
                     if (killUnit.type == UnitDB(UNIT_BEHEMOTH)) { bestAtk = 80; }
                     if (killUnit.type == UnitDB(UNIT_GREAT_WYRM)) { bestAtk = 80; }
                     if (killUnit.type == UnitDB(UNIT_WAR_MAMMOTH)) { bestAtk = 80; }
-                    // Strong aura: co-located protector (60%)
+                    // Strong aura: opposing elite on same tile (60%)
                     if (bestAtk < 60) {
                         auraCount = GetUnitsAtLocation(tgtLoc);
                         for (ai = 0; ai < auraCount; ai = ai + 1) {
@@ -1818,7 +678,7 @@ int_f MomCastSpell(int_t p, int_t spellId)
                             }
                         }
                     }
-                    // Moderate aura: co-located protector (40%)
+                    // Moderate aura: opposing common on tile (40%)
                     if (bestAtk < 40) {
                         auraCount = GetUnitsAtLocation(tgtLoc);
                         for (ai = 0; ai < auraCount; ai = ai + 1) {
@@ -1830,7 +690,7 @@ int_f MomCastSpell(int_t p, int_t spellId)
                             }
                         }
                     }
-                    // Innate magic resistance (50%)
+                    // Magic-resistant units (50%)
                     if (bestAtk < 50) {
                         if (killUnit.type == UnitDB(UNIT_DWARF_RUNESMITH)) { bestAtk = 50; }
                         if (killUnit.type == UnitDB(UNIT_IRON_GOLEM)) { bestAtk = 50; }
@@ -1864,7 +724,7 @@ int_f MomCastSpell(int_t p, int_t spellId)
                     if (bestAtk > 0 && MomHasLamp[killUnit.owner] == 1) {
                         bestAtk = bestAtk + 15;
                     }
-                    // Fellowship: co-located heroes add resistance
+                    // Fellowship: 2+ heroes on tile = +15, 3+ = +25
                     if (bestAtk > 0) {
                         killCount = 0;
                         auraCount = GetUnitsAtLocation(tgtLoc);
@@ -1885,29 +745,25 @@ int_f MomCastSpell(int_t p, int_t spellId)
                         if (killCount >= 3) { bestAtk = bestAtk + 25; }
                         elseif (killCount >= 2) { bestAtk = bestAtk + 15; }
                     }
-                    // Army morale: three or more units on tile add resistance
+                    // Army morale: 3+ distinct unit types on tile = +10
                     if (bestAtk > 0 && bestAtk < 90) {
                         killCount = 0;
                         bestDist = 0;
                         auraCount = GetUnitsAtLocation(tgtLoc);
                         for (ai = 0; ai < auraCount; ai = ai + 1) {
                             GetUnitFromCell(tgtLoc, ai, auraUnit);
-                            if (auraUnit.owner == killUnit.owner) { killCount = killCount + 1; }
+                            if (auraUnit.owner == killUnit.owner) {
+                                killCount = killCount + 1;
+                            }
                         }
                         if (killCount >= 3) { bestAtk = bestAtk + 10; }
                     }
-                    // Hero Fortitude adds its sphere-rung bonus
+                    // Hero Fortitude: sphere rung * 5 added to threshold
                     if (bestAtk > 0) {
                         bestAtk = bestAtk + MomHeroFortitude[killUnit.owner];
                     }
-                    // Resist Magic adds five points to an existing resistance roll
-                    if (bestAtk > 0 && UnitHasUserFlag(killUnit, 29) == 1) {
-                        bestAtk = bestAtk + 5;
-                    }
-                    // Magic Immunity sets the covered harmful-spell roll to the 95% ceiling
-                    if (UnitHasUserFlag(killUnit, 23) == 1) { bestAtk = 95; }
                     if (bestAtk > 95) { bestAtk = 95; }
-                    // Roll once; zero means no resistance check applies
+                    // Roll against threshold (0 = no protection, spell always lands)
                     if (bestAtk > 0) {
                         roll = Random(100);
                         if (roll < bestAtk) { resisted = 1; }
@@ -1929,17 +785,10 @@ int_f MomCastSpell(int_t p, int_t spellId)
         }
     } elseif (spellId == 84) {
         // Sky Drake (summon) - cost 180
-        if (MomMagicCur[p] >= 180 && player[0].cities > 0) {
-            GetCityByIndex(p, 0, tmpCity);
-            if (CityIsValid(tmpCity)) {
-                MomCastSummonType = UnitDB(UNIT_STORM_DRAKE);
-                MomCastSummonCost = 180;
-            } else {
-                Message(p, 'MomSpellUnavailable');
-            }
-        } else {
-            Message(p, 'MomSpellUnavailable');
-        }
+        MomMagicCur[p] = MomMagicCur[p] - 180;
+        GetCityByIndex(p, 0, tmpCity);
+        CreateUnit(p, UnitDB(UNIT_STORM_DRAKE), tmpCity.location, 0);
+        Message(p, 'MomSpellCast');
     } elseif (spellId == 85) {
         // Spell Binding (instant_damage) - cost 180
         // BOUND to UNIT_WARLOCK (range 2)
@@ -1992,40 +841,15 @@ int_f MomCastSpell(int_t p, int_t spellId)
         Message(p, 'MomSpellCast');
     } elseif (spellId == 88) {
         // Time Stop (global_enchant) - cost 180
-        Message(p, 'MomSpellUnavailable');
+        MomMagicCur[p] = MomMagicCur[p] - 180;
+        if (MomEnchantStack[88] < 3) {
+            MomEnchantStack[88] = MomEnchantStack[88] + 1;
+        }
+        Message(p, 'MomSpellCast');
     } elseif (spellId == 89) {
         // Cloak of Fear (unit_enchant) - cost 10
-        boundFound = 0;
-        for (uIdx = 0; uIdx < numUnits; uIdx = uIdx + 1) {
-            GetUnitByIndex(p, uIdx, scanUnit);
-            if (boundFound == 0) {
-                if (IsUnitSelected(scanUnit)) {
-                    killUnit = scanUnit;
-                    boundFound = 1;
-                }
-            }
-        }
-        if (boundFound == 0) {
-            Message(p, 'MomEnchNoUnit');
-        } elseif (UnitHasUserFlag(killUnit, 6) == 1) {
-            Message(p, 'MomEnchAlready');
-        } else {
-            MomStatOff0 = GetUnitOffense(killUnit);
-            MomStatDef0 = GetUnitDefense(killUnit);
-            MomStatMov0 = UnitMovementLeft(killUnit) / 100;
-            MomCastPlayer = p;
-            MomMagicCur[p] = MomMagicCur[p] - 10;
-            SetUnitUserFlag(killUnit, 6);
-            MomStatOff1 = GetUnitOffense(killUnit);
-            MomStatDef1 = GetUnitDefense(killUnit);
-            MomStatMov1 = UnitMovementLeft(killUnit) / 100;
-            MomStatElite = IsUnitElite(killUnit);
-            MomStatVet = IsVeteran(killUnit);
-            if (IsHumanPlayer(MomCastPlayer)) {
-                MomMagicCurDisp = MomMagicCur[MomCastPlayer];
-            }
-            Message(MomCastPlayer, 'MomCloakOfFearDone');
-        }
+        MomMagicCur[p] = MomMagicCur[p] - 10;
+        Message(p, 'MomSpellCast');
     } elseif (spellId == 90) {
         // Dark Rituals (city_enchant) - cost 10
         MomMagicCur[p] = MomMagicCur[p] - 10;
@@ -2036,116 +860,47 @@ int_f MomCastSpell(int_t p, int_t spellId)
         Message(p, 'MomSpellCast');
     } elseif (spellId == 91) {
         // Ghouls (summon) - cost 10
-        if (MomMagicCur[p] >= 10 && player[0].cities > 0) {
-            GetCityByIndex(p, 0, tmpCity);
-            if (CityIsValid(tmpCity)) {
-                MomCastSummonType = UnitDB(UNIT_ZOMBIES);
-                MomCastSummonCost = 10;
-            } else {
-                Message(p, 'MomSpellUnavailable');
-            }
-        } else {
-            Message(p, 'MomSpellUnavailable');
-        }
+        MomMagicCur[p] = MomMagicCur[p] - 10;
+        GetCityByIndex(p, 0, tmpCity);
+        CreateUnit(p, UnitDB(UNIT_ZOMBIES), tmpCity.location, 0);
+        Message(p, 'MomSpellCast');
     } elseif (spellId == 92) {
         // Skeletons (summon) - cost 10
-        if (MomMagicCur[p] >= 10 && player[0].cities > 0) {
-            GetCityByIndex(p, 0, tmpCity);
-            if (CityIsValid(tmpCity)) {
-                MomCastSummonType = UnitDB(UNIT_SKELETONS);
-                MomCastSummonCost = 10;
-            } else {
-                Message(p, 'MomSpellUnavailable');
-            }
-        } else {
-            Message(p, 'MomSpellUnavailable');
-        }
+        MomMagicCur[p] = MomMagicCur[p] - 10;
+        GetCityByIndex(p, 0, tmpCity);
+        CreateUnit(p, UnitDB(UNIT_SKELETONS), tmpCity.location, 0);
+        Message(p, 'MomSpellCast');
     } elseif (spellId == 93) {
         // Black Channels (unit_enchant) - cost 10
-        boundFound = 0;
-        for (uIdx = 0; uIdx < numUnits; uIdx = uIdx + 1) {
-            GetUnitByIndex(p, uIdx, scanUnit);
-            if (boundFound == 0) {
-                if (IsUnitSelected(scanUnit)) {
-                    killUnit = scanUnit;
-                    boundFound = 1;
-                }
-            }
-        }
-        if (boundFound == 0) {
-            Message(p, 'MomEnchNoUnit');
-        } elseif (UnitHasUserFlag(killUnit, 5) == 1) {
-            Message(p, 'MomEnchAlready');
-        } else {
-            MomStatOff0 = GetUnitOffense(killUnit);
-            MomStatDef0 = GetUnitDefense(killUnit);
-            MomStatMov0 = UnitMovementLeft(killUnit) / 100;
-            MomCastPlayer = p;
-            MomMagicCur[p] = MomMagicCur[p] - 10;
-            SetUnitUserFlag(killUnit, 5);
-            MomStatOff1 = GetUnitOffense(killUnit);
-            MomStatDef1 = GetUnitDefense(killUnit);
-            MomStatMov1 = UnitMovementLeft(killUnit) / 100;
-            MomStatElite = IsUnitElite(killUnit);
-            MomStatVet = IsVeteran(killUnit);
-            if (IsHumanPlayer(MomCastPlayer)) {
-                MomMagicCurDisp = MomMagicCur[MomCastPlayer];
-            }
-            Message(MomCastPlayer, 'MomEnchDone');
-        }
+        MomMagicCur[p] = MomMagicCur[p] - 10;
+        Message(p, 'MomSpellCast');
     } elseif (spellId == 94) {
         // Drain Power (instant_damage) - cost 10
-        if (tgtFound == 1 && tgtOwner >= 1 && tgtOwner <= 5) {
+        if (tgtFound == 1) {
             MomMagicCur[p] = MomMagicCur[p] - 10;
-            MomCastCountDisp = 50 + Random(101);
-            if (MomMagicCur[tgtOwner] < 0) { MomMagicCur[tgtOwner] = 0; }
-            if (MomCastCountDisp > MomMagicCur[tgtOwner]) {
-                MomCastCountDisp = MomMagicCur[tgtOwner];
-            }
-            MomMagicCur[tgtOwner] = MomMagicCur[tgtOwner] - MomCastCountDisp;
-            Message(p, 'MomDrainPowerDone');
+            CreateUnit(p, UnitDB(UNIT_GUARDIAN_SPIRIT), tgtLoc, 0);
+            Message(p, 'MomSpellCast');
         } else {
             Message(p, 'MomNoTargetInRange');
         }
     } elseif (spellId == 95) {
         // Lycanthropy (summon) - cost 18
-        if (MomMagicCur[p] >= 18 && player[0].cities > 0) {
-            GetCityByIndex(p, 0, tmpCity);
-            if (CityIsValid(tmpCity)) {
-                MomCastSummonType = UnitDB(UNIT_MINION);
-                MomCastSummonCost = 18;
-            } else {
-                Message(p, 'MomSpellUnavailable');
-            }
-        } else {
-            Message(p, 'MomSpellUnavailable');
-        }
+        MomMagicCur[p] = MomMagicCur[p] - 18;
+        GetCityByIndex(p, 0, tmpCity);
+        CreateUnit(p, UnitDB(UNIT_MINION), tmpCity.location, 0);
+        Message(p, 'MomSpellCast');
     } elseif (spellId == 96) {
         // Night Stalker (summon) - cost 25
-        if (MomMagicCur[p] >= 25 && player[0].cities > 0) {
-            GetCityByIndex(p, 0, tmpCity);
-            if (CityIsValid(tmpCity)) {
-                MomCastSummonType = UnitDB(UNIT_WRAITH);
-                MomCastSummonCost = 25;
-            } else {
-                Message(p, 'MomSpellUnavailable');
-            }
-        } else {
-            Message(p, 'MomSpellUnavailable');
-        }
+        MomMagicCur[p] = MomMagicCur[p] - 25;
+        GetCityByIndex(p, 0, tmpCity);
+        CreateUnit(p, UnitDB(UNIT_WRAITH), tmpCity.location, 0);
+        Message(p, 'MomSpellCast');
     } elseif (spellId == 97) {
         // Shadow Demons (summon) - cost 32
-        if (MomMagicCur[p] >= 32 && player[0].cities > 0) {
-            GetCityByIndex(p, 0, tmpCity);
-            if (CityIsValid(tmpCity)) {
-                MomCastSummonType = UnitDB(UNIT_DEMON);
-                MomCastSummonCost = 32;
-            } else {
-                Message(p, 'MomSpellUnavailable');
-            }
-        } else {
-            Message(p, 'MomSpellUnavailable');
-        }
+        MomMagicCur[p] = MomMagicCur[p] - 32;
+        GetCityByIndex(p, 0, tmpCity);
+        CreateUnit(p, UnitDB(UNIT_DEMON), tmpCity.location, 0);
+        Message(p, 'MomSpellCast');
     } elseif (spellId == 98) {
         // Subversion (instant_damage) - cost 10
         if (tgtFound == 1) {
@@ -2212,7 +967,7 @@ int_f MomCastSpell(int_t p, int_t spellId)
                 if (killUnit.type == UnitDB(UNIT_PALADINS)) { bestAtk = 80; }
                 if (killUnit.type == UnitDB(UNIT_ARCHANGEL)) { bestAtk = 80; }
                 if (killUnit.type == UnitDB(UNIT_ARCH_MAGE)) { bestAtk = 80; }
-                // Strong aura: co-located protector (60%)
+                // Strong aura: opposing elite on same tile (60%)
                 if (bestAtk < 60) {
                     auraCount = GetUnitsAtLocation(tgtLoc);
                     for (ai = 0; ai < auraCount; ai = ai + 1) {
@@ -2223,7 +978,7 @@ int_f MomCastSpell(int_t p, int_t spellId)
                         }
                     }
                 }
-                // Moderate aura: co-located protector (40%)
+                // Moderate aura: opposing common on tile (40%)
                 if (bestAtk < 40) {
                     auraCount = GetUnitsAtLocation(tgtLoc);
                     for (ai = 0; ai < auraCount; ai = ai + 1) {
@@ -2236,7 +991,7 @@ int_f MomCastSpell(int_t p, int_t spellId)
                         }
                     }
                 }
-                // Innate magic resistance (50%)
+                // Magic-resistant units (50%)
                 if (bestAtk < 50) {
                     if (killUnit.type == UnitDB(UNIT_DWARF_RUNESMITH)) { bestAtk = 50; }
                     if (killUnit.type == UnitDB(UNIT_IRON_GOLEM)) { bestAtk = 50; }
@@ -2270,7 +1025,7 @@ int_f MomCastSpell(int_t p, int_t spellId)
                 if (bestAtk > 0 && MomHasLamp[killUnit.owner] == 1) {
                     bestAtk = bestAtk + 15;
                 }
-                // Fellowship: co-located heroes add resistance
+                // Fellowship: 2+ heroes on tile = +15, 3+ = +25
                 if (bestAtk > 0) {
                     killCount = 0;
                     auraCount = GetUnitsAtLocation(tgtLoc);
@@ -2291,29 +1046,25 @@ int_f MomCastSpell(int_t p, int_t spellId)
                     if (killCount >= 3) { bestAtk = bestAtk + 25; }
                     elseif (killCount >= 2) { bestAtk = bestAtk + 15; }
                 }
-                // Army morale: three or more units on tile add resistance
+                // Army morale: 3+ distinct unit types on tile = +10
                 if (bestAtk > 0 && bestAtk < 90) {
                     killCount = 0;
                     bestDist = 0;
                     auraCount = GetUnitsAtLocation(tgtLoc);
                     for (ai = 0; ai < auraCount; ai = ai + 1) {
                         GetUnitFromCell(tgtLoc, ai, auraUnit);
-                        if (auraUnit.owner == killUnit.owner) { killCount = killCount + 1; }
+                        if (auraUnit.owner == killUnit.owner) {
+                            killCount = killCount + 1;
+                        }
                     }
                     if (killCount >= 3) { bestAtk = bestAtk + 10; }
                 }
-                // Hero Fortitude adds its sphere-rung bonus
+                // Hero Fortitude: sphere rung * 5 added to threshold
                 if (bestAtk > 0) {
                     bestAtk = bestAtk + MomHeroFortitude[killUnit.owner];
                 }
-                // Resist Magic adds five points to an existing resistance roll
-                if (bestAtk > 0 && UnitHasUserFlag(killUnit, 29) == 1) {
-                    bestAtk = bestAtk + 5;
-                }
-                // Magic Immunity sets the covered harmful-spell roll to the 95% ceiling
-                if (UnitHasUserFlag(killUnit, 23) == 1) { bestAtk = 95; }
                 if (bestAtk > 95) { bestAtk = 95; }
-                // Roll once; zero means no resistance check applies
+                // Roll against threshold (0 = no protection, spell always lands)
                 if (bestAtk > 0) {
                     roll = Random(100);
                     if (roll < bestAtk) { resisted = 1; }
@@ -2341,68 +1092,34 @@ int_f MomCastSpell(int_t p, int_t spellId)
         Message(p, 'MomSpellCast');
     } elseif (spellId == 102) {
         // Warp Node (instant_damage) - cost 11
-        Message(p, 'MomSpellUnavailable');
+        if (tgtFound == 1) {
+            MomMagicCur[p] = MomMagicCur[p] - 11;
+            CreateUnit(p, UnitDB(UNIT_GUARDIAN_SPIRIT), tgtLoc, 0);
+            Message(p, 'MomSpellCast');
+        } else {
+            Message(p, 'MomNoTargetInRange');
+        }
     } elseif (spellId == 103) {
         // Wraith Form (unit_enchant) - cost 22
-        boundFound = 0;
-        for (uIdx = 0; uIdx < numUnits; uIdx = uIdx + 1) {
-            GetUnitByIndex(p, uIdx, scanUnit);
-            if (boundFound == 0) {
-                if (IsUnitSelected(scanUnit)) {
-                    killUnit = scanUnit;
-                    boundFound = 1;
-                }
-            }
-        }
-        if (boundFound == 0) {
-            Message(p, 'MomEnchNoUnit');
-        } elseif (UnitHasUserFlag(killUnit, 3) == 1) {
-            Message(p, 'MomEnchAlready');
-        } else {
-            MomStatOff0 = GetUnitOffense(killUnit);
-            MomStatDef0 = GetUnitDefense(killUnit);
-            MomStatMov0 = UnitMovementLeft(killUnit) / 100;
-            MomCastPlayer = p;
-            MomMagicCur[p] = MomMagicCur[p] - 22;
-            SetUnitUserFlag(killUnit, 3);
-            MomStatOff1 = GetUnitOffense(killUnit);
-            MomStatDef1 = GetUnitDefense(killUnit);
-            MomStatMov1 = UnitMovementLeft(killUnit) / 100;
-            MomStatElite = IsUnitElite(killUnit);
-            MomStatVet = IsVeteran(killUnit);
-            if (IsHumanPlayer(MomCastPlayer)) {
-                MomMagicCurDisp = MomMagicCur[MomCastPlayer];
-            }
-            Message(MomCastPlayer, 'MomWraithFormDone');
-        }
+        MomMagicCur[p] = MomMagicCur[p] - 22;
+        Message(p, 'MomSpellCast');
     } elseif (spellId == 104) {
         // Wraiths (summon) - cost 75
-        if (MomMagicCur[p] >= 75 && player[0].cities > 0) {
-            GetCityByIndex(p, 0, tmpCity);
-            if (CityIsValid(tmpCity)) {
-                MomCastSummonType = UnitDB(UNIT_WRAITH);
-                MomCastSummonCost = 75;
-            } else {
-                Message(p, 'MomSpellUnavailable');
-            }
-        } else {
-            Message(p, 'MomSpellUnavailable');
-        }
+        MomMagicCur[p] = MomMagicCur[p] - 75;
+        GetCityByIndex(p, 0, tmpCity);
+        CreateUnit(p, UnitDB(UNIT_WRAITH), tmpCity.location, 0);
+        Message(p, 'MomSpellCast');
     } elseif (spellId == 105) {
         // Zombie Mastery (global_enchant) - cost 120
-        GetCityByIndex(p, 0, tmpCity);
-        if (CityIsValid(tmpCity)) {
         MomMagicCur[p] = MomMagicCur[p] - 120;
         if (MomEnchantStack[105] < 3) {
             MomEnchantStack[105] = MomEnchantStack[105] + 1;
         }
+        GetCityByIndex(p, 0, tmpCity);
         for (ki = 0; ki < MomEnchantStack[105]; ki = ki + 1) {
             CreateUnit(p, UnitDB(UNIT_ZOMBIES), tmpCity.location, 0);
         }
         Message(p, 'MomSpellCast');
-        } else {
-            Message(p, 'MomSpellUnavailable');
-        }
     } elseif (spellId == 106) {
         // Cruel Unminding (instant_damage) - cost 50
         // BOUND to UNIT_LICH (range 1)
@@ -2434,17 +1151,10 @@ int_f MomCastSpell(int_t p, int_t spellId)
         }
     } elseif (spellId == 107) {
         // Death Knights (summon) - cost 120
-        if (MomMagicCur[p] >= 120 && player[0].cities > 0) {
-            GetCityByIndex(p, 0, tmpCity);
-            if (CityIsValid(tmpCity)) {
-                MomCastSummonType = UnitDB(UNIT_DEATH_KNIGHT);
-                MomCastSummonCost = 120;
-            } else {
-                Message(p, 'MomSpellUnavailable');
-            }
-        } else {
-            Message(p, 'MomSpellUnavailable');
-        }
+        MomMagicCur[p] = MomMagicCur[p] - 120;
+        GetCityByIndex(p, 0, tmpCity);
+        CreateUnit(p, UnitDB(UNIT_DEATH_KNIGHT), tmpCity.location, 0);
+        Message(p, 'MomSpellCast');
     } elseif (spellId == 108) {
         // Death Wish (instant_damage) - cost 100
         // BOUND to UNIT_DEATH_KNIGHT (range 1)
@@ -2479,7 +1189,7 @@ int_f MomCastSpell(int_t p, int_t spellId)
                     if (killUnit.type == UnitDB(UNIT_PALADINS)) { bestAtk = 80; }
                     if (killUnit.type == UnitDB(UNIT_ARCHANGEL)) { bestAtk = 80; }
                     if (killUnit.type == UnitDB(UNIT_ARCH_MAGE)) { bestAtk = 80; }
-                    // Strong aura: co-located protector (60%)
+                    // Strong aura: opposing elite on same tile (60%)
                     if (bestAtk < 60) {
                         auraCount = GetUnitsAtLocation(tgtLoc);
                         for (ai = 0; ai < auraCount; ai = ai + 1) {
@@ -2490,7 +1200,7 @@ int_f MomCastSpell(int_t p, int_t spellId)
                             }
                         }
                     }
-                    // Moderate aura: co-located protector (40%)
+                    // Moderate aura: opposing common on tile (40%)
                     if (bestAtk < 40) {
                         auraCount = GetUnitsAtLocation(tgtLoc);
                         for (ai = 0; ai < auraCount; ai = ai + 1) {
@@ -2503,7 +1213,7 @@ int_f MomCastSpell(int_t p, int_t spellId)
                             }
                         }
                     }
-                    // Innate magic resistance (50%)
+                    // Magic-resistant units (50%)
                     if (bestAtk < 50) {
                         if (killUnit.type == UnitDB(UNIT_DWARF_RUNESMITH)) { bestAtk = 50; }
                         if (killUnit.type == UnitDB(UNIT_IRON_GOLEM)) { bestAtk = 50; }
@@ -2537,7 +1247,7 @@ int_f MomCastSpell(int_t p, int_t spellId)
                     if (bestAtk > 0 && MomHasLamp[killUnit.owner] == 1) {
                         bestAtk = bestAtk + 15;
                     }
-                    // Fellowship: co-located heroes add resistance
+                    // Fellowship: 2+ heroes on tile = +15, 3+ = +25
                     if (bestAtk > 0) {
                         killCount = 0;
                         auraCount = GetUnitsAtLocation(tgtLoc);
@@ -2558,29 +1268,25 @@ int_f MomCastSpell(int_t p, int_t spellId)
                         if (killCount >= 3) { bestAtk = bestAtk + 25; }
                         elseif (killCount >= 2) { bestAtk = bestAtk + 15; }
                     }
-                    // Army morale: three or more units on tile add resistance
+                    // Army morale: 3+ distinct unit types on tile = +10
                     if (bestAtk > 0 && bestAtk < 90) {
                         killCount = 0;
                         bestDist = 0;
                         auraCount = GetUnitsAtLocation(tgtLoc);
                         for (ai = 0; ai < auraCount; ai = ai + 1) {
                             GetUnitFromCell(tgtLoc, ai, auraUnit);
-                            if (auraUnit.owner == killUnit.owner) { killCount = killCount + 1; }
+                            if (auraUnit.owner == killUnit.owner) {
+                                killCount = killCount + 1;
+                            }
                         }
                         if (killCount >= 3) { bestAtk = bestAtk + 10; }
                     }
-                    // Hero Fortitude adds its sphere-rung bonus
+                    // Hero Fortitude: sphere rung * 5 added to threshold
                     if (bestAtk > 0) {
                         bestAtk = bestAtk + MomHeroFortitude[killUnit.owner];
                     }
-                    // Resist Magic adds five points to an existing resistance roll
-                    if (bestAtk > 0 && UnitHasUserFlag(killUnit, 29) == 1) {
-                        bestAtk = bestAtk + 5;
-                    }
-                    // Magic Immunity sets the covered harmful-spell roll to the 95% ceiling
-                    if (UnitHasUserFlag(killUnit, 23) == 1) { bestAtk = 95; }
                     if (bestAtk > 95) { bestAtk = 95; }
-                    // Roll once; zero means no resistance check applies
+                    // Roll against threshold (0 = no protection, spell always lands)
                     if (bestAtk > 0) {
                         roll = Random(100);
                         if (roll < bestAtk) { resisted = 1; }
@@ -2602,17 +1308,10 @@ int_f MomCastSpell(int_t p, int_t spellId)
         }
     } elseif (spellId == 109) {
         // Demon Lord (summon) - cost 180
-        if (MomMagicCur[p] >= 180 && player[0].cities > 0) {
-            GetCityByIndex(p, 0, tmpCity);
-            if (CityIsValid(tmpCity)) {
-                MomCastSummonType = UnitDB(UNIT_DEMON);
-                MomCastSummonCost = 180;
-            } else {
-                Message(p, 'MomSpellUnavailable');
-            }
-        } else {
-            Message(p, 'MomSpellUnavailable');
-        }
+        MomMagicCur[p] = MomMagicCur[p] - 180;
+        GetCityByIndex(p, 0, tmpCity);
+        CreateUnit(p, UnitDB(UNIT_DEMON), tmpCity.location, 0);
+        Message(p, 'MomSpellCast');
     } elseif (spellId == 110) {
         // Eternal Night (global_enchant) - cost 180
         MomMagicCur[p] = MomMagicCur[p] - 180;
@@ -2650,190 +1349,55 @@ int_f MomCastSpell(int_t p, int_t spellId)
         }
     } elseif (spellId == 113) {
         // Eldritch Weapon (unit_enchant) - cost 10
-        boundFound = 0;
-        for (uIdx = 0; uIdx < numUnits; uIdx = uIdx + 1) {
-            GetUnitByIndex(p, uIdx, scanUnit);
-            if (boundFound == 0) {
-                if (IsUnitSelected(scanUnit)) {
-                    killUnit = scanUnit;
-                    boundFound = 1;
-                }
-            }
-        }
-        if (boundFound == 0) {
-            Message(p, 'MomEnchNoUnit');
-        } elseif (UnitHasUserFlag(killUnit, 22) == 1) {
-            Message(p, 'MomEnchAlready');
-        } else {
-            MomStatOff0 = GetUnitOffense(killUnit);
-            MomStatDef0 = GetUnitDefense(killUnit);
-            MomStatMov0 = UnitMovementLeft(killUnit) / 100;
-            MomCastPlayer = p;
-            MomMagicCur[p] = MomMagicCur[p] - 10;
-            SetUnitUserFlag(killUnit, 22);
-            MomStatOff1 = GetUnitOffense(killUnit);
-            MomStatDef1 = GetUnitDefense(killUnit);
-            MomStatMov1 = UnitMovementLeft(killUnit) / 100;
-            MomStatElite = IsUnitElite(killUnit);
-            MomStatVet = IsVeteran(killUnit);
-            if (IsHumanPlayer(MomCastPlayer)) {
-                MomMagicCurDisp = MomMagicCur[MomCastPlayer];
-            }
-            Message(MomCastPlayer, 'MomEnchDone');
-        }
+        MomMagicCur[p] = MomMagicCur[p] - 10;
+        Message(p, 'MomSpellCast');
     } elseif (spellId == 114) {
         // Hell Hounds (summon) - cost 10
-        if (MomMagicCur[p] >= 10 && player[0].cities > 0) {
-            GetCityByIndex(p, 0, tmpCity);
-            if (CityIsValid(tmpCity)) {
-                MomCastSummonType = UnitDB(UNIT_HELL_HOUNDS);
-                MomCastSummonCost = 10;
-            } else {
-                Message(p, 'MomSpellUnavailable');
-            }
-        } else {
-            Message(p, 'MomSpellUnavailable');
-        }
+        MomMagicCur[p] = MomMagicCur[p] - 10;
+        GetCityByIndex(p, 0, tmpCity);
+        CreateUnit(p, UnitDB(UNIT_HELL_HOUNDS), tmpCity.location, 0);
+        Message(p, 'MomSpellCast');
     } elseif (spellId == 115) {
         // Wall of Fire (city_enchant) - cost 10
-        if (MomMagicCur[p] >= 10 && player[0].cities > 0) {
-            GetCityByIndex(p, 0, tmpCity);
-            if (CityIsValid(tmpCity)) {
-                if (CityHasUserFlag(tmpCity, 8) == 1) {
-                    Message(p, 'MomEnchAlready');
-                } else {
-                    MomMagicCur[p] = MomMagicCur[p] - 10;
-                    SetCityUserFlag(tmpCity, 8);
-                    if (IsHumanPlayer(p)) { MomMagicCurDisp = MomMagicCur[p]; }
-                    Message(p, 'MomWallOfFireDone');
-                }
-            } else {
-                Message(p, 'MomSpellUnavailable');
-            }
-        } else {
-            Message(p, 'MomSpellUnavailable');
-        }
+        MomMagicCur[p] = MomMagicCur[p] - 10;
+        GetCityByIndex(p, 0, tmpCity);
+        Message(p, 'MomSpellCast');
     } elseif (spellId == 116) {
         // Chaos Channels (instant_damage) - cost 10
-        Message(p, 'MomSpellUnavailable');
+        MomMagicCur[p] = MomMagicCur[p] - 10;
+        Message(p, 'MomSpellCast');
     } elseif (spellId == 117) {
         // Chimeras (summon) - cost 35
-        if (MomMagicCur[p] >= 35 && player[0].cities > 0) {
-            GetCityByIndex(p, 0, tmpCity);
-            if (CityIsValid(tmpCity)) {
-                MomCastSummonType = UnitDB(UNIT_WYVERN);
-                MomCastSummonCost = 35;
-            } else {
-                Message(p, 'MomSpellUnavailable');
-            }
-        } else {
-            Message(p, 'MomSpellUnavailable');
-        }
+        MomMagicCur[p] = MomMagicCur[p] - 35;
+        GetCityByIndex(p, 0, tmpCity);
+        CreateUnit(p, UnitDB(UNIT_WYVERN), tmpCity.location, 0);
+        Message(p, 'MomSpellCast');
     } elseif (spellId == 118) {
         // Doom Bat (summon) - cost 30
-        if (MomMagicCur[p] >= 30 && player[0].cities > 0) {
-            GetCityByIndex(p, 0, tmpCity);
-            if (CityIsValid(tmpCity)) {
-                MomCastSummonType = UnitDB(UNIT_GARGOYLE);
-                MomCastSummonCost = 30;
-            } else {
-                Message(p, 'MomSpellUnavailable');
-            }
-        } else {
-            Message(p, 'MomSpellUnavailable');
-        }
+        MomMagicCur[p] = MomMagicCur[p] - 30;
+        GetCityByIndex(p, 0, tmpCity);
+        CreateUnit(p, UnitDB(UNIT_GARGOYLE), tmpCity.location, 0);
+        Message(p, 'MomSpellCast');
     } elseif (spellId == 119) {
         // Fire Giant (summon) - cost 15
-        if (MomMagicCur[p] >= 15 && player[0].cities > 0) {
-            GetCityByIndex(p, 0, tmpCity);
-            if (CityIsValid(tmpCity)) {
-                MomCastSummonType = UnitDB(UNIT_WAR_TROLL);
-                MomCastSummonCost = 15;
-            } else {
-                Message(p, 'MomSpellUnavailable');
-            }
-        } else {
-            Message(p, 'MomSpellUnavailable');
-        }
+        MomMagicCur[p] = MomMagicCur[p] - 15;
+        GetCityByIndex(p, 0, tmpCity);
+        CreateUnit(p, UnitDB(UNIT_WAR_TROLL), tmpCity.location, 0);
+        Message(p, 'MomSpellCast');
     } elseif (spellId == 120) {
         // Flame Blade (unit_enchant) - cost 12
-        boundFound = 0;
-        for (uIdx = 0; uIdx < numUnits; uIdx = uIdx + 1) {
-            GetUnitByIndex(p, uIdx, scanUnit);
-            if (boundFound == 0) {
-                if (IsUnitSelected(scanUnit)) {
-                    killUnit = scanUnit;
-                    boundFound = 1;
-                }
-            }
-        }
-        if (boundFound == 0) {
-            Message(p, 'MomEnchNoUnit');
-        } elseif (UnitHasUserFlag(killUnit, 21) == 1) {
-            Message(p, 'MomEnchAlready');
-        } else {
-            MomStatOff0 = GetUnitOffense(killUnit);
-            MomStatDef0 = GetUnitDefense(killUnit);
-            MomStatMov0 = UnitMovementLeft(killUnit) / 100;
-            MomCastPlayer = p;
-            MomMagicCur[p] = MomMagicCur[p] - 12;
-            SetUnitUserFlag(killUnit, 21);
-            MomStatOff1 = GetUnitOffense(killUnit);
-            MomStatDef1 = GetUnitDefense(killUnit);
-            MomStatMov1 = UnitMovementLeft(killUnit) / 100;
-            MomStatElite = IsUnitElite(killUnit);
-            MomStatVet = IsVeteran(killUnit);
-            if (IsHumanPlayer(MomCastPlayer)) {
-                MomMagicCurDisp = MomMagicCur[MomCastPlayer];
-            }
-            Message(MomCastPlayer, 'MomEnchDone');
-        }
+        MomMagicCur[p] = MomMagicCur[p] - 12;
+        Message(p, 'MomSpellCast');
     } elseif (spellId == 121) {
         // Gargoyles (summon) - cost 20
-        if (MomMagicCur[p] >= 20 && player[0].cities > 0) {
-            GetCityByIndex(p, 0, tmpCity);
-            if (CityIsValid(tmpCity)) {
-                MomCastSummonType = UnitDB(UNIT_GARGOYLE);
-                MomCastSummonCost = 20;
-            } else {
-                Message(p, 'MomSpellUnavailable');
-            }
-        } else {
-            Message(p, 'MomSpellUnavailable');
-        }
+        MomMagicCur[p] = MomMagicCur[p] - 20;
+        GetCityByIndex(p, 0, tmpCity);
+        CreateUnit(p, UnitDB(UNIT_GARGOYLE), tmpCity.location, 0);
+        Message(p, 'MomSpellCast');
     } elseif (spellId == 122) {
         // Immolation (unit_enchant) - cost 15
-        boundFound = 0;
-        for (uIdx = 0; uIdx < numUnits; uIdx = uIdx + 1) {
-            GetUnitByIndex(p, uIdx, scanUnit);
-            if (boundFound == 0) {
-                if (IsUnitSelected(scanUnit)) {
-                    killUnit = scanUnit;
-                    boundFound = 1;
-                }
-            }
-        }
-        if (boundFound == 0) {
-            Message(p, 'MomEnchNoUnit');
-        } elseif (UnitHasUserFlag(killUnit, 4) == 1) {
-            Message(p, 'MomEnchAlready');
-        } else {
-            MomStatOff0 = GetUnitOffense(killUnit);
-            MomStatDef0 = GetUnitDefense(killUnit);
-            MomStatMov0 = UnitMovementLeft(killUnit) / 100;
-            MomCastPlayer = p;
-            MomMagicCur[p] = MomMagicCur[p] - 15;
-            SetUnitUserFlag(killUnit, 4);
-            MomStatOff1 = GetUnitOffense(killUnit);
-            MomStatDef1 = GetUnitDefense(killUnit);
-            MomStatMov1 = UnitMovementLeft(killUnit) / 100;
-            MomStatElite = IsUnitElite(killUnit);
-            MomStatVet = IsVeteran(killUnit);
-            if (IsHumanPlayer(MomCastPlayer)) {
-                MomMagicCurDisp = MomMagicCur[MomCastPlayer];
-            }
-            Message(MomCastPlayer, 'MomImmolationDone');
-        }
+        MomMagicCur[p] = MomMagicCur[p] - 15;
+        Message(p, 'MomSpellCast');
     } elseif (spellId == 123) {
         // Raise Volcano (instant_damage) - cost 20
         if (tgtFound == 1) {
@@ -2845,30 +1409,16 @@ int_f MomCastSpell(int_t p, int_t spellId)
         }
     } elseif (spellId == 124) {
         // Chaos Spawn (summon) - cost 75
-        if (MomMagicCur[p] >= 75 && player[0].cities > 0) {
-            GetCityByIndex(p, 0, tmpCity);
-            if (CityIsValid(tmpCity)) {
-                MomCastSummonType = UnitDB(UNIT_INFERNAL_DEVICE);
-                MomCastSummonCost = 75;
-            } else {
-                Message(p, 'MomSpellUnavailable');
-            }
-        } else {
-            Message(p, 'MomSpellUnavailable');
-        }
+        MomMagicCur[p] = MomMagicCur[p] - 75;
+        GetCityByIndex(p, 0, tmpCity);
+        CreateUnit(p, UnitDB(UNIT_INFERNAL_DEVICE), tmpCity.location, 0);
+        Message(p, 'MomSpellCast');
     } elseif (spellId == 125) {
         // Efreet (summon) - cost 82
-        if (MomMagicCur[p] >= 82 && player[0].cities > 0) {
-            GetCityByIndex(p, 0, tmpCity);
-            if (CityIsValid(tmpCity)) {
-                MomCastSummonType = UnitDB(UNIT_EFREET);
-                MomCastSummonCost = 82;
-            } else {
-                Message(p, 'MomSpellUnavailable');
-            }
-        } else {
-            Message(p, 'MomSpellUnavailable');
-        }
+        MomMagicCur[p] = MomMagicCur[p] - 82;
+        GetCityByIndex(p, 0, tmpCity);
+        CreateUnit(p, UnitDB(UNIT_EFREET), tmpCity.location, 0);
+        Message(p, 'MomSpellCast');
     } elseif (spellId == 126) {
         // Fire Storm (instant_damage) - cost 37
         // BOUND to UNIT_EFREET (range 2)
@@ -2933,7 +1483,7 @@ int_f MomCastSpell(int_t p, int_t spellId)
                     if (killUnit.type == UnitDB(UNIT_STORM_DRAKE)) { bestAtk = 80; }
                     if (killUnit.type == UnitDB(UNIT_AIR_ELEMENTAL)) { bestAtk = 80; }
                     if (killUnit.type == UnitDB(UNIT_WARLOCK)) { bestAtk = 80; }
-                    // Strong aura: co-located protector (60%)
+                    // Strong aura: opposing elite on same tile (60%)
                     if (bestAtk < 60) {
                         auraCount = GetUnitsAtLocation(tgtLoc);
                         for (ai = 0; ai < auraCount; ai = ai + 1) {
@@ -2944,7 +1494,7 @@ int_f MomCastSpell(int_t p, int_t spellId)
                             }
                         }
                     }
-                    // Moderate aura: co-located protector (40%)
+                    // Moderate aura: opposing common on tile (40%)
                     if (bestAtk < 40) {
                         auraCount = GetUnitsAtLocation(tgtLoc);
                         for (ai = 0; ai < auraCount; ai = ai + 1) {
@@ -2956,7 +1506,7 @@ int_f MomCastSpell(int_t p, int_t spellId)
                             }
                         }
                     }
-                    // Innate magic resistance (50%)
+                    // Magic-resistant units (50%)
                     if (bestAtk < 50) {
                         if (killUnit.type == UnitDB(UNIT_DWARF_RUNESMITH)) { bestAtk = 50; }
                         if (killUnit.type == UnitDB(UNIT_IRON_GOLEM)) { bestAtk = 50; }
@@ -2990,7 +1540,7 @@ int_f MomCastSpell(int_t p, int_t spellId)
                     if (bestAtk > 0 && MomHasLamp[killUnit.owner] == 1) {
                         bestAtk = bestAtk + 15;
                     }
-                    // Fellowship: co-located heroes add resistance
+                    // Fellowship: 2+ heroes on tile = +15, 3+ = +25
                     if (bestAtk > 0) {
                         killCount = 0;
                         auraCount = GetUnitsAtLocation(tgtLoc);
@@ -3011,29 +1561,25 @@ int_f MomCastSpell(int_t p, int_t spellId)
                         if (killCount >= 3) { bestAtk = bestAtk + 25; }
                         elseif (killCount >= 2) { bestAtk = bestAtk + 15; }
                     }
-                    // Army morale: three or more units on tile add resistance
+                    // Army morale: 3+ distinct unit types on tile = +10
                     if (bestAtk > 0 && bestAtk < 90) {
                         killCount = 0;
                         bestDist = 0;
                         auraCount = GetUnitsAtLocation(tgtLoc);
                         for (ai = 0; ai < auraCount; ai = ai + 1) {
                             GetUnitFromCell(tgtLoc, ai, auraUnit);
-                            if (auraUnit.owner == killUnit.owner) { killCount = killCount + 1; }
+                            if (auraUnit.owner == killUnit.owner) {
+                                killCount = killCount + 1;
+                            }
                         }
                         if (killCount >= 3) { bestAtk = bestAtk + 10; }
                     }
-                    // Hero Fortitude adds its sphere-rung bonus
+                    // Hero Fortitude: sphere rung * 5 added to threshold
                     if (bestAtk > 0) {
                         bestAtk = bestAtk + MomHeroFortitude[killUnit.owner];
                     }
-                    // Resist Magic adds five points to an existing resistance roll
-                    if (bestAtk > 0 && UnitHasUserFlag(killUnit, 29) == 1) {
-                        bestAtk = bestAtk + 5;
-                    }
-                    // Magic Immunity sets the covered harmful-spell roll to the 95% ceiling
-                    if (UnitHasUserFlag(killUnit, 23) == 1) { bestAtk = 95; }
                     if (bestAtk > 95) { bestAtk = 95; }
-                    // Roll once; zero means no resistance check applies
+                    // Roll against threshold (0 = no protection, spell always lands)
                     if (bestAtk > 0) {
                         roll = Random(100);
                         if (roll < bestAtk) { resisted = 1; }
@@ -3055,7 +1601,7 @@ int_f MomCastSpell(int_t p, int_t spellId)
                     if (killUnit.type == UnitDB(UNIT_STORM_DRAKE)) { bestAtk = 80; }
                     if (killUnit.type == UnitDB(UNIT_AIR_ELEMENTAL)) { bestAtk = 80; }
                     if (killUnit.type == UnitDB(UNIT_WARLOCK)) { bestAtk = 80; }
-                    // Strong aura: co-located protector (60%)
+                    // Strong aura: opposing elite on same tile (60%)
                     if (bestAtk < 60) {
                         auraCount = GetUnitsAtLocation(tgtLoc);
                         for (ai = 0; ai < auraCount; ai = ai + 1) {
@@ -3066,7 +1612,7 @@ int_f MomCastSpell(int_t p, int_t spellId)
                             }
                         }
                     }
-                    // Moderate aura: co-located protector (40%)
+                    // Moderate aura: opposing common on tile (40%)
                     if (bestAtk < 40) {
                         auraCount = GetUnitsAtLocation(tgtLoc);
                         for (ai = 0; ai < auraCount; ai = ai + 1) {
@@ -3078,7 +1624,7 @@ int_f MomCastSpell(int_t p, int_t spellId)
                             }
                         }
                     }
-                    // Innate magic resistance (50%)
+                    // Magic-resistant units (50%)
                     if (bestAtk < 50) {
                         if (killUnit.type == UnitDB(UNIT_DWARF_RUNESMITH)) { bestAtk = 50; }
                         if (killUnit.type == UnitDB(UNIT_IRON_GOLEM)) { bestAtk = 50; }
@@ -3112,7 +1658,7 @@ int_f MomCastSpell(int_t p, int_t spellId)
                     if (bestAtk > 0 && MomHasLamp[killUnit.owner] == 1) {
                         bestAtk = bestAtk + 15;
                     }
-                    // Fellowship: co-located heroes add resistance
+                    // Fellowship: 2+ heroes on tile = +15, 3+ = +25
                     if (bestAtk > 0) {
                         killCount = 0;
                         auraCount = GetUnitsAtLocation(tgtLoc);
@@ -3133,29 +1679,25 @@ int_f MomCastSpell(int_t p, int_t spellId)
                         if (killCount >= 3) { bestAtk = bestAtk + 25; }
                         elseif (killCount >= 2) { bestAtk = bestAtk + 15; }
                     }
-                    // Army morale: three or more units on tile add resistance
+                    // Army morale: 3+ distinct unit types on tile = +10
                     if (bestAtk > 0 && bestAtk < 90) {
                         killCount = 0;
                         bestDist = 0;
                         auraCount = GetUnitsAtLocation(tgtLoc);
                         for (ai = 0; ai < auraCount; ai = ai + 1) {
                             GetUnitFromCell(tgtLoc, ai, auraUnit);
-                            if (auraUnit.owner == killUnit.owner) { killCount = killCount + 1; }
+                            if (auraUnit.owner == killUnit.owner) {
+                                killCount = killCount + 1;
+                            }
                         }
                         if (killCount >= 3) { bestAtk = bestAtk + 10; }
                     }
-                    // Hero Fortitude adds its sphere-rung bonus
+                    // Hero Fortitude: sphere rung * 5 added to threshold
                     if (bestAtk > 0) {
                         bestAtk = bestAtk + MomHeroFortitude[killUnit.owner];
                     }
-                    // Resist Magic adds five points to an existing resistance roll
-                    if (bestAtk > 0 && UnitHasUserFlag(killUnit, 29) == 1) {
-                        bestAtk = bestAtk + 5;
-                    }
-                    // Magic Immunity sets the covered harmful-spell roll to the 95% ceiling
-                    if (UnitHasUserFlag(killUnit, 23) == 1) { bestAtk = 95; }
                     if (bestAtk > 95) { bestAtk = 95; }
-                    // Roll once; zero means no resistance check applies
+                    // Roll against threshold (0 = no protection, spell always lands)
                     if (bestAtk > 0) {
                         roll = Random(100);
                         if (roll < bestAtk) { resisted = 1; }
@@ -3176,47 +1718,32 @@ int_f MomCastSpell(int_t p, int_t spellId)
         }
     } elseif (spellId == 129) {
         // Chaos Surge (global_enchant) - cost 180
-        GetCityByIndex(p, 0, tmpCity);
-        if (CityIsValid(tmpCity)) {
         MomMagicCur[p] = MomMagicCur[p] - 180;
         if (MomEnchantStack[129] < 3) {
             MomEnchantStack[129] = MomEnchantStack[129] + 1;
         }
+        GetCityByIndex(p, 0, tmpCity);
         for (ki = 0; ki < MomEnchantStack[129]; ki = ki + 1) {
             CreateUnit(p, UnitDB(UNIT_HELL_HOUNDS), tmpCity.location, 0);
         }
         Message(p, 'MomSpellCast');
-        } else {
-            Message(p, 'MomSpellUnavailable');
-        }
     } elseif (spellId == 130) {
         // Doom Mastery (global_enchant) - cost 180
-        GetCityByIndex(p, 0, tmpCity);
-        if (CityIsValid(tmpCity)) {
         MomMagicCur[p] = MomMagicCur[p] - 180;
         if (MomEnchantStack[130] < 3) {
             MomEnchantStack[130] = MomEnchantStack[130] + 1;
         }
+        GetCityByIndex(p, 0, tmpCity);
         for (ki = 0; ki < MomEnchantStack[130]; ki = ki + 1) {
             CreateUnit(p, UnitDB(UNIT_GARGOYLE), tmpCity.location, 0);
         }
         Message(p, 'MomSpellCast');
-        } else {
-            Message(p, 'MomSpellUnavailable');
-        }
     } elseif (spellId == 131) {
         // Great Drake (summon) - cost 180
-        if (MomMagicCur[p] >= 180 && player[0].cities > 0) {
-            GetCityByIndex(p, 0, tmpCity);
-            if (CityIsValid(tmpCity)) {
-                MomCastSummonType = UnitDB(UNIT_GREAT_WYRM);
-                MomCastSummonCost = 180;
-            } else {
-                Message(p, 'MomSpellUnavailable');
-            }
-        } else {
-            Message(p, 'MomSpellUnavailable');
-        }
+        MomMagicCur[p] = MomMagicCur[p] - 180;
+        GetCityByIndex(p, 0, tmpCity);
+        CreateUnit(p, UnitDB(UNIT_GREAT_WYRM), tmpCity.location, 0);
+        Message(p, 'MomSpellCast');
     } elseif (spellId == 132) {
         // Great Wasting (global_enchant) - cost 180
         MomMagicCur[p] = MomMagicCur[p] - 180;
@@ -3232,17 +1759,10 @@ int_f MomCastSpell(int_t p, int_t spellId)
         Message(p, 'MomSpellCast');
     } elseif (spellId == 133) {
         // Hydra (summon) - cost 130
-        if (MomMagicCur[p] >= 130 && player[0].cities > 0) {
-            GetCityByIndex(p, 0, tmpCity);
-            if (CityIsValid(tmpCity)) {
-                MomCastSummonType = UnitDB(UNIT_HYDRA);
-                MomCastSummonCost = 130;
-            } else {
-                Message(p, 'MomSpellUnavailable');
-            }
-        } else {
-            Message(p, 'MomSpellUnavailable');
-        }
+        MomMagicCur[p] = MomMagicCur[p] - 130;
+        GetCityByIndex(p, 0, tmpCity);
+        CreateUnit(p, UnitDB(UNIT_HYDRA), tmpCity.location, 0);
+        Message(p, 'MomSpellCast');
     } elseif (spellId == 134) {
         // Meteor Storm (global_enchant) - cost 180
         MomMagicCur[p] = MomMagicCur[p] - 180;
@@ -3257,1070 +1777,45 @@ int_f MomCastSpell(int_t p, int_t spellId)
         }
         Message(p, 'MomSpellCast');
     }
-    if (IsHumanPlayer(p)) {
-        MomMagicCurDisp = MomMagicCur[p];
-    }
     return 1;
 }
 
 // Message segments for spell cast feedback
 messagebox 'MomSpellCast' {
     Show();
+    VerticalButtons();
     Text(ID_MOM_MSG_SPELL_CAST);
-}
-
-messagebox 'MomSpellUnavailable' {
-    Show();
-    Text(ID_MOM_MSG_SPELL_UNAVAILABLE);
-}
-
-messagebox 'MomSummonFailed' {
-    Show();
-    Text(ID_MOM_MSG_SUMMON_FAILED);
 }
 
 messagebox 'MomNotEnoughMana' {
     Show();
+    VerticalButtons();
     Text(ID_MOM_MSG_NOT_ENOUGH_MANA);
 }
 
 messagebox 'MomSpellLocked' {
     Show();
+    VerticalButtons();
     Text(ID_MOM_MSG_SPELL_LOCKED);
 }
 
 // Out-of-range feedback when no mage is close enough to an enemy city
 messagebox 'MomNoTargetInRange' {
     Show();
+    VerticalButtons();
     Text(ID_MOM_MSG_NO_TARGET_IN_RANGE);
 }
 
 // Feedback when the signature unit is not in range for a bound spell
 messagebox 'MomNoRequiredUnit' {
     Show();
+    VerticalButtons();
     Text(ID_MOM_MSG_NO_REQUIRED_UNIT);
-}
-
-messagebox 'MomPlanarNoUnit' {
-    Show();
-    Text(ID_MOM_MSG_PLANAR_NO_UNIT);
-}
-
-messagebox 'MomPlanarHasteDone' {
-    Show();
-    Text(ID_MOM_MSG_PLANAR_HASTE_DONE);
-}
-
-messagebox 'MomPlanarHostDone' {
-    Show();
-    Text(ID_MOM_MSG_PLANAR_HOST_DONE);
-}
-
-messagebox 'MomPlanarStepFar' {
-    Show();
-    Text(ID_MOM_MSG_PLANAR_STEP_FAR);
-}
-
-messagebox 'MomPlanarStepBlocked' {
-    Show();
-    Text(ID_MOM_MSG_PLANAR_STEP_BLOCKED);
-}
-
-messagebox 'MomPlanarStepDone' {
-    Show();
-    Text(ID_MOM_MSG_PLANAR_STEP_DONE);
-}
-
-messagebox 'MomDrainPowerDone' {
-    Show();
-    Text(ID_MOM_MSG_DRAIN_POWER_DONE);
-}
-
-messagebox 'MomEnchNoUnit' {
-    Show();
-    Text(ID_MOM_MSG_ENCH_NO_UNIT);
-}
-
-messagebox 'MomEnchAlready' {
-    Show();
-    Text(ID_MOM_MSG_ENCH_ALREADY);
-}
-
-messagebox 'MomHolyArmsAlready' {
-    Show();
-    Text(ID_MOM_MSG_HOLY_ARMS_ALREADY);
-}
-
-messagebox 'MomHolyArmsDone' {
-    Show();
-    Text(ID_MOM_MSG_HOLY_ARMS_DONE);
-}
-
-messagebox 'MomHolyArmsExpired' {
-    Show();
-    Text(ID_MOM_MSG_HOLY_ARMS_EXPIRED);
-}
-
-messagebox 'MomCharmLifeAlready' {
-    Show();
-    Text(ID_MOM_MSG_CHARM_LIFE_ALREADY);
-}
-
-messagebox 'MomCharmLifeDone' {
-    Show();
-    Text(ID_MOM_MSG_CHARM_LIFE_DONE);
-}
-
-messagebox 'MomCharmLifeExpired' {
-    Show();
-    Text(ID_MOM_MSG_CHARM_LIFE_EXPIRED);
-}
-
-messagebox 'MomNatureAwarenessAlready' {
-    Show();
-    Text(ID_MOM_MSG_NATURE_AWARENESS_ALREADY);
-}
-
-messagebox 'MomNatureAwarenessDone' {
-    Show();
-    Text(ID_MOM_MSG_NATURE_AWARENESS_DONE);
-}
-
-messagebox 'MomNatureAwarenessExpired' {
-    Show();
-    Text(ID_MOM_MSG_NATURE_AWARENESS_EXPIRED);
-}
-
-messagebox 'MomAuraMajestyAlready' {
-    Show();
-    Text(ID_MOM_MSG_AURA_MAJESTY_ALREADY);
-}
-
-messagebox 'MomAuraMajestyDone' {
-    Show();
-    Text(ID_MOM_MSG_AURA_MAJESTY_DONE);
-}
-
-messagebox 'MomAuraMajestyExpired' {
-    Show();
-    Text(ID_MOM_MSG_AURA_MAJESTY_EXPIRED);
-}
-
-messagebox 'MomPlanarSealAlready' {
-    Show();
-    Text(ID_MOM_MSG_PLANAR_SEAL_ALREADY);
-}
-
-messagebox 'MomPlanarSealDone' {
-    Show();
-    Text(ID_MOM_MSG_PLANAR_SEAL_DONE);
-}
-
-messagebox 'MomPlanarSealExpired' {
-    Show();
-    Text(ID_MOM_MSG_PLANAR_SEAL_EXPIRED);
-}
-
-messagebox 'MomPlanarSealBlocked' {
-    Show();
-    Text(ID_MOM_MSG_PLANAR_SEAL_BLOCKED);
-}
-
-messagebox 'MomWindMasteryAlready' {
-    Show();
-    Text(ID_MOM_MSG_WIND_MASTERY_ALREADY);
-}
-
-messagebox 'MomWindMasteryDone' {
-    Show();
-    Text(ID_MOM_MSG_WIND_MASTERY_DONE);
-}
-
-messagebox 'MomWindMasteryExpired' {
-    Show();
-    Text(ID_MOM_MSG_WIND_MASTERY_EXPIRED);
-}
-
-messagebox 'MomEnchDone' {
-    Show();
-    Text(ID_MOM_MSG_ENCH_DONE);
-}
-
-messagebox 'MomWaterWalkingIneligible' {
-    Show();
-    Text(ID_MOM_MSG_WATER_WALKING_INELIGIBLE);
-}
-
-messagebox 'MomWaterWalkingExpired' {
-    Show();
-    Text(ID_MOM_MSG_WATER_WALKING_EXPIRED);
-}
-
-messagebox 'MomFlightIneligible' {
-    Show();
-    Text(ID_MOM_MSG_FLIGHT_INELIGIBLE);
-}
-
-messagebox 'MomFlightExpired' {
-    Show();
-    Text(ID_MOM_MSG_FLIGHT_EXPIRED);
-}
-
-messagebox 'MomWindWalkingIneligible' {
-    Show();
-    Text(ID_MOM_MSG_WIND_WALKING_INELIGIBLE);
-}
-
-messagebox 'MomWindWalkingExpired' {
-    Show();
-    Text(ID_MOM_MSG_WIND_WALKING_EXPIRED);
-}
-
-messagebox 'MomWindWalkingDone' {
-    Show();
-    Text(ID_MOM_MSG_WIND_WALKING_DONE);
-}
-
-messagebox 'MomTrueSightExpired' {
-    Show();
-    Text(ID_MOM_MSG_TRUE_SIGHT_EXPIRED);
-}
-
-messagebox 'MomTrueSightDone' {
-    Show();
-    Text(ID_MOM_MSG_TRUE_SIGHT_DONE);
-}
-
-messagebox 'MomInvisibilityExpired' {
-    Show();
-    Text(ID_MOM_MSG_INVISIBILITY_EXPIRED);
-}
-
-messagebox 'MomInvisibilityDone' {
-    Show();
-    Text(ID_MOM_MSG_INVISIBILITY_DONE);
-}
-
-messagebox 'MomImmolationExpired' {
-    Show();
-    Text(ID_MOM_MSG_IMMOLATION_EXPIRED);
-}
-
-messagebox 'MomImmolationDone' {
-    Show();
-    Text(ID_MOM_MSG_IMMOLATION_DONE);
-}
-
-messagebox 'MomCloakOfFearExpired' {
-    Show();
-    Text(ID_MOM_MSG_CLOAK_OF_FEAR_EXPIRED);
-}
-
-messagebox 'MomCloakOfFearDone' {
-    Show();
-    Text(ID_MOM_MSG_CLOAK_OF_FEAR_DONE);
-}
-
-messagebox 'MomWraithFormExpired' {
-    Show();
-    Text(ID_MOM_MSG_WRAITH_FORM_EXPIRED);
-}
-
-messagebox 'MomWraithFormDone' {
-    Show();
-    Text(ID_MOM_MSG_WRAITH_FORM_DONE);
-}
-
-messagebox 'MomWallOfFireExpired' {
-    Show();
-    Text(ID_MOM_MSG_WALL_OF_FIRE_EXPIRED);
-}
-
-messagebox 'MomWallOfFireDone' {
-    Show();
-    Text(ID_MOM_MSG_WALL_OF_FIRE_DONE);
-}
-
-// Unit enchantment combat hooks -- engine calls these by name (SlicEngine::AddModFuncs).
-int_f mod_UnitAttack(unit_t atk, unit_t dfd, int_t baseVal)
-{
-    int_t bonus;
-    int_t sph;
-    int_t holyArms;
-    bonus = 0;
-    holyArms = 0;
-    if (atk.owner >= 1) {
-        if (atk.owner <= 30) {
-            holyArms = MomHolyArmsActive[atk.owner];
-        }
-    }
-    if (UnitHasUserFlag(dfd, 3) == 1) {
-        if (holyArms != 1) { return 0; }
-    }  // Holy Arms bypasses Wraith Form for its owner's melee attacks
-    if (UnitHasUserFlag(atk, 5) == 1) { bonus = bonus + 2; }  // Black Channels
-    if (UnitHasUserFlag(atk, 21) == 1) { bonus = bonus + 2; }  // Flame Blade
-    if (UnitHasUserFlag(atk, 22) == 1) { bonus = bonus + 1; }  // Eldritch Weapon
-    if (UnitHasUserFlag(atk, 24) == 1) { bonus = bonus + 1; }  // Holy Weapon
-    if (UnitHasUserFlag(atk, 27) == 1) { bonus = bonus + 3; }  // Lionheart
-    if (UnitHasUserFlag(atk, 28) == 1) { bonus = bonus + 1; }  // Giant Strength
-    if (holyArms == 1) { bonus = bonus + 1; }  // Holy Arms bounded Holy Weapon proxy
-    if (UnitHasUserFlag(dfd, 1) == 1 && UnitHasUserFlag(atk, 20) != 1 && baseVal + bonus > 0) { bonus = bonus - 1; }  // Invisibility
-    return baseVal + bonus;
-}
-
-int_f mod_UnitRangedAttack(unit_t atk, unit_t dfd, int_t baseVal)
-{
-    int_t bonus;
-    int_t sph;
-    bonus = 0;
-    if (dfd.type == UnitDB(UNIT_SKELETONS)) { return 0; }
-    // Guardian Wind: missiles and thrown attacks fail
-    if (UnitHasUserFlag(dfd, 2) == 1) { return 0; }
-    if (UnitHasUserFlag(dfd, 3) == 1) { return 0; }  // Wraith Form Weapon Immunity
-    if (UnitHasUserFlag(atk, 5) == 1) { bonus = bonus + 1; }  // Black Channels
-    if (UnitHasUserFlag(atk, 21) == 1) { bonus = bonus + 2; }  // Flame Blade
-    if (UnitHasUserFlag(atk, 27) == 1) { bonus = bonus + 3; }  // Lionheart
-    if (UnitHasUserFlag(dfd, 1) == 1 && UnitHasUserFlag(atk, 20) != 1 && baseVal + bonus > 0) { bonus = bonus - 1; }  // Invisibility
-    return baseVal + bonus;
-}
-
-int_f mod_UnitDefense(unit_t dfd, unit_t atk, int_t baseVal)
-{
-    int_t bonus;
-    int_t sph;
-    bonus = 0;
-    sph = 0;
-    if (atk.owner >= 0) {
-        if (atk.owner <= 30) { sph = MomSphere[atk.owner]; }
-    }
-    if (UnitHasUserFlag(dfd, 5) == 1) { bonus = bonus + 1; }  // Black Channels
-    if (sph == 5) {
-        if (UnitHasUserFlag(dfd, 10) == 1) { bonus = bonus + 3; }  // Resist Elements
-    }
-    if (sph == 2) {
-        if (UnitHasUserFlag(dfd, 10) == 1) { bonus = bonus + 3; }  // Resist Elements
-    }
-    if (sph == 5) {
-        if (UnitHasUserFlag(dfd, 11) == 1) { bonus = bonus + 5; }  // Elemental Armor
-    }
-    if (sph == 2) {
-        if (UnitHasUserFlag(dfd, 11) == 1) { bonus = bonus + 5; }  // Elemental Armor
-    }
-    if (UnitHasUserFlag(dfd, 12) == 1) { bonus = bonus + 1; }  // Stone Skin
-    if (UnitHasUserFlag(dfd, 13) == 1) { bonus = bonus + 5; }  // Iron Skin
-    if (sph == 4) {
-        if (UnitHasUserFlag(dfd, 26) == 1) { bonus = bonus + 3; }  // Bless
-    }
-    if (sph == 5) {
-        if (UnitHasUserFlag(dfd, 26) == 1) { bonus = bonus + 3; }  // Bless
-    }
-    if (UnitHasUserFlag(dfd, 27) == 1) { bonus = bonus + 3; }  // Lionheart
-    if (UnitHasUserFlag(dfd, 30) == 1) { bonus = bonus + 2; }  // Holy Armor
-    if (sph == 4) {
-        if (UnitHasUserFlag(dfd, 31) == 1) { bonus = bonus + 5; }  // Righteousness
-    }
-    if (sph == 5) {
-        if (UnitHasUserFlag(dfd, 31) == 1) { bonus = bonus + 5; }  // Righteousness
-    }
-    if (UnitHasUserFlag(dfd, 32) == 1) { bonus = bonus + 5; }  // Invulnerability
-    return baseVal + bonus;
-}
-
-int_f mod_UnitWallOfFire(location_t combatLoc)
-{
-    int_t cityFound;
-    city_t fireCity;
-    cityFound = GetCityByLocation(combatLoc, fireCity);
-    if (cityFound == 1) {
-        if (CityHasUserFlag(fireCity, 8) == 1) { return 1; }
-    }
-    return 0;
-}
-
-int_f mod_UnitMeleeFear(unit_t atk, unit_t dfd, location_t combatLoc)
-{
-    int_t resisted;
-    int_t bestAtk;
-    int_t auraCount;
-    int_t ai;
-    int_t killCount;
-    int_t bestDist;
-    int_t roll;
-    unit_t killUnit;
-    unit_t auraUnit;
-    location_t tgtLoc;
-    if (UnitHasUserFlag(dfd, 6) == 1) {
-        killUnit = atk;
-        tgtLoc = combatLoc;
-        resisted = 0;
-        bestAtk = 0;
-        // Elite opposing affinity (80%)
-        if (killUnit.type == UnitDB(UNIT_ZOMBIES)) { bestAtk = 80; }
-        if (killUnit.type == UnitDB(UNIT_SKELETONS)) { bestAtk = 80; }
-        if (killUnit.type == UnitDB(UNIT_WRAITH)) { bestAtk = 80; }
-        if (killUnit.type == UnitDB(UNIT_MINION)) { bestAtk = 80; }
-        if (killUnit.type == UnitDB(UNIT_DEATH_KNIGHT)) { bestAtk = 80; }
-        if (killUnit.type == UnitDB(UNIT_LICH)) { bestAtk = 80; }
-        if (killUnit.type == UnitDB(UNIT_UNDEAD_DRAGON)) { bestAtk = 80; }
-        if (killUnit.type == UnitDB(UNIT_DRACOLICH)) { bestAtk = 80; }
-        if (killUnit.type == UnitDB(UNIT_PALADINS)) { bestAtk = 80; }
-        if (killUnit.type == UnitDB(UNIT_ARCHANGEL)) { bestAtk = 80; }
-        if (killUnit.type == UnitDB(UNIT_ARCH_MAGE)) { bestAtk = 80; }
-        // Strong aura: co-located protector (60%)
-        if (bestAtk < 60) {
-            auraCount = GetUnitsAtLocation(tgtLoc);
-            for (ai = 0; ai < auraCount; ai = ai + 1) {
-                GetUnitFromCell(tgtLoc, ai, auraUnit);
-                if (auraUnit.owner == killUnit.owner) {
-                    if (auraUnit.type == UnitDB(UNIT_PALADINS)) { bestAtk = 60; }
-                    if (auraUnit.type == UnitDB(UNIT_ARCHANGEL)) { bestAtk = 60; }
-                }
-            }
-        }
-        // Moderate aura: co-located protector (40%)
-        if (bestAtk < 40) {
-            auraCount = GetUnitsAtLocation(tgtLoc);
-            for (ai = 0; ai < auraCount; ai = ai + 1) {
-                GetUnitFromCell(tgtLoc, ai, auraUnit);
-                if (auraUnit.owner == killUnit.owner) {
-                    if (auraUnit.type == UnitDB(UNIT_GUARDIAN_SPIRIT)) { bestAtk = 40; }
-                    if (auraUnit.type == UnitDB(UNIT_UNICORN)) { bestAtk = 40; }
-                    if (auraUnit.type == UnitDB(UNIT_ARIEL)) { bestAtk = 40; }
-                    if (auraUnit.type == UnitDB(UNIT_SERENA)) { bestAtk = 40; }
-                }
-            }
-        }
-        // Innate magic resistance (50%)
-        if (bestAtk < 50) {
-            if (killUnit.type == UnitDB(UNIT_DWARF_RUNESMITH)) { bestAtk = 50; }
-            if (killUnit.type == UnitDB(UNIT_IRON_GOLEM)) { bestAtk = 50; }
-        }
-        // Hero self-save (35%)
-        if (bestAtk < 35) {
-            if (killUnit.type == UnitDB(UNIT_ARIEL)) { bestAtk = 35; }
-            if (killUnit.type == UnitDB(UNIT_SERENA)) { bestAtk = 35; }
-            if (killUnit.type == UnitDB(UNIT_FREYA)) { bestAtk = 35; }
-            if (killUnit.type == UnitDB(UNIT_ALORRA)) { bestAtk = 35; }
-            if (killUnit.type == UnitDB(UNIT_JAFAR)) { bestAtk = 35; }
-            if (killUnit.type == UnitDB(UNIT_RJAK)) { bestAtk = 35; }
-            if (killUnit.type == UnitDB(UNIT_MALLEUS)) { bestAtk = 35; }
-            if (killUnit.type == UnitDB(UNIT_TAURON)) { bestAtk = 35; }
-            if (killUnit.type == UnitDB(UNIT_WARRAX)) { bestAtk = 35; }
-        }
-        // Chaos entropy (25%)
-        if (bestAtk < 25) {
-            if (killUnit.type == UnitDB(UNIT_HELL_HOUNDS)) { bestAtk = 25; }
-            if (killUnit.type == UnitDB(UNIT_MINOTAUR_WARRIOR)) { bestAtk = 25; }
-            if (killUnit.type == UnitDB(UNIT_MINOTAUR_CROSSBOW)) { bestAtk = 25; }
-            if (killUnit.type == UnitDB(UNIT_GARGOYLE)) { bestAtk = 25; }
-            if (killUnit.type == UnitDB(UNIT_SALAMANDER)) { bestAtk = 25; }
-            if (killUnit.type == UnitDB(UNIT_INFERNAL_DEVICE)) { bestAtk = 25; }
-            if (killUnit.type == UnitDB(UNIT_HYDRA)) { bestAtk = 25; }
-            if (killUnit.type == UnitDB(UNIT_EFREET)) { bestAtk = 25; }
-            if (killUnit.type == UnitDB(UNIT_TAURON)) { bestAtk = 25; }
-            if (killUnit.type == UnitDB(UNIT_WARRAX)) { bestAtk = 25; }
-        }
-        // Lamp artifact: +15% additive
-        if (bestAtk > 0 && MomHasLamp[killUnit.owner] == 1) {
-            bestAtk = bestAtk + 15;
-        }
-        // Fellowship: co-located heroes add resistance
-        if (bestAtk > 0) {
-            killCount = 0;
-            auraCount = GetUnitsAtLocation(tgtLoc);
-            for (ai = 0; ai < auraCount; ai = ai + 1) {
-                GetUnitFromCell(tgtLoc, ai, auraUnit);
-                if (auraUnit.owner == killUnit.owner) {
-                    if (auraUnit.type == UnitDB(UNIT_ARIEL)) { killCount = killCount + 1; }
-                    if (auraUnit.type == UnitDB(UNIT_SERENA)) { killCount = killCount + 1; }
-                    if (auraUnit.type == UnitDB(UNIT_FREYA)) { killCount = killCount + 1; }
-                    if (auraUnit.type == UnitDB(UNIT_ALORRA)) { killCount = killCount + 1; }
-                    if (auraUnit.type == UnitDB(UNIT_JAFAR)) { killCount = killCount + 1; }
-                    if (auraUnit.type == UnitDB(UNIT_RJAK)) { killCount = killCount + 1; }
-                    if (auraUnit.type == UnitDB(UNIT_MALLEUS)) { killCount = killCount + 1; }
-                    if (auraUnit.type == UnitDB(UNIT_TAURON)) { killCount = killCount + 1; }
-                    if (auraUnit.type == UnitDB(UNIT_WARRAX)) { killCount = killCount + 1; }
-                }
-            }
-            if (killCount >= 3) { bestAtk = bestAtk + 25; }
-            elseif (killCount >= 2) { bestAtk = bestAtk + 15; }
-        }
-        // Army morale: three or more units on tile add resistance
-        if (bestAtk > 0 && bestAtk < 90) {
-            killCount = 0;
-            bestDist = 0;
-            auraCount = GetUnitsAtLocation(tgtLoc);
-            for (ai = 0; ai < auraCount; ai = ai + 1) {
-                GetUnitFromCell(tgtLoc, ai, auraUnit);
-                if (auraUnit.owner == killUnit.owner) { killCount = killCount + 1; }
-            }
-            if (killCount >= 3) { bestAtk = bestAtk + 10; }
-        }
-        // Hero Fortitude adds its sphere-rung bonus
-        if (bestAtk > 0) {
-            bestAtk = bestAtk + MomHeroFortitude[killUnit.owner];
-        }
-        // Resist Magic adds five points to an existing resistance roll
-        if (bestAtk > 0 && UnitHasUserFlag(killUnit, 29) == 1) {
-            bestAtk = bestAtk + 5;
-        }
-        // Magic Immunity sets the covered harmful-spell roll to the 95% ceiling
-        if (UnitHasUserFlag(killUnit, 23) == 1) { bestAtk = 95; }
-        if (bestAtk > 95) { bestAtk = 95; }
-        // Roll once; zero means no resistance check applies
-        if (bestAtk > 0) {
-            roll = Random(100);
-            if (roll < bestAtk) { resisted = 1; }
-        }
-        if (resisted == 0) { return 1; }  // failed resistance suppresses this melee attack
-    }
-    return 0;
-}
-
-// Regeneration and movement-enchantment upkeep at owner turn start.
-HandleEvent(BeginTurn) 'MomEnchantTick' post {
-    int_t sp;
-    int_t en;
-    int_t ei;
-    int_t healed;
-    int_t hpMaxMod;
-    int_t baseMaxHP;
-    int_t charmBonus;
-    int_t charmDelta;
-    unit_t eu;
-    int_t cityCount;
-    int_t cityIndex;
-    int_t awarenessOwner;
-    city_t wallCity;
-    sp = player[0];
-    if (sp >= 1 && sp <= 30) {
-        if (MomHolyArmsActive[sp] == 1) {
-            if (MomMagicCur[sp] >= 10) {
-                MomMagicCur[sp] = MomMagicCur[sp] - 10;
-            } else {
-                MomHolyArmsActive[sp] = 0;
-                Message(sp, 'MomHolyArmsExpired');
-            }
-        }
-        if (MomCharmLifeActive[sp] == 1) {
-            if (MomMagicCur[sp] >= 10) {
-                MomMagicCur[sp] = MomMagicCur[sp] - 10;
-            } else {
-                MomCharmLifeActive[sp] = 0;
-                Message(sp, 'MomCharmLifeExpired');
-            }
-        }
-        if (MomNatureAwarenessActive[sp] == 1) {
-            if (MomMagicCur[sp] >= 7) {
-                MomMagicCur[sp] = MomMagicCur[sp] - 7;
-            } else {
-                MomNatureAwarenessActive[sp] = 0;
-                SetGlobalRadar(sp, 0);
-                Message(sp, 'MomNatureAwarenessExpired');
-            }
-        }
-        if (MomAuraMajestyActive[sp] == 1) {
-            if (MomMagicCur[sp] >= 5) {
-                MomMagicCur[sp] = MomMagicCur[sp] - 5;
-                ChangeGlobalRegard(sp, 1, ID_MOM_MSG_AURA_MAJESTY_REASON, -1);
-            } else {
-                MomAuraMajestyActive[sp] = 0;
-                Message(sp, 'MomAuraMajestyExpired');
-            }
-        }
-        if (MomPlanarSealActive[sp] == 1) {
-            if (MomMagicCur[sp] >= 5) {
-                MomMagicCur[sp] = MomMagicCur[sp] - 5;
-            } else {
-                MomPlanarSealActive[sp] = 0;
-                Message(sp, 'MomPlanarSealExpired');
-            }
-        }
-        if (MomWindMasteryActive[sp] == 1) {
-            if (MomMagicCur[sp] >= 5) {
-                MomMagicCur[sp] = MomMagicCur[sp] - 5;
-            } else {
-                MomWindMasteryActive[sp] = 0;
-                Message(sp, 'MomWindMasteryExpired');
-            }
-        }
-    }
-    // Restore native radar after load before any player receives the next turn.
-    for (awarenessOwner = 1; awarenessOwner <= 5; awarenessOwner = awarenessOwner + 1) {
-        if (MomNatureAwarenessActive[awarenessOwner] == 1) {
-            SetGlobalRadar(awarenessOwner, 1);
-        }
-    }
-    if (sp >= 1 && sp <= 30) {
-        en = player[0].units;
-        for (ei = 0; ei < en; ei = ei + 1) {
-            GetUnitByIndex(sp, ei, eu);
-            if (UnitHasUserFlag(eu, 9) == 1) {
-                AddMovement(eu, 0 - UnitMovementLeft(eu));
-                ClearUnitUserFlag(eu, 9);
-            }
-            hpMaxMod = GetUnitHPMaxMod(eu);
-            if (MomCharmLifeActive[sp] == 1) {
-                baseMaxHP = GetUnitMaxHP(eu) - hpMaxMod;
-                charmBonus = (baseMaxHP + 3) / 4;
-                if (charmBonus < 1) { charmBonus = 1; }
-                charmDelta = charmBonus - hpMaxMod;
-                if (charmDelta != 0) {
-                    ModifyUnitStat(eu, 2, charmDelta);
-                    healed = HealUnit(eu, charmDelta);
-                }
-            } elseif (hpMaxMod > 0) {
-                ModifyUnitStat(eu, 2, 0 - hpMaxMod);
-                healed = HealUnit(eu, 0);
-            }
-            if (UnitHasUserFlag(eu, 7) == 1) {
-                healed = HealUnit(eu, 3);
-            }
-            if (UnitHasUserFlag(eu, 17) == 1) { // Water Walking
-                if (MomMagicCur[sp] >= 1) {
-                    MomMagicCur[sp] = MomMagicCur[sp] - 1;
-                } else {
-                    ClearUnitUserFlag(eu, 17);
-                    Message(sp, 'MomWaterWalkingExpired');
-                }
-            }
-            if (UnitHasUserFlag(eu, 18) == 1) { // Flight
-                if (MomMagicCur[sp] >= 3) {
-                    MomMagicCur[sp] = MomMagicCur[sp] - 3;
-                } else {
-                    ClearUnitUserFlag(eu, 18);
-                    Message(sp, 'MomFlightExpired');
-                }
-            }
-            if (UnitHasUserFlag(eu, 19) == 1) { // Wind Walking
-                if (MomMagicCur[sp] >= 10) {
-                    MomMagicCur[sp] = MomMagicCur[sp] - 10;
-                } else {
-                    ClearUnitUserFlag(eu, 19);
-                    Message(sp, 'MomWindWalkingExpired');
-                }
-            }
-            if (UnitHasUserFlag(eu, 20) == 1) { // True Sight
-                if (MomMagicCur[sp] >= 2) {
-                    MomMagicCur[sp] = MomMagicCur[sp] - 2;
-                } else {
-                    ClearUnitUserFlag(eu, 20);
-                    Message(sp, 'MomTrueSightExpired');
-                }
-            }
-            if (UnitHasUserFlag(eu, 1) == 1) { // Invisibility
-                if (MomMagicCur[sp] >= 10) {
-                    MomMagicCur[sp] = MomMagicCur[sp] - 10;
-                } else {
-                    ClearUnitUserFlag(eu, 1);
-                    Message(sp, 'MomInvisibilityExpired');
-                }
-            }
-            if (UnitHasUserFlag(eu, 3) == 1) { // Wraith Form
-                if (MomMagicCur[sp] >= 3) {
-                    MomMagicCur[sp] = MomMagicCur[sp] - 3;
-                } else {
-                    ClearUnitUserFlag(eu, 3);
-                    Message(sp, 'MomWraithFormExpired');
-                }
-            }
-            if (UnitHasUserFlag(eu, 4) == 1) { // Immolation
-                if (MomMagicCur[sp] >= 2) {
-                    MomMagicCur[sp] = MomMagicCur[sp] - 2;
-                } else {
-                    ClearUnitUserFlag(eu, 4);
-                    Message(sp, 'MomImmolationExpired');
-                }
-            }
-            if (UnitHasUserFlag(eu, 6) == 1) { // Cloak of Fear
-                if (MomMagicCur[sp] >= 1) {
-                    MomMagicCur[sp] = MomMagicCur[sp] - 1;
-                } else {
-                    ClearUnitUserFlag(eu, 6);
-                    Message(sp, 'MomCloakOfFearExpired');
-                }
-            }
-        }
-        cityCount = player[0].cities;
-        for (cityIndex = 0; cityIndex < cityCount; cityIndex = cityIndex + 1) {
-            GetCityByIndex(sp, cityIndex, wallCity);
-            if (CityIsValid(wallCity)) {
-                if (CityHasUserFlag(wallCity, 8) == 1) {
-                    if (MomMagicCur[sp] >= 2) {
-                        MomMagicCur[sp] = MomMagicCur[sp] - 2;
-                    } else {
-                        ClearCityUserFlag(wallCity, 8);
-                        Message(sp, 'MomWallOfFireExpired');
-                    }
-                }
-            }
-        }
-        if (IsHumanPlayer(sp)) { MomMagicCurDisp = MomMagicCur[sp]; }
-    }
-}
-
-// Apply the persistent global HP enchantment to units created after the cast.
-HandleEvent(CreateUnit) 'MomCharmLifeCreate' post {
-    int_t sp;
-    int_t hpMaxMod;
-    int_t baseMaxHP;
-    int_t charmBonus;
-    int_t charmDelta;
-    int_t healed;
-    unit_t createdUnit;
-    createdUnit = unit[0];
-    sp = createdUnit.owner;
-    if (sp >= 1 && sp <= 30) {
-        if (MomCharmLifeActive[sp] == 1) {
-            hpMaxMod = GetUnitHPMaxMod(createdUnit);
-            baseMaxHP = GetUnitMaxHP(createdUnit) - hpMaxMod;
-            charmBonus = (baseMaxHP + 3) / 4;
-            if (charmBonus < 1) { charmBonus = 1; }
-            charmDelta = charmBonus - hpMaxMod;
-            if (charmDelta != 0) {
-                ModifyUnitStat(createdUnit, 2, charmDelta);
-                healed = HealUnit(createdUnit, charmDelta);
-            }
-        }
-    }
-}
-
-// Planar Travel / Step: targeting-cursor callback (GENERATED)
-messagebox 'MomPlanarStepTarget' {
-    int_t sp;
-    int_t sn;
-    int_t si;
-    int_t sFound;
-    int_t sOk;
-    int_t sealOwner;
-    int_t sealActive;
-    unit_t sScan;
-    unit_t sUnit;
-    unit_t sCell;
-    army_t sArmy;
-    city_t sCity;
-    sp = player[0];
-    sn = player[0].units;
-    sFound = 0;
-    for (si = 0; si < sn; si = si + 1) {
-        GetUnitByIndex(sp, si, sScan);
-        if (sFound == 0) {
-            if (IsUnitSelected(sScan)) {
-                sUnit = sScan;
-                sFound = 1;
-            }
-        }
-    }
-    sealActive = 0;
-    for (sealOwner = 1; sealOwner <= 5; sealOwner = sealOwner + 1) {
-        if (MomPlanarSealActive[sealOwner] == 1) { sealActive = 1; }
-    }
-    if (sealActive == 1) {
-        Message(sp, 'MomPlanarSealBlocked');
-    } elseif (sFound == 0) {
-        Message(sp, 'MomPlanarNoUnit');
-    } elseif (MomMagicCur[sp] < 30) {
-        Message(sp, 'MomNotEnoughMana');
-    } elseif (Distance(sUnit.location, location[0]) > 6) {
-        Message(sp, 'MomPlanarStepFar');
-    } else {
-        sOk = 1;
-        if (IsWater(location[0])) { sOk = 0; }
-        if (IsWater(sUnit.location)) { sOk = 0; }
-        GetArmyFromUnit(sUnit, sArmy);
-        if (GetUnitsAtLocation(location[0]) + sArmy.size > 12) { sOk = 0; }
-        if (GetUnitsAtLocation(location[0]) > 0) {
-            GetUnitFromCell(location[0], 0, sCell);
-            if (sCell.owner != sp) { sOk = 0; }
-        }
-        if (GetCityByLocation(location[0], sCity)) {
-            if (sCity.owner != sp) { sOk = 0; }
-        }
-        if (sOk == 1) {
-            MomMagicCur[sp] = MomMagicCur[sp] - 30;
-            MomMagicCurDisp = MomMagicCur[sp];
-            Event:Teleport(sArmy, location[0]);
-            Message(sp, 'MomPlanarStepDone');
-        } else {
-            Message(sp, 'MomPlanarStepBlocked');
-        }
-    }
-}
-
-// Stasis: immobilize units at clicked tile until owner's next turn (GENERATED)
-messagebox 'MomStasisTarget' {
-    int_t sp;
-    int_t ci;
-    int_t cellCount;
-    unit_t targetUnit;
-    sp = player[0];
-    cellCount = GetUnitsAtLocation(location[0]);
-    MomCastCountDisp = 0;
-    if (MomMagicCur[sp] < 37) {
-        Message(sp, 'MomNotEnoughMana');
-    } else {
-        for (ci = 0; ci < cellCount; ci = ci + 1) {
-            GetUnitFromCell(location[0], ci, targetUnit);
-            if (UnitHasUserFlag(targetUnit, 9) != 1) {
-                SetUnitUserFlag(targetUnit, 9);
-                MomCastCountDisp = MomCastCountDisp + 1;
-            }
-        }
-        if (MomCastCountDisp > 0) {
-            MomMagicCur[sp] = MomMagicCur[sp] - 37;
-            if (IsHumanPlayer(sp)) { MomMagicCurDisp = MomMagicCur[sp]; }
-            Message(sp, 'MomStasisDone');
-        } else {
-            Message(sp, 'MomStasisEmpty');
-        }
-    }
-}
-
-messagebox 'MomStasisDone' {
-    Show();
-    Text(ID_MOM_MSG_STASIS_DONE);
-}
-
-messagebox 'MomStasisEmpty' {
-    Show();
-    Text(ID_MOM_MSG_STASIS_EMPTY);
-}
-
-// Nature's Cures: fully heal eligible units at clicked tile (GENERATED)
-messagebox 'MomNatureCuresTarget' {
-    int_t sp;
-    int_t ci;
-    int_t cellCount;
-    int_t deathCreature;
-    int_t maxHp;
-    int_t healResult;
-    unit_t targetUnit;
-    sp = player[0];
-    cellCount = GetUnitsAtLocation(location[0]);
-    MomCastCountDisp = 0;
-    if (MomMagicCur[sp] < 10) {
-        Message(sp, 'MomNotEnoughMana');
-    } else {
-        for (ci = 0; ci < cellCount; ci = ci + 1) {
-            GetUnitFromCell(location[0], ci, targetUnit);
-            deathCreature = 0;
-            if (targetUnit.type == UnitDB(UNIT_ZOMBIES)) {
-                deathCreature = 1;
-            }
-            if (targetUnit.type == UnitDB(UNIT_WRAITH)) {
-                deathCreature = 1;
-            }
-            if (targetUnit.type == UnitDB(UNIT_MINION)) {
-                deathCreature = 1;
-            }
-            if (targetUnit.type == UnitDB(UNIT_DEMON)) {
-                deathCreature = 1;
-            }
-            if (targetUnit.type == UnitDB(UNIT_UNDEAD_DRAGON)) {
-                deathCreature = 1;
-            }
-            if (targetUnit.type == UnitDB(UNIT_SKELETONS)) {
-                deathCreature = 1;
-            }
-            if (targetUnit.type == UnitDB(UNIT_DRACOLICH)) {
-                deathCreature = 1;
-            }
-            if (targetUnit.type == UnitDB(UNIT_DEATH_KNIGHT)) {
-                deathCreature = 1;
-            }
-            if (targetUnit.type == UnitDB(UNIT_LICH)) {
-                deathCreature = 1;
-            }
-            if (targetUnit.type == UnitDB(UNIT_VAMPIRE)) {
-                deathCreature = 1;
-            }
-            if (targetUnit.type == UnitDB(UNIT_BONE_GOLEM)) {
-                deathCreature = 1;
-            }
-            if (deathCreature == 0) {
-                maxHp = GetUnitMaxHP(targetUnit);
-                if (GetUnitHP(targetUnit) < maxHp) {
-                    healResult = HealUnit(targetUnit, maxHp);
-                    if (healResult == 1) {
-                        MomCastCountDisp = MomCastCountDisp + 1;
-                    }
-                }
-            }
-        }
-        if (MomCastCountDisp > 0) {
-            MomMagicCur[sp] = MomMagicCur[sp] - 10;
-            if (IsHumanPlayer(sp)) { MomMagicCurDisp = MomMagicCur[sp]; }
-            Message(sp, 'MomNatureCuresDone');
-        } else {
-            Message(sp, 'MomNatureCuresEmpty');
-        }
-    }
-}
-
-messagebox 'MomNatureCuresDone' {
-    Show();
-    Text(ID_MOM_MSG_NATURE_CURES_DONE);
-}
-
-messagebox 'MomNatureCuresEmpty' {
-    Show();
-    Text(ID_MOM_MSG_NATURE_CURES_EMPTY);
-}
-
-// Disenchant True: bounded runtime unit-flag proxy (GENERATED)
-messagebox 'MomDisenchantTrueTarget' {
-    int_t sp;
-    int_t ci;
-    int_t cellCount;
-    int_t spellLocked;
-    unit_t targetUnit;
-    sp = player[0];
-    cellCount = GetUnitsAtLocation(location[0]);
-    MomCastCountDisp = 0;
-    if (MomMagicCur[sp] < 10) {
-        Message(sp, 'MomNotEnoughMana');
-    } else {
-        for (ci = 0; ci < cellCount; ci = ci + 1) {
-            GetUnitFromCell(location[0], ci, targetUnit);
-            if (targetUnit.owner != sp) {
-                spellLocked = UnitHasUserFlag(targetUnit, 16);
-                if (spellLocked == 1) {
-                    ClearUnitUserFlag(targetUnit, 16);
-                    MomCastCountDisp = MomCastCountDisp + 1;
-                } else {
-                    if (UnitHasUserFlag(targetUnit, 2) == 1) {
-                        ClearUnitUserFlag(targetUnit, 2);
-                        MomCastCountDisp = MomCastCountDisp + 1;
-                    }
-                    if (UnitHasUserFlag(targetUnit, 5) == 1) {
-                        ClearUnitUserFlag(targetUnit, 5);
-                        MomCastCountDisp = MomCastCountDisp + 1;
-                    }
-                    if (UnitHasUserFlag(targetUnit, 7) == 1) {
-                        ClearUnitUserFlag(targetUnit, 7);
-                        MomCastCountDisp = MomCastCountDisp + 1;
-                    }
-                    if (UnitHasUserFlag(targetUnit, 10) == 1) {
-                        ClearUnitUserFlag(targetUnit, 10);
-                        MomCastCountDisp = MomCastCountDisp + 1;
-                    }
-                    if (UnitHasUserFlag(targetUnit, 11) == 1) {
-                        ClearUnitUserFlag(targetUnit, 11);
-                        MomCastCountDisp = MomCastCountDisp + 1;
-                    }
-                    if (UnitHasUserFlag(targetUnit, 12) == 1) {
-                        ClearUnitUserFlag(targetUnit, 12);
-                        MomCastCountDisp = MomCastCountDisp + 1;
-                    }
-                    if (UnitHasUserFlag(targetUnit, 13) == 1) {
-                        ClearUnitUserFlag(targetUnit, 13);
-                        MomCastCountDisp = MomCastCountDisp + 1;
-                    }
-                    if (UnitHasUserFlag(targetUnit, 15) == 1) {
-                        ClearUnitUserFlag(targetUnit, 15);
-                        MomCastCountDisp = MomCastCountDisp + 1;
-                    }
-                    if (UnitHasUserFlag(targetUnit, 17) == 1) {
-                        ClearUnitUserFlag(targetUnit, 17);
-                        MomCastCountDisp = MomCastCountDisp + 1;
-                    }
-                    if (UnitHasUserFlag(targetUnit, 18) == 1) {
-                        ClearUnitUserFlag(targetUnit, 18);
-                        MomCastCountDisp = MomCastCountDisp + 1;
-                    }
-                    if (UnitHasUserFlag(targetUnit, 19) == 1) {
-                        ClearUnitUserFlag(targetUnit, 19);
-                        MomCastCountDisp = MomCastCountDisp + 1;
-                    }
-                    if (UnitHasUserFlag(targetUnit, 20) == 1) {
-                        ClearUnitUserFlag(targetUnit, 20);
-                        MomCastCountDisp = MomCastCountDisp + 1;
-                    }
-                    if (UnitHasUserFlag(targetUnit, 1) == 1) {
-                        ClearUnitUserFlag(targetUnit, 1);
-                        MomCastCountDisp = MomCastCountDisp + 1;
-                    }
-                    if (UnitHasUserFlag(targetUnit, 3) == 1) {
-                        ClearUnitUserFlag(targetUnit, 3);
-                        MomCastCountDisp = MomCastCountDisp + 1;
-                    }
-                    if (UnitHasUserFlag(targetUnit, 4) == 1) {
-                        ClearUnitUserFlag(targetUnit, 4);
-                        MomCastCountDisp = MomCastCountDisp + 1;
-                    }
-                    if (UnitHasUserFlag(targetUnit, 6) == 1) {
-                        ClearUnitUserFlag(targetUnit, 6);
-                        MomCastCountDisp = MomCastCountDisp + 1;
-                    }
-                    if (UnitHasUserFlag(targetUnit, 21) == 1) {
-                        ClearUnitUserFlag(targetUnit, 21);
-                        MomCastCountDisp = MomCastCountDisp + 1;
-                    }
-                    if (UnitHasUserFlag(targetUnit, 22) == 1) {
-                        ClearUnitUserFlag(targetUnit, 22);
-                        MomCastCountDisp = MomCastCountDisp + 1;
-                    }
-                    if (UnitHasUserFlag(targetUnit, 24) == 1) {
-                        ClearUnitUserFlag(targetUnit, 24);
-                        MomCastCountDisp = MomCastCountDisp + 1;
-                    }
-                    if (UnitHasUserFlag(targetUnit, 26) == 1) {
-                        ClearUnitUserFlag(targetUnit, 26);
-                        MomCastCountDisp = MomCastCountDisp + 1;
-                    }
-                    if (UnitHasUserFlag(targetUnit, 27) == 1) {
-                        ClearUnitUserFlag(targetUnit, 27);
-                        MomCastCountDisp = MomCastCountDisp + 1;
-                    }
-                    if (UnitHasUserFlag(targetUnit, 28) == 1) {
-                        ClearUnitUserFlag(targetUnit, 28);
-                        MomCastCountDisp = MomCastCountDisp + 1;
-                    }
-                    if (UnitHasUserFlag(targetUnit, 30) == 1) {
-                        ClearUnitUserFlag(targetUnit, 30);
-                        MomCastCountDisp = MomCastCountDisp + 1;
-                    }
-                    if (UnitHasUserFlag(targetUnit, 31) == 1) {
-                        ClearUnitUserFlag(targetUnit, 31);
-                        MomCastCountDisp = MomCastCountDisp + 1;
-                    }
-                    if (UnitHasUserFlag(targetUnit, 32) == 1) {
-                        ClearUnitUserFlag(targetUnit, 32);
-                        MomCastCountDisp = MomCastCountDisp + 1;
-                    }
-                    if (UnitHasUserFlag(targetUnit, 29) == 1) {
-                        ClearUnitUserFlag(targetUnit, 29);
-                        MomCastCountDisp = MomCastCountDisp + 1;
-                    }
-                    if (UnitHasUserFlag(targetUnit, 23) == 1) {
-                        ClearUnitUserFlag(targetUnit, 23);
-                        MomCastCountDisp = MomCastCountDisp + 1;
-                    }
-                }
-            }
-        }
-        if (MomCastCountDisp > 0) {
-            MomMagicCur[sp] = MomMagicCur[sp] - 10;
-            MomMagicCurDisp = MomMagicCur[sp];
-            Message(sp, 'MomDisenchantTrueDone');
-        } else {
-            Message(sp, 'MomDisenchantTrueEmpty');
-        }
-    }
-}
-
-messagebox 'MomDisenchantTrueDone' {
-    Show();
-    Text(ID_MOM_MSG_DISENCHANT_TRUE_DONE);
-}
-
-messagebox 'MomDisenchantTrueEmpty' {
-    Show();
-    Text(ID_MOM_MSG_DISENCHANT_TRUE_EMPTY);
 }
 
 // Feedback when a target unit resists or is immune to a kill spell
 messagebox 'MomSpellResisted' {
     Show();
+    VerticalButtons();
     Text(ID_MOM_MSG_SPELL_RESISTED);
 }

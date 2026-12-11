@@ -8,6 +8,7 @@
 // ===== DEATH SPELLBOOK HUB =====
 alertbox 'MomSpellHub_death' {
     Show();
+    VerticalButtons();
     Text(ID_MOM_SPELLHUB_DEATH);
 
     Button(ID_MOM_SPELL_CLOSE) {
@@ -41,13 +42,9 @@ alertbox 'MomSpellHub_death' {
         }
     }
     // Very Rare (6 spells) -- requires rung >= 1
-    Button(ID_MOM_SPELLHUB_BTN_VERY_RARE) {
+    Button(ID_MOM_SPELLHUB_BTN_MORE) {
         Kill();
-        if (MomSphereRung[player[0]] >= 1 && MomSpellHandRarity[player[0]] >= 3) {
-            Message(player[0], 'MomSpell_death_VERY_RARE_1');
-        } else {
-            Message(player[0], 'MomSpellLocked');
-        }
+        Message(player[0], 'MomSpellHub_More');
     }
 }
 
@@ -56,6 +53,7 @@ alertbox 'MomSpellHub_death' {
 // Page 1 of 2
 alertbox 'MomSpell_death_COMMON_1' {
     Show();
+    VerticalButtons();
     Text(ID_MOM_SPELL_PAGE_DEATH_COMMON_1);
 
     // [X] Close
@@ -88,6 +86,7 @@ alertbox 'MomSpell_death_COMMON_1' {
 // Page 2 of 2
 alertbox 'MomSpell_death_COMMON_2' {
     Show();
+    VerticalButtons();
     Text(ID_MOM_SPELL_PAGE_DEATH_COMMON_2);
 
     // [X] Close
@@ -112,6 +111,7 @@ alertbox 'MomSpell_death_COMMON_2' {
 // Page 1 of 3
 alertbox 'MomSpell_death_UNCOMMON_1' {
     Show();
+    VerticalButtons();
     Text(ID_MOM_SPELL_PAGE_DEATH_UNCOMMON_1);
 
     // [X] Close
@@ -144,6 +144,7 @@ alertbox 'MomSpell_death_UNCOMMON_1' {
 // Page 2 of 3
 alertbox 'MomSpell_death_UNCOMMON_2' {
     Show();
+    VerticalButtons();
     Text(ID_MOM_SPELL_PAGE_DEATH_UNCOMMON_2);
 
     // [X] Close
@@ -176,6 +177,7 @@ alertbox 'MomSpell_death_UNCOMMON_2' {
 // Page 3 of 3
 alertbox 'MomSpell_death_UNCOMMON_3' {
     Show();
+    VerticalButtons();
     Text(ID_MOM_SPELL_PAGE_DEATH_UNCOMMON_3);
 
     // [X] Close
@@ -205,6 +207,7 @@ alertbox 'MomSpell_death_UNCOMMON_3' {
 // Page 1 of 2
 alertbox 'MomSpell_death_RARE_1' {
     Show();
+    VerticalButtons();
     Text(ID_MOM_SPELL_PAGE_DEATH_RARE_1);
 
     // [X] Close
@@ -237,6 +240,7 @@ alertbox 'MomSpell_death_RARE_1' {
 // Page 2 of 2
 alertbox 'MomSpell_death_RARE_2' {
     Show();
+    VerticalButtons();
     Text(ID_MOM_SPELL_PAGE_DEATH_RARE_2);
 
     // [X] Close
@@ -271,6 +275,7 @@ alertbox 'MomSpell_death_RARE_2' {
 // Page 1 of 2
 alertbox 'MomSpell_death_VERY_RARE_1' {
     Show();
+    VerticalButtons();
     Text(ID_MOM_SPELL_PAGE_DEATH_VERY_RARE_1);
 
     // [X] Close
@@ -303,6 +308,7 @@ alertbox 'MomSpell_death_VERY_RARE_1' {
 // Page 2 of 2
 alertbox 'MomSpell_death_VERY_RARE_2' {
     Show();
+    VerticalButtons();
     Text(ID_MOM_SPELL_PAGE_DEATH_VERY_RARE_2);
 
     // [X] Close
@@ -335,14 +341,11 @@ alertbox 'MomSpell_death_VERY_RARE_2' {
 // Confirmation for Cloak of Fear
 alertbox 'MomSpellConfirm_89' {
     Show();
+    VerticalButtons();
     Text(ID_MOM_SPELL_DESC_89);
     Button(ID_MOM_SPELL_CLOSE) {
         Kill();
         Message(player[0], 'MomSpellHub_death');
-    }
-    Button(ID_MOM_SPELL_INFO) {
-        Kill();
-        LibraryConcept(ConceptDB(CONCEPT_SPELL_CLOAK_OF_FEAR));
     }
     Button(ID_MOM_SPELL_BTN_1) {
         if (MomMagicCur[player[0]] >= 10) {
@@ -357,14 +360,11 @@ alertbox 'MomSpellConfirm_89' {
 // Confirmation for Dark Rituals
 alertbox 'MomSpellConfirm_90' {
     Show();
+    VerticalButtons();
     Text(ID_MOM_SPELL_DESC_90);
     Button(ID_MOM_SPELL_CLOSE) {
         Kill();
         Message(player[0], 'MomSpellHub_death');
-    }
-    Button(ID_MOM_SPELL_INFO) {
-        Kill();
-        LibraryConcept(ConceptDB(CONCEPT_SPELL_DARK_RITUALS));
     }
     Button(ID_MOM_SPELL_BTN_1) {
         if (MomMagicCur[player[0]] >= 10) {
@@ -379,34 +379,15 @@ alertbox 'MomSpellConfirm_90' {
 // Confirmation for Ghouls
 alertbox 'MomSpellConfirm_91' {
     Show();
+    VerticalButtons();
     Text(ID_MOM_SPELL_DESC_91);
     Button(ID_MOM_SPELL_CLOSE) {
         Kill();
         Message(player[0], 'MomSpellHub_death');
     }
-    Button(ID_MOM_SPELL_INFO) {
-        Kill();
-        LibraryConcept(ConceptDB(CONCEPT_SPELL_GHOULS));
-    }
     Button(ID_MOM_SPELL_BTN_1) {
         if (MomMagicCur[player[0]] >= 10) {
             MomCastSpell(player[0], 91);
-            if (MomCastSummonType != 0) {
-                MomCastSummonRung = MomSummonRungOf(MomCastSummonType);
-                if (MomCastSummonRung < 1) { MomCastSummonRung = 1; }
-                MomSpawnResult = 0;
-                MomSpawnSphereUnit(player[0], MomCastSummonType, MomCastSummonRung);
-                if (MomSpawnResult == 1) {
-                    MomMagicCur[player[0]] = MomMagicCur[player[0]] - MomCastSummonCost;
-                    if (IsHumanPlayer(player[0])) { MomMagicCurDisp = MomMagicCur[player[0]]; }
-                    Message(player[0], 'MomSpellCast');
-                } else {
-                    Message(player[0], 'MomSummonFailed');
-                }
-                MomCastSummonType = 0;
-                MomCastSummonCost = 0;
-                MomCastSummonRung = 0;
-            }
         } else {
             Message(player[0], 'MomNotEnoughMana');
         }
@@ -417,34 +398,15 @@ alertbox 'MomSpellConfirm_91' {
 // Confirmation for Skeletons
 alertbox 'MomSpellConfirm_92' {
     Show();
+    VerticalButtons();
     Text(ID_MOM_SPELL_DESC_92);
     Button(ID_MOM_SPELL_CLOSE) {
         Kill();
         Message(player[0], 'MomSpellHub_death');
     }
-    Button(ID_MOM_SPELL_INFO) {
-        Kill();
-        LibraryConcept(ConceptDB(CONCEPT_SPELL_SKELETONS));
-    }
     Button(ID_MOM_SPELL_BTN_1) {
         if (MomMagicCur[player[0]] >= 10) {
             MomCastSpell(player[0], 92);
-            if (MomCastSummonType != 0) {
-                MomCastSummonRung = MomSummonRungOf(MomCastSummonType);
-                if (MomCastSummonRung < 1) { MomCastSummonRung = 1; }
-                MomSpawnResult = 0;
-                MomSpawnSphereUnit(player[0], MomCastSummonType, MomCastSummonRung);
-                if (MomSpawnResult == 1) {
-                    MomMagicCur[player[0]] = MomMagicCur[player[0]] - MomCastSummonCost;
-                    if (IsHumanPlayer(player[0])) { MomMagicCurDisp = MomMagicCur[player[0]]; }
-                    Message(player[0], 'MomSpellCast');
-                } else {
-                    Message(player[0], 'MomSummonFailed');
-                }
-                MomCastSummonType = 0;
-                MomCastSummonCost = 0;
-                MomCastSummonRung = 0;
-            }
         } else {
             Message(player[0], 'MomNotEnoughMana');
         }
@@ -455,14 +417,11 @@ alertbox 'MomSpellConfirm_92' {
 // Confirmation for Black Channels
 alertbox 'MomSpellConfirm_93' {
     Show();
+    VerticalButtons();
     Text(ID_MOM_SPELL_DESC_93);
     Button(ID_MOM_SPELL_CLOSE) {
         Kill();
         Message(player[0], 'MomSpellHub_death');
-    }
-    Button(ID_MOM_SPELL_INFO) {
-        Kill();
-        LibraryConcept(ConceptDB(CONCEPT_SPELL_BLACK_CHANNELS));
     }
     Button(ID_MOM_SPELL_BTN_1) {
         if (MomMagicCur[player[0]] >= 10) {
@@ -477,14 +436,11 @@ alertbox 'MomSpellConfirm_93' {
 // Confirmation for Drain Power
 alertbox 'MomSpellConfirm_94' {
     Show();
+    VerticalButtons();
     Text(ID_MOM_SPELL_DESC_94);
     Button(ID_MOM_SPELL_CLOSE) {
         Kill();
         Message(player[0], 'MomSpellHub_death');
-    }
-    Button(ID_MOM_SPELL_INFO) {
-        Kill();
-        LibraryConcept(ConceptDB(CONCEPT_SPELL_DRAIN_POWER));
     }
     Button(ID_MOM_SPELL_BTN_1) {
         if (MomMagicCur[player[0]] >= 10) {
@@ -499,34 +455,15 @@ alertbox 'MomSpellConfirm_94' {
 // Confirmation for Lycanthropy
 alertbox 'MomSpellConfirm_95' {
     Show();
+    VerticalButtons();
     Text(ID_MOM_SPELL_DESC_95);
     Button(ID_MOM_SPELL_CLOSE) {
         Kill();
         Message(player[0], 'MomSpellHub_death');
     }
-    Button(ID_MOM_SPELL_INFO) {
-        Kill();
-        LibraryConcept(ConceptDB(CONCEPT_SPELL_LYCANTHROPY));
-    }
     Button(ID_MOM_SPELL_BTN_1) {
         if (MomMagicCur[player[0]] >= 18) {
             MomCastSpell(player[0], 95);
-            if (MomCastSummonType != 0) {
-                MomCastSummonRung = MomSummonRungOf(MomCastSummonType);
-                if (MomCastSummonRung < 1) { MomCastSummonRung = 1; }
-                MomSpawnResult = 0;
-                MomSpawnSphereUnit(player[0], MomCastSummonType, MomCastSummonRung);
-                if (MomSpawnResult == 1) {
-                    MomMagicCur[player[0]] = MomMagicCur[player[0]] - MomCastSummonCost;
-                    if (IsHumanPlayer(player[0])) { MomMagicCurDisp = MomMagicCur[player[0]]; }
-                    Message(player[0], 'MomSpellCast');
-                } else {
-                    Message(player[0], 'MomSummonFailed');
-                }
-                MomCastSummonType = 0;
-                MomCastSummonCost = 0;
-                MomCastSummonRung = 0;
-            }
         } else {
             Message(player[0], 'MomNotEnoughMana');
         }
@@ -537,34 +474,15 @@ alertbox 'MomSpellConfirm_95' {
 // Confirmation for Night Stalker
 alertbox 'MomSpellConfirm_96' {
     Show();
+    VerticalButtons();
     Text(ID_MOM_SPELL_DESC_96);
     Button(ID_MOM_SPELL_CLOSE) {
         Kill();
         Message(player[0], 'MomSpellHub_death');
     }
-    Button(ID_MOM_SPELL_INFO) {
-        Kill();
-        LibraryConcept(ConceptDB(CONCEPT_SPELL_NIGHT_STALKER));
-    }
     Button(ID_MOM_SPELL_BTN_1) {
         if (MomMagicCur[player[0]] >= 25) {
             MomCastSpell(player[0], 96);
-            if (MomCastSummonType != 0) {
-                MomCastSummonRung = MomSummonRungOf(MomCastSummonType);
-                if (MomCastSummonRung < 1) { MomCastSummonRung = 1; }
-                MomSpawnResult = 0;
-                MomSpawnSphereUnit(player[0], MomCastSummonType, MomCastSummonRung);
-                if (MomSpawnResult == 1) {
-                    MomMagicCur[player[0]] = MomMagicCur[player[0]] - MomCastSummonCost;
-                    if (IsHumanPlayer(player[0])) { MomMagicCurDisp = MomMagicCur[player[0]]; }
-                    Message(player[0], 'MomSpellCast');
-                } else {
-                    Message(player[0], 'MomSummonFailed');
-                }
-                MomCastSummonType = 0;
-                MomCastSummonCost = 0;
-                MomCastSummonRung = 0;
-            }
         } else {
             Message(player[0], 'MomNotEnoughMana');
         }
@@ -575,34 +493,15 @@ alertbox 'MomSpellConfirm_96' {
 // Confirmation for Shadow Demons
 alertbox 'MomSpellConfirm_97' {
     Show();
+    VerticalButtons();
     Text(ID_MOM_SPELL_DESC_97);
     Button(ID_MOM_SPELL_CLOSE) {
         Kill();
         Message(player[0], 'MomSpellHub_death');
     }
-    Button(ID_MOM_SPELL_INFO) {
-        Kill();
-        LibraryConcept(ConceptDB(CONCEPT_SPELL_SHADOW_DEMONS));
-    }
     Button(ID_MOM_SPELL_BTN_1) {
         if (MomMagicCur[player[0]] >= 32) {
             MomCastSpell(player[0], 97);
-            if (MomCastSummonType != 0) {
-                MomCastSummonRung = MomSummonRungOf(MomCastSummonType);
-                if (MomCastSummonRung < 1) { MomCastSummonRung = 1; }
-                MomSpawnResult = 0;
-                MomSpawnSphereUnit(player[0], MomCastSummonType, MomCastSummonRung);
-                if (MomSpawnResult == 1) {
-                    MomMagicCur[player[0]] = MomMagicCur[player[0]] - MomCastSummonCost;
-                    if (IsHumanPlayer(player[0])) { MomMagicCurDisp = MomMagicCur[player[0]]; }
-                    Message(player[0], 'MomSpellCast');
-                } else {
-                    Message(player[0], 'MomSummonFailed');
-                }
-                MomCastSummonType = 0;
-                MomCastSummonCost = 0;
-                MomCastSummonRung = 0;
-            }
         } else {
             Message(player[0], 'MomNotEnoughMana');
         }
@@ -613,14 +512,11 @@ alertbox 'MomSpellConfirm_97' {
 // Confirmation for Subversion
 alertbox 'MomSpellConfirm_98' {
     Show();
+    VerticalButtons();
     Text(ID_MOM_SPELL_DESC_98);
     Button(ID_MOM_SPELL_CLOSE) {
         Kill();
         Message(player[0], 'MomSpellHub_death');
-    }
-    Button(ID_MOM_SPELL_INFO) {
-        Kill();
-        LibraryConcept(ConceptDB(CONCEPT_SPELL_SUBVERSION));
     }
     Button(ID_MOM_SPELL_BTN_1) {
         if (MomMagicCur[player[0]] >= 10) {
@@ -635,14 +531,11 @@ alertbox 'MomSpellConfirm_98' {
 // Confirmation for Wall of Darkness
 alertbox 'MomSpellConfirm_99' {
     Show();
+    VerticalButtons();
     Text(ID_MOM_SPELL_DESC_99);
     Button(ID_MOM_SPELL_CLOSE) {
         Kill();
         Message(player[0], 'MomSpellHub_death');
-    }
-    Button(ID_MOM_SPELL_INFO) {
-        Kill();
-        LibraryConcept(ConceptDB(CONCEPT_SPELL_WALL_OF_DARKNESS));
     }
     Button(ID_MOM_SPELL_BTN_1) {
         if (MomMagicCur[player[0]] >= 20) {
@@ -657,14 +550,11 @@ alertbox 'MomSpellConfirm_99' {
 // Confirmation for Black Wind
 alertbox 'MomSpellConfirm_100' {
     Show();
+    VerticalButtons();
     Text(ID_MOM_SPELL_DESC_100);
     Button(ID_MOM_SPELL_CLOSE) {
         Kill();
         Message(player[0], 'MomSpellHub_death');
-    }
-    Button(ID_MOM_SPELL_INFO) {
-        Kill();
-        LibraryConcept(ConceptDB(CONCEPT_SPELL_BLACK_WIND));
     }
     Button(ID_MOM_SPELL_BTN_1) {
         if (MomMagicCur[player[0]] >= 30) {
@@ -679,14 +569,11 @@ alertbox 'MomSpellConfirm_100' {
 // Confirmation for Cloud of Shadow
 alertbox 'MomSpellConfirm_101' {
     Show();
+    VerticalButtons();
     Text(ID_MOM_SPELL_DESC_101);
     Button(ID_MOM_SPELL_CLOSE) {
         Kill();
         Message(player[0], 'MomSpellHub_death');
-    }
-    Button(ID_MOM_SPELL_INFO) {
-        Kill();
-        LibraryConcept(ConceptDB(CONCEPT_SPELL_CLOUD_OF_SHADOW));
     }
     Button(ID_MOM_SPELL_BTN_1) {
         if (MomMagicCur[player[0]] >= 22) {
@@ -701,14 +588,11 @@ alertbox 'MomSpellConfirm_101' {
 // Confirmation for Warp Node
 alertbox 'MomSpellConfirm_102' {
     Show();
+    VerticalButtons();
     Text(ID_MOM_SPELL_DESC_102);
     Button(ID_MOM_SPELL_CLOSE) {
         Kill();
         Message(player[0], 'MomSpellHub_death');
-    }
-    Button(ID_MOM_SPELL_INFO) {
-        Kill();
-        LibraryConcept(ConceptDB(CONCEPT_SPELL_WARP_NODE));
     }
     Button(ID_MOM_SPELL_BTN_1) {
         if (MomMagicCur[player[0]] >= 11) {
@@ -723,14 +607,11 @@ alertbox 'MomSpellConfirm_102' {
 // Confirmation for Wraith Form
 alertbox 'MomSpellConfirm_103' {
     Show();
+    VerticalButtons();
     Text(ID_MOM_SPELL_DESC_103);
     Button(ID_MOM_SPELL_CLOSE) {
         Kill();
         Message(player[0], 'MomSpellHub_death');
-    }
-    Button(ID_MOM_SPELL_INFO) {
-        Kill();
-        LibraryConcept(ConceptDB(CONCEPT_SPELL_WRAITH_FORM));
     }
     Button(ID_MOM_SPELL_BTN_1) {
         if (MomMagicCur[player[0]] >= 22) {
@@ -745,34 +626,15 @@ alertbox 'MomSpellConfirm_103' {
 // Confirmation for Wraiths
 alertbox 'MomSpellConfirm_104' {
     Show();
+    VerticalButtons();
     Text(ID_MOM_SPELL_DESC_104);
     Button(ID_MOM_SPELL_CLOSE) {
         Kill();
         Message(player[0], 'MomSpellHub_death');
     }
-    Button(ID_MOM_SPELL_INFO) {
-        Kill();
-        LibraryConcept(ConceptDB(CONCEPT_SPELL_WRAITHS));
-    }
     Button(ID_MOM_SPELL_BTN_1) {
         if (MomMagicCur[player[0]] >= 75) {
             MomCastSpell(player[0], 104);
-            if (MomCastSummonType != 0) {
-                MomCastSummonRung = MomSummonRungOf(MomCastSummonType);
-                if (MomCastSummonRung < 1) { MomCastSummonRung = 1; }
-                MomSpawnResult = 0;
-                MomSpawnSphereUnit(player[0], MomCastSummonType, MomCastSummonRung);
-                if (MomSpawnResult == 1) {
-                    MomMagicCur[player[0]] = MomMagicCur[player[0]] - MomCastSummonCost;
-                    if (IsHumanPlayer(player[0])) { MomMagicCurDisp = MomMagicCur[player[0]]; }
-                    Message(player[0], 'MomSpellCast');
-                } else {
-                    Message(player[0], 'MomSummonFailed');
-                }
-                MomCastSummonType = 0;
-                MomCastSummonCost = 0;
-                MomCastSummonRung = 0;
-            }
         } else {
             Message(player[0], 'MomNotEnoughMana');
         }
@@ -783,14 +645,11 @@ alertbox 'MomSpellConfirm_104' {
 // Confirmation for Zombie Mastery
 alertbox 'MomSpellConfirm_105' {
     Show();
+    VerticalButtons();
     Text(ID_MOM_SPELL_DESC_105);
     Button(ID_MOM_SPELL_CLOSE) {
         Kill();
         Message(player[0], 'MomSpellHub_death');
-    }
-    Button(ID_MOM_SPELL_INFO) {
-        Kill();
-        LibraryConcept(ConceptDB(CONCEPT_SPELL_ZOMBIE_MASTERY));
     }
     Button(ID_MOM_SPELL_BTN_1) {
         if (MomMagicCur[player[0]] >= 120) {
@@ -805,14 +664,11 @@ alertbox 'MomSpellConfirm_105' {
 // Confirmation for Cruel Unminding
 alertbox 'MomSpellConfirm_106' {
     Show();
+    VerticalButtons();
     Text(ID_MOM_SPELL_DESC_106);
     Button(ID_MOM_SPELL_CLOSE) {
         Kill();
         Message(player[0], 'MomSpellHub_death');
-    }
-    Button(ID_MOM_SPELL_INFO) {
-        Kill();
-        LibraryConcept(ConceptDB(CONCEPT_SPELL_CRUEL_UNMINDING));
     }
     Button(ID_MOM_SPELL_BTN_1) {
         if (MomMagicCur[player[0]] >= 50) {
@@ -827,34 +683,15 @@ alertbox 'MomSpellConfirm_106' {
 // Confirmation for Death Knights
 alertbox 'MomSpellConfirm_107' {
     Show();
+    VerticalButtons();
     Text(ID_MOM_SPELL_DESC_107);
     Button(ID_MOM_SPELL_CLOSE) {
         Kill();
         Message(player[0], 'MomSpellHub_death');
     }
-    Button(ID_MOM_SPELL_INFO) {
-        Kill();
-        LibraryConcept(ConceptDB(CONCEPT_SPELL_DEATH_KNIGHTS));
-    }
     Button(ID_MOM_SPELL_BTN_1) {
         if (MomMagicCur[player[0]] >= 120) {
             MomCastSpell(player[0], 107);
-            if (MomCastSummonType != 0) {
-                MomCastSummonRung = MomSummonRungOf(MomCastSummonType);
-                if (MomCastSummonRung < 1) { MomCastSummonRung = 1; }
-                MomSpawnResult = 0;
-                MomSpawnSphereUnit(player[0], MomCastSummonType, MomCastSummonRung);
-                if (MomSpawnResult == 1) {
-                    MomMagicCur[player[0]] = MomMagicCur[player[0]] - MomCastSummonCost;
-                    if (IsHumanPlayer(player[0])) { MomMagicCurDisp = MomMagicCur[player[0]]; }
-                    Message(player[0], 'MomSpellCast');
-                } else {
-                    Message(player[0], 'MomSummonFailed');
-                }
-                MomCastSummonType = 0;
-                MomCastSummonCost = 0;
-                MomCastSummonRung = 0;
-            }
         } else {
             Message(player[0], 'MomNotEnoughMana');
         }
@@ -865,14 +702,11 @@ alertbox 'MomSpellConfirm_107' {
 // Confirmation for Death Wish
 alertbox 'MomSpellConfirm_108' {
     Show();
+    VerticalButtons();
     Text(ID_MOM_SPELL_DESC_108);
     Button(ID_MOM_SPELL_CLOSE) {
         Kill();
         Message(player[0], 'MomSpellHub_death');
-    }
-    Button(ID_MOM_SPELL_INFO) {
-        Kill();
-        LibraryConcept(ConceptDB(CONCEPT_SPELL_DEATH_WISH));
     }
     Button(ID_MOM_SPELL_BTN_1) {
         if (MomMagicCur[player[0]] >= 100) {
@@ -887,34 +721,15 @@ alertbox 'MomSpellConfirm_108' {
 // Confirmation for Demon Lord
 alertbox 'MomSpellConfirm_109' {
     Show();
+    VerticalButtons();
     Text(ID_MOM_SPELL_DESC_109);
     Button(ID_MOM_SPELL_CLOSE) {
         Kill();
         Message(player[0], 'MomSpellHub_death');
     }
-    Button(ID_MOM_SPELL_INFO) {
-        Kill();
-        LibraryConcept(ConceptDB(CONCEPT_SPELL_DEMON_LORD));
-    }
     Button(ID_MOM_SPELL_BTN_1) {
         if (MomMagicCur[player[0]] >= 180) {
             MomCastSpell(player[0], 109);
-            if (MomCastSummonType != 0) {
-                MomCastSummonRung = MomSummonRungOf(MomCastSummonType);
-                if (MomCastSummonRung < 1) { MomCastSummonRung = 1; }
-                MomSpawnResult = 0;
-                MomSpawnSphereUnit(player[0], MomCastSummonType, MomCastSummonRung);
-                if (MomSpawnResult == 1) {
-                    MomMagicCur[player[0]] = MomMagicCur[player[0]] - MomCastSummonCost;
-                    if (IsHumanPlayer(player[0])) { MomMagicCurDisp = MomMagicCur[player[0]]; }
-                    Message(player[0], 'MomSpellCast');
-                } else {
-                    Message(player[0], 'MomSummonFailed');
-                }
-                MomCastSummonType = 0;
-                MomCastSummonCost = 0;
-                MomCastSummonRung = 0;
-            }
         } else {
             Message(player[0], 'MomNotEnoughMana');
         }
@@ -925,14 +740,11 @@ alertbox 'MomSpellConfirm_109' {
 // Confirmation for Eternal Night
 alertbox 'MomSpellConfirm_110' {
     Show();
+    VerticalButtons();
     Text(ID_MOM_SPELL_DESC_110);
     Button(ID_MOM_SPELL_CLOSE) {
         Kill();
         Message(player[0], 'MomSpellHub_death');
-    }
-    Button(ID_MOM_SPELL_INFO) {
-        Kill();
-        LibraryConcept(ConceptDB(CONCEPT_SPELL_ETERNAL_NIGHT));
     }
     Button(ID_MOM_SPELL_BTN_1) {
         if (MomMagicCur[player[0]] >= 180) {
@@ -947,14 +759,11 @@ alertbox 'MomSpellConfirm_110' {
 // Confirmation for Evil Omens
 alertbox 'MomSpellConfirm_111' {
     Show();
+    VerticalButtons();
     Text(ID_MOM_SPELL_DESC_111);
     Button(ID_MOM_SPELL_CLOSE) {
         Kill();
         Message(player[0], 'MomSpellHub_death');
-    }
-    Button(ID_MOM_SPELL_INFO) {
-        Kill();
-        LibraryConcept(ConceptDB(CONCEPT_SPELL_EVIL_OMENS));
     }
     Button(ID_MOM_SPELL_BTN_1) {
         if (MomMagicCur[player[0]] >= 180) {
