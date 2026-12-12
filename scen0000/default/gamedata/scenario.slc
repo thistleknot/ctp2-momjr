@@ -85,3 +85,53 @@
 // int_f mod_* segments, calls into nothing, and must be able to name every
 // UNIT_/IMPROVE_/ADVANCE_ symbol the other modules assume exists.
 #include "mom_gating.slc"
+
+HandleEvent(BeginTurn) 'MomTestModeTurn' post {
+    int_t p;
+    int_t d;
+    int_t step;
+    int_t ki;
+    int_t found;
+    unit_t u;
+    location_t cur;
+    location_t nxt;
+    location_t nb;
+    p = player[0];
+    if (IsHumanPlayer(p)) {
+        MomSphereRung[p] = 5;
+        MomSpellHandRarity[p] = 2;
+        MomMagicCur[p] = 500;
+        if (player[0].cities == 0 && player[0].units > 0) {
+            GetUnitByIndex(p, 0, u);
+            found = 0;
+            for (d = 0; d < 8; d = d + 1) {
+                if (found == 0) {
+                    cur = u.location;
+                    for (step = 0; step < 80; step = step + 1) {
+                        if (found == 0) {
+                            if (!IsWater(cur)) {
+                                for (ki = 0; ki < 8; ki = ki + 1) {
+                                    if (found == 0) {
+                                        if (GetNeighbor(cur, ki, nb)) {
+                                            if (IsWater(nb)) {
+                                                if (GetUnitsAtLocation(nb) == 0) {
+                                                    Event:CreateCity(p, cur, 0, UnitDB(UNIT_SETTLER));
+                                                    found = 1;
+                                                }
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                            if (found == 0) {
+                                if (GetNeighbor(cur, d, nxt)) {
+                                    cur = nxt;
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
