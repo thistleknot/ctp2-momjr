@@ -89,13 +89,56 @@ def convert_555_to_565(p555: int) -> int:
     return ((p555 & 0x7FE0) << 1) | (p555 & 0x001F)
 
 
-def warp_mom_to_diamond_555(img: Image.Image, fallback_img: Image.Image) -> List[int]:
-    """Warp a 20x18 MoM tile into CTP2's 2304-pixel isometric diamond, compositing black/transparent onto fallback_img."""
+def _sample_with_fallback(
+    px, w: int, h: int, fpx, fw: int, fh: int, u: float, v: float
+) -> Tuple[float, float, float]:
+    r, g, b, a = px[min(max(int(u * w), 0), w - 1), min(max(int(v * h), 0), h - 1)]
+    if a < 128 or (r < 10 and g < 10 and b < 10):
+        r, g, b, _ = fpx[min(max(int(u * fw), 0), fw - 1), min(max(int(v * fh), 0), fh - 1)]
+    return float(r), float(g), float(b)
+
+
+def _sample_seamless_rgb(
+    px, w: int, h: int, fpx, fw: int, fh: int, u: float, v: float, margin: float = 0.18
+) -> Tuple[float, float, float]:
+    """Sample (u, v) with separable edge crossfade so u=0<->1 and v=0<->1 tile seamlessly."""
+    du = min(u, 1.0 - u)
+    dv = min(v, 1.0 - v)
+    su = 0.5 * (margin - du) / margin if du < margin else 0.0
+    sv = 0.5 * (margin - dv) / margin if dv < margin else 0.0
+
+    def sample_u(uu: float, vv: float) -> Tuple[float, float, float]:
+        c0 = _sample_with_fallback(px, w, h, fpx, fw, fh, uu, vv)
+        if su <= 0.0:
+            return c0
+        c1 = _sample_with_fallback(px, w, h, fpx, fw, fh, 1.0 - uu, vv)
+        return (
+            c0[0] * (1.0 - su) + c1[0] * su,
+            c0[1] * (1.0 - su) + c1[1] * su,
+            c0[2] * (1.0 - su) + c1[2] * su,
+        )
+
+    c_uv = sample_u(u, v)
+    if sv <= 0.0:
+        return c_uv
+    c_u1v = sample_u(u, 1.0 - v)
+    return (
+        c_uv[0] * (1.0 - sv) + c_u1v[0] * sv,
+        c_uv[1] * (1.0 - sv) + c_u1v[1] * sv,
+        c_uv[2] * (1.0 - sv) + c_u1v[2] * sv,
+    )
+
+
+def warp_mom_to_diamond_rgb(
+    img: Image.Image, fallback_img: Image.Image
+) -> Tuple[List[Tuple[float, float, float]], List[Tuple[float, float]]]:
+    """Warp a MoM tile into CTP2's 2304-pixel diamond as seamless RGB floats + (u, v) coords."""
     w, h = img.size
     fw, fh = fallback_img.size
     px = img.load()
     fpx = fallback_img.load()
-    out: List[int] = []
+    rgb_out: List[Tuple[float, float, float]] = []
+    uv_out: List[Tuple[float, float]] = []
     for y in range(TILE_HEIGHT):
         sx = start_pixel(y)
         ex = TILE_WIDTH - sx
@@ -104,12 +147,16 @@ def warp_mom_to_diamond_555(img: Image.Image, fallback_img: Image.Image) -> List
             dy = (y - 24.0) / 24.0
             u = min(max((dx + dy + 1.0) * 0.5, 0.0), 0.999)
             v = min(max((dy - dx + 1.0) * 0.5, 0.0), 0.999)
-            r, g, b, a = px[int(u * w), int(v * h)]
-            if a < 128 or (r < 10 and g < 10 and b < 10):
-                r, g, b, _ = fpx[int(u * fw), int(v * fh)]
-            out.append(rgb_to_555(r, g, b, min_val=4))
-    assert len(out) == 2304
-    return out
+            rgb_out.append(_sample_seamless_rgb(px, w, h, fpx, fw, fh, u, v))
+            uv_out.append((u, v))
+    assert len(rgb_out) == 2304
+    return rgb_out, uv_out
+
+
+def warp_mom_to_diamond_555(img: Image.Image, fallback_img: Image.Image) -> List[int]:
+    """Warp a MoM tile into CTP2's 2304-pixel isometric diamond (seamless RGB555)."""
+    rgb_out, _ = warp_mom_to_diamond_rgb(img, fallback_img)
+    return [rgb_to_555(int(round(r)), int(round(g)), int(round(b)), min_val=4) for r, g, b in rgb_out]
 
 
 def encode_tile_16(pixels_555: List[int], width: int, height: int) -> bytes:
@@ -280,12 +327,63 @@ def build_til_pair(
 
     trans_count, trans_size = struct.unpack_from("<II", d555, off)
     transitions_end = off + 8 + trans_count * (4 + 4 * trans_size)
-    transitions_555_blob = d555[off:transitions_end]
-    transitions_565_blob = d565[off:transitions_end]
+    trans_pairs: List[Tuple[int, int]] = []
+    toff = off + 8
+    for _ in range(trans_count):
+        f_bt, t_bt = struct.unpack_from("<hh", d555, toff)
+        trans_pairs.append((f_bt, t_bt))
+        toff += 4 + 4 * trans_size
     off = transitions_end
 
     base_count = struct.unpack_from("<I", d555, off)[0]
     off += 4
+
+    # Precompute seamless RGB diamonds per btype and extract the 4x352 transition pixel indices from tile 1
+    btype_rgb: Dict[int, List[Tuple[float, float, float]]] = {}
+    diamond_uvs: List[Tuple[float, float]] = []
+    for bt, choices in BASE_TYPE_TO_MOM_TILES.items():
+        fb = 168 if bt in (10, 11, 13, 14, 15, 16, 23, 24) else 162
+        rgb_list, uv_list = warp_mom_to_diamond_rgb(mom_terrain[choices[0]], mom_terrain[fb])
+        btype_rgb[bt] = rgb_list
+        if not diamond_uvs:
+            diamond_uvs = uv_list
+
+    # Read first BaseTile (tnum=1, flags=15) to get the exact 352 pixel indices for each edge k=0..3
+    _t1_num, _t1_bt, _t1_fl, t1_len = struct.unpack_from("<HBBH", d555, off)
+    t1_words = struct.unpack(f"<{t1_len // 2}H", d555[off + 6 : off + 6 + t1_len])
+    edge_indices: List[List[int]] = [[p for p, w in enumerate(t1_words) if w == k] for k in range(4)]
+    expected_pix = trans_size // 2
+    assert all(len(idxs) == expected_pix for idxs in edge_indices), "Unexpected template transition mask size"
+
+    # Synthesize Myrror-native transitions (555 and 565) instead of copying Arcanus gtset transitions
+    trans_555_chunks = [struct.pack("<II", trans_count, trans_size)]
+    trans_565_chunks = [struct.pack("<II", trans_count, trans_size)]
+    trans_band = 0.30
+    for f_bt, t_bt in trans_pairs:
+        hdr = struct.pack("<hh", f_bt, t_bt)
+        trans_555_chunks.append(hdr)
+        trans_565_chunks.append(hdr)
+        f_rgb = btype_rgb.get(f_bt, btype_rgb[1])
+        t_rgb = btype_rgb.get(t_bt, btype_rgb[1])
+        for k in range(4):
+            pix_555: List[int] = []
+            for p in edge_indices[k]:
+                u, v = diamond_uvs[p]
+                # Distance from edge k: 0=SW (1-v), 1=NW (u), 2=NE (v), 3=SE (1-u)
+                dist = (1.0 - v) if k == 0 else (u if k == 1 else (v if k == 2 else (1.0 - u)))
+                alpha = 0.5 * max(0.0, 1.0 - dist / trans_band)
+                rf, gf, bf = f_rgb[p]
+                rt, gt, bt_c = t_rgb[p]
+                r = int(round(rf * (1.0 - alpha) + rt * alpha))
+                g = int(round(gf * (1.0 - alpha) + gt * alpha))
+                b = int(round(bf * (1.0 - alpha) + bt_c * alpha))
+                pix_555.append(rgb_to_555(r, g, b, min_val=4))
+            pix_565 = [convert_555_to_565(w) for w in pix_555]
+            trans_555_chunks.append(struct.pack(f"<{expected_pix}H", *pix_555))
+            trans_565_chunks.append(struct.pack(f"<{expected_pix}H", *pix_565))
+
+    transitions_555_blob = b"".join(trans_555_chunks)
+    transitions_565_blob = b"".join(trans_565_chunks)
 
     out555_parts = [transforms_blob, transitions_555_blob, struct.pack("<I", base_count)]
     out565_parts = [transforms_blob, transitions_565_blob, struct.pack("<I", base_count)]
@@ -300,8 +398,8 @@ def build_til_pair(
         off += 2
         hdata = d555[off : off + hsize]
         off += hsize
-        if btype in (7, 22):
-            # Drop Arcanus bright-green forest/jungle overhang so Myrror uses its own canopy
+        if btype in (7, 8, 12, 18, 19, 20, 21, 22, 25):
+            # Drop Arcanus terrain overhangs (snow peaks, green canopy, hills) so Myrror uses its own art
             hdata = b""
             hsize = 0
 
@@ -310,12 +408,17 @@ def build_til_pair(
         fb_idx = 168 if btype in (10, 11, 13, 14, 15, 16, 23, 24) else 162
         warped_555 = warp_mom_to_diamond_555(mom_terrain[mom_idx], mom_terrain[fb_idx])
 
-        # Preserve <4 transition markers from template BaseTile
+        # Preserve <4 transition markers from template BaseTile, clamping each edge to <= expected_pix
         tmpl_words = struct.unpack(f"<{len(tmpl_tdata) // 2}H", tmpl_tdata)
-        merged_555 = [
-            tmpl_words[k] if tmpl_words[k] < 4 else warped_555[k]
-            for k in range(len(tmpl_words))
-        ]
+        edge_seen = [0, 0, 0, 0]
+        merged_555: List[int] = []
+        for k in range(len(tmpl_words)):
+            w = tmpl_words[k]
+            if w < 4 and edge_seen[w] < expected_pix:
+                edge_seen[w] += 1
+                merged_555.append(w)
+            else:
+                merged_555.append(warped_555[k])
         merged_565 = [
             w if w < 4 else convert_555_to_565(w)
             for w in merged_555
