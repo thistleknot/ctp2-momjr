@@ -22,10 +22,15 @@
 
 int_f mod_CanPlayerHaveAdvance(int_t thePlayer, int_t theAdvance)
 {
+    int_t cOwner;
+    int_t cSphere;
     // Barbarians and any out-of-range player are unrestricted.
-    if (MomSphere[g.player] < 1) { return 1; }
+    cOwner = thePlayer;
+    if (cOwner < 1 || cOwner > 30) { return 1; }
+    cSphere = MomSphere[cOwner];
+    if (cSphere < 1) { return 1; }
     // LIFE -- 6 block(s)
-    if (MomSphere[g.player] != 1) {
+    if (cSphere != 1) {
         if (theAdvance == AdvanceDB(ADVANCE_LIFE_MAGIC)
         || theAdvance == AdvanceDB(ADVANCE_LIFE_LORE)
         || theAdvance == AdvanceDB(ADVANCE_LIFE_ADEPT)
@@ -35,7 +40,7 @@ int_f mod_CanPlayerHaveAdvance(int_t thePlayer, int_t theAdvance)
         ) { return 0; }
     }
     // NATURE -- 6 block(s)
-    if (MomSphere[g.player] != 2) {
+    if (cSphere != 2) {
         if (theAdvance == AdvanceDB(ADVANCE_NATURE_MAGIC)
         || theAdvance == AdvanceDB(ADVANCE_NATURE_LORE)
         || theAdvance == AdvanceDB(ADVANCE_NATURE_ADEPT)
@@ -45,7 +50,7 @@ int_f mod_CanPlayerHaveAdvance(int_t thePlayer, int_t theAdvance)
         ) { return 0; }
     }
     // SORCERY -- 6 block(s)
-    if (MomSphere[g.player] != 3) {
+    if (cSphere != 3) {
         if (theAdvance == AdvanceDB(ADVANCE_SORCERY)
         || theAdvance == AdvanceDB(ADVANCE_SORCEROUS_LORE)
         || theAdvance == AdvanceDB(ADVANCE_SORCERY_ADEPT)
@@ -55,7 +60,7 @@ int_f mod_CanPlayerHaveAdvance(int_t thePlayer, int_t theAdvance)
         ) { return 0; }
     }
     // DEATH -- 6 block(s)
-    if (MomSphere[g.player] != 4) {
+    if (cSphere != 4) {
         if (theAdvance == AdvanceDB(ADVANCE_DEATH_MAGIC)
         || theAdvance == AdvanceDB(ADVANCE_DEATH_LORE)
         || theAdvance == AdvanceDB(ADVANCE_DEATH_ADEPT)
@@ -65,7 +70,7 @@ int_f mod_CanPlayerHaveAdvance(int_t thePlayer, int_t theAdvance)
         ) { return 0; }
     }
     // CHAOS -- 6 block(s)
-    if (MomSphere[g.player] != 5) {
+    if (cSphere != 5) {
         if (theAdvance == AdvanceDB(ADVANCE_CHAOS_MAGIC)
         || theAdvance == AdvanceDB(ADVANCE_CHAOS_LORE)
         || theAdvance == AdvanceDB(ADVANCE_CHAOS_ADEPT)
@@ -103,8 +108,9 @@ int_f mod_CanCityBuildUnit(city_t theCity, int_t theUnit)
         ) { return 0; }
     }
     cOwner = theCity.owner;
-    if (cOwner < 1 || cOwner > 5) { return 1; }
+    if (cOwner < 1 || cOwner > 30) { return 1; }
     cSphere = MomSphere[cOwner];
+    if (cSphere < 1) { return 1; }
     // LIFE -- 10 block(s)
     if (cSphere != 1) {
         if (theUnit == UnitDB(UNIT_ARCHANGEL)
@@ -198,8 +204,9 @@ int_f mod_CanCityBuildBuilding(city_t theCity, int_t theBuilding)
     int_t cSphere;
     if (!theCity.valid) { return 1; }
     cOwner = theCity.owner;
-    if (cOwner < 1 || cOwner > 5) { return 1; }
+    if (cOwner < 1 || cOwner > 30) { return 1; }
     cSphere = MomSphere[cOwner];
+    if (cSphere < 1) { return 1; }
     // NATURE -- 2 block(s)
     if (cSphere != 2) {
         if (theBuilding == BuildingDB(IMPROVE_FANTASTIC_STABLE)
@@ -258,8 +265,9 @@ int_f mod_CanCityBuildWonder(city_t theCity, int_t theWonder)
     int_t cSphere;
     if (!theCity.valid) { return 1; }
     cOwner = theCity.owner;
-    if (cOwner < 1 || cOwner > 5) { return 1; }
+    if (cOwner < 1 || cOwner > 30) { return 1; }
     cSphere = MomSphere[cOwner];
+    if (cSphere < 1) { return 1; }
     // LIFE -- 2 block(s)
     if (cSphere != 1) {
         if (theWonder == WonderDB(WONDER_CELESTIAL_BEACON)
