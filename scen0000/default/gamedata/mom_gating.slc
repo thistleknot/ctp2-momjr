@@ -79,6 +79,8 @@ int_f mod_CanPlayerHaveAdvance(int_t thePlayer, int_t theAdvance)
 
 int_f mod_CanCityBuildUnit(city_t theCity, int_t theUnit)
 {
+    location_t dwLoc;
+    int_t dwT;
     if (!theCity.valid) { return 1; }
     // VESSELS -- 1, never buildable by anyone
     if (theUnit == UnitDB(UNIT_LAMP)
@@ -88,12 +90,14 @@ int_f mod_CanCityBuildUnit(city_t theCity, int_t theUnit)
     || theUnit == UnitDB(UNIT_DWARF_CROSSBOW)
     || theUnit == UnitDB(UNIT_DWARF_RUNESMITH)
     ) {
-        if (TerrainType(theCity.location) != 8
-        && TerrainType(theCity.location) != 9
-        && TerrainType(theCity.location) != 18
-        && TerrainType(theCity.location) != 19
-        && TerrainType(theCity.location) != 20
-        && TerrainType(theCity.location) != 21
+        dwLoc = theCity.location;
+        dwT = TerrainType(dwLoc);
+        if (dwT != 8
+        && dwT != 9
+        && dwT != 18
+        && dwT != 19
+        && dwT != 20
+        && dwT != 21
         ) { return 0; }
     }
     if (theCity.owner < 1 || theCity.owner > 5) { return 1; }
