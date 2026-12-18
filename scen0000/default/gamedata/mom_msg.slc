@@ -411,6 +411,8 @@ messagebox 'MomMagicPower' {
 // loads after -- that is what the old "display only" note was guarding against.
 alertbox 'MagicMenu' {
 	Show();
+	VerticalButtons();
+	UniformButtonWidth();
 	Text(ID_MOM_MSG_MAGIC_MENU);
 
 	// CLOSE IS DECLARED FIRST, and that ordering is load-bearing. MEASURED
@@ -563,6 +565,11 @@ alertbox 'MagicMenu' {
 		} else {
 			Message(g.player, 'MomMsgNoArtifact');
 		}
+	}
+
+	Button(ID_MOM_MSG_BTN_ITEMS) {
+		Kill();
+		Message(g.player, 'MomMsgItems');
 	}
 
 }
