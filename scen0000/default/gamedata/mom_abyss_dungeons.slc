@@ -40,7 +40,7 @@ HandleEvent(MoveUnits) 'MomAbyssDungeonEntry' post {
     int_t rewardGold;
 
     a = army[0];
-    if (!a.valid) {
+    if (a.size <= 0) {
         return CONTINUE;
     }
     p = a.owner;
