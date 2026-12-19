@@ -82,6 +82,15 @@
 // across that boundary would not be.
 #include "mom_artifacts.slc"
 #include "mom_items.slc"
+// Abyss campaign modules (Waves 6-7): included after mom_func.slc and before mom_gating.slc.
+#include "mom_abyss_stage.slc"
+#include "mom_abyss_portal.slc"
+#include "mom_abyss_wardens.slc"
+#include "mom_abyss_dungeons.slc"
+#include "mom_abyss_queen.slc"
+#include "mom_abyss_curses.slc"
+#include "mom_abyss_balance.slc"
+#include "mom_abyss_heroes.slc"
 // Per-tribe gating via the engine's four mod functions. Last: it defines only
 // int_f mod_* segments, calls into nothing, and must be able to name every
 // UNIT_/IMPROVE_/ADVANCE_ symbol the other modules assume exists.

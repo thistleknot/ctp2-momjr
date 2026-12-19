@@ -4,8 +4,11 @@
 // SPEC: specs/items-and-vessels.md.
 // ===========================================================================
 
+int_t MomRingMightStacks[8];
+int_t MomRingMightAppliedTurn[8];
+
 // Snap multi-charge Wand HP down to a multiple of 10 on BeginTurn so city/tile
-// healing never restores spent charges.
+// healing never restores spent charges, and re-apply Ring of Might after reload.
 HandleEvent(BeginTurn) 'MomItemChargeClamp' post {
     int_t p;
     int_t i;
@@ -24,6 +27,16 @@ HandleEvent(BeginTurn) 'MomItemChargeClamp' post {
                 rem = curHP - ((curHP / 10) * 10);
                 if (rem > 0) {
                     DamageUnit(u, rem);
+                }
+            }
+        }
+        if (MomRingMightStacks[p] > 0 && MomRingMightAppliedTurn[p] == 0) {
+            MomRingMightAppliedTurn[p] = 1;
+            for (i = 0; i < n; i = i + 1) {
+                GetUnitByIndex(p, i, u);
+                if (u.valid && u.type != UnitDB(UNIT_RING_MIGHT)) {
+                    ModifyUnitStat(u, 0, MomRingMightStacks[p] * 3);
+                    ModifyUnitStat(u, 1, MomRingMightStacks[p] * 3);
                 }
             }
         }
@@ -82,6 +95,8 @@ alertbox 'MomMsgItems' {
                     ModifyUnitStat(r_ally, 1, 3);
                 }
             }
+            MomRingMightStacks[g.player] = MomRingMightStacks[g.player] + 1;
+            MomRingMightAppliedTurn[g.player] = 1;
             KillUnit(r_u);
             Message(g.player, 'MomMsgItemUsed');
         }

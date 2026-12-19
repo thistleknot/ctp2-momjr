@@ -1,0 +1,117 @@
+// ===========================================================================
+// mom_abyss_stage.slc -- Abyss world stage, pressure, and Chaos/Death peace.
+// SPEC: specs/abyss-use-cases.md (SUC-ABY-01, BR-ABY-02, D8, D12, D18).
+// ===========================================================================
+
+int_t MomAbyssStage;
+int_t MomAbyssPressure;
+int_t MomAbyssSealed;
+int_t MomAbyssSealCaster;
+int_t MomAbyssSealTurn;
+int_t MomAbyssWon;
+int_t MomAbyssChaosDeathPeace;
+
+int_f MomAbyssComputePlayerStage(int_t p)
+{
+    int_t s;
+    s = 0;
+    if (HasAdvance(p, AdvanceDB(ADVANCE_IRON_WORKING))
+        || HasAdvance(p, AdvanceDB(ADVANCE_MONARCHY))
+        || HasAdvance(p, AdvanceDB(ADVANCE_THEOLOGY))
+        || HasAdvance(p, AdvanceDB(ADVANCE_ELDRITCH_LORE))
+        || HasAdvance(p, AdvanceDB(ADVANCE_LIFE_LORE))
+        || HasAdvance(p, AdvanceDB(ADVANCE_CHAOS_LORE))
+        || HasAdvance(p, AdvanceDB(ADVANCE_NATURE_LORE))) {
+        s = 1;
+    }
+    if (HasAdvance(p, AdvanceDB(ADVANCE_FEUDALISM))
+        || HasAdvance(p, AdvanceDB(ADVANCE_CHIVALRY))
+        || HasAdvance(p, AdvanceDB(ADVANCE_LIFE_MAGE))
+        || HasAdvance(p, AdvanceDB(ADVANCE_CHAOS_MAGE))
+        || HasAdvance(p, AdvanceDB(ADVANCE_SORCERY_MAGE))
+        || HasAdvance(p, AdvanceDB(ADVANCE_NATURE_MAGE))
+        || HasAdvance(p, AdvanceDB(ADVANCE_DEATH_MAGE))) {
+        s = 2;
+    }
+    if (HasAdvance(p, AdvanceDB(ADVANCE_LIFE_WIZARD))
+        || HasAdvance(p, AdvanceDB(ADVANCE_CHAOS_WIZARD))
+        || HasAdvance(p, AdvanceDB(ADVANCE_SORCERY_WIZARD))
+        || HasAdvance(p, AdvanceDB(ADVANCE_NATURE_WIZARD))
+        || HasAdvance(p, AdvanceDB(ADVANCE_DEATH_WIZARD))) {
+        s = 3;
+    }
+    if (HasAdvance(p, AdvanceDB(ADVANCE_LIFE_MASTER))
+        || HasAdvance(p, AdvanceDB(ADVANCE_CHAOS_MASTER))
+        || HasAdvance(p, AdvanceDB(ADVANCE_SORCERY_MASTER))
+        || HasAdvance(p, AdvanceDB(ADVANCE_NATURE_MASTER))
+        || HasAdvance(p, AdvanceDB(ADVANCE_DEATH_MASTER))) {
+        s = 4;
+    }
+    return s;
+}
+
+HandleEvent(BeginTurn) 'MomAbyssStageTick' post {
+    int_t p;
+    int_t maxStage;
+    int_t pStage;
+    int_t prevStage;
+    int_t step;
+
+    p = player[0];
+    if (p < 1 || p > 5) {
+        return CONTINUE;
+    }
+
+    if (MomAbyssChaosDeathPeace == 0) {
+        MomAbyssChaosDeathPeace = 1;
+        if (IsPlayerAlive(4) && IsPlayerAlive(5)) {
+            ChangeDiplomaticState(4, 5);
+            ChangeDiplomaticState(5, 4);
+        }
+    }
+
+    prevStage = MomAbyssStage;
+    maxStage = MomAbyssStage;
+    for (p = 1; p <= 5; p = p + 1) {
+        pStage = MomAbyssComputePlayerStage(p);
+        if (pStage > maxStage) {
+            maxStage = pStage;
+        }
+    }
+    MomAbyssStage = maxStage;
+
+    if (MomAbyssSealed == 0) {
+        step = 0;
+        if (MomAbyssStage == 2) { step = 1; }
+        if (MomAbyssStage == 3) { step = 2; }
+        if (MomAbyssStage >= 4) { step = 3; }
+        MomAbyssPressure = MomAbyssPressure + step;
+    }
+
+    if (MomAbyssStage > prevStage && player[0] == g.player) {
+        if (MomAbyssStage == 1) { Message(g.player, 'MomMsgAbyssDiscovery'); }
+        if (MomAbyssStage == 2) { Message(g.player, 'MomMsgAbyssHeating'); }
+        if (MomAbyssStage == 3) { Message(g.player, 'MomMsgAbyssOverrun'); }
+        if (MomAbyssStage == 4) { Message(g.player, 'MomMsgAbyssBosses'); }
+    }
+}
+
+messagebox 'MomMsgAbyssDiscovery' {
+    Text(ID_MOM_MSG_ABYSS_DISCOVERY);
+    Button(ID_BUTTON_CLOSE) { Kill(); }
+}
+
+messagebox 'MomMsgAbyssHeating' {
+    Text(ID_MOM_MSG_ABYSS_HEATING);
+    Button(ID_BUTTON_CLOSE) { Kill(); }
+}
+
+messagebox 'MomMsgAbyssOverrun' {
+    Text(ID_MOM_MSG_ABYSS_OVERRUN);
+    Button(ID_BUTTON_CLOSE) { Kill(); }
+}
+
+messagebox 'MomMsgAbyssBosses' {
+    Text(ID_MOM_MSG_ABYSS_BOSSES);
+    Button(ID_BUTTON_CLOSE) { Kill(); }
+}

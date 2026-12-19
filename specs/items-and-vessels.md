@@ -12,7 +12,7 @@ description: 'Craftable items and discovered vessels (Lamps, Potions, Rings, Wan
 - :Scroll: is a city-built :Consumable: storing a fixed spell chosen at construction time (e.g. *Lightning*, *Fireball*), castable later at zero live mana cost (especially in the Abyss).
 - :Wand: is a city-built :MultiCharge: offensive :Vessel: (e.g. *Wand of Fireballs*, `3` charges), aimed via the targeting cursor (`PR #472`).
 - :Potion: is a city-built :Consumable: tactical/stack buff (*Healing*, *Poison*, *Greek Fire*, *Torches*).
-- :Ring: is a city-built persistent :Vessel: granting stack/unit stat bonuses (`PR #470` `AddStatModifier`).
+- :Ring: is a city-built persistent :Vessel: granting stack/unit stat bonuses (`PR #470` stat modifiers; the SLIC builtin the shipped `mom_items.slc` calls is `ModifyUnitStat`, present in the installed exe. `AddStatModifier` is not in the exe. PR #470 modifiers are not saved, so a ring's bonus must be re-applied after a load).
 
 ***requirements***
 

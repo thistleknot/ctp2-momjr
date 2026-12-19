@@ -7303,3 +7303,1481 @@ Conservation
 <c:245,240,225><h:0,0,0>A shed, a scale and an agreed price, at the point where two peoples find it easier to deal than to raid.
 [END]
 
+[UNIT_FLOATING_ISLAND_PREREQ]
+<c:245,240,225><h:0,0,0>Requires:
+<L:DATABASE_ADVANCES,ADVANCE_WARRIOR_CODE>Warrior Code<e>
+[END]
+
+[UNIT_FLOATING_ISLAND_STATISTICS]
+<c:245,240,225><h:0,0,0>Attack: {UnitDB(UnitRecord[0]).Attack / 100}
+Ranged: {UnitDB(UnitRecord[0]).ZBRangeAttack}
+Defense: {UnitDB(UnitRecord[0]).Defense / 100}
+Armor: {UnitDB(UnitRecord[0]).Armor / 100}
+Damage: {UnitDB(UnitRecord[0]).Firepower}
+Vision: {UnitDB(UnitRecord[0]).VisionRange}
+Movement: {UnitDB(UnitRecord[0]).MaxMovePoints / 10000}
+Max HP: {UnitDB(UnitRecord[0]).MaxHP}
+Costs: {UnitDB(UnitRecord[0]).ShieldCost}
+Upkeep: {UnitDB(UnitRecord[0]).ShieldHunger} Shields
+Food Hunger: {UnitDB(UnitRecord[0]).FoodHunger}
+[END]
+
+[UNIT_FLOATING_ISLAND_GAMEPLAY]
+<c:245,240,225><h:0,0,0>Floating Island: attack 0, defense 0, 47 hit points, firepower 1. Moves 2 tiles per turn and sees 2 tiles. Costs 150 production to build. Requires <L:DATABASE_ADVANCES,ADVANCE_SORCERY>Sorcery<e>.
+[END]
+
+[UNIT_FLOATING_ISLAND_HISTORICAL]
+<c:245,240,225><h:0,0,0>A noncombat air transport that carries up to eight land units across ocean tiles.
+[END]
+
+[UNIT_FLOATING_ISLAND_SUMMARY]
+<c:245,240,225><h:0,0,0>Summary of Floating Island.
+[END]
+
+[UNIT_SPRITES_PREREQ]
+<c:245,240,225><h:0,0,0>Requires:
+<L:DATABASE_ADVANCES,ADVANCE_NATURE_LORE>Nature Lore<e>
+[END]
+
+[UNIT_SPRITES_STATISTICS]
+<c:245,240,225><h:0,0,0>Attack: {UnitDB(UnitRecord[0]).Attack / 100}
+Ranged: {UnitDB(UnitRecord[0]).ZBRangeAttack}
+Defense: {UnitDB(UnitRecord[0]).Defense / 100}
+Armor: {UnitDB(UnitRecord[0]).Armor / 100}
+Damage: {UnitDB(UnitRecord[0]).Firepower}
+Vision: {UnitDB(UnitRecord[0]).VisionRange}
+Movement: {UnitDB(UnitRecord[0]).MaxMovePoints / 10000}
+Max HP: {UnitDB(UnitRecord[0]).MaxHP}
+Costs: {UnitDB(UnitRecord[0]).ShieldCost}
+Upkeep: {UnitDB(UnitRecord[0]).ShieldHunger} Shields
+Food Hunger: {UnitDB(UnitRecord[0]).FoodHunger}
+[END]
+
+[UNIT_SPRITES_GAMEPLAY]
+<c:245,240,225><h:0,0,0>Sprites: attack 12, defense 18, 20 hit points, firepower 1. Moves 2 tiles per turn and sees 2 tiles. Costs 150 production to build. Requires <L:DATABASE_ADVANCES,ADVANCE_NATURE_MAGIC>Nature Magic<e>.
+[END]
+
+[UNIT_SPRITES_HISTORICAL]
+<c:245,240,225><h:0,0,0>Spell-only unit; it cannot be built in cities. Source Sprites have four figures and Ranged Attack x4; these figures and repeated ranged attacks are not mechanically reproduced in CTP2.
+[END]
+
+[UNIT_SPRITES_SUMMARY]
+<c:245,240,225><h:0,0,0>Summary of Sprites.
+[END]
+
+[UNIT_DARK_DWARF_WARRIOR_PREREQ]
+<c:245,240,225><h:0,0,0>Requires:
+<L:DATABASE_ADVANCES,ADVANCE_IRON_WORKING>Iron Working<e>
+[END]
+
+[UNIT_DARK_DWARF_WARRIOR_STATISTICS]
+<c:245,240,225><h:0,0,0>Attack: {UnitDB(UnitRecord[0]).Attack / 100}
+Ranged: {UnitDB(UnitRecord[0]).ZBRangeAttack}
+Defense: {UnitDB(UnitRecord[0]).Defense / 100}
+Armor: {UnitDB(UnitRecord[0]).Armor / 100}
+Damage: {UnitDB(UnitRecord[0]).Firepower}
+Vision: {UnitDB(UnitRecord[0]).VisionRange}
+Movement: {UnitDB(UnitRecord[0]).MaxMovePoints / 10000}
+Max HP: {UnitDB(UnitRecord[0]).MaxHP}
+Costs: {UnitDB(UnitRecord[0]).ShieldCost}
+Upkeep: {UnitDB(UnitRecord[0]).ShieldHunger} Shields
+Food Hunger: {UnitDB(UnitRecord[0]).FoodHunger}
+[END]
+
+[UNIT_DARK_DWARF_WARRIOR_GAMEPLAY]
+<c:245,240,225><h:0,0,0>Dark Dwarf Warrior: attack 29, defense 31, 26 hit points, firepower 1. Moves 1 tile per turn and sees 2 tiles. Costs 590 production to build. Requires <L:DATABASE_ADVANCES,ADVANCE_IRON_WORKING>Iron Working<e>. This unit can entrench for a defensive bonus, can expel enemy units without killing them, can pillage tile improvements, can raid trade routes and exerts martial law in a city.
+[END]
+
+[UNIT_DARK_DWARF_WARRIOR_HISTORICAL]
+<c:245,240,225><h:0,0,0>This unit is part of the Master of Magic roster.
+[END]
+
+[UNIT_DARK_DWARF_WARRIOR_SUMMARY]
+<c:245,240,225><h:0,0,0>Summary of Dark Dwarf Warrior.
+[END]
+
+[UNIT_DARK_DWARF_CROSSBOW_PREREQ]
+<c:245,240,225><h:0,0,0>Requires:
+<L:DATABASE_ADVANCES,ADVANCE_MASONRY>Masonry<e>
+[END]
+
+[UNIT_DARK_DWARF_CROSSBOW_STATISTICS]
+<c:245,240,225><h:0,0,0>Attack: {UnitDB(UnitRecord[0]).Attack / 100}
+Ranged: {UnitDB(UnitRecord[0]).ZBRangeAttack}
+Defense: {UnitDB(UnitRecord[0]).Defense / 100}
+Armor: {UnitDB(UnitRecord[0]).Armor / 100}
+Damage: {UnitDB(UnitRecord[0]).Firepower}
+Vision: {UnitDB(UnitRecord[0]).VisionRange}
+Movement: {UnitDB(UnitRecord[0]).MaxMovePoints / 10000}
+Max HP: {UnitDB(UnitRecord[0]).MaxHP}
+Costs: {UnitDB(UnitRecord[0]).ShieldCost}
+Upkeep: {UnitDB(UnitRecord[0]).ShieldHunger} Shields
+Food Hunger: {UnitDB(UnitRecord[0]).FoodHunger}
+[END]
+
+[UNIT_DARK_DWARF_CROSSBOW_GAMEPLAY]
+<c:245,240,225><h:0,0,0>Dark Dwarf Crossbow: attack 19, defense 13, 20 hit points, firepower 2. Moves 1 tile per turn and sees 2 tiles. Costs 270 production to build. Requires <L:DATABASE_ADVANCES,ADVANCE_MASONRY>Masonry<e>. This unit can entrench for a defensive bonus, can expel enemy units without killing them, can pillage tile improvements, can raid trade routes and exerts martial law in a city.
+[END]
+
+[UNIT_DARK_DWARF_CROSSBOW_HISTORICAL]
+<c:245,240,225><h:0,0,0>This unit is part of the Master of Magic roster.
+[END]
+
+[UNIT_DARK_DWARF_CROSSBOW_SUMMARY]
+<c:245,240,225><h:0,0,0>Summary of Dark Dwarf Crossbow.
+[END]
+
+[UNIT_DARK_DWARF_RUNESMITH_PREREQ]
+<c:245,240,225><h:0,0,0>Requires:
+<L:DATABASE_ADVANCES,ADVANCE_THAUMATURGY>Thaumaturgy<e>
+[END]
+
+[UNIT_DARK_DWARF_RUNESMITH_STATISTICS]
+<c:245,240,225><h:0,0,0>Attack: {UnitDB(UnitRecord[0]).Attack / 100}
+Ranged: {UnitDB(UnitRecord[0]).ZBRangeAttack}
+Defense: {UnitDB(UnitRecord[0]).Defense / 100}
+Armor: {UnitDB(UnitRecord[0]).Armor / 100}
+Damage: {UnitDB(UnitRecord[0]).Firepower}
+Vision: {UnitDB(UnitRecord[0]).VisionRange}
+Movement: {UnitDB(UnitRecord[0]).MaxMovePoints / 10000}
+Max HP: {UnitDB(UnitRecord[0]).MaxHP}
+Costs: {UnitDB(UnitRecord[0]).ShieldCost}
+Upkeep: {UnitDB(UnitRecord[0]).ShieldHunger} Shields
+Food Hunger: {UnitDB(UnitRecord[0]).FoodHunger}
+[END]
+
+[UNIT_DARK_DWARF_RUNESMITH_GAMEPLAY]
+<c:245,240,225><h:0,0,0>Dark Dwarf Runesmith: attack 40, defense 46, 26 hit points, firepower 1. Moves 1 tile per turn and sees 2 tiles. Costs 2610 production to build. Requires <L:DATABASE_ADVANCES,ADVANCE_THAUMATURGY>Thaumaturgy<e>. This unit can entrench for a defensive bonus, can expel enemy units without killing them, can pillage tile improvements, can raid trade routes and exerts martial law in a city.
+[END]
+
+[UNIT_DARK_DWARF_RUNESMITH_HISTORICAL]
+<c:245,240,225><h:0,0,0>This unit is part of the Master of Magic roster.
+[END]
+
+[UNIT_DARK_DWARF_RUNESMITH_SUMMARY]
+<c:245,240,225><h:0,0,0>Summary of Dark Dwarf Runesmith.
+[END]
+
+[UNIT_WEREWOLF_PREREQ]
+<c:245,240,225><h:0,0,0>Requires:
+<L:DATABASE_ADVANCES,ADVANCE_WARRIOR_CODE>Warrior Code<e>
+[END]
+
+[UNIT_WEREWOLF_STATISTICS]
+<c:245,240,225><h:0,0,0>Attack: {UnitDB(UnitRecord[0]).Attack / 100}
+Ranged: {UnitDB(UnitRecord[0]).ZBRangeAttack}
+Defense: {UnitDB(UnitRecord[0]).Defense / 100}
+Armor: {UnitDB(UnitRecord[0]).Armor / 100}
+Damage: {UnitDB(UnitRecord[0]).Firepower}
+Vision: {UnitDB(UnitRecord[0]).VisionRange}
+Movement: {UnitDB(UnitRecord[0]).MaxMovePoints / 10000}
+Max HP: {UnitDB(UnitRecord[0]).MaxHP}
+Costs: {UnitDB(UnitRecord[0]).ShieldCost}
+Upkeep: {UnitDB(UnitRecord[0]).ShieldHunger} Shields
+Food Hunger: {UnitDB(UnitRecord[0]).FoodHunger}
+[END]
+
+[UNIT_WEREWOLF_GAMEPLAY]
+<c:245,240,225><h:0,0,0>Werewolf: attack 42, defense 35, 41 hit points, firepower 1. Moves 2 tiles per turn and sees 2 tiles. Costs 340 production to build. Requires <L:DATABASE_ADVANCES,ADVANCE_CHAOS_ADEPT>Chaos Adept<e>. This unit can entrench for a defensive bonus, can expel enemy units without killing them, can pillage tile improvements, can raid trade routes and exerts martial law in a city.
+[END]
+
+[UNIT_WEREWOLF_HISTORICAL]
+<c:245,240,225><h:0,0,0>This unit is part of the Master of Magic roster.
+[END]
+
+[UNIT_WEREWOLF_SUMMARY]
+<c:245,240,225><h:0,0,0>Summary of Werewolf.
+[END]
+
+[UNIT_DARK_QUEEN_PREREQ]
+<c:245,240,225><h:0,0,0>Requires:
+<L:DATABASE_ADVANCES,ADVANCE_WARRIOR_CODE>Warrior Code<e>
+[END]
+
+[UNIT_DARK_QUEEN_STATISTICS]
+<c:245,240,225><h:0,0,0>Attack: {UnitDB(UnitRecord[0]).Attack / 100}
+Ranged: {UnitDB(UnitRecord[0]).ZBRangeAttack}
+Defense: {UnitDB(UnitRecord[0]).Defense / 100}
+Armor: {UnitDB(UnitRecord[0]).Armor / 100}
+Damage: {UnitDB(UnitRecord[0]).Firepower}
+Vision: {UnitDB(UnitRecord[0]).VisionRange}
+Movement: {UnitDB(UnitRecord[0]).MaxMovePoints / 10000}
+Max HP: {UnitDB(UnitRecord[0]).MaxHP}
+Costs: {UnitDB(UnitRecord[0]).ShieldCost}
+Upkeep: {UnitDB(UnitRecord[0]).ShieldHunger} Shields
+Food Hunger: {UnitDB(UnitRecord[0]).FoodHunger}
+[END]
+
+[UNIT_DARK_QUEEN_GAMEPLAY]
+<c:245,240,225><h:0,0,0>Dark Queen: attack 69, defense 100, 58 hit points, firepower 2. Moves 2 tiles per turn and sees 2 tiles. Costs 500 production to build. Requires <L:DATABASE_ADVANCES,ADVANCE_CHAOS_MAGE>Chaos Mage<e>. This unit can entrench for a defensive bonus, can expel enemy units without killing them, can pillage tile improvements, can raid trade routes and exerts martial law in a city.
+[END]
+
+[UNIT_DARK_QUEEN_HISTORICAL]
+<c:245,240,225><h:0,0,0>This unit is part of the Master of Magic roster.
+[END]
+
+[UNIT_DARK_QUEEN_SUMMARY]
+<c:245,240,225><h:0,0,0>Summary of Dark Queen.
+[END]
+
+[UNIT_POTION_HEALING_PREREQ]
+<c:245,240,225><h:0,0,0>Requires:
+Crafted magic item.
+[END]
+
+[UNIT_POTION_HEALING_STATISTICS]
+<c:245,240,225><h:0,0,0>Attack: 0
+Defense: 0
+[END]
+
+[UNIT_POTION_HEALING_GAMEPLAY]
+<c:245,240,225><h:0,0,0>Potion Healing: a deployable magic item.
+[END]
+
+[UNIT_POTION_HEALING_HISTORICAL]
+<c:245,240,225><h:0,0,0>Potion Healing: a deployable magic item.
+[END]
+
+[UNIT_POTION_HEALING_SUMMARY]
+<c:245,240,225><h:0,0,0>Summary of Potion Healing.
+[END]
+
+[UNIT_POTION_POISON_PREREQ]
+<c:245,240,225><h:0,0,0>Requires:
+Crafted magic item.
+[END]
+
+[UNIT_POTION_POISON_STATISTICS]
+<c:245,240,225><h:0,0,0>Attack: 0
+Defense: 0
+[END]
+
+[UNIT_POTION_POISON_GAMEPLAY]
+<c:245,240,225><h:0,0,0>Potion Poison: a deployable magic item.
+[END]
+
+[UNIT_POTION_POISON_HISTORICAL]
+<c:245,240,225><h:0,0,0>Potion Poison: a deployable magic item.
+[END]
+
+[UNIT_POTION_POISON_SUMMARY]
+<c:245,240,225><h:0,0,0>Summary of Potion Poison.
+[END]
+
+[UNIT_POTION_GREEK_FIRE_PREREQ]
+<c:245,240,225><h:0,0,0>Requires:
+Crafted magic item.
+[END]
+
+[UNIT_POTION_GREEK_FIRE_STATISTICS]
+<c:245,240,225><h:0,0,0>Attack: 0
+Defense: 0
+[END]
+
+[UNIT_POTION_GREEK_FIRE_GAMEPLAY]
+<c:245,240,225><h:0,0,0>Potion Greek Fire: a deployable magic item.
+[END]
+
+[UNIT_POTION_GREEK_FIRE_HISTORICAL]
+<c:245,240,225><h:0,0,0>Potion Greek Fire: a deployable magic item.
+[END]
+
+[UNIT_POTION_GREEK_FIRE_SUMMARY]
+<c:245,240,225><h:0,0,0>Summary of Potion Greek Fire.
+[END]
+
+[UNIT_POTION_TORCH_PREREQ]
+<c:245,240,225><h:0,0,0>Requires:
+Crafted magic item.
+[END]
+
+[UNIT_POTION_TORCH_STATISTICS]
+<c:245,240,225><h:0,0,0>Attack: 0
+Defense: 0
+[END]
+
+[UNIT_POTION_TORCH_GAMEPLAY]
+<c:245,240,225><h:0,0,0>Potion Torch: a deployable magic item.
+[END]
+
+[UNIT_POTION_TORCH_HISTORICAL]
+<c:245,240,225><h:0,0,0>Potion Torch: a deployable magic item.
+[END]
+
+[UNIT_POTION_TORCH_SUMMARY]
+<c:245,240,225><h:0,0,0>Summary of Potion Torch.
+[END]
+
+[UNIT_RING_MIGHT_PREREQ]
+<c:245,240,225><h:0,0,0>Requires:
+Crafted magic item.
+[END]
+
+[UNIT_RING_MIGHT_STATISTICS]
+<c:245,240,225><h:0,0,0>Attack: 0
+Defense: 0
+[END]
+
+[UNIT_RING_MIGHT_GAMEPLAY]
+<c:245,240,225><h:0,0,0>Ring Might: a deployable magic item.
+[END]
+
+[UNIT_RING_MIGHT_HISTORICAL]
+<c:245,240,225><h:0,0,0>Ring Might: a deployable magic item.
+[END]
+
+[UNIT_RING_MIGHT_SUMMARY]
+<c:245,240,225><h:0,0,0>Summary of Ring Might.
+[END]
+
+[UNIT_WAND_FIREBALLS_PREREQ]
+<c:245,240,225><h:0,0,0>Requires:
+Crafted magic item.
+[END]
+
+[UNIT_WAND_FIREBALLS_STATISTICS]
+<c:245,240,225><h:0,0,0>Attack: 0
+Defense: 0
+[END]
+
+[UNIT_WAND_FIREBALLS_GAMEPLAY]
+<c:245,240,225><h:0,0,0>Wand Fireballs: a deployable magic item.
+[END]
+
+[UNIT_WAND_FIREBALLS_HISTORICAL]
+<c:245,240,225><h:0,0,0>Wand Fireballs: a deployable magic item.
+[END]
+
+[UNIT_WAND_FIREBALLS_SUMMARY]
+<c:245,240,225><h:0,0,0>Summary of Wand Fireballs.
+[END]
+
+[UNIT_SCROLL_FIREBALL_PREREQ]
+<c:245,240,225><h:0,0,0>Requires:
+Crafted magic item.
+[END]
+
+[UNIT_SCROLL_FIREBALL_STATISTICS]
+<c:245,240,225><h:0,0,0>Attack: 0
+Defense: 0
+[END]
+
+[UNIT_SCROLL_FIREBALL_GAMEPLAY]
+<c:245,240,225><h:0,0,0>Scroll Fireball: a deployable magic item.
+[END]
+
+[UNIT_SCROLL_FIREBALL_HISTORICAL]
+<c:245,240,225><h:0,0,0>Scroll Fireball: a deployable magic item.
+[END]
+
+[UNIT_SCROLL_FIREBALL_SUMMARY]
+<c:245,240,225><h:0,0,0>Summary of Scroll Fireball.
+[END]
+
+[UNIT_SCROLL_LIGHTNING_PREREQ]
+<c:245,240,225><h:0,0,0>Requires:
+Crafted magic item.
+[END]
+
+[UNIT_SCROLL_LIGHTNING_STATISTICS]
+<c:245,240,225><h:0,0,0>Attack: 0
+Defense: 0
+[END]
+
+[UNIT_SCROLL_LIGHTNING_GAMEPLAY]
+<c:245,240,225><h:0,0,0>Scroll Lightning: a deployable magic item.
+[END]
+
+[UNIT_SCROLL_LIGHTNING_HISTORICAL]
+<c:245,240,225><h:0,0,0>Scroll Lightning: a deployable magic item.
+[END]
+
+[UNIT_SCROLL_LIGHTNING_SUMMARY]
+<c:245,240,225><h:0,0,0>Summary of Scroll Lightning.
+[END]
+
+[UNIT_HERO_AERIE_THE_ILLUSIONIST_PREREQ]
+<c:245,240,225><h:0,0,0>Requires:
+<L:DATABASE_ADVANCES,ADVANCE_WARRIOR_CODE>Warrior Code<e>
+[END]
+
+[UNIT_HERO_AERIE_THE_ILLUSIONIST_STATISTICS]
+<c:245,240,225><h:0,0,0>Attack: {UnitDB(UnitRecord[0]).Attack / 100}
+Ranged: {UnitDB(UnitRecord[0]).ZBRangeAttack}
+Defense: {UnitDB(UnitRecord[0]).Defense / 100}
+Armor: {UnitDB(UnitRecord[0]).Armor / 100}
+Damage: {UnitDB(UnitRecord[0]).Firepower}
+Vision: {UnitDB(UnitRecord[0]).VisionRange}
+Movement: {UnitDB(UnitRecord[0]).MaxMovePoints / 10000}
+Max HP: {UnitDB(UnitRecord[0]).MaxHP}
+Costs: {UnitDB(UnitRecord[0]).ShieldCost}
+Upkeep: {UnitDB(UnitRecord[0]).ShieldHunger} Shields
+Food Hunger: {UnitDB(UnitRecord[0]).FoodHunger}
+[END]
+
+[UNIT_HERO_AERIE_THE_ILLUSIONIST_GAMEPLAY]
+<c:245,240,225><h:0,0,0>Hero Aerie The Illusionist: attack 23, defense 35, 73 hit points, firepower 2. Moves 2 tiles per turn and sees 2 tiles. Costs 740 production to build. Requires <L:DATABASE_ADVANCES,ADVANCE_SORCERY_WIZARD>Sorcery Wizard<e>. This unit can entrench for a defensive bonus, can expel enemy units without killing them, can pillage tile improvements, can raid trade routes and exerts martial law in a city.
+[END]
+
+[UNIT_HERO_AERIE_THE_ILLUSIONIST_HISTORICAL]
+<c:245,240,225><h:0,0,0>This unit is part of the Master of Magic roster.
+[END]
+
+[UNIT_HERO_AERIE_THE_ILLUSIONIST_SUMMARY]
+<c:245,240,225><h:0,0,0>Summary of Hero Aerie The Illusionist.
+[END]
+
+[UNIT_HERO_ALORRA_THE_ELVEN_ARCHER_PREREQ]
+<c:245,240,225><h:0,0,0>Requires:
+<L:DATABASE_ADVANCES,ADVANCE_WARRIOR_CODE>Warrior Code<e>
+[END]
+
+[UNIT_HERO_ALORRA_THE_ELVEN_ARCHER_STATISTICS]
+<c:245,240,225><h:0,0,0>Attack: {UnitDB(UnitRecord[0]).Attack / 100}
+Ranged: {UnitDB(UnitRecord[0]).ZBRangeAttack}
+Defense: {UnitDB(UnitRecord[0]).Defense / 100}
+Armor: {UnitDB(UnitRecord[0]).Armor / 100}
+Damage: {UnitDB(UnitRecord[0]).Firepower}
+Vision: {UnitDB(UnitRecord[0]).VisionRange}
+Movement: {UnitDB(UnitRecord[0]).MaxMovePoints / 10000}
+Max HP: {UnitDB(UnitRecord[0]).MaxHP}
+Costs: {UnitDB(UnitRecord[0]).ShieldCost}
+Upkeep: {UnitDB(UnitRecord[0]).ShieldHunger} Shields
+Food Hunger: {UnitDB(UnitRecord[0]).FoodHunger}
+[END]
+
+[UNIT_HERO_ALORRA_THE_ELVEN_ARCHER_GAMEPLAY]
+<c:245,240,225><h:0,0,0>Hero Alorra The Elven Archer: attack 30, defense 59, 73 hit points, firepower 2. Moves 2 tiles per turn and sees 2 tiles. Costs 740 production to build. Requires <L:DATABASE_ADVANCES,ADVANCE_NATURE_WIZARD>Nature Wizard<e>. This unit can entrench for a defensive bonus, can expel enemy units without killing them, can pillage tile improvements, can raid trade routes and exerts martial law in a city.
+[END]
+
+[UNIT_HERO_ALORRA_THE_ELVEN_ARCHER_HISTORICAL]
+<c:245,240,225><h:0,0,0>This unit is part of the Master of Magic roster.
+[END]
+
+[UNIT_HERO_ALORRA_THE_ELVEN_ARCHER_SUMMARY]
+<c:245,240,225><h:0,0,0>Summary of Hero Alorra The Elven Archer.
+[END]
+
+[UNIT_HERO_AUREUS_THE_GOLDEN_ONE_PREREQ]
+<c:245,240,225><h:0,0,0>Requires:
+<L:DATABASE_ADVANCES,ADVANCE_WARRIOR_CODE>Warrior Code<e>
+[END]
+
+[UNIT_HERO_AUREUS_THE_GOLDEN_ONE_STATISTICS]
+<c:245,240,225><h:0,0,0>Attack: {UnitDB(UnitRecord[0]).Attack / 100}
+Ranged: {UnitDB(UnitRecord[0]).ZBRangeAttack}
+Defense: {UnitDB(UnitRecord[0]).Defense / 100}
+Armor: {UnitDB(UnitRecord[0]).Armor / 100}
+Damage: {UnitDB(UnitRecord[0]).Firepower}
+Vision: {UnitDB(UnitRecord[0]).VisionRange}
+Movement: {UnitDB(UnitRecord[0]).MaxMovePoints / 10000}
+Max HP: {UnitDB(UnitRecord[0]).MaxHP}
+Costs: {UnitDB(UnitRecord[0]).ShieldCost}
+Upkeep: {UnitDB(UnitRecord[0]).ShieldHunger} Shields
+Food Hunger: {UnitDB(UnitRecord[0]).FoodHunger}
+[END]
+
+[UNIT_HERO_AUREUS_THE_GOLDEN_ONE_GAMEPLAY]
+<c:245,240,225><h:0,0,0>Hero Aureus The Golden One: attack 36, defense 59, 73 hit points, firepower 2. Moves 2 tiles per turn and sees 2 tiles. Costs 390 production to build. Requires <L:DATABASE_ADVANCES,ADVANCE_SORCERY_MAGE>Sorcery Mage<e>. This unit can entrench for a defensive bonus, can expel enemy units without killing them, can pillage tile improvements, can raid trade routes and exerts martial law in a city.
+[END]
+
+[UNIT_HERO_AUREUS_THE_GOLDEN_ONE_HISTORICAL]
+<c:245,240,225><h:0,0,0>This unit is part of the Master of Magic roster.
+[END]
+
+[UNIT_HERO_AUREUS_THE_GOLDEN_ONE_SUMMARY]
+<c:245,240,225><h:0,0,0>Summary of Hero Aureus The Golden One.
+[END]
+
+[UNIT_HERO_B_SHAN_THE_DERVISH_PREREQ]
+<c:245,240,225><h:0,0,0>Requires:
+<L:DATABASE_ADVANCES,ADVANCE_WARRIOR_CODE>Warrior Code<e>
+[END]
+
+[UNIT_HERO_B_SHAN_THE_DERVISH_STATISTICS]
+<c:245,240,225><h:0,0,0>Attack: {UnitDB(UnitRecord[0]).Attack / 100}
+Ranged: {UnitDB(UnitRecord[0]).ZBRangeAttack}
+Defense: {UnitDB(UnitRecord[0]).Defense / 100}
+Armor: {UnitDB(UnitRecord[0]).Armor / 100}
+Damage: {UnitDB(UnitRecord[0]).Firepower}
+Vision: {UnitDB(UnitRecord[0]).VisionRange}
+Movement: {UnitDB(UnitRecord[0]).MaxMovePoints / 10000}
+Max HP: {UnitDB(UnitRecord[0]).MaxHP}
+Costs: {UnitDB(UnitRecord[0]).ShieldCost}
+Upkeep: {UnitDB(UnitRecord[0]).ShieldHunger} Shields
+Food Hunger: {UnitDB(UnitRecord[0]).FoodHunger}
+[END]
+
+[UNIT_HERO_B_SHAN_THE_DERVISH_GAMEPLAY]
+<c:245,240,225><h:0,0,0>Hero B Shan The Dervish: attack 23, defense 35, 73 hit points, firepower 2. Moves 2 tiles per turn and sees 2 tiles. Costs 290 production to build. Requires <L:DATABASE_ADVANCES,ADVANCE_SORCERY_ADEPT>Sorcery Adept<e>. This unit can entrench for a defensive bonus, can expel enemy units without killing them, can pillage tile improvements, can raid trade routes and exerts martial law in a city.
+[END]
+
+[UNIT_HERO_B_SHAN_THE_DERVISH_HISTORICAL]
+<c:245,240,225><h:0,0,0>This unit is part of the Master of Magic roster.
+[END]
+
+[UNIT_HERO_B_SHAN_THE_DERVISH_SUMMARY]
+<c:245,240,225><h:0,0,0>Summary of Hero B Shan The Dervish.
+[END]
+
+[UNIT_HERO_BAHGTRU_THE_ORC_WARRIOR_PREREQ]
+<c:245,240,225><h:0,0,0>Requires:
+<L:DATABASE_ADVANCES,ADVANCE_WARRIOR_CODE>Warrior Code<e>
+[END]
+
+[UNIT_HERO_BAHGTRU_THE_ORC_WARRIOR_STATISTICS]
+<c:245,240,225><h:0,0,0>Attack: {UnitDB(UnitRecord[0]).Attack / 100}
+Ranged: {UnitDB(UnitRecord[0]).ZBRangeAttack}
+Defense: {UnitDB(UnitRecord[0]).Defense / 100}
+Armor: {UnitDB(UnitRecord[0]).Armor / 100}
+Damage: {UnitDB(UnitRecord[0]).Firepower}
+Vision: {UnitDB(UnitRecord[0]).VisionRange}
+Movement: {UnitDB(UnitRecord[0]).MaxMovePoints / 10000}
+Max HP: {UnitDB(UnitRecord[0]).MaxHP}
+Costs: {UnitDB(UnitRecord[0]).ShieldCost}
+Upkeep: {UnitDB(UnitRecord[0]).ShieldHunger} Shields
+Food Hunger: {UnitDB(UnitRecord[0]).FoodHunger}
+[END]
+
+[UNIT_HERO_BAHGTRU_THE_ORC_WARRIOR_GAMEPLAY]
+<c:245,240,225><h:0,0,0>Hero Bahgtru The Orc Warrior: attack 36, defense 35, 73 hit points, firepower 2. Moves 2 tiles per turn and sees 2 tiles. Costs 290 production to build. Requires <L:DATABASE_ADVANCES,ADVANCE_CHAOS_ADEPT>Chaos Adept<e>. This unit can entrench for a defensive bonus, can expel enemy units without killing them, can pillage tile improvements, can raid trade routes and exerts martial law in a city.
+[END]
+
+[UNIT_HERO_BAHGTRU_THE_ORC_WARRIOR_HISTORICAL]
+<c:245,240,225><h:0,0,0>This unit is part of the Master of Magic roster.
+[END]
+
+[UNIT_HERO_BAHGTRU_THE_ORC_WARRIOR_SUMMARY]
+<c:245,240,225><h:0,0,0>Summary of Hero Bahgtru The Orc Warrior.
+[END]
+
+[UNIT_HERO_BRAX_THE_DWARF_PREREQ]
+<c:245,240,225><h:0,0,0>Requires:
+<L:DATABASE_ADVANCES,ADVANCE_WARRIOR_CODE>Warrior Code<e>
+[END]
+
+[UNIT_HERO_BRAX_THE_DWARF_STATISTICS]
+<c:245,240,225><h:0,0,0>Attack: {UnitDB(UnitRecord[0]).Attack / 100}
+Ranged: {UnitDB(UnitRecord[0]).ZBRangeAttack}
+Defense: {UnitDB(UnitRecord[0]).Defense / 100}
+Armor: {UnitDB(UnitRecord[0]).Armor / 100}
+Damage: {UnitDB(UnitRecord[0]).Firepower}
+Vision: {UnitDB(UnitRecord[0]).VisionRange}
+Movement: {UnitDB(UnitRecord[0]).MaxMovePoints / 10000}
+Max HP: {UnitDB(UnitRecord[0]).MaxHP}
+Costs: {UnitDB(UnitRecord[0]).ShieldCost}
+Upkeep: {UnitDB(UnitRecord[0]).ShieldHunger} Shields
+Food Hunger: {UnitDB(UnitRecord[0]).FoodHunger}
+[END]
+
+[UNIT_HERO_BRAX_THE_DWARF_GAMEPLAY]
+<c:245,240,225><h:0,0,0>Hero Brax The Dwarf: attack 40, defense 15, 58 hit points, firepower 2. Moves 2 tiles per turn and sees 2 tiles. Costs 290 production to build. Requires <L:DATABASE_ADVANCES,ADVANCE_WARRIOR_CODE>Warrior Code<e>. This unit can entrench for a defensive bonus, can expel enemy units without killing them, can pillage tile improvements, can raid trade routes and exerts martial law in a city.
+[END]
+
+[UNIT_HERO_BRAX_THE_DWARF_HISTORICAL]
+<c:245,240,225><h:0,0,0>This unit is part of the Master of Magic roster.
+[END]
+
+[UNIT_HERO_BRAX_THE_DWARF_SUMMARY]
+<c:245,240,225><h:0,0,0>Summary of Hero Brax The Dwarf.
+[END]
+
+[UNIT_HERO_DETH_STRYKE_THE_SWORDSMAN_PREREQ]
+<c:245,240,225><h:0,0,0>Requires:
+<L:DATABASE_ADVANCES,ADVANCE_WARRIOR_CODE>Warrior Code<e>
+[END]
+
+[UNIT_HERO_DETH_STRYKE_THE_SWORDSMAN_STATISTICS]
+<c:245,240,225><h:0,0,0>Attack: {UnitDB(UnitRecord[0]).Attack / 100}
+Ranged: {UnitDB(UnitRecord[0]).ZBRangeAttack}
+Defense: {UnitDB(UnitRecord[0]).Defense / 100}
+Armor: {UnitDB(UnitRecord[0]).Armor / 100}
+Damage: {UnitDB(UnitRecord[0]).Firepower}
+Vision: {UnitDB(UnitRecord[0]).VisionRange}
+Movement: {UnitDB(UnitRecord[0]).MaxMovePoints / 10000}
+Max HP: {UnitDB(UnitRecord[0]).MaxHP}
+Costs: {UnitDB(UnitRecord[0]).ShieldCost}
+Upkeep: {UnitDB(UnitRecord[0]).ShieldHunger} Shields
+Food Hunger: {UnitDB(UnitRecord[0]).FoodHunger}
+[END]
+
+[UNIT_HERO_DETH_STRYKE_THE_SWORDSMAN_GAMEPLAY]
+<c:245,240,225><h:0,0,0>Hero Deth Stryke The Swordsman: attack 36, defense 47, 73 hit points, firepower 2. Moves 2 tiles per turn and sees 2 tiles. Costs 740 production to build. Requires <L:DATABASE_ADVANCES,ADVANCE_DEATH_WIZARD>Death Wizard<e>. This unit can entrench for a defensive bonus, can expel enemy units without killing them, can pillage tile improvements, can raid trade routes and exerts martial law in a city.
+[END]
+
+[UNIT_HERO_DETH_STRYKE_THE_SWORDSMAN_HISTORICAL]
+<c:245,240,225><h:0,0,0>This unit is part of the Master of Magic roster.
+[END]
+
+[UNIT_HERO_DETH_STRYKE_THE_SWORDSMAN_SUMMARY]
+<c:245,240,225><h:0,0,0>Summary of Hero Deth Stryke The Swordsman.
+[END]
+
+[UNIT_HERO_ELANA_THE_PRIESTESS_PREREQ]
+<c:245,240,225><h:0,0,0>Requires:
+<L:DATABASE_ADVANCES,ADVANCE_WARRIOR_CODE>Warrior Code<e>
+[END]
+
+[UNIT_HERO_ELANA_THE_PRIESTESS_STATISTICS]
+<c:245,240,225><h:0,0,0>Attack: {UnitDB(UnitRecord[0]).Attack / 100}
+Ranged: {UnitDB(UnitRecord[0]).ZBRangeAttack}
+Defense: {UnitDB(UnitRecord[0]).Defense / 100}
+Armor: {UnitDB(UnitRecord[0]).Armor / 100}
+Damage: {UnitDB(UnitRecord[0]).Firepower}
+Vision: {UnitDB(UnitRecord[0]).VisionRange}
+Movement: {UnitDB(UnitRecord[0]).MaxMovePoints / 10000}
+Max HP: {UnitDB(UnitRecord[0]).MaxHP}
+Costs: {UnitDB(UnitRecord[0]).ShieldCost}
+Upkeep: {UnitDB(UnitRecord[0]).ShieldHunger} Shields
+Food Hunger: {UnitDB(UnitRecord[0]).FoodHunger}
+[END]
+
+[UNIT_HERO_ELANA_THE_PRIESTESS_GAMEPLAY]
+<c:245,240,225><h:0,0,0>Hero Elana The Priestess: attack 23, defense 47, 73 hit points, firepower 2. Moves 2 tiles per turn and sees 2 tiles. Costs 740 production to build. Requires <L:DATABASE_ADVANCES,ADVANCE_LIFE_WIZARD>Life Wizard<e>. This unit can entrench for a defensive bonus, can expel enemy units without killing them, can pillage tile improvements, can raid trade routes and exerts martial law in a city.
+[END]
+
+[UNIT_HERO_ELANA_THE_PRIESTESS_HISTORICAL]
+<c:245,240,225><h:0,0,0>This unit is part of the Master of Magic roster.
+[END]
+
+[UNIT_HERO_ELANA_THE_PRIESTESS_SUMMARY]
+<c:245,240,225><h:0,0,0>Summary of Hero Elana The Priestess.
+[END]
+
+[UNIT_HERO_FANG_THE_DRACONIAN_PREREQ]
+<c:245,240,225><h:0,0,0>Requires:
+<L:DATABASE_ADVANCES,ADVANCE_WARRIOR_CODE>Warrior Code<e>
+[END]
+
+[UNIT_HERO_FANG_THE_DRACONIAN_STATISTICS]
+<c:245,240,225><h:0,0,0>Attack: {UnitDB(UnitRecord[0]).Attack / 100}
+Ranged: {UnitDB(UnitRecord[0]).ZBRangeAttack}
+Defense: {UnitDB(UnitRecord[0]).Defense / 100}
+Armor: {UnitDB(UnitRecord[0]).Armor / 100}
+Damage: {UnitDB(UnitRecord[0]).Firepower}
+Vision: {UnitDB(UnitRecord[0]).VisionRange}
+Movement: {UnitDB(UnitRecord[0]).MaxMovePoints / 10000}
+Max HP: {UnitDB(UnitRecord[0]).MaxHP}
+Costs: {UnitDB(UnitRecord[0]).ShieldCost}
+Upkeep: {UnitDB(UnitRecord[0]).ShieldHunger} Shields
+Food Hunger: {UnitDB(UnitRecord[0]).FoodHunger}
+[END]
+
+[UNIT_HERO_FANG_THE_DRACONIAN_GAMEPLAY]
+<c:245,240,225><h:0,0,0>Hero Fang The Draconian: attack 42, defense 47, 73 hit points, firepower 2. Moves 2 tiles per turn and sees 2 tiles. Costs 390 production to build. Requires <L:DATABASE_ADVANCES,ADVANCE_SORCERY_MAGE>Sorcery Mage<e>. This unit can entrench for a defensive bonus, can expel enemy units without killing them, can pillage tile improvements, can raid trade routes and exerts martial law in a city.
+[END]
+
+[UNIT_HERO_FANG_THE_DRACONIAN_HISTORICAL]
+<c:245,240,225><h:0,0,0>This unit is part of the Master of Magic roster.
+[END]
+
+[UNIT_HERO_FANG_THE_DRACONIAN_SUMMARY]
+<c:245,240,225><h:0,0,0>Summary of Hero Fang The Draconian.
+[END]
+
+[UNIT_HERO_GREYFAIRER_THE_DRUID_PREREQ]
+<c:245,240,225><h:0,0,0>Requires:
+<L:DATABASE_ADVANCES,ADVANCE_WARRIOR_CODE>Warrior Code<e>
+[END]
+
+[UNIT_HERO_GREYFAIRER_THE_DRUID_STATISTICS]
+<c:245,240,225><h:0,0,0>Attack: {UnitDB(UnitRecord[0]).Attack / 100}
+Ranged: {UnitDB(UnitRecord[0]).ZBRangeAttack}
+Defense: {UnitDB(UnitRecord[0]).Defense / 100}
+Armor: {UnitDB(UnitRecord[0]).Armor / 100}
+Damage: {UnitDB(UnitRecord[0]).Firepower}
+Vision: {UnitDB(UnitRecord[0]).VisionRange}
+Movement: {UnitDB(UnitRecord[0]).MaxMovePoints / 10000}
+Max HP: {UnitDB(UnitRecord[0]).MaxHP}
+Costs: {UnitDB(UnitRecord[0]).ShieldCost}
+Upkeep: {UnitDB(UnitRecord[0]).ShieldHunger} Shields
+Food Hunger: {UnitDB(UnitRecord[0]).FoodHunger}
+[END]
+
+[UNIT_HERO_GREYFAIRER_THE_DRUID_GAMEPLAY]
+<c:245,240,225><h:0,0,0>Hero Greyfairer The Druid: attack 23, defense 47, 73 hit points, firepower 2. Moves 2 tiles per turn and sees 2 tiles. Costs 320 production to build. Requires <L:DATABASE_ADVANCES,ADVANCE_NATURE_ADEPT>Nature Adept<e>. This unit can entrench for a defensive bonus, can expel enemy units without killing them, can pillage tile improvements, can raid trade routes and exerts martial law in a city.
+[END]
+
+[UNIT_HERO_GREYFAIRER_THE_DRUID_HISTORICAL]
+<c:245,240,225><h:0,0,0>This unit is part of the Master of Magic roster.
+[END]
+
+[UNIT_HERO_GREYFAIRER_THE_DRUID_SUMMARY]
+<c:245,240,225><h:0,0,0>Summary of Hero Greyfairer The Druid.
+[END]
+
+[UNIT_HERO_GUNTHER_THE_BARBARIAN_PREREQ]
+<c:245,240,225><h:0,0,0>Requires:
+<L:DATABASE_ADVANCES,ADVANCE_WARRIOR_CODE>Warrior Code<e>
+[END]
+
+[UNIT_HERO_GUNTHER_THE_BARBARIAN_STATISTICS]
+<c:245,240,225><h:0,0,0>Attack: {UnitDB(UnitRecord[0]).Attack / 100}
+Ranged: {UnitDB(UnitRecord[0]).ZBRangeAttack}
+Defense: {UnitDB(UnitRecord[0]).Defense / 100}
+Armor: {UnitDB(UnitRecord[0]).Armor / 100}
+Damage: {UnitDB(UnitRecord[0]).Firepower}
+Vision: {UnitDB(UnitRecord[0]).VisionRange}
+Movement: {UnitDB(UnitRecord[0]).MaxMovePoints / 10000}
+Max HP: {UnitDB(UnitRecord[0]).MaxHP}
+Costs: {UnitDB(UnitRecord[0]).ShieldCost}
+Upkeep: {UnitDB(UnitRecord[0]).ShieldHunger} Shields
+Food Hunger: {UnitDB(UnitRecord[0]).FoodHunger}
+[END]
+
+[UNIT_HERO_GUNTHER_THE_BARBARIAN_GAMEPLAY]
+<c:245,240,225><h:0,0,0>Hero Gunther The Barbarian: attack 30, defense 25, 73 hit points, firepower 2. Moves 2 tiles per turn and sees 2 tiles. Costs 290 production to build. Requires <L:DATABASE_ADVANCES,ADVANCE_CHAOS_ADEPT>Chaos Adept<e>. This unit can entrench for a defensive bonus, can expel enemy units without killing them, can pillage tile improvements, can raid trade routes and exerts martial law in a city.
+[END]
+
+[UNIT_HERO_GUNTHER_THE_BARBARIAN_HISTORICAL]
+<c:245,240,225><h:0,0,0>This unit is part of the Master of Magic roster.
+[END]
+
+[UNIT_HERO_GUNTHER_THE_BARBARIAN_SUMMARY]
+<c:245,240,225><h:0,0,0>Summary of Hero Gunther The Barbarian.
+[END]
+
+[UNIT_HERO_JAER_THE_WIND_MAGE_PREREQ]
+<c:245,240,225><h:0,0,0>Requires:
+<L:DATABASE_ADVANCES,ADVANCE_WARRIOR_CODE>Warrior Code<e>
+[END]
+
+[UNIT_HERO_JAER_THE_WIND_MAGE_STATISTICS]
+<c:245,240,225><h:0,0,0>Attack: {UnitDB(UnitRecord[0]).Attack / 100}
+Ranged: {UnitDB(UnitRecord[0]).ZBRangeAttack}
+Defense: {UnitDB(UnitRecord[0]).Defense / 100}
+Armor: {UnitDB(UnitRecord[0]).Armor / 100}
+Damage: {UnitDB(UnitRecord[0]).Firepower}
+Vision: {UnitDB(UnitRecord[0]).VisionRange}
+Movement: {UnitDB(UnitRecord[0]).MaxMovePoints / 10000}
+Max HP: {UnitDB(UnitRecord[0]).MaxHP}
+Costs: {UnitDB(UnitRecord[0]).ShieldCost}
+Upkeep: {UnitDB(UnitRecord[0]).ShieldHunger} Shields
+Food Hunger: {UnitDB(UnitRecord[0]).FoodHunger}
+[END]
+
+[UNIT_HERO_JAER_THE_WIND_MAGE_GAMEPLAY]
+<c:245,240,225><h:0,0,0>Hero Jaer The Wind Mage: attack 23, defense 47, 73 hit points, firepower 2. Moves 2 tiles per turn and sees 2 tiles. Costs 390 production to build. Requires <L:DATABASE_ADVANCES,ADVANCE_SORCERY_MAGE>Sorcery Mage<e>. This unit can entrench for a defensive bonus, can expel enemy units without killing them, can pillage tile improvements, can raid trade routes and exerts martial law in a city.
+[END]
+
+[UNIT_HERO_JAER_THE_WIND_MAGE_HISTORICAL]
+<c:245,240,225><h:0,0,0>This unit is part of the Master of Magic roster.
+[END]
+
+[UNIT_HERO_JAER_THE_WIND_MAGE_SUMMARY]
+<c:245,240,225><h:0,0,0>Summary of Hero Jaer The Wind Mage.
+[END]
+
+[UNIT_HERO_MALLEUS_THE_MAGICIAN_PREREQ]
+<c:245,240,225><h:0,0,0>Requires:
+<L:DATABASE_ADVANCES,ADVANCE_WARRIOR_CODE>Warrior Code<e>
+[END]
+
+[UNIT_HERO_MALLEUS_THE_MAGICIAN_STATISTICS]
+<c:245,240,225><h:0,0,0>Attack: {UnitDB(UnitRecord[0]).Attack / 100}
+Ranged: {UnitDB(UnitRecord[0]).ZBRangeAttack}
+Defense: {UnitDB(UnitRecord[0]).Defense / 100}
+Armor: {UnitDB(UnitRecord[0]).Armor / 100}
+Damage: {UnitDB(UnitRecord[0]).Firepower}
+Vision: {UnitDB(UnitRecord[0]).VisionRange}
+Movement: {UnitDB(UnitRecord[0]).MaxMovePoints / 10000}
+Max HP: {UnitDB(UnitRecord[0]).MaxHP}
+Costs: {UnitDB(UnitRecord[0]).ShieldCost}
+Upkeep: {UnitDB(UnitRecord[0]).ShieldHunger} Shields
+Food Hunger: {UnitDB(UnitRecord[0]).FoodHunger}
+[END]
+
+[UNIT_HERO_MALLEUS_THE_MAGICIAN_GAMEPLAY]
+<c:245,240,225><h:0,0,0>Hero Malleus The Magician: attack 23, defense 47, 73 hit points, firepower 2. Moves 2 tiles per turn and sees 2 tiles. Costs 320 production to build. Requires <L:DATABASE_ADVANCES,ADVANCE_SORCERY_ADEPT>Sorcery Adept<e>. This unit can entrench for a defensive bonus, can expel enemy units without killing them, can pillage tile improvements, can raid trade routes and exerts martial law in a city.
+[END]
+
+[UNIT_HERO_MALLEUS_THE_MAGICIAN_HISTORICAL]
+<c:245,240,225><h:0,0,0>This unit is part of the Master of Magic roster.
+[END]
+
+[UNIT_HERO_MALLEUS_THE_MAGICIAN_SUMMARY]
+<c:245,240,225><h:0,0,0>Summary of Hero Malleus The Magician.
+[END]
+
+[UNIT_HERO_MARCUS_THE_RANGER_PREREQ]
+<c:245,240,225><h:0,0,0>Requires:
+<L:DATABASE_ADVANCES,ADVANCE_WARRIOR_CODE>Warrior Code<e>
+[END]
+
+[UNIT_HERO_MARCUS_THE_RANGER_STATISTICS]
+<c:245,240,225><h:0,0,0>Attack: {UnitDB(UnitRecord[0]).Attack / 100}
+Ranged: {UnitDB(UnitRecord[0]).ZBRangeAttack}
+Defense: {UnitDB(UnitRecord[0]).Defense / 100}
+Armor: {UnitDB(UnitRecord[0]).Armor / 100}
+Damage: {UnitDB(UnitRecord[0]).Firepower}
+Vision: {UnitDB(UnitRecord[0]).VisionRange}
+Movement: {UnitDB(UnitRecord[0]).MaxMovePoints / 10000}
+Max HP: {UnitDB(UnitRecord[0]).MaxHP}
+Costs: {UnitDB(UnitRecord[0]).ShieldCost}
+Upkeep: {UnitDB(UnitRecord[0]).ShieldHunger} Shields
+Food Hunger: {UnitDB(UnitRecord[0]).FoodHunger}
+[END]
+
+[UNIT_HERO_MARCUS_THE_RANGER_GAMEPLAY]
+<c:245,240,225><h:0,0,0>Hero Marcus The Ranger: attack 36, defense 47, 73 hit points, firepower 2. Moves 2 tiles per turn and sees 2 tiles. Costs 390 production to build. Requires <L:DATABASE_ADVANCES,ADVANCE_NATURE_MAGE>Nature Mage<e>. This unit can entrench for a defensive bonus, can expel enemy units without killing them, can pillage tile improvements, can raid trade routes and exerts martial law in a city.
+[END]
+
+[UNIT_HERO_MARCUS_THE_RANGER_HISTORICAL]
+<c:245,240,225><h:0,0,0>This unit is part of the Master of Magic roster.
+[END]
+
+[UNIT_HERO_MARCUS_THE_RANGER_SUMMARY]
+<c:245,240,225><h:0,0,0>Summary of Hero Marcus The Ranger.
+[END]
+
+[UNIT_HERO_MORGANA_THE_WITCH_PREREQ]
+<c:245,240,225><h:0,0,0>Requires:
+<L:DATABASE_ADVANCES,ADVANCE_WARRIOR_CODE>Warrior Code<e>
+[END]
+
+[UNIT_HERO_MORGANA_THE_WITCH_STATISTICS]
+<c:245,240,225><h:0,0,0>Attack: {UnitDB(UnitRecord[0]).Attack / 100}
+Ranged: {UnitDB(UnitRecord[0]).ZBRangeAttack}
+Defense: {UnitDB(UnitRecord[0]).Defense / 100}
+Armor: {UnitDB(UnitRecord[0]).Armor / 100}
+Damage: {UnitDB(UnitRecord[0]).Firepower}
+Vision: {UnitDB(UnitRecord[0]).VisionRange}
+Movement: {UnitDB(UnitRecord[0]).MaxMovePoints / 10000}
+Max HP: {UnitDB(UnitRecord[0]).MaxHP}
+Costs: {UnitDB(UnitRecord[0]).ShieldCost}
+Upkeep: {UnitDB(UnitRecord[0]).ShieldHunger} Shields
+Food Hunger: {UnitDB(UnitRecord[0]).FoodHunger}
+[END]
+
+[UNIT_HERO_MORGANA_THE_WITCH_GAMEPLAY]
+<c:245,240,225><h:0,0,0>Hero Morgana The Witch: attack 23, defense 47, 73 hit points, firepower 2. Moves 2 tiles per turn and sees 2 tiles. Costs 390 production to build. Requires <L:DATABASE_ADVANCES,ADVANCE_SORCERY_MAGE>Sorcery Mage<e>. This unit can entrench for a defensive bonus, can expel enemy units without killing them, can pillage tile improvements, can raid trade routes and exerts martial law in a city.
+[END]
+
+[UNIT_HERO_MORGANA_THE_WITCH_HISTORICAL]
+<c:245,240,225><h:0,0,0>This unit is part of the Master of Magic roster.
+[END]
+
+[UNIT_HERO_MORGANA_THE_WITCH_SUMMARY]
+<c:245,240,225><h:0,0,0>Summary of Hero Morgana The Witch.
+[END]
+
+[UNIT_HERO_MORTU_THE_BLACK_KNIGHT_PREREQ]
+<c:245,240,225><h:0,0,0>Requires:
+<L:DATABASE_ADVANCES,ADVANCE_WARRIOR_CODE>Warrior Code<e>
+[END]
+
+[UNIT_HERO_MORTU_THE_BLACK_KNIGHT_STATISTICS]
+<c:245,240,225><h:0,0,0>Attack: {UnitDB(UnitRecord[0]).Attack / 100}
+Ranged: {UnitDB(UnitRecord[0]).ZBRangeAttack}
+Defense: {UnitDB(UnitRecord[0]).Defense / 100}
+Armor: {UnitDB(UnitRecord[0]).Armor / 100}
+Damage: {UnitDB(UnitRecord[0]).Firepower}
+Vision: {UnitDB(UnitRecord[0]).VisionRange}
+Movement: {UnitDB(UnitRecord[0]).MaxMovePoints / 10000}
+Max HP: {UnitDB(UnitRecord[0]).MaxHP}
+Costs: {UnitDB(UnitRecord[0]).ShieldCost}
+Upkeep: {UnitDB(UnitRecord[0]).ShieldHunger} Shields
+Food Hunger: {UnitDB(UnitRecord[0]).FoodHunger}
+[END]
+
+[UNIT_HERO_MORTU_THE_BLACK_KNIGHT_GAMEPLAY]
+<c:245,240,225><h:0,0,0>Hero Mortu The Black Knight: attack 53, defense 47, 73 hit points, firepower 2. Moves 2 tiles per turn and sees 2 tiles. Costs 740 production to build. Requires <L:DATABASE_ADVANCES,ADVANCE_DEATH_WIZARD>Death Wizard<e>. This unit can entrench for a defensive bonus, can expel enemy units without killing them, can pillage tile improvements, can raid trade routes and exerts martial law in a city.
+[END]
+
+[UNIT_HERO_MORTU_THE_BLACK_KNIGHT_HISTORICAL]
+<c:245,240,225><h:0,0,0>This unit is part of the Master of Magic roster.
+[END]
+
+[UNIT_HERO_MORTU_THE_BLACK_KNIGHT_SUMMARY]
+<c:245,240,225><h:0,0,0>Summary of Hero Mortu The Black Knight.
+[END]
+
+[UNIT_HERO_MYSTIC_X_THE_UNKNOWN_PREREQ]
+<c:245,240,225><h:0,0,0>Requires:
+<L:DATABASE_ADVANCES,ADVANCE_WARRIOR_CODE>Warrior Code<e>
+[END]
+
+[UNIT_HERO_MYSTIC_X_THE_UNKNOWN_STATISTICS]
+<c:245,240,225><h:0,0,0>Attack: {UnitDB(UnitRecord[0]).Attack / 100}
+Ranged: {UnitDB(UnitRecord[0]).ZBRangeAttack}
+Defense: {UnitDB(UnitRecord[0]).Defense / 100}
+Armor: {UnitDB(UnitRecord[0]).Armor / 100}
+Damage: {UnitDB(UnitRecord[0]).Firepower}
+Vision: {UnitDB(UnitRecord[0]).VisionRange}
+Movement: {UnitDB(UnitRecord[0]).MaxMovePoints / 10000}
+Max HP: {UnitDB(UnitRecord[0]).MaxHP}
+Costs: {UnitDB(UnitRecord[0]).ShieldCost}
+Upkeep: {UnitDB(UnitRecord[0]).ShieldHunger} Shields
+Food Hunger: {UnitDB(UnitRecord[0]).FoodHunger}
+[END]
+
+[UNIT_HERO_MYSTIC_X_THE_UNKNOWN_GAMEPLAY]
+<c:245,240,225><h:0,0,0>Hero Mystic X The Unknown: attack 30, defense 35, 73 hit points, firepower 2. Moves 2 tiles per turn and sees 2 tiles. Costs 500 production to build. Requires <L:DATABASE_ADVANCES,ADVANCE_SORCERY_MAGE>Sorcery Mage<e>. This unit can entrench for a defensive bonus, can expel enemy units without killing them, can pillage tile improvements, can raid trade routes and exerts martial law in a city.
+[END]
+
+[UNIT_HERO_MYSTIC_X_THE_UNKNOWN_HISTORICAL]
+<c:245,240,225><h:0,0,0>This unit is part of the Master of Magic roster.
+[END]
+
+[UNIT_HERO_MYSTIC_X_THE_UNKNOWN_SUMMARY]
+<c:245,240,225><h:0,0,0>Summary of Hero Mystic X The Unknown.
+[END]
+
+[UNIT_HERO_RAKIR_THE_BEASTMASTER_PREREQ]
+<c:245,240,225><h:0,0,0>Requires:
+<L:DATABASE_ADVANCES,ADVANCE_WARRIOR_CODE>Warrior Code<e>
+[END]
+
+[UNIT_HERO_RAKIR_THE_BEASTMASTER_STATISTICS]
+<c:245,240,225><h:0,0,0>Attack: {UnitDB(UnitRecord[0]).Attack / 100}
+Ranged: {UnitDB(UnitRecord[0]).ZBRangeAttack}
+Defense: {UnitDB(UnitRecord[0]).Defense / 100}
+Armor: {UnitDB(UnitRecord[0]).Armor / 100}
+Damage: {UnitDB(UnitRecord[0]).Firepower}
+Vision: {UnitDB(UnitRecord[0]).VisionRange}
+Movement: {UnitDB(UnitRecord[0]).MaxMovePoints / 10000}
+Max HP: {UnitDB(UnitRecord[0]).MaxHP}
+Costs: {UnitDB(UnitRecord[0]).ShieldCost}
+Upkeep: {UnitDB(UnitRecord[0]).ShieldHunger} Shields
+Food Hunger: {UnitDB(UnitRecord[0]).FoodHunger}
+[END]
+
+[UNIT_HERO_RAKIR_THE_BEASTMASTER_GAMEPLAY]
+<c:245,240,225><h:0,0,0>Hero Rakir The Beastmaster: attack 30, defense 35, 73 hit points, firepower 2. Moves 2 tiles per turn and sees 2 tiles. Costs 290 production to build. Requires <L:DATABASE_ADVANCES,ADVANCE_NATURE_ADEPT>Nature Adept<e>. This unit can entrench for a defensive bonus, can expel enemy units without killing them, can pillage tile improvements, can raid trade routes and exerts martial law in a city.
+[END]
+
+[UNIT_HERO_RAKIR_THE_BEASTMASTER_HISTORICAL]
+<c:245,240,225><h:0,0,0>This unit is part of the Master of Magic roster.
+[END]
+
+[UNIT_HERO_RAKIR_THE_BEASTMASTER_SUMMARY]
+<c:245,240,225><h:0,0,0>Summary of Hero Rakir The Beastmaster.
+[END]
+
+[UNIT_HERO_RAVASHACK_THE_NECROMANCER_PREREQ]
+<c:245,240,225><h:0,0,0>Requires:
+<L:DATABASE_ADVANCES,ADVANCE_WARRIOR_CODE>Warrior Code<e>
+[END]
+
+[UNIT_HERO_RAVASHACK_THE_NECROMANCER_STATISTICS]
+<c:245,240,225><h:0,0,0>Attack: {UnitDB(UnitRecord[0]).Attack / 100}
+Ranged: {UnitDB(UnitRecord[0]).ZBRangeAttack}
+Defense: {UnitDB(UnitRecord[0]).Defense / 100}
+Armor: {UnitDB(UnitRecord[0]).Armor / 100}
+Damage: {UnitDB(UnitRecord[0]).Firepower}
+Vision: {UnitDB(UnitRecord[0]).VisionRange}
+Movement: {UnitDB(UnitRecord[0]).MaxMovePoints / 10000}
+Max HP: {UnitDB(UnitRecord[0]).MaxHP}
+Costs: {UnitDB(UnitRecord[0]).ShieldCost}
+Upkeep: {UnitDB(UnitRecord[0]).ShieldHunger} Shields
+Food Hunger: {UnitDB(UnitRecord[0]).FoodHunger}
+[END]
+
+[UNIT_HERO_RAVASHACK_THE_NECROMANCER_GAMEPLAY]
+<c:245,240,225><h:0,0,0>Hero Ravashack The Necromancer: attack 23, defense 47, 73 hit points, firepower 2. Moves 2 tiles per turn and sees 2 tiles. Costs 740 production to build. Requires <L:DATABASE_ADVANCES,ADVANCE_DEATH_WIZARD>Death Wizard<e>. This unit can entrench for a defensive bonus, can expel enemy units without killing them, can pillage tile improvements, can raid trade routes and exerts martial law in a city.
+[END]
+
+[UNIT_HERO_RAVASHACK_THE_NECROMANCER_HISTORICAL]
+<c:245,240,225><h:0,0,0>This unit is part of the Master of Magic roster.
+[END]
+
+[UNIT_HERO_RAVASHACK_THE_NECROMANCER_SUMMARY]
+<c:245,240,225><h:0,0,0>Summary of Hero Ravashack The Necromancer.
+[END]
+
+[UNIT_HERO_REYWIND_THE_WARRIOR_MAGE_PREREQ]
+<c:245,240,225><h:0,0,0>Requires:
+<L:DATABASE_ADVANCES,ADVANCE_WARRIOR_CODE>Warrior Code<e>
+[END]
+
+[UNIT_HERO_REYWIND_THE_WARRIOR_MAGE_STATISTICS]
+<c:245,240,225><h:0,0,0>Attack: {UnitDB(UnitRecord[0]).Attack / 100}
+Ranged: {UnitDB(UnitRecord[0]).ZBRangeAttack}
+Defense: {UnitDB(UnitRecord[0]).Defense / 100}
+Armor: {UnitDB(UnitRecord[0]).Armor / 100}
+Damage: {UnitDB(UnitRecord[0]).Firepower}
+Vision: {UnitDB(UnitRecord[0]).VisionRange}
+Movement: {UnitDB(UnitRecord[0]).MaxMovePoints / 10000}
+Max HP: {UnitDB(UnitRecord[0]).MaxHP}
+Costs: {UnitDB(UnitRecord[0]).ShieldCost}
+Upkeep: {UnitDB(UnitRecord[0]).ShieldHunger} Shields
+Food Hunger: {UnitDB(UnitRecord[0]).FoodHunger}
+[END]
+
+[UNIT_HERO_REYWIND_THE_WARRIOR_MAGE_GAMEPLAY]
+<c:245,240,225><h:0,0,0>Hero Reywind The Warrior Mage: attack 23, defense 35, 73 hit points, firepower 2. Moves 2 tiles per turn and sees 2 tiles. Costs 320 production to build. Requires <L:DATABASE_ADVANCES,ADVANCE_SORCERY_ADEPT>Sorcery Adept<e>. This unit can entrench for a defensive bonus, can expel enemy units without killing them, can pillage tile improvements, can raid trade routes and exerts martial law in a city.
+[END]
+
+[UNIT_HERO_REYWIND_THE_WARRIOR_MAGE_HISTORICAL]
+<c:245,240,225><h:0,0,0>This unit is part of the Master of Magic roster.
+[END]
+
+[UNIT_HERO_REYWIND_THE_WARRIOR_MAGE_SUMMARY]
+<c:245,240,225><h:0,0,0>Summary of Hero Reywind The Warrior Mage.
+[END]
+
+[UNIT_HERO_ROLAND_THE_PALADIN_PREREQ]
+<c:245,240,225><h:0,0,0>Requires:
+<L:DATABASE_ADVANCES,ADVANCE_WARRIOR_CODE>Warrior Code<e>
+[END]
+
+[UNIT_HERO_ROLAND_THE_PALADIN_STATISTICS]
+<c:245,240,225><h:0,0,0>Attack: {UnitDB(UnitRecord[0]).Attack / 100}
+Ranged: {UnitDB(UnitRecord[0]).ZBRangeAttack}
+Defense: {UnitDB(UnitRecord[0]).Defense / 100}
+Armor: {UnitDB(UnitRecord[0]).Armor / 100}
+Damage: {UnitDB(UnitRecord[0]).Firepower}
+Vision: {UnitDB(UnitRecord[0]).VisionRange}
+Movement: {UnitDB(UnitRecord[0]).MaxMovePoints / 10000}
+Max HP: {UnitDB(UnitRecord[0]).MaxHP}
+Costs: {UnitDB(UnitRecord[0]).ShieldCost}
+Upkeep: {UnitDB(UnitRecord[0]).ShieldHunger} Shields
+Food Hunger: {UnitDB(UnitRecord[0]).FoodHunger}
+[END]
+
+[UNIT_HERO_ROLAND_THE_PALADIN_GAMEPLAY]
+<c:245,240,225><h:0,0,0>Hero Roland The Paladin: attack 53, defense 47, 73 hit points, firepower 2. Moves 2 tiles per turn and sees 2 tiles. Costs 740 production to build. Requires <L:DATABASE_ADVANCES,ADVANCE_LIFE_WIZARD>Life Wizard<e>. This unit can entrench for a defensive bonus, can expel enemy units without killing them, can pillage tile improvements, can raid trade routes and exerts martial law in a city.
+[END]
+
+[UNIT_HERO_ROLAND_THE_PALADIN_HISTORICAL]
+<c:245,240,225><h:0,0,0>This unit is part of the Master of Magic roster.
+[END]
+
+[UNIT_HERO_ROLAND_THE_PALADIN_SUMMARY]
+<c:245,240,225><h:0,0,0>Summary of Hero Roland The Paladin.
+[END]
+
+[UNIT_HERO_SERENA_THE_HEALER_PREREQ]
+<c:245,240,225><h:0,0,0>Requires:
+<L:DATABASE_ADVANCES,ADVANCE_WARRIOR_CODE>Warrior Code<e>
+[END]
+
+[UNIT_HERO_SERENA_THE_HEALER_STATISTICS]
+<c:245,240,225><h:0,0,0>Attack: {UnitDB(UnitRecord[0]).Attack / 100}
+Ranged: {UnitDB(UnitRecord[0]).ZBRangeAttack}
+Defense: {UnitDB(UnitRecord[0]).Defense / 100}
+Armor: {UnitDB(UnitRecord[0]).Armor / 100}
+Damage: {UnitDB(UnitRecord[0]).Firepower}
+Vision: {UnitDB(UnitRecord[0]).VisionRange}
+Movement: {UnitDB(UnitRecord[0]).MaxMovePoints / 10000}
+Max HP: {UnitDB(UnitRecord[0]).MaxHP}
+Costs: {UnitDB(UnitRecord[0]).ShieldCost}
+Upkeep: {UnitDB(UnitRecord[0]).ShieldHunger} Shields
+Food Hunger: {UnitDB(UnitRecord[0]).FoodHunger}
+[END]
+
+[UNIT_HERO_SERENA_THE_HEALER_GAMEPLAY]
+<c:245,240,225><h:0,0,0>Hero Serena The Healer: attack 23, defense 47, 73 hit points, firepower 2. Moves 2 tiles per turn and sees 2 tiles. Costs 290 production to build. Requires <L:DATABASE_ADVANCES,ADVANCE_LIFE_ADEPT>Life Adept<e>. This unit can entrench for a defensive bonus, can expel enemy units without killing them, can pillage tile improvements, can raid trade routes and exerts martial law in a city.
+[END]
+
+[UNIT_HERO_SERENA_THE_HEALER_HISTORICAL]
+<c:245,240,225><h:0,0,0>This unit is part of the Master of Magic roster.
+[END]
+
+[UNIT_HERO_SERENA_THE_HEALER_SUMMARY]
+<c:245,240,225><h:0,0,0>Summary of Hero Serena The Healer.
+[END]
+
+[UNIT_HERO_SHALLA_THE_AMAZON_PREREQ]
+<c:245,240,225><h:0,0,0>Requires:
+<L:DATABASE_ADVANCES,ADVANCE_WARRIOR_CODE>Warrior Code<e>
+[END]
+
+[UNIT_HERO_SHALLA_THE_AMAZON_STATISTICS]
+<c:245,240,225><h:0,0,0>Attack: {UnitDB(UnitRecord[0]).Attack / 100}
+Ranged: {UnitDB(UnitRecord[0]).ZBRangeAttack}
+Defense: {UnitDB(UnitRecord[0]).Defense / 100}
+Armor: {UnitDB(UnitRecord[0]).Armor / 100}
+Damage: {UnitDB(UnitRecord[0]).Firepower}
+Vision: {UnitDB(UnitRecord[0]).VisionRange}
+Movement: {UnitDB(UnitRecord[0]).MaxMovePoints / 10000}
+Max HP: {UnitDB(UnitRecord[0]).MaxHP}
+Costs: {UnitDB(UnitRecord[0]).ShieldCost}
+Upkeep: {UnitDB(UnitRecord[0]).ShieldHunger} Shields
+Food Hunger: {UnitDB(UnitRecord[0]).FoodHunger}
+[END]
+
+[UNIT_HERO_SHALLA_THE_AMAZON_GAMEPLAY]
+<c:245,240,225><h:0,0,0>Hero Shalla The Amazon: attack 42, defense 35, 73 hit points, firepower 2. Moves 2 tiles per turn and sees 2 tiles. Costs 500 production to build. Requires <L:DATABASE_ADVANCES,ADVANCE_CHAOS_MAGE>Chaos Mage<e>. This unit can entrench for a defensive bonus, can expel enemy units without killing them, can pillage tile improvements, can raid trade routes and exerts martial law in a city.
+[END]
+
+[UNIT_HERO_SHALLA_THE_AMAZON_HISTORICAL]
+<c:245,240,225><h:0,0,0>This unit is part of the Master of Magic roster.
+[END]
+
+[UNIT_HERO_SHALLA_THE_AMAZON_SUMMARY]
+<c:245,240,225><h:0,0,0>Summary of Hero Shalla The Amazon.
+[END]
+
+[UNIT_HERO_SHIN_BO_THE_NINJA_PREREQ]
+<c:245,240,225><h:0,0,0>Requires:
+<L:DATABASE_ADVANCES,ADVANCE_WARRIOR_CODE>Warrior Code<e>
+[END]
+
+[UNIT_HERO_SHIN_BO_THE_NINJA_STATISTICS]
+<c:245,240,225><h:0,0,0>Attack: {UnitDB(UnitRecord[0]).Attack / 100}
+Ranged: {UnitDB(UnitRecord[0]).ZBRangeAttack}
+Defense: {UnitDB(UnitRecord[0]).Defense / 100}
+Armor: {UnitDB(UnitRecord[0]).Armor / 100}
+Damage: {UnitDB(UnitRecord[0]).Firepower}
+Vision: {UnitDB(UnitRecord[0]).VisionRange}
+Movement: {UnitDB(UnitRecord[0]).MaxMovePoints / 10000}
+Max HP: {UnitDB(UnitRecord[0]).MaxHP}
+Costs: {UnitDB(UnitRecord[0]).ShieldCost}
+Upkeep: {UnitDB(UnitRecord[0]).ShieldHunger} Shields
+Food Hunger: {UnitDB(UnitRecord[0]).FoodHunger}
+[END]
+
+[UNIT_HERO_SHIN_BO_THE_NINJA_GAMEPLAY]
+<c:245,240,225><h:0,0,0>Hero Shin Bo The Ninja: attack 36, defense 47, 73 hit points, firepower 2. Moves 2 tiles per turn and sees 2 tiles. Costs 500 production to build. Requires <L:DATABASE_ADVANCES,ADVANCE_SORCERY_MAGE>Sorcery Mage<e>. This unit can entrench for a defensive bonus, can expel enemy units without killing them, can pillage tile improvements, can raid trade routes and exerts martial law in a city.
+[END]
+
+[UNIT_HERO_SHIN_BO_THE_NINJA_HISTORICAL]
+<c:245,240,225><h:0,0,0>This unit is part of the Master of Magic roster.
+[END]
+
+[UNIT_HERO_SHIN_BO_THE_NINJA_SUMMARY]
+<c:245,240,225><h:0,0,0>Summary of Hero Shin Bo The Ninja.
+[END]
+
+[UNIT_HERO_SHURI_THE_HUNTRESS_PREREQ]
+<c:245,240,225><h:0,0,0>Requires:
+<L:DATABASE_ADVANCES,ADVANCE_WARRIOR_CODE>Warrior Code<e>
+[END]
+
+[UNIT_HERO_SHURI_THE_HUNTRESS_STATISTICS]
+<c:245,240,225><h:0,0,0>Attack: {UnitDB(UnitRecord[0]).Attack / 100}
+Ranged: {UnitDB(UnitRecord[0]).ZBRangeAttack}
+Defense: {UnitDB(UnitRecord[0]).Defense / 100}
+Armor: {UnitDB(UnitRecord[0]).Armor / 100}
+Damage: {UnitDB(UnitRecord[0]).Firepower}
+Vision: {UnitDB(UnitRecord[0]).VisionRange}
+Movement: {UnitDB(UnitRecord[0]).MaxMovePoints / 10000}
+Max HP: {UnitDB(UnitRecord[0]).MaxHP}
+Costs: {UnitDB(UnitRecord[0]).ShieldCost}
+Upkeep: {UnitDB(UnitRecord[0]).ShieldHunger} Shields
+Food Hunger: {UnitDB(UnitRecord[0]).FoodHunger}
+[END]
+
+[UNIT_HERO_SHURI_THE_HUNTRESS_GAMEPLAY]
+<c:245,240,225><h:0,0,0>Hero Shuri The Huntress: attack 30, defense 25, 73 hit points, firepower 2. Moves 2 tiles per turn and sees 2 tiles. Costs 290 production to build. Requires <L:DATABASE_ADVANCES,ADVANCE_NATURE_ADEPT>Nature Adept<e>. This unit can entrench for a defensive bonus, can expel enemy units without killing them, can pillage tile improvements, can raid trade routes and exerts martial law in a city.
+[END]
+
+[UNIT_HERO_SHURI_THE_HUNTRESS_HISTORICAL]
+<c:245,240,225><h:0,0,0>This unit is part of the Master of Magic roster.
+[END]
+
+[UNIT_HERO_SHURI_THE_HUNTRESS_SUMMARY]
+<c:245,240,225><h:0,0,0>Summary of Hero Shuri The Huntress.
+[END]
+
+[UNIT_HERO_SIR_HAROLD_THE_KNIGHT_PREREQ]
+<c:245,240,225><h:0,0,0>Requires:
+<L:DATABASE_ADVANCES,ADVANCE_WARRIOR_CODE>Warrior Code<e>
+[END]
+
+[UNIT_HERO_SIR_HAROLD_THE_KNIGHT_STATISTICS]
+<c:245,240,225><h:0,0,0>Attack: {UnitDB(UnitRecord[0]).Attack / 100}
+Ranged: {UnitDB(UnitRecord[0]).ZBRangeAttack}
+Defense: {UnitDB(UnitRecord[0]).Defense / 100}
+Armor: {UnitDB(UnitRecord[0]).Armor / 100}
+Damage: {UnitDB(UnitRecord[0]).Firepower}
+Vision: {UnitDB(UnitRecord[0]).VisionRange}
+Movement: {UnitDB(UnitRecord[0]).MaxMovePoints / 10000}
+Max HP: {UnitDB(UnitRecord[0]).MaxHP}
+Costs: {UnitDB(UnitRecord[0]).ShieldCost}
+Upkeep: {UnitDB(UnitRecord[0]).ShieldHunger} Shields
+Food Hunger: {UnitDB(UnitRecord[0]).FoodHunger}
+[END]
+
+[UNIT_HERO_SIR_HAROLD_THE_KNIGHT_GAMEPLAY]
+<c:245,240,225><h:0,0,0>Hero Sir Harold The Knight: attack 47, defense 47, 73 hit points, firepower 2. Moves 2 tiles per turn and sees 2 tiles. Costs 740 production to build. Requires <L:DATABASE_ADVANCES,ADVANCE_LIFE_WIZARD>Life Wizard<e>. This unit can entrench for a defensive bonus, can expel enemy units without killing them, can pillage tile improvements, can raid trade routes and exerts martial law in a city.
+[END]
+
+[UNIT_HERO_SIR_HAROLD_THE_KNIGHT_HISTORICAL]
+<c:245,240,225><h:0,0,0>This unit is part of the Master of Magic roster.
+[END]
+
+[UNIT_HERO_SIR_HAROLD_THE_KNIGHT_SUMMARY]
+<c:245,240,225><h:0,0,0>Summary of Hero Sir Harold The Knight.
+[END]
+
+[UNIT_HERO_SPYDER_THE_ROGUE_PREREQ]
+<c:245,240,225><h:0,0,0>Requires:
+<L:DATABASE_ADVANCES,ADVANCE_WARRIOR_CODE>Warrior Code<e>
+[END]
+
+[UNIT_HERO_SPYDER_THE_ROGUE_STATISTICS]
+<c:245,240,225><h:0,0,0>Attack: {UnitDB(UnitRecord[0]).Attack / 100}
+Ranged: {UnitDB(UnitRecord[0]).ZBRangeAttack}
+Defense: {UnitDB(UnitRecord[0]).Defense / 100}
+Armor: {UnitDB(UnitRecord[0]).Armor / 100}
+Damage: {UnitDB(UnitRecord[0]).Firepower}
+Vision: {UnitDB(UnitRecord[0]).VisionRange}
+Movement: {UnitDB(UnitRecord[0]).MaxMovePoints / 10000}
+Max HP: {UnitDB(UnitRecord[0]).MaxHP}
+Costs: {UnitDB(UnitRecord[0]).ShieldCost}
+Upkeep: {UnitDB(UnitRecord[0]).ShieldHunger} Shields
+Food Hunger: {UnitDB(UnitRecord[0]).FoodHunger}
+[END]
+
+[UNIT_HERO_SPYDER_THE_ROGUE_GAMEPLAY]
+<c:245,240,225><h:0,0,0>Hero Spyder The Rogue: attack 42, defense 47, 73 hit points, firepower 2. Moves 2 tiles per turn and sees 2 tiles. Costs 500 production to build. Requires <L:DATABASE_ADVANCES,ADVANCE_SORCERY_MAGE>Sorcery Mage<e>. This unit can entrench for a defensive bonus, can expel enemy units without killing them, can pillage tile improvements, can raid trade routes and exerts martial law in a city.
+[END]
+
+[UNIT_HERO_SPYDER_THE_ROGUE_HISTORICAL]
+<c:245,240,225><h:0,0,0>This unit is part of the Master of Magic roster.
+[END]
+
+[UNIT_HERO_SPYDER_THE_ROGUE_SUMMARY]
+<c:245,240,225><h:0,0,0>Summary of Hero Spyder The Rogue.
+[END]
+
+[UNIT_HERO_TAKI_THE_WAR_MONK_PREREQ]
+<c:245,240,225><h:0,0,0>Requires:
+<L:DATABASE_ADVANCES,ADVANCE_WARRIOR_CODE>Warrior Code<e>
+[END]
+
+[UNIT_HERO_TAKI_THE_WAR_MONK_STATISTICS]
+<c:245,240,225><h:0,0,0>Attack: {UnitDB(UnitRecord[0]).Attack / 100}
+Ranged: {UnitDB(UnitRecord[0]).ZBRangeAttack}
+Defense: {UnitDB(UnitRecord[0]).Defense / 100}
+Armor: {UnitDB(UnitRecord[0]).Armor / 100}
+Damage: {UnitDB(UnitRecord[0]).Firepower}
+Vision: {UnitDB(UnitRecord[0]).VisionRange}
+Movement: {UnitDB(UnitRecord[0]).MaxMovePoints / 10000}
+Max HP: {UnitDB(UnitRecord[0]).MaxHP}
+Costs: {UnitDB(UnitRecord[0]).ShieldCost}
+Upkeep: {UnitDB(UnitRecord[0]).ShieldHunger} Shields
+Food Hunger: {UnitDB(UnitRecord[0]).FoodHunger}
+[END]
+
+[UNIT_HERO_TAKI_THE_WAR_MONK_GAMEPLAY]
+<c:245,240,225><h:0,0,0>Hero Taki The War Monk: attack 36, defense 47, 73 hit points, firepower 2. Moves 2 tiles per turn and sees 2 tiles. Costs 320 production to build. Requires <L:DATABASE_ADVANCES,ADVANCE_SORCERY_ADEPT>Sorcery Adept<e>. This unit can entrench for a defensive bonus, can expel enemy units without killing them, can pillage tile improvements, can raid trade routes and exerts martial law in a city.
+[END]
+
+[UNIT_HERO_TAKI_THE_WAR_MONK_HISTORICAL]
+<c:245,240,225><h:0,0,0>This unit is part of the Master of Magic roster.
+[END]
+
+[UNIT_HERO_TAKI_THE_WAR_MONK_SUMMARY]
+<c:245,240,225><h:0,0,0>Summary of Hero Taki The War Monk.
+[END]
+
+[UNIT_HERO_THERIA_THE_THIEF_PREREQ]
+<c:245,240,225><h:0,0,0>Requires:
+<L:DATABASE_ADVANCES,ADVANCE_WARRIOR_CODE>Warrior Code<e>
+[END]
+
+[UNIT_HERO_THERIA_THE_THIEF_STATISTICS]
+<c:245,240,225><h:0,0,0>Attack: {UnitDB(UnitRecord[0]).Attack / 100}
+Ranged: {UnitDB(UnitRecord[0]).ZBRangeAttack}
+Defense: {UnitDB(UnitRecord[0]).Defense / 100}
+Armor: {UnitDB(UnitRecord[0]).Armor / 100}
+Damage: {UnitDB(UnitRecord[0]).Firepower}
+Vision: {UnitDB(UnitRecord[0]).VisionRange}
+Movement: {UnitDB(UnitRecord[0]).MaxMovePoints / 10000}
+Max HP: {UnitDB(UnitRecord[0]).MaxHP}
+Costs: {UnitDB(UnitRecord[0]).ShieldCost}
+Upkeep: {UnitDB(UnitRecord[0]).ShieldHunger} Shields
+Food Hunger: {UnitDB(UnitRecord[0]).FoodHunger}
+[END]
+
+[UNIT_HERO_THERIA_THE_THIEF_GAMEPLAY]
+<c:245,240,225><h:0,0,0>Hero Theria The Thief: attack 30, defense 47, 73 hit points, firepower 2. Moves 2 tiles per turn and sees 2 tiles. Costs 290 production to build. Requires <L:DATABASE_ADVANCES,ADVANCE_SORCERY_ADEPT>Sorcery Adept<e>. This unit can entrench for a defensive bonus, can expel enemy units without killing them, can pillage tile improvements, can raid trade routes and exerts martial law in a city.
+[END]
+
+[UNIT_HERO_THERIA_THE_THIEF_HISTORICAL]
+<c:245,240,225><h:0,0,0>This unit is part of the Master of Magic roster.
+[END]
+
+[UNIT_HERO_THERIA_THE_THIEF_SUMMARY]
+<c:245,240,225><h:0,0,0>Summary of Hero Theria The Thief.
+[END]
+
+[UNIT_HERO_TORIN_THE_CHOSEN_PREREQ]
+<c:245,240,225><h:0,0,0>Requires:
+<L:DATABASE_ADVANCES,ADVANCE_WARRIOR_CODE>Warrior Code<e>
+[END]
+
+[UNIT_HERO_TORIN_THE_CHOSEN_STATISTICS]
+<c:245,240,225><h:0,0,0>Attack: {UnitDB(UnitRecord[0]).Attack / 100}
+Ranged: {UnitDB(UnitRecord[0]).ZBRangeAttack}
+Defense: {UnitDB(UnitRecord[0]).Defense / 100}
+Armor: {UnitDB(UnitRecord[0]).Armor / 100}
+Damage: {UnitDB(UnitRecord[0]).Firepower}
+Vision: {UnitDB(UnitRecord[0]).VisionRange}
+Movement: {UnitDB(UnitRecord[0]).MaxMovePoints / 10000}
+Max HP: {UnitDB(UnitRecord[0]).MaxHP}
+Costs: {UnitDB(UnitRecord[0]).ShieldCost}
+Upkeep: {UnitDB(UnitRecord[0]).ShieldHunger} Shields
+Food Hunger: {UnitDB(UnitRecord[0]).FoodHunger}
+[END]
+
+[UNIT_HERO_TORIN_THE_CHOSEN_GAMEPLAY]
+<c:245,240,225><h:0,0,0>Hero Torin The Chosen: attack 65, defense 80, 75 hit points, firepower 2. Moves 2 tiles per turn and sees 2 tiles. Costs 290 production to build. Requires <L:DATABASE_ADVANCES,ADVANCE_LIFE_ADEPT>Life Adept<e>. This unit can entrench for a defensive bonus, can expel enemy units without killing them, can pillage tile improvements, can raid trade routes and exerts martial law in a city.
+[END]
+
+[UNIT_HERO_TORIN_THE_CHOSEN_HISTORICAL]
+<c:245,240,225><h:0,0,0>This unit is part of the Master of Magic roster.
+[END]
+
+[UNIT_HERO_TORIN_THE_CHOSEN_SUMMARY]
+<c:245,240,225><h:0,0,0>Summary of Hero Torin The Chosen.
+[END]
+
+[UNIT_HERO_TUMU_THE_ASSASSIN_PREREQ]
+<c:245,240,225><h:0,0,0>Requires:
+<L:DATABASE_ADVANCES,ADVANCE_WARRIOR_CODE>Warrior Code<e>
+[END]
+
+[UNIT_HERO_TUMU_THE_ASSASSIN_STATISTICS]
+<c:245,240,225><h:0,0,0>Attack: {UnitDB(UnitRecord[0]).Attack / 100}
+Ranged: {UnitDB(UnitRecord[0]).ZBRangeAttack}
+Defense: {UnitDB(UnitRecord[0]).Defense / 100}
+Armor: {UnitDB(UnitRecord[0]).Armor / 100}
+Damage: {UnitDB(UnitRecord[0]).Firepower}
+Vision: {UnitDB(UnitRecord[0]).VisionRange}
+Movement: {UnitDB(UnitRecord[0]).MaxMovePoints / 10000}
+Max HP: {UnitDB(UnitRecord[0]).MaxHP}
+Costs: {UnitDB(UnitRecord[0]).ShieldCost}
+Upkeep: {UnitDB(UnitRecord[0]).ShieldHunger} Shields
+Food Hunger: {UnitDB(UnitRecord[0]).FoodHunger}
+[END]
+
+[UNIT_HERO_TUMU_THE_ASSASSIN_GAMEPLAY]
+<c:245,240,225><h:0,0,0>Hero Tumu The Assassin: attack 23, defense 47, 73 hit points, firepower 2. Moves 2 tiles per turn and sees 2 tiles. Costs 320 production to build. Requires <L:DATABASE_ADVANCES,ADVANCE_SORCERY_ADEPT>Sorcery Adept<e>. This unit can entrench for a defensive bonus, can expel enemy units without killing them, can pillage tile improvements, can raid trade routes and exerts martial law in a city.
+[END]
+
+[UNIT_HERO_TUMU_THE_ASSASSIN_HISTORICAL]
+<c:245,240,225><h:0,0,0>This unit is part of the Master of Magic roster.
+[END]
+
+[UNIT_HERO_TUMU_THE_ASSASSIN_SUMMARY]
+<c:245,240,225><h:0,0,0>Summary of Hero Tumu The Assassin.
+[END]
+
+[UNIT_HERO_VALANA_THE_BARD_PREREQ]
+<c:245,240,225><h:0,0,0>Requires:
+<L:DATABASE_ADVANCES,ADVANCE_WARRIOR_CODE>Warrior Code<e>
+[END]
+
+[UNIT_HERO_VALANA_THE_BARD_STATISTICS]
+<c:245,240,225><h:0,0,0>Attack: {UnitDB(UnitRecord[0]).Attack / 100}
+Ranged: {UnitDB(UnitRecord[0]).ZBRangeAttack}
+Defense: {UnitDB(UnitRecord[0]).Defense / 100}
+Armor: {UnitDB(UnitRecord[0]).Armor / 100}
+Damage: {UnitDB(UnitRecord[0]).Firepower}
+Vision: {UnitDB(UnitRecord[0]).VisionRange}
+Movement: {UnitDB(UnitRecord[0]).MaxMovePoints / 10000}
+Max HP: {UnitDB(UnitRecord[0]).MaxHP}
+Costs: {UnitDB(UnitRecord[0]).ShieldCost}
+Upkeep: {UnitDB(UnitRecord[0]).ShieldHunger} Shields
+Food Hunger: {UnitDB(UnitRecord[0]).FoodHunger}
+[END]
+
+[UNIT_HERO_VALANA_THE_BARD_GAMEPLAY]
+<c:245,240,225><h:0,0,0>Hero Valana The Bard: attack 23, defense 47, 73 hit points, firepower 2. Moves 2 tiles per turn and sees 2 tiles. Costs 290 production to build. Requires <L:DATABASE_ADVANCES,ADVANCE_SORCERY_ADEPT>Sorcery Adept<e>. This unit can entrench for a defensive bonus, can expel enemy units without killing them, can pillage tile improvements, can raid trade routes and exerts martial law in a city.
+[END]
+
+[UNIT_HERO_VALANA_THE_BARD_HISTORICAL]
+<c:245,240,225><h:0,0,0>This unit is part of the Master of Magic roster.
+[END]
+
+[UNIT_HERO_VALANA_THE_BARD_SUMMARY]
+<c:245,240,225><h:0,0,0>Summary of Hero Valana The Bard.
+[END]
+
+[UNIT_HERO_WARRAX_THE_CHAOS_WARRIOR_PREREQ]
+<c:245,240,225><h:0,0,0>Requires:
+<L:DATABASE_ADVANCES,ADVANCE_WARRIOR_CODE>Warrior Code<e>
+[END]
+
+[UNIT_HERO_WARRAX_THE_CHAOS_WARRIOR_STATISTICS]
+<c:245,240,225><h:0,0,0>Attack: {UnitDB(UnitRecord[0]).Attack / 100}
+Ranged: {UnitDB(UnitRecord[0]).ZBRangeAttack}
+Defense: {UnitDB(UnitRecord[0]).Defense / 100}
+Armor: {UnitDB(UnitRecord[0]).Armor / 100}
+Damage: {UnitDB(UnitRecord[0]).Firepower}
+Vision: {UnitDB(UnitRecord[0]).VisionRange}
+Movement: {UnitDB(UnitRecord[0]).MaxMovePoints / 10000}
+Max HP: {UnitDB(UnitRecord[0]).MaxHP}
+Costs: {UnitDB(UnitRecord[0]).ShieldCost}
+Upkeep: {UnitDB(UnitRecord[0]).ShieldHunger} Shields
+Food Hunger: {UnitDB(UnitRecord[0]).FoodHunger}
+[END]
+
+[UNIT_HERO_WARRAX_THE_CHAOS_WARRIOR_GAMEPLAY]
+<c:245,240,225><h:0,0,0>Hero Warrax The Chaos Warrior: attack 47, defense 47, 73 hit points, firepower 2. Moves 2 tiles per turn and sees 2 tiles. Costs 740 production to build. Requires <L:DATABASE_ADVANCES,ADVANCE_CHAOS_WIZARD>Chaos Wizard<e>. This unit can entrench for a defensive bonus, can expel enemy units without killing them, can pillage tile improvements, can raid trade routes and exerts martial law in a city.
+[END]
+
+[UNIT_HERO_WARRAX_THE_CHAOS_WARRIOR_HISTORICAL]
+<c:245,240,225><h:0,0,0>This unit is part of the Master of Magic roster.
+[END]
+
+[UNIT_HERO_WARRAX_THE_CHAOS_WARRIOR_SUMMARY]
+<c:245,240,225><h:0,0,0>Summary of Hero Warrax The Chaos Warrior.
+[END]
+
+[UNIT_HERO_YRAMRAG_THE_WARLOCK_PREREQ]
+<c:245,240,225><h:0,0,0>Requires:
+<L:DATABASE_ADVANCES,ADVANCE_WARRIOR_CODE>Warrior Code<e>
+[END]
+
+[UNIT_HERO_YRAMRAG_THE_WARLOCK_STATISTICS]
+<c:245,240,225><h:0,0,0>Attack: {UnitDB(UnitRecord[0]).Attack / 100}
+Ranged: {UnitDB(UnitRecord[0]).ZBRangeAttack}
+Defense: {UnitDB(UnitRecord[0]).Defense / 100}
+Armor: {UnitDB(UnitRecord[0]).Armor / 100}
+Damage: {UnitDB(UnitRecord[0]).Firepower}
+Vision: {UnitDB(UnitRecord[0]).VisionRange}
+Movement: {UnitDB(UnitRecord[0]).MaxMovePoints / 10000}
+Max HP: {UnitDB(UnitRecord[0]).MaxHP}
+Costs: {UnitDB(UnitRecord[0]).ShieldCost}
+Upkeep: {UnitDB(UnitRecord[0]).ShieldHunger} Shields
+Food Hunger: {UnitDB(UnitRecord[0]).FoodHunger}
+[END]
+
+[UNIT_HERO_YRAMRAG_THE_WARLOCK_GAMEPLAY]
+<c:245,240,225><h:0,0,0>Hero Yramrag The Warlock: attack 23, defense 47, 73 hit points, firepower 2. Moves 2 tiles per turn and sees 2 tiles. Costs 500 production to build. Requires <L:DATABASE_ADVANCES,ADVANCE_CHAOS_MAGE>Chaos Mage<e>. This unit can entrench for a defensive bonus, can expel enemy units without killing them, can pillage tile improvements, can raid trade routes and exerts martial law in a city.
+[END]
+
+[UNIT_HERO_YRAMRAG_THE_WARLOCK_HISTORICAL]
+<c:245,240,225><h:0,0,0>This unit is part of the Master of Magic roster.
+[END]
+
+[UNIT_HERO_YRAMRAG_THE_WARLOCK_SUMMARY]
+<c:245,240,225><h:0,0,0>Summary of Hero Yramrag The Warlock.
+[END]
+
+[UNIT_HERO_ZALDRON_THE_SAGE_PREREQ]
+<c:245,240,225><h:0,0,0>Requires:
+<L:DATABASE_ADVANCES,ADVANCE_WARRIOR_CODE>Warrior Code<e>
+[END]
+
+[UNIT_HERO_ZALDRON_THE_SAGE_STATISTICS]
+<c:245,240,225><h:0,0,0>Attack: {UnitDB(UnitRecord[0]).Attack / 100}
+Ranged: {UnitDB(UnitRecord[0]).ZBRangeAttack}
+Defense: {UnitDB(UnitRecord[0]).Defense / 100}
+Armor: {UnitDB(UnitRecord[0]).Armor / 100}
+Damage: {UnitDB(UnitRecord[0]).Firepower}
+Vision: {UnitDB(UnitRecord[0]).VisionRange}
+Movement: {UnitDB(UnitRecord[0]).MaxMovePoints / 10000}
+Max HP: {UnitDB(UnitRecord[0]).MaxHP}
+Costs: {UnitDB(UnitRecord[0]).ShieldCost}
+Upkeep: {UnitDB(UnitRecord[0]).ShieldHunger} Shields
+Food Hunger: {UnitDB(UnitRecord[0]).FoodHunger}
+[END]
+
+[UNIT_HERO_ZALDRON_THE_SAGE_GAMEPLAY]
+<c:245,240,225><h:0,0,0>Hero Zaldron The Sage: attack 23, defense 35, 73 hit points, firepower 2. Moves 2 tiles per turn and sees 2 tiles. Costs 290 production to build. Requires <L:DATABASE_ADVANCES,ADVANCE_SORCERY_ADEPT>Sorcery Adept<e>. This unit can entrench for a defensive bonus, can expel enemy units without killing them, can pillage tile improvements, can raid trade routes and exerts martial law in a city.
+[END]
+
+[UNIT_HERO_ZALDRON_THE_SAGE_HISTORICAL]
+<c:245,240,225><h:0,0,0>This unit is part of the Master of Magic roster.
+[END]
+
+[UNIT_HERO_ZALDRON_THE_SAGE_SUMMARY]
+<c:245,240,225><h:0,0,0>Summary of Hero Zaldron The Sage.
+[END]
+

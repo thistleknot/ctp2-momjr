@@ -1,0 +1,26 @@
+// ===========================================================================
+// mom_abyss_heroes.slc -- Hero summon helpers and carried-item hook.
+// SPEC: specs/heroes-use-cases.md (SUC-HERO-01..04, D20-D22).
+// ===========================================================================
+
+int_t MomHeroSummonCount[8];
+
+int_f MomSummonHeroUnit(int_t p, int_t heroUnitDB, location_t loc)
+{
+    if (p < 1 || p > 5) {
+        return 0;
+    }
+    CreateUnitFull(p, heroUnitDB, loc, 100);
+    MomHeroSummonCount[p] = MomHeroSummonCount[p] + 1;
+    return 1;
+}
+
+int_f MomSummonSchoolHero(int_t p, int_t schoolId, location_t loc)
+{
+    if (schoolId == 1) { return MomSummonHeroUnit(p, UnitDB(UNIT_HERO_ROLAND_THE_PALADIN), loc); }
+    if (schoolId == 2) { return MomSummonHeroUnit(p, UnitDB(UNIT_HERO_MARCUS_THE_RANGER), loc); }
+    if (schoolId == 3) { return MomSummonHeroUnit(p, UnitDB(UNIT_HERO_ZALDRON_THE_SAGE), loc); }
+    if (schoolId == 4) { return MomSummonHeroUnit(p, UnitDB(UNIT_HERO_RAVASHACK_THE_NECROMANCER), loc); }
+    if (schoolId == 5) { return MomSummonHeroUnit(p, UnitDB(UNIT_HERO_BAHGTRU_THE_ORC_WARRIOR), loc); }
+    return 0;
+}
