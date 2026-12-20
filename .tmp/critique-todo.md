@@ -245,3 +245,23 @@ Sprite masters face **right** (the CTP2 rule) and keep the stock extent: content
   _Verify:_ both `cand_2.tga` are 38418 bytes (done). Changes: Queen now has white hair, orange-red glowing-vein wings, deep purple and crimson gown; the crossbow dwarf is `regenerate` with a horned helm and an explicit horizontal bow arm, string and bolt (cand_1 was a `harmonise` of the stock dwarf art).
 - [OPEN] **S1-7** (Codex, optional, after the operator reacts to cand_2) Further rounds for any subject the operator rejects. The art settings are recorded in `plan.md` ("Settings actually used"). Other settings found in the repo that were NOT tried: the `pixydust` preset (128x96, two stages: lcm/beta 0.34/5 then euler_ancestral/karras 0.55/3, upscale to 192x144, ControlNet guard 0.34, OpenRouter caption) for restyling a seed image, and FLUX.2 klein 9B (`flux-2-klein-9b-kv-fp8.safetensors`, euler_ancestral/beta 8 steps, denoise 0.45; used for `minotaur_reimagined.png`, about 5.5 min per image on the older card). `Y:\comfyui\output\mom_pipe_*` PNGs carry the full graph in their `prompt` text chunk (read it with PIL `Image.info['prompt']`).
 - [OPEN] **S5-1** (after Wave 4; Codex plus runtime probes) Plan revision for the Abyss mechanics: SUC-ABY-01..08, 11, 13, 14. Probes first: can SLIC `CreateUnit` for player 0 (barbarians) (OQ-ABY-08); do timed effects survive save and load (OQ-ABY-03); how are the `DiffDB.txt` six difficulty tables read from SLIC (SUC-ABY-13 waves). Review SUC-ABY-13 and 14 first: they were added after the Oracle review.
+## 2026-12-19 — Compendium thematic survey follow-ups
+
+These are proposed design and validation tasks, not authorization to change scenario data or engine code. See the dated survey in `critique.md` for evidence and limits.
+
+- [OPEN] **T1** Specify Life defender identity, cost, placement, failure and portal-defense choice in SUC-ABY-15, with player-facing lore and positive/negative acceptance cases.
+- [OPEN] **T2** Specify and feasibility-check Lich/Death Knight agreements, independent Vampire choices and Werewolf hostility in SUC-ABY-16, preserving the four-warden trigger.
+- [OPEN] **T3** Specify a warned isolated-defender encounter with rescue, withdrawal and defeat paths for SUC-ABY-17, keeping conversion conditional on an approved curse.
+- [OPEN] **T4** Design named wardens, their motives and Queen clues, and observable boss introduction, confirmed defeat and retry outcomes.
+- [OPEN] **T5** Trace player and AI champion summon entry points and author five distinct biographies and roles, then verify acquisition text against actual summon behavior.
+- [OPEN] **T6** Reconcile the nine-plus-35 hero roster and five champion count, then specify individual identities, uniqueness, death and re-summoning.
+- [OPEN] **T7** Specify hero item ownership, slots, transfer, loss and reload semantics, with two-hero and cross-plane acceptance fixtures.
+- [OPEN] **T8** Design dungeon lore, distinct guardians and a throne-key decision, with combat-confirmed reward and no hero-payout cases.
+- [OPEN] **T9** Specify and validate discoverable plane economy and magic feedback using matched surface/Abyss, undead and allied-healing cases.
+- [OPEN] **T10** Design conditional witness, settlement and aftermath messages for Ages 1–3, preserving hidden portal coordinates and actual event state.
+- [OPEN] **T11** Reconcile SUC-ABY-14's open Famine duration with the D15/D16/D17/D24 decision group’s three turns (`interpretations.md:37`) and repair contradictory warden-count statuses using the governing decision.
+- [OPEN] **T12** Trace guardian death, Seal callers, anchor-city destruction and stranded-army outcomes against the current Age 1–3 contract, including negative cases.
+- [OPEN] **T13** Audit every wave type and crossing path against the guide, then specify distinct warnings and encounter behavior under the approved Age 3 rule.
+- [OPEN] **T14** Decide and test any psionic plane modifier and define visible outpost supply, route failure and starvation feedback.
+- [OPEN] **T15** Audit all item age prerequisites, mana or production costs and upkeep, and compare ring ownership and transfer with the player-scoped implementation.
+- [OPEN] **T16** Trace curse callers and expiry through reload, and verify dungeon rewards against defeated, retreated, absent and failed-spawn guardians.
