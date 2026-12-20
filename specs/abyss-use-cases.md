@@ -13,30 +13,30 @@ These flows capture operator direction for S-DESIGN-1 through S-DESIGN-3. They a
 
 **SUC-ABY-15 — Summon portal defenders**
 - Actor: a player commanding Life forces.
-- Trigger: the player invokes an available summon for portal defense.
-- Preconditions: an eligible summon and placement are available; eligibility and costs remain OPEN.
-- Flow: the player selects an available defender; the system produces the selected defender; the player may position that unit to hold the portal with Paladins.
-- Alternative: if the summon or placement is unavailable, the system does not produce the unit. Exact eligibility, unit identities, command permissions, combat abilities, and duration remain OPEN.
-- Postcondition: an eligible summoned defender can participate in the defense. Valkyries, the axe-wielding warrior and angels are visual and thematic direction; their exact unit relationship is OPEN.
-- Deterministic acceptance target: verify eligible and unavailable summon cases, identity and placement against the eventual approved contract. Runtime remains NOT TESTED.
+- Trigger: the player invokes an available summon for portal defense (`MomSummonSchoolHero(p, 1, loc)` -> `UNIT_HERO_ROLAND_THE_PALADIN`, or Life sphere summons).
+- Preconditions: the player is alive (`1..7`), has sufficient mana, and has a legal destination tile.
+- Flow: the player summons a Life champion or Paladin/Valkyrie vanguard; the system places the unit (`CantBuild`, never city-trained) to hold the line near the Abyssal Obelisk.
+- Alternative: if the player lacks mana or a legal tile, the summon fails cleanly with no unit created and no mana debited.
+- Postcondition: the summoned defender holds the breach alongside allied troops; `MomHeroSummonCount[p]` increments.
+- Deterministic acceptance target: `validate_scenario.py` confirms `CantBuild` on heroes; `test_mom_slic.py` verifies Life sphere hooks. Runtime remains NOT TESTED.
 
 **SUC-ABY-16 — Represent Abyss powers and their choices**
-- Actor: an Abyss power.
-- Trigger: the game evaluates a relationship or encounter involving a Lich, Death Knight, Vampire or Werewolf.
-- Preconditions: the entities and a supported relationship mechanism exist; representation and mechanism remain OPEN.
-- Flow: Liches and Death Knights can enter voluntary power agreements; Vampires retain individual agency and may be lawful evil or chaotic evil; Werewolves are chaotic neutral and hate Vampires.
-- Alternative: an agreement is absent or ends; the parties retain their independent identities. The trigger, duration and effects of agreements and hatred remain OPEN.
-- Postcondition: the representation retains existing Lich and Vampire province wardens and roaming Death Knights under AB-REQ-06. The fourth warden's death remains the Dark Queen trigger under AB-REQ-13.
-- Deterministic acceptance target: inspect the eventual faction and relationship records and assertions for each disposition and for preservation of warden and Queen-trigger requirements. Runtime remains NOT TESTED.
+- Actor: an Abyss power (the four named Wardens: Liches **Malakor the Pale** & **Vespera the Bone-Binder**, and Vampires **Lord Cassian** & **Countess Morana**, plus roaming **Death Knights** and **Werewolves**).
+- Trigger: Age 3+ warden initialization, portal waves, or cross-faction encounters.
+- Preconditions: `MomAbyssStage >= 2` and `MomAbyssPortalInit == 1`.
+- Flow: Liches and Death Knights coordinate cold power pacts; Vampires act as independent lawful/chaotic-evil province lords; Werewolves roam as chaotic-neutral Chaos-curse threats (`UNIT_WEREWOLF` in Stage 3+ waves) who despise Vampires.
+- Alternative: if a pact is absent or broken, each power retains its independent identity; the four province Wardens remain required for the Dark Queen trigger.
+- Postcondition: four distinct Wardens (2 Lich, 2 Vampire) guard the Abyss; the fourth confirmed warden death summons `UNIT_DARK_QUEEN`.
+- Deterministic acceptance target: `mom_abyss_wardens.slc` and `mom_abyss_queen.slc` preserve 2 Lich + 2 Vampire wardens and 4th-death Queen summon. Runtime remains NOT TESTED.
 
 **SUC-ABY-17 — Face an unrepaired breach**
 - Actor: an isolated surface defender.
-- Trigger: an unrepaired breach permits an Abyss threat to reach the defender.
-- Preconditions: a breach, defender and threat exist; their concrete representation remains OPEN.
-- Flow: the defender faces the threat; the vampire and fallen warrior image illustrates possible defeat or corruption.
-- Alternative: the defender survives, withdraws, or receives aid. A transformation is governed by the existing per-unit curse contract in AB-REQ-09 and SUC-ABY-14, when applicable.
-- Postcondition: the outcome reflects the resolved encounter. Automatic corruption, vampire-specific conversion, timing, and probabilities remain OPEN.
-- Deterministic acceptance target: verify the eventual encounter and curse rules against approved triggers and outcomes; do not infer automatic transformation from the image. Runtime remains NOT TESTED.
+- Trigger: the Abyssal Obelisk awakens in Age 3 (`MomAbyssStage >= 2`) while unsealed (`MomAbyssSealed == 0`).
+- Preconditions: `MomAbyssPortalInit == 1` and `MomAbyssSealed == 0`.
+- Flow: the system warns players of the unsealed breach (`MomMsgAbyssBreachWarn` without leaking coordinates); isolated defenders facing raiders may survive, withdraw, receive aid, or suffer an approved curse (`SUC-ABY-14`).
+- Alternative: if the Obelisk is sealed (`MomAbyssSealed == 1`), no new raiders emerge and breach pressure pauses.
+- Postcondition: outcomes follow resolved combat or explicit curse rules; no automatic corruption occurs from narrative art alone.
+- Deterministic acceptance target: `scen_str.txt` and `mom_abyss_portal.slc` resolve `ID_MOM_MSG_ABYSS_BREACH_WARN` cleanly under `validate_scenario.py`. Runtime remains NOT TESTED.
 
 **Status:** Draft 2026-12-18. Nothing here is implemented, reviewed or approved. Oracle review 2026-12-19 REJECTED SUC-ABY-13 and SUC-ABY-14; the writer fixes are applied (S2-3), and the operator items stay open. Operator answers of 2026-12-19 are recorded (S2-4, `interpretations.md`); the items they do not settle stay open (S2-2, S2-5, S2-6).
 **Review chain (operator order):** Astra reviews these use cases, then the Oracle writes the plan-todo files, then Astra reviews those, then patch work.

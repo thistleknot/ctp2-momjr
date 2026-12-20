@@ -4,7 +4,7 @@ Status: IMPLEMENTING (D20–D22, 2026-12-19)
 Supersedes: `specs/hero-scarcity.md`
 
 ## Requirements
-- **HR-REQ-01:** Keep all 9 shipped heroes (`UNIT_ARIEL`, `UNIT_SERENA`, `UNIT_FREYA`, `UNIT_ALORRA`, `UNIT_JAFAR`, `UNIT_RJAK`, `UNIT_MALLEUS`, `UNIT_TAURON`, `UNIT_WARRAX`) and append the 35 MoM heroes from `momjr_csv/heroes.csv` (excluding the 12 D21 non-hero rows).
+- **HR-REQ-01:** Keep all 9 shipped heroes (`UNIT_ARIEL`, `UNIT_SERENA`, `UNIT_FREYA`, `UNIT_ALORRA`, `UNIT_JAFAR`, `UNIT_RJAK`, `UNIT_MALLEUS`, `UNIT_TAURON`, `UNIT_WARRAX`) and append the 35 MoM heroes from `momjr_csv/heroes.csv` (44 total `CantBuild` heroes, including the 5 school champions in `MomSummonSchoolHero`; excluding the 12 D21 non-hero rows).
 - **HR-REQ-02:** Every hero is `CantBuild` (never city-buildable, excluded from AI city build lists).
 - **HR-REQ-03:** Heroes are summoned via magic/spellbook mechanics (`SUC-HERO-01`) and never granted as dungeon/hut payouts (`BR-ABY-07`).
 - **HR-REQ-04:** Heroes may carry magic items (`SUC-ABY-10`, `BR-ABY-05`); Ring/item stat bonuses are tracked in SLIC globals and re-applied on `BeginTurn` after save/reload.

@@ -9,6 +9,7 @@ int_t MomAbyssPortalLastRound;
 int_t MomAbyssPortalX;
 int_t MomAbyssPortalY;
 int_t MomAbyssGuardianAlive;
+int_t MomAbyssBreachWarned;
 
 HandleEvent(BeginTurn) 'MomAbyssPortalTick' post {
     int_t curRound;
@@ -77,6 +78,13 @@ HandleEvent(BeginTurn) 'MomAbyssPortalTick' post {
             Message(g.player, 'MomMsgAbyssUnsealed');
         }
     }
+
+    if (MomAbyssPortalInit == 1 && MomAbyssStage >= 2 && MomAbyssSealed == 0 && MomAbyssBreachWarned == 0) {
+        MomAbyssBreachWarned = 1;
+        if (IsHumanPlayer(g.player)) {
+            Message(g.player, 'MomMsgAbyssBreachWarn');
+        }
+    }
 }
 
 int_f MomAbyssTrySeal(int_t casterPlayer)
@@ -113,5 +121,10 @@ messagebox 'MomMsgAbyssSealed' {
 
 messagebox 'MomMsgAbyssUnsealed' {
     Text(ID_MOM_MSG_ABYSS_UNSEALED);
+    Button(ID_BUTTON_CLOSE) { Kill(); }
+}
+
+messagebox 'MomMsgAbyssBreachWarn' {
+    Text(ID_MOM_MSG_ABYSS_BREACH_WARN);
     Button(ID_BUTTON_CLOSE) { Kill(); }
 }

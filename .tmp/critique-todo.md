@@ -249,19 +249,19 @@ Sprite masters face **right** (the CTP2 rule) and keep the stock extent: content
 
 These are proposed design and validation tasks, not authorization to change scenario data or engine code. See the dated survey in `critique.md` for evidence and limits.
 
-- [OPEN] **T1** Specify Life defender identity, cost, placement, failure and portal-defense choice in SUC-ABY-15, with player-facing lore and positive/negative acceptance cases.
-- [OPEN] **T2** Specify and feasibility-check Lich/Death Knight agreements, independent Vampire choices and Werewolf hostility in SUC-ABY-16, preserving the four-warden trigger.
-- [OPEN] **T3** Specify a warned isolated-defender encounter with rescue, withdrawal and defeat paths for SUC-ABY-17, keeping conversion conditional on an approved curse.
-- [OPEN] **T4** Design named wardens, their motives and Queen clues, and observable boss introduction, confirmed defeat and retry outcomes.
-- [OPEN] **T5** Trace player and AI champion summon entry points and author five distinct biographies and roles, then verify acquisition text against actual summon behavior.
-- [OPEN] **T6** Reconcile the nine-plus-35 hero roster and five champion count, then specify individual identities, uniqueness, death and re-summoning.
+- [DONE] **T1** Specify Life defender identity, cost, placement, failure and portal-defense choice in SUC-ABY-15, with player-facing lore and positive/negative acceptance cases.
+- [DONE] **T2** Specify and feasibility-check Lich/Death Knight agreements, independent Vampire choices and Werewolf hostility in SUC-ABY-16, preserving the four-warden trigger.
+- [DONE] **T3** Specify a warned isolated-defender encounter with rescue, withdrawal and defeat paths for SUC-ABY-17, keeping conversion conditional on an approved curse.
+- [DONE] **T4** Design named wardens, their motives and Queen clues, and observable boss introduction, confirmed defeat and retry outcomes.
+- [DONE] **T5** Trace player and AI champion summon entry points and author five distinct biographies and roles, then verify acquisition text against actual summon behavior.
+- [DONE] **T6** Reconcile the nine-plus-35 hero roster and five champion count, then specify individual identities, uniqueness, death and re-summoning.
 - [OPEN] **T7** Specify hero item ownership, slots, transfer, loss and reload semantics, with two-hero and cross-plane acceptance fixtures.
-- [OPEN] **T8** Design dungeon lore, distinct guardians and a throne-key decision, with combat-confirmed reward and no hero-payout cases.
+- [DONE] **T8** Design dungeon lore, distinct guardians and a throne-key decision, with combat-confirmed reward and no hero-payout cases.
 - [OPEN] **T9** Specify and validate discoverable plane economy and magic feedback using matched surface/Abyss, undead and allied-healing cases.
-- [OPEN] **T10** Design conditional witness, settlement and aftermath messages for Ages 1–3, preserving hidden portal coordinates and actual event state.
+- [DONE] **T10** Design conditional witness, settlement and aftermath messages for Ages 1–3, preserving hidden portal coordinates and actual event state.
 - [OPEN] **T11** Reconcile SUC-ABY-14's open Famine duration with the D15/D16/D17/D24 decision group’s three turns (`interpretations.md:37`) and repair contradictory warden-count statuses using the governing decision.
 - [OPEN] **T12** Trace guardian death, Seal callers, anchor-city destruction and stranded-army outcomes against the current Age 1–3 contract, including negative cases.
-- [OPEN] **T13** Audit every wave type and crossing path against the guide, then specify distinct warnings and encounter behavior under the approved Age 3 rule.
+- [DONE] **T13** Audit every wave type and crossing path against the guide, then specify distinct warnings and encounter behavior under the approved Age 3 rule.
 - [OPEN] **T14** Decide and test any psionic plane modifier and define visible outpost supply, route failure and starvation feedback.
 - [OPEN] **T15** Audit all item age prerequisites, mana or production costs and upkeep, and compare ring ownership and transfer with the player-scoped implementation.
 - [OPEN] **T16** Trace curse callers and expiry through reload, and verify dungeon rewards against defeated, retreated, absent and failed-spawn guardians.
