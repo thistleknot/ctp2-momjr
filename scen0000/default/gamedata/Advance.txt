@@ -669,10 +669,9 @@ ADVANCE_CENTAUR_TRAINING {
    Icon ICON_ADVANCE_CENTAUR_TRAINING
    Branch 3
    Age AGE_ONE
-   GLHidden
    GoodyHutExcluded
-   Prerequisites ADVANCE_CENTAUR_TRAINING
-   Prerequisites ADVANCE_CENTAUR_TRAINING
+   Prerequisites ADVANCE_SHAMANISM
+   Prerequisites ADVANCE_NATURE_MAGIC
 }
 
 ADVANCE_CITY_WIDE_ENCHANTMENT {
@@ -1197,6 +1196,7 @@ ADVANCE_LIFE_MAGIC {
    Branch 2
    Age AGE_TWO
    Prerequisites ADVANCE_GRAND_MASTERY
+   GoodyHutExcluded
 }
 
 ADVANCE_CHAOS_MAGIC {
@@ -1205,6 +1205,7 @@ ADVANCE_CHAOS_MAGIC {
    Branch 0
    Age AGE_TWO
    Prerequisites ADVANCE_GRAND_MASTERY
+   GoodyHutExcluded
 }
 
 ADVANCE_SORCERY {
@@ -1213,6 +1214,7 @@ ADVANCE_SORCERY {
    Branch 4
    Age AGE_TWO
    Prerequisites ADVANCE_GRAND_MASTERY
+   GoodyHutExcluded
 }
 
 ADVANCE_LIFE_LORE {
@@ -1222,6 +1224,7 @@ ADVANCE_LIFE_LORE {
    Age AGE_THREE
    Prerequisites ADVANCE_LIFE_MAGIC
    Prerequisites ADVANCE_ELDRITCH_LORE
+   GoodyHutExcluded
 }
 
 ADVANCE_LIFE_ADEPT {
@@ -1230,6 +1233,7 @@ ADVANCE_LIFE_ADEPT {
    Branch 2
    Age AGE_FOUR
    Prerequisites ADVANCE_LIFE_LORE
+   GoodyHutExcluded
 }
 
 ADVANCE_LIFE_MAGE {
@@ -1238,6 +1242,7 @@ ADVANCE_LIFE_MAGE {
    Branch 2
    Age AGE_FIVE
    Prerequisites ADVANCE_LIFE_ADEPT
+   GoodyHutExcluded
 }
 
 ADVANCE_HOLY_WARRIORS {
@@ -1264,6 +1269,7 @@ ADVANCE_LIFE_WIZARD {
    Branch 2
    Age AGE_SIX
    Prerequisites ADVANCE_LIFE_MAGE
+   GoodyHutExcluded
 }
 
 ADVANCE_LIFE_MASTER {
@@ -1272,6 +1278,7 @@ ADVANCE_LIFE_MASTER {
    Branch 2
    Age AGE_SEVEN
    Prerequisites ADVANCE_LIFE_WIZARD
+   GoodyHutExcluded
 }
 
 ADVANCE_MAP_MAKING {
@@ -1289,6 +1296,7 @@ ADVANCE_CHAOS_LORE {
    Age AGE_THREE
    Prerequisites ADVANCE_CHAOS_MAGIC
    Prerequisites ADVANCE_ELDRITCH_LORE
+   GoodyHutExcluded
 }
 
 ADVANCE_MATHEMATICS {
@@ -1306,6 +1314,7 @@ ADVANCE_CHAOS_ADEPT {
    Branch 0
    Age AGE_FOUR
    Prerequisites ADVANCE_CHAOS_LORE
+   GoodyHutExcluded
 }
 
 ADVANCE_CHAOS_MAGE {
@@ -1314,6 +1323,7 @@ ADVANCE_CHAOS_MAGE {
    Branch 0
    Age AGE_FIVE
    Prerequisites ADVANCE_CHAOS_ADEPT
+   GoodyHutExcluded
 }
 
 ADVANCE_CHAOS_WIZARD {
@@ -1322,6 +1332,7 @@ ADVANCE_CHAOS_WIZARD {
    Branch 0
    Age AGE_SIX
    Prerequisites ADVANCE_CHAOS_MAGE
+   GoodyHutExcluded
 }
 
 ADVANCE_CHAOS_MASTER {
@@ -1330,6 +1341,7 @@ ADVANCE_CHAOS_MASTER {
    Branch 0
    Age AGE_SEVEN
    Prerequisites ADVANCE_CHAOS_WIZARD
+   GoodyHutExcluded
 }
 
 ADVANCE_MYSTICISM {
@@ -1364,6 +1376,7 @@ ADVANCE_SORCERY_MAGE {
    Branch 4
    Age AGE_FIVE
    Prerequisites ADVANCE_SORCERY_ADEPT
+   GoodyHutExcluded
 }
 
 ADVANCE_SORCERY_WIZARD {
@@ -1372,6 +1385,7 @@ ADVANCE_SORCERY_WIZARD {
    Branch 4
    Age AGE_SIX
    Prerequisites ADVANCE_SORCERY_MAGE
+   GoodyHutExcluded
 }
 
 ADVANCE_SORCERY_MASTER {
@@ -1380,6 +1394,7 @@ ADVANCE_SORCERY_MASTER {
    Branch 4
    Age AGE_SEVEN
    Prerequisites ADVANCE_SORCERY_WIZARD
+   GoodyHutExcluded
 }
 
 ADVANCE_NATURE_LORE {
@@ -1389,6 +1404,7 @@ ADVANCE_NATURE_LORE {
    Age AGE_THREE
    Prerequisites ADVANCE_NATURE_MAGIC
    Prerequisites ADVANCE_ELDRITCH_LORE
+   GoodyHutExcluded
 }
 
 ADVANCE_NATURE_ADEPT {
@@ -1397,6 +1413,7 @@ ADVANCE_NATURE_ADEPT {
    Branch 1
    Age AGE_FOUR
    Prerequisites ADVANCE_NATURE_LORE
+   GoodyHutExcluded
 }
 
 ADVANCE_POTTERY {
@@ -1412,6 +1429,7 @@ ADVANCE_NATURE_MAGE {
    Branch 1
    Age AGE_FIVE
    Prerequisites ADVANCE_NATURE_ADEPT
+   GoodyHutExcluded
 }
 
 ADVANCE_GREATER_ENCHANTMENTS {
@@ -1428,6 +1446,7 @@ ADVANCE_NATURE_WIZARD {
    Branch 1
    Age AGE_SIX
    Prerequisites ADVANCE_NATURE_MAGE
+   GoodyHutExcluded
 }
 
 ADVANCE_NATURE_MASTER {
@@ -1436,6 +1455,7 @@ ADVANCE_NATURE_MASTER {
    Branch 1
    Age AGE_SEVEN
    Prerequisites ADVANCE_NATURE_WIZARD
+   GoodyHutExcluded
 }
 
 ADVANCE_DEATH_LORE {
@@ -1445,6 +1465,7 @@ ADVANCE_DEATH_LORE {
    Age AGE_THREE
    Prerequisites ADVANCE_DEATH_MAGIC
    Prerequisites ADVANCE_ELDRITCH_LORE
+   GoodyHutExcluded
 }
 
 ADVANCE_THE_REPUBLIC {
@@ -1461,6 +1482,7 @@ ADVANCE_DEATH_ADEPT {
    Branch 3
    Age AGE_FOUR
    Prerequisites ADVANCE_DEATH_LORE
+   GoodyHutExcluded
 }
 
 ADVANCE_SANITATION {
@@ -1486,6 +1508,7 @@ ADVANCE_DEATH_MAGE {
    Branch 3
    Age AGE_FIVE
    Prerequisites ADVANCE_DEATH_ADEPT
+   GoodyHutExcluded
 }
 
 ADVANCE_DEATH_WIZARD {
@@ -1494,6 +1517,7 @@ ADVANCE_DEATH_WIZARD {
    Branch 3
    Age AGE_SIX
    Prerequisites ADVANCE_DEATH_MAGE
+   GoodyHutExcluded
 }
 
 ADVANCE_DEATH_MASTER {
@@ -1502,6 +1526,7 @@ ADVANCE_DEATH_MASTER {
    Branch 3
    Age AGE_SEVEN
    Prerequisites ADVANCE_DEATH_WIZARD
+   GoodyHutExcluded
 }
 
 ADVANCE_LEADERSHIP {
@@ -1520,6 +1545,7 @@ ADVANCE_SORCEROUS_LORE {
    Age AGE_THREE
    Prerequisites ADVANCE_SORCERY
    Prerequisites ADVANCE_ELDRITCH_LORE
+   GoodyHutExcluded
 }
 
 ADVANCE_UNIVERSITY {
@@ -1561,6 +1587,7 @@ ADVANCE_DEATH_MAGIC {
    Branch 3
    Age AGE_TWO
    Prerequisites ADVANCE_GRAND_MASTERY
+   GoodyHutExcluded
 }
 
 ADVANCE_SEA_LORE {
@@ -1577,6 +1604,7 @@ ADVANCE_NATURE_MAGIC {
    Branch 1
    Age AGE_TWO
    Prerequisites ADVANCE_GRAND_MASTERY
+   GoodyHutExcluded
 }
 
 ADVANCE_SORCERY_ADEPT {
@@ -1585,6 +1613,7 @@ ADVANCE_SORCERY_ADEPT {
    Branch 4
    Age AGE_FOUR
    Prerequisites ADVANCE_SORCEROUS_LORE
+   GoodyHutExcluded
 }
 
 ADVANCE_ARTIFICING {
@@ -1639,3 +1668,12 @@ ADVANCE_ECOGNOMICS {
    Age AGE_FOUR
 }
 
+ADVANCE_MINOTAUR_TRAINING {
+   Cost 2280
+   Icon ICON_ADVANCE_MINOTAUR_TRAINING
+   Branch 3
+   Age AGE_ONE
+   GoodyHutExcluded
+   Prerequisites ADVANCE_WARRIOR_CODE
+   Prerequisites ADVANCE_CHAOS_MAGIC
+}

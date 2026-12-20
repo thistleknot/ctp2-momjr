@@ -146,6 +146,7 @@ IMPROVE_PRIMAL_SOURCE {
 	Upkeep 2
 	FoodPercent 0.15
 	HappyInc 1
+   CivilisationOnly TRIBES_NATURE
 }
 
 IMPROVE_MERCHANTS_GUILD {
@@ -165,6 +166,7 @@ IMPROVE_BEACON_OF_WISDOM {
 	ProductionCost 400
 	Upkeep 3
 	SciencePercent 0.2
+   CivilisationOnly TRIBES_SORCERY
 }
 
 IMPROVE_COASTAL_FORTRESS {
@@ -196,6 +198,7 @@ IMPROVE_FANTASTIC_STABLE {
 	Upkeep 3
 	OffenseBonusLand 25
 	IncreaseHP 5
+   CivilisationOnly TRIBES_NATURE
 }
 
 IMPROVE_PORT {

@@ -50,6 +50,8 @@ UNIT_ZOMBIES {
       Sound SOUND_ID_REFORM_CITY
       Effect SPECEFFECT_REFORMCITY
    }
+   CivilisationOnly TRIBES_DEATH
+   GoodyHutExcluded
 }
 
 UNIT_SPEARMEN {
@@ -203,6 +205,8 @@ UNIT_PHANTOM_WARRIORS {
       Sound SOUND_ID_REFORM_CITY
       Effect SPECEFFECT_REFORMCITY
    }
+   CivilisationOnly TRIBES_SORCERY
+   GoodyHutExcluded
 }
 
 UNIT_HELL_HOUNDS {
@@ -254,6 +258,8 @@ UNIT_HELL_HOUNDS {
       Sound SOUND_ID_REFORM_CITY
       Effect SPECEFFECT_REFORMCITY
    }
+   CivilisationOnly TRIBES_CHAOS
+   GoodyHutExcluded
 }
 
 UNIT_WARBEARS {
@@ -305,6 +311,8 @@ UNIT_WARBEARS {
       Sound SOUND_ID_REFORM_CITY
       Effect SPECEFFECT_REFORMCITY
    }
+   CivilisationOnly TRIBES_NATURE
+   GoodyHutExcluded
 }
 
 UNIT_WARLOCK {
@@ -356,6 +364,8 @@ UNIT_WARLOCK {
       Sound SOUND_ID_REFORM_CITY
       Effect SPECEFFECT_REFORMCITY
    }
+   CivilisationOnly TRIBES_SORCERY
+   GoodyHutExcluded
 }
 
 UNIT_ARIEL {
@@ -408,6 +418,8 @@ UNIT_ARIEL {
       Effect SPECEFFECT_REFORMCITY
    }
    CantBuild
+   CivilisationOnly TRIBES_LIFE
+   GoodyHutExcluded
 }
 
 UNIT_JAFAR {
@@ -460,6 +472,8 @@ UNIT_JAFAR {
       Effect SPECEFFECT_REFORMCITY
    }
    CantBuild
+   CivilisationOnly TRIBES_SORCERY
+   GoodyHutExcluded
 }
 
 UNIT_RJAK {
@@ -512,6 +526,8 @@ UNIT_RJAK {
       Effect SPECEFFECT_REFORMCITY
    }
    CantBuild
+   CivilisationOnly TRIBES_DEATH
+   GoodyHutExcluded
 }
 
 UNIT_TAURON {
@@ -564,6 +580,8 @@ UNIT_TAURON {
       Effect SPECEFFECT_REFORMCITY
    }
    CantBuild
+   CivilisationOnly TRIBES_CHAOS
+   GoodyHutExcluded
 }
 
 UNIT_SERENA {
@@ -616,6 +634,8 @@ UNIT_SERENA {
       Effect SPECEFFECT_REFORMCITY
    }
    CantBuild
+   CivilisationOnly TRIBES_LIFE
+   GoodyHutExcluded
 }
 
 UNIT_FREYA {
@@ -668,6 +688,8 @@ UNIT_FREYA {
       Effect SPECEFFECT_REFORMCITY
    }
    CantBuild
+   CivilisationOnly TRIBES_NATURE
+   GoodyHutExcluded
 }
 
 UNIT_ALORRA {
@@ -720,6 +742,8 @@ UNIT_ALORRA {
       Effect SPECEFFECT_REFORMCITY
    }
    CantBuild
+   CivilisationOnly TRIBES_NATURE
+   GoodyHutExcluded
 }
 
 UNIT_CENTAURS {
@@ -740,7 +764,7 @@ UNIT_CENTAURS {
    FoodHunger 0
    MaxMovePoints 200
    VisionRange 2
-   EnableAdvance ADVANCE_SHAMANISM
+   EnableAdvance ADVANCE_CENTAUR_TRAINING
    ActiveDefenseRange 0
    LossMoveToDmgNone
    MaxFuel 0
@@ -771,6 +795,8 @@ UNIT_CENTAURS {
       Sound SOUND_ID_REFORM_CITY
       Effect SPECEFFECT_REFORMCITY
    }
+   CivilisationOnly TRIBES_NATURE
+   GoodyHutExcluded
 }
 
 UNIT_ELVEN_ARCHERS {
@@ -822,6 +848,8 @@ UNIT_ELVEN_ARCHERS {
       Sound SOUND_ID_REFORM_CITY
       Effect SPECEFFECT_REFORMCITY
    }
+   CivilisationOnly TRIBES_NATURE
+   GoodyHutExcluded
 }
 
 UNIT_MAGE {
@@ -873,6 +901,8 @@ UNIT_MAGE {
       Sound SOUND_ID_REFORM_CITY
       Effect SPECEFFECT_REFORMCITY
    }
+   CivilisationOnly TRIBES_SORCERY
+   GoodyHutExcluded
 }
 
 UNIT_WYVERN {
@@ -916,6 +946,8 @@ UNIT_WYVERN {
    MovementType: Air
    Size: Small
    VisionClass: Standard
+   CivilisationOnly TRIBES_NATURE
+   GoodyHutExcluded
 }
 
 UNIT_KNIGHTS {
@@ -1018,6 +1050,8 @@ UNIT_PALADINS {
       Sound SOUND_ID_REFORM_CITY
       Effect SPECEFFECT_REFORMCITY
    }
+   CivilisationOnly TRIBES_LIFE
+   GoodyHutExcluded
 }
 
 UNIT_UNICORN {
@@ -1069,6 +1103,8 @@ UNIT_UNICORN {
       Sound SOUND_ID_REFORM_CITY
       Effect SPECEFFECT_REFORMCITY
    }
+   CivilisationOnly TRIBES_LIFE
+   GoodyHutExcluded
 }
 
 UNIT_IRON_GOLEM {
@@ -1273,6 +1309,8 @@ UNIT_EFREET {
       Sound SOUND_ID_REFORM_CITY
       Effect SPECEFFECT_REFORMCITY
    }
+   CivilisationOnly TRIBES_CHAOS
+   GoodyHutExcluded
 }
 
 UNIT_WRAITH {
@@ -1324,6 +1362,8 @@ UNIT_WRAITH {
       Sound SOUND_ID_REFORM_CITY
       Effect SPECEFFECT_REFORMCITY
    }
+   CivilisationOnly TRIBES_DEATH
+   GoodyHutExcluded
 }
 
 UNIT_GRIFFIN {
@@ -1367,6 +1407,8 @@ UNIT_GRIFFIN {
    MovementType: Air
    Size: Small
    VisionClass: Standard
+   CivilisationOnly TRIBES_NATURE
+   GoodyHutExcluded
 }
 
 UNIT_PEGASUS {
@@ -1410,6 +1452,8 @@ UNIT_PEGASUS {
    MovementType: Air
    Size: Small
    VisionClass: Standard
+   CivilisationOnly TRIBES_LIFE
+   GoodyHutExcluded
 }
 
 UNIT_GALLEY {
@@ -1549,6 +1593,8 @@ UNIT_HYDRA {
       Sound SOUND_ID_REFORM_CITY
       Effect SPECEFFECT_REFORMCITY
    }
+   CivilisationOnly TRIBES_CHAOS
+   GoodyHutExcluded
 }
 
 UNIT_AIRSHIP {
@@ -1599,20 +1645,20 @@ UNIT_MINOTAUR_WARRIOR {
    DefaultIcon ICON_UNIT_MINOTAUR_WARRIOR
    DefaultSprite SPRITE_MINOTAUR_WARRIOR
    Category UNIT_CATEGORY_ATTACK
-   Attack 10
-   Defense 12
+   Attack 18
+   Defense 15
    ZBRangeAttack 0
    Firepower 1
    Armor 1
    MaxHP 20
-   ShieldCost 400
-   PowerPoints 200
+   ShieldCost 440
+   PowerPoints 220
    ShieldHunger 1
    GoldHunger 0
    FoodHunger 0
    MaxMovePoints 100
    VisionRange 2
-   EnableAdvance ADVANCE_WARRIOR_CODE
+   EnableAdvance ADVANCE_MINOTAUR_TRAINING
    ActiveDefenseRange 0
    LossMoveToDmgNone
    MaxFuel 0
@@ -1643,6 +1689,8 @@ UNIT_MINOTAUR_WARRIOR {
       Sound SOUND_ID_REFORM_CITY
       Effect SPECEFFECT_REFORMCITY
    }
+   CivilisationOnly TRIBES_CHAOS
+   GoodyHutExcluded
 }
 
 UNIT_WAR_TROLL {
@@ -1694,6 +1742,8 @@ UNIT_WAR_TROLL {
       Sound SOUND_ID_REFORM_CITY
       Effect SPECEFFECT_REFORMCITY
    }
+   CivilisationOnly TRIBES_CHAOS
+   GoodyHutExcluded
 }
 
 UNIT_GARGOYLE {
@@ -1737,6 +1787,8 @@ UNIT_GARGOYLE {
    MovementType: Air
    Size: Small
    VisionClass: Standard
+   CivilisationOnly TRIBES_CHAOS
+   GoodyHutExcluded
 }
 
 UNIT_GUARDIAN_SPIRIT {
@@ -1788,6 +1840,8 @@ UNIT_GUARDIAN_SPIRIT {
       Sound SOUND_ID_REFORM_CITY
       Effect SPECEFFECT_REFORMCITY
    }
+   CivilisationOnly TRIBES_LIFE
+   GoodyHutExcluded
 }
 
 UNIT_COCKATRICE {
@@ -1831,6 +1885,8 @@ UNIT_COCKATRICE {
    MovementType: Air
    Size: Small
    VisionClass: Standard
+   CivilisationOnly TRIBES_NATURE
+   GoodyHutExcluded
 }
 
 UNIT_SALAMANDER {
@@ -1882,6 +1938,8 @@ UNIT_SALAMANDER {
       Sound SOUND_ID_REFORM_CITY
       Effect SPECEFFECT_REFORMCITY
    }
+   CivilisationOnly TRIBES_CHAOS
+   GoodyHutExcluded
 }
 
 UNIT_INFERNAL_DEVICE {
@@ -1925,6 +1983,8 @@ UNIT_INFERNAL_DEVICE {
    MovementType: Air
    Size: Small
    VisionClass: Standard
+   CivilisationOnly TRIBES_CHAOS
+   GoodyHutExcluded
 }
 
 UNIT_MINION {
@@ -1976,6 +2036,8 @@ UNIT_MINION {
       Sound SOUND_ID_REFORM_CITY
       Effect SPECEFFECT_REFORMCITY
    }
+   CivilisationOnly TRIBES_DEATH
+   GoodyHutExcluded
 }
 
 UNIT_DEMON {
@@ -2019,6 +2081,8 @@ UNIT_DEMON {
    MovementType: Air
    Size: Small
    VisionClass: Standard
+   CivilisationOnly TRIBES_DEATH
+   GoodyHutExcluded
 }
 
 UNIT_CARAVAN {
@@ -2121,6 +2185,8 @@ UNIT_WAR_MAMMOTH {
       Sound SOUND_ID_REFORM_CITY
       Effect SPECEFFECT_REFORMCITY
    }
+   CivilisationOnly TRIBES_CHAOS
+   GoodyHutExcluded
 }
 
 UNIT_STORM_GIANT {
@@ -2172,6 +2238,8 @@ UNIT_STORM_GIANT {
       Sound SOUND_ID_REFORM_CITY
       Effect SPECEFFECT_REFORMCITY
    }
+   CivilisationOnly TRIBES_SORCERY
+   GoodyHutExcluded
 }
 
 UNIT_AIR_ELEMENTAL {
@@ -2215,6 +2283,8 @@ UNIT_AIR_ELEMENTAL {
    MovementType: Air
    Size: Small
    VisionClass: Standard
+   CivilisationOnly TRIBES_SORCERY
+   GoodyHutExcluded
 }
 
 UNIT_STORM_DRAKE {
@@ -2258,6 +2328,8 @@ UNIT_STORM_DRAKE {
    MovementType: Air
    Size: Medium
    VisionClass: Standard
+   CivilisationOnly TRIBES_SORCERY
+   GoodyHutExcluded
 }
 
 UNIT_WARRAX {
@@ -2310,6 +2382,8 @@ UNIT_WARRAX {
       Effect SPECEFFECT_REFORMCITY
    }
    CantBuild
+   CivilisationOnly TRIBES_CHAOS
+   GoodyHutExcluded
 }
 
 UNIT_UNDEAD_DRAGON {
@@ -2353,6 +2427,8 @@ UNIT_UNDEAD_DRAGON {
    MovementType: Air
    Size: Large
    VisionClass: Standard
+   CivilisationOnly TRIBES_DEATH
+   GoodyHutExcluded
 }
 
 UNIT_GREAT_WYRM {
@@ -2404,6 +2480,8 @@ UNIT_GREAT_WYRM {
       Sound SOUND_ID_REFORM_CITY
       Effect SPECEFFECT_REFORMCITY
    }
+   CivilisationOnly TRIBES_NATURE
+   GoodyHutExcluded
 }
 
 UNIT_BEHEMOTH {
@@ -2455,6 +2533,8 @@ UNIT_BEHEMOTH {
       Sound SOUND_ID_REFORM_CITY
       Effect SPECEFFECT_REFORMCITY
    }
+   CivilisationOnly TRIBES_NATURE
+   GoodyHutExcluded
 }
 
 UNIT_MALLEUS {
@@ -2507,6 +2587,8 @@ UNIT_MALLEUS {
       Effect SPECEFFECT_REFORMCITY
    }
    CantBuild
+   CivilisationOnly TRIBES_DEATH
+   GoodyHutExcluded
 }
 
 UNIT_MERFOLK {
@@ -2551,6 +2633,8 @@ UNIT_MERFOLK {
    MovementType: ShallowWater
    Size: Small
    VisionClass: Standard
+   CivilisationOnly TRIBES_NATURE
+   GoodyHutExcluded
 }
 
 UNIT_ARCHANGEL {
@@ -2594,6 +2678,8 @@ UNIT_ARCHANGEL {
    MovementType: Air
    Size: Small
    VisionClass: Standard
+   CivilisationOnly TRIBES_LIFE
+   GoodyHutExcluded
 }
 
 
@@ -2646,6 +2732,8 @@ UNIT_SKELETONS {
       Sound SOUND_ID_REFORM_CITY
       Effect SPECEFFECT_REFORMCITY
    }
+   CivilisationOnly TRIBES_DEATH
+   GoodyHutExcluded
 }
 
 UNIT_DRACOLICH {
@@ -2689,6 +2777,8 @@ UNIT_DRACOLICH {
    MovementType: Air
    Size: Medium
    VisionClass: Standard
+   CivilisationOnly TRIBES_DEATH
+   GoodyHutExcluded
 }
 
 UNIT_DEATH_KNIGHT {
@@ -2741,6 +2831,8 @@ UNIT_DEATH_KNIGHT {
       Effect SPECEFFECT_REFORMCITY
    }
    CantBuild
+   CivilisationOnly TRIBES_DEATH
+   GoodyHutExcluded
 }
 
 UNIT_LICH {
@@ -2793,6 +2885,8 @@ UNIT_LICH {
       Sound SOUND_ID_REFORM_CITY
       Effect SPECEFFECT_REFORMCITY
    }
+   CivilisationOnly TRIBES_DEATH
+   GoodyHutExcluded
 }
 
 UNIT_LAMP {
@@ -3142,6 +3236,8 @@ UNIT_PRIEST {
       Sound SOUND_ID_REFORM_CITY
       Effect SPECEFFECT_REFORMCITY
    }
+   CivilisationOnly TRIBES_LIFE
+   GoodyHutExcluded
 }
 
 UNIT_CRUSADER {
@@ -3193,6 +3289,8 @@ UNIT_CRUSADER {
       Sound SOUND_ID_REFORM_CITY
       Effect SPECEFFECT_REFORMCITY
    }
+   CivilisationOnly TRIBES_LIFE
+   GoodyHutExcluded
 }
 
 UNIT_TEMPLAR {
@@ -3244,6 +3342,8 @@ UNIT_TEMPLAR {
       Sound SOUND_ID_REFORM_CITY
       Effect SPECEFFECT_REFORMCITY
    }
+   CivilisationOnly TRIBES_LIFE
+   GoodyHutExcluded
 }
 
 UNIT_TREANT {
@@ -3295,6 +3395,8 @@ UNIT_TREANT {
       Sound SOUND_ID_REFORM_CITY
       Effect SPECEFFECT_REFORMCITY
    }
+   CivilisationOnly TRIBES_NATURE
+   GoodyHutExcluded
 }
 
 UNIT_DRUID {
@@ -3346,6 +3448,8 @@ UNIT_DRUID {
       Sound SOUND_ID_REFORM_CITY
       Effect SPECEFFECT_REFORMCITY
    }
+   CivilisationOnly TRIBES_NATURE
+   GoodyHutExcluded
 }
 
 UNIT_APPRENTICE {
@@ -3397,6 +3501,8 @@ UNIT_APPRENTICE {
       Sound SOUND_ID_REFORM_CITY
       Effect SPECEFFECT_REFORMCITY
    }
+   CivilisationOnly TRIBES_SORCERY
+   GoodyHutExcluded
 }
 
 UNIT_CRYSTAL_GOLEM {
@@ -3448,6 +3554,8 @@ UNIT_CRYSTAL_GOLEM {
       Sound SOUND_ID_REFORM_CITY
       Effect SPECEFFECT_REFORMCITY
    }
+   CivilisationOnly TRIBES_SORCERY
+   GoodyHutExcluded
 }
 
 UNIT_DJINN {
@@ -3491,6 +3599,8 @@ UNIT_DJINN {
    MovementType: Air
    Size: Small
    VisionClass: Standard
+   CivilisationOnly TRIBES_SORCERY
+   GoodyHutExcluded
 }
 
 UNIT_VAMPIRE {
@@ -3543,6 +3653,8 @@ UNIT_VAMPIRE {
       Sound SOUND_ID_REFORM_CITY
       Effect SPECEFFECT_REFORMCITY
    }
+   CivilisationOnly TRIBES_DEATH
+   GoodyHutExcluded
 }
 
 UNIT_BONE_GOLEM {
@@ -3594,6 +3706,8 @@ UNIT_BONE_GOLEM {
       Sound SOUND_ID_REFORM_CITY
       Effect SPECEFFECT_REFORMCITY
    }
+   CivilisationOnly TRIBES_DEATH
+   GoodyHutExcluded
 }
 
 UNIT_GOBLIN {
@@ -3645,6 +3759,8 @@ UNIT_GOBLIN {
       Sound SOUND_ID_REFORM_CITY
       Effect SPECEFFECT_REFORMCITY
    }
+   CivilisationOnly TRIBES_CHAOS
+   GoodyHutExcluded
 }
 
 UNIT_ORC {
@@ -3696,6 +3812,8 @@ UNIT_ORC {
       Sound SOUND_ID_REFORM_CITY
       Effect SPECEFFECT_REFORMCITY
    }
+   CivilisationOnly TRIBES_CHAOS
+   GoodyHutExcluded
 }
 
 UNIT_OGRE {
@@ -3747,6 +3865,8 @@ UNIT_OGRE {
       Sound SOUND_ID_REFORM_CITY
       Effect SPECEFFECT_REFORMCITY
    }
+   CivilisationOnly TRIBES_CHAOS
+   GoodyHutExcluded
 }
 
 UNIT_TROLL {
@@ -3798,6 +3918,8 @@ UNIT_TROLL {
       Sound SOUND_ID_REFORM_CITY
       Effect SPECEFFECT_REFORMCITY
    }
+   CivilisationOnly TRIBES_CHAOS
+   GoodyHutExcluded
 }
 
 UNIT_DROW {
@@ -3850,6 +3972,8 @@ UNIT_DROW {
       Effect SPECEFFECT_REFORMCITY
    }
    CantBuild
+   CivilisationOnly TRIBES_CHAOS
+   GoodyHutExcluded
 }
 
 UNIT_CENTAUR_BOWMAN {
@@ -3857,21 +3981,21 @@ UNIT_CENTAUR_BOWMAN {
    DefaultIcon ICON_UNIT_CENTAUR_BOWMAN
    DefaultSprite SPRITE_CENTAUR_BOWMAN
    Category UNIT_CATEGORY_ATTACK
-   Attack 13
-   Defense 10
-   ZBRangeAttack 0
+   Attack 9
+   Defense 8
+   ZBRangeAttack 14
    Firepower 1
    Armor 1
    MaxHP 10
-   ShieldCost 320
-   PowerPoints 160
+   ShieldCost 360
+   PowerPoints 180
    ShieldHunger 1
    GoldHunger 0
    FoodHunger 0
    MaxMovePoints 200
    VisionRange 2
-   EnableAdvance ADVANCE_SHAMANISM
-   ActiveDefenseRange 0
+   EnableAdvance ADVANCE_CENTAUR_TRAINING
+   ActiveDefenseRange 1
    LossMoveToDmgNone
    MaxFuel 0
    CanEntrench
@@ -3901,6 +4025,8 @@ UNIT_CENTAUR_BOWMAN {
       Sound SOUND_ID_REFORM_CITY
       Effect SPECEFFECT_REFORMCITY
    }
+   CivilisationOnly TRIBES_NATURE
+   GoodyHutExcluded
 }
 
 UNIT_MINOTAUR_CROSSBOW {
@@ -3908,21 +4034,21 @@ UNIT_MINOTAUR_CROSSBOW {
    DefaultIcon ICON_UNIT_MINOTAUR_CROSSBOW
    DefaultSprite SPRITE_MINOTAUR_CROSSBOW
    Category UNIT_CATEGORY_ATTACK
-   Attack 10
-   Defense 12
-   ZBRangeAttack 0
+   Attack 12
+   Defense 13
+   ZBRangeAttack 18
    Firepower 1
    Armor 1
    MaxHP 20
-   ShieldCost 400
-   PowerPoints 200
+   ShieldCost 480
+   PowerPoints 240
    ShieldHunger 1
    GoldHunger 0
    FoodHunger 0
    MaxMovePoints 100
    VisionRange 2
-   EnableAdvance ADVANCE_WARRIOR_CODE
-   ActiveDefenseRange 0
+   EnableAdvance ADVANCE_MINOTAUR_TRAINING
+   ActiveDefenseRange 1
    LossMoveToDmgNone
    MaxFuel 0
    CanEntrench
@@ -3952,6 +4078,8 @@ UNIT_MINOTAUR_CROSSBOW {
       Sound SOUND_ID_REFORM_CITY
       Effect SPECEFFECT_REFORMCITY
    }
+   CivilisationOnly TRIBES_CHAOS
+   GoodyHutExcluded
 }
 
 UNIT_SETTLER {
@@ -4581,6 +4709,8 @@ UNIT_DARK_DWARF_WARRIOR {
       Sound SOUND_ID_REFORM_CITY
       Effect SPECEFFECT_REFORMCITY
    }
+   CivilisationOnly TRIBES_CHAOS
+   GoodyHutExcluded
 }
 
 UNIT_DARK_DWARF_CROSSBOW {
@@ -4632,6 +4762,8 @@ UNIT_DARK_DWARF_CROSSBOW {
       Sound SOUND_ID_REFORM_CITY
       Effect SPECEFFECT_REFORMCITY
    }
+   CivilisationOnly TRIBES_CHAOS
+   GoodyHutExcluded
 }
 
 UNIT_DARK_DWARF_RUNESMITH {
@@ -4683,6 +4815,8 @@ UNIT_DARK_DWARF_RUNESMITH {
       Sound SOUND_ID_REFORM_CITY
       Effect SPECEFFECT_REFORMCITY
    }
+   CivilisationOnly TRIBES_CHAOS
+   GoodyHutExcluded
 }
 
 UNIT_WEREWOLF {

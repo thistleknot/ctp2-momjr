@@ -4,10 +4,9 @@
 // (SlicEngine::AddModFuncs, gs/slic/SlicEngine.cpp:3092; bound after scenario
 // segments compile, :1020). Shipped reference: AlexanderTheGreat/AG_mod.slc.
 //
-// IDENTITY, settled by the step-0 probe campaign (2026-07-26):
-//   * advance hook -> g.player. The thePlayer PARAMETER CANNOT carry identity:
-//     CallMod builds it as SLIC_SYM_PLAYER and SetIntValue only writes when the
-//     type is SLIC_SYM_IVAR, so the index is never stored and reads return 0.
+// IDENTITY:
+//   * advance hook -> thePlayer carries the player index in the aggregate engine
+//     (SlicEngine.cpp:3192-3205 constructs an integer symbol for ST_PLAYER).
 //   * build hooks -> theCity.owner, proven to resolve (probe B2).
 //
 // CONSTRAINTS honoured here (slic-two-crash-classes):
@@ -39,7 +38,7 @@ int_f mod_CanPlayerHaveAdvance(int_t thePlayer, int_t theAdvance)
         || theAdvance == AdvanceDB(ADVANCE_LIFE_MASTER)
         ) { return 0; }
     }
-    // NATURE -- 6 block(s)
+    // NATURE -- 7 block(s)
     if (cSphere != 2) {
         if (theAdvance == AdvanceDB(ADVANCE_NATURE_MAGIC)
         || theAdvance == AdvanceDB(ADVANCE_NATURE_LORE)
@@ -47,6 +46,7 @@ int_f mod_CanPlayerHaveAdvance(int_t thePlayer, int_t theAdvance)
         || theAdvance == AdvanceDB(ADVANCE_NATURE_MAGE)
         || theAdvance == AdvanceDB(ADVANCE_NATURE_WIZARD)
         || theAdvance == AdvanceDB(ADVANCE_NATURE_MASTER)
+        || theAdvance == AdvanceDB(ADVANCE_CENTAUR_TRAINING)
         ) { return 0; }
     }
     // SORCERY -- 6 block(s)
@@ -69,7 +69,7 @@ int_f mod_CanPlayerHaveAdvance(int_t thePlayer, int_t theAdvance)
         || theAdvance == AdvanceDB(ADVANCE_DEATH_MASTER)
         ) { return 0; }
     }
-    // CHAOS -- 6 block(s)
+    // CHAOS -- 7 block(s)
     if (cSphere != 5) {
         if (theAdvance == AdvanceDB(ADVANCE_CHAOS_MAGIC)
         || theAdvance == AdvanceDB(ADVANCE_CHAOS_LORE)
@@ -77,6 +77,7 @@ int_f mod_CanPlayerHaveAdvance(int_t thePlayer, int_t theAdvance)
         || theAdvance == AdvanceDB(ADVANCE_CHAOS_MAGE)
         || theAdvance == AdvanceDB(ADVANCE_CHAOS_WIZARD)
         || theAdvance == AdvanceDB(ADVANCE_CHAOS_MASTER)
+        || theAdvance == AdvanceDB(ADVANCE_MINOTAUR_TRAINING)
         ) { return 0; }
     }
     return 1;
@@ -150,7 +151,9 @@ int_f mod_CanCityBuildUnit(city_t theCity, int_t theUnit)
     cOwner = theCity.owner;
     if (cOwner < 1 || cOwner > 30) { return 1; }
     cSphere = MomSphere[cOwner];
-    if (cSphere < 1) { return 1; }
+    // Note: if cSphere < 1 (uninitialized sphere), cSphere != 1..5 below all
+    // evaluate true and fail CLOSED on all sphere-exclusive units while
+    // allowing common/neutral units to build normally.
     // LIFE -- 10 block(s)
     if (cSphere != 1) {
         if (theUnit == UnitDB(UNIT_ARCHANGEL)
@@ -249,7 +252,9 @@ int_f mod_CanCityBuildBuilding(city_t theCity, int_t theBuilding)
     cOwner = theCity.owner;
     if (cOwner < 1 || cOwner > 30) { return 1; }
     cSphere = MomSphere[cOwner];
-    if (cSphere < 1) { return 1; }
+    // Note: if cSphere < 1 (uninitialized sphere), cSphere != 1..5 below all
+    // evaluate true and fail CLOSED on all sphere-exclusive units while
+    // allowing common/neutral units to build normally.
     // NATURE -- 2 block(s)
     if (cSphere != 2) {
         if (theBuilding == BuildingDB(IMPROVE_FANTASTIC_STABLE)
@@ -310,7 +315,9 @@ int_f mod_CanCityBuildWonder(city_t theCity, int_t theWonder)
     cOwner = theCity.owner;
     if (cOwner < 1 || cOwner > 30) { return 1; }
     cSphere = MomSphere[cOwner];
-    if (cSphere < 1) { return 1; }
+    // Note: if cSphere < 1 (uninitialized sphere), cSphere != 1..5 below all
+    // evaluate true and fail CLOSED on all sphere-exclusive units while
+    // allowing common/neutral units to build normally.
     // LIFE -- 2 block(s)
     if (cSphere != 1) {
         if (theWonder == WonderDB(WONDER_CELESTIAL_BEACON)
