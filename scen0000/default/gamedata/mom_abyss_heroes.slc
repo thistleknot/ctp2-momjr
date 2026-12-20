@@ -7,7 +7,7 @@ int_t MomHeroSummonCount[8];
 
 int_f MomSummonHeroUnit(int_t p, int_t heroUnitDB, location_t loc)
 {
-    if (p < 1 || p > 5) {
+    if (p < 1 || p > 7) {
         return 0;
     }
     CreateUnitFull(p, heroUnitDB, loc, 100);

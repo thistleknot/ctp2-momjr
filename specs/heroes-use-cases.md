@@ -11,11 +11,11 @@ Supersedes: `specs/hero-scarcity.md`
 
 ## System Use Cases
 
-### `SUC-HERO-01` — Summon Hero
+### `SUC-HERO-01` — Summon Hero (School Champions & Roster)
 - **Actor:** Wizard player (or AI magic system)
 - **Main Flow:**
-  1. Player invokes a hero summon (`MomHeroSummon` in `mom_abyss_heroes.slc` / existing spellbook summon).
-  2. System checks mana cost and summons the hero unit at the player's capital or target tile via `CreateUnitFull`.
+  1. Player invokes a hero summon (`MomSummonSchoolHero` / `MomSummonHeroUnit` in `mom_abyss_heroes.slc` for Life `Roland the Paladin`, Nature `Marcus the Ranger`, Sorcery `Zaldron the Sage`, Death `Ravashack the Necromancer`, Chaos `Bahgtru the Orc Warrior`, or the spellbook hero summon).
+  2. System checks mana cost and player bounds (`1..7`), summons the hero unit at the player's capital or target tile via `CreateUnitFull`, and increments `MomHeroSummonCount[p]`.
 - **Postcondition:** Hero unit is created for the player; `CantBuild` prevents city-queue construction.
 
 ### `SUC-HERO-02` — Hero Scarcity (`CantBuild` & Gating)

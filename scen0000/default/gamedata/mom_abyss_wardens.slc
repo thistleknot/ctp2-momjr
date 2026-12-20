@@ -89,7 +89,11 @@ HandleEvent(BeginTurn) 'MomAbyssWardenTick' post {
         if (MomAbyssStage == 2) {
             CreateUnitFull(0, UnitDB(UNIT_SKELETONS), portalLoc, 100);
         } elseif (MomAbyssStage == 3) {
-            CreateUnitFull(0, UnitDB(UNIT_MINOTAUR_WARRIOR), portalLoc, 100);
+            if (k == 0) {
+                CreateUnitFull(0, UnitDB(UNIT_WEREWOLF), portalLoc, 100);
+            } else {
+                CreateUnitFull(0, UnitDB(UNIT_MINOTAUR_WARRIOR), portalLoc, 100);
+            }
         } else {
             CreateUnitFull(0, UnitDB(UNIT_DROW), portalLoc, 100);
         }
