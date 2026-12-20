@@ -52,3 +52,13 @@ The Abyss is not a monolith; its powers have distinct motives and rivalries:
 - **Mage Knight Dungeons:** Ancient ruins across the realm hide gold hoards—but their undead guardians must be **defeated in combat** before the hoard is claimed.
 - **Age-Gated Craftable Items:** *Expedition Torches* are available from Turn 1 for scouting; *Potions of Healing/Poison*, *Greek Fire*, *Ring of Might*, *Wand of Fireballs*, *Scroll of Fireball*, and *Scroll of Lightning* unlock progressively across Ages 1–7.
 - **Blessings & Curses:** A unit may receive **at most one permanent blessing** in its lifetime. Curses strike with timed *Famine* (3 turns on a city), single-turn stat suppression, veteran-stripping, or permanent transformation.
+
+---
+
+## Chapter 6: The Two-Avatar Pact (*The Raistlin–Crysania Concord*)
+
+The Abyssal Obelisk does not yield lightly to a single hand. Across the ages, opening or sealing the breach weaves three interlocking threads:
+
+- **A-Plot (The Breach):** In **Age 2**, the Obelisk materializes in the farthest uncharted wilds. To unseal it without braving its guardian alone, **any two distinct civilizations** (of any sphere—Life, Nature, Sorcery, Chaos, or **Death**) must send their best representatives (champions, heroes, or vanguards) to stand together at the gate.
+- **B-Plot (The Concord & Betrayal):** When two rivals forge the **Two-Avatar Pact**, both representatives are tempered by the ritual (`SetVeteran`), and the gate opens. Yet power shared with Death or Chaos is brittle: if **either Pact civilization falls**, the concord shatters, breaking any Seal held by the pact and unleashing the breach anew.
+- **C-Plot (No Soft-Lock Solo Clause):** Should war leave only one civilization standing, its lone champion may force the ritual alone—bearing the full weight of the Abyss without a rival at their side.

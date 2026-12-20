@@ -96,24 +96,24 @@ Tone (operator): Stranger Things. Magic, psionics, evil and the undead are stron
 - **Failure postcondition:** If the stage cannot be read, the previous stage stays and no pressure is added that turn.
 - **Open:** how SLIC reads an age per player (the age.txt entries name `Age1Entered` style events: `scen0000/default/gamedata/age.txt:2-7`); OQ-ABY-04.
 
-## SUC-ABY-02 Cross the portal
+## SUC-ABY-02 Cross the portal (Two-Avatar Pact & Guardian Path)
 
-- **Primary actor:** Human Wizard (or AI player).
-- **Goal:** Move an eligible army between planes through the single portal.
-- **Status:** Draft.
+- **Primary actor:** Any two distinct living Wizard civilizations (`pA != pB`, any sphere including Death), or a lone surviving civilization.
+- **Goal:** Open the Abyssal Obelisk by forging a **Two-Avatar Pact** (*Raistlin–Crysania Concord*) or defeating its guardian, then move armies across planes.
+- **Status:** Implementing.
 - **Linked requirements:** AB-REQ-02, AB-REQ-03, AB-REQ-07. **Rules:** BR-ABY-01.
-- **Preconditions:** The army stands on its plane's portal tile. The guardian is dead (SUC-ABY-03). The seal is off.
-- **Main flow:**
-  1. When the army ends a move on the portal tile, if the world stage is not closed, the guardian is dead and the seal is off, the system moves every unit in the army to the paired tile on the other plane.
-  2. The system reveals the destination tile and its surroundings on that plane for that player only.
-  3. The system keeps remaining movement as the engine does for a tower transfer.
+- **Preconditions:** The Abyssal Obelisk exists (`MomAbyssPortalInit == 1` in Age 2+). The seal is off.
+- **Main flow (Two-Avatar Pact — A/B/C Plots):**
+  1. **A-Plot (The Breach):** Two distinct living civilizations each bring a representative unit (champion, hero, or vanguard) within 2 tiles of the Obelisk.
+  2. **B-Plot (The Concord):** The system forges the Two-Avatar Pact (`MomPactActive = 1`, recording `MomPactPlayerA` and `MomPactPlayerB`), marks both representatives as veterans (`SetVeteran`), opens the gate (`MomAbyssGuardianAlive = 0`), and announces `MomMsgAbyssPactOpened`.
+  3. **C-Plot (Crossing):** Once open and unsealed, armies crossing the Obelisk transfer to the paired tile on the other plane and reveal the destination to the owner only.
 - **Alternatives:**
-  - A. World stage closed: the army stays and the player sees one message.
-  - B. Guardian alive: the army is not transferred and fights the guardian instead (SUC-ABY-03).
-  - C. Seal on: the army stays and sees the seal message (SUC-ABY-04).
-- **Success postcondition:** All units in the army share the destination plane and tile together.
-- **Failure postcondition:** Every unit keeps its plane, tile and movement.
-- **Open:** whether the engine rule `World::IsPairedTower()` can be limited to exactly one pair from data. OQ-ABY-02.
+  - A. **One civ waiting:** If only one civ's representative stands at the Obelisk (`pCount == 1`) and at least 2 living civs exist, the system notifies once (`MomMsgAbyssPactWaiting`) that a second civilization's representative is needed (or the player may slay the Minotaur guardian directly in combat).
+  - B. **Solo-survivor fallback:** If fewer than 2 living civilizations remain on the map, a single civilization's representative can force the pact alone.
+  - C. **Pact fracture / death:** If either Pact civilization is eliminated (`!IsPlayerAlive`), the pact fractures (`MomPactActive = 0`), any active Pact seal breaks (`MomAbyssSealed = 0`), and `MomMsgAbyssPactBroken` fires.
+  - D. **Seal on:** Armies stay on their plane and see the seal message (SUC-ABY-04).
+- **Success postcondition:** Both Pact representatives gain veteran status; portal opens cleanly without soft-locking solo or Death players.
+- **Failure postcondition:** Every unit keeps its plane, tile, and movement.
 
 ## SUC-ABY-03 Defeat the portal guardian
 
