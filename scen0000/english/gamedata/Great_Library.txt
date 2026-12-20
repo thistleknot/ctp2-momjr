@@ -360,7 +360,7 @@ Branch: 1
 [END]
 [ADVANCE_TRADE_GAMEPLAY]
 <c:245,240,225><h:0,0,0>Researching Trade requires <L:DATABASE_ADVANCES,ADVANCE_WRITING>Writing<e>, <L:DATABASE_ADVANCES,ADVANCE_CURRENCY>Currency<e> and <L:DATABASE_ADVANCES,ADVANCE_CODE_OF_LAWS>Code of Laws<e>. It costs 3575 science to complete. It enables the unit <L:DATABASE_UNITS,UNIT_CARAVAN>Caravans<e>. It enables the wonder <L:DATABASE_WONDERS,WONDER_BARDIC_COLLEGE>Bardic College<e>.
-Unlocks: Units/Items: Caravan | Wonders: Bardic College
+Unlocks: Units/Items: Caravan | Wonders: Bardic College | Tile Improvements: Road
 [END]
 [ADVANCE_TRADE_HISTORICAL]
 <c:245,240,225><h:0,0,0>The proliferation of trade, internal and abroad, was essential to the economic vitality of many of the ancient empires.  Commerce was no longer limited to the goods within a city or country's own capacity to harvest and manufacture.  Foreign caravans would deliver exotic new foods, fabrics, luxuries and precious items.  Unfortunately, trade was a dangerous endeavor.  Bandits and other hostile forces threatened the livelihood of many merchants.  Contracts, laws and other fruits of jurisprudence helped mitigate the risk.
@@ -484,7 +484,7 @@ Branch: 0
 [END]
 [ADVANCE_NATURE_LORE_GAMEPLAY]
 <c:245,240,225><h:0,0,0>Researching Nature Lore requires <L:DATABASE_ADVANCES,ADVANCE_NATURE_MAGIC>Nature Magic<e> and <L:DATABASE_ADVANCES,ADVANCE_ELDRITCH_LORE>Eldritch Lore<e>. It costs 9315 science to complete. It unlocks no units or buildings directly, and serves as a step toward later research.
-Unlocks: Rung 1-2 Uncommon spells: Basilisk, Change Terrain, Cockatrices, Cracks Call, Giant Spiders, Ice Bolt, Nature's Cures, Nature's Eye, Path Finding, Transmute
+Unlocks: Tile Improvements: Terraform Brown Hill, Terraform Desert, Terraform Forest, Terraform Hill, Terraform Jungle, Terraform Swamp, Terraform White Hill | Rung 1-2 Uncommon spells: Basilisk, Change Terrain, Cockatrices, Cracks Call, Giant Spiders, Ice Bolt, Nature's Cures, Nature's Eye, Path Finding, Transmute
 [END]
 [ADVANCE_NATURE_LORE_HISTORICAL]
 <c:245,240,225><h:0,0,0>The collected knowledge of growing things, weather and beasts, held mostly by people who distrust cities.
@@ -501,7 +501,7 @@ Branch: 1
 [END]
 [ADVANCE_NATURE_ADEPT_GAMEPLAY]
 <c:245,240,225><h:0,0,0>Researching Nature Adept requires <L:DATABASE_ADVANCES,ADVANCE_NATURE_LORE>Nature Lore<e>. It costs 5260 science to complete. It enables the units <L:DATABASE_UNITS,UNIT_COCKATRICE>Cockatrice<e> and <L:DATABASE_UNITS,UNIT_DRUID>Druid<e>. It enables the wonder <L:DATABASE_WONDERS,WONDER_GAIAS_SHRINE>Gaia's Shrine<e>.
-Unlocks: Units/Items: Cockatrice, Druid | Wonders: Gaias Shrine | Rung 2: Raises sphere summon power (+2 Power, +5 Fortitude per rung) and unlocks Adept-tier champions.
+Unlocks: Units/Items: Cockatrice, Druid | Wonders: Gaias Shrine | Tile Improvements: Terraform Brown Mountain, Terraform Mountain, Terraform White Mountain | Rung 2: Raises sphere summon power (+2 Power, +5 Fortitude per rung) and unlocks Adept-tier champions.
 [END]
 [ADVANCE_NATURE_ADEPT_HISTORICAL]
 <c:245,240,225><h:0,0,0>An apprenticeship spent outdoors, learning that the natural world cooperates only with those who have been asking politely for years.
@@ -565,7 +565,7 @@ Branch: 1
 [END]
 [ADVANCE_NATURE_MAGIC_GAMEPLAY]
 <c:245,240,225><h:0,0,0>Researching Nature Magic requires <L:DATABASE_ADVANCES,ADVANCE_GRAND_MASTERY>Grand Mastery<e>. It costs 4850 science to complete. It enables the units <L:DATABASE_UNITS,UNIT_FREYA>Freya<e>, <L:DATABASE_UNITS,UNIT_TREANT>Treant<e> and <L:DATABASE_UNITS,UNIT_WARBEARS>Warbears<e>. It enables the wonder <L:DATABASE_WONDERS,WONDER_FONT_OF_BOUNTY>Font of Bounty<e>.
-Unlocks: Units/Items: Warbears, Treant, Sprites | Wonders: Font Of Bounty | Rung 1 (Common spells unlocked from Turn 1): Earth Lore, Earth to Mud, Giant Strength, Resist Elements, Sprites, Stone Skin, Wall of Stone, War Bears, Water Walking, Web
+Unlocks: Units/Items: Warbears, Treant, Sprites | Wonders: Font Of Bounty | Tile Improvements: Nature Preserve | Rung 1 (Common spells unlocked from Turn 1): Earth Lore, Earth to Mud, Giant Strength, Resist Elements, Sprites, Stone Skin, Wall of Stone, War Bears, Water Walking, Web
 [END]
 [ADVANCE_NATURE_MAGIC_HISTORICAL]
 <c:245,240,225><h:0,0,0>Power borrowed from living systems, on the strict understanding that it is a loan.
@@ -581,7 +581,7 @@ Branch: 1
 [END]
 [ADVANCE_ALCHEMY_GAMEPLAY]
 <c:245,240,225><h:0,0,0>Researching Alchemy requires <L:DATABASE_ADVANCES,ADVANCE_PHILOSOPHY>Philosophy<e> and <L:DATABASE_ADVANCES,ADVANCE_METAMORPHOSIS>Metamorphosis<e>. It costs 5785 science to complete. It enables the unit <L:DATABASE_UNITS,UNIT_WARLOCK>Warlock<e>.
-Unlocks: Units/Items: Warlock
+Unlocks: Units/Items: Warlock | Tile Improvements: Advanced Mines
 [END]
 [ADVANCE_ALCHEMY_HISTORICAL]
 <c:245,240,225><h:0,0,0>Alchemy was a science fused of many disparate sources, including Chinese, Egyptian and Islamic concepts that flowed into Western Europe via the Silk Road during the Middle Ages.  The primary objective of alchemy was the discovery of a method to turn base metals into precious ones.  Though this quest proved futile, its pursuit contributed to a deeper understanding of the nature and composition of many elements.  Early metallurgy benefited from the results of alchemic experiments.
@@ -875,7 +875,7 @@ Branch: 3
 [END]
 [ADVANCE_GREATER_ENCHANTMENTS_GAMEPLAY]
 <c:245,240,225><h:0,0,0>Researching Greater Enchantments requires <L:DATABASE_ADVANCES,ADVANCE_LESSER_ENCHANMENTS>Lesser Enchanments<e>. It costs 5475 science to complete. It enables the wonder <L:DATABASE_WONDERS,WONDER_REYWINDS_DISCOVERY>Reywind's Discovery<e>.
-Unlocks: Wonders: Reywinds Discovery
+Unlocks: Wonders: Reywinds Discovery | Tile Improvements: Railroad
 [END]
 [ADVANCE_GREATER_ENCHANTMENTS_HISTORICAL]
 <c:245,240,225><h:0,0,0>Workings laid not on an object or a person but on a place, a season, or an army. Their scale is what makes them greater and what makes them dangerous.
@@ -1432,6 +1432,7 @@ A combination of passion and reason was responsible for the criticism, and event
 [END]
 [ADVANCE_AGRICULTURE_GAMEPLAY]
 <c:245,240,225><h:0,0,0>Agriculture is one of the critical <L:DATABASE_CONCEPTS,CONCEPT_ADVANCES>Advances<e>, in that it allows <L:DATABASE_CONCEPTS,CONCEPT_CITY>Cities<e> to build <L:DATABASE_TILE_IMPROVEMENTS,TILEIMP_FARMS>Farms<e>, which sustain larger <L:DATABASE_CONCEPTS,CONCEPT_POPULATION>Populations<e>, and <L:DATABASE_BUILDINGS,IMPROVE_GRANARY>Granaries<e>, in order that <L:DATABASE_CONCEPTS,CONCEPT_CITY>Cities<e> may store <L:DATABASE_CONCEPTS,CONCEPT_FOOD>Food<e>.
+Unlocks: Tile Improvements: Farms, Terraform Grassland, Terraform Plains
 [END]
 [ADVANCE_AGRICULTURE_HISTORICAL]
 <c:245,240,225><h:0,0,0>The discovery of reliable methods for agriculture marked a major turning point in human evolution.  Animal husbandry and breeding increased the strength, supply and utility of livestock.  Early farming methods were subject to the whims of nature, as deviations in seasons and weather patterns could decrease the yield of, or simply wipe out, crops.  Early farmers would farm single pieces of land until fallow, which contributed to long periods of scarcity.  Although starvation was a constant threat, granaries enabled communities to store food through winters, droughts and fallow periods.  Regardless of the risks, farming prompted many cultures to abandon nomadic life and settle in one place.  Grassy lands near major water sources proved ideal.
@@ -1516,6 +1517,7 @@ Black powder is comprised of the solid ingredients saltpeter (potassium nitrate)
 The Mounted Archer unit utilizes the speed and range of a horse with the <L:DATABASE_ORDERS,ORDER_RANGED_ATTACK>Ranged Attack<e> of an Archer.
 
 The <L:DATABASE_TILE_IMPROVEMENTS,TILEIMP_TRADING_POST>Trading Post<e> is a <L:DATABASE_CONCEPTS,CONCEPT_TILE_IMPROVEMENTS>Tile Improvement<e> that enables increased <L:DATABASE_CONCEPTS,CONCEPT_COMMERCE>Commerce<e> in a <L:DATABASE_CONCEPTS,CONCEPT_CITY>city<e>.
+Unlocks: Tile Improvements: Trading Post
 [END]
 [ADVANCE_HORSE_RIDING_HISTORICAL]
 <c:245,240,225><h:0,0,0>It is unknown when horses were first domesticated, but it is almost certainly after the domestication of dogs or of cattle.  Historians have speculated that a tribe of Indo-European origin living in the steppes of central Asia may have been the first to use horses for more than just food.
@@ -1524,6 +1526,7 @@ Humans used horses for a variety of purposes.  More than any other animal, the h
 [END]
 [ADVANCE_HULL_MAKING_GAMEPLAY]
 <c:245,240,225><h:0,0,0>Hull Making enables seafaring people to build ships capable of withstanding the more turbulent waters of the deep oceans.  The Longship is one of the first transport units, capable of traveling across any kind of ocean.
+Unlocks: Tile Improvements: Port
 [END]
 [ADVANCE_HULL_MAKING_HISTORICAL]
 <c:245,240,225><h:0,0,0>Although skin boats, like the coracle, were widely used in the calm and shallow waters around the world, they had little impact on the development of wooden-hulled ships.  The dugout boat, a long, slender boat carved out of the trunk of a massive tree was developed from 300 BC on.  The Viking longship was one of the first seafaring vessels that employed a clinker-built hull with overlapping planks of wood.  A single square sail and oarsmen propelled it, and it performed exceptionally in heavy seas.  Ranging from 45 to 75 feet in length, it was a main component of Viking pirate raids in the 9th century and even brought Leif Eriksson to America in 1000 AD.  Although the Dutch, French, English and Germans also employed the longship in war and in trade, only the Vikings managed to venture across the Atlantic Ocean.
@@ -1550,6 +1553,7 @@ As the use of line ahead tactics increased, shipbuilders began rolling out ships
 <c:245,240,225><h:0,0,0>Ocean Faring represents advancements in shipbuilding that made large- scale, open-ocean transport and trade possible.  The Carrack is a ship ideally suited to cargo transport, exploration and combat.  The East India Company represents a shipping cartel of tremendous commercial power.
 
 Ocean Faring also gives the <L:DATABASE_CONCEPTS,CONCEPT_TILE_IMPROVEMENTS>Tile Improvement<e> Fisheries, which increase the <L:DATABASE_CONCEPTS,CONCEPT_FOOD>Food<e> yield from fishing tiles.
+Unlocks: Tile Improvements: Fisheries
 [END]
 [ADVANCE_OCEAN_FARING_HISTORICAL]
 <c:245,240,225><h:0,0,0>For centuries after the introduction of clinker-built, single-mast, square-rigged longship, European shipbuilding deviated little from this solid, seaworthy design.  Ship design underwent a major change in about 1200 AD with the introduction of the stern rudder.  Along with the deep-draft hull, the bowsprit and, eventually, additional masts, this change transformed longships into true sailing vessels, capable of beating into the wind as well as sailing with it.
@@ -1580,6 +1584,7 @@ The earliest examples of European adoption of xylography (printing from carved w
 [END]
 [ADVANCE_SHIP_BUILDING_GAMEPLAY]
 <c:245,240,225><h:0,0,0>Ships allow people to utilize ocean waterways in new and better ways.  The Coracle can transport land units over shallow water, making inter-island exploration a possibility.  <L:DATABASE_TILE_IMPROVEMENTS,TILEIMP_NETS>Nets<e> enable <L:DATABASE_CONCEPTS,CONCEPT_CITY>Cities<e> to gather greater quantities of seafood and contribute to <L:DATABASE_CONCEPTS,CONCEPT_GROWTH>Growth<e>.
+Unlocks: Tile Improvements: Nets
 [END]
 [ADVANCE_SHIP_BUILDING_HISTORICAL]
 <c:245,240,225><h:0,0,0>Boats made of animal skin sewn over a skeletal frame of wood or bone were developed and widely used by ancient peoples in Asia, Africa, the British Isles, Europe and the plains of North America from as far back as 16,000 BC.  Well suited to lakes, streams and shallow oceans, these boats were used mainly for fishing and light transport.  Many skin boats were unsuitable for open sea travel, as the violence of the open seas was too much for their frail construction to bear.  They were easy to repair, though, and could be built from a wide range of available materials.  They were preferred by societies who either had limited access to timber to build wooden boats, or lacked the tools necessary to cut and manipulate large timber.
@@ -1588,6 +1593,7 @@ The earliest examples of European adoption of xylography (printing from carved w
 <c:245,240,225><h:0,0,0>Slavery is a troubling development in human history, violating the moral and ethical sensibilities of most people.  Nevertheless, empires that choose to bolster their ranks of workers with unwilling labor have the Slaver unit.  Slavers prey on foreign <L:DATABASE_CONCEPTS,CONCEPT_CITY>Cities<e> and capture their citizens as slaves.
 
 <L:DATABASE_TILE_IMPROVEMENTS,TILEIMP_MINES>Mines<e> rely on slave laborers to toil in highly dangerous work environments.  They increase <L:DATABASE_CONCEPTS,CONCEPT_PRODUCTION>Production<e> on the tiles on which they are built.
+Unlocks: Tile Improvements: Mines
 [END]
 [ADVANCE_SLAVE_LABOR_HISTORICAL]
 <c:245,240,225><h:0,0,0>Slavery was an involuntary labor system in which the workers were deprived of a great deal of personal liberties.  It existed in many ancient societies, but was rare among primitive peoples, such as hunter-gatherer societies, because those societies lacked the social stratification that was essential to slavery's existence.  Primitive societies also lacked the economic surplus necessary to support a slave trade, since one of the aspects of slavery is the notion that slaves are assets by which slave owners prosper.
@@ -1598,6 +1604,7 @@ Although the precise origins of slavery are blurred by the fog of time, the earl
 <c:245,240,225><h:0,0,0>Stone Working makes available the ability to quarry, transport and manipulate stone for building structures that are more resilient.  Before Stone Working was commonplace, people relied on wood to build walls and buildings, which were susceptible to weather and fire.
 
 Stone Working makes available the <L:DATABASE_BUILDINGS,IMPROVE_CITY_WALLS>City Wall<e> <L:DATABASE_CONCEPTS,CONCEPT_IMPROVEMENTS>Improvement<e>, the <L:DATABASE_TILE_IMPROVEMENTS,TILEIMP_FORTIFICATIONS>Fortification<e> <L:DATABASE_CONCEPTS,CONCEPT_TILE_IMPROVEMENTS>Tile Improvement<e> and the Pyramids <L:DATABASE_CONCEPTS,CONCEPT_WONDERS>Wonder<e>.
+Unlocks: Tile Improvements: Fortifications
 [END]
 [ADVANCE_STONE_WORKING_HISTORICAL]
 <c:245,240,225><h:0,0,0>The craft of building with stone or clay originated when prehistoric man sought to build more permanent shelters that mimicked the natural caves they used.  These early structures were often constructed without the use of cementing agents or binders, and involved rough or crudely cut stone or bricks.  Stones of various sizes could be erected in rows to provide walls for city defenses as well.  Different stone working techniques developed independent of each other in Sumer and Egypt in 4000 BC.  Ancient Sumerians made up for their lack of access to large stone deposits by building massive ziggurats out of fired clay bricks.  Egyptians hauled huge blocks of limestone over considerable distances to build the Pyramids.
