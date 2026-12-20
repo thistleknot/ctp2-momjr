@@ -45,7 +45,22 @@ def main():
         time.sleep(8.0)
 
         send_chat(inp, '/reloadslic', 2.5, open_chat=True)
-        send_chat(inp, '/attach 1', 0.8)
+        inp.hotkey(['enter'])  # close chatbox before UI smoke test
+        time.sleep(0.5)
+
+        # Magic SLIC smoke check: open spellbook ('j'), capture, and dismiss
+        inp.hotkey(['j'])
+        time.sleep(1.5)
+        magic_arr = game.screenshot()
+        if magic_arr is not None:
+            from PIL import Image
+            magic_png = ROOT / '.tmp' / f'sim_{SAVE_NAME}_magic.png'
+            Image.fromarray(magic_arr).save(magic_png)
+            print(f'CAPTURED_MAGIC {magic_png}')
+        inp.hotkey(['esc'])
+        time.sleep(0.5)
+
+        send_chat(inp, '/attach 1', 0.8, open_chat=True)
         if not os.environ.get('SIM_DEBUG_ALL'):
             send_chat(inp, '/debugplayer 0', 0.8)
         inp.hotkey(['enter'])  # close chatbox
@@ -112,7 +127,8 @@ def main():
             player_cities[p].add(m.group(2))
             turn_events += 1
 
-    print(f'LOG_BYTES={len(text)} TURNS_ADVANCED={text.count("Player[1]::BeginTurn: running")} BEGIN_TURN_CITY_LINES={turn_events}')
+    magic_events = sum(1 for ln in text.splitlines() if any(k in ln for k in ('MomMsgSpellbook', 'MomSpellCast', 'MomMagic', 'MomAbyss')))
+    print(f'LOG_BYTES={len(text)} TURNS_ADVANCED={text.count("Player[1]::BeginTurn: running")} BEGIN_TURN_CITY_LINES={turn_events} MAGIC_SLIC_EVENTS={magic_events}')
     print(f'SLIC_ERRORS={len(slic_errs)}')
     for e in slic_errs[:10]:
         print('  SLIC:', e)
