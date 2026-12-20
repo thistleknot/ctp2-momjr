@@ -70,22 +70,8 @@ int_f MomAbyssCurseTransform(unit_t victim, int_t targetUnitDB)
     return 1;
 }
 
-HandleEvent(250UnitGainedVeteranStatus) 'MomAbyssBlockVeteran' post {
-    unit_t u;
-    location_t loc;
-    int_t i;
-
-    u = unit[0];
-    if (!u.valid) {
-        return CONTINUE;
-    }
-    loc = u.location;
-    for (i = 0; i < MomNoVetCount; i = i + 1) {
-        if (MomNoVetUnitX[i] == loc.x && MomNoVetUnitY[i] == loc.y) {
-            UnsetVeteran(u);
-        }
-    }
-}
+// Pure-SLIC stopgap: veteran status is stripped on BeginTurn in MomAbyssCurseTick
+// (no HandleEvent(UnitGainedVeteranStatus) exists in GameEventDescription.h).
 
 int_f MomAbyssApplyCityFamine(city_t c, int_t turns)
 {
@@ -114,6 +100,21 @@ HandleEvent(BeginTurn) 'MomAbyssCurseTick' post {
 
     if (MomCityCurseTurns[p] > 0) {
         MomCityCurseTurns[p] = MomCityCurseTurns[p] - 1;
+    }
+
+    n = player[0].units;
+    for (i = 0; i < n; i = i + 1) {
+        GetUnitByIndex(p, i, u);
+        if (u.valid) {
+            int_t j;
+            location_t uLoc;
+            uLoc = u.location;
+            for (j = 0; j < MomNoVetCount; j = j + 1) {
+                if (MomNoVetUnitX[j] == uLoc.x && MomNoVetUnitY[j] == uLoc.y) {
+                    UnsetVeteran(u);
+                }
+            }
+        }
     }
 
     for (i = 0; i < 32; i = i + 1) {

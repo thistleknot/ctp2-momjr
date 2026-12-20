@@ -29,7 +29,9 @@ HandleEvent(KillUnit) 'MomAbyssWardenAndQueenKill' post {
             MomDarkQueenSummoned = 1;
             MomDarkQueenAlive = 1;
             CreateUnitFull(0, UnitDB(UNIT_DARK_QUEEN), uLoc, 100);
-            Message(g.player, 'MomMsgDarkQueenSummoned');
+            if (IsHumanPlayer(g.player)) {
+                Message(g.player, 'MomMsgDarkQueenSummoned');
+            }
         }
     }
 
@@ -37,7 +39,9 @@ HandleEvent(KillUnit) 'MomAbyssWardenAndQueenKill' post {
         MomDarkQueenAlive = 0;
         MomAbyssWon = 1;
         killerPlayer = g.player;
-        Message(killerPlayer, 'MomMsgAbyssVictory');
+        if (IsHumanPlayer(killerPlayer)) {
+            Message(killerPlayer, 'MomMsgAbyssVictory');
+        }
         GameOver(killerPlayer, 1);
     }
 }

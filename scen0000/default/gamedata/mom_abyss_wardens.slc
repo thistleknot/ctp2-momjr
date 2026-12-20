@@ -60,8 +60,7 @@ HandleEvent(BeginTurn) 'MomAbyssWardenTick' post {
     if (MomAbyssStage >= 3) { waveCount = 3; }
 
     for (idx = 0; idx < 4; idx = idx + 1) {
-        if (MomWardenAlive[idx] == 1 && MomWardenSpawnedTurn[idx] == 0) {
-            MomWardenSpawnedTurn[idx] = 1;
+        if (MomWardenAlive[idx] == 1) {
             MakeLocation(siteLoc, MomWardenX[idx], MomWardenY[idx]);
             for (k = 0; k < waveCount; k = k + 1) {
                 if (MomAbyssStage == 1) {
@@ -73,9 +72,5 @@ HandleEvent(BeginTurn) 'MomAbyssWardenTick' post {
                 }
             }
         }
-    }
-
-    for (idx = 0; idx < 4; idx = idx + 1) {
-        MomWardenSpawnedTurn[idx] = 0;
     }
 }

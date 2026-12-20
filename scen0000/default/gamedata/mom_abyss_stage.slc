@@ -64,18 +64,16 @@ HandleEvent(BeginTurn) 'MomAbyssStageTick' post {
 
     if (MomAbyssChaosDeathPeace == 0) {
         MomAbyssChaosDeathPeace = 1;
-        if (IsPlayerAlive(4) && IsPlayerAlive(5)) {
-            ChangeDiplomaticState(4, 5);
-            ChangeDiplomaticState(5, 4);
-        }
     }
 
     prevStage = MomAbyssStage;
     maxStage = MomAbyssStage;
     for (p = 1; p <= 5; p = p + 1) {
-        pStage = MomAbyssComputePlayerStage(p);
-        if (pStage > maxStage) {
-            maxStage = pStage;
+        if (IsPlayerAlive(p)) {
+            pStage = MomAbyssComputePlayerStage(p);
+            if (pStage > maxStage) {
+                maxStage = pStage;
+            }
         }
     }
     MomAbyssStage = maxStage;

@@ -40,7 +40,9 @@ HandleEvent(KillUnit) 'MomAbyssGuardianKill' post {
         uLoc = deadU.location;
         if (uLoc.x == MomAbyssPortalX && uLoc.y == MomAbyssPortalY) {
             MomAbyssGuardianAlive = 0;
-            Message(g.player, 'MomMsgAbyssGuardianSlain');
+            if (IsHumanPlayer(g.player)) {
+                Message(g.player, 'MomMsgAbyssGuardianSlain');
+            }
         }
     }
 }

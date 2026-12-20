@@ -194,7 +194,7 @@ alertbox 'MomMsgPotions' {
         if (pf_found == 0) {
             Message(g.player, 'MomMsgItemNone');
         } else {
-            BeginTargetModeEx("MomTargetGreekFire", 3);
+            BeginTargetModeEx("MomTargetGreekFire", 5);
         }
     }
 
@@ -263,7 +263,7 @@ alertbox 'MomMsgScrollsWands' {
         if (wf_found == 0) {
             Message(g.player, 'MomMsgItemNone');
         } else {
-            BeginTargetModeEx("MomTargetWandFireball", 3);
+            BeginTargetModeEx("MomTargetWandFireball", 5);
         }
     }
 
@@ -285,7 +285,7 @@ alertbox 'MomMsgScrollsWands' {
         if (sf_found == 0) {
             Message(g.player, 'MomMsgItemNone');
         } else {
-            BeginTargetModeEx("MomTargetScrollFireball", 3);
+            BeginTargetModeEx("MomTargetScrollFireball", 5);
         }
     }
 
@@ -307,7 +307,7 @@ alertbox 'MomMsgScrollsWands' {
         if (sl_found == 0) {
             Message(g.player, 'MomMsgItemNone');
         } else {
-            BeginTargetModeEx("MomTargetScrollLightning", 3);
+            BeginTargetModeEx("MomTargetScrollLightning", 5);
         }
     }
 }
