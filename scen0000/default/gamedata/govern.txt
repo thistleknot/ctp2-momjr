@@ -56,8 +56,8 @@ GOVERNMENT_ANARCHY {
    EmpireDistanceScale 0.00001
    MinEmpireDistance 100
    MaxEmpireDistance 4000
-   TooManyCitiesThreshold 1000
-   TooManyCitiesCoefficient 0.5
+   TooManyCitiesThreshold 3
+   TooManyCitiesCoefficient 2.0
    ProfessionalUnits 0
    GrowthRank 0
    ProductionRank 0
@@ -127,8 +127,8 @@ GOVERNMENT_MONARCHY {
    EmpireDistanceScale 0.0015
    MinEmpireDistance 500
    MaxEmpireDistance 2000
-   TooManyCitiesThreshold 20
-   TooManyCitiesCoefficient 1
+   TooManyCitiesThreshold 5
+   TooManyCitiesCoefficient 2.0
    ProfessionalUnits 0
    GrowthRank 2
    ProductionRank 2
@@ -198,8 +198,8 @@ GOVERNMENT_REPUBLIC {
    EmpireDistanceScale 0.001
    MinEmpireDistance 500
    MaxEmpireDistance 2000
-   TooManyCitiesThreshold 20
-   TooManyCitiesCoefficient 1
+   TooManyCitiesThreshold 8
+   TooManyCitiesCoefficient 1.5
    ProfessionalUnits 0
    GrowthRank 3
    ProductionRank 3
@@ -269,8 +269,8 @@ GOVERNMENT_THEOCRACY {
    EmpireDistanceScale 0.0015
    MinEmpireDistance 500
    MaxEmpireDistance 2000
-   TooManyCitiesThreshold 20
-   TooManyCitiesCoefficient 0.5
+   TooManyCitiesThreshold 13
+   TooManyCitiesCoefficient 1.5
    ProfessionalUnits 0
    GrowthRank 3
    ProductionRank 2
