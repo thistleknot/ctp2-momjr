@@ -763,41 +763,19 @@ ControlPanelWindow:CTP2_WINDOW {
 				string  	statustext 	"STATUSBAR_SHORTCUTPAD_GOTO_SCIENCESCR_BUTTON"
 			}
 
-			# MoM: Shortcut button to the Magic spellbook (2026-07-18).
-			# CORRECTED (2026-07-18): the compass ring's 8 petals are ALL
-			# occupied by base buttons -- (55,102) collided directly with
-			# the pre-existing GreatLibraryButton at (55,124), a bug found
-			# by comparing rendered screenshots against this file (the book
-			# icon visible in-game was the STOCK Great Library button, not
-			# this one, hidden underneath it). Relocated below the whole
-			# ring into confirmed-clear space. Fired via the native SLIC
-			# UI-component trigger 'MomOpenSpellbook' in mom_spells.slc --
-			# no engine code.
-			MagicButton:CTP2_BUTTON_ICONIC {
-				# Location.
-				int		xpix		15
-				int		ypix		128
-
-				# Background.
-				string	image00	"mom_magicbtn_x.tga"
-				string	image10	"mom_magicbtn_u.tga"
-				string	image20	"mom_magicbtn_d.tga"
-				string	image30	"mom_magicbtn_h.tga"
-				string	tipwindow	"TOOLTIP_SHORTCUTPAD_GOTO_MAGICSCR_BUTTON"
-				string  	statustext 	"STATUSBAR_SHORTCUTPAD_GOTO_MAGICSCR_BUTTON"
-			}
-
-			# Shortcut button to Trade
+			# MoM: Shortcut button to the Magic Spellbook (uses NationalManagementButton
+			# slot since ShortcutPad.cpp binds the 8 named C++ buttons; Empire is still
+			# accessible on the top menu bar). Fired via SLIC trigger 'MomOpenSpellbook'.
 			NationalManagementButton:CTP2_BUTTON_ICONIC {
 				# Location.
 				int		xpix		0
 				int		ypix		57
 
 				# Background.
-				string	image00	"upcb11x.tga"
-				string	image10	"upcb11u.tga"
-				string	image20	"upcb11d.tga"
-				string	image30	"upcb11h.tga"
+				string	image00	"UP_MOM_SPELLBOOK_x.tga"
+				string	image10	"UP_MOM_SPELLBOOK_u.tga"
+				string	image20	"UP_MOM_SPELLBOOK_d.tga"
+				string	image30	"UP_MOM_SPELLBOOK_h.tga"
 				string  	tipwindow 	"TOOLTIP_SHORTCUTPAD_NATLSCR_BUTTON"
 				string  	statustext 	"STATUSBAR_SHORTCUTPAD_NATLSCR_BUTTON"
 			}
