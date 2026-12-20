@@ -5,43 +5,49 @@
 
 int_t MomDarkQueenSummoned;
 int_t MomDarkQueenAlive;
+int_t MomQueenLastRound;
 
 HandleEvent(BeginTurn) 'MomAbyssQueenTick' post {
+    int_t curRound;
+    int_t savedP;
     int_t i;
     int_t n;
-    int_t idx;
     int_t liveWardens;
     int_t foundQueen;
     unit_t u;
-    location_t uLoc;
     location_t summonLoc;
 
-    if (player[0] != 1 || MomWardenInit == 0) {
+    if (MomWardenInit == 0 || MomAbyssWon == 1) {
         return CONTINUE;
     }
 
+    curRound = GetCurrentRound();
+    if (curRound == MomQueenLastRound) {
+        return CONTINUE;
+    }
+    MomQueenLastRound = curRound;
+
     liveWardens = 0;
     foundQueen = 0;
+    savedP = player[0];
     player[0] = 0;
     n = player[0].units;
     for (i = 0; i < n; i = i + 1) {
         GetUnitByIndex(0, i, u);
         if (u.valid) {
             if (u.type == UnitDB(UNIT_LICH) || u.type == UnitDB(UNIT_VAMPIRE)) {
-                uLoc = u.location;
-                for (idx = 0; idx < 4; idx = idx + 1) {
-                    if (MomWardenAlive[idx] == 1 && uLoc.x == MomWardenX[idx] && uLoc.y == MomWardenY[idx]) {
-                        liveWardens = liveWardens + 1;
-                    }
-                }
+                liveWardens = liveWardens + 1;
             }
             if (u.type == UnitDB(UNIT_DARK_QUEEN)) {
                 foundQueen = 1;
             }
         }
     }
-    player[0] = 1;
+    player[0] = savedP;
 
+    if (liveWardens > 4) {
+        liveWardens = 4;
+    }
     MomWardensDeadCount = 4 - liveWardens;
     if (MomWardensDeadCount >= 4 && MomDarkQueenSummoned == 0) {
         MomDarkQueenSummoned = 1;

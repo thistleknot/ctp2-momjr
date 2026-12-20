@@ -10,57 +10,32 @@ int_t MomAbyssSealCaster;
 int_t MomAbyssSealTurn;
 int_t MomAbyssWon;
 int_t MomAbyssChaosDeathPeace;
+int_t MomAbyssLastRound;
 
 int_f MomAbyssComputePlayerStage(int_t p)
 {
-    int_t s;
-    s = 0;
-    if (HasAdvance(p, AdvanceDB(ADVANCE_IRON_WORKING))
-        || HasAdvance(p, AdvanceDB(ADVANCE_MONARCHY))
-        || HasAdvance(p, AdvanceDB(ADVANCE_THEOLOGY))
-        || HasAdvance(p, AdvanceDB(ADVANCE_ELDRITCH_LORE))
-        || HasAdvance(p, AdvanceDB(ADVANCE_LIFE_LORE))
-        || HasAdvance(p, AdvanceDB(ADVANCE_CHAOS_LORE))
-        || HasAdvance(p, AdvanceDB(ADVANCE_NATURE_LORE))) {
-        s = 1;
-    }
-    if (HasAdvance(p, AdvanceDB(ADVANCE_FEUDALISM))
-        || HasAdvance(p, AdvanceDB(ADVANCE_CHIVALRY))
-        || HasAdvance(p, AdvanceDB(ADVANCE_LIFE_MAGE))
-        || HasAdvance(p, AdvanceDB(ADVANCE_CHAOS_MAGE))
-        || HasAdvance(p, AdvanceDB(ADVANCE_SORCERY_MAGE))
-        || HasAdvance(p, AdvanceDB(ADVANCE_NATURE_MAGE))
-        || HasAdvance(p, AdvanceDB(ADVANCE_DEATH_MAGE))) {
-        s = 2;
-    }
-    if (HasAdvance(p, AdvanceDB(ADVANCE_LIFE_WIZARD))
-        || HasAdvance(p, AdvanceDB(ADVANCE_CHAOS_WIZARD))
-        || HasAdvance(p, AdvanceDB(ADVANCE_SORCERY_WIZARD))
-        || HasAdvance(p, AdvanceDB(ADVANCE_NATURE_WIZARD))
-        || HasAdvance(p, AdvanceDB(ADVANCE_DEATH_WIZARD))) {
-        s = 3;
-    }
-    if (HasAdvance(p, AdvanceDB(ADVANCE_LIFE_MASTER))
-        || HasAdvance(p, AdvanceDB(ADVANCE_CHAOS_MASTER))
-        || HasAdvance(p, AdvanceDB(ADVANCE_SORCERY_MASTER))
-        || HasAdvance(p, AdvanceDB(ADVANCE_NATURE_MASTER))
-        || HasAdvance(p, AdvanceDB(ADVANCE_DEATH_MASTER))) {
-        s = 4;
-    }
-    return s;
+    int_t age;
+    age = GetPlayerAge(p);
+    if (age <= 1) { return 0; }
+    if (age == 2) { return 1; }
+    if (age <= 4) { return 2; }
+    if (age <= 6) { return 3; }
+    return 4;
 }
 
 HandleEvent(BeginTurn) 'MomAbyssStageTick' post {
     int_t p;
+    int_t curRound;
     int_t maxStage;
     int_t pStage;
     int_t prevStage;
     int_t step;
 
-    p = player[0];
-    if (p < 1 || p > 5) {
+    curRound = GetCurrentRound();
+    if (curRound == MomAbyssLastRound && MomAbyssChaosDeathPeace == 1) {
         return CONTINUE;
     }
+    MomAbyssLastRound = curRound;
 
     if (MomAbyssChaosDeathPeace == 0) {
         MomAbyssChaosDeathPeace = 1;
@@ -68,7 +43,7 @@ HandleEvent(BeginTurn) 'MomAbyssStageTick' post {
 
     prevStage = MomAbyssStage;
     maxStage = MomAbyssStage;
-    for (p = 1; p <= 5; p = p + 1) {
+    for (p = 1; p <= 7; p = p + 1) {
         if (IsPlayerAlive(p)) {
             pStage = MomAbyssComputePlayerStage(p);
             if (pStage > maxStage) {
@@ -86,7 +61,7 @@ HandleEvent(BeginTurn) 'MomAbyssStageTick' post {
         MomAbyssPressure = MomAbyssPressure + step;
     }
 
-    if (MomAbyssStage > prevStage && player[0] == g.player) {
+    if (MomAbyssStage > prevStage && IsHumanPlayer(g.player)) {
         if (MomAbyssStage == 1) { Message(g.player, 'MomMsgAbyssDiscovery'); }
         if (MomAbyssStage == 2) { Message(g.player, 'MomMsgAbyssHeating'); }
         if (MomAbyssStage == 3) { Message(g.player, 'MomMsgAbyssOverrun'); }

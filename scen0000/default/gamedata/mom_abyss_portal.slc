@@ -4,39 +4,53 @@
 // ===========================================================================
 
 int_t MomAbyssPortalInit;
+int_t MomAbyssPortalPending;
+int_t MomAbyssPortalLastRound;
 int_t MomAbyssPortalX;
 int_t MomAbyssPortalY;
 int_t MomAbyssGuardianAlive;
 
 HandleEvent(BeginTurn) 'MomAbyssPortalTick' post {
-    int_t w;
-    int_t h;
+    int_t curRound;
+    int_t savedP;
     int_t i;
     int_t n;
     int_t foundGuardian;
+    int_t siteOk;
+    int_t placedOk;
     unit_t u;
     location_t portalLoc;
     location_t uLoc;
 
-    if (player[0] != 1) {
+    curRound = GetCurrentRound();
+    if (curRound == MomAbyssPortalLastRound && MomAbyssPortalInit == 1) {
         return CONTINUE;
     }
+    MomAbyssPortalLastRound = curRound;
 
     if (MomAbyssStage >= 1 && MomAbyssPortalInit == 0) {
-        w = GetMapWidth();
-        h = GetMapHeight();
-        MomAbyssPortalX = w / 2;
-        MomAbyssPortalY = h / 2;
-        MakeLocation(portalLoc, MomAbyssPortalX, MomAbyssPortalY);
-        PlacePlanePortal(portalLoc);
-        MomAbyssPortalInit = 1;
-        MomAbyssGuardianAlive = 1;
-        CreateUnitFull(0, UnitDB(UNIT_MINOTAUR_WARRIOR), portalLoc, 100);
+        siteOk = FindPlanePortalSite(portalLoc);
+        if (siteOk == 1) {
+            placedOk = PlacePlanePortal(portalLoc);
+            if (placedOk == 1) {
+                MomAbyssPortalX = portalLoc.x;
+                MomAbyssPortalY = portalLoc.y;
+                MomAbyssPortalInit = 1;
+                MomAbyssPortalPending = 0;
+                MomAbyssGuardianAlive = 1;
+                CreateUnitFull(0, UnitDB(UNIT_MINOTAUR_WARRIOR), portalLoc, 100);
+            } else {
+                MomAbyssPortalPending = 1;
+            }
+        } else {
+            MomAbyssPortalPending = 1;
+        }
         return CONTINUE;
     }
 
     if (MomAbyssPortalInit == 1 && MomAbyssGuardianAlive == 1) {
         foundGuardian = 0;
+        savedP = player[0];
         player[0] = 0;
         n = player[0].units;
         for (i = 0; i < n && foundGuardian == 0; i = i + 1) {
@@ -48,7 +62,7 @@ HandleEvent(BeginTurn) 'MomAbyssPortalTick' post {
                 }
             }
         }
-        player[0] = 1;
+        player[0] = savedP;
         if (foundGuardian == 0) {
             MomAbyssGuardianAlive = 0;
             if (IsHumanPlayer(g.player)) {

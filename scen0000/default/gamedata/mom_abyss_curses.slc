@@ -94,12 +94,24 @@ HandleEvent(BeginTurn) 'MomAbyssCurseTick' post {
     unit_t u;
 
     p = player[0];
-    if (p < 1 || p > 5) {
+    if (p < 1 || p > 7) {
         return CONTINUE;
     }
 
     if (MomCityCurseTurns[p] > 0) {
         MomCityCurseTurns[p] = MomCityCurseTurns[p] - 1;
+        if (MomCityCurseTurns[p] == 0) {
+            int_t ci;
+            int_t cn;
+            city_t fc;
+            cn = player[0].cities;
+            for (ci = 0; ci < cn; ci = ci + 1) {
+                GetCityByIndex(p, ci, fc);
+                if (fc.valid) {
+                    ModifyCityFood(fc, 0);
+                }
+            }
+        }
     }
 
     n = player[0].units;

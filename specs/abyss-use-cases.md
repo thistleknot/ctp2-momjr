@@ -53,8 +53,8 @@ Tone (operator): Stranger Things. Magic, psionics, evil and the undead are stron
 | ID | Requirement | Source |
 |---|---|---|
 | AB-REQ-01 | The Abyss shall be the second plane. The game shall keep exactly two planes. | Operator 2026-12-18; dual-maps.md DM-REQ-01 |
-| AB-REQ-02 | The portal between planes shall be one tower pair, one tile per plane. | Operator 2026-12-18 |
-| AB-REQ-03 | The portal shall be closed in the first age band, open at discovery, and its pressure shall rise by age band until the last band, in which four warden sites (2 Lich + 2 Vampire) must be beaten. | Operator 2026-12-18; D3 2026-12-19 |
+| AB-REQ-02 | The portal between planes shall be one Abyssal Obelisk pair, one tile per plane, unbuildable by players or AI, and immune to city dismantling or pillaging. | Operator 2026-12-18; 2026-12-19 |
+| AB-REQ-03 | Age 1 shall have no Obelisk on either plane. In Age 2, SLIC (`FindPlanePortalSite` + `PlacePlanePortal`) shall place the Obelisk in the most unexplored, isolated region furthest from civilization (or furthest from currently visible units/cities if the surface is fully explored). Monster emergence from the portal shall begin in Age 3 and scale until the four warden sites (2 Lich + 2 Vampire) are defeated. | Operator 2026-12-18; 2026-12-19 |
 | AB-REQ-04 | Each map site now shown as a goody hut shall be shown as a Mage Knight style dungeon (the extracted MoM tower art), entered once, with a blind draw and a payout. | Operator 2026-12-18 |
 | AB-REQ-05 | Abyss terrain shall give no food surplus and shall be rich in Mithril and Adamantium. A city there shall stay at its landscape-capped size. | Operator 2026-12-18 |
 | AB-REQ-06 | The Abyss shall hold warden powers that own provinces: Lich and Vampire (operator 2026-12-19). They are not player-selectable. Death Knight and Dracolich are not province owners: they are wandering-monster units (barbarian type, special, distinct). Werewolf is a Chaos-curse wandering monster that attacks anyone (operator 2026-12-19). The warden count is OPEN (OQ-ABY-21). | Operator 2026-12-18; operator 2026-12-19 (answers 4 and 5) |
@@ -70,7 +70,7 @@ Tone (operator): Stranger Things. Magic, psionics, evil and the undead are stron
 
 | ID | Rule | Source |
 |---|---|---|
-| BR-ABY-01 | The age bands are pairs of the 10 ages in `scen0000/default/gamedata/age.txt`: ages 1-2 closed, 3-4 discovery, 5-6 heating, 7-8 overrun, 9-10 bosses. `age.txt` is not edited. | AI interpretation 2026-12-18 (operator wants 5 stages; the file has 10, each needs 5 advances, the last 3) |
+| BR-ABY-01 | World stage follows `GetPlayerAge(p)`: Age 1 = stage 0 (no portal, no spawns); Age 2 = stage 1 (Obelisk portal appears via SLIC); Ages 3-4 = stage 2 (monsters emerge from portal); Ages 5-6 = stage 3; Ages 7+ = stage 4. `age.txt` is not edited. | Operator 2026-12-19; `mom_abyss_stage.slc` |
 | BR-ABY-02 | Ages are per player in CTP2. The world stage is the highest age any player has reached. | AI interpretation 2026-12-18 |
 | BR-ABY-03 | Generated files under `scen0000/` come from the generator and CSVs, never hand edits. | Repo `AGENTS.md` |
 | BR-ABY-04 | A unit moved to another tribe keeps its stats. Its build prerequisite must be checked, because a unit whose prerequisite sits in another tribe's tree becomes unbuildable (the Nature lore-gate defect, memory `mom-project-mom-nature-build-gate`). | Memory; units.csv `prereq` column |
