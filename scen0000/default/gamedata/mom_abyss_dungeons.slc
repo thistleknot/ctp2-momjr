@@ -33,17 +33,15 @@ HandleEvent(BeginTurn) 'MomAbyssDungeonInit' post {
 }
 
 HandleEvent(MoveUnits) 'MomAbyssDungeonEntry' post {
-    army_t a;
     location_t loc;
     int_t p;
     int_t idx;
     int_t rewardGold;
 
-    a = army[0];
-    if (a.size <= 0) {
+    if (army[0].size <= 0) {
         return CONTINUE;
     }
-    p = a.owner;
+    p = army[0].owner;
     if (p < 1 || p > 5) {
         return CONTINUE;
     }
