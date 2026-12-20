@@ -211,7 +211,7 @@ UNIT_HELL_HOUNDS {
    DefaultSprite SPRITE_HELL_HOUNDS
    Category UNIT_CATEGORY_ATTACK
    Attack 23
-   Defense 21
+   Defense 26
    ZBRangeAttack 0
    Firepower 1
    Armor 1
@@ -1230,7 +1230,7 @@ UNIT_EFREET {
    DefaultSprite SPRITE_EFREET
    Category UNIT_CATEGORY_ATTACK
    Attack 42
-   Defense 35
+   Defense 44
    ZBRangeAttack 0
    Firepower 4
    Armor 1
@@ -1506,7 +1506,7 @@ UNIT_HYDRA {
    DefaultSprite SPRITE_HYDRA
    Category UNIT_CATEGORY_ATTACK
    Attack 65
-   Defense 35
+   Defense 48
    ZBRangeAttack 0
    Firepower 4
    Armor 1
@@ -2748,6 +2748,7 @@ UNIT_LICH {
    DefaultIcon ICON_UNIT_LICH
    DefaultSprite SPRITE_LICH
    Category UNIT_CATEGORY_ATTACK
+   CantBuild
    Attack 49
    Defense 79
    ZBRangeAttack 0
@@ -3497,6 +3498,7 @@ UNIT_VAMPIRE {
    DefaultIcon ICON_UNIT_VAMPIRE
    DefaultSprite SPRITE_VAMPIRE
    Category UNIT_CATEGORY_ATTACK
+   CantBuild
    Attack 30
    Defense 46
    ZBRangeAttack 0
@@ -3651,7 +3653,7 @@ UNIT_ORC {
    DefaultSprite SPRITE_ORC
    Category UNIT_CATEGORY_ATTACK
    Attack 16
-   Defense 21
+   Defense 26
    ZBRangeAttack 0
    Firepower 1
    Armor 1
@@ -3702,7 +3704,7 @@ UNIT_OGRE {
    DefaultSprite SPRITE_OGRE
    Category UNIT_CATEGORY_ATTACK
    Attack 36
-   Defense 35
+   Defense 42
    ZBRangeAttack 0
    Firepower 4
    Armor 1

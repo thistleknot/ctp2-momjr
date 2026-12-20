@@ -112,7 +112,7 @@ int_f MomRecalcMagicPerTurn(int_t mp_1)
     if (MomUpkeepRate == 0) {
         MomUpkeepRate = 2;
     }
-    if (mp_1 >= 1 && mp_1 <= 5) {
+    if (mp_1 >= 1 && mp_1 <= 7) {
         // Same lazy-seed idiom as MomUpkeepRate above, and for the same
         // reason: SLIC globals start at 0, and a 0 percent would make every
         // summon FREE. 100 means 'pay the base rung curve', so an unseeded
@@ -171,10 +171,10 @@ HandleEvent(BeginTurn) 'MomMagicPoolTick' post {
 
     p = player[0];
 
-    // CRASH FIX (turn-10): magic is for sphere players 1..5 only. Player 0 (barbarians) and
+    // CRASH FIX (turn-10): magic is for sphere players 1..7 only. Player 0 (barbarians) and
     // any non-sphere player must skip. SLIC 'post' handlers cannot bare-return, so gate the
     // whole body with an if (this handler running for player 0 was the turn-10 crash).
-    if (p >= 1 && p <= 5) {
+    if (p >= 1 && p <= 7) {
         if (MomMagicMax[p] == 0) {
             MomMagicMax[p] = 200;
         }
@@ -492,7 +492,7 @@ HandleEvent(GrantAdvance) 'MomCataclysm' post {
     cp = player[0];
     cTerrain = -1;
 
-    if (cp >= 1 && cp <= 5 && MomCataclysmDone[cp] == 0) {
+    if (cp >= 1 && cp <= 7 && MomCataclysmDone[cp] == 0) {
 
     // Determine target terrain by sphere
     if (MomSphere[cp] == 1 && value[0] == AdvanceDB(ADVANCE_LIFE_MASTER)) {
@@ -550,7 +550,7 @@ HandleEvent(GrantAdvance) 'MomCataclysm' post {
         }
     }
 
-    }   // cp >= 1 && cp <= 5 && !done
+    }   // cp >= 1 && cp <= 7 && !done
 }
 
 messagebox 'MomCataclysmMsg' {

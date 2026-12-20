@@ -309,7 +309,7 @@ HandleEvent(BeginTurn) 'MomSpellAICast' post {
     int_t p;
 
     p = player[0];
-    if (p >= 1 && p <= 5 && IsHumanPlayer(p) == 0 && MomMagicMax[p] > 0) {
+    if (p >= 1 && p <= 7 && IsHumanPlayer(p) == 0 && MomMagicMax[p] > 0 && player[0].cities > 0) {
         if (MomMagicCur[p] * 4 >= MomMagicMax[p] * 3) {
             // Inlined chaos test -- see MomSpellShowBook for the nested-call crash.
             if (MomSphere[p] == 5 && MomMagicCur[p] >= 100) {

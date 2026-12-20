@@ -948,7 +948,7 @@ class Game:
         env = _child_env()
         save_path = find_save(save) if save else None
         if not os.environ.get("UIWALK_LAUNCHER"):
-            exe = EXE_DIR / "ctp2.exe"
+            exe = EXE_DIR / os.environ.get("UIWALK_EXE", "ctp2.exe")
             if not exe.exists():
                 raise FileNotFoundError(exe)
             # nointromovie: civ3_main.cpp:1104 clears g_useIntroMovie, so
@@ -1323,7 +1323,7 @@ def run_steps(game: Game, inp, steps: list[dict], run_dir: Path, baseline: bool,
         if verb in ("key", "type", "press", "select", "trigger", "click", "drag", "hover", "end_turn"):
             expected = profile_screen_res()
             actual = game.client_size()
-            if actual != expected:
+            if actual != expected and not os.environ.get("UIWALK_ALLOW_SIZE_MISMATCH"):
                 raise RuntimeError(f"input refused: client {actual} differs from requested {expected}")
         if verb == "key":
             for _ in range(step.get("times", 1)):
