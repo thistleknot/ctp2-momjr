@@ -28,6 +28,7 @@ HandleEvent(BeginTurn) 'MomAbyssPortalTick' post {
         MomAbyssPortalX = w / 2;
         MomAbyssPortalY = h / 2;
         MakeLocation(portalLoc, MomAbyssPortalX, MomAbyssPortalY);
+        PlacePlanePortal(portalLoc);
         MomAbyssPortalInit = 1;
         MomAbyssGuardianAlive = 1;
         CreateUnitFull(0, UnitDB(UNIT_MINOTAUR_WARRIOR), portalLoc, 100);

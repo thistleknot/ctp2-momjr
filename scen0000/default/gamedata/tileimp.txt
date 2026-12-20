@@ -1345,7 +1345,8 @@ TILEIMP_PLANE_PORTAL {
    Statusbar STATUSBAR_TILEIMP_SELECT_OBELISK_BUTTON
    Sound SOUND_ID_SCIFI_SCREEN
    Level 1
-   Class:Structure1
+   OnlySpecialBuild
+   CantPillage
 
    ConstructionTiles 77
    ConstructionTiles 78
@@ -1353,7 +1354,6 @@ TILEIMP_PLANE_PORTAL {
 
    Effect {
       IsPlanePortal
-      PlacedAtStart
    }
 
    TerrainEffect {
