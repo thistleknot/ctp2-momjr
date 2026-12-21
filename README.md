@@ -19,7 +19,7 @@ the packed `.zfs` archives). Regenerate with `python tools/dimension_sheets.py`.
 | Governments | 4 | 4 | 0 | 0 | 0 |
 | Terrain | 23 | 0 | 23 | 0 | 3 |
 | Tile improvements | 23 | 0 | 23 | 0 | 2 |
-| Arcanus tileset | 25 | 0 | 25 | 0 | 0 |
+| Arcanus tileset | 25 | 8 | 17 | 0 | 0 |
 | Abyss tileset | 26 | 26 | 0 | 0 | 0 |
 
 Hidden records never appear in the game, so they are counted but not drawn.
