@@ -24,6 +24,10 @@ the packed `.zfs` archives). Regenerate with `python tools/dimension_sheets.py`.
 
 Hidden records never appear in the game, so they are counted but not drawn.
 
+> **Kept Stock Art Rationale (see `C:\Users\user\Documents\wiki\games\mom\ASTRA_TOTAL_CONVERSION_ASSESSMENT.md`):**
+> - **Reskinned in Wave 1:** `8` core Arcanus tileset terrains (`Plains`, `Grassland`, `Forest`, `Hill`, `Mountain`, `Shallow Water`, `Deep Water`, `Beach`), `3` map improvements (`Enchanted Road`, `Sacred Grove`, `Dwarven Mine`), all `6` realm city styles (`GC028–036`, `GC104–106`, `GC131–133`, `GC172–174`), `7` strategic goods (`Adamantium`, `Mithril`, `Mana Crystal`, `Alchemical Pitch`, `Wizard's Leaf`, `Wild Mana`, `Nightshade`), `Mana Forge` / `Elemental Mill`, and the `Spellbook` radial button.
+> - **Kept Stock (17 Arcanus tileset entries + 23 Terrain / 23 Tile Improvement GL icons):** Secondary biomes (`Tundra`, `Glacier`, `Desert`, `Swamp`, `Jungle`, `Dead`, `Brown/White Hills & Mountains`, `Water Volcano/Shelf/Trench/Rift/Kelp`, `Special1/2`) and Great Library terrain/improvement icons remain stock CTP2 art in Wave 1 because their neutral natural/oceanic geometry already fits fantasy Arcanus without clashing, while Wave 2 (`RS-3`) tracks their Klein-9B reskinning.
+
 ### Units
 ![All 131 unit icons](docs/img/sheets/units.png)
 
