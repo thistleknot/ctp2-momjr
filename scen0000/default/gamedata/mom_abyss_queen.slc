@@ -17,14 +17,18 @@ HandleEvent(KillUnit) 'MomDarkQueenSlayWatch' post {
     int_t killer;
 
     victim = unit[0];
-    if (MomDarkQueenState == 2 && MomDarkQueenUnit.valid && victim == MomDarkQueenUnit) {
-        killer = g.player;
-        if (killer < 1 || killer > 7) {
-            killer = 1;
+    if (MomDarkQueenState == 2) {
+        if (MomDarkQueenUnit.valid) {
+            if (victim == MomDarkQueenUnit) {
+                killer = g.player;
+                if (killer < 1 || killer > 7) {
+                    killer = 1;
+                }
+                MomDarkQueenSlayer = killer;
+                MomDarkQueenAlive = 0;
+                MomDarkQueenState = 3;
+            }
         }
-        MomDarkQueenSlayer = killer;
-        MomDarkQueenAlive = 0;
-        MomDarkQueenState = 3;
     }
 }
 

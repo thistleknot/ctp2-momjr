@@ -62,10 +62,12 @@ HandleEvent(VictoryMoveOrder) 'MomHeroVictoryWatch' post {
         return CONTINUE;
     }
     for (i = 0; i < MomHeroCount; i = i + 1) {
-        if (MomHeroUnits[i].valid && MomHeroUnits[i] == victor) {
-            MomHeroWins[i] = MomHeroWins[i] + 1;
-            if (MomHeroWins[i] >= 2) {
-                SetVeteran(victor);
+        if (MomHeroUnits[i].valid) {
+            if (MomHeroUnits[i] == victor) {
+                MomHeroWins[i] = MomHeroWins[i] + 1;
+                if (MomHeroWins[i] >= 2) {
+                    SetVeteran(victor);
+                }
             }
         }
     }
@@ -87,11 +89,13 @@ int_f mod_UnitAttack(unit_t attacker, unit_t defender, int_t baseVal)
         return baseVal;
     }
     for (i = 0; i < MomHeroCount; i = i + 1) {
-        if (MomHeroUnits[i].valid && MomHeroUnits[i] == attacker) {
-            if (MomHeroWins[i] > 6) {
-                bonus = bonus + 6;
-            } else {
-                bonus = bonus + MomHeroWins[i];
+        if (MomHeroUnits[i].valid) {
+            if (MomHeroUnits[i] == attacker) {
+                if (MomHeroWins[i] > 6) {
+                    bonus = bonus + 6;
+                } else {
+                    bonus = bonus + MomHeroWins[i];
+                }
             }
         }
     }
@@ -133,11 +137,13 @@ int_f mod_UnitDefense(unit_t defender, unit_t attacker, int_t baseVal)
         return baseVal;
     }
     for (i = 0; i < MomHeroCount; i = i + 1) {
-        if (MomHeroUnits[i].valid && MomHeroUnits[i] == defender) {
-            if (MomHeroWins[i] > 4) {
-                bonus = bonus + 4;
-            } else {
-                bonus = bonus + MomHeroWins[i];
+        if (MomHeroUnits[i].valid) {
+            if (MomHeroUnits[i] == defender) {
+                if (MomHeroWins[i] > 4) {
+                    bonus = bonus + 4;
+                } else {
+                    bonus = bonus + MomHeroWins[i];
+                }
             }
         }
     }

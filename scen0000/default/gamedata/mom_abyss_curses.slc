@@ -23,8 +23,10 @@ int_f MomAbyssBlessUnit(unit_t u)
         return 0;
     }
     for (i = 0; i < MomBlessedCount; i = i + 1) {
-        if (MomBlessedUnits[i].valid && MomBlessedUnits[i] == u) {
-            return 0;
+        if (MomBlessedUnits[i].valid) {
+            if (MomBlessedUnits[i] == u) {
+                return 0;
+            }
         }
     }
     if (MomBlessedCount < 64) {
@@ -43,9 +45,11 @@ int_f MomAbyssCurseNoVet(unit_t u)
         return 0;
     }
     for (i = 0; i < MomNoVetCount; i = i + 1) {
-        if (MomNoVetUnits[i].valid && MomNoVetUnits[i] == u) {
-            UnsetVeteran(u);
-            return 1;
+        if (MomNoVetUnits[i].valid) {
+            if (MomNoVetUnits[i] == u) {
+                UnsetVeteran(u);
+                return 1;
+            }
         }
     }
     if (MomNoVetCount < 64) {
