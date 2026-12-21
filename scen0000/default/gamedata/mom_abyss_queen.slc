@@ -12,22 +12,29 @@ int_t MomDarkQueenSlayer;
 int_t MomQueenLastRound;
 unit_t MomDarkQueenUnit;
 
-HandleEvent(KillUnit) 'MomDarkQueenSlayWatch' post {
+HandleEvent(KillUnit) 'MomDarkQueenSlayWatch' pre {
     unit_t victim;
     int_t killer;
 
+    if (MomDarkQueenState != 2) {
+        return CONTINUE;
+    }
     victim = unit[0];
-    if (MomDarkQueenState == 2) {
-        if (MomDarkQueenUnit.valid) {
-            if (victim == MomDarkQueenUnit) {
+    if (!victim.valid) {
+        return CONTINUE;
+    }
+    if (MomDarkQueenUnit.valid) {
+        if (victim == MomDarkQueenUnit) {
+            killer = player[0];
+            if (killer < 1 || killer > 7) {
                 killer = g.player;
-                if (killer < 1 || killer > 7) {
-                    killer = 1;
-                }
-                MomDarkQueenSlayer = killer;
-                MomDarkQueenAlive = 0;
-                MomDarkQueenState = 3;
             }
+            if (killer < 1 || killer > 7) {
+                killer = 1;
+            }
+            MomDarkQueenSlayer = killer;
+            MomDarkQueenAlive = 0;
+            MomDarkQueenState = 3;
         }
     }
 }
