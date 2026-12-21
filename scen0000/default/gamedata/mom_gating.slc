@@ -127,7 +127,6 @@ int_f mod_CanCityBuildUnit(city_t theCity, int_t theUnit)
     || theUnit == UnitDB(UNIT_HERO_AUREUS_THE_GOLDEN_ONE)
     || theUnit == UnitDB(UNIT_HERO_ALORRA_THE_ELVEN_ARCHER)
     || theUnit == UnitDB(UNIT_HERO_AERIE_THE_ILLUSIONIST)
-    || theUnit == UnitDB(UNIT_DROW)
     || theUnit == UnitDB(UNIT_DARK_QUEEN)
     || theUnit == UnitDB(UNIT_WEREWOLF)
     || theUnit == UnitDB(UNIT_FLOATING_ISLAND)
@@ -140,12 +139,12 @@ int_f mod_CanCityBuildUnit(city_t theCity, int_t theUnit)
     ) {
         dwLoc = theCity.location;
         dwT = TerrainType(dwLoc);
-        if (dwT != 8
-        && dwT != 9
-        && dwT != 18
-        && dwT != 19
-        && dwT != 20
-        && dwT != 21
+        if (dwT != TerrainDB(TERRAIN_MOUNTAIN)
+        && dwT != TerrainDB(TERRAIN_HILL)
+        && dwT != TerrainDB(TERRAIN_BROWN_HILL)
+        && dwT != TerrainDB(TERRAIN_BROWN_MOUNTAIN)
+        && dwT != TerrainDB(TERRAIN_WHITE_HILL)
+        && dwT != TerrainDB(TERRAIN_WHITE_MOUNTAIN)
         ) { return 0; }
     }
     cOwner = theCity.owner;

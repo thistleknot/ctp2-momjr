@@ -3,12 +3,10 @@
 // SPEC: specs/abyss-use-cases.md (SUC-ABY-14, SUC-ABY-11, AB-REQ-09, D15-D17, D24).
 // ===========================================================================
 
-int_t MomBlessedUnitX[64];
-int_t MomBlessedUnitY[64];
+unit_t MomBlessedUnits[64];
 int_t MomBlessedCount;
 
-int_t MomNoVetUnitX[64];
-int_t MomNoVetUnitY[64];
+unit_t MomNoVetUnits[64];
 int_t MomNoVetCount;
 
 int_t MomStatCurseOwner[32];
@@ -20,20 +18,17 @@ int_t MomCityCurseTurns[32];
 int_f MomAbyssBlessUnit(unit_t u)
 {
     int_t i;
-    location_t loc;
 
     if (!u.valid) {
         return 0;
     }
-    loc = u.location;
     for (i = 0; i < MomBlessedCount; i = i + 1) {
-        if (MomBlessedUnitX[i] == loc.x && MomBlessedUnitY[i] == loc.y) {
+        if (MomBlessedUnits[i].valid && MomBlessedUnits[i] == u) {
             return 0;
         }
     }
     if (MomBlessedCount < 64) {
-        MomBlessedUnitX[MomBlessedCount] = loc.x;
-        MomBlessedUnitY[MomBlessedCount] = loc.y;
+        MomBlessedUnits[MomBlessedCount] = u;
         MomBlessedCount = MomBlessedCount + 1;
     }
     SetVeteran(u);
@@ -42,15 +37,19 @@ int_f MomAbyssBlessUnit(unit_t u)
 
 int_f MomAbyssCurseNoVet(unit_t u)
 {
-    location_t loc;
+    int_t i;
 
     if (!u.valid) {
         return 0;
     }
-    loc = u.location;
+    for (i = 0; i < MomNoVetCount; i = i + 1) {
+        if (MomNoVetUnits[i].valid && MomNoVetUnits[i] == u) {
+            UnsetVeteran(u);
+            return 1;
+        }
+    }
     if (MomNoVetCount < 64) {
-        MomNoVetUnitX[MomNoVetCount] = loc.x;
-        MomNoVetUnitY[MomNoVetCount] = loc.y;
+        MomNoVetUnits[MomNoVetCount] = u;
         MomNoVetCount = MomNoVetCount + 1;
     }
     UnsetVeteran(u);
@@ -114,18 +113,9 @@ HandleEvent(BeginTurn) 'MomAbyssCurseTick' post {
         }
     }
 
-    n = player[0].units;
-    for (i = 0; i < n; i = i + 1) {
-        GetUnitByIndex(p, i, u);
-        if (u.valid) {
-            int_t j;
-            location_t uLoc;
-            uLoc = u.location;
-            for (j = 0; j < MomNoVetCount; j = j + 1) {
-                if (MomNoVetUnitX[j] == uLoc.x && MomNoVetUnitY[j] == uLoc.y) {
-                    UnsetVeteran(u);
-                }
-            }
+    for (i = 0; i < MomNoVetCount; i = i + 1) {
+        if (MomNoVetUnits[i].valid && MomNoVetUnits[i].owner == p) {
+            UnsetVeteran(MomNoVetUnits[i]);
         }
     }
 

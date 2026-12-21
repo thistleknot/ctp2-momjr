@@ -1,72 +1,115 @@
 // ===========================================================================
-// mom_abyss_queen.slc -- 4th warden death -> Dark Queen summon -> Abyss win.
-// SPEC: specs/abyss-use-cases.md (SUC-ABY-13 steps 4-5, D3, D19, OQ-ABY-14..16).
+// mom_abyss_queen.slc -- Dark Queen boss spawn and final endgame victory.
+// SPEC: specs/abyss-use-cases.md (SUC-ABY-08, SUC-ABY-09).
+// State machine: 0=UNSPAWNED -> 1=SPAWN_REQUESTED -> 2=CONFIRMED_ALIVE
+//                -> 3=CONFIRMED_DEFEATED -> 4=RESOLVED.
 // ===========================================================================
 
 int_t MomDarkQueenSummoned;
 int_t MomDarkQueenAlive;
+int_t MomDarkQueenState;
+int_t MomDarkQueenSlayer;
 int_t MomQueenLastRound;
+unit_t MomDarkQueenUnit;
+
+HandleEvent(KillUnit) 'MomDarkQueenSlayWatch' post {
+    unit_t victim;
+    int_t killer;
+
+    victim = unit[0];
+    if (MomDarkQueenState == 2 && MomDarkQueenUnit.valid && victim == MomDarkQueenUnit) {
+        killer = g.player;
+        if (killer < 1 || killer > 7) {
+            killer = 1;
+        }
+        MomDarkQueenSlayer = killer;
+        MomDarkQueenAlive = 0;
+        MomDarkQueenState = 3;
+    }
+}
 
 HandleEvent(BeginTurn) 'MomAbyssQueenTick' post {
     int_t curRound;
     int_t savedP;
     int_t i;
     int_t n;
-    int_t liveWardens;
+    int_t p;
     int_t foundQueen;
+    int_t hasRulership;
     unit_t u;
     location_t summonLoc;
 
-    if (MomWardenInit == 0 || MomAbyssWon == 1) {
+    if (MomAbyssWon == 1 || MomDarkQueenState == 4) {
         return CONTINUE;
     }
 
     curRound = GetCurrentRound();
-    if (curRound == MomQueenLastRound) {
+    if (curRound == MomQueenLastRound && MomDarkQueenState != 3) {
         return CONTINUE;
     }
     MomQueenLastRound = curRound;
 
-    liveWardens = 0;
-    foundQueen = 0;
-    savedP = player[0];
-    player[0] = 0;
-    n = player[0].units;
-    for (i = 0; i < n; i = i + 1) {
-        GetUnitByIndex(0, i, u);
-        if (u.valid) {
-            if (u.type == UnitDB(UNIT_LICH) || u.type == UnitDB(UNIT_VAMPIRE)) {
-                liveWardens = liveWardens + 1;
-            }
-            if (u.type == UnitDB(UNIT_DARK_QUEEN)) {
-                foundQueen = 1;
-            }
+    // Unlock/challenge gate: either all 4 wardens are dead or a wizard holds WONDER_RUNE_OF_RULERSHIP
+    hasRulership = 0;
+    for (p = 1; p <= 7; p = p + 1) {
+        if (IsPlayerAlive(p) && PlayerHasWonder(p, WonderDB(WONDER_RUNE_OF_RULERSHIP))) {
+            hasRulership = 1;
         }
     }
-    player[0] = savedP;
 
-    if (liveWardens > 4) {
-        liveWardens = 4;
-    }
-    MomWardensDeadCount = 4 - liveWardens;
-    if (MomWardensDeadCount >= 4 && MomDarkQueenSummoned == 0) {
+    if (MomDarkQueenState == 0 && (MomWardensDeadCount >= 4 || (MomAbyssStage >= 2 && hasRulership == 1))) {
+        MomDarkQueenState = 1;
         MomDarkQueenSummoned = 1;
-        MomDarkQueenAlive = 1;
         MakeLocation(summonLoc, MomWardenX[3], MomWardenY[3]);
         CreateUnitFull(0, UnitDB(UNIT_DARK_QUEEN), summonLoc, 100);
         if (IsHumanPlayer(g.player)) {
             Message(g.player, 'MomMsgDarkQueenSummoned');
         }
-        return CONTINUE;
     }
 
-    if (MomDarkQueenSummoned == 1 && MomDarkQueenAlive == 1 && foundQueen == 0) {
-        MomDarkQueenAlive = 0;
-        MomAbyssWon = 1;
-        if (IsHumanPlayer(g.player)) {
-            Message(g.player, 'MomMsgAbyssVictory');
+    // Confirm Dark Queen handle after spawn request
+    if (MomDarkQueenState == 1 || MomDarkQueenState == 2) {
+        foundQueen = 0;
+        if (MomDarkQueenUnit.valid) {
+            foundQueen = 1;
+            ClearOrders(MomDarkQueenUnit);
+        } else {
+            savedP = player[0];
+            player[0] = 0;
+            n = player[0].units;
+            for (i = 0; i < n && foundQueen == 0; i = i + 1) {
+                GetUnitByIndex(0, i, u);
+                if (u.valid && u.type == UnitDB(UNIT_DARK_QUEEN)) {
+                    MomDarkQueenUnit = u;
+                    ClearOrders(MomDarkQueenUnit);
+                    foundQueen = 1;
+                }
+            }
+            player[0] = savedP;
         }
-        GameOver(g.player, 1);
+
+        if (MomDarkQueenState == 1 && foundQueen == 1) {
+            MomDarkQueenState = 2;
+            MomDarkQueenAlive = 1;
+        } elseif (MomDarkQueenState == 2 && foundQueen == 0) {
+            MomDarkQueenAlive = 0;
+            MomDarkQueenState = 3;
+            if (MomDarkQueenSlayer < 1 || MomDarkQueenSlayer > 7) {
+                MomDarkQueenSlayer = g.player;
+            }
+        }
+    }
+
+    if (MomDarkQueenState == 3) {
+        MomDarkQueenState = 4;
+        MomAbyssWon = 1;
+        if (MomDarkQueenSlayer < 1 || MomDarkQueenSlayer > 7) {
+            MomDarkQueenSlayer = 1;
+        }
+        if (IsHumanPlayer(MomDarkQueenSlayer)) {
+            Message(MomDarkQueenSlayer, 'MomMsgAbyssVictory');
+        }
+        GameOver(MomDarkQueenSlayer, 1);
     }
 }
 

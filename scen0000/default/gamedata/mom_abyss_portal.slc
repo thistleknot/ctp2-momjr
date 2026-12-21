@@ -9,6 +9,7 @@ int_t MomAbyssPortalLastRound;
 int_t MomAbyssPortalX;
 int_t MomAbyssPortalY;
 int_t MomAbyssGuardianAlive;
+unit_t MomAbyssGuardianUnit;
 int_t MomAbyssBreachWarned;
 int_t MomPactActive;
 int_t MomPactPlayerA;
@@ -54,6 +55,20 @@ HandleEvent(BeginTurn) 'MomAbyssPortalTick' post {
                 MomAbyssPortalPending = 0;
                 MomAbyssGuardianAlive = 1;
                 CreateUnitFull(0, UnitDB(UNIT_MINOTAUR_WARRIOR), portalLoc, 100);
+                // Capture exact guardian unit handle at portalLoc
+                savedP = player[0];
+                player[0] = 0;
+                n = player[0].units;
+                for (i = 0; i < n; i = i + 1) {
+                    GetUnitByIndex(0, i, u);
+                    if (u.valid && u.type == UnitDB(UNIT_MINOTAUR_WARRIOR)) {
+                        uLoc = u.location;
+                        if (uLoc.x == MomAbyssPortalX && uLoc.y == MomAbyssPortalY) {
+                            MomAbyssGuardianUnit = u;
+                        }
+                    }
+                }
+                player[0] = savedP;
             } else {
                 MomAbyssPortalPending = 1;
             }
@@ -65,19 +80,26 @@ HandleEvent(BeginTurn) 'MomAbyssPortalTick' post {
 
     if (MomAbyssPortalInit == 1 && MomAbyssGuardianAlive == 1) {
         foundGuardian = 0;
-        savedP = player[0];
-        player[0] = 0;
-        n = player[0].units;
-        for (i = 0; i < n && foundGuardian == 0; i = i + 1) {
-            GetUnitByIndex(0, i, u);
-            if (u.valid && u.type == UnitDB(UNIT_MINOTAUR_WARRIOR)) {
-                uLoc = u.location;
-                if (uLoc.x == MomAbyssPortalX && uLoc.y == MomAbyssPortalY) {
-                    foundGuardian = 1;
+        if (MomAbyssGuardianUnit.valid) {
+            foundGuardian = 1;
+            ClearOrders(MomAbyssGuardianUnit);
+        } else {
+            savedP = player[0];
+            player[0] = 0;
+            n = player[0].units;
+            for (i = 0; i < n && foundGuardian == 0; i = i + 1) {
+                GetUnitByIndex(0, i, u);
+                if (u.valid && u.type == UnitDB(UNIT_MINOTAUR_WARRIOR)) {
+                    uLoc = u.location;
+                    if (uLoc.x == MomAbyssPortalX && uLoc.y == MomAbyssPortalY) {
+                        MomAbyssGuardianUnit = u;
+                        ClearOrders(MomAbyssGuardianUnit);
+                        foundGuardian = 1;
+                    }
                 }
             }
+            player[0] = savedP;
         }
-        player[0] = savedP;
         if (foundGuardian == 0) {
             MomAbyssGuardianAlive = 0;
             if (IsHumanPlayer(g.player)) {
