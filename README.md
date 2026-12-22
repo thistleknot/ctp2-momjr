@@ -1,7 +1,9 @@
 # ctp2-momjr — Master of Magic total conversion for Call to Power 2
 
-**v7.0.1** — CTP2 port of the Civ2 **MoM Junior** scenario (Master of Magic),
+**v7.1.0** — CTP2 port of the Civ2 **MoM Junior** scenario (Master of Magic),
 built on the Apolyton Edition.
+
+![Arcanus gameplay with Wave-2 terrain tiles, city sprites, strategic goods, and fantasy units](docs/img/arcanus_gameplay_wave2.jpg)
 
 ## The art the mod ships
 
@@ -12,26 +14,31 @@ the packed `.zfs` archives). Regenerate with `python tools/dimension_sheets.py`.
 
 | Part | Shown to players | Mod's own art | Stock game art | Missing | Hidden (not drawn) |
 |---|---:|---:|---:|---:|---:|
-| Units | 83 | 83 | 0 | 0 | 2 |
-| Advances | 85 | 85 | 0 | 0 | 59 |
-| Buildings | 26 | 21 | 0 | 0 | 0 |
+| Units | 131 | 131 | 0 | 0 | 2 |
+| Advances | 85 | 85 | 0 | 0 | 60 |
+| Buildings | 21 | 21 | 0 | 0 | 0 |
 | Wonders | 23 | 23 | 0 | 0 | 0 |
 | Governments | 4 | 4 | 0 | 0 | 0 |
 | Terrain | 23 | 0 | 23 | 0 | 3 |
-| Tile improvements | 22 | 0 | 22 | 0 | 2 |
-| Arcanus tileset (Plane 0) | 25 | 0 | 25 | 0 | 0 |
-| Myrror "Abyss" tileset (Plane 1) | 26 | 26 | 0 | 0 | 0 |
+| Tile improvements | 23 | 0 | 23 | 0 | 2 |
+| Arcanus tileset | 25 | 13 | 12 | 0 | 0 |
+| Abyss tileset | 26 | 26 | 0 | 0 | 0 |
 
-Hidden records never appear in the game, so they are counted but not drawn. (5 buildings currently use the stock placeholder picture.)
+Hidden records never appear in the game, so they are counted but not drawn.
+
+> **Kept Stock Art Rationale (see `C:\Users\user\Documents\wiki\games\mom\ASTRA_TOTAL_CONVERSION_ASSESSMENT.md`):**
+> - **Reskinned in Wave 1:** `8` core Arcanus tileset terrains (`Plains`, `Grassland`, `Forest`, `Hill`, `Mountain`, `Shallow Water`, `Deep Water`, `Beach`), `3` map improvements (`Enchanted Road`, `Sacred Grove`, `Dwarven Mine`), all `6` realm city styles (`GC028–036`, `GC104–106`, `GC131–133`, `GC172–174`), `7` strategic goods (`Adamantium`, `Mithril`, `Mana Crystal`, `Alchemical Pitch`, `Wizard's Leaf`, `Wild Mana`, `Nightshade`), `Mana Forge` / `Elemental Mill`, and the `Spellbook` radial button.
+> - **Reskinned in Wave 2 (Klein-9B few-shot pass):** Added `5` secondary Arcanus biomes (`Desert`, `Swamp`, `Jungle`, `Brown Hill`, `Brown Mountain`, preserving stock `hdata` overhang silhouettes on `Jungle`, `Brown Hill`, and `Brown Mountain`) and realigned `Plains` (`btype 1`) to the muted Wave-1 `Grassland`/`Forest` palette (`13` mod / `12` stock total).
+> - **Kept Stock (12 Arcanus tileset entries + 23 Terrain / 23 Tile Improvement GL icons):** Remaining biomes (`Tundra`, `Glacier`, `Dead`, `White Hill`, `White Mountain`, `Water Volcano/Shelf/Trench/Rift/Kelp`, `Special1/2`) and Great Library terrain/improvement icons remain stock CTP2 art because their neutral natural/oceanic geometry already fits fantasy Arcanus without clashing.
 
 ### Units
-![All 83 unit icons](docs/img/sheets/units.png)
+![All 131 unit icons](docs/img/sheets/units.png)
 
 ### Advances
 ![All 85 advance icons](docs/img/sheets/advances.png)
 
 ### Buildings
-![All 26 building icons](docs/img/sheets/buildings.png)
+![All 21 building icons](docs/img/sheets/buildings.png)
 
 ### Wonders
 ![All 23 wonder icons](docs/img/sheets/wonders.png)
@@ -43,18 +50,18 @@ Hidden records never appear in the game, so they are counted but not drawn. (5 b
 ![All 23 terrain icons](docs/img/sheets/terrain.png)
 
 ### Tile improvements
-![All 22 tile improvement icons](docs/img/sheets/tile_improvements.png)
+![All 23 tile improvement icons](docs/img/sheets/tile_improvements.png)
 
-### Arcanus tileset (Plane 0 — `gtset555.til`)
-![Arcanus base terrain tileset](docs/img/sheets/arcanus_tileset.png)
+### Arcanus & Abyss tilesets
+![Arcanus tileset](docs/img/sheets/arcanus_tileset.png)
+![Abyss tileset](docs/img/sheets/abyss_tileset.png)
 
-### Myrror "Abyss" tileset (Plane 1 — `abyss555.til`)
-![Myrror abyss terrain tileset and portal obelisk](docs/img/sheets/abyss_tileset.png)
-
-> **What Dual-Plane Myrror + Civic Feats adds — `abyss555/565.til` & 12 Composable Unit Feats.**
-> - **Myrror ("Abyss") Plane 1 Tileset (`scen0000/default/graphics/tiles/abyss555.til`, `abyss565.til`):** Extracted from 1994 Master of Magic LBX assets (`tools/extract_mom_lbx.py`), upscaled at 512x512 via ComfyUI (`tools/comfy_upscale_mom.py` with `4x-PixelPerfectV4.pth`, `dreamshaperXL_lightningDPMSDE.safetensors`, and `BiRefNetRMBG`), and packed via `tools/build_abyss_tileset.py`. Covers all 26 CTP2 terrain types (Myrror Grasslands `162`, Forest `163`, Jungle `183`, Mountains `164`, Hills `171`, Desert `165`, Swamp `166`, Tundra `167`, Volcano `179`, Deep Ocean `168`, Beach shallow coastal water `197`) plus the **Myrror Obelisk** (`TILEIMP_PLANE_PORTAL`, `TilesetIndex 79`, `mapback_069.png` isolated with `BiRefNetRMBG` as the Tower of Wizardry portal placed on each player's paired start tile).
-> - **Dual-Plane Controls (`v`):** Pressing `v` on a portal crosses the selected army (spending remaining movement unless departing a friendly city); pressing `v` elsewhere toggles the camera between Arcanus and Myrror only if you have at least one unit or city on the target plane.
-> - **12 Composable Unit Feats & Scaled Spells (`mom_feats.slc`):** Adds `UNIT_EMPATHIC_DIPLOMAT` (Clairvoyant Sight `VisionRange 4`, stealth detection, *Whispered Goodwill* / *Grand Conclave*), `UNIT_DRAMATIST` (city happiness, doubled near `IMPROVE_COLOSSEUM`), `UNIT_CHARLATAN` (Stealth, siphons gold & unrest from foreign `IMPROVE_TEMPLE`/`CATHEDRAL`), and `UNIT_PHILOSOPHER` (stability + anti-Charlatan ward near `IMPROVE_LIBRARY`/`UNIVERSITY`), plus `FEAT_ARCANE_CONDUIT` (*Arcane Focus* / *Wizard's Circle*), `FEAT_MYRROR_BORN`, `FEAT_SYLVAN_STRIDE`, `FEAT_DEEP_DELVER`, `FEAT_BOG_STALKER`, `FEAT_SKY_BORN`, and `FEAT_SEA_DOMINION`.
+> **What 7.1.0 adds — Abyss Campaign, Heroes, New Art & Wave 9 Engine Builtins.**
+> - **Abyss campaign (`mom_abyss_*.slc`):** 5-stage portal progression by age band (`MomAbyssStage`), portal guardian & seal/unseal (`MomAbyssPortal`), 4 Abyss warden sites (2 Lich + 2 Vampire) with stage-scaled waves (`MomAbyssWardens`), dungeon encounters & `GoodyHutExcluded` payouts (`MomAbyssDungeons`), 4th-warden Dark Queen summon & scenario victory (`MomAbyssQueen`), saved-array curses/blessings (`MomAbyssCurses`, including Famine via `ModifyCityFood`), and Abyss balance/Life carve-out (`MomAbyssBalance`).
+> - **Heroes (`specs/heroes-use-cases.md`):** Kept the 9 shipped heroes and appended 35 MoM heroes from `heroes.csv` (`CantBuild`, summon-only via `mom_abyss_heroes.slc`), plus Ring of Might reload persistence (`mom_items.slc`).
+> - **Crafted art & units:** Added dedicated icons for all 8 craftable items, dedicated sprites/icons (`GU184`–`GU190`) for `Floating Island`, `Sprites`, `Dark Dwarf Warrior/Crossbow/Runesmith`, `Werewolf`, and `Dark Queen` (131/131 shown units with 0 missing art).
+> - **Wave 9 engine aggregate (`civctp2/civctp2#471`):** Built & installed `Final-SDL` (`ctp2.exe`), `Debug-SDL` (`ctp2-dbg.exe`), and `Logging-SDL` (`ctp2-log.exe`) with `Forester` unit flag, `CityData` transient `m_userFlags` + `m_slicFoodMod`, `USE_FORMAT_67` (`CTP0067` / `CTPMAP67`) save-format consolidation, `PlayerResourceState` (`#488`), Dual Maps (`#483`), `SlicSegment::Call` `-1` player-index guard (`8435f407d`), `CivApp::ProcessUI` single-step edge-scroll + `SDL_GetMouseFocus` gate (`92979143e`), and 12 SLIC builtins (`GetUnitHP`, `GetUnitMaxHP`, `GetUnitHPMaxMod`, `GetUnitOffense`, `GetUnitDefense`, `IsUnitElite`, `CityHasUserFlag`, `SetCityUserFlag`, `ClearCityUserFlag`, `SetGlobalRadar`, `ModifyCityFood`, `SetAbyssLifeCarveOut`).
+> - **Headless verification & SLIC hardening:** Fixed `MomHeroVictoryWatch` (`VictoryMoveOrder` using `army[0]`) and `MomDarkQueenSlayWatch` (`KillUnit pre`), added `docs/bible.md` + 4-project spec kits (`docs/spec-kits/`), and verified 5-sphere 200-turn UIWalk runs (`chaos`, `death`, `life`, `nature`, `sorcery`) with `0` SLIC errors, `0` exceptions, and rung-1 summon menus driven across all 5 spheres.
 
 > **What 7.0.1 fixes — sprite wiring and spellbook usability.**
 > 20 faction units now have their own art (extracted from HoMM2 + custom
@@ -400,6 +407,39 @@ contact sheet by `docs/extract_unit_icons.py`. To regenerate after CSV changes:
 python docs/extract_unit_icons.py   # re-crop unit icons from observer sheet
 python docs/gen_reference.py        # regenerate all reference tables
 mkdocs build --strict               # verify
+```
+
+## How to Load and Play
+
+1. **Install the engine aggregate** (required for Dual Maps, `j` MagicMenu, and Wave 9 SLIC builtins; tracked in [civctp2/civctp2#471](https://github.com/civctp2/civctp2/issues/471)):
+   - Copy the aggregate `ctp2.exe` (and `ctp2-dbg.exe` if debugging) into `ctp2_program/ctp/`.
+2. **Install `mom.zip`:**
+   - Unzip `mom.zip` into your CTP2 `Scenarios\` directory so `Scenarios\mom\packlist.txt` and `Scenarios\mom\scen0000\` are in place.
+3. **Launch & Load:**
+   - Start `ctp2.exe` → **New Game** → **Scenario** → select **Masters of Magic** (`mom`) → **Load** → **Start**.
+   - Press **`j`** in-game to open the MagicMenu hub.
+   - To load a saved game directly from the CLI/harness: `uiwalk.py --no-hook --run .tmp/ctrl_agg_load.json --save QUICKSAVE-Freya --marker none --use-debug-exe`.
+
+## How to Build (Issue Tracker Process, `#471`)
+
+### 1. Engine Aggregate (`civctp2/civctp2#471`)
+Engine features are built as **one integrated aggregate** (`H:\Games\civctp2-test-agg`, branch `test/integrated-66dca33`), never pair-built PR-by-PR:
+1. Update the aggregate by merging `origin/master` into a new `test/integrated-<sha>` branch (preserving stacked save versions `68–72` and MoM hooks).
+2. Always build **both** configurations (`Debug-SDL` + `Final-SDL`) from `.tmp\build_test_agg_pair.cmd`:
+   ```cmd
+   cd /d "H:\Program Files(x86)\Activision\Call To Power 2\.tmp"
+   build_test_agg_pair.cmd > build_test_agg_pair.log 2>&1
+   ```
+3. Verify `DEBUG_EXIT=0`, `RELEASE_EXIT=0`, `ERROR_COUNT=0`, back up existing exes under `.tmp\clean-build\`, copy both `ctp2.exe` and `ctp2-dbg.exe` to `ctp2_program\ctp\`, verify SHA-256 hashes, and post the receipt to [civctp2/civctp2#471](https://github.com/civctp2/civctp2/issues/471).
+
+### 2. Mod Control Plane & `mom.zip`
+```powershell
+$env:CTP2_MOD = "mom"
+$env:CTP2_MOM_NARROW_PROJECTION = "1"
+python -I tools\ctpedit.py mom-build
+python -I tools\validate_scenario.py --scenario Scenarios\mom\scen0000
+python -I tools\build_mod_zip.py --repo Scenarios\mom --out Scenarios\mom\mom.zip
+python tools\dimension_sheets.py
 ```
 
 ## The two artifacts
