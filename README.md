@@ -15,7 +15,7 @@ the packed `.zfs` archives). Regenerate with `python tools/dimension_sheets.py`.
 | Part | Shown to players | Mod's own art | Stock game art | Missing | Hidden (not drawn) |
 |---|---:|---:|---:|---:|---:|
 | Units | 131 | 131 | 0 | 0 | 2 |
-| Advances | 87 | 87 | 0 | 0 | 58 |
+| Advances | 85 | 85 | 0 | 0 | 60 |
 | Buildings | 21 | 21 | 0 | 0 | 0 |
 | Wonders | 23 | 23 | 0 | 0 | 0 |
 | Governments | 4 | 4 | 0 | 0 | 0 |
