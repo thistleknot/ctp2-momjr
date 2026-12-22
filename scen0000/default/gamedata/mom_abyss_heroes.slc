@@ -54,103 +54,37 @@ int_f MomSummonSchoolHero(int_t p, int_t schoolId, location_t loc)
 }
 
 HandleEvent(VictoryMoveOrder) 'MomHeroVictoryWatch' post {
+    army_t a;
+    location_t tmpLoc;
     unit_t victor;
     int_t i;
+    int_t j;
+    int_t cellUnits;
 
-    victor = unit[0];
-    if (!victor.valid) {
+    if (MomHeroCount <= 0) {
         return CONTINUE;
     }
-    for (i = 0; i < MomHeroCount; i = i + 1) {
-        if (MomHeroUnits[i].valid) {
-            if (MomHeroUnits[i] == victor) {
-                MomHeroWins[i] = MomHeroWins[i] + 1;
-                if (MomHeroWins[i] >= 2) {
-                    SetVeteran(victor);
+    a = army[0];
+    if (!ArmyIsValid(a)) {
+        return CONTINUE;
+    }
+    tmpLoc = a.location;
+    cellUnits = GetUnitsAtLocation(tmpLoc);
+    for (j = 0; j < cellUnits; j = j + 1) {
+        GetUnitFromCell(tmpLoc, j, victor);
+        if (victor.valid) {
+            for (i = 0; i < MomHeroCount; i = i + 1) {
+                if (MomHeroUnits[i].valid && MomHeroUnits[i] == victor) {
+                    MomHeroWins[i] = MomHeroWins[i] + 1;
+                    if (MomHeroWins[i] <= 6) {
+                        ModifyUnitStat(victor, 0, 1);
+                        ModifyUnitStat(victor, 1, 1);
+                    }
+                    if (MomHeroWins[i] >= 2) {
+                        SetVeteran(victor);
+                    }
                 }
             }
         }
     }
-}
-
-// Read-only combat modifiers (must be side-effect-free for combat preview).
-// Strategic good indices from goods.txt:
-//   26=Adamantium, 48=Mithril, 18=Mana Crystal, 5/37=Alchemical Pitch,
-//   10=Wizard's Leaf, 34=Wild Mana, 35=Nightshade.
-int_f mod_UnitAttack(unit_t attacker, unit_t defender, int_t baseVal)
-{
-    int_t bonus;
-    int_t i;
-    int_t gid;
-    location_t loc;
-
-    bonus = 0;
-    if (!attacker.valid) {
-        return baseVal;
-    }
-    for (i = 0; i < MomHeroCount; i = i + 1) {
-        if (MomHeroUnits[i].valid) {
-            if (MomHeroUnits[i] == attacker) {
-                if (MomHeroWins[i] > 6) {
-                    bonus = bonus + 6;
-                } else {
-                    bonus = bonus + MomHeroWins[i];
-                }
-            }
-        }
-    }
-    loc = attacker.location;
-    gid = HasGood(loc);
-    if (gid == 26) { bonus = bonus + 3; }
-    elseif (gid == 34 || gid == 35) { bonus = bonus + 2; }
-    if (bonus > 10) { bonus = 10; }
-    return baseVal + bonus;
-}
-
-int_f mod_UnitRangedAttack(unit_t attacker, unit_t defender, int_t baseVal)
-{
-    int_t bonus;
-    int_t gid;
-    location_t loc;
-
-    bonus = 0;
-    if (!attacker.valid) {
-        return baseVal;
-    }
-    loc = attacker.location;
-    gid = HasGood(loc);
-    if (gid == 5 || gid == 37) { bonus = bonus + 3; }
-    elseif (gid == 18) { bonus = bonus + 2; }
-    if (bonus > 8) { bonus = 8; }
-    return baseVal + bonus;
-}
-
-int_f mod_UnitDefense(unit_t defender, unit_t attacker, int_t baseVal)
-{
-    int_t bonus;
-    int_t i;
-    int_t gid;
-    location_t loc;
-
-    bonus = 0;
-    if (!defender.valid) {
-        return baseVal;
-    }
-    for (i = 0; i < MomHeroCount; i = i + 1) {
-        if (MomHeroUnits[i].valid) {
-            if (MomHeroUnits[i] == defender) {
-                if (MomHeroWins[i] > 4) {
-                    bonus = bonus + 4;
-                } else {
-                    bonus = bonus + MomHeroWins[i];
-                }
-            }
-        }
-    }
-    loc = defender.location;
-    gid = HasGood(loc);
-    if (gid == 48 || gid == 18) { bonus = bonus + 2; }
-    elseif (gid == 10) { bonus = bonus + 1; }
-    if (bonus > 8) { bonus = 8; }
-    return baseVal + bonus;
 }

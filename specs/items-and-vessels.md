@@ -31,7 +31,11 @@ description: 'Craftable items and discovered vessels (Lamps, Potions, Rings, Wan
 - Acquisition: rare Goody Hut discovery (`~5%` on `CAUSE_NEW_ARMY_GOODY_HUT` when player does not hold a Lamp) or freed when a bound `UNIT_EFREET` dies/disbands.
 - Expiration: `MaxHP 30` (`10` HP per wish). Spending a wish deals `10` HP damage; spending the 3rd wish destroys `UNIT_LAMP` (`KillUnit`). `MomArtifactScan` clamps `UNIT_LAMP` HP to `MomLampWishes[p] * 10` on `BeginTurn` so city/tile healing never restores spent wishes.
 
-**Craftable items SHALL deploy safely with armies and activate from the vertical `J` menu.**
+- **Scrolls & Potions (Reactive Combat "One-Hit Wonders", `MaxHP 10`):** Auto-trigger in combat when stacked with an army *only when needed*, then consume (`KillUnit`), instead of requiring manual out-of-combat `J`-menu activation:
+  - `UNIT_POTION_HEALING`: triggers in combat (`RunCombat` / `BattleAftermath`) only if an ally in the stack drops below 50% HP (`GetUnitHP(u) * 2 < GetUnitMaxHP(u)`), healing the stack (`HealUnit`) and consuming the potion; if the army wins cleanly above 50% HP, the potion stays unspent.
+  - `UNIT_POTION_POISON`, `UNIT_POTION_GREEK_FIRE`, `UNIT_SCROLL_FIREBALL`, `UNIT_SCROLL_LIGHTNING`: auto-trigger on combat engagement (`StartCombat`) against an enemy stack at the battle location, apply their burst damage/debuff, and burn up in one battle (`KillUnit`).
+  - `UNIT_POTION_TORCH` (Expedition Torches): passive scout/vision item (not consumed in combat).
+- **Wands (`UNIT_WAND_FIREBALLS`, `MaxHP 30`):** Keep the 3-charge identity (`-10` HP per battle via `DamageUnit(u, 10)` and `MomItemChargeClamp` until `<= 10` HP -> `KillUnit`) firing automatically in combat (`StartCombat`) so Wands feel distinct from 1-shot Scrolls.
+- **Rings (`UNIT_RING_MIGHT`) as Persistent Equipment:** Keep `UNIT_RING_MIGHT` alive in the stack as a carried buff/aura granting `+3/+3` (`ModifyUnitStat` `0` and `1`) to the stack holding it turn-over-turn (re-applied on `BeginTurn` / load without consuming the Ring; if the stack is wiped out, the Ring is lost).
 - All craftable items (`Potions`, `Rings`, `Wands`, `Scrolls`) carry `CantBeAttacked`, `Civilian`, `CantCaptureCity`, `NoZoc`, and `Borne` movement (`MaxMovePoints 400`).
-- The `J` menu (`MagicMenu`) uses vertically stacked buttons (`PR #469`) so item categories (*Potions*, *Rings*, *Wands*, *Scrolls*, *Artifacts*) list cleanly without hitting the 5-button horizontal cap.
-- Phase 2 engine enhancement: add a `NoHeal` unit flag in `unit.cdb` / `UnitData.cpp` so multi-charge items (`Wands`, `Lamps`) track per-unit charges natively in `m_hp` without per-player SLIC arrays.
+- The `J` menu (`MagicMenu` -> `MomMsgItems`) remains available for status/manual inspection without consuming `UNIT_RING_MIGHT`.

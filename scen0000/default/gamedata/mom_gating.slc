@@ -4,10 +4,8 @@
 // (SlicEngine::AddModFuncs, gs/slic/SlicEngine.cpp:3092; bound after scenario
 // segments compile, :1020). Shipped reference: AlexanderTheGreat/AG_mod.slc.
 //
-// IDENTITY:
-//   * advance hook -> thePlayer carries the player index in the aggregate engine
-//     (SlicEngine.cpp:3192-3205 constructs an integer symbol for ST_PLAYER).
-//   * build hooks -> theCity.owner, proven to resolve (probe B2).
+// IDENTITY: the advance hook uses thePlayer; city hooks use theCity.owner.
+//   * build hooks -> validate theCity.valid first, then read theCity.owner.
 //
 // CONSTRAINTS honoured here (slic-two-crash-classes):
 //   * bodies are FLAT -- a 2-level user-function chain from an engine callback
@@ -21,9 +19,9 @@
 
 int_f mod_CanPlayerHaveAdvance(int_t thePlayer, int_t theAdvance)
 {
+    // Barbarians and any out-of-range player are unrestricted.
     int_t cOwner;
     int_t cSphere;
-    // Barbarians and any out-of-range player are unrestricted.
     cOwner = thePlayer;
     if (cOwner < 1 || cOwner > 30) { return 1; }
     cSphere = MomSphere[cOwner];
@@ -38,7 +36,7 @@ int_f mod_CanPlayerHaveAdvance(int_t thePlayer, int_t theAdvance)
         || theAdvance == AdvanceDB(ADVANCE_LIFE_MASTER)
         ) { return 0; }
     }
-    // NATURE -- 7 block(s)
+    // NATURE -- 6 block(s)
     if (cSphere != 2) {
         if (theAdvance == AdvanceDB(ADVANCE_NATURE_MAGIC)
         || theAdvance == AdvanceDB(ADVANCE_NATURE_LORE)
@@ -46,7 +44,6 @@ int_f mod_CanPlayerHaveAdvance(int_t thePlayer, int_t theAdvance)
         || theAdvance == AdvanceDB(ADVANCE_NATURE_MAGE)
         || theAdvance == AdvanceDB(ADVANCE_NATURE_WIZARD)
         || theAdvance == AdvanceDB(ADVANCE_NATURE_MASTER)
-        || theAdvance == AdvanceDB(ADVANCE_CENTAUR_TRAINING)
         ) { return 0; }
     }
     // SORCERY -- 6 block(s)
@@ -69,7 +66,7 @@ int_f mod_CanPlayerHaveAdvance(int_t thePlayer, int_t theAdvance)
         || theAdvance == AdvanceDB(ADVANCE_DEATH_MASTER)
         ) { return 0; }
     }
-    // CHAOS -- 7 block(s)
+    // CHAOS -- 6 block(s)
     if (cSphere != 5) {
         if (theAdvance == AdvanceDB(ADVANCE_CHAOS_MAGIC)
         || theAdvance == AdvanceDB(ADVANCE_CHAOS_LORE)
@@ -77,7 +74,6 @@ int_f mod_CanPlayerHaveAdvance(int_t thePlayer, int_t theAdvance)
         || theAdvance == AdvanceDB(ADVANCE_CHAOS_MAGE)
         || theAdvance == AdvanceDB(ADVANCE_CHAOS_WIZARD)
         || theAdvance == AdvanceDB(ADVANCE_CHAOS_MASTER)
-        || theAdvance == AdvanceDB(ADVANCE_MINOTAUR_TRAINING)
         ) { return 0; }
     }
     return 1;
@@ -90,45 +86,8 @@ int_f mod_CanCityBuildUnit(city_t theCity, int_t theUnit)
     int_t cOwner;
     int_t cSphere;
     if (!theCity.valid) { return 1; }
-    // VESSELS -- 1, never buildable by anyone
+    // VESSELS/SPELL-ONLY -- 3, never city-buildable
     if (theUnit == UnitDB(UNIT_LAMP)
-    || theUnit == UnitDB(UNIT_HERO_ZALDRON_THE_SAGE)
-    || theUnit == UnitDB(UNIT_HERO_YRAMRAG_THE_WARLOCK)
-    || theUnit == UnitDB(UNIT_HERO_WARRAX_THE_CHAOS_WARRIOR)
-    || theUnit == UnitDB(UNIT_HERO_VALANA_THE_BARD)
-    || theUnit == UnitDB(UNIT_HERO_TUMU_THE_ASSASSIN)
-    || theUnit == UnitDB(UNIT_HERO_TORIN_THE_CHOSEN)
-    || theUnit == UnitDB(UNIT_HERO_THERIA_THE_THIEF)
-    || theUnit == UnitDB(UNIT_HERO_TAKI_THE_WAR_MONK)
-    || theUnit == UnitDB(UNIT_HERO_SPYDER_THE_ROGUE)
-    || theUnit == UnitDB(UNIT_HERO_SIR_HAROLD_THE_KNIGHT)
-    || theUnit == UnitDB(UNIT_HERO_SHURI_THE_HUNTRESS)
-    || theUnit == UnitDB(UNIT_HERO_SHIN_BO_THE_NINJA)
-    || theUnit == UnitDB(UNIT_HERO_SHALLA_THE_AMAZON)
-    || theUnit == UnitDB(UNIT_HERO_SERENA_THE_HEALER)
-    || theUnit == UnitDB(UNIT_HERO_ROLAND_THE_PALADIN)
-    || theUnit == UnitDB(UNIT_HERO_REYWIND_THE_WARRIOR_MAGE)
-    || theUnit == UnitDB(UNIT_HERO_RAVASHACK_THE_NECROMANCER)
-    || theUnit == UnitDB(UNIT_HERO_RAKIR_THE_BEASTMASTER)
-    || theUnit == UnitDB(UNIT_HERO_MYSTIC_X_THE_UNKNOWN)
-    || theUnit == UnitDB(UNIT_HERO_MORTU_THE_BLACK_KNIGHT)
-    || theUnit == UnitDB(UNIT_HERO_MORGANA_THE_WITCH)
-    || theUnit == UnitDB(UNIT_HERO_MARCUS_THE_RANGER)
-    || theUnit == UnitDB(UNIT_HERO_MALLEUS_THE_MAGICIAN)
-    || theUnit == UnitDB(UNIT_HERO_JAER_THE_WIND_MAGE)
-    || theUnit == UnitDB(UNIT_HERO_GUNTHER_THE_BARBARIAN)
-    || theUnit == UnitDB(UNIT_HERO_GREYFAIRER_THE_DRUID)
-    || theUnit == UnitDB(UNIT_HERO_FANG_THE_DRACONIAN)
-    || theUnit == UnitDB(UNIT_HERO_ELANA_THE_PRIESTESS)
-    || theUnit == UnitDB(UNIT_HERO_DETH_STRYKE_THE_SWORDSMAN)
-    || theUnit == UnitDB(UNIT_HERO_BRAX_THE_DWARF)
-    || theUnit == UnitDB(UNIT_HERO_BAHGTRU_THE_ORC_WARRIOR)
-    || theUnit == UnitDB(UNIT_HERO_B_SHAN_THE_DERVISH)
-    || theUnit == UnitDB(UNIT_HERO_AUREUS_THE_GOLDEN_ONE)
-    || theUnit == UnitDB(UNIT_HERO_ALORRA_THE_ELVEN_ARCHER)
-    || theUnit == UnitDB(UNIT_HERO_AERIE_THE_ILLUSIONIST)
-    || theUnit == UnitDB(UNIT_DARK_QUEEN)
-    || theUnit == UnitDB(UNIT_WEREWOLF)
     || theUnit == UnitDB(UNIT_FLOATING_ISLAND)
     || theUnit == UnitDB(UNIT_SPRITES)
     ) { return 0; }
@@ -139,26 +98,29 @@ int_f mod_CanCityBuildUnit(city_t theCity, int_t theUnit)
     ) {
         dwLoc = theCity.location;
         dwT = TerrainType(dwLoc);
-        if (dwT != TerrainDB(TERRAIN_MOUNTAIN)
-        && dwT != TerrainDB(TERRAIN_HILL)
-        && dwT != TerrainDB(TERRAIN_BROWN_HILL)
-        && dwT != TerrainDB(TERRAIN_BROWN_MOUNTAIN)
-        && dwT != TerrainDB(TERRAIN_WHITE_HILL)
-        && dwT != TerrainDB(TERRAIN_WHITE_MOUNTAIN)
+        if (dwT != 8
+        && dwT != 9
+        && dwT != 18
+        && dwT != 19
+        && dwT != 20
+        && dwT != 21
         ) { return 0; }
     }
     cOwner = theCity.owner;
     if (cOwner < 1 || cOwner > 30) { return 1; }
     cSphere = MomSphere[cOwner];
-    // Note: if cSphere < 1 (uninitialized sphere), cSphere != 1..5 below all
-    // evaluate true and fail CLOSED on all sphere-exclusive units while
-    // allowing common/neutral units to build normally.
-    // LIFE -- 10 block(s)
+    if (cSphere < 1) { return 1; }
+    // LIFE -- 15 block(s)
     if (cSphere != 1) {
         if (theUnit == UnitDB(UNIT_ARCHANGEL)
         || theUnit == UnitDB(UNIT_ARIEL)
         || theUnit == UnitDB(UNIT_CRUSADER)
         || theUnit == UnitDB(UNIT_GUARDIAN_SPIRIT)
+        || theUnit == UnitDB(UNIT_HERO_ELANA_THE_PRIESTESS)
+        || theUnit == UnitDB(UNIT_HERO_ROLAND_THE_PALADIN)
+        || theUnit == UnitDB(UNIT_HERO_SERENA_THE_HEALER)
+        || theUnit == UnitDB(UNIT_HERO_SIR_HAROLD_THE_KNIGHT)
+        || theUnit == UnitDB(UNIT_HERO_TORIN_THE_CHOSEN)
         || theUnit == UnitDB(UNIT_PALADINS)
         || theUnit == UnitDB(UNIT_PEGASUS)
         || theUnit == UnitDB(UNIT_PRIEST)
@@ -167,7 +129,7 @@ int_f mod_CanCityBuildUnit(city_t theCity, int_t theUnit)
         || theUnit == UnitDB(UNIT_UNICORN)
         ) { return 0; }
     }
-    // NATURE -- 16 block(s)
+    // NATURE -- 20 block(s)
     if (cSphere != 2) {
         if (theUnit == UnitDB(UNIT_ALORRA)
         || theUnit == UnitDB(UNIT_BEHEMOTH)
@@ -179,18 +141,39 @@ int_f mod_CanCityBuildUnit(city_t theCity, int_t theUnit)
         || theUnit == UnitDB(UNIT_FREYA)
         || theUnit == UnitDB(UNIT_GREAT_WYRM)
         || theUnit == UnitDB(UNIT_GRIFFIN)
+        || theUnit == UnitDB(UNIT_HERO_ALORRA_THE_ELVEN_ARCHER)
+        || theUnit == UnitDB(UNIT_HERO_GREYFAIRER_THE_DRUID)
+        || theUnit == UnitDB(UNIT_HERO_MARCUS_THE_RANGER)
+        || theUnit == UnitDB(UNIT_HERO_RAKIR_THE_BEASTMASTER)
+        || theUnit == UnitDB(UNIT_HERO_SHURI_THE_HUNTRESS)
         || theUnit == UnitDB(UNIT_MERFOLK)
         || theUnit == UnitDB(UNIT_TREANT)
         || theUnit == UnitDB(UNIT_WARBEARS)
         || theUnit == UnitDB(UNIT_WYVERN)
         ) { return 0; }
     }
-    // SORCERY -- 10 block(s)
+    // SORCERY -- 27 block(s)
     if (cSphere != 3) {
         if (theUnit == UnitDB(UNIT_AIR_ELEMENTAL)
         || theUnit == UnitDB(UNIT_APPRENTICE)
         || theUnit == UnitDB(UNIT_CRYSTAL_GOLEM)
         || theUnit == UnitDB(UNIT_DJINN)
+        || theUnit == UnitDB(UNIT_HERO_AERIE_THE_ILLUSIONIST)
+        || theUnit == UnitDB(UNIT_HERO_AUREUS_THE_GOLDEN_ONE)
+        || theUnit == UnitDB(UNIT_HERO_B_SHAN_THE_DERVISH)
+        || theUnit == UnitDB(UNIT_HERO_FANG_THE_DRACONIAN)
+        || theUnit == UnitDB(UNIT_HERO_JAER_THE_WIND_MAGE)
+        || theUnit == UnitDB(UNIT_HERO_MALLEUS_THE_MAGICIAN)
+        || theUnit == UnitDB(UNIT_HERO_MORGANA_THE_WITCH)
+        || theUnit == UnitDB(UNIT_HERO_MYSTIC_X_THE_UNKNOWN)
+        || theUnit == UnitDB(UNIT_HERO_REYWIND_THE_WARRIOR_MAGE)
+        || theUnit == UnitDB(UNIT_HERO_SHIN_BO_THE_NINJA)
+        || theUnit == UnitDB(UNIT_HERO_SPYDER_THE_ROGUE)
+        || theUnit == UnitDB(UNIT_HERO_TAKI_THE_WAR_MONK)
+        || theUnit == UnitDB(UNIT_HERO_THERIA_THE_THIEF)
+        || theUnit == UnitDB(UNIT_HERO_TUMU_THE_ASSASSIN)
+        || theUnit == UnitDB(UNIT_HERO_VALANA_THE_BARD)
+        || theUnit == UnitDB(UNIT_HERO_ZALDRON_THE_SAGE)
         || theUnit == UnitDB(UNIT_JAFAR)
         || theUnit == UnitDB(UNIT_MAGE)
         || theUnit == UnitDB(UNIT_PHANTOM_WARRIORS)
@@ -199,12 +182,15 @@ int_f mod_CanCityBuildUnit(city_t theCity, int_t theUnit)
         || theUnit == UnitDB(UNIT_WARLOCK)
         ) { return 0; }
     }
-    // DEATH -- 13 block(s)
+    // DEATH -- 16 block(s)
     if (cSphere != 4) {
         if (theUnit == UnitDB(UNIT_BONE_GOLEM)
         || theUnit == UnitDB(UNIT_DEATH_KNIGHT)
         || theUnit == UnitDB(UNIT_DEMON)
         || theUnit == UnitDB(UNIT_DRACOLICH)
+        || theUnit == UnitDB(UNIT_HERO_DETH_STRYKE_THE_SWORDSMAN)
+        || theUnit == UnitDB(UNIT_HERO_MORTU_THE_BLACK_KNIGHT)
+        || theUnit == UnitDB(UNIT_HERO_RAVASHACK_THE_NECROMANCER)
         || theUnit == UnitDB(UNIT_LICH)
         || theUnit == UnitDB(UNIT_MALLEUS)
         || theUnit == UnitDB(UNIT_MINION)
@@ -216,18 +202,22 @@ int_f mod_CanCityBuildUnit(city_t theCity, int_t theUnit)
         || theUnit == UnitDB(UNIT_ZOMBIES)
         ) { return 0; }
     }
-    // CHAOS -- 15 block(s)
+    // CHAOS -- 27 block(s)
     if (cSphere != 5) {
-        if (theUnit == UnitDB(UNIT_DROW)
-        || theUnit == UnitDB(UNIT_WAR_MAMMOTH)
-        || theUnit == UnitDB(UNIT_WAR_TROLL)
+        if (theUnit == UnitDB(UNIT_DARK_DWARF_CROSSBOW)
         || theUnit == UnitDB(UNIT_DARK_DWARF_RUNESMITH)
-        || theUnit == UnitDB(UNIT_DARK_DWARF_CROSSBOW)
         || theUnit == UnitDB(UNIT_DARK_DWARF_WARRIOR)
+        || theUnit == UnitDB(UNIT_DARK_QUEEN)
+        || theUnit == UnitDB(UNIT_DROW)
         || theUnit == UnitDB(UNIT_EFREET)
         || theUnit == UnitDB(UNIT_GARGOYLE)
         || theUnit == UnitDB(UNIT_GOBLIN)
         || theUnit == UnitDB(UNIT_HELL_HOUNDS)
+        || theUnit == UnitDB(UNIT_HERO_BAHGTRU_THE_ORC_WARRIOR)
+        || theUnit == UnitDB(UNIT_HERO_GUNTHER_THE_BARBARIAN)
+        || theUnit == UnitDB(UNIT_HERO_SHALLA_THE_AMAZON)
+        || theUnit == UnitDB(UNIT_HERO_WARRAX_THE_CHAOS_WARRIOR)
+        || theUnit == UnitDB(UNIT_HERO_YRAMRAG_THE_WARLOCK)
         || theUnit == UnitDB(UNIT_HYDRA)
         || theUnit == UnitDB(UNIT_INFERNAL_DEVICE)
         || theUnit == UnitDB(UNIT_MINOTAUR_CROSSBOW)
@@ -238,6 +228,9 @@ int_f mod_CanCityBuildUnit(city_t theCity, int_t theUnit)
         || theUnit == UnitDB(UNIT_TAURON)
         || theUnit == UnitDB(UNIT_TROLL)
         || theUnit == UnitDB(UNIT_WARRAX)
+        || theUnit == UnitDB(UNIT_WAR_MAMMOTH)
+        || theUnit == UnitDB(UNIT_WAR_TROLL)
+        || theUnit == UnitDB(UNIT_WEREWOLF)
         ) { return 0; }
     }
     return 1;
@@ -251,9 +244,7 @@ int_f mod_CanCityBuildBuilding(city_t theCity, int_t theBuilding)
     cOwner = theCity.owner;
     if (cOwner < 1 || cOwner > 30) { return 1; }
     cSphere = MomSphere[cOwner];
-    // Note: if cSphere < 1 (uninitialized sphere), cSphere != 1..5 below all
-    // evaluate true and fail CLOSED on all sphere-exclusive units while
-    // allowing common/neutral units to build normally.
+    if (cSphere < 1) { return 1; }
     // NATURE -- 2 block(s)
     if (cSphere != 2) {
         if (theBuilding == BuildingDB(IMPROVE_FANTASTIC_STABLE)
@@ -314,9 +305,7 @@ int_f mod_CanCityBuildWonder(city_t theCity, int_t theWonder)
     cOwner = theCity.owner;
     if (cOwner < 1 || cOwner > 30) { return 1; }
     cSphere = MomSphere[cOwner];
-    // Note: if cSphere < 1 (uninitialized sphere), cSphere != 1..5 below all
-    // evaluate true and fail CLOSED on all sphere-exclusive units while
-    // allowing common/neutral units to build normally.
+    if (cSphere < 1) { return 1; }
     // LIFE -- 2 block(s)
     if (cSphere != 1) {
         if (theWonder == WonderDB(WONDER_CELESTIAL_BEACON)

@@ -967,8 +967,15 @@ class Game:
                 cmdline += f' -l"{save_path}"'
             # Register the PID with the watchdog BEFORE waiting for the window,
             # so the very first CreateWindow is already covered.
+            si = None
+            if os.environ.get("UIWALK_VISIBLE") != "1":
+                si = subprocess.STARTUPINFO()
+                si.dwFlags = subprocess.STARTF_USESHOWWINDOW | 0x00000004  # STARTF_USEPOSITION
+                si.wShowWindow = win32con.SW_SHOWNOACTIVATE
+                si.dwX = -32000
+                si.dwY = -32000
             self.proc = subprocess.Popen(
-                cmdline, cwd=str(EXE_DIR), env=env,
+                cmdline, cwd=str(EXE_DIR), env=env, startupinfo=si,
                 stdout=self._open_engine_log(), stderr=subprocess.STDOUT)
             _WATCHED_PROCS.add(self.proc)
             _start_stash_watchdog(self.proc.pid)
@@ -1193,7 +1200,7 @@ class Game:
                 pixels = cv2.imread(str(target))
                 if pixels is not None:
                     observed_shape = pixels.shape[:2]
-                    if observed_shape == (ch, cw):
+                    if observed_shape == (ch, cw) or os.environ.get("UIWALK_ALLOW_SIZE_MISMATCH") == "1":
                         return pixels
             if time.monotonic() >= next_request:
                 # The initial HWND can exist before SDL installs its message hook.

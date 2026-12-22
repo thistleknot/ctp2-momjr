@@ -401,10 +401,10 @@ alertbox 'MomMsgSpellbookChaos' {
     // Button(ID_MOM_MSG_BTN_STORE) {
     //     Kill();
     // }
-    // Navigate directly to Chaos page 1.
+    // Navigate directly to Chaos spellbook hub.
     Button(ID_MOM_SPELL_NEXT) {
         Kill();
-        Message(g.player, 'MomSpellPage_chaos_1');
+        Message(g.player, 'MomSpellHub_chaos');
     }
 }
 

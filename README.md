@@ -19,14 +19,15 @@ the packed `.zfs` archives). Regenerate with `python tools/dimension_sheets.py`.
 | Governments | 4 | 4 | 0 | 0 | 0 |
 | Terrain | 23 | 0 | 23 | 0 | 3 |
 | Tile improvements | 23 | 0 | 23 | 0 | 2 |
-| Arcanus tileset | 25 | 8 | 17 | 0 | 0 |
+| Arcanus tileset | 25 | 13 | 12 | 0 | 0 |
 | Abyss tileset | 26 | 26 | 0 | 0 | 0 |
 
 Hidden records never appear in the game, so they are counted but not drawn.
 
 > **Kept Stock Art Rationale (see `C:\Users\user\Documents\wiki\games\mom\ASTRA_TOTAL_CONVERSION_ASSESSMENT.md`):**
 > - **Reskinned in Wave 1:** `8` core Arcanus tileset terrains (`Plains`, `Grassland`, `Forest`, `Hill`, `Mountain`, `Shallow Water`, `Deep Water`, `Beach`), `3` map improvements (`Enchanted Road`, `Sacred Grove`, `Dwarven Mine`), all `6` realm city styles (`GC028–036`, `GC104–106`, `GC131–133`, `GC172–174`), `7` strategic goods (`Adamantium`, `Mithril`, `Mana Crystal`, `Alchemical Pitch`, `Wizard's Leaf`, `Wild Mana`, `Nightshade`), `Mana Forge` / `Elemental Mill`, and the `Spellbook` radial button.
-> - **Kept Stock (17 Arcanus tileset entries + 23 Terrain / 23 Tile Improvement GL icons):** Secondary biomes (`Tundra`, `Glacier`, `Desert`, `Swamp`, `Jungle`, `Dead`, `Brown/White Hills & Mountains`, `Water Volcano/Shelf/Trench/Rift/Kelp`, `Special1/2`) and Great Library terrain/improvement icons remain stock CTP2 art in Wave 1 because their neutral natural/oceanic geometry already fits fantasy Arcanus without clashing, while Wave 2 (`RS-3`) tracks their Klein-9B reskinning.
+> - **Reskinned in Wave 2 (Klein-9B few-shot pass):** Added `5` secondary Arcanus biomes (`Desert`, `Swamp`, `Jungle`, `Brown Hill`, `Brown Mountain`, preserving stock `hdata` overhang silhouettes on `Jungle`, `Brown Hill`, and `Brown Mountain`) and realigned `Plains` (`btype 1`) to the muted Wave-1 `Grassland`/`Forest` palette (`13` mod / `12` stock total).
+> - **Kept Stock (12 Arcanus tileset entries + 23 Terrain / 23 Tile Improvement GL icons):** Remaining biomes (`Tundra`, `Glacier`, `Dead`, `White Hill`, `White Mountain`, `Water Volcano/Shelf/Trench/Rift/Kelp`, `Special1/2`) and Great Library terrain/improvement icons remain stock CTP2 art because their neutral natural/oceanic geometry already fits fantasy Arcanus without clashing.
 
 ### Units
 ![All 131 unit icons](docs/img/sheets/units.png)
@@ -57,7 +58,8 @@ Hidden records never appear in the game, so they are counted but not drawn.
 > - **Abyss campaign (`mom_abyss_*.slc`):** 5-stage portal progression by age band (`MomAbyssStage`), portal guardian & seal/unseal (`MomAbyssPortal`), 4 Abyss warden sites (2 Lich + 2 Vampire) with stage-scaled waves (`MomAbyssWardens`), dungeon encounters & `GoodyHutExcluded` payouts (`MomAbyssDungeons`), 4th-warden Dark Queen summon & scenario victory (`MomAbyssQueen`), saved-array curses/blessings (`MomAbyssCurses`, including Famine via `ModifyCityFood`), and Abyss balance/Life carve-out (`MomAbyssBalance`).
 > - **Heroes (`specs/heroes-use-cases.md`):** Kept the 9 shipped heroes and appended 35 MoM heroes from `heroes.csv` (`CantBuild`, summon-only via `mom_abyss_heroes.slc`), plus Ring of Might reload persistence (`mom_items.slc`).
 > - **Crafted art & units:** Added dedicated icons for all 8 craftable items, dedicated sprites/icons (`GU184`–`GU190`) for `Floating Island`, `Sprites`, `Dark Dwarf Warrior/Crossbow/Runesmith`, `Werewolf`, and `Dark Queen` (131/131 shown units with 0 missing art).
-> - **Wave 9 engine aggregate (`civctp2/civctp2#471`):** Built & installed `Final-SDL` (`ctp2.exe`) + `Debug-SDL` (`ctp2-dbg.exe`) with `Forester` unit flag, `CityData` transient `m_userFlags` + `m_slicFoodMod`, and 12 SLIC builtins (`GetUnitHP`, `GetUnitMaxHP`, `GetUnitHPMaxMod`, `GetUnitOffense`, `GetUnitDefense`, `IsUnitElite`, `CityHasUserFlag`, `SetCityUserFlag`, `ClearCityUserFlag`, `SetGlobalRadar`, `ModifyCityFood`, `SetAbyssLifeCarveOut`).
+> - **Wave 9 engine aggregate (`civctp2/civctp2#471`):** Built & installed `Final-SDL` (`ctp2.exe`), `Debug-SDL` (`ctp2-dbg.exe`), and `Logging-SDL` (`ctp2-log.exe`) with `Forester` unit flag, `CityData` transient `m_userFlags` + `m_slicFoodMod`, `USE_FORMAT_67` (`CTP0067` / `CTPMAP67`) save-format consolidation, `PlayerResourceState` (`#488`), Dual Maps (`#483`), `SlicSegment::Call` `-1` player-index guard (`8435f407d`), `CivApp::ProcessUI` single-step edge-scroll + `SDL_GetMouseFocus` gate (`92979143e`), and 12 SLIC builtins (`GetUnitHP`, `GetUnitMaxHP`, `GetUnitHPMaxMod`, `GetUnitOffense`, `GetUnitDefense`, `IsUnitElite`, `CityHasUserFlag`, `SetCityUserFlag`, `ClearCityUserFlag`, `SetGlobalRadar`, `ModifyCityFood`, `SetAbyssLifeCarveOut`).
+> - **Headless verification & SLIC hardening:** Fixed `MomHeroVictoryWatch` (`VictoryMoveOrder` using `army[0]`) and `MomDarkQueenSlayWatch` (`KillUnit pre`), added `docs/bible.md` + 4-project spec kits (`docs/spec-kits/`), and verified 5-sphere 200-turn UIWalk runs (`chaos`, `death`, `life`, `nature`, `sorcery`) with `0` SLIC errors, `0` exceptions, and rung-1 summon menus driven across all 5 spheres.
 
 > **What 7.0.1 fixes — sprite wiring and spellbook usability.**
 > 20 faction units now have their own art (extracted from HoMM2 + custom

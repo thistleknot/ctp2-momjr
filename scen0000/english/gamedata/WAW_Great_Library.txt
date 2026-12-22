@@ -506,7 +506,7 @@ The most common way to generate Gold in one's <L:DATABASE_CONCEPTS,CONCEPT_CITY>
 Trade is the other common way to produce Gold.  A robust and vibrant web of trade routes can bring in substantial profits.  In <L:DATABASE_CONCEPTS,CONCEPT_DIPLOMACY>Diplomacy<e>, empires can offer or request Gold in exchange for advances, actions and diplomatic favor.
 [END]
 [CONCEPT_GOODS_GAMEPLAY]
-The game map is speckled with small icons that represent Goods.  Goods are the commodities of the world.  They range from natural resources like <L:DATABASE_RESOURCE,TERRAIN_DESERT_GOOD_TWO>Oil<e> and <L:DATABASE_RESOURCE,TERRAIN_WATER_SHALLOW_GOOD_TWO>Pearls<e> to processed goods like <L:DATABASE_RESOURCE,TERRAIN_MOUNTAIN_GOOD_ONE>Tea<e> and <L:DATABASE_RESOURCE,TERRAIN_GRASSLAND_GOOD_TWO>Tobacco<e>.  Each terrain type has a common good, which has a higher chance of appearing, and a rare good.  A good on a tile within the range of influence of a <L:DATABASE_CONCEPTS,CONCEPT_CITY>City<e> enables that city to <L:DATABASE_CONCEPTS,CONCEPT_TRADE>Trade<e> that Good.  <L:DATABASE_CONCEPTS,CONCEPT_TRADE>Trade<e> generates profits for the city, in the form of <L:DATABASE_CONCEPTS,CONCEPT_GOLD>Gold<e>.
+The game map is speckled with small icons that represent Goods.  Goods are the commodities of the world.  They range from natural resources like Oil and Pearls to processed goods like Tea and Tobacco.  Each terrain type has a common good, which has a higher chance of appearing, and a rare good.  A good on a tile within the range of influence of a <L:DATABASE_CONCEPTS,CONCEPT_CITY>City<e> enables that city to <L:DATABASE_CONCEPTS,CONCEPT_TRADE>Trade<e> that Good.  <L:DATABASE_CONCEPTS,CONCEPT_TRADE>Trade<e> generates profits for the city, in the form of <L:DATABASE_CONCEPTS,CONCEPT_GOLD>Gold<e>.
 
 If one <L:DATABASE_CONCEPTS,CONCEPT_TERRAFORM>Terraforms<e> a tile with a Good on it, that Good is permanently eradicated.  If a tile with a Good on it becomes a dead tile, the Good is lost as well.
 [END]
@@ -970,7 +970,7 @@ Upkeep: {BuildingDB(Building[0]).Upkeep} <L:DATABASE_CONCEPTS,CONCEPT_GOLD>Gold<
 [IMPROVE_GRANARY_STATISTICS]
 Gives:
 +{BuildingDB(Building[0]).FoodPercent}% <L:DATABASE_CONCEPTS,CONCEPT_FOOD>Food<e>
-Protects against <L:DATABASE_CONCEPTS,CONCEPT_STARVATION>Starvation<e> for 5 turns
+Protects against Starvation for 5 turns
 [END]
 [IMPROVE_UNIVERSITY_GAMEPLAY]
 The University formalizes the education and socialization process, bringing with it an increase in the <L:DATABASE_CONCEPTS,CONCEPT_SCIENCE>Scientific<e> capacity of a city's thinkers.
@@ -1398,7 +1398,7 @@ Sand Dunes are desolate and hostile locales, lacking suitable resources for <L:D
 
 Explosives enable <L:DATABASE_CONCEPTS,CONCEPT_TERRAFORM>Terraforming<e> Sand Dunes.
 
-<L:DATABASE_RESOURCE,TERRAIN_DESERT_GOOD_ONE>Glass<e> and <L:DATABASE_RESOURCE,TERRAIN_DESERT_GOOD_TWO>Oil<e> are the Goods found on sand dune tiles.
+Glass and Oil are the Goods found on sand dune tiles.
 [END]
 [TERRAIN_BROWN_HILL_PREREQ]
 Food: 0
@@ -1414,7 +1414,7 @@ Desert Mountains are hostile to all but the hardiest of life and give no <L:DATA
 
 The Explosives Advance allows one to <L:DATABASE_CONCEPTS,CONCEPT_TERRAFORM>Terraform<e> Desert Mountains.
 
-<L:DATABASE_CONCEPTS,CONCEPT_GOODS>Goods<e> like <L:DATABASE_RESOURCE,TERRAIN_MOUNTAIN_GOOD_ONE>Tea<e> and <L:DATABASE_RESOURCE,TERRAIN_MOUNTAIN_GOOD_TWO>Emeralds<e> are found in Desert Mountains.
+<L:DATABASE_CONCEPTS,CONCEPT_GOODS>Goods<e> like Tea and Emeralds are found in Desert Mountains.
 [END]
 [TERRAIN_BROWN_MOUNTAIN_PREREQ]
 Food: 0
@@ -1442,7 +1442,7 @@ Coral Reefs are found in shallow waters, where <L:DATABASE_CONCEPTS,CONCEPT_PROD
 
 One can build any ocean-based <L:DATABASE_CONCEPTS,CONCEPT_TILE_IMPROVEMENTS>Tile Improvements<e> on Coral Reefs, except for Undersea Mines and Ports.
 
-Coral Reefs are abundant with life, and make an ideal place to harvest the Goods, <L:DATABASE_RESOURCE,TERRAIN_WATER_SHALLOW_GOOD_ONE>Crabs<e> and <L:DATABASE_RESOURCE,TERRAIN_WATER_SHALLOW_GOOD_TWO>Pearls<e>.
+Coral Reefs are abundant with life, and make an ideal place to harvest the Goods, Crabs and Pearls.
 [END]
 [TERRAIN_WATER_REEF_PREREQ]
 Food: 10
@@ -1470,7 +1470,7 @@ Defense: +0%
 [TERRAIN_WATER_DEEP_GAMEPLAY]
 Deep Ocean tiles are ideal places for Undersea Colonies and ocean-based <L:DATABASE_CONCEPTS,CONCEPT_TILE_IMPROVEMENTS>Tile Improvements<e>, as their proximity to geothermal energy affords substantial <L:DATABASE_CONCEPTS,CONCEPT_PRODUCTION>Production<e>.  Building <L:DATABASE_CONCEPTS,CONCEPT_TILE_IMPROVEMENTS>Tile Improvements<e> in deep waters is, understandably, more expensive than in <L:DATABASE_TERRAIN,TERRAIN_WATER_SHALLOW>Shallow Water<e>.
 
-<L:DATABASE_RESOURCE,TERRAIN_WATER_DEEP_GOOD_ONE>Whales<e> and <L:DATABASE_RESOURCE,TERRAIN_WATER_DEEP_GOOD_TWO>Giant Squids<e> are <L:DATABASE_CONCEPTS,CONCEPT_GOODS>Goods<e> native to deep ocean tiles.
+Whales and Giant Squids are <L:DATABASE_CONCEPTS,CONCEPT_GOODS>Goods<e> native to deep ocean tiles.
 [END]
 [TERRAIN_WATER_DEEP_PREREQ]
 Food: 10
@@ -1486,7 +1486,7 @@ Deserts are not conducive to healthy <L:DATABASE_CONCEPTS,CONCEPT_CITY>Cities<e>
 
 After the discovery of the Agricultural Revolution Advance, players can <L:DATABASE_CONCEPTS,CONCEPT_TERRAFORM>Terraform<e> Desert tiles.
 
-<L:DATABASE_RESOURCE,TERRAIN_DESERT_GOOD_ONE>Glass<e> and <L:DATABASE_RESOURCE,TERRAIN_DESERT_GOOD_TWO>Oil<e> are <L:DATABASE_CONCEPTS,CONCEPT_GOODS>Goods<e> found in deserts.
+Glass and Oil are <L:DATABASE_CONCEPTS,CONCEPT_GOODS>Goods<e> found in deserts.
 [END]
 [TERRAIN_DESERT_PREREQ]
 Food: 0
@@ -1502,7 +1502,7 @@ Forests provide a substantial bonus to the <L:DATABASE_CONCEPTS,CONCEPT_PRODUCTI
 
 After the discovery of the Agricultural Revolution Advance, players can <L:DATABASE_CONCEPTS,CONCEPT_TERRAFORM>Terraform<e> Forest tiles.
 
-Exotic <L:DATABASE_RESOURCE,TERRAIN_FOREST_GOOD_ONE>Hardwood<e> and <L:DATABASE_RESOURCE,TERRAIN_FOREST_GOOD_TWO>Bears<e> are the trade <L:DATABASE_CONCEPTS,CONCEPT_GOODS>Goods<e> native to Forest tiles.
+Exotic Hardwood and Bears are the trade <L:DATABASE_CONCEPTS,CONCEPT_GOODS>Goods<e> native to Forest tiles.
 [END]
 [TERRAIN_FOREST_PREREQ]
 Food: 10
@@ -1532,7 +1532,7 @@ Ample <L:DATABASE_CONCEPTS,CONCEPT_FOOD>Food<e> and fair levels of <L:DATABASE_C
 
 Discovery of the <L:DATABASE_ADVANCES,ADVANCE_TOOLMAKING>Tool Making<e> Advance enables <L:DATABASE_CONCEPTS,CONCEPT_TERRAFORM>Terraforming<e> Grasslands.
 
-<L:DATABASE_RESOURCE,TERRAIN_GRASSLAND_GOOD_ONE>Cotton<e> and <L:DATABASE_RESOURCE,TERRAIN_GRASSLAND_GOOD_TWO>Tobacco<e> are the <L:DATABASE_CONCEPTS,CONCEPT_GOODS>Goods<e> that Grasslands provide.
+Cotton and Tobacco are the <L:DATABASE_CONCEPTS,CONCEPT_GOODS>Goods<e> that Grasslands provide.
 [END]
 [TERRAIN_GRASSLAND_PREREQ]
 Food: 15
@@ -1548,7 +1548,7 @@ Hills are good places to build <L:DATABASE_CONCEPTS,CONCEPT_CITY>Cities<e>, beca
 
 One needs to discover Explosives to <L:DATABASE_CONCEPTS,CONCEPT_TERRAFORM>Terraform<e> Hills.
 
-<L:DATABASE_RESOURCE,TERRAIN_HILL_GOOD_ONE>Coffee<e> and <L:DATABASE_RESOURCE,TERRAIN_HILL_GOOD_TWO>Grapes<e> are the <L:DATABASE_CONCEPTS,CONCEPT_GOODS>Goods<e> found on Hill tiles.
+Coffee and Grapes are the <L:DATABASE_CONCEPTS,CONCEPT_GOODS>Goods<e> found on Hill tiles.
 [END]
 [TERRAIN_HILL_PREREQ]
 Food: 5
@@ -1564,7 +1564,7 @@ Rain Forests have an abundance of natural resources, making available small amou
 
 The discovery of Agricultural Revolution enables <L:DATABASE_CONCEPTS,CONCEPT_TERRAFORM>Terraforming<e> of Rain Forest tiles.
 
-<L:DATABASE_RESOURCE,TERRAIN_JUNGLE_GOOD_ONE>Medicinal Herbs<e> and <L:DATABASE_RESOURCE,TERRAIN_JUNGLE_GOOD_TWO>Jade<e> are the Goods found in rain forests.
+Medicinal Herbs and Jade are the Goods found in rain forests.
 [END]
 [TERRAIN_JUNGLE_PREREQ]
 Food: 5
@@ -1580,7 +1580,7 @@ Defense: +25%
 
 One can build any ocean-based <L:DATABASE_CONCEPTS,CONCEPT_TILE_IMPROVEMENTS>Tile Improvements<e> on Kelp Beds, except for Undersea Mines and Ports.
 
-Kelp beds often have Goods, such as <L:DATABASE_RESOURCE,TERRAIN_WATER_SHALLOW_GOOD_ONE>Crabs<e> and <L:DATABASE_RESOURCE,TERRAIN_WATER_SHALLOW_GOOD_TWO>Pearls<e>.
+Kelp beds often have Goods, such as Crabs and Pearls.
 [END]
 [TERRAIN_WATER_KELP_PREREQ]
 Food: 15
@@ -1596,7 +1596,7 @@ Mountains make up for their lack of a <L:DATABASE_CONCEPTS,CONCEPT_FOOD>Food<e> 
 
 The discovery of Fusion enables <L:DATABASE_CONCEPTS,CONCEPT_TERRAFORM>Terraforming<e> Mountains.
 
-<L:DATABASE_RESOURCE,TERRAIN_MOUNTAIN_GOOD_ONE>Tea<e> and <L:DATABASE_RESOURCE,TERRAIN_MOUNTAIN_GOOD_TWO>Emeralds<e> are the Goods to be found in Alpine Mountains.
+Tea and Emeralds are the Goods to be found in Alpine Mountains.
 [END]
 [TERRAIN_MOUNTAIN_PREREQ]
 Food: 0
@@ -1613,7 +1613,7 @@ The Plains are a fine place to build a city.  <L:DATABASE_CONCEPTS,CONCEPT_FOOD>
 
 One must discover <L:DATABASE_ADVANCES,ADVANCE_TOOLMAKING>Tool Making<e> in order to <L:DATABASE_CONCEPTS,CONCEPT_TERRAFORM>Terraform<e> Plains.
 
-<L:DATABASE_RESOURCE,TERRAIN_PLAINS_GOOD_ONE>Spices<e> and <L:DATABASE_RESOURCE,TERRAIN_PLAINS_GOOD_TWO>Elephants<e> are the Goods found on Plains.
+Spices and Elephants are the Goods found on Plains.
 [END]
 [TERRAIN_PLAINS_PREREQ]
 Food: 10
@@ -1639,7 +1639,7 @@ Defense: +0%
 [TERRAIN_WATER_SHALLOW_GAMEPLAY]
 Both <L:DATABASE_CONCEPTS,CONCEPT_FOOD>Food<e> and <L:DATABASE_CONCEPTS,CONCEPT_PRODUCTION>Production<e> are plentiful on shallow ocean tiles.  They are cost-effective locations for ocean-based <L:DATABASE_CONCEPTS,CONCEPT_TILE_IMPROVEMENTS>Tile Improvements<e> like Fisheries.
 
-<L:DATABASE_RESOURCE,TERRAIN_WATER_SHALLOW_GOOD_ONE>Crabs<e> and <L:DATABASE_RESOURCE,TERRAIN_WATER_SHALLOW_GOOD_TWO>Pearls<e> are the Goods that will occasionally appear on shallow ocean tiles.
+Crabs and Pearls are the Goods that will occasionally appear on shallow ocean tiles.
 [END]
 [TERRAIN_WATER_SHALLOW_PREREQ]
 Food: 10
@@ -1655,7 +1655,7 @@ Swamps are unsuitable for <L:DATABASE_CONCEPTS,CONCEPT_CITY>Cities<e>.  There is
 
 The Industrial Revolution Advance enables <L:DATABASE_CONCEPTS,CONCEPT_TERRAFORM>Terraforming<e> Swamp tiles.
 
-<L:DATABASE_RESOURCE,TERRAIN_SWAMP_GOOD_ONE>Alligator<e> is the only <L:DATABASE_CONCEPTS,CONCEPT_GOODS>Good<e> found on swamps.
+Alligator is the only <L:DATABASE_CONCEPTS,CONCEPT_GOODS>Good<e> found on swamps.
 [END]
 [TERRAIN_SWAMP_PREREQ]
 Food: 5
@@ -1672,7 +1672,7 @@ Tundra tiles are abysmal places to build <L:DATABASE_CONCEPTS,CONCEPT_CITY>Citie
 
 Advanced Composites allow one to <L:DATABASE_CONCEPTS,CONCEPT_TERRAFORM>Terraform<e> Tundra.
 
-<L:DATABASE_RESOURCE,TERRAIN_TUNDRA_GOOD_ONE>Caribou<e> is the only <L:DATABASE_CONCEPTS,CONCEPT_GOODS>Good<e> found on Tundra.
+Caribou is the only <L:DATABASE_CONCEPTS,CONCEPT_GOODS>Good<e> found on Tundra.
 [END]
 [TERRAIN_TUNDRA_PREREQ]
 Food: 0
@@ -1688,7 +1688,7 @@ Submarine Volcanoes are the greatest source of <L:DATABASE_CONCEPTS,CONCEPT_PROD
 
 One can build <L:DATABASE_TILE_IMPROVEMENTS,TILEIMP_MINES>Mines<e> and sea routes, but not <L:DATABASE_TILE_IMPROVEMENTS,TILEIMP_NETS>Nets<e> or Fisheries.
 
-<L:DATABASE_RESOURCE,TERRAIN_ARCTIC_MOUNTAIN_GOOD_ONE>Rubies<e> and <L:DATABASE_RESOURCE,TERRAIN_ARCTIC_MOUNTAIN_GOOD_TWO>Diamonds<e>, though rare, are Goods found on Submarine Volcanoes.
+Rubies and Diamonds, though rare, are Goods found on Submarine Volcanoes.
 [END]
 [TERRAIN_WATER_VOLCANO_PREREQ]
 Food: 0
@@ -1718,7 +1718,7 @@ Though <L:DATABASE_CONCEPTS,CONCEPT_FOOD>Food<e> is impossible to grow in Polar 
 
 Fusion is required to <L:DATABASE_CONCEPTS,CONCEPT_TERRAFORM>Terraform<e> Polar Mountains.
 
-<L:DATABASE_RESOURCE,TERRAIN_ARCTIC_MOUNTAIN_GOOD_ONE>Rubies<e> and <L:DATABASE_RESOURCE,TERRAIN_ARCTIC_MOUNTAIN_GOOD_TWO>Diamonds<e> are the Goods found in Polar Mountains.
+Rubies and Diamonds are the Goods found in Polar Mountains.
 [END]
 [TERRAIN_WHITE_MOUNTAIN_PREREQ]
 Food: 0
