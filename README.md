@@ -3,6 +3,8 @@
 **v7.1.0** — CTP2 port of the Civ2 **MoM Junior** scenario (Master of Magic),
 built on the Apolyton Edition.
 
+![Arcanus gameplay with Wave-2 terrain tiles, city sprites, strategic goods, and fantasy units](docs/img/arcanus_gameplay_wave2.jpg)
+
 ## The art the mod ships
 
 Every image the game shows for each part of the mod, one sheet per part.
