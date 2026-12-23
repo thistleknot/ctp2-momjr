@@ -1,18 +1,23 @@
 # ctp2-momjr — Master of Magic Total Conversion for Call to Power 2
 
-**v7.1.0** — A Call to Power 2 (Apolyton Edition) total conversion of the classic **Master of Magic** (`MoMJR`), featuring 5 arcane spheres, 135 spells, 44 heroes, Dual Maps (Arcanus & Myrror/Abyss), reactive combat items, and custom-generated fantasy art.
+**v7.2.0** — A Call to Power 2 (Apolyton Edition) total conversion inspired by **Master of Magic** (`MoMJR`), featuring 5 opposing arcane spheres, 135 spells, 44 heroes & champions, Dual Maps (Arcanus & Abyss), reactive combat items, fantasy trade goods, a standalone Spellbook UI button, and unified dark-fantasy artwork.
 
-![Arcanus gameplay with terrain tiles, city sprites, strategic goods, and fantasy units](docs/img/arcanus_gameplay_wave2.jpg)
+![Arcanus gameplay with restored National Manager, ornate Spellbook button, fixed ocean coastlines, Wave-3 terrain, and fantasy units](docs/img/arcanus_gameplay_wave3.jpg)
 
 ---
 
-## Key Features
+## Key Features & Provenance
 
-- **5 Arcane Spheres (`Life`, `Nature`, `Sorcery`, `Death`, `Chaos`):** Each sphere has its own research ladder, summonable creature roster, city blessings, and `135` spells castable from the in-game **`j`** Magic Menu (`MagicMenu`).
-- **Mana Economy & Upkeep:** Fixed `200`-mana base pool (`250` with a discovered `Lamp`), mana income from cities and mana nodes, and per-turn summon upkeep with AI magic support (`MomAiMagicTick`).
-- **Dual Maps & Abyss Campaign (`mom_abyss_*.slc`):** 5-stage Abyssal portal progression, 4 Abyss wardens (2 Lich + 2 Vampire), dungeon encounters, Dark Queen boss victory, and hero win progression.
-- **Reactive Items & Vessels (`mom_items.slc`):** Potions & Scrolls auto-trigger in combat when stacked with an army (`Potion of Healing` only below 50% HP), Wands fire 3 charges across battles, and `Ring of Might` grants a persistent `+3/+3` aura while carried.
-- **44 Heroes & 131 Shipped Units:** Summonable sphere/neutral heroes (`CantBuild`) and rank-cast unit stats (`MaxHP` `10`–`100`).
+| Feature | Source / Provenance | Summary |
+|---|---|---|
+| **5-Sphere Color Wheel & Opposition** | `inspirations.md` (MtG + Enneagram contraposition) | `Life`, `Nature`, `Sorcery`, `Death`, `Chaos` with opposing-sphere immunity, `+30%` aura protection, and `20%` Chaos entropy resistance. |
+| **135 Spells & Standalone Spellbook UI** | Classic MoM + `MoMJR` (`mom_spells.slc`, `mom_msg.slc`) | Castable via the ornate **`SpellbookButton`** (bottom-left of the radial wheel, preserving `NationalManagementButton`) or the **`j`** hotkey (`MagicMenu`); requires `aui_Ldl::Reload` ([civctp2#522](https://github.com/civctp2/civctp2/pull/522)) for scenario `.ldl` loading. |
+| **Mana Economy, Upkeep & AI Magic** | Classic MoM + `MoMJR` (`mom_magic.slc`, `mom_ai_magic.slc`) | Fixed `200`-mana base pool (`250` with a discovered `Lamp`), city/node mana income, per-turn summon upkeep with weighted insolvency disband, and AI spellcasting. |
+| **Dual Maps & Abyss Campaign** | Classic MoM (Arcanus/Myrror) + `MoMJR` (`mom_abyss_*.slc`) | 5-stage Abyssal portal progression, 4 Abyss wardens (`2` Lich + `2` Vampire), dungeon tower encounters, and Dark Queen boss victory. |
+| **44 Heroes & Champions** | Classic MoM roster + `MoMJR` (`Units.txt`, `mom_abyss_heroes.slc`, `mom_gating.slc`) | `35` `UNIT_HERO_*` (`CantBuild`, sphere-gated, Abyss-summoned) + `9` wizard/champion units (`Ariel`, `Jafar`, `Rjak`, `Tauron`, `Serena`, `Freya`, `Alorra`, `Warrax`, `Malleus`), unified in dark-fantasy oil-painted portraits. |
+| **Reactive Combat Items & Vessels** | `MoMJR` original (`mom_items.slc`, `specs/items-and-vessels.md`) | Potions & Scrolls auto-trigger in combat (`Potion of Healing` only below 50% HP), `Wand of Fireballs` fires 3 charges across battles, and `Ring of Might` grants a persistent `+3/+3` stack aura. |
+| **Fantasy Trade Goods** | `MoMJR` original (`goods.txt`, `gl_str.txt`) | Fantasy-themed strategic/trade resources (`Iron`, `Gold`, `Copper`, `Mithral`, `Adamantium`, `Pitch/Tar`, `Cotton`, etc.). |
+| **Unified Dark-Fantasy Art & Tilesets** | `MoMJR` ComfyUI pipeline (`192.168.3.17:8188`) | Few-shot style-normalized units, advances, buildings, wonders, governments, 26 Abyss tiles, and 11 custom Arcanus tiles (with uniform shallow coastal water and restored stock `WATER_SHALLOW` / `WATER_DEEP`). |
 
 ---
 
@@ -29,7 +34,7 @@ Every icon and tileset shown to players is compiled from `Scenarios/mom/scen0000
 | Governments | 4 | 4 | 0 | 0 | 0 |
 | Terrain | 23 | 0 | 23 | 0 | 3 |
 | Tile improvements | 23 | 0 | 23 | 0 | 2 |
-| Arcanus tileset | 25 | 13 | 12 | 0 | 0 |
+| Arcanus tileset | 25 | 11 | 14 | 0 | 0 |
 | Abyss tileset | 26 | 26 | 0 | 0 | 0 |
 
 ### Units
@@ -59,9 +64,9 @@ Every icon and tileset shown to players is compiled from `Scenarios/mom/scen0000
 
 ## Installation & How to Play
 
-1. **Engine Binary:** Install the custom CTP2 Apolyton aggregate build (`ctp2.exe`, tracked in [civctp2/civctp2#471](https://github.com/civctp2/civctp2/issues/471)) into `ctp2_program/ctp/` for Dual Maps, the `j` Magic Menu, and Wave 9 SLIC builtins.
+1. **Engine Binary:** Install the custom CTP2 Apolyton aggregate build (`ctp2.exe`, tracked in [civctp2/civctp2#471](https://github.com/civctp2/civctp2/issues/471) and [civctp2#522](https://github.com/civctp2/civctp2/pull/522)) into `ctp2_program/ctp/` for Dual Maps, scenario `.ldl` reload, the `j` Magic Menu, and Wave 9 SLIC builtins.
 2. **Scenario Pack:** Unzip `mom.zip` into your CTP2 `Scenarios/` directory (so `Scenarios/mom/packlist.txt` and `Scenarios/mom/scen0000/` are in place).
-3. **Launch:** Run `ctp2.exe` -> **New Game** -> **Scenario** -> **The Masters of Magic Mod**, pick your sphere tribe, and press **`j`** in-game for the Magic Menu.
+3. **Launch:** Run `ctp2.exe` -> **New Game** -> **Scenario** -> **The Masters of Magic Mod**, pick your sphere tribe, and click the ornate **Spellbook** button (bottom-left of the radial wheel) or press **`j`** in-game for the Magic Menu.
 
 ---
 
