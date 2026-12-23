@@ -298,7 +298,7 @@ HandleEvent(BeginTurn) 'MomSpellMenuTick' post {
 // "ControlPanelWindow.ControlPanel.ShortcutPad.ScienceButton"). Event-driven
 // (fires once per real click) and repeatable (omitting DisableTrigger(), as
 // the base one-shot tutorial triggers deliberately call it and we don't).
-trigger 'MomOpenSpellbook' on "ControlPanelWindow.ControlPanel.ShortcutPad.NationalManagementButton" when (1) {
+trigger 'MomOpenSpellbook' on "ControlPanelWindow.ControlPanel.ShortcutPad.SpellbookButton" when (1) {
     MomSpellShowBook(g.player);
 }
 

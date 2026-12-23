@@ -763,21 +763,34 @@ ControlPanelWindow:CTP2_WINDOW {
 				string  	statustext 	"STATUSBAR_SHORTCUTPAD_GOTO_SCIENCESCR_BUTTON"
 			}
 
-			# MoM: Shortcut button to the Magic Spellbook (uses NationalManagementButton
-			# slot since ShortcutPad.cpp binds the 8 named C++ buttons; Empire is still
-			# accessible on the top menu bar). Fired via SLIC trigger 'MomOpenSpellbook'.
+			# Shortcut button to National Management
 			NationalManagementButton:CTP2_BUTTON_ICONIC {
 				# Location.
 				int		xpix		0
 				int		ypix		57
 
 				# Background.
+				string	image00	"upcb11x.tga"
+				string	image10	"upcb11u.tga"
+				string	image20	"upcb11d.tga"
+				string	image30	"upcb11h.tga"
+				string  	tipwindow 	"TOOLTIP_SHORTCUTPAD_NATLSCR_BUTTON"
+				string  	statustext 	"STATUSBAR_SHORTCUTPAD_NATLSCR_BUTTON"
+			}
+
+			# MoM: Spellbook shortcut button (SLIC RunUITriggers on click)
+			SpellbookButton:CTP2_BUTTON_ICONIC {
+				# Location (south-left of GreatLibraryButton).
+				int		xpix		15
+				int		ypix		142
+
+				# Background.
 				string	image00	"UP_MOM_SPELLBOOK_x.tga"
 				string	image10	"UP_MOM_SPELLBOOK_u.tga"
 				string	image20	"UP_MOM_SPELLBOOK_d.tga"
 				string	image30	"UP_MOM_SPELLBOOK_h.tga"
-				string  	tipwindow 	"TOOLTIP_SHORTCUTPAD_NATLSCR_BUTTON"
-				string  	statustext 	"STATUSBAR_SHORTCUTPAD_NATLSCR_BUTTON"
+				string  	tipwindow 	"TOOLTIP_SHORTCUTPAD_SPELLBOOK_BUTTON"
+				string  	statustext 	"STATUSBAR_SHORTCUTPAD_SPELLBOOK_BUTTON"
 			}
 
 			# Shortcut button to Great Library
