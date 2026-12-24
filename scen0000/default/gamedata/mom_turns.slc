@@ -82,6 +82,15 @@ HandleEvent(BeginTurn) 'MomTieredHealingAndXPTick' post {
             if (t == UnitDB(UNIT_SCROLL_FIREBALL) || t == UnitDB(UNIT_SCROLL_LIGHTNING) || t == UnitDB(UNIT_POTION_TORCH)) { isSkip = 1; }
 
             if (isSkip == 0) {
+                // Noble (+10 gold/turn) & Sage (+6 mana/turn) Hero Passive Perks
+                if (t == UnitDB(UNIT_HERO_AUREUS_THE_GOLDEN_ONE) || t == UnitDB(UNIT_HERO_VALANA_THE_BARD) || t == UnitDB(UNIT_HERO_SIR_HAROLD_THE_KNIGHT)) {
+                    AddGold(p, 10);
+                }
+                if (t == UnitDB(UNIT_HERO_ZALDRON_THE_SAGE) || t == UnitDB(UNIT_HERO_AERIE_THE_ILLUSIONIST) || t == UnitDB(UNIT_HERO_MYSTIC_X_THE_UNKNOWN)) {
+                    MomMagicCur[p] = MomMagicCur[p] + 6;
+                    if (MomMagicCur[p] > MomMagicMax[p]) { MomMagicCur[p] = MomMagicMax[p]; }
+                }
+
                 // Check same-tile Healer / Armsmaster / City
                 hasHealer = 0;
                 hasArmsmaster = 0;

@@ -592,3 +592,94 @@ HandleEvent(BeginTurn) 'MomEnchantDiplomacyAndVolcanoTick' post {
     }
     }
 }
+
+//-----------------------------------------------------------------------------
+// Mithril & Adamantium Weapon Grade Forge (from GAME_MECHANICS.txt sec 1)
+//-----------------------------------------------------------------------------
+HandleEvent(CreateUnit) 'MomWeaponGradeForge' post {
+    unit_t cu;
+    city_t fc;
+    int_t p;
+    int_t t;
+    int_t isSkip;
+    int_t hasAdamant;
+    int_t hasMithril;
+
+    cu = unit[0];
+    if (cu.valid) {
+        p = cu.owner;
+        if (p >= 1 && p <= 5) {
+            t = cu.type;
+            isSkip = 0;
+            if (t == UnitDB(UNIT_ZOMBIES) || t == UnitDB(UNIT_WRAITH) || t == UnitDB(UNIT_SKELETONS)) { isSkip = 1; }
+            if (t == UnitDB(UNIT_DRACOLICH) || t == UnitDB(UNIT_DEATH_KNIGHT) || t == UnitDB(UNIT_LICH) || t == UnitDB(UNIT_VAMPIRE)) { isSkip = 1; }
+            if (t == UnitDB(UNIT_RING_MIGHT) || t == UnitDB(UNIT_WAND_FIREBALLS) || t == UnitDB(UNIT_POTION_HEALING)) { isSkip = 1; }
+            if (t == UnitDB(UNIT_SCROLL_FIREBALL) || t == UnitDB(UNIT_SCROLL_LIGHTNING) || t == UnitDB(UNIT_POTION_TORCH)) { isSkip = 1; }
+
+            if (isSkip == 0) {
+                if (GetCityByLocation(cu.location, fc)) {
+                    if (CityIsValid(fc) && fc.owner == p) {
+                        hasAdamant = 0;
+                        hasMithril = 0;
+                        if (CityCollectingGood(fc, ResourceDB(TERRAIN_MOUNTAIN_GOOD_THREE)) > 0 || CityCollectingGood(fc, ResourceDB(TERRAIN_BROWN_MOUNTAIN_GOOD_THREE)) > 0) {
+                            hasAdamant = 1;
+                        }
+                        if (CityCollectingGood(fc, ResourceDB(TERRAIN_HILL_GOOD_THREE)) > 0 || CityCollectingGood(fc, ResourceDB(TERRAIN_MOUNTAIN_GOOD_TWO)) > 0 || CityCollectingGood(fc, ResourceDB(TERRAIN_BROWN_MOUNTAIN_GOOD_TWO)) > 0 || CityCollectingGood(fc, ResourceDB(TERRAIN_BROWN_HILL_GOOD_ONE)) > 0) {
+                            hasMithril = 1;
+                        }
+                        if (CityHasBuilding(fc, "IMPROVE_XPOWER_PLANT")) {
+                            hasMithril = 1;
+                        }
+                        if (hasAdamant == 1) {
+                            SetVeteran(cu);
+                            ModifyUnitStat(cu, 0, 1);
+                            ModifyUnitStat(cu, 1, 1);
+                        } elseif (hasMithril == 1) {
+                            SetVeteran(cu);
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+//-----------------------------------------------------------------------------
+// City Capture Plunder & Fame (from GAME_MECHANICS.txt sec 2)
+//-----------------------------------------------------------------------------
+int_t MomFame[8];
+int_t MomPlunderDisp;
+int_t MomFameDisp;
+
+HandleEvent(CaptureCity) 'MomCaptureCityPlunder' post {
+    int_t p;
+    int_t sz;
+    int_t plunder;
+    int_t fameGain;
+    city_t capCity;
+
+    p = player[0];
+    capCity = city[0];
+    if (p >= 1 && p <= 5 && CityIsValid(capCity)) {
+        sz = capCity.population;
+        if (sz < 1) { sz = 1; }
+        plunder = sz * (5 + Random(10));
+        if (plunder < 20) { plunder = 20; }
+        AddGold(p, plunder);
+
+        fameGain = sz - 2;
+        if (fameGain < 1) { fameGain = 1; }
+        MomFame[p] = MomFame[p] + fameGain;
+
+        if (IsHumanPlayer(p)) {
+            MomPlunderDisp = plunder;
+            MomFameDisp = MomFame[p];
+            Message(p, 'MomMsgCityPlunder');
+        }
+    }
+}
+
+messagebox 'MomMsgCityPlunder' {
+    Show();
+    Text(ID_MOM_MSG_CITY_PLUNDER);
+}

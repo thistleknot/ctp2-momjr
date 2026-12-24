@@ -52,3 +52,18 @@ Harvested from `H:\mom-matching-decomp` (`EVENTS.C`, `TURNECON.C`, `LEVELUP.C`) 
 ## 4. Enchantment Diplomacy & Volcanoes (`mom_turns.slc`)
 - **Enchantment Diplomacy (`Apply_Enchantment_Turn_Effects` parity):** Wizards with active global workings (`MomNatureAwarenessActive[p] > 0` or `MomEnchantStack` active while `MomSphereRung[p] >= 2`) incur `-2` global regard/turn (`ChangeGlobalRegard`) for `1` turn.
 - **Volcanoes Cooling (`Volcanoes_To_Mountains` parity):** Tracked volcano tiles (`MomVolcanoLoc` / `TERRAIN_WATER_VOLCANO`) have a `2%`/turn chance to cool into `TERRAIN_MOUNTAIN` via `ChangeTerrain`.
+
+## 5. Mithril & Adamantium Weapon Grades (`GAME_MECHANICS.txt` §1, `mom_events.slc`)
+- On `CreateUnit` (post) for living, non-item, non-undead units built in a valid friendly city (`GetCityByLocation`):
+  - **Adamantium (`TERRAIN_MOUNTAIN_GOOD_THREE`, `TERRAIN_BROWN_MOUNTAIN_GOOD_THREE`):** Grants `SetVeteran(u)` + `+1` Attack (`ModifyUnitStat(u, 0, 1)`) and `+1` Defense (`ModifyUnitStat(u, 1, 1)`).
+  - **Mithril (`TERRAIN_HILL_GOOD_THREE`, `TERRAIN_MOUNTAIN_GOOD_TWO`, `TERRAIN_BROWN_MOUNTAIN_GOOD_TWO`, `TERRAIN_BROWN_HILL_GOOD_ONE`) or Alchemists' Guild (`IMPROVE_XPOWER_PLANT`):** Grants `SetVeteran(u)`.
+
+## 6. City Capture Plunder & Fame (`GAME_MECHANICS.txt` §2, `mom_events.slc`)
+- On `CaptureCity` (post) when `player[0]` (`1..5`) captures a valid city `city[0]`:
+  - **Plunder Gold:** `max(20, city[0].population * (5 + Random(10)))` awarded via `AddGold(p, plunder)`.
+  - **Fame (`MomFame[p]`):** `MomFame[p] += max(1, city[0].population - 2)` (`MomFame[p]` also boosts `CityPlunder` / Fame display).
+
+## 7. Noble & Sage Hero Passive Perks (`GAME_MECHANICS.txt` §3, `mom_turns.slc`)
+- Inside `MomTieredHealingAndXPTick` (`BeginTurn` post), while scanning `player[0]`'s units:
+  - **Noble Heroes** (`UNIT_HERO_AUREUS_THE_GOLDEN_ONE`, `UNIT_HERO_VALANA_THE_BARD`, `UNIT_HERO_SIR_HAROLD_THE_KNIGHT`): `+10` gold/turn each (`AddGold(p, 10)`).
+  - **Sage Heroes** (`UNIT_HERO_ZALDRON_THE_SAGE`, `UNIT_HERO_AERIE_THE_ILLUSIONIST`, `UNIT_HERO_MYSTIC_X_THE_UNKNOWN`): `+6` mana/turn each (capped at `MomMagicMax[p]`).
