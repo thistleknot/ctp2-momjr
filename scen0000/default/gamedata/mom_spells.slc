@@ -299,7 +299,7 @@ HandleEvent(BeginTurn) 'MomSpellMenuTick' post {
 // (fires once per real click) and repeatable (omitting DisableTrigger(), as
 // the base one-shot tutorial triggers deliberately call it and we don't).
 trigger 'MomOpenSpellbook' on "ControlPanelWindow.ControlPanel.ShortcutPad.SpellbookButton" when (1) {
-    MomSpellShowBook(g.player);
+    Message(g.player, 'MagicMenu');
 }
 
 // AI spellcasting (the momjr original gated at 75% of max but its targeting
