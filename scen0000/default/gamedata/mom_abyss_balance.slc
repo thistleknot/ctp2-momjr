@@ -3,7 +3,7 @@
 // SPEC: specs/abyss-use-cases.md (AB-REQ-05, AB-REQ-07, SUC-ABY-05, SUC-ABY-08, BR-ABY-09).
 // ===========================================================================
 
-int_t MomDeathAbyssDelta;
+// MomDeathAbyssDelta declared in mom_func.slc (ahead of mom_magic.slc).
 
 int_f MomAbyssCheckLifeCarveOut(int_t casterPlayer, int_t isAbyssPlane)
 {
