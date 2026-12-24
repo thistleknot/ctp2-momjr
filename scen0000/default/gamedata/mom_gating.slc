@@ -299,7 +299,7 @@ int_f mod_CanCityBuildUnit(city_t theCity, int_t theUnit)
             return 0;
         }
     }
-    if (theUnit == UnitDB(UNIT_POTION_TORCH) || theUnit == UnitDB(UNIT_INFERNAL_DEVICE)) {
+    if (theUnit == UnitDB(UNIT_INFERNAL_DEVICE)) {
         ptFound = 0;
         if (CityCollectingGood(theCity, ResourceDB(TERRAIN_SWAMP_GOOD_ONE)) > 0) {
             ptFound = 1;
@@ -322,7 +322,7 @@ int_f mod_CanCityBuildUnit(city_t theCity, int_t theUnit)
         }
         if (ptFound == 0) { return 0; }
     }
-    if (theUnit == UnitDB(UNIT_POTION_POISON) || theUnit == UnitDB(UNIT_POTION_GREEK_FIRE)) { return 0; }
+    if (theUnit == UnitDB(UNIT_POTION_POISON) || theUnit == UnitDB(UNIT_POTION_GREEK_FIRE) || theUnit == UnitDB(UNIT_POTION_TORCH)) { return 0; }
     return 1;
 }
 
