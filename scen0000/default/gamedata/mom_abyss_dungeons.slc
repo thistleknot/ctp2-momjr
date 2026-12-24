@@ -99,6 +99,7 @@ HandleEvent(MoveUnits) 'MomAbyssDungeonEntry' post {
     int_t uCnt;
     int_t ui;
     unit_t su;
+    unit_t torchUnit;
 
     if (army[0].size <= 0) {
         return CONTINUE;
@@ -110,10 +111,11 @@ HandleEvent(MoveUnits) 'MomAbyssDungeonEntry' post {
     loc = location[1];
     hasTorch = 0;
     uCnt = GetUnitsAtLocation(loc);
-    for (ui = 0; ui < uCnt; ui = ui + 1) {
+    for (ui = 0; ui < uCnt && hasTorch == 0; ui = ui + 1) {
         GetUnitFromCell(loc, ui, su);
         if (su.valid && su.owner == p && su.type == UnitDB(UNIT_POTION_TORCH)) {
             hasTorch = 1;
+            torchUnit = su;
         }
     }
     for (idx = 0; idx < 4; idx = idx + 1) {
@@ -122,6 +124,9 @@ HandleEvent(MoveUnits) 'MomAbyssDungeonEntry' post {
             MomDungeonEntrant[idx] = p;
             if (hasTorch == 1) {
                 MomDungeonTorchBonus[idx] = 1;
+                if (torchUnit.valid) {
+                    KillUnit(torchUnit);
+                }
             }
             if (hasTorch == 1 && Random(100) < 50) {
                 // Expedition Torches reveal hidden passage: bypass guardian encounter

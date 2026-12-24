@@ -46,7 +46,7 @@ Press **`j`** (or click the Spellbook button on the HUD) to open **MAGIC STATUS*
 ## 3. Tar Pits (`SWAMP`) & Pitch Resource Gating
 - **Tar Pits (`TERRAIN_SWAMP`):** Dark bubbling tar and pitch pools replace generic swamps on Arcanus.
 - **Pitch (`Tar Pits` & Border Seepage):** Desert is rare (`3%`), and **Pitch** (`TERRAIN_SWAMP_GOOD_ONE`) spawns along **Grassland/Desert/Swamp borders** via elemental adjacency rather than across open deserts. A city must have **Tar Pits (`TERRAIN_SWAMP`) within a 2-tile radius** OR be collecting **Pitch** (`TERRAIN_SWAMP_GOOD_ONE`) to outfit:
-  - **Expedition Torches** (`UNIT_POTION_TORCH`) — grants **+50% dungeon delve Gold (+15 Mana)**, a **50% chance to bypass guardian encounters** on dungeon entry, and counters **28 Days of Night** penalties.
+  - **Expedition Torches** (`UNIT_POTION_TORCH`) — consumed on dungeon entry to grant **+50% delve Gold (+15 Mana)** and a **50% chance to bypass guardian encounters**, and counters **28 Days of Night** penalties.
   - **Infernal Devices** (`UNIT_INFERNAL_DEVICE`, Chaos)
 - **Elemental Adjacency Resource System:** Non-Abyss strategic goods are enriched (`RICHNESS 68`) and seeded by adjacent terrain influence—**Mana Crystals** on Hills bordering Mountains & Forests, **Mithril** on Brown Hills bordering Mountains, **Wizard's Leaf** in Forests bordering Grassland, and **Nightshade** in Swamps bordering Dead/Abyssal terrain.
 
