@@ -3761,7 +3761,6 @@ int_f mod_UnitAttack(unit_t atk, unit_t dfd, int_t baseVal)
 {
     int_t bonus;
     int_t sph;
-    int_t rk;
     int_t holyArms;
     bonus = 0;
     // Barbarians (except Werewolves) never attack Death civ; Dark Queen & Death never fight.
@@ -3791,12 +3790,6 @@ int_f mod_UnitAttack(unit_t atk, unit_t dfd, int_t baseVal)
     if (UnitHasUserFlag(atk, 28) == 1) { bonus = bonus + 1; }  // Giant Strength
     if (holyArms == 1) { bonus = bonus + 1; }  // Holy Arms bounded Holy Weapon proxy
     if (UnitHasUserFlag(dfd, 1) == 1 && UnitHasUserFlag(atk, 20) != 1 && baseVal + bonus > 0) { bonus = bonus - 1; }  // Invisibility
-    // Ring of Might per-combat buff (+3/+3 when paid at StartCombat)
-    for (rk = 0; rk < 24; rk = rk + 1) {
-        if (MomRingCombatActive[rk] == 1 && MomRingCombatUnits[rk] == atk) {
-            bonus = bonus + 3;
-        }
-    }
     // Death Abyss/Arcanus combat scaling (long haul on top, stronger in Abyss/Dead)
     if (atk.owner >= 1 && atk.owner <= 30) {
         if (MomSphere[atk.owner] == 4) {
@@ -3813,7 +3806,6 @@ int_f mod_UnitRangedAttack(unit_t atk, unit_t dfd, int_t baseVal)
 {
     int_t bonus;
     int_t sph;
-    int_t rk;
     bonus = 0;
     // Barbarians (except Werewolves) never attack Death civ; Dark Queen & Death never fight.
     if (atk.owner == 0 && dfd.owner >= 1 && dfd.owner <= 30) {
@@ -3849,7 +3841,6 @@ int_f mod_UnitDefense(unit_t dfd, unit_t atk, int_t baseVal)
 {
     int_t bonus;
     int_t sph;
-    int_t rk;
     bonus = 0;
     sph = 0;
     if (atk.owner >= 0) {
@@ -3885,12 +3876,6 @@ int_f mod_UnitDefense(unit_t dfd, unit_t atk, int_t baseVal)
         if (UnitHasUserFlag(dfd, 31) == 1) { bonus = bonus + 5; }  // Righteousness
     }
     if (UnitHasUserFlag(dfd, 32) == 1) { bonus = bonus + 5; }  // Invulnerability
-    // Ring of Might per-combat buff (+3/+3 when paid at StartCombat)
-    for (rk = 0; rk < 24; rk = rk + 1) {
-        if (MomRingCombatActive[rk] == 1 && MomRingCombatUnits[rk] == dfd) {
-            bonus = bonus + 3;
-        }
-    }
     // Death Abyss/Arcanus combat scaling (long haul on top, stronger in Abyss/Dead)
     if (dfd.owner >= 1 && dfd.owner <= 30) {
         if (MomSphere[dfd.owner] == 4) {

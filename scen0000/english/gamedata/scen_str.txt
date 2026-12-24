@@ -20,7 +20,7 @@ MOM_MSG_BLESS_CHAOS		"Chaos magic floods your coffers with an unpredictable wind
 MOM_MSG_MAGIC_POWER		"Magic Power: {MomMagicCurDisp} / {MomMagicMaxDisp}  (+{MomMagicGenDisp} per turn)"
 
 # Interactive magic menu (hotkey 'j' -> keypress.cpp hook -> SLIC segment 'MagicMenu')
-MOM_MSG_MAGIC_MENU		"MAGIC STATUS\n\nMana: {MomMagicCurDisp} / {MomMagicMaxDisp}\nIncome {MomMagicGenDisp} - upkeep {MomUpkeepDisp} = {MomNetDisp} per turn\nSphere rung {MomRungDisp} of 5 - a summon costs {MomSummonCostDisp} mana\nPreparing: {MomPrepDisp} turn(s) left  (0 = nothing on the way)"
+MOM_MSG_MAGIC_MENU		"<g:MOM_SLIC_SPELLBOOK.tga>MAGIC STATUS\n\nMana: {MomMagicCurDisp} / {MomMagicMaxDisp}\nIncome {MomMagicGenDisp} - upkeep {MomUpkeepDisp} = {MomNetDisp} per turn\nSphere rung {MomRungDisp} of 5 - a summon costs {MomSummonCostDisp} mana\nPreparing: {MomPrepDisp} turn(s) left  (0 = nothing on the way)"
 # The 'Preparing' line REPLACED the standing "upkeep is charged per creature, by its
 # rung" note rather than being added under it, for the fixed-height reason below --
 # the rate is still discoverable from the Income/upkeep arithmetic on the line above.
@@ -107,10 +107,10 @@ MOM_MSG_BTN_WISHES		"Wishes"
 MOM_MSG_BTN_WISH_GOLD		"Riches"
 MOM_MSG_BTN_WISH_POWER		"Power"
 MOM_MSG_BTN_WISH_SERVANT		"Servant"
-MOM_MSG_ARTIFACTS		"ARTIFACTS\n\nYou bear the Lamp. It cannot be set down.\nBoon: your pool holds 250 instead of 200.\nBane: the thing inside drains {MomLampBaneDisp} mana each turn.\nWishes remaining: {MomLampWishesDisp} of 3."
+MOM_MSG_ARTIFACTS		"<g:MOM_SLIC_ARTIFACTS.tga>ARTIFACTS\n\nYou bear the Lamp. It cannot be set down.\nBoon: your pool holds 250 instead of 200.\nBane: the thing inside drains {MomLampBaneDisp} mana each turn.\nWishes remaining: {MomLampWishesDisp} of 3."
 MOM_MSG_NO_ARTIFACT		"ARTIFACTS\n\nYou bear no artifact.\n\nVessels are found, never built. One is freed wherever a genie falls."
 MOM_MSG_BTN_ITEMS		"Items"
-MOM_MSG_ITEMS		"ITEMS & VESSELS\n\nPotions and Scrolls auto-trigger in combat when stacked with your armies (Healing triggers only below 50% HP).\nWands fire 3 charges automatically across battles. Ring of Might grants +3/+3 while carried."
+MOM_MSG_ITEMS		"<g:MOM_SLIC_ITEMS.tga>ITEMS & VESSELS\n\nPotions heal below 50% HP (any unit). Wands fire N charges (Wizards/Casters only). Scrolls fire once. Rings (1/Age, 1/Hero, <=+3) stack sphere buffs on conquest."
 MOM_MSG_BTN_BACK		"Back"
 MOM_MSG_BTN_POTIONS		"Potions"
 MOM_MSG_BTN_SCROLLS_WANDS		"Scrolls & Wands"
@@ -225,11 +225,11 @@ MOM_MSG_CLOAK_OF_FEAR_DONE		"Cloak of Fear: each direct melee attack against thi
 MOM_MSG_WRAITH_FORM_DONE		"Wraith Form: walking units pay 50 movement points per otherwise-enterable overland tile; direct melee and ranged unit attacks cannot damage the target. It gains no movement types; protections from Walking-only spells remain unsupported. Upkeep: 3 mana per unit each owner turn; ends if unpaid; lost on reload. Mana left: {MomMagicCurDisp}."
 MOM_MSG_WALL_OF_FIRE_DONE		"Wall of Fire: the first incoming enemy land melee attack at this city deals 5 / attacker armor direct HP damage before its attack. Air/ranged attacks are unaffected. This one-tile proxy cannot reproduce the 4x4 town-proper boundary or Immolation Damage; teleport distinctions are incomplete. Upkeep: 2 mana per city each owner turn; ends if unpaid; lost on reload. Mana left: {MomMagicCurDisp}."
 MOM_MSG_ENCH_DONE		"Selected unit: Attack {MomStatOff0} -> {MomStatOff1}, Defense {MomStatDef0} -> {MomStatDef1}, Moves {MomStatMov0} -> {MomStatMov1}, Elite {MomStatElite}, Veteran {MomStatVet}. Mana left: {MomMagicCurDisp}."
-MOM_SPELLHUB_LIFE		"Life Spellbook\nThe light guides your path."
-MOM_SPELLHUB_NATURE		"Nature Spellbook\nThe wild answers your call."
-MOM_SPELLHUB_SORCERY		"Sorcery Spellbook\nKnowledge is the truest power."
-MOM_SPELLHUB_DEATH		"Death Spellbook\nThe grave holds no secrets from you."
-MOM_SPELLHUB_CHAOS		"Chaos Spellbook\nLet the world burn and be remade."
+MOM_SPELLHUB_LIFE		"<g:MOM_SLIC_HUB_LIFE.tga>Life Spellbook\nThe light guides your path."
+MOM_SPELLHUB_NATURE		"<g:MOM_SLIC_HUB_NATURE.tga>Nature Spellbook\nThe wild answers your call."
+MOM_SPELLHUB_SORCERY		"<g:MOM_SLIC_HUB_SORCERY.tga>Sorcery Spellbook\nKnowledge is the truest power."
+MOM_SPELLHUB_DEATH		"<g:MOM_SLIC_HUB_DEATH.tga>Death Spellbook\nThe grave holds no secrets from you."
+MOM_SPELLHUB_CHAOS		"<g:MOM_SLIC_HUB_CHAOS.tga>Chaos Spellbook\nLet the world burn and be remade."
 MOM_SPELLHUB_BTN_COMMON		"Common"
 MOM_SPELLHUB_BTN_UNCOMMON		"Uncommon"
 MOM_SPELLHUB_BTN_RARE		"Rare"

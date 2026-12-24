@@ -14,12 +14,26 @@ int_f MomSummonHeroUnit(int_t p, int_t heroUnitDB, location_t loc)
     int_t savedP;
     int_t i;
     int_t n;
+    int_t hAge;
+    int_t hTier;
+    int_t hIdx;
     unit_t u;
     location_t uLoc;
 
     if (p < 1 || p > 7) {
         return 0;
     }
+    hAge = GetPlayerAge(p);
+    hTier = 1;
+    if (hAge == 2) { hTier = 2; }
+    elseif (hAge == 3 || hAge == 4) { hTier = 3; }
+    elseif (hAge == 5 || hAge == 6) { hTier = 4; }
+    elseif (hAge >= 7) { hTier = 5; }
+    hIdx = (p - 1) * 5 + (hTier - 1);
+    if (MomHeroAgeBuilt[hIdx] != 0) {
+        return 0;
+    }
+    MomHeroAgeBuilt[hIdx] = 1;
     CreateUnitFull(p, heroUnitDB, loc, 100);
     MomHeroSummonCount[p] = MomHeroSummonCount[p] + 1;
 

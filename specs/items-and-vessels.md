@@ -9,10 +9,10 @@ description: 'Craftable items and discovered vessels (Lamps, Potions, Rings, Wan
 - :Consumable: is a 1-use :Vessel: (`MaxHP 10`) destroyed on activation (`KillUnit`).
 - :MultiCharge: is a multi-use :Vessel: (`MaxHP 30` = 3 charges) that loses `10` HP per use and is destroyed when HP reaches `0`.
 - :Lamp: is a discovered wildcard-wish :Vessel: (`UNIT_LAMP`). Never city-buildable; grants `3` minor wishes chosen at use time, then expires.
-- :Scroll: is a city-built :MultiCharge: :Vessel: (`MaxHP 30`, up to `3` charges) storing a researched combat spell (*Lightning*, *Fireball*), castable in combat at zero live mana cost and expiring when its last charge is spent.
-- :Wand: is a city-built :MultiCharge: offensive :Vessel: (`MaxHP 30`, up to `3` charges), storing *Fireballs* for combat and expiring when its last charge is spent.
-- :Potion: is a city-built :Consumable: tactical/stack buff (*Healing*, *Poison*, *Greek Fire*, *Torches*).
-- :Ring: is a city-built :MultiCharge: :Vessel: (`UNIT_RING_MIGHT`, `MaxHP 30`, up to `3` charges, global cap `1` unit), charged by city rebuilds and granting `+3/+3` in combat at a cost of `10` mana + `1` charge (`10` HP) per battle.
+- :Scroll: is a city-built :Consumable: :Vessel: (`MaxHP 10`, `1` charge, global cap `3` units) storing a single researched spell (*Lightning*, *Fireball*), usable by any unit in combat before vanishing, and lootable on conquest.
+- :Wand: is a city-built :MultiCharge: offensive :Vessel: (`MaxHP 30`, up to `3` charges, global cap `2` units), usable only by Wizards and Spellcasting Heroes (`MomIsSpellcaster`), and lootable on conquest.
+- :Potion: is a city-built :Consumable: tactical healing :Vessel: (`MaxHP 10`, global cap `5` units), usable by any unit in combat (`RunCombat` below 50% HP), and lootable on conquest.
+- :Ring: is a Highlander :MultiCharge: :Vessel: (`UNIT_RING_MIGHT`, `MaxHP 30`, up to `3` charges, `1` buildable per civ, originating-sphere tracked), usable only by Heroes (`MomIsHero`); Rings stack (`+3/+3` per Ring at `10` mana + `1` charge per combat) and transfer to the victor on conquest.
 
 ***requirements***
 

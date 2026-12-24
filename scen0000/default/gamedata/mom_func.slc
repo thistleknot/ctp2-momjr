@@ -533,9 +533,98 @@ int_t MomSummonCostDisp;     // price the summon arm quotes: 45 + 30*rung.
 
 int_t MomMagicShownTurn[31]; // per-round re-entry latch for the popup (flood safety)
 int_t MomMagicSchoolPct[31]; // per-turn multiplier as integer percent (M2); 0 read as 100
-unit_t MomRingCombatUnits[24];
-int_t MomRingCombatActive[24];
 int_t MomDKUsed[31];
 int_t MomVampUsed[31];
 int_t MomDeathStage;
 int_t MomDeathAbyssDelta;
+int_t MomRingAgeBuilt[155];
+int_t MomHeroAgeBuilt[155];
+unit_t MomRingOriginUnit[16];
+int_t MomRingOriginSphere[16];
+int_t MomRingOriginTier[16];
+unit_t MomRingCarrierHero[16];
+int_t MomRingCarrierSet[16];
+int_t MomRingMoveApplied[16];
+unit_t MomRingMoveHero[16];
+int_t MomRingActiveSlot[16];
+unit_t MomRingBuffHero[16];
+int_t MomRingBuffAtk[16];
+int_t MomRingBuffDef[16];
+int_t MomRingBuffHP[16];
+int_t MomRingSaveUsed[16];
+int_t MomRingScrollSaveUsed[16];
+
+int_f MomIsHero(unit_t u)
+{
+    if (!u.valid) { return 0; }
+    if (u.type == UnitDB(UNIT_HERO_AERIE_THE_ILLUSIONIST)
+    || u.type == UnitDB(UNIT_HERO_ALORRA_THE_ELVEN_ARCHER)
+    || u.type == UnitDB(UNIT_HERO_AUREUS_THE_GOLDEN_ONE)
+    || u.type == UnitDB(UNIT_HERO_B_SHAN_THE_DERVISH)
+    || u.type == UnitDB(UNIT_HERO_BAHGTRU_THE_ORC_WARRIOR)
+    || u.type == UnitDB(UNIT_HERO_BRAX_THE_DWARF)
+    || u.type == UnitDB(UNIT_HERO_DETH_STRYKE_THE_SWORDSMAN)
+    || u.type == UnitDB(UNIT_HERO_ELANA_THE_PRIESTESS)
+    || u.type == UnitDB(UNIT_HERO_FANG_THE_DRACONIAN)
+    || u.type == UnitDB(UNIT_HERO_GREYFAIRER_THE_DRUID)
+    || u.type == UnitDB(UNIT_HERO_GUNTHER_THE_BARBARIAN)
+    || u.type == UnitDB(UNIT_HERO_JAER_THE_WIND_MAGE)
+    || u.type == UnitDB(UNIT_HERO_MALLEUS_THE_MAGICIAN)
+    || u.type == UnitDB(UNIT_HERO_MARCUS_THE_RANGER)
+    || u.type == UnitDB(UNIT_HERO_MORGANA_THE_WITCH)
+    || u.type == UnitDB(UNIT_HERO_MORTU_THE_BLACK_KNIGHT)
+    || u.type == UnitDB(UNIT_HERO_MYSTIC_X_THE_UNKNOWN)
+    || u.type == UnitDB(UNIT_HERO_RAKIR_THE_BEASTMASTER)
+    || u.type == UnitDB(UNIT_HERO_RAVASHACK_THE_NECROMANCER)
+    || u.type == UnitDB(UNIT_HERO_REYWIND_THE_WARRIOR_MAGE)
+    || u.type == UnitDB(UNIT_HERO_ROLAND_THE_PALADIN)
+    || u.type == UnitDB(UNIT_HERO_SERENA_THE_HEALER)
+    || u.type == UnitDB(UNIT_HERO_SHALLA_THE_AMAZON)
+    || u.type == UnitDB(UNIT_HERO_SHIN_BO_THE_NINJA)
+    || u.type == UnitDB(UNIT_HERO_SHURI_THE_HUNTRESS)
+    || u.type == UnitDB(UNIT_HERO_SIR_HAROLD_THE_KNIGHT)
+    || u.type == UnitDB(UNIT_HERO_SPYDER_THE_ROGUE)
+    || u.type == UnitDB(UNIT_HERO_TAKI_THE_WAR_MONK)
+    || u.type == UnitDB(UNIT_HERO_THERIA_THE_THIEF)
+    || u.type == UnitDB(UNIT_HERO_TORIN_THE_CHOSEN)
+    || u.type == UnitDB(UNIT_HERO_TUMU_THE_ASSASSIN)
+    || u.type == UnitDB(UNIT_HERO_VALANA_THE_BARD)
+    || u.type == UnitDB(UNIT_HERO_WARRAX_THE_CHAOS_WARRIOR)
+    || u.type == UnitDB(UNIT_HERO_YRAMRAG_THE_WARLOCK)
+    || u.type == UnitDB(UNIT_HERO_ZALDRON_THE_SAGE)
+    || u.type == UnitDB(UNIT_VAMPIRE)
+    || u.type == UnitDB(UNIT_LICH)
+    || u.type == UnitDB(UNIT_DEATH_KNIGHT)) {
+        return 1;
+    }
+    return 0;
+}
+
+int_f MomIsSpellcaster(unit_t u)
+{
+    if (!u.valid) { return 0; }
+    if (u.type == UnitDB(UNIT_WARLOCK)
+    || u.type == UnitDB(UNIT_MAGE)
+    || u.type == UnitDB(UNIT_WAR_MAGE)
+    || u.type == UnitDB(UNIT_ARCH_MAGE)
+    || u.type == UnitDB(UNIT_PRIEST)
+    || u.type == UnitDB(UNIT_DRUID)
+    || u.type == UnitDB(UNIT_APPRENTICE)
+    || u.type == UnitDB(UNIT_HERO_AERIE_THE_ILLUSIONIST)
+    || u.type == UnitDB(UNIT_HERO_ELANA_THE_PRIESTESS)
+    || u.type == UnitDB(UNIT_HERO_GREYFAIRER_THE_DRUID)
+    || u.type == UnitDB(UNIT_HERO_JAER_THE_WIND_MAGE)
+    || u.type == UnitDB(UNIT_HERO_MALLEUS_THE_MAGICIAN)
+    || u.type == UnitDB(UNIT_HERO_MORGANA_THE_WITCH)
+    || u.type == UnitDB(UNIT_HERO_MYSTIC_X_THE_UNKNOWN)
+    || u.type == UnitDB(UNIT_HERO_RAVASHACK_THE_NECROMANCER)
+    || u.type == UnitDB(UNIT_HERO_REYWIND_THE_WARRIOR_MAGE)
+    || u.type == UnitDB(UNIT_HERO_SERENA_THE_HEALER)
+    || u.type == UnitDB(UNIT_HERO_VALANA_THE_BARD)
+    || u.type == UnitDB(UNIT_HERO_YRAMRAG_THE_WARLOCK)
+    || u.type == UnitDB(UNIT_HERO_ZALDRON_THE_SAGE)
+    || u.type == UnitDB(UNIT_LICH)) {
+        return 1;
+    }
+    return 0;
+}
