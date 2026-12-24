@@ -301,9 +301,7 @@ int_f mod_CanCityBuildUnit(city_t theCity, int_t theUnit)
     }
     if (theUnit == UnitDB(UNIT_POTION_TORCH) || theUnit == UnitDB(UNIT_INFERNAL_DEVICE)) {
         ptFound = 0;
-        if (CityCollectingGood(theCity, ResourceDB(TERRAIN_DESERT_GOOD_TWO)) > 0
-            || CityCollectingGood(theCity, ResourceDB(TERRAIN_TUNDRA_GOOD_TWO)) > 0
-            || CityCollectingGood(theCity, ResourceDB(TERRAIN_SWAMP_GOOD_ONE)) > 0) {
+        if (CityCollectingGood(theCity, ResourceDB(TERRAIN_SWAMP_GOOD_ONE)) > 0) {
             ptFound = 1;
         }
         if (ptFound == 0) {

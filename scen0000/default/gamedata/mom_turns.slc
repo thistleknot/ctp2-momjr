@@ -86,7 +86,7 @@ HandleEvent(BeginTurn) 'MomSphereTurnBlessings' post {
                 if (CityCollectingGood(sc, ResourceDB(TERRAIN_SWAMP_GOOD_FOUR)) > 0) {
                     MomPlayerHasNightshade[p] = 1;
                 }
-                if (CityCollectingGood(sc, ResourceDB(TERRAIN_DESERT_GOOD_TWO)) > 0 || CityCollectingGood(sc, ResourceDB(TERRAIN_TUNDRA_GOOD_TWO)) > 0 || CityCollectingGood(sc, ResourceDB(TERRAIN_SWAMP_GOOD_ONE)) > 0) {
+                if (CityCollectingGood(sc, ResourceDB(TERRAIN_SWAMP_GOOD_ONE)) > 0) {
                     MomPlayerHasPitch[p] = 1;
                 }
                 if (CityCollectingGood(sc, ResourceDB(TERRAIN_FOREST_GOOD_THREE)) > 0) {

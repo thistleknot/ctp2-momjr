@@ -53,13 +53,13 @@ TERRAIN_DESERT_GOOD_ONE {
    Icon ICON_GOOD_DESERT_ONE
 }
 
-# Oil #5
+# Sunstone #5 (desert trade gem)
 TERRAIN_DESERT_GOOD_TWO {
    SpriteID 16
    Sound SOUND_ID_OIL
-   Gold 10
+   Gold 15
    Food 0
-   Production 15
+   Production 10
    Probability 0.25
    Icon ICON_GOOD_DESERT_TWO
 }
@@ -405,7 +405,7 @@ TERRAIN_TUNDRA_GOOD_ONE {
    Icon ICON_GOOD_TUNDRA_ONE
 }
 
-# Oil
+# Amber (tundra trade resin)
 TERRAIN_TUNDRA_GOOD_TWO {
   SpriteID 16
   Sound SOUND_ID_OIL

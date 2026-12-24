@@ -3,63 +3,54 @@
   "civ": "nature",
   "turns_advanced": 201,
   "target_turns": 200,
-  "log_bytes": 102991828,
-  "begin_turn_city_lines": 16699,
+  "log_bytes": 101385794,
+  "begin_turn_city_lines": 15926,
   "magic_slic_events": 0,
   "slic_errors": 0,
-  "asserts_distinct": 4,
-  "asserts_total": 5147,
+  "asserts_distinct": 5,
+  "asserts_total": 5269,
   "asserts_top": [
     [
       "c3debug.cpp@309 : Assertion (insert_ok) Failed in File:H:\\Games\\civctp2-test-agg\\ctp2_code\\ai\\CityManagement\\Governor.cp",
-      2807
+      2735
     ],
     [
       "c3debug.cpp@309 : Assertion (strategy.HasFlankerUnitList()) Failed in File:H:\\Games\\civctp2-test-agg\\ctp2_code\\ai\\CityMa",
-      2263
+      2413
     ],
     [
       "c3debug.cpp@309 : Assertion (cheapindex >= 0) Failed in File:H:\\Games\\civctp2-test-agg\\ctp2_code\\gs\\gameobj\\Player.cpp, ",
-      76
+      78
+    ],
+    [
+      "c3debug.cpp@309 : Assertion (g_theUnitDB->Get(best_unit_type)->HasCargoData()) Failed in File:H:\\Games\\civctp2-test-agg\\",
+      42
     ],
     [
       "c3debug.cpp@309 : Assertion (entry_pos < MAX_ENTRY - 6) Failed in File:H:\\Games\\civctp2-test-agg\\ctp2_code\\ui\\interface\\",
       1
     ]
   ],
-  "visual_diff_px": 20556,
+  "visual_diff_px": 20535,
   "stalled": false,
   "exited_early": false,
   "player_cities": {
     "0": [
-      "Arcanus",
-      "Crystal",
-      "Glimmergate",
-      "Tempest",
-      "Voidwatch",
-      "Windspire",
-      "Yssindra"
+      "Leafwarden",
+      "Vandals"
     ],
     "1": [
       "Stonecircle"
     ],
     "2": [
       "Alzur",
-      "Alzur1",
       "Arcane",
-      "Arcanus",
       "Cloudspire",
-      "Cloudspire1",
       "Crystal",
       "Ethereal",
-      "Glimmergate",
-      "Mirrorhold",
       "Myrror",
-      "Prismhaven",
       "Stormreach",
-      "Stormreach1",
       "Tempest",
-      "Voidwatch",
       "Windspire",
       "Yssindra"
     ],
@@ -72,54 +63,62 @@
       "Hellrock"
     ],
     "5": [
-      "Arcanus",
-      "Darkstone",
-      "Duskwall",
+      "Crystal",
+      "Dawn",
       "Eudoria",
-      "Glimmergate",
-      "Grimhold",
-      "Silvermere"
+      "Golden",
+      "Leafwarden",
+      "Lightborn",
+      "Meadowgate",
+      "Silvermere",
+      "Sunrise",
+      "Sylvan",
+      "Thornhaven",
+      "Vandals",
+      "Verdant"
     ]
   },
   "player_city_turns": {
-    "0": 1782,
-    "1": 1131,
-    "2": 6705,
-    "3": 1264,
-    "4": 2096,
-    "5": 3721
+    "0": 478,
+    "1": 1206,
+    "2": 3802,
+    "3": 2342,
+    "4": 2334,
+    "5": 5764
   },
   "end_cities": {
-    "0": [
-      "Voidwatch",
-      "Windspire",
-      "Yssindra"
-    ],
     "1": [
       "Stonecircle"
     ],
     "2": [
       "Alzur",
-      "Alzur1",
+      "Arcane",
       "Cloudspire",
-      "Cloudspire1",
-      "Crystal",
-      "Mirrorhold",
+      "Ethereal",
+      "Myrror",
       "Stormreach",
-      "Stormreach1",
-      "Tempest"
+      "Tempest",
+      "Windspire",
+      "Yssindra"
+    ],
+    "3": [
+      "Duskwall",
+      "Grimhold"
     ],
     "4": [
+      "Darkstone",
       "Hellrock"
     ],
     "5": [
-      "Arcanus",
-      "Darkstone",
-      "Duskwall",
+      "Dawn",
       "Eudoria",
-      "Glimmergate",
-      "Grimhold",
-      "Silvermere"
+      "Golden",
+      "Leafwarden",
+      "Lightborn",
+      "Meadowgate",
+      "Silvermere",
+      "Sunrise",
+      "Thornhaven"
     ]
   },
   "passed": true

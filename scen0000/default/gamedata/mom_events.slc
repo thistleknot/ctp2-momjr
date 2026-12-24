@@ -571,6 +571,20 @@ HandleEvent(BeginTurn) 'MomEnchantDiplomacyAndVolcanoTick' post {
     location_t rLoc;
     int_t rDir;
     int_t roll;
+    int_t ax;
+    int_t ay;
+    int_t ad;
+    int_t aSeeded;
+    int_t aType;
+    int_t nType;
+    int_t hasMtn;
+    int_t hasFor;
+    int_t hasDes;
+    int_t hasGrass;
+    int_t hasDead;
+    location_t aLoc;
+    location_t nLoc;
+    city_t aCity;
 
     p = player[0];
     if (p >= 1 && p <= 5) {
@@ -587,9 +601,53 @@ HandleEvent(BeginTurn) 'MomEnchantDiplomacyAndVolcanoTick' post {
     }
 
 int_t MomMajorWishTriggered;
+int_t MomAdjacencySeeded;
 
     // Volcanoes_To_Mountains: 2%/turn chance per tracked volcano; Abyss Day/Night & 3-Civ Major Wish
     if (p == 1) {
+        if (MomAdjacencySeeded == 0 && GetMapWidth() > 0 && GetMapHeight() > 0) {
+            MomAdjacencySeeded = 1;
+            aSeeded = 0;
+            for (ax = 2; ax < GetMapWidth() && aSeeded < 24; ax = ax + 4) {
+                for (ay = 2; ay < GetMapHeight() && aSeeded < 24; ay = ay + 4) {
+                    MakeLocation(aLoc, ax, ay);
+                    if (!IsWater(aLoc) && !GetCityByLocation(aLoc, aCity)) {
+                        aType = TerrainType(aLoc);
+                        hasMtn = 0;
+                        hasFor = 0;
+                        hasDes = 0;
+                        hasGrass = 0;
+                        hasDead = 0;
+                        for (ad = 0; ad < 8; ad = ad + 1) {
+                            if (GetNeighbor(aLoc, ad, nLoc)) {
+                                nType = TerrainType(nLoc);
+                                if (nType == 8) { hasMtn = 1; }
+                                if (nType == 0) { hasFor = 1; }
+                                if (nType == 5) { hasDes = 1; }
+                                if (nType == 4 || nType == 1) { hasGrass = 1; }
+                                if (nType == 17) { hasDead = 1; }
+                            }
+                        }
+                        if (aType == 6 && hasDead == 1) {
+                            PlantSpecificGood(aLoc, 4);
+                            aSeeded = aSeeded + 1;
+                        } elseif (aType == 6 && (hasGrass == 1 || hasDes == 1)) {
+                            PlantSpecificGood(aLoc, 1);
+                            aSeeded = aSeeded + 1;
+                        } elseif (aType == 9 && hasMtn == 1 && hasFor == 1) {
+                            PlantSpecificGood(aLoc, 4);
+                            aSeeded = aSeeded + 1;
+                        } elseif (aType == 18 && hasMtn == 1) {
+                            PlantSpecificGood(aLoc, 1);
+                            aSeeded = aSeeded + 1;
+                        } elseif (aType == 0 && hasGrass == 1) {
+                            PlantSpecificGood(aLoc, 3);
+                            aSeeded = aSeeded + 1;
+                        }
+                    }
+                }
+            }
+        }
         age1 = GetPlayerAge(1);
         rnd = GetCurrentRound();
         nextNight = 0;

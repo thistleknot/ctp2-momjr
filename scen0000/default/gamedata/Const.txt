@@ -21,9 +21,9 @@
 # - Added MAX_MATCH_LIST_CYCLES
 # - Added MIN_TURNS_BETWEEN_REVOLT
 # - Set back CARAVAN_COEF devision by 10 is now done inside the executable.
-#   - May 7th 2005 Martin Gühmann
-# - Made the meridians symetrical. (29-Oct-2007 Martin Gühmann)
-# - Increase the city is watchful period to 7 turns. (06-Sep-2008 Martin Gühmann)
+#   - May 7th 2005 Martin GÃ¼hmann
+# - Made the meridians symetrical. (29-Oct-2007 Martin GÃ¼hmann)
+# - Increase the city is watchful period to 7 turns. (06-Sep-2008 Martin GÃ¼hmann)
 #
 #----------------------------------------------------------------------------
 
@@ -73,8 +73,8 @@ DESERTWET  0
 
 FORESTDRY 15
 GRASSDRY  30
-PLAINSDRY 50
-DESERTDRY  5
+PLAINSDRY 53
+DESERTDRY  2
 # This leaves 0 for swamp.
 
 # The warm/cold slider on the custommap screen uses these values.
@@ -93,7 +93,7 @@ RICHNESSFEWGOODS         25
 RIVERCELLWIDTHFEWGOODS   25
 RIVERCELLHEIGHTFEWGOODS  25
 
-RICHNESSMANYGOODS        75
+RICHNESSMANYGOODS        85
 RIVERCELLWIDTHMANYGOODS   5
 RIVERCELLHEIGHTMANYGOODS  5
 
@@ -110,10 +110,10 @@ PERCENT_VOLCANO  1   # percent of deep sea floor with volcanos
 PERCENT_TRENCH  40   # percent chance that a trench is seeded - then it spreads automatically
 
 # Swamps are placed at humidity levels above what forest works out to.
-PERCENT_FOREST 20
+PERCENT_FOREST 23
 PERCENT_GRASS  40
-PERCENT_PLAINS 25
-PERCENT_DESERT 10
+PERCENT_PLAINS 29
+PERCENT_DESERT 3
 PERCENT_WHITE  20
 PERCENT_BROWN  20
 TEMPERATURE_RANGE_ADJUST 60 # Adjust the temperature height map by negative this amount at the
@@ -127,7 +127,7 @@ RIVER_LENGTH      20   # average river length
 RIVER_CELL_WIDTH   4   # Size of cells to be searched for river starts
 RIVER_CELL_HEIGHT  4   # (highest point in each cell)
 
-RICHNESS 50 # density of special goods in the world
+RICHNESS 68 # density of special goods in the world
 
 CHANCE_LOST_AT_SEA 30 # chance of a unit being lost at sea
 VETERAN_COEF 50  #percent improvement in attack and defense of vetern units

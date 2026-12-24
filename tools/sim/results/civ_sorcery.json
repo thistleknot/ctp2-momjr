@@ -3,41 +3,34 @@
   "civ": "sorcery",
   "turns_advanced": 200,
   "target_turns": 200,
-  "log_bytes": 101233350,
-  "begin_turn_city_lines": 16134,
+  "log_bytes": 106088256,
+  "begin_turn_city_lines": 25404,
   "magic_slic_events": 0,
   "slic_errors": 0,
-  "asserts_distinct": 5,
-  "asserts_total": 4162,
+  "asserts_distinct": 4,
+  "asserts_total": 5464,
   "asserts_top": [
     [
-      "c3debug.cpp@309 : Assertion (strategy.HasFlankerUnitList()) Failed in File:H:\\Games\\civctp2-test-agg\\ctp2_code\\ai\\CityMa",
-      2411
+      "c3debug.cpp@309 : Assertion (insert_ok) Failed in File:H:\\Games\\civctp2-test-agg\\ctp2_code\\ai\\CityManagement\\Governor.cp",
+      2966
     ],
     [
-      "c3debug.cpp@309 : Assertion (insert_ok) Failed in File:H:\\Games\\civctp2-test-agg\\ctp2_code\\ai\\CityManagement\\Governor.cp",
-      1555
+      "c3debug.cpp@309 : Assertion (strategy.HasFlankerUnitList()) Failed in File:H:\\Games\\civctp2-test-agg\\ctp2_code\\ai\\CityMa",
+      2401
     ],
     [
       "c3debug.cpp@309 : Assertion (cheapindex >= 0) Failed in File:H:\\Games\\civctp2-test-agg\\ctp2_code\\gs\\gameobj\\Player.cpp, ",
-      130
-    ],
-    [
-      "c3debug.cpp@309 : Assertion (g_theUnitDB->Get(best_unit_type)->HasCargoData()) Failed in File:H:\\Games\\civctp2-test-agg\\",
-      65
+      96
     ],
     [
       "c3debug.cpp@309 : Assertion (entry_pos < MAX_ENTRY - 6) Failed in File:H:\\Games\\civctp2-test-agg\\ctp2_code\\ui\\interface\\",
       1
     ]
   ],
-  "visual_diff_px": 20341,
+  "visual_diff_px": 106039,
   "stalled": false,
   "exited_early": false,
   "player_cities": {
-    "0": [
-      "Flamewall"
-    ],
     "1": [
       "Alzur"
     ],
@@ -47,24 +40,47 @@
       "Deepwood",
       "Ferndale",
       "Glenwatch",
-      "Harvestmoor",
       "Mossvale",
       "Roothold",
       "Rushwater",
       "Stonecircle"
     ],
     "3": [
+      "Ashbury",
+      "Ashbury1",
+      "Bonewatch",
+      "Coldveil",
+      "Darkrest",
+      "Deathknell",
+      "Deathknell1",
       "Duskwall",
-      "Grimhold"
+      "Duskwall1",
+      "Dustfall",
+      "Gravemoor",
+      "Grimhold",
+      "Grimhold1",
+      "Nighthold",
+      "Nighthold1",
+      "Pale",
+      "Shadowmere",
+      "Soulgate",
+      "Soulgate1",
+      "Tombgate",
+      "Tombgate1",
+      "Wraithport"
     ],
     "4": [
       "Ashguard",
+      "Ashhold",
+      "Blazewatch",
       "Cinder",
       "Cinderfield",
       "Darkstone",
+      "Embermoor",
       "Flamewall",
       "Hellrock",
-      "Sunrise"
+      "Ragegate",
+      "Scorchport"
     ],
     "5": [
       "Crystal",
@@ -72,27 +88,21 @@
       "Eudoria",
       "Golden",
       "Leafwarden",
-      "Lightborn",
       "Meadowgate",
       "Silvermere",
       "Sunrise",
-      "Sylvan",
       "Thornhaven",
       "Verdant"
     ]
   },
   "player_city_turns": {
-    "0": 46,
-    "1": 1205,
-    "2": 4540,
-    "3": 2358,
-    "4": 2890,
-    "5": 5095
+    "1": 1200,
+    "2": 6669,
+    "3": 7251,
+    "4": 3395,
+    "5": 6889
   },
   "end_cities": {
-    "0": [
-      "Flamewall"
-    ],
     "1": [
       "Alzur"
     ],
@@ -102,32 +112,43 @@
       "Deepwood",
       "Ferndale",
       "Glenwatch",
-      "Harvestmoor",
       "Mossvale",
+      "Roothold",
       "Rushwater",
       "Stonecircle"
     ],
     "3": [
+      "Ashbury",
+      "Deathknell",
       "Duskwall",
-      "Grimhold"
+      "Dustfall",
+      "Grimhold",
+      "Nighthold",
+      "Nighthold1",
+      "Soulgate1",
+      "Tombgate",
+      "Tombgate1"
     ],
     "4": [
       "Ashguard",
+      "Ashhold",
+      "Blazewatch",
       "Cinder",
       "Cinderfield",
       "Darkstone",
-      "Flamewall",
+      "Embermoor",
       "Hellrock",
-      "Sunrise"
+      "Ragegate",
+      "Scorchport"
     ],
     "5": [
       "Crystal",
+      "Dawn",
       "Eudoria",
-      "Leafwarden",
-      "Lightborn",
+      "Golden",
       "Meadowgate",
       "Silvermere",
-      "Sylvan",
+      "Sunrise",
       "Thornhaven",
       "Verdant"
     ]
