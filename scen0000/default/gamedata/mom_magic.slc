@@ -90,6 +90,19 @@ int_f MomRecalcMagicPerTurn(int_t mp_1)
         pct = 100;
     }
     gen = gen * pct / 100;
+    if (mp_1 >= 1 && mp_1 <= 7) {
+        if (MomSphere[mp_1] == 4) {
+            gen = gen + MomDeathAbyssDelta;
+            if (MomDeathStage == 0) {
+                gen = gen * 85 / 100;
+            } elseif (MomDeathStage >= 2) {
+                gen = gen * 120 / 100;
+            }
+            if (gen < 5) {
+                gen = 5;
+            }
+        }
+    }
 
     // ---------------------------------------------------------------------
     // UPKEEP (2026-08-01) -- the deduction half of "tally - upkeep".

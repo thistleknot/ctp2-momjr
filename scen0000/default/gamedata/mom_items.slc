@@ -4,33 +4,30 @@
 // SPEC: specs/items-and-vessels.md.
 // ===========================================================================
 
-unit_t MomRingBuffUnit[64];
-int_t MomRingExpOff[64];
-int_t MomRingExpDef[64];
-
-// Snap multi-charge Wand HP down to a multiple of 10 on BeginTurn so city/tile
-// healing never restores spent charges, and maintain persistent Ring of Might
-// +3/+3 stack aura turn-over-turn (and across save/reload).
+// Snap multi-charge Wand/Scroll/Ring HP down to a multiple of 10 on BeginTurn so
+// city/tile healing never restores spent charges, and clear any stale Ring combat buffer.
 HandleEvent(BeginTurn) 'MomItemChargeClamp' post {
     int_t p;
     int_t i;
-    int_t j;
     int_t k;
     int_t n;
     int_t curHP;
     int_t rem;
-    int_t hasRing;
-    int_t alreadyTracked;
-    int_t freeSlot;
     unit_t u;
-    unit_t r;
+
+    for (k = 0; k < 24; k = k + 1) {
+        MomRingCombatActive[k] = 0;
+    }
 
     p = player[0];
-    if (p >= 1 && p <= 5) {
+    if (p >= 1 && p <= 7) {
         n = player[0].units;
         for (i = 0; i < n; i = i + 1) {
             GetUnitByIndex(p, i, u);
-            if (u.valid && (u.type == UnitDB(UNIT_WAND_FIREBALLS) || u.type == UnitDB(UNIT_SCROLL_FIREBALL) || u.type == UnitDB(UNIT_SCROLL_LIGHTNING))) {
+            if (u.valid && (u.type == UnitDB(UNIT_WAND_FIREBALLS)
+                || u.type == UnitDB(UNIT_SCROLL_FIREBALL)
+                || u.type == UnitDB(UNIT_SCROLL_LIGHTNING)
+                || u.type == UnitDB(UNIT_RING_MIGHT))) {
                 curHP = u.hp;
                 rem = curHP - ((curHP / 10) * 10);
                 if (rem > 0) {
@@ -38,80 +35,13 @@ HandleEvent(BeginTurn) 'MomItemChargeClamp' post {
                 }
             }
         }
-
-        // Reconcile tracked Ring-buffed units (remove aura if separated from Ring,
-        // or re-apply if save/load cleared non-persistent PR #470 modifiers).
-        for (k = 0; k < 64; k = k + 1) {
-            if (MomRingExpOff[k] > 0) {
-                u = MomRingBuffUnit[k];
-                if (!u.valid) {
-                    MomRingExpOff[k] = 0;
-                    MomRingExpDef[k] = 0;
-                } elseif (u.owner == p) {
-                    hasRing = 0;
-                    for (j = 0; j < n && hasRing == 0; j = j + 1) {
-                        GetUnitByIndex(p, j, r);
-                        if (r.valid && r.type == UnitDB(UNIT_RING_MIGHT) && r.location == u.location) {
-                            hasRing = 1;
-                        }
-                    }
-                    if (GetUnitOffense(u) < MomRingExpOff[k]) {
-                        if (hasRing == 1) {
-                            ModifyUnitStat(u, 0, 3);
-                            ModifyUnitStat(u, 1, 3);
-                            MomRingExpOff[k] = GetUnitOffense(u);
-                            MomRingExpDef[k] = GetUnitDefense(u);
-                        } else {
-                            MomRingExpOff[k] = 0;
-                            MomRingExpDef[k] = 0;
-                        }
-                    } elseif (hasRing == 0) {
-                        ModifyUnitStat(u, 0, -3);
-                        ModifyUnitStat(u, 1, -3);
-                        MomRingExpOff[k] = 0;
-                        MomRingExpDef[k] = 0;
-                    }
-                }
-            }
-        }
-
-        // Apply Ring of Might +3/+3 aura to any unbuffed ally stacked with a Ring.
-        for (i = 0; i < n; i = i + 1) {
-            GetUnitByIndex(p, i, u);
-            if (u.valid && u.type != UnitDB(UNIT_RING_MIGHT)) {
-                hasRing = 0;
-                for (j = 0; j < n && hasRing == 0; j = j + 1) {
-                    GetUnitByIndex(p, j, r);
-                    if (r.valid && r.type == UnitDB(UNIT_RING_MIGHT) && r.location == u.location) {
-                        hasRing = 1;
-                    }
-                }
-                if (hasRing == 1) {
-                    alreadyTracked = 0;
-                    freeSlot = -1;
-                    for (k = 0; k < 64; k = k + 1) {
-                        if (MomRingExpOff[k] > 0 && MomRingBuffUnit[k] == u) {
-                            alreadyTracked = 1;
-                        } elseif (MomRingExpOff[k] == 0 && freeSlot < 0) {
-                            freeSlot = k;
-                        }
-                    }
-                    if (alreadyTracked == 0 && freeSlot >= 0) {
-                        ModifyUnitStat(u, 0, 3);
-                        ModifyUnitStat(u, 1, 3);
-                        MomRingBuffUnit[freeSlot] = u;
-                        MomRingExpOff[freeSlot] = GetUnitOffense(u);
-                        MomRingExpDef[freeSlot] = GetUnitDefense(u);
-                    }
-                }
-            }
-        }
     }
 }
 
-// City-built vessel charge stacking: only 1 Wand/Scroll of each type per city;
-// first build starts at 1 charge (10 HP) and rebuilding the same item in a city
-// holding one adds +1 charge (+10 HP, up to MaxHP 30 = 3 charges) and removes the duplicate.
+// City-built vessel charge stacking + multi-city cap guard:
+// Only 1 Wand/Scroll/Ring of each type per city; first build starts at 1 charge (10 HP)
+// and rebuilding the same item in a city holding one adds +1 charge (+10 HP, max 30 HP)
+// and removes the duplicate. Global caps: Scrolls<=3, Wands<=2, Rings<=1, Potions<=5.
 HandleEvent(CreateUnit) 'MomItemBuildCharge' post {
     unit_t createdUnit;
     unit_t other;
@@ -121,16 +51,34 @@ HandleEvent(CreateUnit) 'MomItemBuildCharge' post {
     int_t i;
     int_t merged;
     int_t curHP;
+    int_t overCap;
 
     createdUnit = unit[0];
     if (!createdUnit.valid) { return CONTINUE; }
-    if (createdUnit.type != UnitDB(UNIT_WAND_FIREBALLS)
-        && createdUnit.type != UnitDB(UNIT_SCROLL_FIREBALL)
-        && createdUnit.type != UnitDB(UNIT_SCROLL_LIGHTNING)) {
-        return CONTINUE;
-    }
     sp = createdUnit.owner;
     if (sp < 1 || sp > 30) { return CONTINUE; }
+
+    // Potion multi-city race cap guard (<= 5 total)
+    if (createdUnit.type == UnitDB(UNIT_POTION_HEALING)
+        || createdUnit.type == UnitDB(UNIT_POTION_POISON)
+        || createdUnit.type == UnitDB(UNIT_POTION_GREEK_FIRE)
+        || createdUnit.type == UnitDB(UNIT_POTION_TORCH)) {
+        if (UnitCount(sp, UnitDB(UNIT_POTION_HEALING))
+            + UnitCount(sp, UnitDB(UNIT_POTION_POISON))
+            + UnitCount(sp, UnitDB(UNIT_POTION_GREEK_FIRE))
+            + UnitCount(sp, UnitDB(UNIT_POTION_TORCH)) > 5) {
+            KillUnit(createdUnit);
+            AddGold(sp, 50);
+        }
+        return CONTINUE;
+    }
+
+    if (createdUnit.type != UnitDB(UNIT_WAND_FIREBALLS)
+        && createdUnit.type != UnitDB(UNIT_SCROLL_FIREBALL)
+        && createdUnit.type != UnitDB(UNIT_SCROLL_LIGHTNING)
+        && createdUnit.type != UnitDB(UNIT_RING_MIGHT)) {
+        return CONTINUE;
+    }
 
     loc = createdUnit.location;
     cnt = GetUnitsAtLocation(loc);
@@ -146,9 +94,22 @@ HandleEvent(CreateUnit) 'MomItemBuildCharge' post {
         }
     }
     if (merged == 0) {
-        curHP = GetUnitHP(createdUnit);
-        if (curHP > 10) {
-            DamageUnit(createdUnit, curHP - 10);
+        overCap = 0;
+        if (createdUnit.type == UnitDB(UNIT_SCROLL_FIREBALL) || createdUnit.type == UnitDB(UNIT_SCROLL_LIGHTNING)) {
+            if (UnitCount(sp, UnitDB(UNIT_SCROLL_FIREBALL)) + UnitCount(sp, UnitDB(UNIT_SCROLL_LIGHTNING)) > 3) { overCap = 1; }
+        } elseif (createdUnit.type == UnitDB(UNIT_WAND_FIREBALLS)) {
+            if (UnitCount(sp, UnitDB(UNIT_WAND_FIREBALLS)) > 2) { overCap = 1; }
+        } elseif (createdUnit.type == UnitDB(UNIT_RING_MIGHT)) {
+            if (UnitCount(sp, UnitDB(UNIT_RING_MIGHT)) > 1) { overCap = 1; }
+        }
+        if (overCap == 1) {
+            KillUnit(createdUnit);
+            AddGold(sp, 50);
+        } else {
+            curHP = GetUnitHP(createdUnit);
+            if (curHP > 10) {
+                DamageUnit(createdUnit, curHP - 10);
+            }
         }
     }
 }
@@ -166,11 +127,73 @@ HandleEvent(StartCombat) 'MomItemCombatEngage' pre {
     unit_t usedItem;
     int_t foundTarget;
 
+    int_t rk;
+    int_t rOwner;
+    int_t rPaidAtk;
+    int_t rPaidDef;
+    unit_t allyU;
+
+    for (rk = 0; rk < 24; rk = rk + 1) {
+        MomRingCombatActive[rk] = 0;
+    }
+    rPaidAtk = 0;
+    rPaidDef = 0;
+
     defLoc = location[0];
     if (ArmyIsValid(army[0])) {
         atkArmy = army[0];
         aCount = atkArmy.size;
         dCount = GetUnitsAtLocation(defLoc);
+
+        // Attacker Ring of Might: spend 10 mana + 1 charge (10 HP) once per combat for +3/+3.
+        for (i = aCount - 1; i >= 0 && rPaidAtk == 0; i = i - 1) {
+            GetUnitFromArmy(atkArmy, i, u);
+            if (u.valid && u.type == UnitDB(UNIT_RING_MIGHT) && GetUnitHP(u) >= 10) {
+                rOwner = u.owner;
+                if (rOwner >= 1 && rOwner <= 30 && MomMagicCur[rOwner] >= 10) {
+                    MomMagicCur[rOwner] = MomMagicCur[rOwner] - 10;
+                    if (IsHumanPlayer(rOwner)) { MomMagicCurDisp = MomMagicCur[rOwner]; }
+                    if (GetUnitHP(u) <= 10) {
+                        KillUnit(u);
+                    } else {
+                        DamageUnit(u, 10);
+                    }
+                    rPaidAtk = 1;
+                    for (j = 0; j < aCount && j < 12; j = j + 1) {
+                        GetUnitFromArmy(atkArmy, j, allyU);
+                        if (allyU.valid && allyU.type != UnitDB(UNIT_RING_MIGHT)) {
+                            MomRingCombatUnits[j] = allyU;
+                            MomRingCombatActive[j] = 1;
+                        }
+                    }
+                }
+            }
+        }
+
+        // Defender Ring of Might: spend 10 mana + 1 charge (10 HP) once per combat for +3/+3.
+        for (j = dCount - 1; j >= 0 && rPaidDef == 0; j = j - 1) {
+            GetUnitFromCell(defLoc, j, u);
+            if (u.valid && u.type == UnitDB(UNIT_RING_MIGHT) && GetUnitHP(u) >= 10) {
+                rOwner = u.owner;
+                if (rOwner >= 1 && rOwner <= 30 && MomMagicCur[rOwner] >= 10) {
+                    MomMagicCur[rOwner] = MomMagicCur[rOwner] - 10;
+                    if (IsHumanPlayer(rOwner)) { MomMagicCurDisp = MomMagicCur[rOwner]; }
+                    if (GetUnitHP(u) <= 10) {
+                        KillUnit(u);
+                    } else {
+                        DamageUnit(u, 10);
+                    }
+                    rPaidDef = 1;
+                    for (i = 0; i < dCount && i < 12; i = i + 1) {
+                        GetUnitFromCell(defLoc, i, allyU);
+                        if (allyU.valid && allyU.type != UnitDB(UNIT_RING_MIGHT)) {
+                            MomRingCombatUnits[12 + i] = allyU;
+                            MomRingCombatActive[12 + i] = 1;
+                        }
+                    }
+                }
+            }
+        }
 
         // Attacker offensive items -> first valid defender at defLoc.
         foundTarget = 0;
@@ -270,6 +293,13 @@ HandleEvent(StartCombat) 'MomItemCombatEngage' pre {
                 }
             }
         }
+    }
+}
+
+HandleEvent(BattleAftermath) 'MomRingCombatClear' post {
+    int_t rk;
+    for (rk = 0; rk < 24; rk = rk + 1) {
+        MomRingCombatActive[rk] = 0;
     }
 }
 
@@ -376,12 +406,7 @@ alertbox 'MomMsgItems' {
         int_t r_i;
         int_t r_n;
         int_t r_found;
-        int_t r_k;
-        int_t r_tracked;
-        int_t r_free;
         unit_t r_u;
-        unit_t r_ally;
-        location_t r_loc;
         Kill();
         r_found = 0;
         player[0] = g.player;
@@ -390,33 +415,11 @@ alertbox 'MomMsgItems' {
             GetUnitByIndex(g.player, r_i, r_u);
             if (r_u.valid && r_u.type == UnitDB(UNIT_RING_MIGHT)) {
                 r_found = 1;
-                r_loc = r_u.location;
             }
         }
         if (r_found == 0) {
             Message(g.player, 'MomMsgItemNone');
         } else {
-            for (r_i = 0; r_i < r_n; r_i = r_i + 1) {
-                GetUnitByIndex(g.player, r_i, r_ally);
-                if (r_ally.valid && r_ally.location == r_loc && r_ally.type != UnitDB(UNIT_RING_MIGHT)) {
-                    r_tracked = 0;
-                    r_free = -1;
-                    for (r_k = 0; r_k < 64; r_k = r_k + 1) {
-                        if (MomRingExpOff[r_k] > 0 && MomRingBuffUnit[r_k] == r_ally) {
-                            r_tracked = 1;
-                        } elseif (MomRingExpOff[r_k] == 0 && r_free < 0) {
-                            r_free = r_k;
-                        }
-                    }
-                    if (r_tracked == 0 && r_free >= 0) {
-                        ModifyUnitStat(r_ally, 0, 3);
-                        ModifyUnitStat(r_ally, 1, 3);
-                        MomRingBuffUnit[r_free] = r_ally;
-                        MomRingExpOff[r_free] = GetUnitOffense(r_ally);
-                        MomRingExpDef[r_free] = GetUnitDefense(r_ally);
-                    }
-                }
-            }
             Message(g.player, 'MomMsgItemUsed');
         }
     }
@@ -691,7 +694,11 @@ messagebox 'MomTargetScrollFireball' {
         GetUnitByIndex(p, i, u);
         if (u.type == UnitDB(UNIT_SCROLL_FIREBALL)) {
             found = 1;
-            KillUnit(u);
+            if (u.hp <= 10) {
+                KillUnit(u);
+            } else {
+                DamageUnit(u, 10);
+            }
         }
     }
     Text(ID_MOM_MSG_ITEM_HIT);
@@ -712,7 +719,11 @@ messagebox 'MomTargetScrollLightning' {
         GetUnitByIndex(p, i, u);
         if (u.type == UnitDB(UNIT_SCROLL_LIGHTNING)) {
             found = 1;
-            KillUnit(u);
+            if (u.hp <= 10) {
+                KillUnit(u);
+            } else {
+                DamageUnit(u, 10);
+            }
         }
     }
     Text(ID_MOM_MSG_ITEM_HIT);

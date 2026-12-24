@@ -32,6 +32,9 @@ HandleEvent(KillUnit) 'MomDarkQueenSlayWatch' pre {
             if (killer < 1 || killer > 7) {
                 killer = 1;
             }
+            if (MomSphere[killer] == 4) {
+                return CONTINUE;
+            }
             MomDarkQueenSlayer = killer;
             MomDarkQueenAlive = 0;
             MomDarkQueenState = 3;
@@ -47,11 +50,31 @@ HandleEvent(BeginTurn) 'MomAbyssQueenTick' post {
     int_t p;
     int_t foundQueen;
     int_t hasRulership;
+    int_t nonDeathAlive;
     unit_t u;
     location_t summonLoc;
 
     if (MomAbyssWon == 1 || MomDarkQueenState == 4) {
         return CONTINUE;
+    }
+
+    // Alternative Death Victory ("Abyss Mastery"): Death never faces the Dark Queen;
+    // instead Death wins by mastering the Abyss (Stage >= 4 & Pressure >= 60, or Stage >= 3 + Rune of Rulership).
+    for (p = 1; p <= 7; p = p + 1) {
+        if (IsPlayerAlive(p)) {
+            if (MomSphere[p] == 4) {
+                if ((MomAbyssStage >= 4 && MomAbyssPressure >= 60 && MomAbyssSealed == 0)
+                    || (MomAbyssStage >= 3 && PlayerHasWonder(p, WonderDB(WONDER_RUNE_OF_RULERSHIP)))) {
+                    MomAbyssWon = 1;
+                    MomDarkQueenState = 4;
+                    if (IsHumanPlayer(p)) {
+                        Message(p, 'MomMsgAbyssDarkMastery');
+                    }
+                    GameOver(p, 1);
+                    return CONTINUE;
+                }
+            }
+        }
     }
 
     curRound = GetCurrentRound();
@@ -60,20 +83,25 @@ HandleEvent(BeginTurn) 'MomAbyssQueenTick' post {
     }
     MomQueenLastRound = curRound;
 
-    // Unlock/challenge gate: either all 4 wardens are dead or a wizard holds WONDER_RUNE_OF_RULERSHIP
+    // Unlock/challenge gate: either all 4 wardens are dead or a non-Death wizard holds WONDER_RUNE_OF_RULERSHIP.
     // Note: SLIC && does not short-circuit, so nest IsPlayerAlive(p) before PlayerHasWonder(p, ...).
     hasRulership = 0;
-    if (MomAbyssStage >= 2) {
-        for (p = 1; p <= 7; p = p + 1) {
-            if (IsPlayerAlive(p)) {
-                if (PlayerHasWonder(p, WonderDB(WONDER_RUNE_OF_RULERSHIP))) {
-                    hasRulership = 1;
+    nonDeathAlive = 0;
+    for (p = 1; p <= 7; p = p + 1) {
+        if (IsPlayerAlive(p)) {
+            if (MomSphere[p] != 4) {
+                nonDeathAlive = 1;
+                if (MomAbyssStage >= 2) {
+                    if (PlayerHasWonder(p, WonderDB(WONDER_RUNE_OF_RULERSHIP))) {
+                        hasRulership = 1;
+                    }
                 }
             }
         }
     }
 
-    if (MomDarkQueenState == 0 && (MomWardensDeadCount >= 4 || (MomAbyssStage >= 2 && hasRulership == 1))) {
+    if (MomDarkQueenState == 0 && nonDeathAlive == 1 && MomSphere[g.player] != 4
+        && (MomWardensDeadCount >= 4 || (MomAbyssStage >= 2 && hasRulership == 1))) {
         MomDarkQueenState = 1;
         MomDarkQueenSummoned = 1;
         MakeLocation(summonLoc, MomWardenX[3], MomWardenY[3]);

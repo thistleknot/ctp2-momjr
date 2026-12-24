@@ -12,7 +12,7 @@ description: 'Craftable items and discovered vessels (Lamps, Potions, Rings, Wan
 - :Scroll: is a city-built :MultiCharge: :Vessel: (`MaxHP 30`, up to `3` charges) storing a researched combat spell (*Lightning*, *Fireball*), castable in combat at zero live mana cost and expiring when its last charge is spent.
 - :Wand: is a city-built :MultiCharge: offensive :Vessel: (`MaxHP 30`, up to `3` charges), storing *Fireballs* for combat and expiring when its last charge is spent.
 - :Potion: is a city-built :Consumable: tactical/stack buff (*Healing*, *Poison*, *Greek Fire*, *Torches*).
-- :Ring: is a city-built persistent :Vessel: granting stack/unit stat bonuses (`PR #470` stat modifiers; the SLIC builtin the shipped `mom_items.slc` calls is `ModifyUnitStat`, present in the installed exe. `AddStatModifier` is not in the exe. PR #470 modifiers are not saved, so a ring's bonus must be re-applied after a load).
+- :Ring: is a city-built :MultiCharge: :Vessel: (`UNIT_RING_MIGHT`, `MaxHP 30`, up to `3` charges, global cap `1` unit), charged by city rebuilds and granting `+3/+3` in combat at a cost of `10` mana + `1` charge (`10` HP) per battle.
 
 ***requirements***
 
@@ -22,9 +22,10 @@ description: 'Craftable items and discovered vessels (Lamps, Potions, Rings, Wan
 |---|---|---|---|---|
 | **Cast Spells** (`J` menu) | Live mana pool + sphere | At cast time | Unlimited (mana-gated) | Global |
 | **Lamps** | Rare Goody Hut / freed Efreet (`CantBuild`) | At wish time (`Riches`, `Power`, `Servant`) | 3 wishes (`MaxHP 30`), expires | Anchored (`MaxMovePoints 0`) |
-| **Scrolls** | City-built (Shields + Mana) | Researched spell at build time (*Lightning*, *Fireball*) | Up to 3 charges (`MaxHP 30`, +1/build), expires at 0 | Borne (`CantBeAttacked`) |
-| **Wands** | City-built (Shields + Mana) | Researched spell (*Fireballs*) | Up to 3 charges (`MaxHP 30`, +1/build), expires at 0 | Borne (`CantBeAttacked`) |
-| **Potions & Rings** | City-built (Shields + Mana) | Fixed at craft time | Potion: 1 use; Ring: passive | Borne (`CantBeAttacked`) |
+| **Scrolls** | City-built (Shields + Mana), global cap `3` | Researched spell at build time (*Lightning*, *Fireball*) | Up to 3 charges (`MaxHP 30`, +1/build), expires at 0 | Borne (`CantBeAttacked`) |
+| **Wands** | City-built (Shields + Mana), global cap `2` | Researched spell (*Fireballs*) | Up to 3 charges (`MaxHP 30`, +1/build), expires at 0 | Borne (`CantBeAttacked`) |
+| **Potions** | City-built (Shields + Mana), global cap `5` | Fixed at craft time (*Healing*, *Poison*, *Greek Fire*, *Torch*) | 1 use (`MaxHP 10`), expires on trigger | Borne (`CantBeAttacked`) |
+| **Rings** | City-built (Shields + Mana), global cap `1` | Fixed type (*Ring of Might*) | Up to 3 charges (`MaxHP 30`, +1/build), `10` mana + `1` charge/combat, expires at 0 | Borne (`CantBeAttacked`) |
 
 **`UNIT_LAMP` SHALL NOT be city-buildable.**
 - `Units.txt`: `CantBuild` set, `EnableAdvance` omitted.
@@ -33,6 +34,7 @@ description: 'Craftable items and discovered vessels (Lamps, Potions, Rings, Wan
 
 - **Scrolls & Wands (`UNIT_SCROLL_FIREBALL`, `UNIT_SCROLL_LIGHTNING`, `UNIT_WAND_FIREBALLS`, `MaxHP 30`):** Stored-charge combat vessels (10 HP per charge, max 3 charges). First build in a city starts at `1` charge (`10` HP); rebuilding the same unit in a city already holding one adds `+1` charge (`+10` HP, capped at `30` HP) to the existing unit instead of creating a duplicate (only one vessel of each type per city). In combat (`StartCombat`), each fires automatically against the enemy stack, loses `1` charge (`-10` HP), and expires (`KillUnit`) when its last charge (`<= 10` HP) is spent.
 - **Potions (`MaxHP 10`):** Reactive combat "one-hit wonders" (`UNIT_POTION_HEALING` triggers in `RunCombat` only if an ally drops below 50% HP; `UNIT_POTION_POISON` and `UNIT_POTION_GREEK_FIRE` trigger in `StartCombat` and consume `KillUnit`; `UNIT_POTION_TORCH` is passive).
-- **Rings (`UNIT_RING_MIGHT`) as Persistent Equipment:** Keep `UNIT_RING_MIGHT` alive in the stack as a carried buff/aura granting `+3/+3` (`ModifyUnitStat` `0` and `1`) to the stack holding it turn-over-turn (re-applied on `BeginTurn` / load without consuming the Ring; if the stack is wiped out, the Ring is lost).
+- **Rings (`UNIT_RING_MIGHT`, `MaxHP 30`, global cap `1`):** Charged via city rebuilds (`1` charge = `10` HP per build, max `3` charges). In combat (`StartCombat`), spends `10` mana + `1` charge (`10` HP) once per battle to grant `+3/+3` (`mod_UnitAttack` / `mod_UnitDefense`) to its stacked allies for that battle, expiring (`KillUnit`) when its last charge is spent.
+- **Global Per-Player Item Caps (`mod_CanCityBuildUnit` + `MomItemBuildCharge`):** Scrolls `<= 3`, Wands `<= 2`, Rings `<= 1`, Potions `<= 5` (Scrolls/Wands/Rings allow building a recharge when the city holds a damaged same-type vessel).
 - All craftable items (`Potions`, `Rings`, `Wands`, `Scrolls`) carry `CantBeAttacked`, `Civilian`, `CantCaptureCity`, `NoZoc`, and `Borne` movement (`MaxMovePoints 400`).
 - The `J` menu (`MagicMenu` -> `MomMsgItems`) remains available for status/manual inspection without consuming `UNIT_RING_MIGHT`.

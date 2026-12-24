@@ -533,3 +533,8 @@ int_t MomSummonCostDisp;     // price the summon arm quotes: 45 + 30*rung.
 
 int_t MomMagicShownTurn[31]; // per-round re-entry latch for the popup (flood safety)
 int_t MomMagicSchoolPct[31]; // per-turn multiplier as integer percent (M2); 0 read as 100
+unit_t MomRingCombatUnits[24];
+int_t MomRingCombatActive[24];
+int_t MomDKUsed[31];
+int_t MomVampUsed[31];
+int_t MomDeathStage;

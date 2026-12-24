@@ -18,8 +18,14 @@ int_f MomAbyssCheckLifeCarveOut(int_t casterPlayer, int_t isAbyssPlane)
 }
 
 HandleEvent(BeginTurn) 'MomAbyssBalanceTick' post {
-    // D23: placeholder delta = 0 until balance run.
-    MomDeathAbyssDelta = 0;
+    MomDeathStage = MomAbyssStage;
+    if (MomAbyssStage == 0) {
+        MomDeathAbyssDelta = -2;
+    } elseif (MomAbyssStage == 1) {
+        MomDeathAbyssDelta = 0;
+    } else {
+        MomDeathAbyssDelta = MomAbyssStage * 4;
+    }
 }
 
 messagebox 'MomMsgLifeCarveOut' {

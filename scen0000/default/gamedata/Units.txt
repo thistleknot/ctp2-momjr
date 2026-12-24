@@ -3550,6 +3550,7 @@ UNIT_VAMPIRE {
       Sound SOUND_ID_REFORM_CITY
       Effect SPECEFFECT_REFORMCITY
    }
+   CantBuild
 }
 
 UNIT_BONE_GOLEM {
@@ -4353,7 +4354,7 @@ UNIT_RING_MIGHT {
    ZBRangeAttack 0
    Firepower 1
    Armor 1
-   MaxHP 10
+   MaxHP 30
    ShieldCost 120
    PowerPoints 50
    ShieldHunger 0

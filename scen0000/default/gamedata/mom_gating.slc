@@ -47,7 +47,7 @@ int_f mod_CanPlayerHaveAdvance(int_t thePlayer, int_t theAdvance)
         ) { return 0; }
     }
     // SORCERY -- 6 block(s)
-    if (cSphere != 1 && cSphere != 2 && cSphere != 3) {
+    if (cSphere != 1 && cSphere != 2 && cSphere != 3 && cSphere != 5) {
         if (theAdvance == AdvanceDB(ADVANCE_SORCERY)
         || theAdvance == AdvanceDB(ADVANCE_SORCEROUS_LORE)
         || theAdvance == AdvanceDB(ADVANCE_SORCERY_ADEPT)
@@ -85,11 +85,17 @@ int_f mod_CanCityBuildUnit(city_t theCity, int_t theUnit)
     int_t dwT;
     int_t cOwner;
     int_t cSphere;
+    int_t rCnt;
+    int_t ri;
+    int_t rCanCharge;
+    unit_t rUnit;
     if (!theCity.valid) { return 1; }
-    // VESSELS/SPELL-ONLY -- 3, never city-buildable
+    // VESSELS/SPELL-ONLY -- 5, never city-buildable
     if (theUnit == UnitDB(UNIT_LAMP)
     || theUnit == UnitDB(UNIT_FLOATING_ISLAND)
     || theUnit == UnitDB(UNIT_SPRITES)
+    || theUnit == UnitDB(UNIT_VAMPIRE)
+    || theUnit == UnitDB(UNIT_DEATH_KNIGHT)
     ) { return 0; }
     // DWARVES -- terrain-gated: hill/mountain cities only
     if (theUnit == UnitDB(UNIT_DWARF_WARRIOR)
@@ -129,7 +135,7 @@ int_f mod_CanCityBuildUnit(city_t theCity, int_t theUnit)
         || theUnit == UnitDB(UNIT_UNICORN)
         ) { return 0; }
     }
-    // NATURE -- 20 block(s)
+    // NATURE -- 19 block(s)
     if (cSphere != 2) {
         if (theUnit == UnitDB(UNIT_ALORRA)
         || theUnit == UnitDB(UNIT_BEHEMOTH)
@@ -147,18 +153,18 @@ int_f mod_CanCityBuildUnit(city_t theCity, int_t theUnit)
         || theUnit == UnitDB(UNIT_HERO_RAKIR_THE_BEASTMASTER)
         || theUnit == UnitDB(UNIT_HERO_SHURI_THE_HUNTRESS)
         || theUnit == UnitDB(UNIT_MERFOLK)
-            || theUnit == UnitDB(UNIT_TREANT)
+        || theUnit == UnitDB(UNIT_TREANT)
         || theUnit == UnitDB(UNIT_WARBEARS)
         || theUnit == UnitDB(UNIT_WYVERN)
         ) { return 0; }
     }
-    // SORCERY -- 27 block(s)
+    // SORCERY -- 26 block(s)
     if (cSphere != 3) {
         if (theUnit == UnitDB(UNIT_AIR_ELEMENTAL)
         || theUnit == UnitDB(UNIT_APPRENTICE)
         || theUnit == UnitDB(UNIT_CRYSTAL_GOLEM)
         || theUnit == UnitDB(UNIT_DJINN)
-            || theUnit == UnitDB(UNIT_HERO_AERIE_THE_ILLUSIONIST)
+        || theUnit == UnitDB(UNIT_HERO_AERIE_THE_ILLUSIONIST)
         || theUnit == UnitDB(UNIT_HERO_AUREUS_THE_GOLDEN_ONE)
         || theUnit == UnitDB(UNIT_HERO_B_SHAN_THE_DERVISH)
         || theUnit == UnitDB(UNIT_HERO_FANG_THE_DRACONIAN)
@@ -182,10 +188,9 @@ int_f mod_CanCityBuildUnit(city_t theCity, int_t theUnit)
         || theUnit == UnitDB(UNIT_WARLOCK)
         ) { return 0; }
     }
-    // DEATH -- 16 block(s)
+    // DEATH -- 14 block(s)
     if (cSphere != 4) {
         if (theUnit == UnitDB(UNIT_BONE_GOLEM)
-        || theUnit == UnitDB(UNIT_DEATH_KNIGHT)
         || theUnit == UnitDB(UNIT_DEMON)
         || theUnit == UnitDB(UNIT_DRACOLICH)
         || theUnit == UnitDB(UNIT_HERO_DETH_STRYKE_THE_SWORDSMAN)
@@ -197,7 +202,6 @@ int_f mod_CanCityBuildUnit(city_t theCity, int_t theUnit)
         || theUnit == UnitDB(UNIT_RJAK)
         || theUnit == UnitDB(UNIT_SKELETONS)
         || theUnit == UnitDB(UNIT_UNDEAD_DRAGON)
-        || theUnit == UnitDB(UNIT_VAMPIRE)
         || theUnit == UnitDB(UNIT_WRAITH)
         || theUnit == UnitDB(UNIT_ZOMBIES)
         ) { return 0; }
@@ -232,6 +236,57 @@ int_f mod_CanCityBuildUnit(city_t theCity, int_t theUnit)
         || theUnit == UnitDB(UNIT_WAR_TROLL)
         || theUnit == UnitDB(UNIT_WEREWOLF)
         ) { return 0; }
+    }
+    // Global per-player item caps: Scrolls<=3, Wands<=2, Rings<=1, Potions<=5
+    if (theUnit == UnitDB(UNIT_SCROLL_FIREBALL) || theUnit == UnitDB(UNIT_SCROLL_LIGHTNING)) {
+        if (UnitCount(cOwner, UnitDB(UNIT_SCROLL_FIREBALL)) + UnitCount(cOwner, UnitDB(UNIT_SCROLL_LIGHTNING)) >= 3) {
+            rCnt = GetUnitsAtLocation(theCity.location);
+            rCanCharge = 0;
+            for (ri = 0; ri < rCnt && rCanCharge == 0; ri = ri + 1) {
+                GetUnitFromCell(theCity.location, ri, rUnit);
+                if (rUnit.valid && rUnit.owner == cOwner && rUnit.type == theUnit && GetUnitHP(rUnit) < GetUnitMaxHP(rUnit)) {
+                    rCanCharge = 1;
+                }
+            }
+            if (rCanCharge == 0) { return 0; }
+        }
+    }
+    if (theUnit == UnitDB(UNIT_WAND_FIREBALLS)) {
+        if (UnitCount(cOwner, UnitDB(UNIT_WAND_FIREBALLS)) >= 2) {
+            rCnt = GetUnitsAtLocation(theCity.location);
+            rCanCharge = 0;
+            for (ri = 0; ri < rCnt && rCanCharge == 0; ri = ri + 1) {
+                GetUnitFromCell(theCity.location, ri, rUnit);
+                if (rUnit.valid && rUnit.owner == cOwner && rUnit.type == theUnit && GetUnitHP(rUnit) < GetUnitMaxHP(rUnit)) {
+                    rCanCharge = 1;
+                }
+            }
+            if (rCanCharge == 0) { return 0; }
+        }
+    }
+    if (theUnit == UnitDB(UNIT_RING_MIGHT)) {
+        if (UnitCount(cOwner, UnitDB(UNIT_RING_MIGHT)) >= 1) {
+            rCnt = GetUnitsAtLocation(theCity.location);
+            rCanCharge = 0;
+            for (ri = 0; ri < rCnt && rCanCharge == 0; ri = ri + 1) {
+                GetUnitFromCell(theCity.location, ri, rUnit);
+                if (rUnit.valid && rUnit.owner == cOwner && rUnit.type == theUnit && GetUnitHP(rUnit) < GetUnitMaxHP(rUnit)) {
+                    rCanCharge = 1;
+                }
+            }
+            if (rCanCharge == 0) { return 0; }
+        }
+    }
+    if (theUnit == UnitDB(UNIT_POTION_HEALING)
+    || theUnit == UnitDB(UNIT_POTION_POISON)
+    || theUnit == UnitDB(UNIT_POTION_GREEK_FIRE)
+    || theUnit == UnitDB(UNIT_POTION_TORCH)) {
+        if (UnitCount(cOwner, UnitDB(UNIT_POTION_HEALING))
+            + UnitCount(cOwner, UnitDB(UNIT_POTION_POISON))
+            + UnitCount(cOwner, UnitDB(UNIT_POTION_GREEK_FIRE))
+            + UnitCount(cOwner, UnitDB(UNIT_POTION_TORCH)) >= 5) {
+            return 0;
+        }
     }
     return 1;
 }

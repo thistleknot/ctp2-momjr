@@ -10,7 +10,7 @@
 
 | Feature | Source / Provenance | Summary |
 |---|---|---|
-| **5-Sphere Color Wheel & Asymmetrical Schools** | `inspirations.md` (MtG + Enneagram contraposition) | General empire/arcane tree + asymmetrical 2–3 spheres per school (`Life`/`Nature`/`Sorcery` Arcanus triad; `Death` + `Chaos`; `Chaos` + `Nature`) with opposing-sphere immunity, `+30%` aura protection, and `20%` Chaos entropy resistance. |
+| **5-Sphere Color Wheel & Asymmetrical Schools** | `inspirations.md` (MtG + Enneagram contraposition) | General empire/arcane tree + asymmetrical spheres (`Life`, `Nature`, `Sorcery`, `Chaos` = `3` spheres each; `Death` = `2` spheres) with Death Abyss mastery (immune to Dark Queen & non-Werewolf Barbarians, one-time temporary Vampire/Death Knight pact) and opposing-sphere immunity. |
 | **Spells, Tech-Rung Unlocks & Standalone Spellbook UI** | Classic MoM + `MoMJR` (`mom_spells.slc`, `mom_msg.slc`, `Great_Library.txt`) | Deterministic tech-rung rarity unlocks (`Fire Bolt`, `Fireball`, `Lightning Bolt`, etc.) visible in Advance Great Library entries, castable via the ornate **`SpellbookButton`** (preserving `NationalManagementButton`) or **`j`** (`MagicMenu`); requires `aui_Ldl::Reload` ([civctp2#522](https://github.com/civctp2/civctp2/pull/522)). |
 | **Mana Economy, Upkeep & AI Magic** | Classic MoM + `MoMJR` (`mom_magic.slc`, `mom_ai_magic.slc`) | Fixed `200`-mana base pool (`250` with a discovered `Lamp`), city/node mana income, per-turn summon upkeep with weighted insolvency disband, and AI spellcasting. |
 | **Dual Maps & Abyss Campaign** | Classic MoM (Arcanus/Myrror) + `MoMJR` (`mom_abyss_*.slc`) | 5-stage Abyssal portal progression, 4 Abyss wardens (`2` Lich + `2` Vampire), dungeon tower encounters, and Dark Queen boss victory. |
