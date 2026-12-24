@@ -9,6 +9,7 @@ int_t MomDungeonActive[4];
 int_t MomDungeonEntrant[4];
 int_t MomDungeonX[4];
 int_t MomDungeonY[4];
+int_t MomDungeonTorchBonus[4];
 
 HandleEvent(BeginTurn) 'MomAbyssDungeonInit' post {
     int_t w;
@@ -74,6 +75,12 @@ HandleEvent(BeginTurn) 'MomAbyssDungeonInit' post {
                 p = MomDungeonEntrant[idx];
                 if (p >= 1 && p <= 7 && IsPlayerAlive(p)) {
                     rewardGold = 100 + MomAbyssStage * 75;
+                    if (MomDungeonTorchBonus[idx] == 1) {
+                        rewardGold = rewardGold + (rewardGold / 2);
+                        MomMagicCur[p] = MomMagicCur[p] + 15;
+                        if (MomMagicCur[p] > MomMagicMax[p]) { MomMagicCur[p] = MomMagicMax[p]; }
+                        MomDungeonTorchBonus[idx] = 0;
+                    }
                     AddGold(p, rewardGold);
                     if (p == g.player) {
                         Message(p, 'MomMsgAbyssDungeonCleared');
@@ -88,6 +95,10 @@ HandleEvent(MoveUnits) 'MomAbyssDungeonEntry' post {
     location_t loc;
     int_t p;
     int_t idx;
+    int_t hasTorch;
+    int_t uCnt;
+    int_t ui;
+    unit_t su;
 
     if (army[0].size <= 0) {
         return CONTINUE;
@@ -97,11 +108,24 @@ HandleEvent(MoveUnits) 'MomAbyssDungeonEntry' post {
         return CONTINUE;
     }
     loc = location[1];
+    hasTorch = 0;
+    uCnt = GetUnitsAtLocation(loc);
+    for (ui = 0; ui < uCnt; ui = ui + 1) {
+        GetUnitFromCell(loc, ui, su);
+        if (su.valid && su.owner == p && su.type == UnitDB(UNIT_POTION_TORCH)) {
+            hasTorch = 1;
+        }
+    }
     for (idx = 0; idx < 4; idx = idx + 1) {
         if (MomDungeonActive[idx] == 1 && loc.x == MomDungeonX[idx] && loc.y == MomDungeonY[idx]) {
             MomDungeonActive[idx] = 2;
             MomDungeonEntrant[idx] = p;
-            if (MomAbyssStage >= 2) {
+            if (hasTorch == 1) {
+                MomDungeonTorchBonus[idx] = 1;
+            }
+            if (hasTorch == 1 && Random(100) < 50) {
+                // Expedition Torches reveal hidden passage: bypass guardian encounter
+            } elseif (MomAbyssStage >= 2) {
                 CreateUnitFull(0, UnitDB(UNIT_WRAITH), loc, 100);
             } else {
                 CreateUnitFull(0, UnitDB(UNIT_SKELETONS), loc, 100);
