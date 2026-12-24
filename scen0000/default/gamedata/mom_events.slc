@@ -1,0 +1,594 @@
+//=============================================================================
+// mom_events.slc - MoM Random Events + Simulated Fate / Astrology Card Deck
+//=============================================================================
+// Harvested from H:\mom-matching-decomp\src\wizards\game\EVENTS.C and adapted
+// with a shuffled per-civ Fate / Astrology Card deck (draw at start + each Age,
+// play once per Age from MagicMenu -> Fate Cards, and automatic Astrology
+// reactions when matching World Events strike).
+//
+// RULES:
+//   - PURE ASCII ONLY.
+//   - Alertboxes have at most 5 buttons, with Button(ID_BUTTON_CLOSE) FIRST.
+//   - Button bodies use at most 1 level of user function call (flat!).
+//   - Never use player[p] (array size is 1); use player[0] or player-index APIs.
+//=============================================================================
+
+int_t MomEventLastRound;
+int_t MomLastEventId;
+int_t MomLastEventDisp;
+int_t MomEventTurnDisp;
+
+// Per-player card state (players 0..7; active civs 1..5)
+// Hand slots: p * 4 + slot (0..3), 0 = empty, 1..10 = card ID
+int_t MomCardHand[32];
+int_t MomCardUsed[80];
+int_t MomCardLastAge[8];
+int_t MomCardPlayedAge[8];
+int_t MomCardInitDone[8];
+
+// Display scalars for MomFateCardsMenu (updated on BeginTurn & after card play)
+int_t MomCardSlot1Disp;
+int_t MomCardSlot2Disp;
+int_t MomCardSlot3Disp;
+int_t MomCardSlot4Disp;
+int_t MomCardCanPlayDisp;
+int_t MomCardAgeDisp;
+int_t MomLastCardPlayedDisp;
+int_t MomCardTmpAge;
+int_t MomCardTmpId;
+
+//-----------------------------------------------------------------------------
+// Helpers (0 nested user-function calls so Button/HandleEvent stay within budget)
+//-----------------------------------------------------------------------------
+
+int_f MomDrawCardForPlayer(int_t p)
+{
+    int_t slot;
+    int_t emptySlot;
+    int_t tries;
+    int_t cand;
+    int_t usedCount;
+    int_t ci;
+    int_t drawn;
+
+    if (p < 1 || p > 5) { return 0; }
+    emptySlot = -1;
+    for (slot = 0; slot < 4; slot = slot + 1) {
+        if (emptySlot == -1 && MomCardHand[p * 4 + slot] == 0) {
+            emptySlot = slot;
+        }
+    }
+    if (emptySlot == -1) { return 0; }
+
+    usedCount = 0;
+    for (ci = 0; ci < 10; ci = ci + 1) {
+        if (MomCardUsed[p * 10 + ci] > 0) {
+            usedCount = usedCount + 1;
+        }
+    }
+    if (usedCount >= 10) {
+        for (ci = 0; ci < 10; ci = ci + 1) {
+            MomCardUsed[p * 10 + ci] = 0;
+        }
+    }
+
+    drawn = 0;
+    for (tries = 0; tries < 24; tries = tries + 1) {
+        if (drawn == 0) {
+            cand = 1 + Random(10);
+            if (MomCardUsed[p * 10 + (cand - 1)] == 0) {
+                MomCardUsed[p * 10 + (cand - 1)] = 1;
+                MomCardHand[p * 4 + emptySlot] = cand;
+                drawn = cand;
+            }
+        }
+    }
+    if (drawn == 0) {
+        cand = 1 + Random(10);
+        MomCardUsed[p * 10 + (cand - 1)] = 1;
+        MomCardHand[p * 4 + emptySlot] = cand;
+        drawn = cand;
+    }
+    return drawn;
+}
+
+void_f MomSyncCardDisp(int_t p)
+{
+    int_t curAge;
+    if (p >= 1 && p <= 5) {
+        curAge = GetPlayerAge(p);
+        MomCardSlot1Disp = MomCardHand[p * 4 + 0];
+        MomCardSlot2Disp = MomCardHand[p * 4 + 1];
+        MomCardSlot3Disp = MomCardHand[p * 4 + 2];
+        MomCardSlot4Disp = MomCardHand[p * 4 + 3];
+        MomCardAgeDisp = curAge + 1;
+        if (MomCardPlayedAge[p] < (curAge + 1)) {
+            MomCardCanPlayDisp = 1;
+        } else {
+            MomCardCanPlayDisp = 0;
+        }
+        MomLastEventDisp = MomLastEventId;
+        MomEventTurnDisp = MomEventLastRound;
+    }
+}
+
+void_f MomApplyCardEffect(int_t p, int_t cardId)
+{
+    int_t uIdx;
+    int_t numU;
+    int_t curHP;
+    int_t maxHP;
+    int_t pi;
+    unit_t u;
+
+    if (p >= 1 && p <= 5 && cardId >= 1 && cardId <= 10) {
+
+    if (cardId == 1) {
+        // Star of Fortune
+        AddGold(p, 120);
+    } elseif (cardId == 2) {
+        // Good Moon
+        MomMagicCur[p] = MomMagicCur[p] + 40;
+        if (MomMagicCur[p] > MomMagicMax[p]) { MomMagicCur[p] = MomMagicMax[p]; }
+    } elseif (cardId == 3) {
+        // Astral Ward
+        MomMagicCur[p] = MomMagicCur[p] + 25;
+        if (MomMagicCur[p] > MomMagicMax[p]) { MomMagicCur[p] = MomMagicMax[p]; }
+        ChangeGlobalRegard(p, 50, ID_MOM_MSG_CARD_WARD_REGARD, 3);
+    } elseif (cardId == 4) {
+        // Chaos Conjunction
+        MomMagicCur[p] = MomMagicCur[p] + 45;
+        if (MomMagicCur[p] > MomMagicMax[p]) { MomMagicCur[p] = MomMagicMax[p]; }
+    } elseif (cardId == 5) {
+        // Nature Conjunction
+        MomMagicCur[p] = MomMagicCur[p] + 45;
+        if (MomMagicCur[p] > MomMagicMax[p]) { MomMagicCur[p] = MomMagicMax[p]; }
+        numU = player[0].units;
+        if (IsHumanPlayer(p) == 0) { numU = 0; }
+        for (uIdx = 0; uIdx < numU; uIdx = uIdx + 1) {
+            GetUnitByIndex(p, uIdx, u);
+            if (u.valid) {
+                curHP = GetUnitHP(u);
+                maxHP = GetUnitMaxHP(u);
+                if (curHP > 0 && curHP < maxHP) {
+                    HealUnit(u, 25);
+                }
+            }
+        }
+    } elseif (cardId == 6) {
+        // Sorcery Conjunction
+        MomMagicMax[p] = MomMagicMax[p] + 25;
+        MomMagicCur[p] = MomMagicCur[p] + 45;
+        if (MomMagicCur[p] > MomMagicMax[p]) { MomMagicCur[p] = MomMagicMax[p]; }
+    } elseif (cardId == 7) {
+        // Population Boom
+        AddGold(p, 75);
+        MomMagicCur[p] = MomMagicCur[p] + 15;
+        if (MomMagicCur[p] > MomMagicMax[p]) { MomMagicCur[p] = MomMagicMax[p]; }
+    } elseif (cardId == 8) {
+        // New Vein
+        AddGold(p, 100);
+        MomMagicCur[p] = MomMagicCur[p] + 20;
+        if (MomMagicCur[p] > MomMagicMax[p]) { MomMagicCur[p] = MomMagicMax[p]; }
+    } elseif (cardId == 9) {
+        // Diplomatic Envoy
+        ChangeGlobalRegard(p, 150, ID_MOM_MSG_CARD_ENVOY_REGARD, 5);
+    } elseif (cardId == 10) {
+        // Disjunction
+        for (pi = 1; pi < 6; pi = pi + 1) {
+            if (pi != p) {
+                MomMagicCur[pi] = MomMagicCur[pi] - 30;
+                if (MomMagicCur[pi] < 0) { MomMagicCur[pi] = 0; }
+                MomNatureAwarenessActive[pi] = 0;
+            }
+        }
+        MomMagicCur[p] = MomMagicCur[p] + 20;
+        if (MomMagicCur[p] > MomMagicMax[p]) { MomMagicCur[p] = MomMagicMax[p]; }
+    }
+    MomMagicCurDisp = MomMagicCur[p];
+    MomMagicMaxDisp = MomMagicMax[p];
+    }
+}
+
+//-----------------------------------------------------------------------------
+// Astrology Reaction Check: returns 1 if player p held & consumed a reacting card
+//-----------------------------------------------------------------------------
+int_f MomTriggerAstrologyReaction(int_t p, int_t evId)
+{
+    int_t slot;
+    int_t c;
+    int_t matchSlot;
+    int_t matchCard;
+
+    if (p < 1 || p > 5) { return 0; }
+    matchSlot = -1;
+    matchCard = 0;
+
+    for (slot = 0; slot < 4; slot = slot + 1) {
+        c = MomCardHand[p * 4 + slot];
+        if (matchSlot == -1 && c > 0) {
+            if ((evId == 1 || evId == 6) && c == 2) { matchSlot = slot; matchCard = c; }
+            if ((evId == 2 || evId == 10 || evId == 11) && c == 3) { matchSlot = slot; matchCard = c; }
+            if (evId == 3 && c == 4) { matchSlot = slot; matchCard = c; }
+            if (evId == 4 && c == 5) { matchSlot = slot; matchCard = c; }
+            if (evId == 5 && c == 6) { matchSlot = slot; matchCard = c; }
+            if (evId == 7 && c == 10) { matchSlot = slot; matchCard = c; }
+            if (evId == 8 && (c == 1 || c == 9)) { matchSlot = slot; matchCard = c; }
+            if (evId == 9 && c == 7) { matchSlot = slot; matchCard = c; }
+            if (evId == 12 && (c == 1 || c == 8)) { matchSlot = slot; matchCard = c; }
+        }
+    }
+
+    if (matchSlot == -1) { return 0; }
+
+    // Consume reacting card and grant Astrology synergy reward
+    MomCardHand[p * 4 + matchSlot] = 0;
+    if (evId == 1) {
+        // Good Moon + Good Moon card -> +80 mana
+        MomMagicCur[p] = MomMagicCur[p] + 80;
+    } elseif (evId == 6) {
+        // Bad Moon negated by Good Moon card -> +30 mana
+        MomMagicCur[p] = MomMagicCur[p] + 30;
+    } elseif (evId == 2 || evId == 10 || evId == 11) {
+        // Astral Ward shields Meteor / Earthquake -> +25 mana
+        MomMagicCur[p] = MomMagicCur[p] + 25;
+    } elseif (evId == 3 || evId == 4 || evId == 5) {
+        // Matching Conjunction -> +90 mana
+        MomMagicCur[p] = MomMagicCur[p] + 90;
+    } elseif (evId == 7) {
+        // Mana Short negated by Disjunction -> +50 mana siphon
+        MomMagicCur[p] = MomMagicCur[p] + 50;
+    } elseif (evId == 8) {
+        // Pirates thwarted by Star of Fortune / Envoy -> +100 gold
+        AddGold(p, 100);
+    } elseif (evId == 9) {
+        // Plague immunized by Population Boom -> +50 gold
+        AddGold(p, 50);
+    } elseif (evId == 12) {
+        // Depletion negated by New Vein / Star of Fortune -> +120 gold
+        AddGold(p, 120);
+    }
+    if (MomMagicCur[p] > MomMagicMax[p]) { MomMagicCur[p] = MomMagicMax[p]; }
+    return 1;
+}
+
+//-----------------------------------------------------------------------------
+// Turn Handler: Card Draws, AI Card Play, and World Random Events
+//-----------------------------------------------------------------------------
+HandleEvent(BeginTurn) 'MomEventsAndCardsTick' post {
+    int_t p;
+    int_t curAge;
+    int_t curRound;
+    int_t diff;
+    int_t ev;
+    int_t pi;
+    int_t slot;
+    int_t c;
+    int_t reacted;
+    int_t targetP;
+    int_t numU;
+    int_t uIdx;
+    int_t curHP;
+    unit_t u;
+
+    p = player[0];
+    if (p >= 1 && p <= 5) {
+    curAge = GetPlayerAge(p);
+    curRound = GetCurrentRound();
+
+    // 1. Initial 2-card draw on first turn, +1 card per new Age (hand cap 4)
+    if (MomCardInitDone[p] == 0) {
+        MomCardInitDone[p] = 1;
+        MomCardLastAge[p] = curAge;
+        MomCardPlayedAge[p] = 0;
+        MomDrawCardForPlayer(p);
+        MomDrawCardForPlayer(p);
+    } elseif (curAge > MomCardLastAge[p]) {
+        MomCardLastAge[p] = curAge;
+        MomDrawCardForPlayer(p);
+        if (IsHumanPlayer(p)) {
+            Message(p, 'MomMsgCardDrawn');
+        }
+    }
+
+    // 2. AI civs play 1 held Fate Card per Age after turn 5
+    if (IsHumanPlayer(p) == 0 && curRound >= 6 && MomCardPlayedAge[p] < (curAge + 1)) {
+        for (slot = 0; slot < 4; slot = slot + 1) {
+            c = MomCardHand[p * 4 + slot];
+            if (c > 0 && MomCardPlayedAge[p] < (curAge + 1)) {
+                MomCardHand[p * 4 + slot] = 0;
+                MomCardPlayedAge[p] = curAge + 1;
+                MomApplyCardEffect(p, c);
+            }
+        }
+    }
+
+    if (IsHumanPlayer(p)) {
+        MomSyncCardDisp(p);
+    }
+
+    // 3. World Random Events: checked once per round on player 1's turn, round >= 5
+    if (p == 1 && curRound >= 5) {
+        if (curRound - MomEventLastRound >= 4) {
+            diff = curRound - MomEventLastRound;
+            if (Random(64) < diff) {
+                MomEventLastRound = curRound;
+                ev = 1 + Random(12);
+                MomLastEventId = ev;
+                MomLastEventDisp = ev;
+                MomEventTurnDisp = curRound;
+
+                // Global Moons / Conjunctions / Mana Short (1..7)
+                if (ev <= 7) {
+                    for (pi = 1; pi < 6; pi = pi + 1) {
+                        reacted = MomTriggerAstrologyReaction(pi, ev);
+                        if (reacted == 1) {
+                            if (IsHumanPlayer(pi)) {
+                                Message(pi, 'MomMsgAstrologyReaction');
+                            }
+                        } else {
+                            if (ev == 1) {
+                                // Good Moon
+                                MomMagicCur[pi] = MomMagicCur[pi] + 30;
+                            } elseif (ev == 3) {
+                                // Red Conjunction
+                                if (MomSphere[pi] == 5) { MomMagicCur[pi] = MomMagicCur[pi] + 40; }
+                                else { MomMagicCur[pi] = MomMagicCur[pi] + 20; }
+                            } elseif (ev == 4) {
+                                // Green Conjunction
+                                if (MomSphere[pi] == 2) { MomMagicCur[pi] = MomMagicCur[pi] + 40; }
+                                else { MomMagicCur[pi] = MomMagicCur[pi] + 20; }
+                            } elseif (ev == 5) {
+                                // Blue Conjunction
+                                if (MomSphere[pi] == 3) { MomMagicCur[pi] = MomMagicCur[pi] + 40; }
+                                else { MomMagicCur[pi] = MomMagicCur[pi] + 20; }
+                            } elseif (ev == 6) {
+                                // Bad Moon
+                                MomMagicCur[pi] = MomMagicCur[pi] - 25;
+                            } elseif (ev == 7) {
+                                // Mana Short
+                                MomMagicCur[pi] = MomMagicCur[pi] - 35;
+                            } elseif (ev == 2) {
+                                // Disjunction
+                                MomNatureAwarenessActive[pi] = 0;
+                            }
+                            if (MomMagicCur[pi] < 0) { MomMagicCur[pi] = 0; }
+                            if (MomMagicCur[pi] > MomMagicMax[pi]) { MomMagicCur[pi] = MomMagicMax[pi]; }
+                            if (IsHumanPlayer(pi)) {
+                                Message(pi, 'MomMsgWorldEventGlobal');
+                            }
+                        }
+                    }
+                    if (ev == 2) {
+                        MomEnchantStack[59] = 0;
+                        MomEnchantStack[61] = 0;
+                        MomEnchantStack[130] = 0;
+                    }
+                } else {
+                    // Targeted Events (8=Pirates, 9=Plague, 10=Meteor, 11=Earthquake, 12=Depletion/Gift)
+                    targetP = 1 + Random(5);
+                    reacted = MomTriggerAstrologyReaction(targetP, ev);
+                    if (reacted == 1) {
+                        if (IsHumanPlayer(targetP)) {
+                            Message(targetP, 'MomMsgAstrologyReaction');
+                        }
+                    } else {
+                        if (ev == 8) {
+                            // Pirates / Donation
+                            AddGold(targetP, 80);
+                        } elseif (ev == 9) {
+                            // Plague -> strikes non-Death target player's units slightly
+                            if (MomSphere[targetP] != 4) {
+                                numU = targetP;
+                                if (targetP == 1) {
+                                    for (uIdx = 0; uIdx < player[0].units; uIdx = uIdx + 1) {
+                                        GetUnitByIndex(targetP, uIdx, u);
+                                        if (u.valid) {
+                                            curHP = GetUnitHP(u);
+                                            if (curHP > 10) { DamageUnit(u, 6); }
+                                        }
+                                    }
+                                }
+                            }
+                        } elseif (ev == 10 || ev == 11) {
+                            // Meteor / Earthquake
+                            AddGold(targetP, -35);
+                        } elseif (ev == 12) {
+                            // New Mine / Gift
+                            AddGold(targetP, 100);
+                        }
+                        if (IsHumanPlayer(targetP)) {
+                            Message(targetP, 'MomMsgWorldEventLocal');
+                        }
+                    }
+                }
+            }
+        }
+    }
+    }
+}
+
+//-----------------------------------------------------------------------------
+// Relics & Items Hub (keeps MagicMenu within 5 buttons!)
+//-----------------------------------------------------------------------------
+alertbox 'MomRelicsHub' {
+    Show();
+    VerticalButtons();
+    UniformButtonWidth();
+    Text(ID_MOM_MSG_RELICS_HUB);
+
+    Button(ID_BUTTON_CLOSE) {
+        Kill();
+    }
+
+    Button(ID_MOM_MSG_BTN_ARTIFACTS) {
+        Kill();
+        if (MomHasLamp[g.player] == 1) {
+            Message(g.player, 'MomMsgArtifacts');
+        } else {
+            Message(g.player, 'MomMsgNoArtifact');
+        }
+    }
+
+    Button(ID_MOM_MSG_BTN_ITEMS) {
+        Kill();
+        Message(g.player, 'MomMsgItems');
+    }
+}
+
+//-----------------------------------------------------------------------------
+// Fate / Astrology Cards Menu (5 buttons max: Close + Slots 1..4)
+//-----------------------------------------------------------------------------
+alertbox 'MomFateCardsMenu' {
+    Show();
+    VerticalButtons();
+    UniformButtonWidth();
+    Text(ID_MOM_MSG_FATE_CARDS);
+
+    Button(ID_BUTTON_CLOSE) {
+        Kill();
+    }
+
+    Button(ID_MOM_MSG_BTN_CARD_1) {
+        MomCardTmpAge = GetPlayerAge(g.player);
+        MomCardTmpId = MomCardHand[g.player * 4 + 0];
+        if (MomCardTmpId == 0) {
+            Message(g.player, 'MomMsgCardEmpty');
+        } elseif (MomCardPlayedAge[g.player] >= (MomCardTmpAge + 1)) {
+            Message(g.player, 'MomMsgCardAgeLimit');
+        } else {
+            MomCardHand[g.player * 4 + 0] = 0;
+            MomCardPlayedAge[g.player] = MomCardTmpAge + 1;
+            MomLastCardPlayedDisp = MomCardTmpId;
+            MomApplyCardEffect(g.player, MomCardTmpId);
+            MomSyncCardDisp(g.player);
+            Message(g.player, 'MomMsgCardPlayed');
+        }
+        Kill();
+    }
+
+    Button(ID_MOM_MSG_BTN_CARD_2) {
+        MomCardTmpAge = GetPlayerAge(g.player);
+        MomCardTmpId = MomCardHand[g.player * 4 + 1];
+        if (MomCardTmpId == 0) {
+            Message(g.player, 'MomMsgCardEmpty');
+        } elseif (MomCardPlayedAge[g.player] >= (MomCardTmpAge + 1)) {
+            Message(g.player, 'MomMsgCardAgeLimit');
+        } else {
+            MomCardHand[g.player * 4 + 1] = 0;
+            MomCardPlayedAge[g.player] = MomCardTmpAge + 1;
+            MomLastCardPlayedDisp = MomCardTmpId;
+            MomApplyCardEffect(g.player, MomCardTmpId);
+            MomSyncCardDisp(g.player);
+            Message(g.player, 'MomMsgCardPlayed');
+        }
+        Kill();
+    }
+
+    Button(ID_MOM_MSG_BTN_CARD_3) {
+        MomCardTmpAge = GetPlayerAge(g.player);
+        MomCardTmpId = MomCardHand[g.player * 4 + 2];
+        if (MomCardTmpId == 0) {
+            Message(g.player, 'MomMsgCardEmpty');
+        } elseif (MomCardPlayedAge[g.player] >= (MomCardTmpAge + 1)) {
+            Message(g.player, 'MomMsgCardAgeLimit');
+        } else {
+            MomCardHand[g.player * 4 + 2] = 0;
+            MomCardPlayedAge[g.player] = MomCardTmpAge + 1;
+            MomLastCardPlayedDisp = MomCardTmpId;
+            MomApplyCardEffect(g.player, MomCardTmpId);
+            MomSyncCardDisp(g.player);
+            Message(g.player, 'MomMsgCardPlayed');
+        }
+        Kill();
+    }
+
+    Button(ID_MOM_MSG_BTN_CARD_4) {
+        MomCardTmpAge = GetPlayerAge(g.player);
+        MomCardTmpId = MomCardHand[g.player * 4 + 3];
+        if (MomCardTmpId == 0) {
+            Message(g.player, 'MomMsgCardEmpty');
+        } elseif (MomCardPlayedAge[g.player] >= (MomCardTmpAge + 1)) {
+            Message(g.player, 'MomMsgCardAgeLimit');
+        } else {
+            MomCardHand[g.player * 4 + 3] = 0;
+            MomCardPlayedAge[g.player] = MomCardTmpAge + 1;
+            MomLastCardPlayedDisp = MomCardTmpId;
+            MomApplyCardEffect(g.player, MomCardTmpId);
+            MomSyncCardDisp(g.player);
+            Message(g.player, 'MomMsgCardPlayed');
+        }
+        Kill();
+    }
+}
+
+messagebox 'MomMsgCardDrawn' {
+    Show();
+    Text(ID_MOM_MSG_CARD_DRAWN);
+}
+
+messagebox 'MomMsgWorldEventGlobal' {
+    Show();
+    Text(ID_MOM_MSG_WORLD_EVENT_GLOBAL);
+}
+
+messagebox 'MomMsgWorldEventLocal' {
+    Show();
+    Text(ID_MOM_MSG_WORLD_EVENT_LOCAL);
+}
+
+messagebox 'MomMsgAstrologyReaction' {
+    Show();
+    Text(ID_MOM_MSG_ASTROLOGY_REACTION);
+}
+
+messagebox 'MomMsgCardPlayed' {
+    Show();
+    Text(ID_MOM_MSG_CARD_PLAYED);
+}
+
+messagebox 'MomMsgCardEmpty' {
+    Show();
+    Text(ID_MOM_MSG_CARD_EMPTY);
+}
+
+messagebox 'MomMsgCardAgeLimit' {
+    Show();
+    Text(ID_MOM_MSG_CARD_AGE_LIMIT);
+}
+
+//-----------------------------------------------------------------------------
+// Enchantment Diplomatic Penalties & Volcanoes_To_Mountains (from TURNECON.C)
+//-----------------------------------------------------------------------------
+HandleEvent(BeginTurn) 'MomEnchantDiplomacyAndVolcanoTick' post {
+    int_t p;
+    int_t vi;
+    int_t pen;
+
+    p = player[0];
+    if (p >= 1 && p <= 5) {
+
+    pen = 0;
+    if (MomNatureAwarenessActive[p] > 0) {
+        pen = pen - 2;
+    }
+    if (MomSphereRung[p] >= 2 && (MomEnchantStack[61] > 0 || MomEnchantStack[130] > 0)) {
+        pen = pen - 2;
+    }
+    if (pen < 0) {
+        ChangeGlobalRegard(p, pen, ID_MOM_MSG_ENCHANT_REGARD, 1);
+    }
+
+    // Volcanoes_To_Mountains: 2%/turn chance per tracked volcano
+    if (p == 1) {
+        for (vi = 0; vi < 16; vi = vi + 1) {
+            if (MomVolcanoActive[vi] == 1) {
+                if (Random(100) < 2) {
+                    MomVolcanoActive[vi] = 0;
+                    ChangeTerrain(MomVolcanoLoc[vi], TerrainDB(TERRAIN_MOUNTAIN), 0);
+                }
+            }
+        }
+    }
+    }
+}
