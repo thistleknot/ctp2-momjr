@@ -287,14 +287,12 @@ int_f mod_CanCityBuildUnit(city_t theCity, int_t theUnit)
             if (rCanCharge == 0) { return 0; }
         }
     }
-    if (theUnit == UnitDB(UNIT_POTION_HEALING)
-    || theUnit == UnitDB(UNIT_POTION_TORCH)) {
-        if (UnitCount(cOwner, UnitDB(UNIT_POTION_HEALING))
-            + UnitCount(cOwner, UnitDB(UNIT_POTION_TORCH)) >= 5) {
+    if (theUnit == UnitDB(UNIT_POTION_HEALING)) {
+        if (UnitCount(cOwner, UnitDB(UNIT_POTION_HEALING)) >= 5) {
             return 0;
         }
     }
-    if (theUnit == UnitDB(UNIT_POTION_POISON) || theUnit == UnitDB(UNIT_POTION_GREEK_FIRE)) { return 0; }
+    if (theUnit == UnitDB(UNIT_POTION_POISON) || theUnit == UnitDB(UNIT_POTION_GREEK_FIRE) || theUnit == UnitDB(UNIT_POTION_TORCH)) { return 0; }
     return 1;
 }
 

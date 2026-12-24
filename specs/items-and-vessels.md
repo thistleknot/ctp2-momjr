@@ -24,7 +24,7 @@ description: 'Craftable items and discovered vessels (Lamps, Potions, Rings, Wan
 | **Lamps** | Rare Goody Hut / freed Efreet (`CantBuild`) | At wish time (`Riches`, `Power`, `Servant`) | 3 wishes (`MaxHP 30`), expires | Anchored (`MaxMovePoints 0`) |
 | **Scrolls** | City-built (Shields + Mana), global cap `3` | Researched spell at build time (*Lightning*, *Fireball*) | Up to 3 charges (`MaxHP 30`, +1/build), expires at 0 | Borne (`CantBeAttacked`) |
 | **Wands** | City-built (Shields + Mana), global cap `2` | Researched spell (*Fireballs*) | Up to 3 charges (`MaxHP 30`, +1/build), expires at 0 | Borne (`CantBeAttacked`) |
-| **Potions** | City-built (Shields + Mana), global cap `5` | Fixed at craft time (*Healing*, *Poison*, *Greek Fire*, *Torch*) | 1 use (`MaxHP 10`), expires on trigger | Borne (`CantBeAttacked`) |
+| **Potions** | City-built (Shields + Mana), global cap `5` | Fixed (*Potion of Healing*) | 1 use (`MaxHP 10`), expires on trigger | Borne (`CantBeAttacked`) |
 | **Rings** | City-built (Shields + Mana), global cap `1` | Fixed type (*Ring of Might*) | Up to 3 charges (`MaxHP 30`, +1/build), `10` mana + `1` charge/combat, expires at 0 | Borne (`CantBeAttacked`) |
 
 **`UNIT_LAMP` SHALL NOT be city-buildable.**

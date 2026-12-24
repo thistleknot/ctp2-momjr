@@ -147,9 +147,9 @@ HandleEvent(CreateUnit) 'MomItemBuildCharge' post {
     sp = createdUnit.owner;
     if (sp < 1 || sp > 30) { return CONTINUE; }
 
-    // Potions: healing-only (plus passive Torch), cap <= 5.
-    if (createdUnit.type == UnitDB(UNIT_POTION_HEALING) || createdUnit.type == UnitDB(UNIT_POTION_TORCH)) {
-        if (UnitCount(sp, UnitDB(UNIT_POTION_HEALING)) + UnitCount(sp, UnitDB(UNIT_POTION_TORCH)) > 5) {
+    // Potions: healing-only, cap <= 5.
+    if (createdUnit.type == UnitDB(UNIT_POTION_HEALING)) {
+        if (UnitCount(sp, UnitDB(UNIT_POTION_HEALING)) > 5) {
             KillUnit(createdUnit);
             AddGold(sp, 50);
         }
