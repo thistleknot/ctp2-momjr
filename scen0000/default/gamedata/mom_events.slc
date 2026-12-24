@@ -124,12 +124,15 @@ void_f MomApplyCardEffect(int_t p, int_t cardId)
     if (p >= 1 && p <= 5 && cardId >= 1 && cardId <= 10) {
 
     if (cardId == 1) {
-        // Star of Fortune
+        // Star of Fortune (also shields next Agora Bank Run)
         AddGold(p, 120);
+        MomPlayerHasBankShield[p] = 1;
     } elseif (cardId == 2) {
-        // Good Moon
+        // Good Moon (also clears Abyss Night for current cycle)
         MomMagicCur[p] = MomMagicCur[p] + 40;
         if (MomMagicCur[p] > MomMagicMax[p]) { MomMagicCur[p] = MomMagicMax[p]; }
+        MomAbyssNightActive = 0;
+        MomPlayerHasBankShield[p] = 1;
     } elseif (cardId == 3) {
         // Astral Ward
         MomMagicCur[p] = MomMagicCur[p] + 25;
@@ -331,6 +334,7 @@ HandleEvent(BeginTurn) 'MomEventsAndCardsTick' post {
                                 if (ev == 1) {
                                     // Good Moon
                                     MomMagicCur[pi] = MomMagicCur[pi] + 30;
+                                    MomAbyssNightActive = 0;
                                 } elseif (ev == 3) {
                                     // Red Conjunction
                                     if (MomSphere[pi] == 5) { MomMagicCur[pi] = MomMagicCur[pi] + 40; }
@@ -378,8 +382,8 @@ HandleEvent(BeginTurn) 'MomEventsAndCardsTick' post {
                             }
                         } else {
                             if (ev == 8) {
-                                // Pirates / Donation
-                                AddGold(targetP, 80);
+                                // Pirates -> steal 50 gold
+                                AddGold(targetP, -50);
                             } elseif (ev == 9) {
                                 // Plague -> strikes non-Death target player's units on their next BeginTurn
                                 if (MomSphere[targetP] != 4) {
@@ -556,6 +560,9 @@ messagebox 'MomMsgCardAgeLimit' {
 //-----------------------------------------------------------------------------
 // Enchantment Diplomatic Penalties & Volcanoes_To_Mountains (from TURNECON.C)
 //-----------------------------------------------------------------------------
+int_t MomMajorWishTriggered;
+int_t MomAdjacencySeeded;
+
 HandleEvent(BeginTurn) 'MomEnchantDiplomacyAndVolcanoTick' post {
     int_t p;
     int_t vi;
@@ -587,7 +594,7 @@ HandleEvent(BeginTurn) 'MomEnchantDiplomacyAndVolcanoTick' post {
     city_t aCity;
 
     p = player[0];
-    if (p >= 1 && p <= 5) {
+    if (p >= 1 && p <= 7) {
 
     pen = 0;
     if (MomNatureAwarenessActive[p] > 0) {
@@ -596,17 +603,39 @@ HandleEvent(BeginTurn) 'MomEnchantDiplomacyAndVolcanoTick' post {
     if (MomSphereRung[p] >= 2 && (MomEnchantStack[61] > 0 || MomEnchantStack[130] > 0)) {
         pen = pen - 2;
     }
-    if (pen < 0) {
+    if (MomFame[p] >= 10) {
+        pen = pen + 1;
+    }
+    if (pen != 0) {
         ChangeGlobalRegard(p, pen, ID_MOM_MSG_ENCHANT_REGARD, 1);
     }
 
-int_t MomMajorWishTriggered;
-int_t MomAdjacencySeeded;
+    // Fame milestones (10 / 20 / 30): +50 Gold, +15 Mana, and free Fate Card draw
+    if (MomFame[p] >= 10 && MomFameMilestone[p] < 1) {
+        MomFameMilestone[p] = 1;
+        AddGold(p, 50);
+        MomMagicCur[p] = MomMagicCur[p] + 15;
+        if (MomMagicCur[p] > MomMagicMax[p]) { MomMagicCur[p] = MomMagicMax[p]; }
+        MomDrawCardForPlayer(p);
+    } elseif (MomFame[p] >= 20 && MomFameMilestone[p] < 2) {
+        MomFameMilestone[p] = 2;
+        AddGold(p, 50);
+        MomMagicCur[p] = MomMagicCur[p] + 15;
+        if (MomMagicCur[p] > MomMagicMax[p]) { MomMagicCur[p] = MomMagicMax[p]; }
+        MomDrawCardForPlayer(p);
+    } elseif (MomFame[p] >= 30 && MomFameMilestone[p] < 3) {
+        MomFameMilestone[p] = 3;
+        AddGold(p, 50);
+        MomMagicCur[p] = MomMagicCur[p] + 15;
+        if (MomMagicCur[p] > MomMagicMax[p]) { MomMagicCur[p] = MomMagicMax[p]; }
+        MomDrawCardForPlayer(p);
+    }
 
-    // Volcanoes_To_Mountains: 2%/turn chance per tracked volcano; Abyss Day/Night & 3-Civ Major Wish
+    // Volcanoes_To_Mountains: 2%/turn chance per tracked volcano; 3-Civ Major Wish
     if (p == 1) {
         if (MomAdjacencySeeded == 0 && GetMapWidth() > 0 && GetMapHeight() > 0) {
             MomAdjacencySeeded = 1;
+            PrintText(ID_MOM_MSG_RESOURCE_DISCOVERED);
             aSeeded = 0;
             for (ax = 2; ax < GetMapWidth() && aSeeded < 24; ax = ax + 4) {
                 for (ay = 2; ay < GetMapHeight() && aSeeded < 24; ay = ay + 4) {
@@ -649,25 +678,6 @@ int_t MomAdjacencySeeded;
             }
         }
         age1 = GetPlayerAge(1);
-        rnd = GetCurrentRound();
-        nextNight = 0;
-        if (age1 >= 5) {
-            nextNight = 1;
-        } elseif (age1 == 4) {
-            if ((rnd % 12) < 8) { nextNight = 1; }
-        } elseif (age1 == 3) {
-            if ((rnd % 12) < 6) { nextNight = 1; }
-        }
-        if (nextNight != MomAbyssNightActive) {
-            MomAbyssNightActive = nextNight;
-            if (IsHumanPlayer(1)) {
-                if (MomAbyssNightActive == 1) {
-                    Message(1, 'MomMsgAbyssNightFalls');
-                } else {
-                    Message(1, 'MomMsgAbyssDawnBreaks');
-                }
-            }
-        }
 
         // 3-Civ Major Wish / Vesuvius / Domain of Dread (once per campaign, Age 3+)
         if (MomMajorWishTriggered == 0 && age1 >= 3) {
@@ -767,8 +777,10 @@ HandleEvent(CreateUnit) 'MomWeaponGradeForge' post {
                         if (CityHasBuilding(fc, "IMPROVE_XPOWER_PLANT")) {
                             hasMithril = 1;
                         }
-                        // Stat bonuses (+Atk/+Def) are applied dynamically in mod_UnitAttack/mod_UnitDefense
-                        // so they never vanish on save/load; forge grants Veteran promotion on creation.
+                        // Sphere Dwarves + Mithril/Adamantium forge Veteran promotion
+                        if (cu.type == UnitDB(UNIT_DWARF_RUNESMITH) || cu.type == UnitDB(UNIT_DARK_DWARF_RUNESMITH)) {
+                            SetVeteran(cu);
+                        }
                         if (hasAdamant == 1 || hasMithril == 1) {
                             SetVeteran(cu);
                         }
@@ -782,7 +794,6 @@ HandleEvent(CreateUnit) 'MomWeaponGradeForge' post {
 //-----------------------------------------------------------------------------
 // City Capture Plunder & Fame (from GAME_MECHANICS.txt sec 2)
 //-----------------------------------------------------------------------------
-int_t MomFame[8];
 int_t MomPlunderDisp;
 int_t MomFameDisp;
 
@@ -805,6 +816,7 @@ HandleEvent(CaptureCity) 'MomCaptureCityPlunder' post {
         fameGain = sz - 2;
         if (fameGain < 1) { fameGain = 1; }
         MomFame[p] = MomFame[p] + fameGain;
+        PrintText(ID_MOM_MSG_CITY_PLUNDER);
 
         if (IsHumanPlayer(p)) {
             MomPlunderDisp = plunder;

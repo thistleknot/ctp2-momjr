@@ -3762,6 +3762,13 @@ int_f mod_UnitAttack(unit_t atk, unit_t dfd, int_t baseVal)
     int_t bonus;
     int_t sph;
     int_t holyArms;
+    int_t stkCnt;
+    int_t si;
+    int_t hasTorch;
+    int_t t1;
+    int_t t2;
+    int_t distinctTypes;
+    unit_t su;
     bonus = 0;
     // Barbarians (except Werewolves) never attack Death civ; Dark Queen & Death never fight.
     if (atk.owner == 0 && dfd.owner >= 1 && dfd.owner <= 30) {
@@ -3798,18 +3805,42 @@ int_f mod_UnitAttack(unit_t atk, unit_t dfd, int_t baseVal)
             elseif (TerrainType(atk.location) != 17) { bonus = bonus - 1; }
         }
         // Strategic good combat buffs (stateless, save-safe)
-        if (atk.owner >= 1 && atk.owner <= 5) {
+        if (atk.owner >= 1 && atk.owner <= 7) {
             if (MomPlayerHasIron[atk.owner] == 1) { bonus = bonus + 1; }
             if (MomPlayerHasAdamant[atk.owner] == 1) { bonus = bonus + 2; }
             if (MomPlayerHasNightshade[atk.owner] == 1 && (MomSphere[atk.owner] == 4 || MomSphere[atk.owner] == 5)) { bonus = bonus + 2; }
+            if (MomFame[atk.owner] >= 20) { bonus = bonus + 1; }
+            if (MomMagicMax[atk.owner] > 0 && MomMagicCur[atk.owner] >= (MomMagicMax[atk.owner] * 3) / 4) { bonus = bonus + 1; } // MtG Spell Surge
         }
+    }
+    // Stack inspection: Expedition Torch Night protection + HoMM Combined-Arms Morale
+    hasTorch = 0;
+    t1 = -1;
+    t2 = -1;
+    distinctTypes = 0;
+    stkCnt = GetUnitsAtLocation(atk.location);
+    for (si = 0; si < stkCnt; si = si + 1) {
+        GetUnitFromCell(atk.location, si, su);
+        if (su.valid && su.owner == atk.owner) {
+            if (su.type == UnitDB(UNIT_POTION_TORCH)) { hasTorch = 1; }
+            if (t1 == -1) { t1 = su.type; distinctTypes = 1; }
+            elseif (su.type != t1 && t2 == -1) { t2 = su.type; distinctTypes = 2; }
+            elseif (su.type != t1 && su.type != t2) { distinctTypes = 3; }
+        }
+    }
+    if (distinctTypes >= 3 && atk.owner >= 1 && atk.owner <= 7) {
+        bonus = bonus + 1;
     }
     // Abyss "28 Days of Night" cycle modifiers on Dead/Abyss terrain
     if (MomAbyssNightActive == 1 && TerrainType(atk.location) == 17) {
-        if (atk.owner == 0 || (atk.owner >= 1 && atk.owner <= 5 && (MomSphere[atk.owner] == 4 || MomSphere[atk.owner] == 5))) {
+        if (atk.owner == 0 || (atk.owner >= 1 && atk.owner <= 7 && (MomSphere[atk.owner] == 4 || MomSphere[atk.owner] == 5))) {
             bonus = bonus + 2;
-        } elseif (atk.owner >= 1 && atk.owner <= 5 && MomPlayerHasPitch[atk.owner] == 0) {
-            bonus = bonus - 1;
+        } elseif (atk.owner >= 1 && atk.owner <= 7) {
+            if (hasTorch == 1) {
+                bonus = bonus + 1;
+            } elseif (MomPlayerHasPitch[atk.owner] == 0) {
+                bonus = bonus - 1;
+            }
         }
     }
     if (baseVal > 0 && baseVal + bonus < 1) { return 1; }
@@ -3846,8 +3877,9 @@ int_f mod_UnitRangedAttack(unit_t atk, unit_t dfd, int_t baseVal)
             if (MomDeathStage >= 2) { bonus = bonus + 1; }
             elseif (TerrainType(atk.location) != 17) { bonus = bonus - 1; }
         }
-        if (atk.owner >= 1 && atk.owner <= 5 && baseVal > 0) {
+        if (atk.owner >= 1 && atk.owner <= 7 && baseVal > 0) {
             if (MomPlayerHasPitch[atk.owner] == 1) { bonus = bonus + 2; }
+            if (MomMagicMax[atk.owner] > 0 && MomMagicCur[atk.owner] >= (MomMagicMax[atk.owner] * 3) / 4) { bonus = bonus + 1; } // MtG Spell Surge
         }
     }
     if (MomAbyssNightActive == 1 && TerrainType(atk.location) == 17 && baseVal > 0) {
@@ -3905,13 +3937,14 @@ int_f mod_UnitDefense(unit_t dfd, unit_t atk, int_t baseVal)
             if (MomDeathStage >= 2) { bonus = bonus + 1; }
             elseif (TerrainType(dfd.location) != 17) { bonus = bonus - 1; }
         }
-        if (dfd.owner >= 1 && dfd.owner <= 5) {
+        if (dfd.owner >= 1 && dfd.owner <= 7) {
             if (MomPlayerHasMithril[dfd.owner] == 1) { bonus = bonus + 2; }
             if (MomPlayerHasAdamant[dfd.owner] == 1) { bonus = bonus + 1; }
+            if (MomFame[dfd.owner] >= 20) { bonus = bonus + 1; }
         }
     }
     if (MomAbyssNightActive == 1 && TerrainType(dfd.location) == 17) {
-        if (dfd.owner == 0 || (dfd.owner >= 1 && dfd.owner <= 5 && (MomSphere[dfd.owner] == 4 || MomSphere[dfd.owner] == 5))) {
+        if (dfd.owner == 0 || (dfd.owner >= 1 && dfd.owner <= 7 && (MomSphere[dfd.owner] == 4 || MomSphere[dfd.owner] == 5))) {
             bonus = bonus + 2;
         }
     }

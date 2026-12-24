@@ -4,132 +4,12 @@
     "civ": "life",
     "turns_advanced": 200,
     "target_turns": 200,
-    "log_bytes": 112985281,
-    "begin_turn_city_lines": 17535,
+    "log_bytes": 95942119,
+    "begin_turn_city_lines": 10342,
     "magic_slic_events": 0,
     "slic_errors": 0,
     "asserts_distinct": 4,
-    "asserts_total": 4873,
-    "asserts_top": [
-      [
-        "c3debug.cpp@309 : Assertion (strategy.HasFlankerUnitList()) Failed in File:H:\\Games\\civctp2-test-agg\\ctp2_code\\ai\\CityMa",
-        2409
-      ],
-      [
-        "c3debug.cpp@309 : Assertion (insert_ok) Failed in File:H:\\Games\\civctp2-test-agg\\ctp2_code\\ai\\CityManagement\\Governor.cp",
-        2358
-      ],
-      [
-        "c3debug.cpp@309 : Assertion (cheapindex >= 0) Failed in File:H:\\Games\\civctp2-test-agg\\ctp2_code\\gs\\gameobj\\Player.cpp, ",
-        105
-      ],
-      [
-        "c3debug.cpp@309 : Assertion (entry_pos < MAX_ENTRY - 6) Failed in File:H:\\Games\\civctp2-test-agg\\ctp2_code\\ui\\interface\\",
-        1
-      ]
-    ],
-    "visual_diff_px": 101394,
-    "stalled": false,
-    "exited_early": false,
-    "player_cities": {
-      "0": [
-        "Crystal",
-        "Tempest"
-      ],
-      "1": [
-        "Eudoria"
-      ],
-      "2": [
-        "Bogmoor",
-        "Briarpass",
-        "Deepwood",
-        "Ferndale",
-        "Glenwatch",
-        "Harvestmoor",
-        "Mossvale",
-        "Roothold",
-        "Rushwater",
-        "Stonecircle"
-      ],
-      "3": [
-        "Alzur",
-        "Arcane",
-        "Cloudspire",
-        "Crystal",
-        "Ethereal",
-        "Myrror",
-        "Stormreach",
-        "Tempest",
-        "Windspire",
-        "Yssindra"
-      ],
-      "4": [
-        "Duskwall",
-        "Grimhold"
-      ],
-      "5": [
-        "Darkstone",
-        "Hellrock",
-        "Tempest"
-      ]
-    },
-    "player_city_turns": {
-      "0": 332,
-      "1": 1204,
-      "2": 4969,
-      "3": 6186,
-      "4": 2318,
-      "5": 2526
-    },
-    "end_cities": {
-      "1": [
-        "Eudoria"
-      ],
-      "2": [
-        "Bogmoor",
-        "Briarpass",
-        "Deepwood",
-        "Ferndale",
-        "Harvestmoor",
-        "Mossvale",
-        "Roothold",
-        "Rushwater",
-        "Stonecircle"
-      ],
-      "3": [
-        "Alzur",
-        "Arcane",
-        "Cloudspire",
-        "Crystal",
-        "Ethereal",
-        "Myrror",
-        "Stormreach",
-        "Windspire",
-        "Yssindra"
-      ],
-      "4": [
-        "Duskwall",
-        "Grimhold"
-      ],
-      "5": [
-        "Darkstone",
-        "Hellrock",
-        "Tempest"
-      ]
-    },
-    "passed": true
-  },
-  "civ_chaos": {
-    "label": "civ_chaos",
-    "civ": "chaos",
-    "turns_advanced": 200,
-    "target_turns": 200,
-    "log_bytes": 106301265,
-    "begin_turn_city_lines": 17415,
-    "magic_slic_events": 0,
-    "slic_errors": 0,
-    "asserts_distinct": 4,
-    "asserts_total": 4681,
+    "asserts_total": 3952,
     "asserts_top": [
       [
         "c3debug.cpp@309 : Assertion (strategy.HasFlankerUnitList()) Failed in File:H:\\Games\\civctp2-test-agg\\ctp2_code\\ai\\CityMa",
@@ -137,99 +17,153 @@
       ],
       [
         "c3debug.cpp@309 : Assertion (insert_ok) Failed in File:H:\\Games\\civctp2-test-agg\\ctp2_code\\ai\\CityManagement\\Governor.cp",
-        2207
+        1396
       ],
       [
         "c3debug.cpp@309 : Assertion (cheapindex >= 0) Failed in File:H:\\Games\\civctp2-test-agg\\ctp2_code\\gs\\gameobj\\Player.cpp, ",
-        72
+        154
       ],
       [
         "c3debug.cpp@309 : Assertion (entry_pos < MAX_ENTRY - 6) Failed in File:H:\\Games\\civctp2-test-agg\\ctp2_code\\ui\\interface\\",
         1
       ]
     ],
-    "visual_diff_px": 119819,
+    "visual_diff_px": 121623,
     "stalled": false,
     "exited_early": false,
     "player_cities": {
-      "0": [
-        "Crystal"
-      ],
       "1": [
-        "Hellrock"
+        "Eudoria"
       ],
       "2": [
-        "Bogmoor",
-        "Briarpass",
         "Deepwood",
-        "Ferndale",
-        "Glenwatch",
-        "Harvestmoor",
-        "Ironbark",
-        "Mossvale",
-        "Roothold",
-        "Rushwater",
         "Stonecircle"
       ],
       "3": [
         "Alzur",
-        "Arcane",
-        "Cloudspire",
-        "Crystal",
-        "Myrror",
-        "Stormreach",
-        "Tempest",
-        "Windspire",
-        "Yssindra"
+        "Cloudspire"
       ],
       "4": [
         "Duskwall",
         "Grimhold"
       ],
       "5": [
+        "Darkstone",
+        "Hellrock"
+      ]
+    },
+    "player_city_turns": {
+      "1": 1200,
+      "2": 2314,
+      "3": 2354,
+      "4": 2256,
+      "5": 2218
+    },
+    "end_cities": {
+      "1": [
+        "Eudoria"
+      ],
+      "2": [
+        "Deepwood",
+        "Stonecircle"
+      ],
+      "3": [
+        "Alzur",
+        "Cloudspire"
+      ],
+      "4": [
+        "Duskwall",
+        "Grimhold"
+      ],
+      "5": [
+        "Darkstone",
+        "Hellrock"
+      ]
+    },
+    "passed": true
+  },
+  "civ_chaos": {
+    "label": "civ_chaos",
+    "civ": "chaos",
+    "turns_advanced": 201,
+    "target_turns": 200,
+    "log_bytes": 102068057,
+    "begin_turn_city_lines": 10414,
+    "magic_slic_events": 0,
+    "slic_errors": 0,
+    "asserts_distinct": 5,
+    "asserts_total": 4303,
+    "asserts_top": [
+      [
+        "c3debug.cpp@309 : Assertion (strategy.HasFlankerUnitList()) Failed in File:H:\\Games\\civctp2-test-agg\\ctp2_code\\ai\\CityMa",
+        2413
+      ],
+      [
+        "c3debug.cpp@309 : Assertion (insert_ok) Failed in File:H:\\Games\\civctp2-test-agg\\ctp2_code\\ai\\CityManagement\\Governor.cp",
+        1377
+      ],
+      [
+        "c3debug.cpp@309 : Assertion (g_theUnitDB->Get(best_unit_type)->HasCargoData()) Failed in File:H:\\Games\\civctp2-test-agg\\",
+        433
+      ],
+      [
+        "c3debug.cpp@309 : Assertion (cheapindex >= 0) Failed in File:H:\\Games\\civctp2-test-agg\\ctp2_code\\gs\\gameobj\\Player.cpp, ",
+        79
+      ],
+      [
+        "c3debug.cpp@309 : Assertion (entry_pos < MAX_ENTRY - 6) Failed in File:H:\\Games\\civctp2-test-agg\\ctp2_code\\ui\\interface\\",
+        1
+      ]
+    ],
+    "visual_diff_px": 122510,
+    "stalled": false,
+    "exited_early": false,
+    "player_cities": {
+      "1": [
+        "Hellrock"
+      ],
+      "2": [
+        "Deepwood",
+        "Stonecircle"
+      ],
+      "3": [
+        "Alzur",
+        "Cloudspire"
+      ],
+      "4": [
+        "Duskwall",
+        "Grimhold"
+      ],
+      "5": [
+        "Duskwall",
         "Eudoria",
         "Silvermere"
       ]
     },
     "player_city_turns": {
-      "0": 9,
-      "1": 1200,
-      "2": 4085,
-      "3": 7479,
-      "4": 2364,
-      "5": 2278
+      "1": 1206,
+      "2": 2386,
+      "3": 2252,
+      "4": 2254,
+      "5": 2316
     },
     "end_cities": {
       "1": [
         "Hellrock"
       ],
       "2": [
-        "Bogmoor",
-        "Briarpass",
         "Deepwood",
-        "Ferndale",
-        "Glenwatch",
-        "Harvestmoor",
-        "Ironbark",
-        "Rushwater",
         "Stonecircle"
       ],
       "3": [
         "Alzur",
-        "Arcane",
-        "Cloudspire",
-        "Crystal",
-        "Myrror",
-        "Stormreach",
-        "Tempest",
-        "Windspire",
-        "Yssindra"
+        "Cloudspire"
       ],
       "4": [
-        "Duskwall",
         "Grimhold"
       ],
       "5": [
+        "Duskwall",
         "Eudoria",
         "Silvermere"
       ]
@@ -241,151 +175,154 @@
     "civ": "death",
     "turns_advanced": 200,
     "target_turns": 200,
-    "log_bytes": 104717199,
-    "begin_turn_city_lines": 20656,
+    "log_bytes": 103545723,
+    "begin_turn_city_lines": 20892,
     "magic_slic_events": 0,
     "slic_errors": 0,
     "asserts_distinct": 4,
-    "asserts_total": 4956,
+    "asserts_total": 4794,
     "asserts_top": [
       [
-        "c3debug.cpp@309 : Assertion (insert_ok) Failed in File:H:\\Games\\civctp2-test-agg\\ctp2_code\\ai\\CityManagement\\Governor.cp",
-        2452
+        "c3debug.cpp@309 : Assertion (strategy.HasFlankerUnitList()) Failed in File:H:\\Games\\civctp2-test-agg\\ctp2_code\\ai\\CityMa",
+        2401
       ],
       [
-        "c3debug.cpp@309 : Assertion (strategy.HasFlankerUnitList()) Failed in File:H:\\Games\\civctp2-test-agg\\ctp2_code\\ai\\CityMa",
-        2412
+        "c3debug.cpp@309 : Assertion (insert_ok) Failed in File:H:\\Games\\civctp2-test-agg\\ctp2_code\\ai\\CityManagement\\Governor.cp",
+        2352
       ],
       [
         "c3debug.cpp@309 : Assertion (cheapindex >= 0) Failed in File:H:\\Games\\civctp2-test-agg\\ctp2_code\\gs\\gameobj\\Player.cpp, ",
-        91
+        40
       ],
       [
         "c3debug.cpp@309 : Assertion (entry_pos < MAX_ENTRY - 6) Failed in File:H:\\Games\\civctp2-test-agg\\ctp2_code\\ui\\interface\\",
         1
       ]
     ],
-    "visual_diff_px": 19471,
+    "visual_diff_px": 126146,
     "stalled": false,
     "exited_early": false,
     "player_cities": {
       "0": [
-        "Ashguard",
-        "Blazewatch",
-        "Burgundians",
-        "Cinder",
-        "Cinderfield",
-        "Darkstone",
-        "Embermoor",
-        "Flamewall",
-        "Hellrock",
+        "Arcane",
+        "Cloudspire",
+        "Crystal",
+        "Ethereal",
+        "Harvestmoor",
+        "Ironbark",
+        "Myrror",
         "Ostrogoths",
-        "Scorchport",
         "Vandals",
-        "Visigoths"
+        "Visigoths",
+        "Windspire",
+        "Yssindra"
       ],
       "1": [
         "Duskwall"
       ],
       "2": [
-        "Ashguard",
-        "Blazewatch",
-        "Cinder",
+        "Bogmoor",
+        "Briarpass",
+        "Cloudspire",
         "Deepwood",
+        "Ethereal",
         "Ferndale",
+        "Glenwatch",
+        "Greenveil",
+        "Harvestmoor",
+        "Ironbark",
         "Mossvale",
-        "Stonecircle"
+        "Roothold",
+        "Rushwater",
+        "Stonecircle",
+        "Stonehaven",
+        "Thornwood",
+        "Vandals",
+        "Wildmere"
       ],
       "3": [
         "Alzur",
-        "Cinderfield",
+        "Alzur1",
+        "Arcane",
+        "Arcanus",
         "Cloudspire",
-        "Embermoor",
-        "Scorchport"
+        "Cloudspire1",
+        "Crystal",
+        "Ethereal",
+        "Glimmergate",
+        "Mirrorhold",
+        "Myrror",
+        "Prismhaven",
+        "Stormreach",
+        "Stormreach1",
+        "Tempest",
+        "Voidwatch",
+        "Windspire",
+        "Yssindra"
       ],
       "4": [
-        "Ashguard",
-        "Ashhold",
-        "Blazewatch",
-        "Cinder",
-        "Cinderfall",
-        "Cinderfield",
         "Darkstone",
-        "Embermoor",
-        "Flamewall",
         "Hellrock",
-        "Hellrock1",
-        "Infernwall",
-        "Magmawatch",
-        "Ragegate",
-        "Ruingate",
-        "Scorchport"
+        "Ostrogoths"
       ],
       "5": [
-        "Crystal",
-        "Dawn",
         "Eudoria",
-        "Golden",
-        "Leafwarden",
-        "Meadowgate",
-        "Silvermere",
-        "Sunrise",
-        "Thornhaven",
-        "Verdant"
+        "Silvermere"
       ]
     },
     "player_city_turns": {
-      "0": 3458,
-      "1": 1205,
-      "2": 3196,
-      "3": 2817,
-      "4": 4324,
-      "5": 5656
+      "0": 4718,
+      "1": 1200,
+      "2": 5743,
+      "3": 4479,
+      "4": 2408,
+      "5": 2344
     },
     "end_cities": {
       "0": [
-        "Burgundians",
-        "Darkstone",
-        "Ostrogoths",
-        "Visigoths"
+        "Arcane",
+        "Ethereal",
+        "Harvestmoor",
+        "Ironbark",
+        "Visigoths",
+        "Windspire"
       ],
       "1": [
         "Duskwall"
       ],
       "2": [
-        "Ashguard",
-        "Blazewatch",
-        "Cinder",
+        "Briarpass",
+        "Cloudspire",
         "Deepwood",
-        "Ferndale",
+        "Ethereal",
         "Mossvale",
-        "Stonecircle"
+        "Rushwater",
+        "Stonecircle",
+        "Stonehaven",
+        "Thornwood",
+        "Vandals",
+        "Wildmere"
       ],
       "3": [
         "Alzur",
-        "Cinderfield",
-        "Cloudspire",
-        "Embermoor",
-        "Scorchport"
+        "Alzur1",
+        "Arcane",
+        "Arcanus",
+        "Cloudspire1",
+        "Glimmergate",
+        "Mirrorhold",
+        "Myrror",
+        "Prismhaven",
+        "Stormreach1",
+        "Yssindra"
       ],
       "4": [
-        "Ashhold",
-        "Hellrock",
-        "Hellrock1",
-        "Magmawatch",
-        "Ragegate",
-        "Ruingate"
+        "Darkstone",
+        "Hellrock"
       ],
       "5": [
-        "Crystal",
         "Eudoria",
-        "Golden",
-        "Leafwarden",
-        "Meadowgate",
-        "Silvermere",
-        "Sunrise",
-        "Thornhaven",
-        "Verdant"
+        "Silvermere"
       ]
     },
     "passed": true
@@ -393,58 +330,49 @@
   "civ_nature": {
     "label": "civ_nature",
     "civ": "nature",
-    "turns_advanced": 201,
+    "turns_advanced": 200,
     "target_turns": 200,
-    "log_bytes": 101385794,
-    "begin_turn_city_lines": 15926,
+    "log_bytes": 98448737,
+    "begin_turn_city_lines": 10312,
     "magic_slic_events": 0,
     "slic_errors": 0,
     "asserts_distinct": 5,
-    "asserts_total": 5269,
+    "asserts_total": 4178,
     "asserts_top": [
       [
-        "c3debug.cpp@309 : Assertion (insert_ok) Failed in File:H:\\Games\\civctp2-test-agg\\ctp2_code\\ai\\CityManagement\\Governor.cp",
-        2735
-      ],
-      [
         "c3debug.cpp@309 : Assertion (strategy.HasFlankerUnitList()) Failed in File:H:\\Games\\civctp2-test-agg\\ctp2_code\\ai\\CityMa",
-        2413
+        2401
       ],
       [
-        "c3debug.cpp@309 : Assertion (cheapindex >= 0) Failed in File:H:\\Games\\civctp2-test-agg\\ctp2_code\\gs\\gameobj\\Player.cpp, ",
-        78
+        "c3debug.cpp@309 : Assertion (insert_ok) Failed in File:H:\\Games\\civctp2-test-agg\\ctp2_code\\ai\\CityManagement\\Governor.cp",
+        1536
       ],
       [
         "c3debug.cpp@309 : Assertion (g_theUnitDB->Get(best_unit_type)->HasCargoData()) Failed in File:H:\\Games\\civctp2-test-agg\\",
-        42
+        151
+      ],
+      [
+        "c3debug.cpp@309 : Assertion (cheapindex >= 0) Failed in File:H:\\Games\\civctp2-test-agg\\ctp2_code\\gs\\gameobj\\Player.cpp, ",
+        89
       ],
       [
         "c3debug.cpp@309 : Assertion (entry_pos < MAX_ENTRY - 6) Failed in File:H:\\Games\\civctp2-test-agg\\ctp2_code\\ui\\interface\\",
         1
       ]
     ],
-    "visual_diff_px": 20535,
+    "visual_diff_px": 123374,
     "stalled": false,
     "exited_early": false,
     "player_cities": {
       "0": [
-        "Leafwarden",
-        "Vandals"
+        "Darkstone"
       ],
       "1": [
         "Stonecircle"
       ],
       "2": [
         "Alzur",
-        "Arcane",
-        "Cloudspire",
-        "Crystal",
-        "Ethereal",
-        "Myrror",
-        "Stormreach",
-        "Tempest",
-        "Windspire",
-        "Yssindra"
+        "Cloudspire"
       ],
       "3": [
         "Duskwall",
@@ -455,28 +383,17 @@
         "Hellrock"
       ],
       "5": [
-        "Crystal",
-        "Dawn",
         "Eudoria",
-        "Golden",
-        "Leafwarden",
-        "Lightborn",
-        "Meadowgate",
-        "Silvermere",
-        "Sunrise",
-        "Sylvan",
-        "Thornhaven",
-        "Vandals",
-        "Verdant"
+        "Silvermere"
       ]
     },
     "player_city_turns": {
-      "0": 478,
-      "1": 1206,
-      "2": 3802,
-      "3": 2342,
-      "4": 2334,
-      "5": 5764
+      "0": 80,
+      "1": 1200,
+      "2": 2272,
+      "3": 2234,
+      "4": 2254,
+      "5": 2272
     },
     "end_cities": {
       "1": [
@@ -484,14 +401,7 @@
       ],
       "2": [
         "Alzur",
-        "Arcane",
-        "Cloudspire",
-        "Ethereal",
-        "Myrror",
-        "Stormreach",
-        "Tempest",
-        "Windspire",
-        "Yssindra"
+        "Cloudspire"
       ],
       "3": [
         "Duskwall",
@@ -502,15 +412,8 @@
         "Hellrock"
       ],
       "5": [
-        "Dawn",
         "Eudoria",
-        "Golden",
-        "Leafwarden",
-        "Lightborn",
-        "Meadowgate",
-        "Silvermere",
-        "Sunrise",
-        "Thornhaven"
+        "Silvermere"
       ]
     },
     "passed": true
@@ -520,31 +423,35 @@
     "civ": "sorcery",
     "turns_advanced": 200,
     "target_turns": 200,
-    "log_bytes": 106088256,
-    "begin_turn_city_lines": 25404,
+    "log_bytes": 101587542,
+    "begin_turn_city_lines": 13259,
     "magic_slic_events": 0,
     "slic_errors": 0,
-    "asserts_distinct": 4,
-    "asserts_total": 5464,
+    "asserts_distinct": 5,
+    "asserts_total": 4215,
     "asserts_top": [
-      [
-        "c3debug.cpp@309 : Assertion (insert_ok) Failed in File:H:\\Games\\civctp2-test-agg\\ctp2_code\\ai\\CityManagement\\Governor.cp",
-        2966
-      ],
       [
         "c3debug.cpp@309 : Assertion (strategy.HasFlankerUnitList()) Failed in File:H:\\Games\\civctp2-test-agg\\ctp2_code\\ai\\CityMa",
         2401
       ],
       [
+        "c3debug.cpp@309 : Assertion (insert_ok) Failed in File:H:\\Games\\civctp2-test-agg\\ctp2_code\\ai\\CityManagement\\Governor.cp",
+        1432
+      ],
+      [
+        "c3debug.cpp@309 : Assertion (g_theUnitDB->Get(best_unit_type)->HasCargoData()) Failed in File:H:\\Games\\civctp2-test-agg\\",
+        279
+      ],
+      [
         "c3debug.cpp@309 : Assertion (cheapindex >= 0) Failed in File:H:\\Games\\civctp2-test-agg\\ctp2_code\\gs\\gameobj\\Player.cpp, ",
-        96
+        102
       ],
       [
         "c3debug.cpp@309 : Assertion (entry_pos < MAX_ENTRY - 6) Failed in File:H:\\Games\\civctp2-test-agg\\ctp2_code\\ui\\interface\\",
         1
       ]
     ],
-    "visual_diff_px": 106039,
+    "visual_diff_px": 120761,
     "stalled": false,
     "exited_early": false,
     "player_cities": {
@@ -552,120 +459,67 @@
         "Alzur"
       ],
       "2": [
-        "Bogmoor",
-        "Briarpass",
         "Deepwood",
-        "Ferndale",
-        "Glenwatch",
-        "Mossvale",
-        "Roothold",
-        "Rushwater",
         "Stonecircle"
       ],
       "3": [
-        "Ashbury",
-        "Ashbury1",
-        "Bonewatch",
-        "Coldveil",
-        "Darkrest",
-        "Deathknell",
-        "Deathknell1",
         "Duskwall",
-        "Duskwall1",
-        "Dustfall",
-        "Gravemoor",
-        "Grimhold",
-        "Grimhold1",
-        "Nighthold",
-        "Nighthold1",
-        "Pale",
-        "Shadowmere",
-        "Soulgate",
-        "Soulgate1",
-        "Tombgate",
-        "Tombgate1",
-        "Wraithport"
+        "Grimhold"
       ],
       "4": [
-        "Ashguard",
-        "Ashhold",
-        "Blazewatch",
-        "Cinder",
-        "Cinderfield",
         "Darkstone",
-        "Embermoor",
-        "Flamewall",
-        "Hellrock",
-        "Ragegate",
-        "Scorchport"
+        "Hellrock"
       ],
       "5": [
+        "Brightmere",
         "Crystal",
         "Dawn",
+        "Dawnstead",
         "Eudoria",
         "Golden",
         "Leafwarden",
+        "Lightborn",
         "Meadowgate",
+        "Serenwall",
         "Silvermere",
         "Sunrise",
+        "Sylvan",
         "Thornhaven",
         "Verdant"
       ]
     },
     "player_city_turns": {
       "1": 1200,
-      "2": 6669,
-      "3": 7251,
-      "4": 3395,
-      "5": 6889
+      "2": 2332,
+      "3": 2246,
+      "4": 1187,
+      "5": 6294
     },
     "end_cities": {
       "1": [
         "Alzur"
       ],
       "2": [
-        "Bogmoor",
-        "Briarpass",
         "Deepwood",
-        "Ferndale",
-        "Glenwatch",
-        "Mossvale",
-        "Roothold",
-        "Rushwater",
         "Stonecircle"
       ],
       "3": [
-        "Ashbury",
-        "Deathknell",
         "Duskwall",
-        "Dustfall",
-        "Grimhold",
-        "Nighthold",
-        "Nighthold1",
-        "Soulgate1",
-        "Tombgate",
-        "Tombgate1"
+        "Grimhold"
       ],
       "4": [
-        "Ashguard",
-        "Ashhold",
-        "Blazewatch",
-        "Cinder",
-        "Cinderfield",
-        "Darkstone",
-        "Embermoor",
-        "Hellrock",
-        "Ragegate",
-        "Scorchport"
+        "Hellrock"
       ],
       "5": [
+        "Brightmere",
         "Crystal",
-        "Dawn",
         "Eudoria",
         "Golden",
+        "Leafwarden",
+        "Lightborn",
         "Meadowgate",
         "Silvermere",
-        "Sunrise",
+        "Sylvan",
         "Thornhaven",
         "Verdant"
       ]

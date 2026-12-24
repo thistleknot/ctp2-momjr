@@ -23,6 +23,9 @@ int_t MomPlayerHasGold[8];
 int_t MomPlayerHasDeadSupply[8];
 int_t MomAbyssNightActive;
 int_t MomPlaguePending[8];
+int_t MomFame[8];
+int_t MomFameMilestone[8];
+int_t MomPlayerHasBankShield[8];
 
 HandleEvent(BeginTurn) 'MomSphereTurnBlessings' post {
     int_t p;
@@ -58,8 +61,8 @@ HandleEvent(BeginTurn) 'MomSphereTurnBlessings' post {
         AddGold(p, turnGold);
     }
 
-    // Refresh strategic good caches, Fiat/Agora stimulus, Bank Run, and Dead-Land survival
-    if (p >= 1 && p <= 5) {
+    // Refresh strategic good caches (Pass 1), then Dead-Land & Fiat/Agora payouts (Pass 2)
+    if (p >= 1 && p <= 7) {
         MomPlayerHasIron[p] = 0;
         MomPlayerHasMithril[p] = 0;
         MomPlayerHasAdamant[p] = 0;
@@ -101,19 +104,30 @@ HandleEvent(BeginTurn) 'MomSphereTurnBlessings' post {
                 if (CityHasBuilding(sc, "IMPROVE_MERCHANTS_GUILD")) {
                     agoraCount = agoraCount + 1;
                 }
-                if (TerrainType(sc.location) == 17 && MomPlayerHasDeadSupply[p] == 1) {
+            }
+        }
+
+        // Pass 2: Dead-Land Survival (+15g per Dead-terrain city when supplied)
+        if (MomPlayerHasDeadSupply[p] == 1) {
+            for (ci = 0; ci < nCities; ci = ci + 1) {
+                GetCityByIndex(p, ci, sc);
+                if (CityIsValid(sc) && TerrainType(sc.location) == 17) {
                     AddGold(p, 15);
                 }
             }
         }
 
-        // Fiat/Debt Economy: Agora + Economics + Gold -> +25 Gold/Agora, 3% Bank Run risk
+        // Fiat/Debt Economy: Agora + Economics + Gold -> +25 Gold/Agora, 3% Bank Run risk (blocked by Fate shield)
         if (agoraCount > 0 && MomPlayerHasGold[p] == 1 && HasAdvance(p, AdvanceDB(ADVANCE_ECOGNOMICS))) {
             AddGold(p, agoraCount * 25);
             if (Random(100) < 3) {
-                AddGold(p, -60);
-                if (IsHumanPlayer(p)) {
-                    Message(p, 'MomMsgBankRun');
+                if (MomPlayerHasBankShield[p] == 1) {
+                    MomPlayerHasBankShield[p] = 0;
+                } else {
+                    AddGold(p, -60);
+                    if (IsHumanPlayer(p)) {
+                        Message(p, 'MomMsgBankRun');
+                    }
                 }
             }
         }

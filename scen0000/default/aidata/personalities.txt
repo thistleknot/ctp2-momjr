@@ -64,11 +64,11 @@ PERSONALITY_KAHN {
   StartHighDefenceStrategy {  Strategy STRATEGY_DEFENSE_VERY_LOW  Priority 800  }
 
   DefenceNoneStrategy      {  Strategy STRATEGY_DEFENSE_NONE      Priority 800  }
-  DefenceVeryLowStrategy   {  Strategy STRATEGY_DEFENSE_NONE      Priority 800  }
-  DefenceLowStrategy       {  Strategy STRATEGY_DEFENSE_VERY_LOW  Priority 800  }
-  DefenceMediumStrategy    {  Strategy STRATEGY_DEFENSE_LOW       Priority 800  }
-  DefenceHighStrategy      {  Strategy STRATEGY_DEFENSE_MEDIUM    Priority 800  }
-  DefenceVeryHighStrategy  {  Strategy STRATEGY_DEFENSE_HIGH      Priority 800  }
+  DefenceVeryLowStrategy   {  Strategy STRATEGY_DEFENSE_VERY_LOW  Priority 800  }
+  DefenceLowStrategy       {  Strategy STRATEGY_DEFENSE_LOW       Priority 800  }
+  DefenceMediumStrategy    {  Strategy STRATEGY_DEFENSE_MEDIUM    Priority 800  }
+  DefenceHighStrategy      {  Strategy STRATEGY_DEFENSE_HIGH      Priority 800  }
+  DefenceVeryHighStrategy  {  Strategy STRATEGY_DEFENSE_VERY_HIGH Priority 800  }
 
   CitiesOverLimit 4 // Additional cities the AI can build, default value 0.
   // Priorities here must be higher than everything before otherwise the AI ruins
@@ -167,11 +167,11 @@ PERSONALITY_STALIN {
   StartHighDefenceStrategy {  Strategy STRATEGY_DEFENSE_VERY_LOW  Priority 800  }
 
   DefenceNoneStrategy      {  Strategy STRATEGY_DEFENSE_NONE      Priority 800  }
-  DefenceVeryLowStrategy   {  Strategy STRATEGY_DEFENSE_NONE      Priority 800  }
-  DefenceLowStrategy       {  Strategy STRATEGY_DEFENSE_VERY_LOW  Priority 800  }
-  DefenceMediumStrategy    {  Strategy STRATEGY_DEFENSE_LOW       Priority 800  }
-  DefenceHighStrategy      {  Strategy STRATEGY_DEFENSE_MEDIUM    Priority 800  }
-  DefenceVeryHighStrategy  {  Strategy STRATEGY_DEFENSE_HIGH      Priority 800  }
+  DefenceVeryLowStrategy   {  Strategy STRATEGY_DEFENSE_VERY_LOW  Priority 800  }
+  DefenceLowStrategy       {  Strategy STRATEGY_DEFENSE_LOW       Priority 800  }
+  DefenceMediumStrategy    {  Strategy STRATEGY_DEFENSE_MEDIUM    Priority 800  }
+  DefenceHighStrategy      {  Strategy STRATEGY_DEFENSE_HIGH      Priority 800  }
+  DefenceVeryHighStrategy  {  Strategy STRATEGY_DEFENSE_VERY_HIGH Priority 800  }
 
   CitiesOverLimit 4
   OverCityLimitStrategy    {  Strategy STRATEGY_TOO_MANY_CITIES   Priority 2000 }
@@ -267,11 +267,11 @@ PERSONALITY_CEASAR {
   StartHighDefenceStrategy {  Strategy STRATEGY_DEFENSE_VERY_LOW  Priority 800  }
 
   DefenceNoneStrategy      {  Strategy STRATEGY_DEFENSE_NONE      Priority 800  }
-  DefenceVeryLowStrategy   {  Strategy STRATEGY_DEFENSE_NONE      Priority 800  }
-  DefenceLowStrategy       {  Strategy STRATEGY_DEFENSE_VERY_LOW  Priority 800  }
-  DefenceMediumStrategy    {  Strategy STRATEGY_DEFENSE_LOW       Priority 800  }
-  DefenceHighStrategy      {  Strategy STRATEGY_DEFENSE_MEDIUM    Priority 800  }
-  DefenceVeryHighStrategy  {  Strategy STRATEGY_DEFENSE_HIGH      Priority 800  }
+  DefenceVeryLowStrategy   {  Strategy STRATEGY_DEFENSE_VERY_LOW  Priority 800  }
+  DefenceLowStrategy       {  Strategy STRATEGY_DEFENSE_LOW       Priority 800  }
+  DefenceMediumStrategy    {  Strategy STRATEGY_DEFENSE_MEDIUM    Priority 800  }
+  DefenceHighStrategy      {  Strategy STRATEGY_DEFENSE_HIGH      Priority 800  }
+  DefenceVeryHighStrategy  {  Strategy STRATEGY_DEFENSE_VERY_HIGH Priority 800  }
 
   CitiesOverLimit 2
   OverCityLimitStrategy    {  Strategy STRATEGY_TOO_MANY_CITIES   Priority 2000 }
@@ -416,11 +416,11 @@ PERSONALITY_TELLER {
   StartHighDefenceStrategy {  Strategy STRATEGY_DEFENSE_VERY_LOW  Priority 800  }
 
   DefenceNoneStrategy      {  Strategy STRATEGY_DEFENSE_NONE      Priority 800  }
-  DefenceVeryLowStrategy   {  Strategy STRATEGY_DEFENSE_NONE      Priority 800  }
-  DefenceLowStrategy       {  Strategy STRATEGY_DEFENSE_VERY_LOW  Priority 800  }
-  DefenceMediumStrategy    {  Strategy STRATEGY_DEFENSE_LOW       Priority 800  }
-  DefenceHighStrategy      {  Strategy STRATEGY_DEFENSE_MEDIUM    Priority 800  }
-  DefenceVeryHighStrategy  {  Strategy STRATEGY_DEFENSE_HIGH      Priority 800  }
+  DefenceVeryLowStrategy   {  Strategy STRATEGY_DEFENSE_VERY_LOW  Priority 800  }
+  DefenceLowStrategy       {  Strategy STRATEGY_DEFENSE_LOW       Priority 800  }
+  DefenceMediumStrategy    {  Strategy STRATEGY_DEFENSE_MEDIUM    Priority 800  }
+  DefenceHighStrategy      {  Strategy STRATEGY_DEFENSE_HIGH      Priority 800  }
+  DefenceVeryHighStrategy  {  Strategy STRATEGY_DEFENSE_VERY_HIGH Priority 800  }
 
   CitiesOverLimit 1
   OverCityLimitStrategy    {  Strategy STRATEGY_TOO_MANY_CITIES   Priority 2000 }
@@ -468,11 +468,11 @@ PERSONALITY_STRANGELOVE {
   StartHighDefenceStrategy {  Strategy STRATEGY_DEFENSE_VERY_LOW  Priority 800  }
 
   DefenceNoneStrategy      {  Strategy STRATEGY_DEFENSE_NONE      Priority 800  }
-  DefenceVeryLowStrategy   {  Strategy STRATEGY_DEFENSE_NONE      Priority 800  }
-  DefenceLowStrategy       {  Strategy STRATEGY_DEFENSE_VERY_LOW  Priority 800  }
-  DefenceMediumStrategy    {  Strategy STRATEGY_DEFENSE_LOW       Priority 800  }
-  DefenceHighStrategy      {  Strategy STRATEGY_DEFENSE_MEDIUM    Priority 800  }
-  DefenceVeryHighStrategy  {  Strategy STRATEGY_DEFENSE_HIGH      Priority 800  }
+  DefenceVeryLowStrategy   {  Strategy STRATEGY_DEFENSE_VERY_LOW  Priority 800  }
+  DefenceLowStrategy       {  Strategy STRATEGY_DEFENSE_LOW       Priority 800  }
+  DefenceMediumStrategy    {  Strategy STRATEGY_DEFENSE_MEDIUM    Priority 800  }
+  DefenceHighStrategy      {  Strategy STRATEGY_DEFENSE_HIGH      Priority 800  }
+  DefenceVeryHighStrategy  {  Strategy STRATEGY_DEFENSE_VERY_HIGH Priority 800  }
 
   CitiesOverLimit 2
   OverCityLimitStrategy    {  Strategy STRATEGY_TOO_MANY_CITIES   Priority 2000 }
@@ -570,11 +570,11 @@ PERSONALITY_CALLENBACH {
   StartHighDefenceStrategy {  Strategy STRATEGY_DEFENSE_VERY_LOW  Priority 800  }
 
   DefenceNoneStrategy      {  Strategy STRATEGY_DEFENSE_NONE      Priority 800  }
-  DefenceVeryLowStrategy   {  Strategy STRATEGY_DEFENSE_NONE      Priority 800  }
-  DefenceLowStrategy       {  Strategy STRATEGY_DEFENSE_VERY_LOW  Priority 800  }
-  DefenceMediumStrategy    {  Strategy STRATEGY_DEFENSE_LOW       Priority 800  }
-  DefenceHighStrategy      {  Strategy STRATEGY_DEFENSE_MEDIUM    Priority 800  }
-  DefenceVeryHighStrategy  {  Strategy STRATEGY_DEFENSE_HIGH      Priority 800  }
+  DefenceVeryLowStrategy   {  Strategy STRATEGY_DEFENSE_VERY_LOW  Priority 800  }
+  DefenceLowStrategy       {  Strategy STRATEGY_DEFENSE_LOW       Priority 800  }
+  DefenceMediumStrategy    {  Strategy STRATEGY_DEFENSE_MEDIUM    Priority 800  }
+  DefenceHighStrategy      {  Strategy STRATEGY_DEFENSE_HIGH      Priority 800  }
+  DefenceVeryHighStrategy  {  Strategy STRATEGY_DEFENSE_VERY_HIGH Priority 800  }
 
   CitiesOverLimit 4
   OverCityLimitStrategy    {  Strategy STRATEGY_TOO_MANY_CITIES   Priority 2000 }
@@ -620,11 +620,11 @@ PERSONALITY_NADER {
   StartHighDefenceStrategy {  Strategy STRATEGY_DEFENSE_VERY_LOW  Priority 800  }
 
   DefenceNoneStrategy      {  Strategy STRATEGY_DEFENSE_NONE      Priority 800  }
-  DefenceVeryLowStrategy   {  Strategy STRATEGY_DEFENSE_NONE      Priority 800  }
-  DefenceLowStrategy       {  Strategy STRATEGY_DEFENSE_VERY_LOW  Priority 800  }
-  DefenceMediumStrategy    {  Strategy STRATEGY_DEFENSE_LOW       Priority 800  }
-  DefenceHighStrategy      {  Strategy STRATEGY_DEFENSE_MEDIUM    Priority 800  }
-  DefenceVeryHighStrategy  {  Strategy STRATEGY_DEFENSE_HIGH      Priority 800  }
+  DefenceVeryLowStrategy   {  Strategy STRATEGY_DEFENSE_VERY_LOW  Priority 800  }
+  DefenceLowStrategy       {  Strategy STRATEGY_DEFENSE_LOW       Priority 800  }
+  DefenceMediumStrategy    {  Strategy STRATEGY_DEFENSE_MEDIUM    Priority 800  }
+  DefenceHighStrategy      {  Strategy STRATEGY_DEFENSE_HIGH      Priority 800  }
+  DefenceVeryHighStrategy  {  Strategy STRATEGY_DEFENSE_VERY_HIGH Priority 800  }
 
   CitiesOverLimit 4
   OverCityLimitStrategy    {  Strategy STRATEGY_TOO_MANY_CITIES   Priority 2000 }

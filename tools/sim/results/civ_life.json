@@ -3,64 +3,44 @@
   "civ": "life",
   "turns_advanced": 200,
   "target_turns": 200,
-  "log_bytes": 112985281,
-  "begin_turn_city_lines": 17535,
+  "log_bytes": 95942119,
+  "begin_turn_city_lines": 10342,
   "magic_slic_events": 0,
   "slic_errors": 0,
   "asserts_distinct": 4,
-  "asserts_total": 4873,
+  "asserts_total": 3952,
   "asserts_top": [
     [
       "c3debug.cpp@309 : Assertion (strategy.HasFlankerUnitList()) Failed in File:H:\\Games\\civctp2-test-agg\\ctp2_code\\ai\\CityMa",
-      2409
+      2401
     ],
     [
       "c3debug.cpp@309 : Assertion (insert_ok) Failed in File:H:\\Games\\civctp2-test-agg\\ctp2_code\\ai\\CityManagement\\Governor.cp",
-      2358
+      1396
     ],
     [
       "c3debug.cpp@309 : Assertion (cheapindex >= 0) Failed in File:H:\\Games\\civctp2-test-agg\\ctp2_code\\gs\\gameobj\\Player.cpp, ",
-      105
+      154
     ],
     [
       "c3debug.cpp@309 : Assertion (entry_pos < MAX_ENTRY - 6) Failed in File:H:\\Games\\civctp2-test-agg\\ctp2_code\\ui\\interface\\",
       1
     ]
   ],
-  "visual_diff_px": 101394,
+  "visual_diff_px": 121623,
   "stalled": false,
   "exited_early": false,
   "player_cities": {
-    "0": [
-      "Crystal",
-      "Tempest"
-    ],
     "1": [
       "Eudoria"
     ],
     "2": [
-      "Bogmoor",
-      "Briarpass",
       "Deepwood",
-      "Ferndale",
-      "Glenwatch",
-      "Harvestmoor",
-      "Mossvale",
-      "Roothold",
-      "Rushwater",
       "Stonecircle"
     ],
     "3": [
       "Alzur",
-      "Arcane",
-      "Cloudspire",
-      "Crystal",
-      "Ethereal",
-      "Myrror",
-      "Stormreach",
-      "Tempest",
-      "Windspire",
-      "Yssindra"
+      "Cloudspire"
     ],
     "4": [
       "Duskwall",
@@ -68,43 +48,27 @@
     ],
     "5": [
       "Darkstone",
-      "Hellrock",
-      "Tempest"
+      "Hellrock"
     ]
   },
   "player_city_turns": {
-    "0": 332,
-    "1": 1204,
-    "2": 4969,
-    "3": 6186,
-    "4": 2318,
-    "5": 2526
+    "1": 1200,
+    "2": 2314,
+    "3": 2354,
+    "4": 2256,
+    "5": 2218
   },
   "end_cities": {
     "1": [
       "Eudoria"
     ],
     "2": [
-      "Bogmoor",
-      "Briarpass",
       "Deepwood",
-      "Ferndale",
-      "Harvestmoor",
-      "Mossvale",
-      "Roothold",
-      "Rushwater",
       "Stonecircle"
     ],
     "3": [
       "Alzur",
-      "Arcane",
-      "Cloudspire",
-      "Crystal",
-      "Ethereal",
-      "Myrror",
-      "Stormreach",
-      "Windspire",
-      "Yssindra"
+      "Cloudspire"
     ],
     "4": [
       "Duskwall",
@@ -112,8 +76,7 @@
     ],
     "5": [
       "Darkstone",
-      "Hellrock",
-      "Tempest"
+      "Hellrock"
     ]
   },
   "passed": true

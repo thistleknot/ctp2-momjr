@@ -30,6 +30,7 @@ HandleEvent(BeginTurn) 'MomAbyssStageTick' post {
     int_t pStage;
     int_t prevStage;
     int_t step;
+    int_t nextNight;
 
     curRound = GetCurrentRound();
     if (curRound == MomAbyssLastRound && MomAbyssChaosDeathPeace == 1) {
@@ -59,6 +60,33 @@ HandleEvent(BeginTurn) 'MomAbyssStageTick' post {
         if (MomAbyssStage == 3) { step = 2; }
         if (MomAbyssStage >= 4) { step = 3; }
         MomAbyssPressure = MomAbyssPressure + step;
+    }
+
+    // Sync "28 Days of Night" cycle to MomAbyssStage + MomAbyssSealed
+    nextNight = 0;
+    if (MomAbyssSealed == 1) {
+        nextNight = 0;
+    } elseif (MomAbyssStage >= 4) {
+        nextNight = 1;
+    } elseif (MomAbyssStage == 3) {
+        if ((curRound % 12) < 8) { nextNight = 1; }
+    } elseif (MomAbyssStage == 2) {
+        if ((curRound % 12) < 6) { nextNight = 1; }
+    }
+    if (nextNight != MomAbyssNightActive) {
+        MomAbyssNightActive = nextNight;
+        if (MomAbyssNightActive == 1) {
+            PrintText(ID_MOM_MSG_ABYSS_NIGHT_FALLS);
+        } else {
+            PrintText(ID_MOM_MSG_ABYSS_DAWN_BREAKS);
+        }
+        if (IsHumanPlayer(g.player)) {
+            if (MomAbyssNightActive == 1) {
+                Message(g.player, 'MomMsgAbyssNightFalls');
+            } else {
+                Message(g.player, 'MomMsgAbyssDawnBreaks');
+            }
+        }
     }
 
     if (MomAbyssStage > prevStage && IsHumanPlayer(g.player)) {

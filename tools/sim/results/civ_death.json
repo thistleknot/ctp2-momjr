@@ -3,151 +3,154 @@
   "civ": "death",
   "turns_advanced": 200,
   "target_turns": 200,
-  "log_bytes": 104717199,
-  "begin_turn_city_lines": 20656,
+  "log_bytes": 103545723,
+  "begin_turn_city_lines": 20892,
   "magic_slic_events": 0,
   "slic_errors": 0,
   "asserts_distinct": 4,
-  "asserts_total": 4956,
+  "asserts_total": 4794,
   "asserts_top": [
     [
-      "c3debug.cpp@309 : Assertion (insert_ok) Failed in File:H:\\Games\\civctp2-test-agg\\ctp2_code\\ai\\CityManagement\\Governor.cp",
-      2452
+      "c3debug.cpp@309 : Assertion (strategy.HasFlankerUnitList()) Failed in File:H:\\Games\\civctp2-test-agg\\ctp2_code\\ai\\CityMa",
+      2401
     ],
     [
-      "c3debug.cpp@309 : Assertion (strategy.HasFlankerUnitList()) Failed in File:H:\\Games\\civctp2-test-agg\\ctp2_code\\ai\\CityMa",
-      2412
+      "c3debug.cpp@309 : Assertion (insert_ok) Failed in File:H:\\Games\\civctp2-test-agg\\ctp2_code\\ai\\CityManagement\\Governor.cp",
+      2352
     ],
     [
       "c3debug.cpp@309 : Assertion (cheapindex >= 0) Failed in File:H:\\Games\\civctp2-test-agg\\ctp2_code\\gs\\gameobj\\Player.cpp, ",
-      91
+      40
     ],
     [
       "c3debug.cpp@309 : Assertion (entry_pos < MAX_ENTRY - 6) Failed in File:H:\\Games\\civctp2-test-agg\\ctp2_code\\ui\\interface\\",
       1
     ]
   ],
-  "visual_diff_px": 19471,
+  "visual_diff_px": 126146,
   "stalled": false,
   "exited_early": false,
   "player_cities": {
     "0": [
-      "Ashguard",
-      "Blazewatch",
-      "Burgundians",
-      "Cinder",
-      "Cinderfield",
-      "Darkstone",
-      "Embermoor",
-      "Flamewall",
-      "Hellrock",
+      "Arcane",
+      "Cloudspire",
+      "Crystal",
+      "Ethereal",
+      "Harvestmoor",
+      "Ironbark",
+      "Myrror",
       "Ostrogoths",
-      "Scorchport",
       "Vandals",
-      "Visigoths"
+      "Visigoths",
+      "Windspire",
+      "Yssindra"
     ],
     "1": [
       "Duskwall"
     ],
     "2": [
-      "Ashguard",
-      "Blazewatch",
-      "Cinder",
+      "Bogmoor",
+      "Briarpass",
+      "Cloudspire",
       "Deepwood",
+      "Ethereal",
       "Ferndale",
+      "Glenwatch",
+      "Greenveil",
+      "Harvestmoor",
+      "Ironbark",
       "Mossvale",
-      "Stonecircle"
+      "Roothold",
+      "Rushwater",
+      "Stonecircle",
+      "Stonehaven",
+      "Thornwood",
+      "Vandals",
+      "Wildmere"
     ],
     "3": [
       "Alzur",
-      "Cinderfield",
+      "Alzur1",
+      "Arcane",
+      "Arcanus",
       "Cloudspire",
-      "Embermoor",
-      "Scorchport"
+      "Cloudspire1",
+      "Crystal",
+      "Ethereal",
+      "Glimmergate",
+      "Mirrorhold",
+      "Myrror",
+      "Prismhaven",
+      "Stormreach",
+      "Stormreach1",
+      "Tempest",
+      "Voidwatch",
+      "Windspire",
+      "Yssindra"
     ],
     "4": [
-      "Ashguard",
-      "Ashhold",
-      "Blazewatch",
-      "Cinder",
-      "Cinderfall",
-      "Cinderfield",
       "Darkstone",
-      "Embermoor",
-      "Flamewall",
       "Hellrock",
-      "Hellrock1",
-      "Infernwall",
-      "Magmawatch",
-      "Ragegate",
-      "Ruingate",
-      "Scorchport"
+      "Ostrogoths"
     ],
     "5": [
-      "Crystal",
-      "Dawn",
       "Eudoria",
-      "Golden",
-      "Leafwarden",
-      "Meadowgate",
-      "Silvermere",
-      "Sunrise",
-      "Thornhaven",
-      "Verdant"
+      "Silvermere"
     ]
   },
   "player_city_turns": {
-    "0": 3458,
-    "1": 1205,
-    "2": 3196,
-    "3": 2817,
-    "4": 4324,
-    "5": 5656
+    "0": 4718,
+    "1": 1200,
+    "2": 5743,
+    "3": 4479,
+    "4": 2408,
+    "5": 2344
   },
   "end_cities": {
     "0": [
-      "Burgundians",
-      "Darkstone",
-      "Ostrogoths",
-      "Visigoths"
+      "Arcane",
+      "Ethereal",
+      "Harvestmoor",
+      "Ironbark",
+      "Visigoths",
+      "Windspire"
     ],
     "1": [
       "Duskwall"
     ],
     "2": [
-      "Ashguard",
-      "Blazewatch",
-      "Cinder",
+      "Briarpass",
+      "Cloudspire",
       "Deepwood",
-      "Ferndale",
+      "Ethereal",
       "Mossvale",
-      "Stonecircle"
+      "Rushwater",
+      "Stonecircle",
+      "Stonehaven",
+      "Thornwood",
+      "Vandals",
+      "Wildmere"
     ],
     "3": [
       "Alzur",
-      "Cinderfield",
-      "Cloudspire",
-      "Embermoor",
-      "Scorchport"
+      "Alzur1",
+      "Arcane",
+      "Arcanus",
+      "Cloudspire1",
+      "Glimmergate",
+      "Mirrorhold",
+      "Myrror",
+      "Prismhaven",
+      "Stormreach1",
+      "Yssindra"
     ],
     "4": [
-      "Ashhold",
-      "Hellrock",
-      "Hellrock1",
-      "Magmawatch",
-      "Ragegate",
-      "Ruingate"
+      "Darkstone",
+      "Hellrock"
     ],
     "5": [
-      "Crystal",
       "Eudoria",
-      "Golden",
-      "Leafwarden",
-      "Meadowgate",
-      "Silvermere",
-      "Sunrise",
-      "Thornhaven",
-      "Verdant"
+      "Silvermere"
     ]
   },
   "passed": true

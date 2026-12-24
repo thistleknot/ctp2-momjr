@@ -94,6 +94,9 @@ HandleEvent(VictoryMoveOrder) 'MomHeroVictoryWatch' post {
                         ModifyUnitStat(victor, 0, 1);
                         ModifyUnitStat(victor, 1, 1);
                     }
+                    if (MomHeroWins[i] == 3) {
+                        ModifyUnitStat(victor, 3, 100);
+                    }
                     if (MomHeroWins[i] >= 2) {
                         SetVeteran(victor);
                     }

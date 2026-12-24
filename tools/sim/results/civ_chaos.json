@@ -1,114 +1,85 @@
 {
   "label": "civ_chaos",
   "civ": "chaos",
-  "turns_advanced": 200,
+  "turns_advanced": 201,
   "target_turns": 200,
-  "log_bytes": 106301265,
-  "begin_turn_city_lines": 17415,
+  "log_bytes": 102068057,
+  "begin_turn_city_lines": 10414,
   "magic_slic_events": 0,
   "slic_errors": 0,
-  "asserts_distinct": 4,
-  "asserts_total": 4681,
+  "asserts_distinct": 5,
+  "asserts_total": 4303,
   "asserts_top": [
     [
       "c3debug.cpp@309 : Assertion (strategy.HasFlankerUnitList()) Failed in File:H:\\Games\\civctp2-test-agg\\ctp2_code\\ai\\CityMa",
-      2401
+      2413
     ],
     [
       "c3debug.cpp@309 : Assertion (insert_ok) Failed in File:H:\\Games\\civctp2-test-agg\\ctp2_code\\ai\\CityManagement\\Governor.cp",
-      2207
+      1377
+    ],
+    [
+      "c3debug.cpp@309 : Assertion (g_theUnitDB->Get(best_unit_type)->HasCargoData()) Failed in File:H:\\Games\\civctp2-test-agg\\",
+      433
     ],
     [
       "c3debug.cpp@309 : Assertion (cheapindex >= 0) Failed in File:H:\\Games\\civctp2-test-agg\\ctp2_code\\gs\\gameobj\\Player.cpp, ",
-      72
+      79
     ],
     [
       "c3debug.cpp@309 : Assertion (entry_pos < MAX_ENTRY - 6) Failed in File:H:\\Games\\civctp2-test-agg\\ctp2_code\\ui\\interface\\",
       1
     ]
   ],
-  "visual_diff_px": 119819,
+  "visual_diff_px": 122510,
   "stalled": false,
   "exited_early": false,
   "player_cities": {
-    "0": [
-      "Crystal"
-    ],
     "1": [
       "Hellrock"
     ],
     "2": [
-      "Bogmoor",
-      "Briarpass",
       "Deepwood",
-      "Ferndale",
-      "Glenwatch",
-      "Harvestmoor",
-      "Ironbark",
-      "Mossvale",
-      "Roothold",
-      "Rushwater",
       "Stonecircle"
     ],
     "3": [
       "Alzur",
-      "Arcane",
-      "Cloudspire",
-      "Crystal",
-      "Myrror",
-      "Stormreach",
-      "Tempest",
-      "Windspire",
-      "Yssindra"
+      "Cloudspire"
     ],
     "4": [
       "Duskwall",
       "Grimhold"
     ],
     "5": [
+      "Duskwall",
       "Eudoria",
       "Silvermere"
     ]
   },
   "player_city_turns": {
-    "0": 9,
-    "1": 1200,
-    "2": 4085,
-    "3": 7479,
-    "4": 2364,
-    "5": 2278
+    "1": 1206,
+    "2": 2386,
+    "3": 2252,
+    "4": 2254,
+    "5": 2316
   },
   "end_cities": {
     "1": [
       "Hellrock"
     ],
     "2": [
-      "Bogmoor",
-      "Briarpass",
       "Deepwood",
-      "Ferndale",
-      "Glenwatch",
-      "Harvestmoor",
-      "Ironbark",
-      "Rushwater",
       "Stonecircle"
     ],
     "3": [
       "Alzur",
-      "Arcane",
-      "Cloudspire",
-      "Crystal",
-      "Myrror",
-      "Stormreach",
-      "Tempest",
-      "Windspire",
-      "Yssindra"
+      "Cloudspire"
     ],
     "4": [
-      "Duskwall",
       "Grimhold"
     ],
     "5": [
+      "Duskwall",
       "Eudoria",
       "Silvermere"
     ]

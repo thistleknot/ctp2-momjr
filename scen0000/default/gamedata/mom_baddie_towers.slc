@@ -11,6 +11,7 @@ int_t MomTowerActive[4];
 int_t MomTowerType[4];
 int_t MomTowerX[4];
 int_t MomTowerY[4];
+int_t MomTowerTorchBonus[4];
 int_t MomTowerEntrant[4];
 
 HandleEvent(BeginTurn) 'MomBaddieTowerTick' post {
@@ -257,7 +258,9 @@ HandleEvent(MoveUnits) 'MomBaddieTowerRattle' post {
     int_t hasGuard;
     int_t rewardGold;
     int_t rewardMana;
+    int_t hasTorch;
     unit_t u;
+    unit_t torchU;
 
     if (MomTowerInit == 0 || MomAbyssWon == 1) {
         return CONTINUE;
@@ -277,6 +280,27 @@ HandleEvent(MoveUnits) 'MomBaddieTowerRattle' post {
             dist = Distance(loc, towerLoc);
             if (dist <= 1) {
                 MomTowerEntrant[idx] = p;
+                // Consume carried Expedition Torch on approach to soften Tower guard & boost payout
+                hasTorch = 0;
+                n = GetUnitsAtLocation(loc);
+                for (i = 0; i < n && hasTorch == 0; i = i + 1) {
+                    GetUnitFromCell(loc, i, u);
+                    if (u.valid && u.owner == p && u.type == UnitDB(UNIT_POTION_TORCH)) {
+                        hasTorch = 1;
+                        torchU = u;
+                    }
+                }
+                if (hasTorch == 1 && torchU.valid) {
+                    KillUnit(torchU);
+                    MomTowerTorchBonus[idx] = 1;
+                    n = GetUnitsAtLocation(towerLoc);
+                    for (i = 0; i < n; i = i + 1) {
+                        GetUnitFromCell(towerLoc, i, u);
+                        if (u.valid && u.owner == 0) {
+                            DamageUnit(u, 15);
+                        }
+                    }
+                }
                 if (loc.x == MomTowerX[idx] && loc.y == MomTowerY[idx]) {
                     hasGuard = 0;
                     n = GetUnitsAtLocation(towerLoc);
@@ -290,8 +314,14 @@ HandleEvent(MoveUnits) 'MomBaddieTowerRattle' post {
                     if (hasGuard == 0) {
                         MomTowerActive[idx] = 0;
                         rewardGold = 125 + MomAbyssStage * 50;
-                        AddGold(p, rewardGold);
                         rewardMana = 35 + MomAbyssStage * 15;
+                        if (MomTowerTorchBonus[idx] == 1) {
+                            rewardGold = rewardGold + (rewardGold / 4);
+                            rewardMana = rewardMana + (rewardMana / 4);
+                            MomTowerTorchBonus[idx] = 0;
+                        }
+                        AddGold(p, rewardGold);
+                        MomFame[p] = MomFame[p] + 3;
                         if (MomMagicMax[p] > 0) {
                             MomMagicCur[p] = MomMagicCur[p] + rewardMana;
                             if (MomMagicCur[p] > MomMagicMax[p]) {

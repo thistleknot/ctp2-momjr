@@ -300,7 +300,7 @@ STRATEGY_DEFAULT {
     AirUnitsPercent       0.0
 
     // Number of special units that should be built
-    SettlerUnitsCount       4
+    SettlerUnitsCount       5
     SeaTransportUnitsCount  6
     AirTransportUnitsCount  1
     SlaveryUnitsCount       6
@@ -310,7 +310,7 @@ STRATEGY_DEFAULT {
     SpecialUnitsCount       3
 
     // Do not build certain items in cities where if it takes too many turns
-    MaxSettlerBuildTurns 30
+    MaxSettlerBuildTurns 60
     MaxUnitBuildTurns 20
     MaxWonderBuildTurns 35
 
@@ -1168,7 +1168,7 @@ STRATEGY_EXPLORE_WIDE {
 STRATEGY_SETTLE_COMPACT {
 
     // Number of special units that should be built
-    SettlerUnitsCount   4
+    SettlerUnitsCount   5
 
     GoalElement { Goal GOAL_SETTLE_LAND         Priority   900000  MaxEval  25  MaxExec  15 }
     GoalElement { Goal GOAL_SETTLE_SEA          Priority   900000  MaxEval  25  MaxExec  15 }
@@ -1181,7 +1181,7 @@ STRATEGY_SETTLE_COMPACT {
 STRATEGY_SETTLE_LARGE {
 
     // Number of special units that should be built
-    SettlerUnitsCount   4
+    SettlerUnitsCount   5
     SeaTransportUnitsCount 3
 
     GoalElement { Goal GOAL_SETTLE_LAND         Priority   900000  MaxEval  25  MaxExec  15 }
@@ -1189,7 +1189,7 @@ STRATEGY_SETTLE_LARGE {
 
     // minimum distance between settled cities
     // (eg. new cities must be founded atleast 2 cells from nearest cities collection border)
-    MinSettleDistance   6
+    MinSettleDistance   4
 }
 
 ////////////////////////////////////////
@@ -1430,7 +1430,7 @@ STRATEGY_SCIENTIST_DEFAULT {
 	RushBuyReservePercent 2.0
 
     // Percent of civilization support dedicated to units
-    UnitSupportPercent      0.25
+    UnitSupportPercent      0.55
 
 	// Unit Percents must total to 1 (100%)
 	OffensiveUnitsPercent 0.20
@@ -1440,7 +1440,7 @@ STRATEGY_SCIENTIST_DEFAULT {
 	AirUnitsPercent       0.0
 
     // Number of special units that should be built
-    SettlerUnitsCount       4
+    SettlerUnitsCount       5
     SeaTransportUnitsCount  6
     AirTransportUnitsCount  2
     SlaveryUnitsCount       6
@@ -1450,7 +1450,7 @@ STRATEGY_SCIENTIST_DEFAULT {
     SpecialUnitsCount       3
 
     // Do not build certain items in cities where if it takes too many turns
-    MaxSettlerBuildTurns 30
+    MaxSettlerBuildTurns 60
     MaxUnitBuildTurns 25
     MaxWonderBuildTurns 35
 
@@ -1922,7 +1922,7 @@ STRATEGY_MILITARIST_DEFAULT {
 	RushBuyReservePercent 2.0
 
     // Percent of civilization support dedicated to units
-    UnitSupportPercent      0.25
+    UnitSupportPercent      0.55
 
 	// Unit Percents must total to 1 (100%)
     OffensiveUnitsPercent 0.25
@@ -1932,7 +1932,7 @@ STRATEGY_MILITARIST_DEFAULT {
     AirUnitsPercent       0.10
 
     // Number of special units that should be built
-    SettlerUnitsCount       4
+    SettlerUnitsCount       5
     SeaTransportUnitsCount  6
     AirTransportUnitsCount  2
     SlaveryUnitsCount       6
@@ -1942,7 +1942,7 @@ STRATEGY_MILITARIST_DEFAULT {
     SpecialUnitsCount       3
 
     // Do not build certain items in cities where if it takes too many turns
-    MaxSettlerBuildTurns 30
+    MaxSettlerBuildTurns 60
     MaxUnitBuildTurns 25
     MaxWonderBuildTurns 35
 
@@ -2422,7 +2422,7 @@ STRATEGY_ECONOMIC_DEFAULT {
 	RushBuyReservePercent 2.0
 
     // Percent of civilization support dedicated to units
-    UnitSupportPercent      0.25
+    UnitSupportPercent      0.55
 
 	// Unit Percents must total to 1 (100%)
 	OffensiveUnitsPercent 0.20
@@ -2432,7 +2432,7 @@ STRATEGY_ECONOMIC_DEFAULT {
 	AirUnitsPercent       0.0
 
     // Number of special units that should be built
-    SettlerUnitsCount       4
+    SettlerUnitsCount       5
     SeaTransportUnitsCount  6
     AirTransportUnitsCount  2
     SlaveryUnitsCount       6
@@ -2442,7 +2442,7 @@ STRATEGY_ECONOMIC_DEFAULT {
     SpecialUnitsCount       3
 
     // Do not build certain items in cities where if it takes too many turns
-    MaxSettlerBuildTurns 30
+    MaxSettlerBuildTurns 60
     MaxUnitBuildTurns 25
     MaxWonderBuildTurns 40
 
@@ -2913,7 +2913,7 @@ STRATEGY_ECOTOPIAN_DEFAULT {
 	RushBuyReservePercent 2.0
 
     // Percent of civilization support dedicated to units
-    UnitSupportPercent      0.25
+    UnitSupportPercent      0.55
 
 	// Unit Percents must total to 1 (100%)
 	OffensiveUnitsPercent 0.20
@@ -2923,7 +2923,7 @@ STRATEGY_ECOTOPIAN_DEFAULT {
 	AirUnitsPercent       0.0
 
     // Number of special units that should be built
-    SettlerUnitsCount       4
+    SettlerUnitsCount       5
     SeaTransportUnitsCount  6
     AirTransportUnitsCount  2
     SlaveryUnitsCount       6
@@ -2933,7 +2933,7 @@ STRATEGY_ECOTOPIAN_DEFAULT {
     SpecialUnitsCount       3
 
     // Do not build certain items in cities where if it takes too many turns
-    MaxSettlerBuildTurns 30
+    MaxSettlerBuildTurns 60
     MaxUnitBuildTurns 25
     MaxWonderBuildTurns 45
 
@@ -3404,7 +3404,7 @@ STRATEGY_DIPLOMATIC_DEFAULT {
 	RushBuyReservePercent 2.0
 
     // Percent of civilization support dedicated to units
-    UnitSupportPercent      0.25
+    UnitSupportPercent      0.55
 
 	// Unit Percents must total to 1 (100%)
 	OffensiveUnitsPercent 0.20
@@ -3414,7 +3414,7 @@ STRATEGY_DIPLOMATIC_DEFAULT {
 	AirUnitsPercent       0.0
 
     // Number of special units that should be built
-    SettlerUnitsCount       4
+    SettlerUnitsCount       5
     SeaTransportUnitsCount  6
     AirTransportUnitsCount  2
     SlaveryUnitsCount       5
@@ -3424,7 +3424,7 @@ STRATEGY_DIPLOMATIC_DEFAULT {
     SpecialUnitsCount       3
 
     // Do not build certain items in cities where if it takes too many turns
-    MaxSettlerBuildTurns 30
+    MaxSettlerBuildTurns 60
     MaxUnitBuildTurns 25
     MaxWonderBuildTurns 35
 

@@ -82,6 +82,8 @@ HandleEvent(BeginTurn) 'MomAbyssDungeonInit' post {
                         MomDungeonTorchBonus[idx] = 0;
                     }
                     AddGold(p, rewardGold);
+                    MomFame[p] = MomFame[p] + 2;
+                    PrintText(ID_MOM_MSG_ABYSS_DUNGEON_CLEARED);
                     if (p == g.player) {
                         Message(p, 'MomMsgAbyssDungeonCleared');
                     }
