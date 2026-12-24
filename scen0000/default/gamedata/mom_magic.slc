@@ -377,29 +377,29 @@ HandleEvent(GrantAdvance) 'MomMagicSchoolGrant' post {
     if (value[0] != 0) {
 
     if (MomPlayerIsLife(p) && value[0] == AdvanceDB(ADVANCE_LIFE_MAGIC)) {
-        MomMagicSchoolPct[p] = 100;
+        MomMagicSchoolPct[p] = 105;
         MomMagicMax[p] = 200;
         MomSummonCivPct[p] = 64;
         granted = 1;
     } elseif (MomPlayerIsNature(p) && value[0] == AdvanceDB(ADVANCE_NATURE_MAGIC)) {
-        MomMagicSchoolPct[p] = 110;
+        MomMagicSchoolPct[p] = 105;
         MomMagicMax[p] = 200;
-        MomSummonCivPct[p] = 68;
+        MomSummonCivPct[p] = 62;
         granted = 1;
     } elseif (MomPlayerIsSorcery(p) && value[0] == AdvanceDB(ADVANCE_SORCERY)) {
-        MomMagicSchoolPct[p] = 125;
+        MomMagicSchoolPct[p] = 115;
         MomMagicMax[p] = 200;
-        MomSummonCivPct[p] = 54;
+        MomSummonCivPct[p] = 62;
         granted = 1;
     } elseif (MomPlayerIsDeath(p) && value[0] == AdvanceDB(ADVANCE_DEATH_MAGIC)) {
         MomMagicSchoolPct[p] = 115;
         MomMagicMax[p] = 200;
-        MomSummonCivPct[p] = 54;
+        MomSummonCivPct[p] = 60;
         granted = 1;
     } elseif (MomPlayerIsChaos(p) && value[0] == AdvanceDB(ADVANCE_CHAOS_MAGIC)) {
-        MomMagicSchoolPct[p] = 140;
+        MomMagicSchoolPct[p] = 120;
         MomMagicMax[p] = 200;
-        MomSummonCivPct[p] = 92;
+        MomSummonCivPct[p] = 62;
         granted = 1;
     }
 

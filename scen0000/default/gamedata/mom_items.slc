@@ -93,14 +93,15 @@ HandleEvent(BeginTurn) 'MomItemChargeClamp' post {
                             GetUnitByIndex(p, i, h);
                             if (h.valid && h.location == u.location && MomIsHero(h) == 1) {
                                 heroTaken = 0;
+                                heroTaken = 0;
                                 for (j = 0; j < 16; j = j + 1) {
                                     if (j != k && MomRingOriginTier[j] > 0 && MomRingCarrierSet[j] == 1) {
                                         if (MomRingOriginUnit[j].valid && MomRingCarrierHero[j] == h) {
-                                            heroTaken = 1;
+                                            heroTaken = heroTaken + 1;
                                         }
                                     }
                                 }
-                                if (heroTaken == 0) {
+                                if (heroTaken < 5) {
                                     MomRingCarrierHero[k] = h;
                                     MomRingCarrierSet[k] = 1;
                                     moveWanted = 0;
@@ -355,12 +356,13 @@ HandleEvent(StartCombat) 'MomItemCombatEngage' pre {
                                 GetUnitFromArmy(atkArmy, j, h);
                                 if (h.valid && MomIsHero(h) == 1) {
                                     heroTaken = 0;
+                                    heroTaken = 0;
                                     for (k = 0; k < 16; k = k + 1) {
                                         if (k != oi && MomRingOriginTier[k] > 0 && MomRingCarrierSet[k] == 1) {
-                                            if (MomRingOriginUnit[k].valid && MomRingCarrierHero[k] == h) { heroTaken = 1; }
+                                            if (MomRingOriginUnit[k].valid && MomRingCarrierHero[k] == h) { heroTaken = heroTaken + 1; }
                                         }
                                     }
-                                    if (heroTaken == 0) {
+                                    if (heroTaken < 5) {
                                         MomRingCarrierHero[oi] = h;
                                         MomRingCarrierSet[oi] = 1;
                                         j = aCount;
@@ -453,12 +455,13 @@ HandleEvent(StartCombat) 'MomItemCombatEngage' pre {
                                 GetUnitFromCell(defLoc, i, h);
                                 if (h.valid && MomIsHero(h) == 1) {
                                     heroTaken = 0;
+                                    heroTaken = 0;
                                     for (k = 0; k < 16; k = k + 1) {
                                         if (k != oi && MomRingOriginTier[k] > 0 && MomRingCarrierSet[k] == 1) {
-                                            if (MomRingOriginUnit[k].valid && MomRingCarrierHero[k] == h) { heroTaken = 1; }
+                                            if (MomRingOriginUnit[k].valid && MomRingCarrierHero[k] == h) { heroTaken = heroTaken + 1; }
                                         }
                                     }
-                                    if (heroTaken == 0) {
+                                    if (heroTaken < 5) {
                                         MomRingCarrierHero[oi] = h;
                                         MomRingCarrierSet[oi] = 1;
                                         i = dCount;

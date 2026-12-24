@@ -1731,7 +1731,7 @@ Commune With Gods
 <c:245,240,225><h:0,0,0><L:DATABASE_BUILDINGS,IMPROVE_COLOSSEUM>Colosseum<e>
 [END]
 [IMPROVE_MECHANICIANS_GUILD_GAMEPLAY]
-<c:245,240,225><h:0,0,0>Mechanician's Guild costs 3290 production to build and 4 gold per turn to maintain. It becomes available with <L:DATABASE_ADVANCES,ADVANCE_ARTIFICING>Artificing<e>. In the city that builds it, increases production by 15% and allows conscript units to be built.
+Resource Gate: Requires Adamantium in any city. <c:245,240,225><h:0,0,0>Mechanician's Guild costs 3290 production to build and 4 gold per turn to maintain. It becomes available with <L:DATABASE_ADVANCES,ADVANCE_ARTIFICING>Artificing<e>. In the city that builds it, increases production by 15% and allows conscript units to be built.
 [END]
 [IMPROVE_MECHANICIANS_GUILD_HISTORICAL]
 <c:245,240,225><h:0,0,0>An organised body of engineers who guard their methods jealously and sell their results dearly.
@@ -1757,7 +1757,7 @@ Commune With Gods
 <c:245,240,225><h:0,0,0><L:DATABASE_BUILDINGS,IMPROVE_PRIMAL_SOURCE>Primal Source<e>
 [END]
 [IMPROVE_MERCHANTS_GUILD_GAMEPLAY]
-<c:245,240,225><h:0,0,0>Merchant's Guild costs 1350 production to build and 4 gold per turn to maintain. It becomes available with <L:DATABASE_ADVANCES,ADVANCE_ECOGNOMICS>Ecognomics<e>. In the city that builds it, increases commerce by 15% and opens a brokerage.
+Resource Gate: Requires Gold in any city and a Mine within 2 tiles (or Gold collected); unlocks Fiat Debt stimulus with Economics. <c:245,240,225><h:0,0,0>Merchant's Guild costs 1350 production to build and 4 gold per turn to maintain. It becomes available with <L:DATABASE_ADVANCES,ADVANCE_ECOGNOMICS>Ecognomics<e>. In the city that builds it, increases commerce by 15% and opens a brokerage.
 [END]
 [IMPROVE_MERCHANTS_GUILD_HISTORICAL]
 <c:245,240,225><h:0,0,0>Traders who discovered that acting together beats competing, and who quietly became a second government in many cities.
@@ -1770,7 +1770,7 @@ Commune With Gods
 <c:245,240,225><h:0,0,0><L:DATABASE_BUILDINGS,IMPROVE_MERCHANTS_GUILD>Merchant's Guild<e>
 [END]
 [IMPROVE_BEACON_OF_WISDOM_GAMEPLAY]
-<c:245,240,225><h:0,0,0>Beacon of Wisdom costs 400 production to build and 3 gold per turn to maintain. It becomes available with <L:DATABASE_ADVANCES,ADVANCE_WIZARDRY>Wizardry<e>. In the city that builds it, increases science by 20%.
+Resource Gate: Requires Mana Crystal in any city. <c:245,240,225><h:0,0,0>Beacon of Wisdom costs 400 production to build and 3 gold per turn to maintain. It becomes available with <L:DATABASE_ADVANCES,ADVANCE_WIZARDRY>Wizardry<e>. In the city that builds it, increases science by 20%.
 [END]
 [IMPROVE_BEACON_OF_WISDOM_HISTORICAL]
 <c:245,240,225><h:0,0,0>A tower kept lit by scholars rather than sailors, signalling that this city will pay for knowledge and protect those who bring it.
@@ -2705,7 +2705,7 @@ Upkeep: {UnitDB(UnitRecord[0]).ShieldHunger} Shields
 Food Hunger: {UnitDB(UnitRecord[0]).FoodHunger}
 [END]
 [UNIT_PALADINS_GAMEPLAY]
-<c:245,240,225><h:0,0,0>Paladins: attack 49, defense 11, 20 hit points, firepower 1. Moves 2 tiles per turn and sees 2 tiles. Costs 1420 production to build. Requires <L:DATABASE_ADVANCES,ADVANCE_HOLY_WARRIORS>Holy Warriors<e>. This unit can entrench for a defensive bonus, can expel enemy units without killing them, can pillage tile improvements, can raid trade routes and exerts martial law in a city.
+Resource Gate: Requires Mithril locally or via caravan trade route. <c:245,240,225><h:0,0,0>Paladins: attack 49, defense 11, 20 hit points, firepower 1. Moves 2 tiles per turn and sees 2 tiles. Costs 1420 production to build. Requires <L:DATABASE_ADVANCES,ADVANCE_HOLY_WARRIORS>Holy Warriors<e>. This unit can entrench for a defensive bonus, can expel enemy units without killing them, can pillage tile improvements, can raid trade routes and exerts martial law in a city.
 [END]
 [UNIT_PALADINS_HISTORICAL]
 <c:245,240,225><h:0,0,0>This unit is part of the Master of Magic roster.
@@ -2751,7 +2751,7 @@ Upkeep: {UnitDB(UnitRecord[0]).ShieldHunger} Shields
 Food Hunger: {UnitDB(UnitRecord[0]).FoodHunger}
 [END]
 [UNIT_IRON_GOLEM_GAMEPLAY]
-<c:245,240,225><h:0,0,0>Iron Golem: attack 66, defense 31, 32 hit points, firepower 1. Moves 1 tile per turn and sees 2 tiles. Costs 2610 production to build. Requires <L:DATABASE_ADVANCES,ADVANCE_THAUMATURGY>Thaumaturgy<e>. This unit can entrench for a defensive bonus, can expel enemy units without killing them, can pillage tile improvements, can raid trade routes and exerts martial law in a city.
+Resource Gate: Requires Adamantium locally or via caravan trade route. <c:245,240,225><h:0,0,0>Iron Golem: attack 66, defense 31, 32 hit points, firepower 1. Moves 1 tile per turn and sees 2 tiles. Costs 2610 production to build. Requires <L:DATABASE_ADVANCES,ADVANCE_THAUMATURGY>Thaumaturgy<e>. This unit can entrench for a defensive bonus, can expel enemy units without killing them, can pillage tile improvements, can raid trade routes and exerts martial law in a city.
 [END]
 [UNIT_IRON_GOLEM_HISTORICAL]
 <c:245,240,225><h:0,0,0>This unit is part of the Master of Magic roster.
@@ -7833,7 +7833,7 @@ Conservation
 2 Turns
 [END]
 [IMPROVE_XPOWER_PLANT_GAMEPLAY]
-<c:245,240,225><h:0,0,0>Xpower Plant costs 1350 production to build and 4 gold per turn to maintain. It becomes available with <L:DATABASE_ADVANCES,ADVANCE_AGE_OF_REASON>Age Of Reason<e>.
+Resource Gate: Requires Mithril in any city; grants Veteran forging. <c:245,240,225><h:0,0,0>Xpower Plant costs 1350 production to build and 4 gold per turn to maintain. It becomes available with <L:DATABASE_ADVANCES,ADVANCE_AGE_OF_REASON>Age Of Reason<e>.
 [END]
 [IMPROVE_XPOWER_PLANT_HISTORICAL]
 <c:245,240,225><h:0,0,0>Concentrated industrial power, bought at a cost the surrounding air and water pay on the city's behalf.

@@ -92,6 +92,13 @@ int_f mod_CanCityBuildUnit(city_t theCity, int_t theUnit)
     int_t rTier;
     int_t rIdx;
     unit_t rUnit;
+    location_t ptLoc;
+    location_t ptR1;
+    location_t ptR2;
+    int_t ptD1;
+    int_t ptD2;
+    int_t ptFound;
+    int_t ptT;
     if (!theCity.valid) { return 1; }
     // VESSELS/SPELL-ONLY -- 5, never city-buildable
     if (theUnit == UnitDB(UNIT_LAMP)
@@ -292,7 +299,32 @@ int_f mod_CanCityBuildUnit(city_t theCity, int_t theUnit)
             return 0;
         }
     }
-    if (theUnit == UnitDB(UNIT_POTION_POISON) || theUnit == UnitDB(UNIT_POTION_GREEK_FIRE) || theUnit == UnitDB(UNIT_POTION_TORCH)) { return 0; }
+    if (theUnit == UnitDB(UNIT_POTION_TORCH) || theUnit == UnitDB(UNIT_INFERNAL_DEVICE)) {
+        ptFound = 0;
+        if (CityCollectingGood(theCity, ResourceDB(TERRAIN_DESERT_GOOD_TWO)) > 0
+            || CityCollectingGood(theCity, ResourceDB(TERRAIN_TUNDRA_GOOD_TWO)) > 0
+            || CityCollectingGood(theCity, ResourceDB(TERRAIN_SWAMP_GOOD_ONE)) > 0) {
+            ptFound = 1;
+        }
+        if (ptFound == 0) {
+            ptLoc = theCity.location;
+            if (TerrainType(ptLoc) == 6) { ptFound = 1; }
+            for (ptD1 = 0; ptD1 < 8 && ptFound == 0; ptD1 = ptD1 + 1) {
+                if (GetNeighbor(ptLoc, ptD1, ptR1)) {
+                    if (TerrainType(ptR1) == 6) { ptFound = 1; }
+                    // Check outer ring along same direction + adjacent diagonal to avoid 64x overlap
+                    if (ptFound == 0 && GetNeighbor(ptR1, ptD1, ptR2)) {
+                        if (TerrainType(ptR2) == 6) { ptFound = 1; }
+                    }
+                    if (ptFound == 0 && GetNeighbor(ptR1, (ptD1 + 1) % 8, ptR2)) {
+                        if (TerrainType(ptR2) == 6) { ptFound = 1; }
+                    }
+                }
+            }
+        }
+        if (ptFound == 0) { return 0; }
+    }
+    if (theUnit == UnitDB(UNIT_POTION_POISON) || theUnit == UnitDB(UNIT_POTION_GREEK_FIRE)) { return 0; }
     return 1;
 }
 
@@ -300,6 +332,11 @@ int_f mod_CanCityBuildBuilding(city_t theCity, int_t theBuilding)
 {
     int_t cOwner;
     int_t cSphere;
+    int_t agFound;
+    int_t agD1;
+    location_t agLoc;
+    location_t agR1;
+    location_t agR2;
     if (!theCity.valid) { return 1; }
     cOwner = theCity.owner;
     if (cOwner < 1 || cOwner > 30) { return 1; }
@@ -353,6 +390,27 @@ int_f mod_CanCityBuildBuilding(city_t theCity, int_t theBuilding)
             }
         }
         if (tgFound == 0) { return 0; }
+    }
+    if (theBuilding == BuildingDB(IMPROVE_MERCHANTS_GUILD)) {
+        agFound = 0;
+        if (CityCollectingGood(theCity, ResourceDB(TERRAIN_MOUNTAIN_GOOD_FOUR)) > 0) { agFound = 1; }
+        agLoc = theCity.location;
+        if (agFound == 0 && (TileHasImprovement(agLoc, TerrainImprovementDB(TILEIMP_MINES)) || TileHasImprovement(agLoc, TerrainImprovementDB(TILEIMP_ADVANCED_MINES)))) {
+            agFound = 1;
+        }
+        for (agD1 = 0; agD1 < 8 && agFound == 0; agD1 = agD1 + 1) {
+            if (GetNeighbor(agLoc, agD1, agR1)) {
+                if (TileHasImprovement(agR1, TerrainImprovementDB(TILEIMP_MINES)) || TileHasImprovement(agR1, TerrainImprovementDB(TILEIMP_ADVANCED_MINES))) {
+                    agFound = 1;
+                }
+                if (agFound == 0 && GetNeighbor(agR1, agD1, agR2)) {
+                    if (TileHasImprovement(agR2, TerrainImprovementDB(TILEIMP_MINES)) || TileHasImprovement(agR2, TerrainImprovementDB(TILEIMP_ADVANCED_MINES))) {
+                        agFound = 1;
+                    }
+                }
+            }
+        }
+        if (agFound == 0) { return 0; }
     }
     return 1;
 }

@@ -212,7 +212,7 @@ int_f MomSummonRoll(int_t p)
             if (roll < 100) { return UnitDB(UNIT_CRYSTAL_GOLEM); }
         }
         if (r == 1) {
-            if (roll < 50) { return UnitDB(UNIT_FLOATING_ISLAND); }
+            if (roll < 15) { return UnitDB(UNIT_FLOATING_ISLAND); }
             if (roll < 100) { return UnitDB(UNIT_PHANTOM_WARRIORS); }
         }
     }

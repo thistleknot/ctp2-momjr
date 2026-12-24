@@ -20,7 +20,7 @@ int_f MomAbyssCheckLifeCarveOut(int_t casterPlayer, int_t isAbyssPlane)
 HandleEvent(BeginTurn) 'MomAbyssBalanceTick' post {
     MomDeathStage = MomAbyssStage;
     if (MomAbyssStage == 0) {
-        MomDeathAbyssDelta = -2;
+        MomDeathAbyssDelta = 0;
     } elseif (MomAbyssStage == 1) {
         MomDeathAbyssDelta = 0;
     } else {

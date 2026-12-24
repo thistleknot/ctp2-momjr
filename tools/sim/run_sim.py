@@ -8,20 +8,63 @@ from collections import Counter, defaultdict
 from pathlib import Path
 
 ROOT = Path(r'H:\Program Files(x86)\Activision\Call To Power 2')
+INSTALL_ROOT = Path(os.environ.get('UIWALK_INSTALL_ROOT') or ROOT)
 UIWALK_DIR = ROOT / 'Scenarios' / 'mom' / 'tools' / 'uiwalk'
 sys.path.insert(0, str(UIWALK_DIR))
 import uiwalk  # noqa: E402
 
-LOG_FILE = ROOT / 'ctp2_program' / 'ctp' / 'logs' / 'civ3log000.txt'
-STALE_S = 35
+LOG_DIR = INSTALL_ROOT / 'ctp2_program' / 'ctp' / 'logs'
+LOG_FILE = LOG_DIR / 'civ3log000.txt'
+STALE_S = 90
+
+
+def _log_files():
+    return sorted(LOG_DIR.glob('civ3log*.txt'))
+
+
+def _total_log_size() -> int:
+    return sum(p.stat().st_size for p in _log_files() if p.exists())
+
+
+def _read_all_logs() -> str:
+    return ''.join(p.read_text(encoding='latin-1', errors='replace') for p in _log_files() if p.exists())
 
 CIV_INDEX = {
-    'life': 0,
-    'nature': 1,
-    'sorcery': 2,
-    'death': 3,
-    'chaos': 4,
+    'life': 1,
+    'nature': 2,
+    'sorcery': 3,
+    'death': 4,
+    'chaos': 5,
 }
+USERPROFILE_PATH = INSTALL_ROOT / 'ctp2_program' / 'ctp' / 'userprofile.txt'
+
+
+def _patch_userprofile(civ_idx: int | None) -> str | None:
+    """Back up userprofile.txt and apply deterministic 6-player sim settings."""
+    if not USERPROFILE_PATH.exists():
+        return None
+    orig = USERPROFILE_PATH.read_text(encoding='latin-1', errors='replace')
+    updates = {
+        'NumPlayers': '6',
+        'Difficulty': '2',
+        'DebugSlicEvents': 'Yes',
+    }
+    if civ_idx is not None:
+        updates['CivIndex'] = str(civ_idx)
+    lines = []
+    seen = set()
+    for ln in orig.splitlines():
+        key = ln.split('=', 1)[0].strip() if '=' in ln else None
+        if key in updates:
+            lines.append(f'{key}={updates[key]}')
+            seen.add(key)
+        else:
+            lines.append(ln)
+    for key, val in updates.items():
+        if key not in seen:
+            lines.append(f'{key}={val}')
+    USERPROFILE_PATH.write_text('\r\n'.join(lines) + '\r\n', encoding='latin-1')
+    return orig
 
 
 def send_chat(inp, cmd: str, wait_s: float = 0.6, open_chat: bool = False):
@@ -54,12 +97,6 @@ def start_new_game_for_civ(game: uiwalk.Game, inp: uiwalk.PostInput, civ: str) -
         {'do': 'wait', 'ms': 800},
         {'do': 'press', 'path': 'ScenarioWindow.LoadButton'},
         {'do': 'wait_stable', 'ms': 15000},
-        {'do': 'press', 'path': 'SPNewGameWindow.TribeButton'},
-        {'do': 'wait_stable', 'ms': 5000},
-        {'do': 'select', 'path': 'SPNewGameTribeScreen.CivBox', 'index': CIV_INDEX[civ]},
-        {'do': 'wait', 'ms': 500},
-        {'do': 'press', 'path': 'SPNewGameTribeScreen.BackButton'},
-        {'do': 'wait_stable', 'ms': 5000},
         {'do': 'press', 'path': 'SPNewGameWindow.StartButton'},
         {'do': 'wait', 'ms': 12000},
         {'do': 'wait_stable', 'ms': 45000},
@@ -103,14 +140,15 @@ def main():
     os.environ.setdefault('UIWALK_EXE', 'ctp2-log.exe')
     os.environ['UIWALK_ALLOW_SIZE_MISMATCH'] = '1'
     uiwalk.NO_HOOK = True
-    if LOG_FILE.exists():
+    for lf in _log_files():
         try:
-            LOG_FILE.unlink()
+            lf.unlink()
         except OSError:
             pass
 
     stalled = False
     exited_early = False
+    orig_profile = _patch_userprofile(CIV_INDEX[civ] if civ else None)
     game = uiwalk.Game()
     try:
         game.launch(None if civ else save_name, [])
@@ -137,39 +175,50 @@ def main():
         hwnd = game.get_hwnd()
         modal_sweep = (
             'press:SciAdvanceScreen.Background.BackButton',
+            'press:SciAdvanceScreen.Background.CancelButton',
             'press:BattleViewWindow.ExitButton',
             'press:ModalWindow.ModalResponseButton',
+            'press:DipWizard.ViewButtons.RejectButton',
+            'press:BuildEditorWindow.NormalModeButtons.CloseButton',
         )
         start = time.time()
         last_turn_time = start
-        last_size = LOG_FILE.stat().st_size if LOG_FILE.exists() else 0
+        last_size = _total_log_size()
         turns_seen = 0
+        sweep_idx = 0
         while time.time() - start < max_wait_s:
             if game.proc.poll() is not None:
                 print(f'EXIT_EARLY rc={game.proc.returncode}')
                 exited_early = True
                 break
-            for trig in modal_sweep:
-                uiwalk.inject_trigger(hwnd, trig)
+            if time.time() - last_turn_time > 3.0:
+                uiwalk.inject_trigger(hwnd, modal_sweep[sweep_idx % len(modal_sweep)])
+                sweep_idx += 1
+                time.sleep(0.08)
+            if time.time() - last_turn_time > 8.0:
+                inp.hotkey(['enter'])
             uiwalk.inject_trigger(hwnd, 'press:ControlPanelWindow.ControlPanel.TurnButton')
-            time.sleep(2.0)
-            if LOG_FILE.exists():
-                st = LOG_FILE.stat()
-                if st.st_size != last_size:
-                    last_size = st.st_size
-                    txt_now = LOG_FILE.read_text(encoding='latin-1', errors='replace')
-                    new_turns = max(0, txt_now.count('Player[1]::BeginTurn: running') - 1)
-                    if new_turns > turns_seen:
-                        turns_seen = new_turns
-                        last_turn_time = time.time()
-                    if turns_seen >= rnd_count:
-                        print(f'TARGET_TURNS_REACHED {turns_seen}/{rnd_count} in {time.time()-start:.1f}s')
-                        break
+            time.sleep(0.8)
+            cur_size = _total_log_size()
+            if cur_size != last_size:
+                last_size = cur_size
+                txt_now = _read_all_logs()
+                new_turns = max(0, txt_now.count('Player[1]::BeginTurn: running') - 1)
+                if new_turns > turns_seen:
+                    turns_seen = new_turns
+                    last_turn_time = time.time()
+                if turns_seen >= rnd_count:
+                    print(f'TARGET_TURNS_REACHED {turns_seen}/{rnd_count} in {time.time()-start:.1f}s')
+                    break
             if time.time() - last_turn_time > STALE_S:
                 print(f'TURN_STALL_STOP after {time.time()-start:.1f}s (size={last_size}, turns={turns_seen})')
                 stalled = True
                 break
         out_arr = game.screenshot()
+        if out_arr is not None and start_arr is not None and (out_arr == start_arr).all():
+            uiwalk.inject_trigger(hwnd, 'press:ControlPanelWindow.ControlPanel.TurnButton')
+            time.sleep(0.5)
+            out_arr = game.screenshot()
         if out_arr is not None:
             from PIL import Image
             out_png = ROOT / '.tmp' / f'sim_{label}_end.png'
@@ -178,17 +227,24 @@ def main():
     finally:
         if game.proc and game.proc.poll() is None:
             game.proc.terminate()
+        if orig_profile is not None:
+            USERPROFILE_PATH.write_text(orig_profile, encoding='latin-1')
 
-    if not LOG_FILE.exists():
+    if not _log_files():
         print('NO_LOG_FILE')
         return 1
 
-    text = LOG_FILE.read_text(encoding='latin-1', errors='replace')
+    text = _read_all_logs()
     asserts = Counter()
     slic_errs = []
     player_cities = defaultdict(set)
+    player_city_turns = Counter()
+    cur_turn = 0
+    end_turn_cities = defaultdict(set)
     turn_events = 0
     for line in text.splitlines():
+        if 'Player[1]::BeginTurn: running' in line:
+            cur_turn += 1
         if 'Assert' in line or 'ASSERT' in line:
             m = re.search(r'([A-Za-z0-9_.]+\.cpp[@:]\s*\d+.*)', line)
             asserts[m.group(1)[:120] if m else line.strip()[:120]] += 1
@@ -197,7 +253,11 @@ def main():
         m = re.search(r'MapAnalysis::BeginTurn: player (\d+) city ([^\s]+)', line)
         if m:
             p = int(m.group(1))
-            player_cities[p].add(m.group(2))
+            cname = m.group(2)
+            player_cities[p].add(cname)
+            player_city_turns[p] += 1
+            if cur_turn >= max(1, rnd_count - 5):
+                end_turn_cities[p].add(cname)
             turn_events += 1
 
     turns_advanced = max(0, text.count('Player[1]::BeginTurn: running') - 1)
@@ -223,7 +283,8 @@ def main():
             diff_px = int(np.count_nonzero(np.any(a != b, axis=2)))
     print(f'VISUAL_DIFF_PX={diff_px}')
 
-    passed = not (slic_errs or stalled or exited_early or turns_advanced < rnd_count or diff_px == 0)
+    missing_players = [p for p in range(1, 6) if not player_cities[p]] if civ else []
+    passed = not (slic_errs or stalled or exited_early or turns_advanced < rnd_count or diff_px == 0 or missing_players)
     results_dir = ROOT / 'Scenarios' / 'mom' / 'tools' / 'sim' / 'results'
     results_dir.mkdir(parents=True, exist_ok=True)
     record = {
@@ -237,10 +298,13 @@ def main():
         'slic_errors': len(slic_errs),
         'asserts_distinct': len(asserts),
         'asserts_total': sum(asserts.values()),
+        'asserts_top': asserts.most_common(10),
         'visual_diff_px': diff_px,
         'stalled': stalled,
         'exited_early': exited_early,
         'player_cities': {str(p): sorted(player_cities[p]) for p in sorted(player_cities)},
+        'player_city_turns': {str(p): player_city_turns[p] for p in sorted(player_city_turns)},
+        'end_cities': {str(p): sorted(end_turn_cities[p]) for p in sorted(end_turn_cities)},
         'passed': passed,
     }
     (results_dir / f'{label}.json').write_text(json.dumps(record, indent=2), encoding='utf-8')

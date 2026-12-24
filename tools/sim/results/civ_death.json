@@ -1,0 +1,159 @@
+{
+  "label": "civ_death",
+  "civ": "death",
+  "turns_advanced": 200,
+  "target_turns": 200,
+  "log_bytes": 115443217,
+  "begin_turn_city_lines": 20268,
+  "magic_slic_events": 0,
+  "slic_errors": 0,
+  "asserts_distinct": 4,
+  "asserts_total": 4448,
+  "asserts_top": [
+    [
+      "c3debug.cpp@309 : Assertion (strategy.HasFlankerUnitList()) Failed in File:H:\\Games\\civctp2-test-agg\\ctp2_code\\ai\\CityMa",
+      2401
+    ],
+    [
+      "c3debug.cpp@309 : Assertion (insert_ok) Failed in File:H:\\Games\\civctp2-test-agg\\ctp2_code\\ai\\CityManagement\\Governor.cp",
+      1922
+    ],
+    [
+      "c3debug.cpp@309 : Assertion (cheapindex >= 0) Failed in File:H:\\Games\\civctp2-test-agg\\ctp2_code\\gs\\gameobj\\Player.cpp, ",
+      124
+    ],
+    [
+      "c3debug.cpp@309 : Assertion (entry_pos < MAX_ENTRY - 6) Failed in File:H:\\Games\\civctp2-test-agg\\ctp2_code\\ui\\interface\\",
+      1
+    ]
+  ],
+  "visual_diff_px": 425376,
+  "stalled": false,
+  "exited_early": false,
+  "player_cities": {
+    "0": [
+      "Briarpass",
+      "Deepwood",
+      "Embermoor",
+      "Sunrise",
+      "Tempest"
+    ],
+    "1": [
+      "Duskwall"
+    ],
+    "2": [
+      "Bogmoor",
+      "Briarpass",
+      "Deepwood",
+      "Ferndale",
+      "Mossvale",
+      "Rushwater",
+      "Stonecircle"
+    ],
+    "3": [
+      "Alzur",
+      "Arcane",
+      "Arcanus",
+      "Cloudspire",
+      "Crystal",
+      "Ethereal",
+      "Glimmergate",
+      "Myrror",
+      "Prismhaven",
+      "Stormreach",
+      "Tempest",
+      "Voidwatch",
+      "Windspire",
+      "Yssindra"
+    ],
+    "4": [
+      "Ashguard",
+      "Blazewatch",
+      "Cinder",
+      "Cinderfield",
+      "Darkstone",
+      "Embermoor",
+      "Ferndale",
+      "Flamewall",
+      "Hellrock",
+      "Ragegate",
+      "Scorchport"
+    ],
+    "5": [
+      "Brightmere",
+      "Crystal",
+      "Dawn",
+      "Dawnstead",
+      "Eudoria",
+      "Eudoria1",
+      "Golden",
+      "Leafwarden",
+      "Lightborn",
+      "Meadowgate",
+      "Serenwall",
+      "Silvermere",
+      "Silvermere1",
+      "Sunrise",
+      "Sylvan",
+      "Thornhaven",
+      "Verdant"
+    ]
+  },
+  "player_city_turns": {
+    "0": 425,
+    "1": 1200,
+    "2": 3053,
+    "3": 6588,
+    "4": 4099,
+    "5": 4903
+  },
+  "end_cities": {
+    "0": [
+      "Briarpass",
+      "Sunrise"
+    ],
+    "1": [
+      "Duskwall"
+    ],
+    "2": [
+      "Bogmoor",
+      "Briarpass",
+      "Deepwood",
+      "Mossvale",
+      "Rushwater",
+      "Stonecircle"
+    ],
+    "3": [
+      "Alzur",
+      "Cloudspire",
+      "Crystal",
+      "Ethereal",
+      "Myrror",
+      "Prismhaven",
+      "Stormreach",
+      "Tempest",
+      "Windspire"
+    ],
+    "4": [
+      "Ashguard",
+      "Blazewatch",
+      "Cinder",
+      "Darkstone",
+      "Ferndale",
+      "Flamewall",
+      "Hellrock",
+      "Ragegate",
+      "Scorchport"
+    ],
+    "5": [
+      "Dawnstead",
+      "Eudoria",
+      "Eudoria1",
+      "Golden",
+      "Silvermere",
+      "Thornhaven",
+      "Verdant"
+    ]
+  },
+  "passed": true
+}

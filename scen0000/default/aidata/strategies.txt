@@ -1303,7 +1303,7 @@ STRATEGY_SCIENTIST_DEFAULT {
     //
 
     // percent of production to put into public works/materials
-    PublicWorksPercent  30
+    PublicWorksPercent  25
 
     // amount of public works (materials) to keep in reserve
     PublicWorksReserve  100
@@ -1430,7 +1430,7 @@ STRATEGY_SCIENTIST_DEFAULT {
 	RushBuyReservePercent 2.0
 
     // Percent of civilization support dedicated to units
-    UnitSupportPercent      0.10
+    UnitSupportPercent      0.25
 
 	// Unit Percents must total to 1 (100%)
 	OffensiveUnitsPercent 0.20
@@ -1451,7 +1451,7 @@ STRATEGY_SCIENTIST_DEFAULT {
 
     // Do not build certain items in cities where if it takes too many turns
     MaxSettlerBuildTurns 30
-    MaxUnitBuildTurns 20
+    MaxUnitBuildTurns 25
     MaxWonderBuildTurns 35
 
     // maximum percent of conventional units to build before building
@@ -1795,7 +1795,7 @@ STRATEGY_MILITARIST_DEFAULT {
     //
 
     // percent of production to put into public works/materials
-    PublicWorksPercent  20
+    PublicWorksPercent  25
 
     // amount of public works (materials) to keep in reserve
     PublicWorksReserve  100
@@ -1932,7 +1932,7 @@ STRATEGY_MILITARIST_DEFAULT {
     AirUnitsPercent       0.10
 
     // Number of special units that should be built
-    SettlerUnitsCount       2
+    SettlerUnitsCount       4
     SeaTransportUnitsCount  6
     AirTransportUnitsCount  2
     SlaveryUnitsCount       6
@@ -1942,7 +1942,7 @@ STRATEGY_MILITARIST_DEFAULT {
     SpecialUnitsCount       3
 
     // Do not build certain items in cities where if it takes too many turns
-    MaxSettlerBuildTurns 35
+    MaxSettlerBuildTurns 30
     MaxUnitBuildTurns 25
     MaxWonderBuildTurns 35
 
@@ -2295,7 +2295,7 @@ STRATEGY_ECONOMIC_DEFAULT {
     //
 
     // percent of production to put into public works/materials
-    PublicWorksPercent  30
+    PublicWorksPercent  25
 
     // amount of public works (materials) to keep in reserve
     PublicWorksReserve  100
@@ -2422,7 +2422,7 @@ STRATEGY_ECONOMIC_DEFAULT {
 	RushBuyReservePercent 2.0
 
     // Percent of civilization support dedicated to units
-    UnitSupportPercent      0.20
+    UnitSupportPercent      0.25
 
 	// Unit Percents must total to 1 (100%)
 	OffensiveUnitsPercent 0.20
@@ -2432,7 +2432,7 @@ STRATEGY_ECONOMIC_DEFAULT {
 	AirUnitsPercent       0.0
 
     // Number of special units that should be built
-    SettlerUnitsCount       2
+    SettlerUnitsCount       4
     SeaTransportUnitsCount  6
     AirTransportUnitsCount  2
     SlaveryUnitsCount       6
@@ -2442,8 +2442,8 @@ STRATEGY_ECONOMIC_DEFAULT {
     SpecialUnitsCount       3
 
     // Do not build certain items in cities where if it takes too many turns
-    MaxSettlerBuildTurns 35
-    MaxUnitBuildTurns 30
+    MaxSettlerBuildTurns 30
+    MaxUnitBuildTurns 25
     MaxWonderBuildTurns 40
 
     // maximum percent of conventional units to build before building
@@ -2786,7 +2786,7 @@ STRATEGY_ECOTOPIAN_DEFAULT {
     //
 
     // percent of production to put into public works/materials
-    PublicWorksPercent  30
+    PublicWorksPercent  25
 
     // amount of public works (materials) to keep in reserve
     PublicWorksReserve  100
@@ -2913,7 +2913,7 @@ STRATEGY_ECOTOPIAN_DEFAULT {
 	RushBuyReservePercent 2.0
 
     // Percent of civilization support dedicated to units
-    UnitSupportPercent      0.20
+    UnitSupportPercent      0.25
 
 	// Unit Percents must total to 1 (100%)
 	OffensiveUnitsPercent 0.20
@@ -2923,7 +2923,7 @@ STRATEGY_ECOTOPIAN_DEFAULT {
 	AirUnitsPercent       0.0
 
     // Number of special units that should be built
-    SettlerUnitsCount       2
+    SettlerUnitsCount       4
     SeaTransportUnitsCount  6
     AirTransportUnitsCount  2
     SlaveryUnitsCount       6
@@ -2933,8 +2933,8 @@ STRATEGY_ECOTOPIAN_DEFAULT {
     SpecialUnitsCount       3
 
     // Do not build certain items in cities where if it takes too many turns
-    MaxSettlerBuildTurns 40
-    MaxUnitBuildTurns 35
+    MaxSettlerBuildTurns 30
+    MaxUnitBuildTurns 25
     MaxWonderBuildTurns 45
 
     // maximum percent of conventional units to build before building
@@ -2997,7 +2997,7 @@ STRATEGY_ECOTOPIAN_DEFAULT {
         Priority 12000
         BuildListSequence BUILD_LIST_SEQUENCE_DIRTY_CITIES
         HasBuildingsThenStop BUILDING_BUILD_LIST_DIRTY_CITIES
-        MinPollution 100
+        MinPollution 300
         AllCities
         Advice BUILD_GROWTH_ADVICE
     }
@@ -3277,7 +3277,7 @@ STRATEGY_DIPLOMATIC_DEFAULT {
     //
 
     // percent of production to put into public works/materials
-    PublicWorksPercent  30
+    PublicWorksPercent  25
 
     // amount of public works (materials) to keep in reserve
     PublicWorksReserve  100
@@ -3404,7 +3404,7 @@ STRATEGY_DIPLOMATIC_DEFAULT {
 	RushBuyReservePercent 2.0
 
     // Percent of civilization support dedicated to units
-    UnitSupportPercent      0.20
+    UnitSupportPercent      0.25
 
 	// Unit Percents must total to 1 (100%)
 	OffensiveUnitsPercent 0.20
@@ -3414,7 +3414,7 @@ STRATEGY_DIPLOMATIC_DEFAULT {
 	AirUnitsPercent       0.0
 
     // Number of special units that should be built
-    SettlerUnitsCount       2
+    SettlerUnitsCount       4
     SeaTransportUnitsCount  6
     AirTransportUnitsCount  2
     SlaveryUnitsCount       5

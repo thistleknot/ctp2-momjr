@@ -160,11 +160,11 @@ UNIT_PHANTOM_WARRIORS {
    DefaultSprite SPRITE_PHANTOM_WARRIORS
    Category UNIT_CATEGORY_ATTACK
    Attack 16
-   Defense 15
+   Defense 18
    ZBRangeAttack 0
    Firepower 2
    Armor 1
-   MaxHP 20
+   MaxHP 35
    ShieldCost 370
    PowerPoints 185
    ShieldHunger 1
@@ -215,7 +215,7 @@ UNIT_HELL_HOUNDS {
    ZBRangeAttack 0
    Firepower 1
    Armor 1
-   MaxHP 20
+   MaxHP 35
    ShieldCost 590
    PowerPoints 295
    ShieldHunger 1
@@ -313,15 +313,15 @@ UNIT_WARLOCK {
    DefaultIcon ICON_UNIT_WARLOCK
    DefaultSprite SPRITE_WARLOCK
    Category UNIT_CATEGORY_ATTACK
-   Attack 93
-   Defense 11
+   Attack 66
+   Defense 13
    ZBRangeAttack 0
    Firepower 2
    Armor 1
    MaxHP 20
    ShieldCost 470
    PowerPoints 235
-   ShieldHunger 2
+   ShieldHunger 1
    GoldHunger 0
    FoodHunger 0
    MaxMovePoints 200
@@ -992,6 +992,7 @@ UNIT_PALADINS {
    MaxMovePoints 200
    VisionRange 2
    EnableAdvance ADVANCE_HOLY_WARRIORS
+   NeedsCityGood TERRAIN_BROWN_HILL_GOOD_ONE
    ActiveDefenseRange 0
    LossMoveToDmgNone
    MaxFuel 0
@@ -1094,6 +1095,7 @@ UNIT_IRON_GOLEM {
    MaxMovePoints 100
    VisionRange 2
    EnableAdvance ADVANCE_THAUMATURGY
+   NeedsCityGood TERRAIN_MOUNTAIN_GOOD_THREE
    ActiveDefenseRange 0
    LossMoveToDmgNone
    MaxFuel 0
@@ -1188,8 +1190,8 @@ UNIT_STEAM_CANNON {
    Firepower 2
    Armor 1
    MaxHP 20
-   ShieldCost 3490
-   PowerPoints 1745
+   ShieldCost 3440
+   PowerPoints 1720
    ShieldHunger 2
    GoldHunger 0
    FoodHunger 0
@@ -1234,7 +1236,7 @@ UNIT_EFREET {
    DefaultSprite SPRITE_EFREET
    Category UNIT_CATEGORY_ATTACK
    Attack 42
-   Defense 25
+   Defense 47
    ZBRangeAttack 0
    Firepower 2
    Armor 1
@@ -1510,13 +1512,13 @@ UNIT_HYDRA {
    DefaultSprite SPRITE_HYDRA
    Category UNIT_CATEGORY_ATTACK
    Attack 65
-   Defense 25
+   Defense 59
    ZBRangeAttack 0
    Firepower 2
    Armor 1
-   MaxHP 41
-   ShieldCost 3490
-   PowerPoints 1745
+   MaxHP 52
+   ShieldCost 3440
+   PowerPoints 1720
    ShieldHunger 2
    GoldHunger 0
    FoodHunger 0
@@ -1566,8 +1568,8 @@ UNIT_AIRSHIP {
    Firepower 1
    Armor 1
    MaxHP 10
-   ShieldCost 1450
-   PowerPoints 725
+   ShieldCost 1200
+   PowerPoints 600
    ShieldHunger 1
    GoldHunger 0
    FoodHunger 0
@@ -1655,7 +1657,7 @@ UNIT_WAR_TROLL {
    DefaultIcon ICON_UNIT_WAR_TROLL
    DefaultSprite SPRITE_WAR_TROLL
    Category UNIT_CATEGORY_ATTACK
-   Attack 58
+   Attack 66
    Defense 31
    ZBRangeAttack 0
    Firepower 1
@@ -1845,7 +1847,7 @@ UNIT_SALAMANDER {
    DefaultIcon ICON_UNIT_SALAMANDER
    DefaultSprite SPRITE_SALAMANDER
    Category UNIT_CATEGORY_ATTACK
-   Attack 81
+   Attack 66
    Defense 13
    ZBRangeAttack 0
    Firepower 1
@@ -1904,7 +1906,7 @@ UNIT_INFERNAL_DEVICE {
    MaxHP 10
    ShieldCost 480
    PowerPoints 240
-   ShieldHunger 3
+   ShieldHunger 2
    GoldHunger 0
    FoodHunger 0
    MaxMovePoints 1000
@@ -2090,9 +2092,9 @@ UNIT_WAR_MAMMOTH {
    Firepower 1
    Armor 1
    MaxHP 26
-   ShieldCost 470
-   PowerPoints 235
-   ShieldHunger 1
+   ShieldCost 480
+   PowerPoints 240
+   ShieldHunger 2
    GoldHunger 0
    FoodHunger 0
    MaxMovePoints 200
@@ -2236,8 +2238,8 @@ UNIT_STORM_DRAKE {
    Firepower 2
    Armor 1
    MaxHP 41
-   ShieldCost 4000
-   PowerPoints 2000
+   ShieldCost 3440
+   PowerPoints 1720
    ShieldHunger 2
    GoldHunger 0
    FoodHunger 0
@@ -2331,9 +2333,9 @@ UNIT_UNDEAD_DRAGON {
    Firepower 2
    Armor 1
    MaxHP 47
-   ShieldCost 1200
-   PowerPoints 600
-   ShieldHunger 1
+   ShieldCost 3440
+   PowerPoints 1720
+   ShieldHunger 2
    GoldHunger 0
    FoodHunger 0
    MaxMovePoints 300
@@ -2369,13 +2371,13 @@ UNIT_GREAT_WYRM {
    DefaultSprite SPRITE_GREAT_WYRM
    Category UNIT_CATEGORY_ATTACK
    Attack 70
-   Defense 88
+   Defense 70
    ZBRangeAttack 0
    Firepower 2
    Armor 1
    MaxHP 58
-   ShieldCost 3490
-   PowerPoints 1745
+   ShieldCost 4000
+   PowerPoints 2000
    ShieldHunger 2
    GoldHunger 0
    FoodHunger 0
@@ -2476,8 +2478,8 @@ UNIT_MALLEUS {
    Firepower 1
    Armor 1
    MaxHP 35
-   ShieldCost 2980
-   PowerPoints 1490
+   ShieldCost 2880
+   PowerPoints 1440
    ShieldHunger 2
    GoldHunger 0
    FoodHunger 0
@@ -2572,8 +2574,8 @@ UNIT_ARCHANGEL {
    Firepower 2
    Armor 1
    MaxHP 35
-   ShieldCost 3490
-   PowerPoints 1745
+   ShieldCost 3440
+   PowerPoints 1720
    ShieldHunger 2
    GoldHunger 0
    FoodHunger 0
@@ -2762,8 +2764,8 @@ UNIT_LICH {
    Firepower 2
    Armor 1
    MaxHP 41
-   ShieldCost 2980
-   PowerPoints 1490
+   ShieldCost 2880
+   PowerPoints 1440
    ShieldHunger 2
    GoldHunger 0
    FoodHunger 0
@@ -2856,8 +2858,8 @@ UNIT_WAR_MAGE {
    Firepower 1
    Armor 1
    MaxHP 10
-   ShieldCost 460
-   PowerPoints 230
+   ShieldCost 470
+   PowerPoints 235
    ShieldHunger 1
    GoldHunger 0
    FoodHunger 0
@@ -2907,8 +2909,8 @@ UNIT_ARCH_MAGE {
    Firepower 2
    Armor 1
    MaxHP 20
-   ShieldCost 470
-   PowerPoints 235
+   ShieldCost 480
+   PowerPoints 240
    ShieldHunger 2
    GoldHunger 0
    FoodHunger 0
@@ -3068,6 +3070,7 @@ UNIT_DWARF_RUNESMITH {
    MaxMovePoints 100
    VisionRange 2
    EnableAdvance ADVANCE_THAUMATURGY
+   NeedsCityGood TERRAIN_MOUNTAIN_GOOD_THREE
    ActiveDefenseRange 0
    LossMoveToDmgNone
    MaxFuel 0
@@ -3259,11 +3262,11 @@ UNIT_TREANT {
    DefaultSprite SPRITE_TREANT
    Category UNIT_CATEGORY_ATTACK
    Attack 16
-   Defense 80
+   Defense 35
    ZBRangeAttack 0
    Firepower 1
    Armor 1
-   MaxHP 47
+   MaxHP 41
    ShieldCost 590
    PowerPoints 295
    ShieldHunger 1
@@ -3362,11 +3365,11 @@ UNIT_APPRENTICE {
    DefaultSprite SPRITE_APPRENTICE
    Category UNIT_CATEGORY_ATTACK
    Attack 12
-   Defense 15
+   Defense 18
    ZBRangeAttack 0
    Firepower 1
    Armor 1
-   MaxHP 20
+   MaxHP 35
    ShieldCost 460
    PowerPoints 230
    ShieldHunger 1
@@ -3426,6 +3429,7 @@ UNIT_CRYSTAL_GOLEM {
    MaxMovePoints 100
    VisionRange 2
    EnableAdvance ADVANCE_SORCERY_ADEPT
+   NeedsCityGood TERRAIN_BROWN_HILL_GOOD_ONE
    ActiveDefenseRange 0
    LossMoveToDmgNone
    MaxFuel 0
@@ -3559,7 +3563,7 @@ UNIT_BONE_GOLEM {
    DefaultSprite SPRITE_BONE_GOLEM
    Category UNIT_CATEGORY_ATTACK
    Attack 23
-   Defense 70
+   Defense 59
    ZBRangeAttack 0
    Firepower 1
    Armor 1
@@ -3714,7 +3718,7 @@ UNIT_OGRE {
    DefaultSprite SPRITE_OGRE
    Category UNIT_CATEGORY_ATTACK
    Attack 36
-   Defense 25
+   Defense 35
    ZBRangeAttack 0
    Firepower 2
    Armor 1
@@ -3766,7 +3770,7 @@ UNIT_TROLL {
    DefaultSprite SPRITE_TROLL
    Category UNIT_CATEGORY_ATTACK
    Attack 30
-   Defense 35
+   Defense 47
    ZBRangeAttack 0
    Firepower 1
    Armor 1
@@ -3818,13 +3822,13 @@ UNIT_DROW {
    DefaultSprite SPRITE_DROW
    Category UNIT_CATEGORY_ATTACK
    Attack 23
-   Defense 25
+   Defense 47
    ZBRangeAttack 0
    Firepower 2
    Armor 1
    MaxHP 35
-   ShieldCost 2310
-   PowerPoints 1155
+   ShieldCost 2610
+   PowerPoints 1305
    ShieldHunger 1
    GoldHunger 0
    FoodHunger 0
@@ -4716,6 +4720,7 @@ UNIT_DARK_DWARF_RUNESMITH {
    MaxMovePoints 100
    VisionRange 2
    EnableAdvance ADVANCE_THAUMATURGY
+   NeedsCityGood TERRAIN_MOUNTAIN_GOOD_THREE
    ActiveDefenseRange 0
    LossMoveToDmgNone
    MaxFuel 0

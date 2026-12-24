@@ -20,7 +20,13 @@ for gov in ['GOVERNMENT_ANARCHY', 'GOVERNMENT_MONARCHY', 'GOVERNMENT_REPUBLIC', 
         return mm.group(1) if mm else '?'
     print(f"  {gov:22s} | Cities={gval('TooManyCitiesThreshold'):>2s} | Know={gval('KnowledgeCoef'):>4s} | Prod={gval('ProductionCoef'):>4s} | Gold={gval('GoldCoef'):>4s} | Supp={gval('SupportCoef'):>4s} | Def={gval('DefenseCoef'):>4s} | Crime={gval('CrimeCoef'):>4s}")
 
-# 2. Sphere unit & summon parity audit
+# 2. Sphere unit & summon parity audit (sphere mapping from units.csv)
+csv_spheres = {}
+with open(CSV_DIR / 'units.csv', encoding='utf-8-sig') as f:
+    for row in csv.DictReader(f):
+        uid = 'UNIT_' + re.sub(r'[^A-Z0-9]+', '_', row['name'].upper()).strip('_')
+        csv_spheres[uid] = row.get('sphere', '').strip().upper()
+
 utext = (SCEN / 'Units.txt').read_text(encoding='latin-1')
 spheres = ['LIFE', 'NATURE', 'SORCERY', 'DEATH', 'CHAOS']
 sphere_units = defaultdict(list)
@@ -34,24 +40,20 @@ for m in re.finditer(r'^(UNIT_[A-Z0-9_]+)\s*\{', utext, re.M):
         elif utext[i] == '}': d -= 1
         i += 1
     blk = utext[s:i]
-    if re.search(r'\bCantBuild\b', blk):
-        continue
-    adv_m = re.search(r'\bEnableAdvance\s+(ADVANCE_[A-Z0-9_]+)', blk)
-    if adv_m:
-        adv = adv_m.group(1)
-        for sp in spheres:
-            if f'_{sp}_' in adv:
-                atk = int(re.search(r'\bAttack\s+(\d+)', blk).group(1))
-                dfn = int(re.search(r'\bDefense\s+(\d+)', blk).group(1))
-                cost = int(re.search(r'\bShieldCost\s+(\d+)', blk).group(1))
-                sphere_units[sp].append((uid, adv, atk, dfn, cost))
+    sp = csv_spheres.get(uid, '')
+    if sp in spheres:
+        atk = int(re.search(r'\bAttack\s+(\d+)', blk).group(1))
+        dfn = int(re.search(r'\bDefense\s+(\d+)', blk).group(1))
+        cost = int(re.search(r'\bShieldCost\s+(\d+)', blk).group(1))
+        cant_build = bool(re.search(r'\bCantBuild\b', blk))
+        sphere_units[sp].append((uid, cant_build, atk, dfn, cost))
 
-print('\n[2] SPHERE BUILDABLE UNITS (Units.txt):')
+print('\n[2] SPHERE UNITS (Units.txt + units.csv):')
 for sp in spheres:
     ulist = sphere_units[sp]
     avg_atk = sum(u[2] for u in ulist) / max(1, len(ulist))
     avg_def = sum(u[3] for u in ulist) / max(1, len(ulist))
-    print(f"  {sp:8s}: {len(ulist):2d} units | avgAtk={avg_atk:5.1f} | avgDef={avg_def:5.1f} | {[u[0].replace('UNIT_','') for u in ulist]}")
+    print(f"  {sp:8s}: {len(ulist):2d} units | avgAtk={avg_atk:5.1f} | avgDef={avg_def:5.1f} | {[u[0].replace('UNIT_','') + ('*' if u[1] else '') for u in ulist]}")
 
 # 3. Check mom_magic.slc player bounds & school pct
 mtext = (SCEN / 'mom_magic.slc').read_text(encoding='latin-1')

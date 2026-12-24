@@ -279,19 +279,13 @@ HandleEvent(MoveUnits) 'MomBaddieTowerRattle' post {
                 MomTowerEntrant[idx] = p;
                 if (loc.x == MomTowerX[idx] && loc.y == MomTowerY[idx]) {
                     hasGuard = 0;
-                    savedP = player[0];
-                    player[0] = 0;
-                    n = player[0].units;
+                    n = GetUnitsAtLocation(towerLoc);
                     for (i = 0; i < n && hasGuard == 0; i = i + 1) {
-                        GetUnitByIndex(0, i, u);
-                        if (u.valid) {
-                            uLoc = u.location;
-                            if (uLoc.x == MomTowerX[idx] && uLoc.y == MomTowerY[idx]) {
-                                hasGuard = 1;
-                            }
+                        GetUnitFromCell(towerLoc, i, u);
+                        if (u.valid && u.owner == 0) {
+                            hasGuard = 1;
                         }
                     }
-                    player[0] = savedP;
 
                     if (hasGuard == 0) {
                         MomTowerActive[idx] = 0;

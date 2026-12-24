@@ -3797,6 +3797,20 @@ int_f mod_UnitAttack(unit_t atk, unit_t dfd, int_t baseVal)
             if (MomDeathStage >= 2) { bonus = bonus + 1; }
             elseif (TerrainType(atk.location) != 17) { bonus = bonus - 1; }
         }
+        // Strategic good combat buffs (stateless, save-safe)
+        if (atk.owner >= 1 && atk.owner <= 5) {
+            if (MomPlayerHasIron[atk.owner] == 1) { bonus = bonus + 1; }
+            if (MomPlayerHasAdamant[atk.owner] == 1) { bonus = bonus + 2; }
+            if (MomPlayerHasNightshade[atk.owner] == 1 && (MomSphere[atk.owner] == 4 || MomSphere[atk.owner] == 5)) { bonus = bonus + 2; }
+        }
+    }
+    // Abyss "28 Days of Night" cycle modifiers on Dead/Abyss terrain
+    if (MomAbyssNightActive == 1 && TerrainType(atk.location) == 17) {
+        if (atk.owner == 0 || (atk.owner >= 1 && atk.owner <= 5 && (MomSphere[atk.owner] == 4 || MomSphere[atk.owner] == 5))) {
+            bonus = bonus + 2;
+        } elseif (atk.owner >= 1 && atk.owner <= 5 && MomPlayerHasPitch[atk.owner] == 0) {
+            bonus = bonus - 1;
+        }
     }
     if (baseVal > 0 && baseVal + bonus < 1) { return 1; }
     return baseVal + bonus;
@@ -3831,6 +3845,14 @@ int_f mod_UnitRangedAttack(unit_t atk, unit_t dfd, int_t baseVal)
             if (TerrainType(atk.location) == 17) { bonus = bonus + 2; }
             if (MomDeathStage >= 2) { bonus = bonus + 1; }
             elseif (TerrainType(atk.location) != 17) { bonus = bonus - 1; }
+        }
+        if (atk.owner >= 1 && atk.owner <= 5 && baseVal > 0) {
+            if (MomPlayerHasPitch[atk.owner] == 1) { bonus = bonus + 2; }
+        }
+    }
+    if (MomAbyssNightActive == 1 && TerrainType(atk.location) == 17 && baseVal > 0) {
+        if (atk.owner == 0 || (atk.owner >= 1 && atk.owner <= 5 && (MomSphere[atk.owner] == 4 || MomSphere[atk.owner] == 5))) {
+            bonus = bonus + 2;
         }
     }
     if (baseVal > 0 && baseVal + bonus < 1) { return 1; }
@@ -3882,6 +3904,15 @@ int_f mod_UnitDefense(unit_t dfd, unit_t atk, int_t baseVal)
             if (TerrainType(dfd.location) == 17) { bonus = bonus + 2; }
             if (MomDeathStage >= 2) { bonus = bonus + 1; }
             elseif (TerrainType(dfd.location) != 17) { bonus = bonus - 1; }
+        }
+        if (dfd.owner >= 1 && dfd.owner <= 5) {
+            if (MomPlayerHasMithril[dfd.owner] == 1) { bonus = bonus + 2; }
+            if (MomPlayerHasAdamant[dfd.owner] == 1) { bonus = bonus + 1; }
+        }
+    }
+    if (MomAbyssNightActive == 1 && TerrainType(dfd.location) == 17) {
+        if (dfd.owner == 0 || (dfd.owner >= 1 && dfd.owner <= 5 && (MomSphere[dfd.owner] == 4 || MomSphere[dfd.owner] == 5))) {
+            bonus = bonus + 2;
         }
     }
     if (baseVal > 0 && baseVal + bonus < 1) { return 1; }

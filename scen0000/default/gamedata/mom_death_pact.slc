@@ -48,8 +48,11 @@ HandleEvent(BeginTurn) 'MomTempUndeadTick' post {
     int_t slot;
     int_t curRound;
     int_t uType;
+    int_t di;
+    int_t placed;
     unit_t u;
     location_t loc;
+    location_t cand;
 
     p = player[0];
     if (p < 1 || p > 7) { return CONTINUE; }
@@ -71,6 +74,15 @@ HandleEvent(BeginTurn) 'MomTempUndeadTick' post {
                 MomTempUndeadType[slot] = 0;
                 MomTempUndeadOwner[slot] = 0;
                 KillUnit(u);
+                placed = 0;
+                for (di = 0; di < 8 && placed == 0; di = di + 1) {
+                    if (GetNeighbor(loc, di, cand)) {
+                        if (!IsWater(cand)) {
+                            loc = cand;
+                            placed = 1;
+                        }
+                    }
+                }
                 CreateUnitFull(0, uType, loc, 100);
                 if (IsHumanPlayer(p)) {
                     Message(p, 'MomMsgUndeadDefected');
@@ -140,6 +152,7 @@ HandleEvent(FinishAttack) 'MomBarbNoAtkDeath' pre {
         if (leadU.valid) { ClearOrders(leadU); }
         return STOP;
     }
+    return CONTINUE;
 }
 
 HandleEvent(Battle) 'MomBarbNoBattleDeath' pre {
@@ -201,6 +214,7 @@ HandleEvent(Battle) 'MomBarbNoBattleDeath' pre {
         if (leadU.valid) { ClearOrders(leadU); }
         return STOP;
     }
+    return CONTINUE;
 }
 
 HandleEvent(CaptureCity) 'MomBarbNoCapDeath' pre {
@@ -211,6 +225,7 @@ HandleEvent(CaptureCity) 'MomBarbNoCapDeath' pre {
             }
         }
     }
+    return CONTINUE;
 }
 
 messagebox 'MomMsgAbyssDarkMastery' {
