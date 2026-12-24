@@ -1,0 +1,91 @@
+//=============================================================================
+// scenario.slc - Master of Magic scenario SLIC entry point (Phase A baseline)
+//=============================================================================
+// Loaded because base ctp2_data/default/gamedata/script.slc does
+//   #include "scenario.slc"
+// and this scenario-level file shadows the (intentionally empty) base stub.
+//
+// INCLUDE ORDER CONTRACT (later phases):
+//   1. mom_func.slc         helpers/predicates ONLY (no handlers)
+//   2. mom_turns.slc        BeginTurn sphere income
+//   3. mom_city_effects.slc GrantAdvance / CreateBuilding milestone rewards
+//   4. mom_msg.slc          messagebox blocks LAST
+//
+// RULES (see lessons_learned.md [SLIC] and specs/slic-sphere-layer.md):
+//   - PURE ASCII ONLY in .slc files (the SLIC lexer chokes on multi-byte).
+//   - Faction check: NUMERIC player index (p == 1 = Life). TRIBES_* are civ-DB
+//     record names, NOT SLIC symbols -- SLIC cannot resolve them.
+//   - playerTurn is EVENT-LOCAL: helpers take int_t p as an argument.
+//   - No hardcoded player[0]/unit[0]/city[0] as a civ assumption.
+//   - Every UNIT_/IMPROVE_/ADVANCE_/WONDER_ symbol must exist in the DBs
+//     (engine silently auto-creates unknowns). Run validate_all_surfaces.py.
+//=============================================================================
+
+// Phase A liveness probe: REMOVED 2026-07-25.
+//
+// It showed a one-time proof-of-life Message on the human's first BeginTurn to
+// prove the scenario SLIC layer parsed. That question is long since settled by
+// stronger evidence -- 25/25 clean headless turns, the 'j' MagicMenu alertbox,
+// working summons, and interactive alertbox buttons whose state survives a turn
+// boundary. The probe was scaffolding that outlived its job.
+//
+// It had to go rather than merely be ignored: a CTP2 Message window is an aui
+// surface, and aui polls GetCursorPos, so a PostMessage click can never dismiss
+// one (measured -- every candidate send factor left closed=False, while the same
+// clicks fell through onto the map behind it and scrolled the view into
+// unexplored black). So this box sat pinned over the top-left of EVERY frame for
+// the rest of the game, occluding the map region the unit-visibility check
+// measures, and each dismissal attempt panned the map. One removed debug line
+// closes both.
+//
+// Player-facing magic status lives on the 'j' MagicMenu alertbox, which IS
+// dismissable by both a human and the harness.
+
+// Phase B1 sphere-magic modules. Include order (func before turns): mom_func.slc
+// defines the helpers that mom_turns.slc's BeginTurn handler calls. B1a wires the
+// Life sphere only; B1b fans out to the other spheres, and B2/Phase C add
+// mom_city_effects.slc and mom_msg.slc (last) per the entry-point contract.
+#include "mom_func.slc"
+#include "mom_turns.slc"
+#include "mom_city_effects.slc"
+// GENERATED. Declares MomSphereRung[] and int_f MomSummonRoll, so it must load
+// BEFORE mom_msg.slc (whose MomSummonOrderTick calls the roll) and before
+// mom_ai_magic.slc (which reads the same rung array).
+#include "mom_summon.slc"
+#include "mom_msg.slc"
+#include "mom_magic.slc"
+// B2 spellbook. Wired 2026-07-25 -- the file was complete but never included, so
+// its MagicButton trigger (already referenced at controlpanel.ldl:774) had no
+// handler behind it. Included LAST: it reads the MomMagic* file-scope globals
+// declared in mom_func.slc, so declaration-before-use requires func to load first.
+// Pre-checked static name collisions across all six modules: 24 segments, 0 dups
+// (segment/segment duplication is the documented load-AV class). Every other
+// repeated identifier (p, i, j, summon, focusCount) is indented, i.e. declared
+// inside a handler body and therefore segment-local, not file scope.
+#include "mom_spellbook_cast.slc"
+#include "mom_spellbook_life.slc"
+#include "mom_spellbook_nature.slc"
+#include "mom_spellbook_sorcery.slc"
+#include "mom_spellbook_death.slc"
+#include "mom_spellbook_chaos.slc"
+#include "mom_spells.slc"
+// The AI's magic brain. After mom_summon.slc (MomSummonRoll, MomSphereRung) and
+// after mom_func.slc (MomSpawnSphereUnit). Before this file existed, AI tribes
+// accrued mana every turn and could never spend a point of it -- the only thing
+// that authorises a summon was set in a button body, which only a human reaches.
+#include "mom_ai_magic.slc"
+// Artifacts load after the magic core because MomArtifactScan writes
+// MomMagicMax/MomMagicCur (the lamp's boon and bane), and both arrays are
+// declared in mom_func.slc at 48. Its segments are reached by NAME from
+// mom_msg.slc's hub arm, and segment names resolve when Message() runs rather
+// than at include time, so loading after mom_msg is fine -- a FUNCTION called
+// across that boundary would not be.
+#include "mom_artifacts.slc"
+// TEMPORARY: test harness. Before mom_gating.slc so ordinary event and
+// messagebox segments are registered before the terminal mod_* definitions.
+#include "mom_test_builtins.slc"
+
+// Per-tribe gating via the engine's four mod functions. Last: it defines only
+// int_f mod_* segments, calls into nothing, and must be able to name every
+// UNIT_/IMPROVE_/ADVANCE_ symbol the other modules assume exists.
+#include "mom_gating.slc"

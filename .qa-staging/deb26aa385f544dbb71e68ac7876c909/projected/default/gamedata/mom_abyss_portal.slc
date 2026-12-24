@@ -1,0 +1,95 @@
+// ===========================================================================
+// mom_abyss_portal.slc -- Abyss portal guardian, crossing guard, and seal.
+// SPEC: specs/abyss-use-cases.md (SUC-ABY-02, SUC-ABY-03, SUC-ABY-04, D10, D11).
+// ===========================================================================
+
+int_t MomAbyssPortalInit;
+int_t MomAbyssPortalX;
+int_t MomAbyssPortalY;
+int_t MomAbyssGuardianAlive;
+
+HandleEvent(BeginTurn) 'MomAbyssPortalTick' post {
+    int_t w;
+    int_t h;
+    location_t portalLoc;
+
+    if (player[0] != 1) {
+        return CONTINUE;
+    }
+    if (MomAbyssStage >= 1 && MomAbyssPortalInit == 0) {
+        w = GetMapWidth();
+        h = GetMapHeight();
+        MomAbyssPortalX = w / 2;
+        MomAbyssPortalY = h / 2;
+        MakeLocation(portalLoc, MomAbyssPortalX, MomAbyssPortalY);
+        MomAbyssPortalInit = 1;
+        MomAbyssGuardianAlive = 1;
+        CreateUnitFull(0, UnitDB(UNIT_MINOTAUR_WARRIOR), portalLoc, 100);
+    }
+}
+
+HandleEvent(KillUnit) 'MomAbyssGuardianKill' post {
+    unit_t deadU;
+    location_t uLoc;
+
+    deadU = unit[0];
+    if (!deadU.valid) {
+        return CONTINUE;
+    }
+    if (deadU.type == UnitDB(UNIT_MINOTAUR_WARRIOR) && MomAbyssGuardianAlive == 1) {
+        uLoc = deadU.location;
+        if (uLoc.x == MomAbyssPortalX && uLoc.y == MomAbyssPortalY) {
+            MomAbyssGuardianAlive = 0;
+            Message(g.player, 'MomMsgAbyssGuardianSlain');
+        }
+    }
+}
+
+HandleEvent(CaptureCity) 'MomAbyssSealBreakOnCapture' post {
+    city_t c;
+    c = city[0];
+    if (!c.valid) {
+        return CONTINUE;
+    }
+    if (MomAbyssSealed == 1 && c.owner == MomAbyssSealCaster) {
+        MomAbyssSealed = 0;
+        Message(g.player, 'MomMsgAbyssUnsealed');
+    }
+}
+
+int_f MomAbyssTrySeal(int_t casterPlayer)
+{
+    if (MomAbyssStage < 1 || MomAbyssGuardianAlive == 1) {
+        return 0;
+    }
+    MomAbyssSealed = 1;
+    MomAbyssSealCaster = casterPlayer;
+    MomAbyssSealTurn = 1;
+    Message(casterPlayer, 'MomMsgAbyssSealed');
+    return 1;
+}
+
+int_f MomAbyssTryUnseal(int_t casterPlayer)
+{
+    if (MomAbyssSealed == 0) {
+        return 0;
+    }
+    MomAbyssSealed = 0;
+    Message(casterPlayer, 'MomMsgAbyssUnsealed');
+    return 1;
+}
+
+messagebox 'MomMsgAbyssGuardianSlain' {
+    Text(ID_MOM_MSG_ABYSS_GUARDIAN_SLAIN);
+    Button(ID_BUTTON_CLOSE) { Kill(); }
+}
+
+messagebox 'MomMsgAbyssSealed' {
+    Text(ID_MOM_MSG_ABYSS_SEALED);
+    Button(ID_BUTTON_CLOSE) { Kill(); }
+}
+
+messagebox 'MomMsgAbyssUnsealed' {
+    Text(ID_MOM_MSG_ABYSS_UNSEALED);
+    Button(ID_BUTTON_CLOSE) { Kill(); }
+}

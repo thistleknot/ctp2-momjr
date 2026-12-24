@@ -2,7 +2,7 @@
 
 Status: ACTIVE
 Created: 2026-08-07
-Disposition: Implementing
+Disposition: Superseded by specs/heroes-use-cases.md, D20
 
 ## Summary
 

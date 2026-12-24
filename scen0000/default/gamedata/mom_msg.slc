@@ -411,6 +411,8 @@ messagebox 'MomMagicPower' {
 // loads after -- that is what the old "display only" note was guarding against.
 alertbox 'MagicMenu' {
 	Show();
+	VerticalButtons();
+	UniformButtonWidth();
 	Text(ID_MOM_MSG_MAGIC_MENU);
 
 	// CLOSE IS DECLARED FIRST, and that ordering is load-bearing. MEASURED
@@ -556,13 +558,14 @@ alertbox 'MagicMenu' {
 	//
 	// MomHasLamp is read as an ARRAY here, not through a predicate call: this is
 	// a Button body, and a user call from one is the documented 0xC0000005.
-	Button(ID_MOM_MSG_BTN_ARTIFACTS) {
+	Button(ID_MOM_MSG_BTN_RELICS_ITEMS) {
 		Kill();
-		if (MomHasLamp[g.player] == 1) {
-			Message(g.player, 'MomMsgArtifacts');
-		} else {
-			Message(g.player, 'MomMsgNoArtifact');
-		}
+		Message(g.player, 'MomRelicsHub');
+	}
+
+	Button(ID_MOM_MSG_BTN_FATE_CARDS) {
+		Kill();
+		Message(g.player, 'MomFateCardsMenu');
 	}
 
 }

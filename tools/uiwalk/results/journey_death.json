@@ -1,0 +1,64 @@
+{
+  "civ": "death",
+  "turns": 200,
+  "release": true,
+  "run_dir": "H:\\Program Files(x86)\\Activision\\Call To Power 2\\Scenarios\\mom\\tools\\uiwalk\\runs\\20261221-141728",
+  "journey_exit": 0,
+  "visual_diff_ok": true,
+  "diffs": [
+    {
+      "pair": "01_ucA_01_main_menu.png->02_ucA_02_turn1.png",
+      "changed_px": 617950
+    },
+    {
+      "pair": "02_ucA_02_turn1.png->03_ucBC_03_city1_unit_building_queued.png",
+      "changed_px": 340770
+    },
+    {
+      "pair": "03_ucBC_03_city1_unit_building_queued.png->04_ucD_turn_01.png",
+      "changed_px": 304198
+    },
+    {
+      "pair": "04_ucD_turn_01.png->05_ucD_turn_05.png",
+      "changed_px": 629
+    },
+    {
+      "pair": "05_ucD_turn_05.png->06_ucD_turn_10.png",
+      "changed_px": 165838
+    },
+    {
+      "pair": "06_ucD_turn_10.png->07_ucD_settle2_t12.png",
+      "changed_px": 89835
+    },
+    {
+      "pair": "07_ucD_settle2_t12.png->08_ucD_magic.png",
+      "changed_px": 96967
+    },
+    {
+      "pair": "08_ucD_magic.png->09_ucD_turn_20.png",
+      "changed_px": 121570
+    },
+    {
+      "pair": "09_ucD_turn_20.png->10_ucD_turn_30.png",
+      "changed_px": 5752
+    },
+    {
+      "pair": "10_ucD_turn_30.png->11_ucD_turn_200.png",
+      "changed_px": 329960
+    },
+    {
+      "pair": "HUD:04_ucD_turn_01.png->11_ucD_turn_200.png",
+      "changed_px": 303
+    },
+    {
+      "pair": "HUD:10_ucD_turn_30.png->11_ucD_turn_200.png",
+      "changed_px": 320
+    }
+  ],
+  "log_counts": {
+    "exceptions": 0,
+    "assertions": 0,
+    "slic_errors": 0
+  },
+  "passed": true
+}

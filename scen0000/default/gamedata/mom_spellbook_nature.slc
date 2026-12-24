@@ -527,6 +527,7 @@ alertbox 'MomSpellConfirm_34' {
             if (MomCastSummonType != 0) {
                 MomCastSummonRung = MomSummonRungOf(MomCastSummonType);
                 if (MomCastSummonRung < 1) { MomCastSummonRung = 1; }
+                if (MomCastSummonType == UnitDB(UNIT_DEATH_KNIGHT) || MomCastSummonType == UnitDB(UNIT_VAMPIRE)) { MomCastSummonRung = 0; }
                 MomSpawnResult = 0;
                 MomSpawnSphereUnit(player[0], MomCastSummonType, MomCastSummonRung);
                 if (MomSpawnResult == 1) {
@@ -609,6 +610,7 @@ alertbox 'MomSpellConfirm_37' {
             if (MomCastSummonType != 0) {
                 MomCastSummonRung = MomSummonRungOf(MomCastSummonType);
                 if (MomCastSummonRung < 1) { MomCastSummonRung = 1; }
+                if (MomCastSummonType == UnitDB(UNIT_DEATH_KNIGHT) || MomCastSummonType == UnitDB(UNIT_VAMPIRE)) { MomCastSummonRung = 0; }
                 MomSpawnResult = 0;
                 MomSpawnSphereUnit(player[0], MomCastSummonType, MomCastSummonRung);
                 if (MomSpawnResult == 1) {
@@ -669,6 +671,7 @@ alertbox 'MomSpellConfirm_39' {
             if (MomCastSummonType != 0) {
                 MomCastSummonRung = MomSummonRungOf(MomCastSummonType);
                 if (MomCastSummonRung < 1) { MomCastSummonRung = 1; }
+                if (MomCastSummonType == UnitDB(UNIT_DEATH_KNIGHT) || MomCastSummonType == UnitDB(UNIT_VAMPIRE)) { MomCastSummonRung = 0; }
                 MomSpawnResult = 0;
                 MomSpawnSphereUnit(player[0], MomCastSummonType, MomCastSummonRung);
                 if (MomSpawnResult == 1) {
@@ -729,6 +732,7 @@ alertbox 'MomSpellConfirm_41' {
             if (MomCastSummonType != 0) {
                 MomCastSummonRung = MomSummonRungOf(MomCastSummonType);
                 if (MomCastSummonRung < 1) { MomCastSummonRung = 1; }
+                if (MomCastSummonType == UnitDB(UNIT_DEATH_KNIGHT) || MomCastSummonType == UnitDB(UNIT_VAMPIRE)) { MomCastSummonRung = 0; }
                 MomSpawnResult = 0;
                 MomSpawnSphereUnit(player[0], MomCastSummonType, MomCastSummonRung);
                 if (MomSpawnResult == 1) {
@@ -767,6 +771,7 @@ alertbox 'MomSpellConfirm_42' {
             if (MomCastSummonType != 0) {
                 MomCastSummonRung = MomSummonRungOf(MomCastSummonType);
                 if (MomCastSummonRung < 1) { MomCastSummonRung = 1; }
+                if (MomCastSummonType == UnitDB(UNIT_DEATH_KNIGHT) || MomCastSummonType == UnitDB(UNIT_VAMPIRE)) { MomCastSummonRung = 0; }
                 MomSpawnResult = 0;
                 MomSpawnSphereUnit(player[0], MomCastSummonType, MomCastSummonRung);
                 if (MomSpawnResult == 1) {
@@ -959,6 +964,7 @@ alertbox 'MomSpellConfirm_50' {
             if (MomCastSummonType != 0) {
                 MomCastSummonRung = MomSummonRungOf(MomCastSummonType);
                 if (MomCastSummonRung < 1) { MomCastSummonRung = 1; }
+                if (MomCastSummonType == UnitDB(UNIT_DEATH_KNIGHT) || MomCastSummonType == UnitDB(UNIT_VAMPIRE)) { MomCastSummonRung = 0; }
                 MomSpawnResult = 0;
                 MomSpawnSphereUnit(player[0], MomCastSummonType, MomCastSummonRung);
                 if (MomSpawnResult == 1) {
@@ -1063,6 +1069,7 @@ alertbox 'MomSpellConfirm_54' {
             if (MomCastSummonType != 0) {
                 MomCastSummonRung = MomSummonRungOf(MomCastSummonType);
                 if (MomCastSummonRung < 1) { MomCastSummonRung = 1; }
+                if (MomCastSummonType == UnitDB(UNIT_DEATH_KNIGHT) || MomCastSummonType == UnitDB(UNIT_VAMPIRE)) { MomCastSummonRung = 0; }
                 MomSpawnResult = 0;
                 MomSpawnSphereUnit(player[0], MomCastSummonType, MomCastSummonRung);
                 if (MomSpawnResult == 1) {
@@ -1101,6 +1108,7 @@ alertbox 'MomSpellConfirm_55' {
             if (MomCastSummonType != 0) {
                 MomCastSummonRung = MomSummonRungOf(MomCastSummonType);
                 if (MomCastSummonRung < 1) { MomCastSummonRung = 1; }
+                if (MomCastSummonType == UnitDB(UNIT_DEATH_KNIGHT) || MomCastSummonType == UnitDB(UNIT_VAMPIRE)) { MomCastSummonRung = 0; }
                 MomSpawnResult = 0;
                 MomSpawnSphereUnit(player[0], MomCastSummonType, MomCastSummonRung);
                 if (MomSpawnResult == 1) {
@@ -1139,6 +1147,7 @@ alertbox 'MomSpellConfirm_56' {
             if (MomCastSummonType != 0) {
                 MomCastSummonRung = MomSummonRungOf(MomCastSummonType);
                 if (MomCastSummonRung < 1) { MomCastSummonRung = 1; }
+                if (MomCastSummonType == UnitDB(UNIT_DEATH_KNIGHT) || MomCastSummonType == UnitDB(UNIT_VAMPIRE)) { MomCastSummonRung = 0; }
                 MomSpawnResult = 0;
                 MomSpawnSphereUnit(player[0], MomCastSummonType, MomCastSummonRung);
                 if (MomSpawnResult == 1) {
@@ -1199,6 +1208,7 @@ alertbox 'MomSpellConfirm_58' {
             if (MomCastSummonType != 0) {
                 MomCastSummonRung = MomSummonRungOf(MomCastSummonType);
                 if (MomCastSummonRung < 1) { MomCastSummonRung = 1; }
+                if (MomCastSummonType == UnitDB(UNIT_DEATH_KNIGHT) || MomCastSummonType == UnitDB(UNIT_VAMPIRE)) { MomCastSummonRung = 0; }
                 MomSpawnResult = 0;
                 MomSpawnSphereUnit(player[0], MomCastSummonType, MomCastSummonRung);
                 if (MomSpawnResult == 1) {

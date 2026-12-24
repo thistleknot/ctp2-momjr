@@ -1,0 +1,14 @@
+[
+ {"do":"wait","ms":800},
+ {"do":"key","keys":"b"},
+ {"do":"wait","ms":1500},
+ {"do":"key","keys":"enter"},
+ {"do":"wait","ms":1200},
+ {"do":"shot","name":"build_units"},
+ {"do":"click","x":242,"y":385},
+ {"do":"wait","ms":1000},
+ {"do":"shot","name":"build_buildings"},
+ {"do":"click","x":347,"y":385},
+ {"do":"wait","ms":1000},
+ {"do":"shot","name":"build_wonders"}
+]

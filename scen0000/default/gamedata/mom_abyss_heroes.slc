@@ -1,0 +1,104 @@
+// ===========================================================================
+// mom_abyss_heroes.slc -- Hero tracking, veteran promotion, and read-only
+// combat modifiers (hero wins + strategic goods via HasGood).
+// SPEC: specs/heroes-use-cases.md (SUC-HERO-01..04, D20-D22).
+// ===========================================================================
+
+int_t MomHeroSummonCount[8];
+unit_t MomHeroUnits[16];
+int_t MomHeroWins[16];
+int_t MomHeroCount;
+
+int_f MomSummonHeroUnit(int_t p, int_t heroUnitDB, location_t loc)
+{
+    int_t savedP;
+    int_t i;
+    int_t n;
+    int_t hAge;
+    int_t hTier;
+    int_t hIdx;
+    unit_t u;
+    location_t uLoc;
+
+    if (p < 1 || p > 7) {
+        return 0;
+    }
+    hAge = GetPlayerAge(p);
+    hTier = 1;
+    if (hAge == 2) { hTier = 2; }
+    elseif (hAge == 3 || hAge == 4) { hTier = 3; }
+    elseif (hAge == 5 || hAge == 6) { hTier = 4; }
+    elseif (hAge >= 7) { hTier = 5; }
+    hIdx = (p - 1) * 5 + (hTier - 1);
+    if (MomHeroAgeBuilt[hIdx] != 0) {
+        return 0;
+    }
+    MomHeroAgeBuilt[hIdx] = 1;
+    CreateUnitFull(p, heroUnitDB, loc, 100);
+    MomHeroSummonCount[p] = MomHeroSummonCount[p] + 1;
+
+    if (MomHeroCount < 16) {
+        savedP = player[0];
+        player[0] = p;
+        n = player[0].units;
+        for (i = 0; i < n; i = i + 1) {
+            GetUnitByIndex(p, i, u);
+            if (u.valid && u.type == heroUnitDB) {
+                uLoc = u.location;
+                if (uLoc.x == loc.x && uLoc.y == loc.y) {
+                    MomHeroUnits[MomHeroCount] = u;
+                    MomHeroWins[MomHeroCount] = 0;
+                    MomHeroCount = MomHeroCount + 1;
+                }
+            }
+        }
+        player[0] = savedP;
+    }
+    return 1;
+}
+
+int_f MomSummonSchoolHero(int_t p, int_t schoolId, location_t loc)
+{
+    if (schoolId == 1) { return MomSummonHeroUnit(p, UnitDB(UNIT_HERO_ROLAND_THE_PALADIN), loc); }
+    if (schoolId == 2) { return MomSummonHeroUnit(p, UnitDB(UNIT_HERO_MARCUS_THE_RANGER), loc); }
+    if (schoolId == 3) { return MomSummonHeroUnit(p, UnitDB(UNIT_HERO_ZALDRON_THE_SAGE), loc); }
+    if (schoolId == 4) { return MomSummonHeroUnit(p, UnitDB(UNIT_HERO_RAVASHACK_THE_NECROMANCER), loc); }
+    if (schoolId == 5) { return MomSummonHeroUnit(p, UnitDB(UNIT_HERO_BAHGTRU_THE_ORC_WARRIOR), loc); }
+    return 0;
+}
+
+HandleEvent(VictoryMoveOrder) 'MomHeroVictoryWatch' post {
+    army_t a;
+    location_t tmpLoc;
+    unit_t victor;
+    int_t i;
+    int_t j;
+    int_t cellUnits;
+
+    if (MomHeroCount <= 0) {
+        return CONTINUE;
+    }
+    a = army[0];
+    if (!ArmyIsValid(a)) {
+        return CONTINUE;
+    }
+    tmpLoc = a.location;
+    cellUnits = GetUnitsAtLocation(tmpLoc);
+    for (j = 0; j < cellUnits; j = j + 1) {
+        GetUnitFromCell(tmpLoc, j, victor);
+        if (victor.valid) {
+            for (i = 0; i < MomHeroCount; i = i + 1) {
+                if (MomHeroUnits[i].valid && MomHeroUnits[i] == victor) {
+                    MomHeroWins[i] = MomHeroWins[i] + 1;
+                    if (MomHeroWins[i] <= 6) {
+                        ModifyUnitStat(victor, 0, 1);
+                        ModifyUnitStat(victor, 1, 1);
+                    }
+                    if (MomHeroWins[i] >= 2) {
+                        SetVeteran(victor);
+                    }
+                }
+            }
+        }
+    }
+}

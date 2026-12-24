@@ -1,0 +1,396 @@
+// ===========================================================================
+// mom_items.slc -- Deployable Potions, Rings, Wands, and Scrolls.
+//
+// SPEC: specs/items-and-vessels.md.
+// ===========================================================================
+
+// Snap multi-charge Wand HP down to a multiple of 10 on BeginTurn so city/tile
+// healing never restores spent charges.
+HandleEvent(BeginTurn) 'MomItemChargeClamp' post {
+    int_t p;
+    int_t i;
+    int_t n;
+    int_t curHP;
+    int_t rem;
+    unit_t u;
+
+    p = player[0];
+    if (p >= 1 && p <= 5) {
+        n = player[0].units;
+        for (i = 0; i < n; i = i + 1) {
+            GetUnitByIndex(p, i, u);
+            if (u.type == UnitDB(UNIT_WAND_FIREBALLS)) {
+                curHP = u.hp;
+                rem = curHP - ((curHP / 10) * 10);
+                if (rem > 0) {
+                    DamageUnit(u, rem);
+                }
+            }
+        }
+    }
+}
+
+alertbox 'MomMsgItems' {
+    VerticalButtons();
+    UniformButtonWidth();
+    Text(ID_MOM_MSG_ITEMS);
+
+    Button(ID_BUTTON_CLOSE) {
+        Kill();
+    }
+
+    Button(ID_MOM_MSG_BTN_BACK) {
+        Kill();
+        Message(g.player, 'MagicMenu');
+    }
+
+    Button(ID_MOM_MSG_BTN_POTIONS) {
+        Kill();
+        Message(g.player, 'MomMsgPotions');
+    }
+
+    Button(ID_MOM_MSG_BTN_SCROLLS_WANDS) {
+        Kill();
+        Message(g.player, 'MomMsgScrollsWands');
+    }
+
+    Button(ID_MOM_MSG_BTN_RING_MIGHT) {
+        int_t r_i;
+        int_t r_n;
+        int_t r_found;
+        unit_t r_u;
+        unit_t r_ally;
+        location_t r_loc;
+        Kill();
+        r_found = 0;
+        player[0] = g.player;
+        r_n = player[0].units;
+        for (r_i = 0; r_i < r_n && r_found == 0; r_i = r_i + 1) {
+            GetUnitByIndex(g.player, r_i, r_u);
+            if (r_u.type == UnitDB(UNIT_RING_MIGHT)) {
+                r_found = 1;
+                r_loc = r_u.location;
+            }
+        }
+        if (r_found == 0) {
+            Message(g.player, 'MomMsgItemNone');
+        } else {
+            for (r_i = 0; r_i < r_n; r_i = r_i + 1) {
+                GetUnitByIndex(g.player, r_i, r_ally);
+                if (r_ally.location == r_loc && r_ally.type != UnitDB(UNIT_RING_MIGHT)) {
+                    ModifyUnitStat(r_ally, 0, 3);
+                    ModifyUnitStat(r_ally, 1, 3);
+                }
+            }
+            KillUnit(r_u);
+            Message(g.player, 'MomMsgItemUsed');
+        }
+    }
+}
+
+alertbox 'MomMsgPotions' {
+    VerticalButtons();
+    UniformButtonWidth();
+    Text(ID_MOM_MSG_POTIONS);
+
+    Button(ID_BUTTON_CLOSE) {
+        Kill();
+    }
+
+    Button(ID_MOM_MSG_BTN_POT_HEAL) {
+        int_t ph_i;
+        int_t ph_n;
+        int_t ph_found;
+        unit_t ph_u;
+        unit_t ph_ally;
+        location_t ph_loc;
+        Kill();
+        ph_found = 0;
+        player[0] = g.player;
+        ph_n = player[0].units;
+        for (ph_i = 0; ph_i < ph_n && ph_found == 0; ph_i = ph_i + 1) {
+            GetUnitByIndex(g.player, ph_i, ph_u);
+            if (ph_u.type == UnitDB(UNIT_POTION_HEALING)) {
+                ph_found = 1;
+                ph_loc = ph_u.location;
+            }
+        }
+        if (ph_found == 0) {
+            Message(g.player, 'MomMsgItemNone');
+        } else {
+            for (ph_i = 0; ph_i < ph_n; ph_i = ph_i + 1) {
+                GetUnitByIndex(g.player, ph_i, ph_ally);
+                if (ph_ally.location == ph_loc && ph_ally.type != UnitDB(UNIT_POTION_HEALING)) {
+                    HealUnit(ph_ally, 15);
+                }
+            }
+            KillUnit(ph_u);
+            Message(g.player, 'MomMsgItemUsed');
+        }
+    }
+
+    Button(ID_MOM_MSG_BTN_POT_POISON) {
+        int_t pp_i;
+        int_t pp_n;
+        int_t pp_found;
+        unit_t pp_u;
+        unit_t pp_ally;
+        location_t pp_loc;
+        Kill();
+        pp_found = 0;
+        player[0] = g.player;
+        pp_n = player[0].units;
+        for (pp_i = 0; pp_i < pp_n && pp_found == 0; pp_i = pp_i + 1) {
+            GetUnitByIndex(g.player, pp_i, pp_u);
+            if (pp_u.type == UnitDB(UNIT_POTION_POISON)) {
+                pp_found = 1;
+                pp_loc = pp_u.location;
+            }
+        }
+        if (pp_found == 0) {
+            Message(g.player, 'MomMsgItemNone');
+        } else {
+            for (pp_i = 0; pp_i < pp_n; pp_i = pp_i + 1) {
+                GetUnitByIndex(g.player, pp_i, pp_ally);
+                if (pp_ally.location == pp_loc && pp_ally.type != UnitDB(UNIT_POTION_POISON)) {
+                    ModifyUnitStat(pp_ally, 0, 3);
+                }
+            }
+            KillUnit(pp_u);
+            Message(g.player, 'MomMsgItemUsed');
+        }
+    }
+
+    Button(ID_MOM_MSG_BTN_POT_FIRE) {
+        int_t pf_i;
+        int_t pf_n;
+        int_t pf_found;
+        unit_t pf_u;
+        Kill();
+        pf_found = 0;
+        player[0] = g.player;
+        pf_n = player[0].units;
+        for (pf_i = 0; pf_i < pf_n && pf_found == 0; pf_i = pf_i + 1) {
+            GetUnitByIndex(g.player, pf_i, pf_u);
+            if (pf_u.type == UnitDB(UNIT_POTION_GREEK_FIRE)) {
+                pf_found = 1;
+            }
+        }
+        if (pf_found == 0) {
+            Message(g.player, 'MomMsgItemNone');
+        } else {
+            BeginTargetModeEx("MomTargetGreekFire", 3);
+        }
+    }
+
+    Button(ID_MOM_MSG_BTN_POT_TORCH) {
+        int_t pt_i;
+        int_t pt_n;
+        int_t pt_found;
+        unit_t pt_u;
+        unit_t pt_ally;
+        location_t pt_loc;
+        Kill();
+        pt_found = 0;
+        player[0] = g.player;
+        pt_n = player[0].units;
+        for (pt_i = 0; pt_i < pt_n && pt_found == 0; pt_i = pt_i + 1) {
+            GetUnitByIndex(g.player, pt_i, pt_u);
+            if (pt_u.type == UnitDB(UNIT_POTION_TORCH)) {
+                pt_found = 1;
+                pt_loc = pt_u.location;
+            }
+        }
+        if (pt_found == 0) {
+            Message(g.player, 'MomMsgItemNone');
+        } else {
+            for (pt_i = 0; pt_i < pt_n; pt_i = pt_i + 1) {
+                GetUnitByIndex(g.player, pt_i, pt_ally);
+                if (pt_ally.location == pt_loc && pt_ally.type != UnitDB(UNIT_POTION_TORCH)) {
+                    ModifyUnitStat(pt_ally, 3, 200);
+                }
+            }
+            KillUnit(pt_u);
+            Message(g.player, 'MomMsgItemUsed');
+        }
+    }
+}
+
+alertbox 'MomMsgScrollsWands' {
+    VerticalButtons();
+    UniformButtonWidth();
+    Text(ID_MOM_MSG_SCROLLS_WANDS);
+
+    Button(ID_BUTTON_CLOSE) {
+        Kill();
+    }
+
+    Button(ID_MOM_MSG_BTN_BACK) {
+        Kill();
+        Message(g.player, 'MomMsgItems');
+    }
+
+    Button(ID_MOM_MSG_BTN_WAND_FB) {
+        int_t wf_i;
+        int_t wf_n;
+        int_t wf_found;
+        unit_t wf_u;
+        Kill();
+        wf_found = 0;
+        player[0] = g.player;
+        wf_n = player[0].units;
+        for (wf_i = 0; wf_i < wf_n && wf_found == 0; wf_i = wf_i + 1) {
+            GetUnitByIndex(g.player, wf_i, wf_u);
+            if (wf_u.type == UnitDB(UNIT_WAND_FIREBALLS)) {
+                wf_found = 1;
+            }
+        }
+        if (wf_found == 0) {
+            Message(g.player, 'MomMsgItemNone');
+        } else {
+            BeginTargetModeEx("MomTargetWandFireball", 3);
+        }
+    }
+
+    Button(ID_MOM_MSG_BTN_SCR_FB) {
+        int_t sf_i;
+        int_t sf_n;
+        int_t sf_found;
+        unit_t sf_u;
+        Kill();
+        sf_found = 0;
+        player[0] = g.player;
+        sf_n = player[0].units;
+        for (sf_i = 0; sf_i < sf_n && sf_found == 0; sf_i = sf_i + 1) {
+            GetUnitByIndex(g.player, sf_i, sf_u);
+            if (sf_u.type == UnitDB(UNIT_SCROLL_FIREBALL)) {
+                sf_found = 1;
+            }
+        }
+        if (sf_found == 0) {
+            Message(g.player, 'MomMsgItemNone');
+        } else {
+            BeginTargetModeEx("MomTargetScrollFireball", 3);
+        }
+    }
+
+    Button(ID_MOM_MSG_BTN_SCR_LT) {
+        int_t sl_i;
+        int_t sl_n;
+        int_t sl_found;
+        unit_t sl_u;
+        Kill();
+        sl_found = 0;
+        player[0] = g.player;
+        sl_n = player[0].units;
+        for (sl_i = 0; sl_i < sl_n && sl_found == 0; sl_i = sl_i + 1) {
+            GetUnitByIndex(g.player, sl_i, sl_u);
+            if (sl_u.type == UnitDB(UNIT_SCROLL_LIGHTNING)) {
+                sl_found = 1;
+            }
+        }
+        if (sl_found == 0) {
+            Message(g.player, 'MomMsgItemNone');
+        } else {
+            BeginTargetModeEx("MomTargetScrollLightning", 3);
+        }
+    }
+}
+
+messagebox 'MomTargetGreekFire' {
+    int_t i;
+    int_t n;
+    int_t p;
+    int_t found;
+    unit_t u;
+    p = player[0];
+    DamageUnit(unit[0], 15);
+    found = 0;
+    n = player[0].units;
+    for (i = 0; i < n && found == 0; i = i + 1) {
+        GetUnitByIndex(p, i, u);
+        if (u.type == UnitDB(UNIT_POTION_GREEK_FIRE)) {
+            found = 1;
+            KillUnit(u);
+        }
+    }
+    Text(ID_MOM_MSG_ITEM_HIT);
+    Button(ID_BUTTON_CLOSE) { Kill(); }
+}
+
+messagebox 'MomTargetWandFireball' {
+    int_t i;
+    int_t n;
+    int_t p;
+    int_t found;
+    unit_t u;
+    p = player[0];
+    DamageUnit(unit[0], 12);
+    found = 0;
+    n = player[0].units;
+    for (i = 0; i < n && found == 0; i = i + 1) {
+        GetUnitByIndex(p, i, u);
+        if (u.type == UnitDB(UNIT_WAND_FIREBALLS)) {
+            found = 1;
+            if (u.hp <= 10) {
+                KillUnit(u);
+            } else {
+                DamageUnit(u, 10);
+            }
+        }
+    }
+    Text(ID_MOM_MSG_ITEM_HIT);
+    Button(ID_BUTTON_CLOSE) { Kill(); }
+}
+
+messagebox 'MomTargetScrollFireball' {
+    int_t i;
+    int_t n;
+    int_t p;
+    int_t found;
+    unit_t u;
+    p = player[0];
+    DamageUnit(unit[0], 20);
+    found = 0;
+    n = player[0].units;
+    for (i = 0; i < n && found == 0; i = i + 1) {
+        GetUnitByIndex(p, i, u);
+        if (u.type == UnitDB(UNIT_SCROLL_FIREBALL)) {
+            found = 1;
+            KillUnit(u);
+        }
+    }
+    Text(ID_MOM_MSG_ITEM_HIT);
+    Button(ID_BUTTON_CLOSE) { Kill(); }
+}
+
+messagebox 'MomTargetScrollLightning' {
+    int_t i;
+    int_t n;
+    int_t p;
+    int_t found;
+    unit_t u;
+    p = player[0];
+    DamageUnit(unit[0], 30);
+    found = 0;
+    n = player[0].units;
+    for (i = 0; i < n && found == 0; i = i + 1) {
+        GetUnitByIndex(p, i, u);
+        if (u.type == UnitDB(UNIT_SCROLL_LIGHTNING)) {
+            found = 1;
+            KillUnit(u);
+        }
+    }
+    Text(ID_MOM_MSG_ITEM_HIT);
+    Button(ID_BUTTON_CLOSE) { Kill(); }
+}
+
+alertbox 'MomMsgItemNone' {
+    Text(ID_MOM_MSG_ITEM_NONE);
+    Button(ID_BUTTON_CLOSE) { Kill(); }
+}
+
+alertbox 'MomMsgItemUsed' {
+    Text(ID_MOM_MSG_ITEM_USED);
+    Button(ID_BUTTON_CLOSE) { Kill(); }
+}

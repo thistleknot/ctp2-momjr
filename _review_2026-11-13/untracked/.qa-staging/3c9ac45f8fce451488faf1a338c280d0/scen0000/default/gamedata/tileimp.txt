@@ -1,0 +1,1338 @@
+#----------------------------------------------------------------------------
+#
+# Project      : Call To Power 2
+# File type    : Text file
+# Description  : Ozone depletion database
+# Id           : $Id:$
+#
+#----------------------------------------------------------------------------
+#
+# Disclaimer
+#
+# THIS FILE IS NOT GENERATED OR SUPPORTED BY ACTIVISION.
+#
+# This material has been developed at apolyton.net by the Apolyton CtP2 
+# Source Code Project. Contact the authors at ctp2source@apolyton.net.
+#
+#----------------------------------------------------------------------------
+#
+# Notes
+#
+# - The TilesetIndex determines the graphic used from the Tile file.
+# - The minimum TilesetIndex is 0 if present in the tile file.
+# - The maximum TilesetIndex is 1023 if present in the tile file.
+# - The TilesetIndex for roads is now taken from this database file.
+# - Roads use 17 TilesetIndices starting from the TilesetIndex specified here.
+# - If a graphic for an 18th road TilesetIndex is available that is also used
+#   as post for maglevs for instance. So if you don not have a post for your
+#   roads do not add it to the tile file.
+#
+#----------------------------------------------------------------------------
+#
+# Modifications from the original Activision code:
+#
+# - Fixed the Construction tiles
+# - Fixed the terraform tileimp icons in the scenario editor
+# - Added Ruins Tileimp for cityruins option
+# - Added HealRate flag for fortifications! (24-Jul-2009 EPW)
+#----------------------------------------------------------------------------
+
+## 0 ##########################################################
+
+TILEIMP_ADVANCED_FARMS {
+   Icon ICON_TILEIMP_ADVANCED_FARMS
+   Tooltip TOOLTIP_TILEIMP_SELECT_FARM2_BUTTON
+   Statusbar STATUSBAR_TILEIMP_SELECT_FARM2_BUTTON
+   Sound SOUND_ID_IRRIGATION_2
+   Level 2
+   Class:Farm
+
+   ConstructionTiles 6
+   ConstructionTiles 7
+   ConstructionTiles 7
+
+   CantBuildOn TERRAIN_BROWN_MOUNTAIN
+   CantBuildOn TERRAIN_GLACIER
+   CantBuildOn TERRAIN_MOUNTAIN
+   CantBuildOn TERRAIN_TUNDRA
+   CantBuildOn TERRAIN_WATER_BEACH
+   CantBuildOn TERRAIN_WATER_DEEP
+   CantBuildOn TERRAIN_WATER_RIFT
+   CantBuildOn TERRAIN_WATER_SHALLOW
+   CantBuildOn TERRAIN_WATER_SHELF
+   CantBuildOn TERRAIN_WATER_TRENCH
+   CantBuildOn TERRAIN_WATER_VOLCANO
+   CantBuildOn TERRAIN_WHITE_HILL
+   CantBuildOn TERRAIN_WHITE_MOUNTAIN
+
+   Excludes:ATM
+   Excludes:Farm
+   Excludes:LandDetector
+   Excludes:Mine
+   Excludes:OceanFarm
+   Excludes:OceanDetector
+   Excludes:OceanATM
+   Excludes:Structure1
+   Excludes:Structure2
+   Excludes:OceanMine
+
+   TerrainEffect {
+      Terrain TERRAIN_DESERT
+      Terrain TERRAIN_GRASSLAND
+      Terrain TERRAIN_PLAINS
+
+      BonusFood 20
+      EnableAdvance ADVANCE_INTERCHANGABLE_PARTS
+      ProductionCost 500
+      ProductionTime 2
+      TilesetIndex 8
+   }
+}
+
+TILEIMP_ADVANCED_MINES {
+   Icon ICON_TILEIMP_ADVANCED_MINES
+   Tooltip TOOLTIP_TILEIMP_SELECT_MINE2_BUTTON
+   Statusbar STATUSBAR_TILEIMP_SELECT_MINE2_BUTTON
+   Sound SOUND_ID_MINE_2
+   Level 2
+   Class:Mine
+
+   ConstructionTiles 15
+   ConstructionTiles 16
+   ConstructionTiles 16
+
+   CantBuildOn TERRAIN_WATER_BEACH
+   CantBuildOn TERRAIN_WATER_DEEP
+   CantBuildOn TERRAIN_WATER_RIFT
+   CantBuildOn TERRAIN_WATER_SHALLOW
+   CantBuildOn TERRAIN_WATER_SHELF
+   CantBuildOn TERRAIN_WATER_TRENCH
+   CantBuildOn TERRAIN_WATER_VOLCANO
+
+   Excludes:ATM
+   Excludes:Farm
+   Excludes:LandDetector
+   Excludes:Mine
+   Excludes:OceanFarm
+   Excludes:OceanDetector
+   Excludes:OceanATM
+   Excludes:Structure1
+   Excludes:Structure2
+   Excludes:OceanMine
+
+   TerrainEffect {
+      Terrain TERRAIN_DESERT
+      Terrain TERRAIN_GRASSLAND
+      Terrain TERRAIN_PLAINS
+
+      BonusProduction 10
+      BonusGold 5
+      EnableAdvance ADVANCE_ALCHEMY
+      ProductionCost 800
+      ProductionTime 2
+      TilesetIndex 17
+   }
+
+   TerrainEffect {
+      Terrain TERRAIN_BROWN_HILL
+      Terrain TERRAIN_HILL
+      Terrain TERRAIN_WHITE_HILL
+
+      BonusProduction 20
+      BonusGold 5
+      EnableAdvance ADVANCE_ALCHEMY
+      ProductionCost 1000
+      ProductionTime 2
+      TilesetIndex 17
+   }
+
+   TerrainEffect {
+      Terrain TERRAIN_BROWN_MOUNTAIN
+      Terrain TERRAIN_MOUNTAIN
+      Terrain TERRAIN_WHITE_MOUNTAIN
+
+      BonusProduction 30
+      BonusGold 5
+      EnableAdvance ADVANCE_ALCHEMY
+      ProductionCost 1200
+      ProductionTime 2
+      TilesetIndex 17
+   }
+}
+
+TILEIMP_FARMS {
+   Icon ICON_TILEIMP_FARMS
+   Tooltip TOOLTIP_TILEIMP_SELECT_FARM1_BUTTON
+   Statusbar STATUSBAR_TILEIMP_SELECT_FARM1_BUTTON
+   Sound SOUND_ID_IRRIGATION_1
+   Level 1
+   Class:Farm
+
+   ConstructionTiles 3
+   ConstructionTiles 4
+   ConstructionTiles 4
+
+   CantBuildOn TERRAIN_BROWN_MOUNTAIN
+   CantBuildOn TERRAIN_GLACIER
+   CantBuildOn TERRAIN_MOUNTAIN
+   CantBuildOn TERRAIN_TUNDRA
+   CantBuildOn TERRAIN_WATER_BEACH
+   CantBuildOn TERRAIN_WATER_DEEP
+   CantBuildOn TERRAIN_WATER_RIFT
+   CantBuildOn TERRAIN_WATER_SHALLOW
+   CantBuildOn TERRAIN_WATER_SHELF
+   CantBuildOn TERRAIN_WATER_TRENCH
+   CantBuildOn TERRAIN_WATER_VOLCANO
+   CantBuildOn TERRAIN_WHITE_HILL
+   CantBuildOn TERRAIN_WHITE_MOUNTAIN
+
+   Excludes:ATM
+   Excludes:Farm
+   Excludes:LandDetector
+   Excludes:Mine
+   Excludes:OceanFarm
+   Excludes:OceanDetector
+   Excludes:OceanATM
+   Excludes:Structure1
+   Excludes:Structure2
+   Excludes:OceanMine
+
+   TerrainEffect {
+      Terrain TERRAIN_DESERT
+      Terrain TERRAIN_GRASSLAND
+      Terrain TERRAIN_PLAINS
+
+      BonusFood 10
+      EnableAdvance ADVANCE_AGRICULTURE
+      ProductionCost 200
+      ProductionTime 2
+      TilesetIndex 5
+   }
+}
+
+TILEIMP_FISHERIES {
+   Icon ICON_TILEIMP_FISHERIES
+   Tooltip TOOLTIP_TILEIMP_SELECT_NET2_BUTTON
+   Statusbar STATUSBAR_TILEIMP_SELECT_NET2_BUTTON
+   Sound SOUND_ID_IRRIGATION_2_WATER
+   Level 2
+   Class:OceanFarm
+
+   ConstructionTiles 50
+   ConstructionTiles 50
+   ConstructionTiles 50
+
+   CantBuildOn TERRAIN_BROWN_HILL
+   CantBuildOn TERRAIN_BROWN_MOUNTAIN
+   CantBuildOn TERRAIN_DESERT
+   CantBuildOn TERRAIN_FOREST
+   CantBuildOn TERRAIN_GLACIER
+   CantBuildOn TERRAIN_GRASSLAND
+   CantBuildOn TERRAIN_HILL
+   CantBuildOn TERRAIN_JUNGLE
+   CantBuildOn TERRAIN_MOUNTAIN
+   CantBuildOn TERRAIN_PLAINS
+   CantBuildOn TERRAIN_SWAMP
+   CantBuildOn TERRAIN_TUNDRA
+   CantBuildOn TERRAIN_WHITE_HILL
+   CantBuildOn TERRAIN_WHITE_MOUNTAIN
+
+   Excludes:ATM
+   Excludes:Farm
+   Excludes:LandDetector
+   Excludes:Mine
+   Excludes:OceanFarm
+   Excludes:OceanDetector
+   Excludes:OceanATM
+   Excludes:Structure1
+   Excludes:Structure2
+   Excludes:OceanMine
+
+   TerrainEffect {
+      Terrain TERRAIN_WATER_BEACH
+      Terrain TERRAIN_WATER_KELP
+      Terrain TERRAIN_WATER_REEF
+      Terrain TERRAIN_WATER_SHALLOW
+      Terrain TERRAIN_WATER_SHELF
+
+      BonusFood 20
+      EnableAdvance ADVANCE_OCEAN_FARING
+      ProductionCost 500
+      ProductionTime 2
+      TilesetIndex 64
+   }
+
+   TerrainEffect {
+      Terrain TERRAIN_WATER_DEEP
+      Terrain TERRAIN_WATER_RIFT
+      Terrain TERRAIN_WATER_TRENCH
+
+      BonusFood 30
+      EnableAdvance ADVANCE_OCEAN_FARING
+      ProductionCost 700
+      ProductionTime 2
+      TilesetIndex 64
+   }
+
+   TerrainEffect {
+      Terrain TERRAIN_WATER_VOLCANO
+
+      BonusFood 30
+      EnableAdvance ADVANCE_OCEAN_FARING
+      ProductionCost 900
+      ProductionTime 2
+      TilesetIndex 64
+   }
+   GLHidden
+}
+
+TILEIMP_FORTIFICATIONS {
+   Icon ICON_TILEIMP_FORTIFICATIONS
+   Tooltip TOOLTIP_TILEIMP_SELECT_FORT_BUTTON
+   Statusbar STATUSBAR_TILEIMP_SELECT_FORT_BUTTON
+   Sound SOUND_ID_FORTIFICATIONS
+   Level 1
+   IntBorderRadius 2
+   SquaredBorderRadius 5
+   Class:Structure1
+
+   ConstructionTiles 80
+   ConstructionTiles 81
+   ConstructionTiles 81
+
+   CantBuildOn TERRAIN_WATER_BEACH
+   CantBuildOn TERRAIN_WATER_DEEP
+   CantBuildOn TERRAIN_WATER_RIFT
+   CantBuildOn TERRAIN_WATER_SHALLOW
+   CantBuildOn TERRAIN_WATER_SHELF
+   CantBuildOn TERRAIN_WATER_TRENCH
+   CantBuildOn TERRAIN_WATER_VOLCANO
+
+   Excludes:ATM
+   Excludes:Farm
+   Excludes:LandDetector
+   Excludes:Mine
+   Excludes:OceanFarm
+   Excludes:OceanDetector
+   Excludes:OceanATM
+   Excludes:Structure1
+   Excludes:Structure2
+   Excludes:OceanMine
+
+   TerrainEffect {
+      Terrain TERRAIN_BROWN_HILL
+      Terrain TERRAIN_BROWN_MOUNTAIN
+      Terrain TERRAIN_DESERT
+      Terrain TERRAIN_FOREST
+      Terrain TERRAIN_GLACIER
+      Terrain TERRAIN_GRASSLAND
+      Terrain TERRAIN_HILL
+      Terrain TERRAIN_JUNGLE
+      Terrain TERRAIN_MOUNTAIN
+      Terrain TERRAIN_PLAINS
+      Terrain TERRAIN_SWAMP
+      Terrain TERRAIN_TUNDRA
+      Terrain TERRAIN_WHITE_HILL
+      Terrain TERRAIN_WHITE_MOUNTAIN
+
+      CanUpgrade
+      VisionRange 2
+      DefenseBonus 0.5
+      EnableAdvance ADVANCE_STONE_WORKING
+      ProductionCost 1000
+      ProductionTime 4
+      TilesetIndex 82
+	  HealRate 1.0
+   }
+}
+
+TILEIMP_MINES {
+   Icon ICON_TILEIMP_MINES
+   Tooltip TOOLTIP_TILEIMP_SELECT_MINE1_BUTTON
+   Statusbar STATUSBAR_TILEIMP_SELECT_MINE1_BUTTON
+   Sound SOUND_ID_MINE_1
+   Level 1
+   Class:Mine
+
+   ConstructionTiles 12
+   ConstructionTiles 13
+   ConstructionTiles 13
+
+   CantBuildOn TERRAIN_WATER_BEACH
+   CantBuildOn TERRAIN_WATER_DEEP
+   CantBuildOn TERRAIN_WATER_RIFT
+   CantBuildOn TERRAIN_WATER_SHALLOW
+   CantBuildOn TERRAIN_WATER_SHELF
+   CantBuildOn TERRAIN_WATER_TRENCH
+   CantBuildOn TERRAIN_WATER_VOLCANO
+
+   Excludes:ATM
+   Excludes:Farm
+   Excludes:LandDetector
+   Excludes:Mine
+   Excludes:OceanFarm
+   Excludes:OceanDetector
+   Excludes:OceanATM
+   Excludes:Structure1
+   Excludes:Structure2
+   Excludes:OceanMine
+
+   TerrainEffect {
+      Terrain TERRAIN_DESERT
+      Terrain TERRAIN_GRASSLAND
+      Terrain TERRAIN_PLAINS
+
+      BonusProduction 5
+      EnableAdvance ADVANCE_SLAVE_LABOR
+      ProductionCost 300
+      ProductionTime 2
+      TilesetIndex 14
+   }
+
+   TerrainEffect {
+      Terrain TERRAIN_BROWN_HILL
+      Terrain TERRAIN_HILL
+      Terrain TERRAIN_WHITE_HILL
+
+      BonusProduction 10
+      EnableAdvance ADVANCE_SLAVE_LABOR
+      ProductionCost 400
+      ProductionTime 2
+      TilesetIndex 14
+   }
+
+   TerrainEffect {
+      Terrain TERRAIN_BROWN_MOUNTAIN
+      Terrain TERRAIN_MOUNTAIN
+      Terrain TERRAIN_WHITE_MOUNTAIN
+
+      BonusProduction 15
+      EnableAdvance ADVANCE_SLAVE_LABOR
+      ProductionCost 500
+      ProductionTime 2
+      TilesetIndex 14
+   }
+}
+
+TILEIMP_NATURE_PRESERVE {
+   Icon ICON_TILEIMP_NATURE_PRESERVE
+   Tooltip TOOLTIP_TILEIMP_SELECT_ATM3_BUTTON
+   Statusbar STATUSBAR_TILEIMP_SELECT_ATM3_BUTTON
+   Sound SOUND_ID_ELEPHANT
+   Level 3
+   Class:ATM
+
+   ConstructionTiles 29
+   ConstructionTiles 29
+   ConstructionTiles 28
+
+   CantBuildOn TERRAIN_WATER_BEACH
+   CantBuildOn TERRAIN_WATER_DEEP
+   CantBuildOn TERRAIN_WATER_RIFT
+   CantBuildOn TERRAIN_WATER_SHALLOW
+   CantBuildOn TERRAIN_WATER_SHELF
+   CantBuildOn TERRAIN_WATER_TRENCH
+   CantBuildOn TERRAIN_WATER_VOLCANO
+
+   Excludes:ATM
+   Excludes:Farm
+   Excludes:LandDetector
+   Excludes:Mine
+   Excludes:OceanFarm
+   Excludes:OceanDetector
+   Excludes:OceanATM
+   Excludes:Structure1
+   Excludes:Structure2
+   Excludes:OceanMine
+
+   TerrainEffect {
+      Terrain TERRAIN_BROWN_HILL
+      Terrain TERRAIN_DESERT
+      Terrain TERRAIN_FOREST
+      Terrain TERRAIN_GRASSLAND
+      Terrain TERRAIN_HILL
+      Terrain TERRAIN_JUNGLE
+      Terrain TERRAIN_PLAINS
+
+      BonusGold 30
+      EnableAdvance ADVANCE_NATURE_MAGIC
+      ProductionCost 1400
+      ProductionTime 2
+      TilesetIndex 27
+   }
+}
+
+TILEIMP_NETS {
+   Icon ICON_TILEIMP_NETS
+   Tooltip TOOLTIP_TILEIMP_SELECT_NET1_BUTTON
+   Statusbar STATUSBAR_TILEIMP_SELECT_NET1_BUTTON
+   Sound SOUND_ID_IRRIGATION_1_WATER
+   Level 1
+   Class:OceanFarm
+
+   ConstructionTiles 50
+   ConstructionTiles 50
+   ConstructionTiles 61
+
+   CantBuildOn TERRAIN_BROWN_HILL
+   CantBuildOn TERRAIN_BROWN_MOUNTAIN
+   CantBuildOn TERRAIN_DESERT
+   CantBuildOn TERRAIN_FOREST
+   CantBuildOn TERRAIN_GLACIER
+   CantBuildOn TERRAIN_GRASSLAND
+   CantBuildOn TERRAIN_HILL
+   CantBuildOn TERRAIN_JUNGLE
+   CantBuildOn TERRAIN_MOUNTAIN
+   CantBuildOn TERRAIN_PLAINS
+   CantBuildOn TERRAIN_SWAMP
+   CantBuildOn TERRAIN_TUNDRA
+   CantBuildOn TERRAIN_WHITE_HILL
+   CantBuildOn TERRAIN_WHITE_MOUNTAIN
+
+   Excludes:ATM
+   Excludes:Farm
+   Excludes:LandDetector
+   Excludes:Mine
+   Excludes:OceanFarm
+   Excludes:OceanDetector
+   Excludes:OceanATM
+   Excludes:Structure1
+   Excludes:Structure2
+   Excludes:OceanMine
+
+   TerrainEffect {
+      Terrain TERRAIN_WATER_BEACH
+      Terrain TERRAIN_WATER_KELP
+      Terrain TERRAIN_WATER_REEF
+      Terrain TERRAIN_WATER_SHALLOW
+      Terrain TERRAIN_WATER_SHELF
+
+      BonusFood 10
+      EnableAdvance ADVANCE_SHIP_BUILDING
+      ProductionCost 200
+      ProductionTime 2
+      TilesetIndex 62
+   }
+
+   TerrainEffect {
+      Terrain TERRAIN_WATER_DEEP
+      Terrain TERRAIN_WATER_RIFT
+      Terrain TERRAIN_WATER_TRENCH
+
+      BonusFood 10
+      EnableAdvance ADVANCE_SHIP_BUILDING
+      ProductionCost 300
+      ProductionTime 2
+      TilesetIndex 62
+   }
+
+   TerrainEffect {
+      Terrain TERRAIN_WATER_VOLCANO
+
+      BonusFood 10
+      EnableAdvance ADVANCE_SHIP_BUILDING
+      ProductionCost 400
+      ProductionTime 2
+      TilesetIndex 62
+   }
+}
+
+TILEIMP_PORT {
+   Icon ICON_TILEIMP_PORT
+   Tooltip TOOLTIP_TILEIMP_SELECT_PIER1_BUTTON
+   Statusbar STATUSBAR_TILEIMP_SELECT_PIER1_BUTTON
+   Sound SOUND_ID_IRRIGATION_1_WATER
+   Level 1
+   Class:OceanATM
+
+   ConstructionTiles 71
+   ConstructionTiles 72
+   ConstructionTiles 72
+
+   CantBuildOn TERRAIN_BROWN_HILL
+   CantBuildOn TERRAIN_BROWN_MOUNTAIN
+   CantBuildOn TERRAIN_DEAD
+   CantBuildOn TERRAIN_DESERT
+   CantBuildOn TERRAIN_FOREST
+   CantBuildOn TERRAIN_GLACIER
+   CantBuildOn TERRAIN_GRASSLAND
+   CantBuildOn TERRAIN_HILL
+   CantBuildOn TERRAIN_JUNGLE
+   CantBuildOn TERRAIN_MOUNTAIN
+   CantBuildOn TERRAIN_PLAINS
+   CantBuildOn TERRAIN_SWAMP
+   CantBuildOn TERRAIN_TUNDRA
+   CantBuildOn TERRAIN_WATER_DEEP
+   CantBuildOn TERRAIN_WATER_RIFT
+   CantBuildOn TERRAIN_WATER_TRENCH
+   CantBuildOn TERRAIN_WATER_VOLCANO
+   CantBuildOn TERRAIN_WHITE_HILL
+   CantBuildOn TERRAIN_WHITE_MOUNTAIN
+
+   Excludes:ATM
+   Excludes:Farm
+   Excludes:LandDetector
+   Excludes:Mine
+   Excludes:OceanFarm
+   Excludes:OceanDetector
+   Excludes:OceanATM
+   Excludes:Structure1
+   Excludes:Structure2
+   Excludes:OceanMine
+
+   TerrainEffect {
+      Terrain TERRAIN_WATER_BEACH
+
+      BonusGold 15
+      EnableAdvance ADVANCE_HULL_MAKING
+      ProductionCost 350
+      ProductionTime 2
+      TilesetIndex 73
+   }
+   GLHidden
+}
+
+TILEIMP_RAILROAD {
+   Icon ICON_TILEIMP_RAILROAD
+   Tooltip TOOLTIP_TILEIMP_SELECT_ROAD2_BUTTON
+   Statusbar STATUSBAR_TILEIMP_SELECT_ROAD2_BUTTON
+   Sound SOUND_ID_ROAD_2
+   Level 2
+   Class:Road
+
+   ConstructionTiles 1
+   ConstructionTiles 1
+   ConstructionTiles 1
+
+   CantBuildOn TERRAIN_WATER_BEACH
+   CantBuildOn TERRAIN_WATER_DEEP
+   CantBuildOn TERRAIN_WATER_RIFT
+   CantBuildOn TERRAIN_WATER_SHALLOW
+   CantBuildOn TERRAIN_WATER_SHELF
+   CantBuildOn TERRAIN_WATER_TRENCH
+   CantBuildOn TERRAIN_WATER_VOLCANO
+
+   Excludes:Road
+   Excludes:OceanRoad
+
+   TerrainEffect {
+      Terrain TERRAIN_DESERT
+      Terrain TERRAIN_GRASSLAND
+      Terrain TERRAIN_PLAINS
+
+      MoveCost 20
+      Freight 50
+      EnableAdvance ADVANCE_GREATER_ENCHANTMENTS
+      ProductionCost 120
+      ProductionTime 3
+      TilesetIndex 300
+   }
+
+   TerrainEffect {
+      Terrain TERRAIN_BROWN_HILL
+      Terrain TERRAIN_FOREST
+      Terrain TERRAIN_HILL
+      Terrain TERRAIN_JUNGLE
+      Terrain TERRAIN_WHITE_HILL
+
+      MoveCost 20
+      Freight 50
+      EnableAdvance ADVANCE_GREATER_ENCHANTMENTS
+      ProductionCost 400
+      ProductionTime 3
+      TilesetIndex 300
+   }
+
+   TerrainEffect {
+      Terrain TERRAIN_SWAMP
+      Terrain TERRAIN_TUNDRA
+
+      MoveCost 20
+      Freight 50
+      EnableAdvance ADVANCE_GREATER_ENCHANTMENTS
+      ProductionCost 600
+      ProductionTime 3
+      TilesetIndex 300
+   }
+
+   TerrainEffect {
+      Terrain TERRAIN_BROWN_MOUNTAIN
+      Terrain TERRAIN_MOUNTAIN
+      Terrain TERRAIN_WHITE_MOUNTAIN
+
+      MoveCost 20
+      Freight 50
+      EnableAdvance ADVANCE_GREATER_ENCHANTMENTS
+      ProductionCost 800
+      ProductionTime 4
+      TilesetIndex 300
+   }
+}
+
+TILEIMP_ROAD {
+   Icon ICON_TILEIMP_ROAD
+   Tooltip TOOLTIP_TILEIMP_SELECT_ROAD1_BUTTON
+   Statusbar STATUSBAR_TILEIMP_SELECT_ROAD1_BUTTON
+   Sound SOUND_ID_ROAD_1
+   Level 1
+   Class:Road
+
+   ConstructionTiles 1
+   ConstructionTiles 1
+   ConstructionTiles 1
+
+   CantBuildOn TERRAIN_WATER_BEACH
+   CantBuildOn TERRAIN_WATER_DEEP
+   CantBuildOn TERRAIN_WATER_RIFT
+   CantBuildOn TERRAIN_WATER_SHALLOW
+   CantBuildOn TERRAIN_WATER_SHELF
+   CantBuildOn TERRAIN_WATER_TRENCH
+   CantBuildOn TERRAIN_WATER_VOLCANO
+
+   Excludes:Road
+   Excludes:OceanRoad
+
+   TerrainEffect {
+      Terrain TERRAIN_DESERT
+      Terrain TERRAIN_GRASSLAND
+      Terrain TERRAIN_PLAINS
+      Terrain TERRAIN_SPECIAL1
+      Terrain TERRAIN_SPECIAL2
+
+      MoveCost 33
+      Freight 70
+      EnableAdvance ADVANCE_TRADE
+      ProductionCost 60
+      ProductionTime 2
+      TilesetIndex 200
+   }
+
+   TerrainEffect {
+      Terrain TERRAIN_BROWN_HILL
+      Terrain TERRAIN_FOREST
+      Terrain TERRAIN_HILL
+      Terrain TERRAIN_JUNGLE
+      Terrain TERRAIN_WHITE_HILL
+
+      MoveCost 33
+      Freight 70
+      EnableAdvance ADVANCE_TRADE
+      ProductionCost 200
+      ProductionTime 2
+      TilesetIndex 200
+   }
+
+   TerrainEffect {
+      Terrain TERRAIN_SWAMP
+      Terrain TERRAIN_TUNDRA
+
+      MoveCost 33
+      Freight 70
+      EnableAdvance ADVANCE_TRADE
+      ProductionCost 300
+      ProductionTime 2
+      TilesetIndex 200
+   }
+
+   TerrainEffect {
+      Terrain TERRAIN_BROWN_MOUNTAIN
+      Terrain TERRAIN_MOUNTAIN
+      Terrain TERRAIN_WHITE_MOUNTAIN
+
+      MoveCost 33
+      Freight 70
+      EnableAdvance ADVANCE_TRADE
+      ProductionCost 400
+      ProductionTime 4
+      TilesetIndex 200
+   }
+}
+
+TILEIMP_TERRAFORM_BROWN_HILL {
+   Icon ICON_TERRAIN_BHILLS
+   Tooltip TOOLTIP_TILEIMP_SELECT_BROWN_HILL_BUTTON
+   Statusbar STATUSBAR_TILEIMP_SELECT_BROWN_HILL_BUTTON
+   TerraformTerrain TERRAIN_BROWN_HILL
+   Sound SOUND_ID_ROAD_1
+   Level 2
+   Column 2
+   Class:Terraform
+
+   ConstructionTiles 1
+   ConstructionTiles 1
+   ConstructionTiles 1
+
+   CantBuildOn TERRAIN_WATER_BEACH
+   CantBuildOn TERRAIN_WATER_DEEP
+   CantBuildOn TERRAIN_WATER_KELP
+   CantBuildOn TERRAIN_WATER_REEF
+   CantBuildOn TERRAIN_WATER_RIFT
+   CantBuildOn TERRAIN_WATER_SHALLOW
+   CantBuildOn TERRAIN_WATER_SHELF
+   CantBuildOn TERRAIN_WATER_TRENCH
+   CantBuildOn TERRAIN_WATER_VOLCANO
+
+   Excludes:ATM
+   Excludes:Farm
+   Excludes:LandDetector
+   Excludes:Mine
+   Excludes:OceanATM
+   Excludes:OceanDetector
+   Excludes:OceanFarm
+   Excludes:OceanMine
+   Excludes:OceanRoad
+   Excludes:Road
+   Excludes:Structure1
+   Excludes:Structure2
+
+   TerrainEffect {
+      Terrain TERRAIN_BROWN_HILL
+
+      EnableAdvance ADVANCE_NATURE_LORE
+      TilesetIndex 1
+   }
+}
+
+TILEIMP_TERRAFORM_BROWN_MOUNTAIN {
+   Icon ICON_TERRAIN_BMOUNTAIN
+   Tooltip TOOLTIP_TILEIMP_SELECT_BROWN_MOUNTAIN_BUTTON
+   Statusbar STATUSBAR_TILEIMP_SELECT_BROWN_MOUNTAIN_BUTTON
+   TerraformTerrain TERRAIN_BROWN_MOUNTAIN
+   Sound SOUND_ID_ROAD_1
+   Level 2
+   Column 3
+   Class:Terraform
+
+   ConstructionTiles 1
+   ConstructionTiles 1
+   ConstructionTiles 1
+
+   CantBuildOn TERRAIN_WATER_BEACH
+   CantBuildOn TERRAIN_WATER_DEEP
+   CantBuildOn TERRAIN_WATER_KELP
+   CantBuildOn TERRAIN_WATER_REEF
+   CantBuildOn TERRAIN_WATER_RIFT
+   CantBuildOn TERRAIN_WATER_SHALLOW
+   CantBuildOn TERRAIN_WATER_SHELF
+   CantBuildOn TERRAIN_WATER_TRENCH
+   CantBuildOn TERRAIN_WATER_VOLCANO
+
+   Excludes:ATM
+   Excludes:LandDetector
+   Excludes:Farm
+   Excludes:Mine
+   Excludes:OceanATM
+   Excludes:OceanDetector
+   Excludes:OceanFarm
+   Excludes:OceanMine
+   Excludes:OceanRoad
+   Excludes:Road
+   Excludes:Structure1
+   Excludes:Structure2
+
+   TerrainEffect {
+      Terrain TERRAIN_BROWN_MOUNTAIN
+
+      EnableAdvance ADVANCE_NATURE_ADEPT
+      TilesetIndex 1
+   }
+}
+
+TILEIMP_TERRAFORM_DESERT {
+   Icon ICON_TERRAIN_DESERTS
+   Tooltip TOOLTIP_TILEIMP_SELECT_DESERT_BUTTON
+   Statusbar STATUSBAR_TILEIMP_SELECT_DESERT_BUTTON
+   TerraformTerrain TERRAIN_DESERT
+   Sound SOUND_ID_ROAD_1
+   Level 3
+   Column 0
+   Class:Terraform
+
+   ConstructionTiles 1
+   ConstructionTiles 1
+   ConstructionTiles 1
+
+   CantBuildOn TERRAIN_WATER_BEACH
+   CantBuildOn TERRAIN_WATER_DEEP
+   CantBuildOn TERRAIN_WATER_KELP
+   CantBuildOn TERRAIN_WATER_REEF
+   CantBuildOn TERRAIN_WATER_RIFT
+   CantBuildOn TERRAIN_WATER_SHALLOW
+   CantBuildOn TERRAIN_WATER_SHELF
+   CantBuildOn TERRAIN_WATER_TRENCH
+   CantBuildOn TERRAIN_WATER_VOLCANO
+
+   Excludes:ATM
+   Excludes:Farm
+   Excludes:LandDetector
+   Excludes:Mine
+   Excludes:OceanATM
+   Excludes:OceanDetector
+   Excludes:OceanFarm
+   Excludes:OceanMine
+   Excludes:OceanRoad
+   Excludes:Road
+   Excludes:Structure1
+   Excludes:Structure2
+
+   TerrainEffect {
+      Terrain TERRAIN_DESERT
+
+      EnableAdvance ADVANCE_NATURE_LORE
+      TilesetIndex 1
+   }
+}
+
+TILEIMP_TERRAFORM_FOREST {
+   Icon ICON_TERRAIN_FORESTS
+   Tooltip TOOLTIP_TILEIMP_SELECT_DECIDUOUS_BUTTON
+   Statusbar STATUSBAR_TILEIMP_SELECT_DECIDUOUS_BUTTON
+   TerraformTerrain TERRAIN_FOREST
+   Sound SOUND_ID_ROAD_1
+   Level 1
+   Column 1
+   Class:Terraform
+
+   ConstructionTiles 1
+   ConstructionTiles 1
+   ConstructionTiles 1
+
+   CantBuildOn TERRAIN_WATER_BEACH
+   CantBuildOn TERRAIN_WATER_DEEP
+   CantBuildOn TERRAIN_WATER_KELP
+   CantBuildOn TERRAIN_WATER_REEF
+   CantBuildOn TERRAIN_WATER_RIFT
+   CantBuildOn TERRAIN_WATER_SHALLOW
+   CantBuildOn TERRAIN_WATER_SHELF
+   CantBuildOn TERRAIN_WATER_TRENCH
+   CantBuildOn TERRAIN_WATER_VOLCANO
+
+   Excludes:ATM
+   Excludes:Farm
+   Excludes:LandDetector
+   Excludes:Mine
+   Excludes:OceanATM
+   Excludes:OceanDetector
+   Excludes:OceanFarm
+   Excludes:OceanMine
+   Excludes:Structure1
+   Excludes:Structure2
+   Excludes:Road
+   Excludes:OceanRoad
+
+   TerrainEffect {
+      Terrain TERRAIN_FOREST
+
+      EnableAdvance ADVANCE_NATURE_LORE
+      TilesetIndex 1
+   }
+}
+
+TILEIMP_TERRAFORM_GRASSLAND {
+   Icon ICON_TERRAIN_GRASSLANDS
+   Tooltip TOOLTIP_TILEIMP_SELECT_GRASSLND_BUTTON
+   Statusbar STATUSBAR_TILEIMP_SELECT_GRASSLND_BUTTON
+   TerraformTerrain TERRAIN_GRASSLAND
+   Sound SOUND_ID_ROAD_1
+   Level 1
+   Column 0
+   Class:Terraform
+
+   ConstructionTiles 1
+   ConstructionTiles 1
+   ConstructionTiles 1
+
+   CantBuildOn TERRAIN_WATER_BEACH
+   CantBuildOn TERRAIN_WATER_DEEP
+   CantBuildOn TERRAIN_WATER_KELP
+   CantBuildOn TERRAIN_WATER_REEF
+   CantBuildOn TERRAIN_WATER_RIFT
+   CantBuildOn TERRAIN_WATER_SHALLOW
+   CantBuildOn TERRAIN_WATER_SHELF
+   CantBuildOn TERRAIN_WATER_TRENCH
+   CantBuildOn TERRAIN_WATER_VOLCANO
+
+   Excludes:Structure2
+   Excludes:Structure1
+   Excludes:OceanMine
+   Excludes:OceanFarm
+   Excludes:OceanDetector
+   Excludes:OceanATM
+   Excludes:Mine
+   Excludes:LandDetector
+   Excludes:Farm
+   Excludes:ATM
+   Excludes:OceanRoad
+   Excludes:Road
+
+   TerrainEffect {
+      Terrain TERRAIN_GRASSLAND
+
+      EnableAdvance ADVANCE_AGRICULTURE
+      TilesetIndex 1
+   }
+}
+
+TILEIMP_TERRAFORM_HILL {
+   Icon ICON_TERRAIN_HILLS
+   Tooltip TOOLTIP_TILEIMP_SELECT_HILL_BUTTON
+   Statusbar STATUSBAR_TILEIMP_SELECT_HILL_BUTTON
+   TerraformTerrain TERRAIN_HILL
+   Sound SOUND_ID_ROAD_1
+   Level 1
+   Column 2
+   Class:Terraform
+
+   ConstructionTiles 1
+   ConstructionTiles 1
+   ConstructionTiles 1
+
+   CantBuildOn TERRAIN_WATER_BEACH
+   CantBuildOn TERRAIN_WATER_DEEP
+   CantBuildOn TERRAIN_WATER_KELP
+   CantBuildOn TERRAIN_WATER_REEF
+   CantBuildOn TERRAIN_WATER_RIFT
+   CantBuildOn TERRAIN_WATER_SHALLOW
+   CantBuildOn TERRAIN_WATER_SHELF
+   CantBuildOn TERRAIN_WATER_TRENCH
+   CantBuildOn TERRAIN_WATER_VOLCANO
+
+   Excludes:ATM
+   Excludes:Farm
+   Excludes:LandDetector
+   Excludes:Mine
+   Excludes:OceanATM
+   Excludes:OceanDetector
+   Excludes:OceanFarm
+   Excludes:OceanMine
+   Excludes:OceanRoad
+   Excludes:Road
+   Excludes:Structure1
+   Excludes:Structure2
+
+   TerrainEffect {
+      Terrain TERRAIN_HILL
+
+      EnableAdvance ADVANCE_NATURE_LORE
+      TilesetIndex 1
+   }
+}
+
+TILEIMP_TERRAFORM_JUNGLE {
+   Icon ICON_TERRAIN_JUNGLES
+   Tooltip TOOLTIP_TILEIMP_SELECT_JUNGLE_BUTTON
+   Statusbar STATUSBAR_TILEIMP_SELECT_JUNGLE_BUTTON
+   TerraformTerrain TERRAIN_JUNGLE
+   Sound SOUND_ID_ROAD_1
+   Level 2
+   Column 1
+   Class:Terraform
+
+   ConstructionTiles 1
+   ConstructionTiles 1
+   ConstructionTiles 1
+
+   CantBuildOn TERRAIN_WATER_BEACH
+   CantBuildOn TERRAIN_WATER_DEEP
+   CantBuildOn TERRAIN_WATER_KELP
+   CantBuildOn TERRAIN_WATER_REEF
+   CantBuildOn TERRAIN_WATER_RIFT
+   CantBuildOn TERRAIN_WATER_SHALLOW
+   CantBuildOn TERRAIN_WATER_SHELF
+   CantBuildOn TERRAIN_WATER_TRENCH
+   CantBuildOn TERRAIN_WATER_VOLCANO
+
+   Excludes:ATM
+   Excludes:Farm
+   Excludes:LandDetector
+   Excludes:Mine
+   Excludes:OceanATM
+   Excludes:OceanDetector
+   Excludes:OceanFarm
+   Excludes:OceanMine
+   Excludes:OceanRoad
+   Excludes:Road
+   Excludes:Structure1
+   Excludes:Structure2
+
+   TerrainEffect {
+      Terrain TERRAIN_JUNGLE
+
+      EnableAdvance ADVANCE_NATURE_LORE
+      TilesetIndex 1
+   }
+}
+
+TILEIMP_TERRAFORM_MOUNTAIN {
+   Icon ICON_TERRAIN_MOUNTAIN
+   Tooltip TOOLTIP_TILEIMP_SELECT_MOUNTAIN_BUTTON
+   Statusbar STATUSBAR_TILEIMP_SELECT_MOUNTAIN_BUTTON
+   TerraformTerrain TERRAIN_MOUNTAIN
+   Sound SOUND_ID_ROAD_1
+   Level 1
+   Column 3
+   Class:Terraform
+
+   ConstructionTiles 1
+   ConstructionTiles 1
+   ConstructionTiles 1
+
+   CantBuildOn TERRAIN_WATER_BEACH
+   CantBuildOn TERRAIN_WATER_DEEP
+   CantBuildOn TERRAIN_WATER_KELP
+   CantBuildOn TERRAIN_WATER_REEF
+   CantBuildOn TERRAIN_WATER_RIFT
+   CantBuildOn TERRAIN_WATER_SHALLOW
+   CantBuildOn TERRAIN_WATER_SHELF
+   CantBuildOn TERRAIN_WATER_TRENCH
+   CantBuildOn TERRAIN_WATER_VOLCANO
+
+   Excludes:ATM
+   Excludes:Farm
+   Excludes:LandDetector
+   Excludes:Mine
+   Excludes:OceanATM
+   Excludes:OceanDetector
+   Excludes:OceanFarm
+   Excludes:OceanMine
+   Excludes:OceanRoad
+   Excludes:Road
+   Excludes:Structure1
+   Excludes:Structure2
+
+   TerrainEffect {
+      Terrain TERRAIN_MOUNTAIN
+
+      EnableAdvance ADVANCE_NATURE_ADEPT
+      TilesetIndex 1
+   }
+}
+
+TILEIMP_TERRAFORM_PLAINS {
+   Icon ICON_TERRAIN_PLAINS
+   Tooltip TOOLTIP_TILEIMP_SELECT_PLAINS_BUTTON
+   Statusbar STATUSBAR_TILEIMP_SELECT_PLAINS_BUTTON
+   TerraformTerrain TERRAIN_PLAINS
+   Sound SOUND_ID_ROAD_1
+   Level 2
+   Column 0
+   Class:Terraform
+
+   ConstructionTiles 1
+   ConstructionTiles 1
+   ConstructionTiles 1
+
+   CantBuildOn TERRAIN_WATER_BEACH
+   CantBuildOn TERRAIN_WATER_DEEP
+   CantBuildOn TERRAIN_WATER_KELP
+   CantBuildOn TERRAIN_WATER_REEF
+   CantBuildOn TERRAIN_WATER_RIFT
+   CantBuildOn TERRAIN_WATER_SHALLOW
+   CantBuildOn TERRAIN_WATER_SHELF
+   CantBuildOn TERRAIN_WATER_TRENCH
+   CantBuildOn TERRAIN_WATER_VOLCANO
+
+   Excludes:ATM
+   Excludes:Farm
+   Excludes:LandDetector
+   Excludes:Mine
+   Excludes:OceanATM
+   Excludes:OceanDetector
+   Excludes:OceanFarm
+   Excludes:OceanMine
+   Excludes:Structure1
+   Excludes:Structure2
+   Excludes:Road
+   Excludes:OceanRoad
+
+   TerrainEffect {
+      Terrain TERRAIN_PLAINS
+
+      EnableAdvance ADVANCE_AGRICULTURE
+      TilesetIndex 1
+   }
+}
+
+TILEIMP_TERRAFORM_SWAMP {
+   Icon ICON_TERRAIN_SWAMPS
+   Tooltip TOOLTIP_TILEIMP_SELECT_SWAMP_BUTTON
+   Statusbar STATUSBAR_TILEIMP_SELECT_SWAMP_BUTTON
+   TerraformTerrain TERRAIN_SWAMP
+   Sound SOUND_ID_ROAD_1
+   Level 3
+   Column 1
+   Class:Terraform
+
+   ConstructionTiles 1
+   ConstructionTiles 1
+   ConstructionTiles 1
+
+   CantBuildOn TERRAIN_WATER_BEACH
+   CantBuildOn TERRAIN_WATER_DEEP
+   CantBuildOn TERRAIN_WATER_KELP
+   CantBuildOn TERRAIN_WATER_REEF
+   CantBuildOn TERRAIN_WATER_RIFT
+   CantBuildOn TERRAIN_WATER_SHALLOW
+   CantBuildOn TERRAIN_WATER_SHELF
+   CantBuildOn TERRAIN_WATER_TRENCH
+   CantBuildOn TERRAIN_WATER_VOLCANO
+
+   Excludes:ATM
+   Excludes:Farm
+   Excludes:LandDetector
+   Excludes:Mine
+   Excludes:OceanATM
+   Excludes:OceanDetector
+   Excludes:OceanFarm
+   Excludes:OceanMine
+   Excludes:OceanRoad
+   Excludes:Road
+   Excludes:Structure1
+   Excludes:Structure2
+
+   TerrainEffect {
+      Terrain TERRAIN_SWAMP
+
+      EnableAdvance ADVANCE_NATURE_LORE
+      TilesetIndex 1
+   }
+}
+
+TILEIMP_TERRAFORM_WHITE_HILL {
+   Icon ICON_TERRAIN_WHILLS
+   Tooltip TOOLTIP_TILEIMP_SELECT_WHITE_HILL_BUTTON
+   Statusbar STATUSBAR_TILEIMP_SELECT_WHITE_HILL_BUTTON
+   TerraformTerrain TERRAIN_WHITE_HILL
+   Sound SOUND_ID_ROAD_1
+   Level 3
+   Column 2
+   Class:Terraform
+
+   ConstructionTiles 1
+   ConstructionTiles 1
+   ConstructionTiles 1
+
+   CantBuildOn TERRAIN_WATER_BEACH
+   CantBuildOn TERRAIN_WATER_DEEP
+   CantBuildOn TERRAIN_WATER_KELP
+   CantBuildOn TERRAIN_WATER_REEF
+   CantBuildOn TERRAIN_WATER_RIFT
+   CantBuildOn TERRAIN_WATER_SHALLOW
+   CantBuildOn TERRAIN_WATER_SHELF
+   CantBuildOn TERRAIN_WATER_TRENCH
+   CantBuildOn TERRAIN_WATER_VOLCANO
+
+   Excludes:ATM
+   Excludes:Farm
+   Excludes:LandDetector
+   Excludes:Mine
+   Excludes:OceanATM
+   Excludes:OceanDetector
+   Excludes:OceanFarm
+   Excludes:OceanMine
+   Excludes:OceanRoad
+   Excludes:Road
+   Excludes:Structure1
+   Excludes:Structure2
+
+   TerrainEffect {
+      Terrain TERRAIN_WHITE_HILL
+
+      EnableAdvance ADVANCE_NATURE_LORE
+      TilesetIndex 1
+   }
+}
+
+TILEIMP_TERRAFORM_WHITE_MOUNTAIN {
+   Icon ICON_TERRAIN_WMOUNTAIN
+   Tooltip TOOLTIP_TILEIMP_SELECT_WHITE_MOUNTAIN_BUTTON
+   Statusbar STATUSBAR_TILEIMP_SELECT_WHITE_MOUNTAIN_BUTTON
+   TerraformTerrain TERRAIN_WHITE_MOUNTAIN
+   Sound SOUND_ID_ROAD_1
+   Level 3
+   Column 3
+   Class:Terraform
+
+   ConstructionTiles 1
+   ConstructionTiles 1
+   ConstructionTiles 1
+
+   CantBuildOn TERRAIN_WATER_BEACH
+   CantBuildOn TERRAIN_WATER_DEEP
+   CantBuildOn TERRAIN_WATER_KELP
+   CantBuildOn TERRAIN_WATER_REEF
+   CantBuildOn TERRAIN_WATER_RIFT
+   CantBuildOn TERRAIN_WATER_SHALLOW
+   CantBuildOn TERRAIN_WATER_SHELF
+   CantBuildOn TERRAIN_WATER_TRENCH
+   CantBuildOn TERRAIN_WATER_VOLCANO
+
+   Excludes:ATM
+   Excludes:Farm
+   Excludes:LandDetector
+   Excludes:Mine
+   Excludes:OceanATM
+   Excludes:OceanDetector
+   Excludes:OceanFarm
+   Excludes:OceanMine
+   Excludes:OceanRoad
+   Excludes:Road
+   Excludes:Structure1
+   Excludes:Structure2
+
+   TerrainEffect {
+      Terrain TERRAIN_WHITE_MOUNTAIN
+
+      EnableAdvance ADVANCE_NATURE_ADEPT
+      TilesetIndex 1
+   }
+}
+
+TILEIMP_TRADING_POST {
+   Icon ICON_TILEIMP_TRADING_POST
+   Tooltip TOOLTIP_TILEIMP_SELECT_ATM1_BUTTON
+   Statusbar STATUSBAR_TILEIMP_SELECT_ATM1_BUTTON
+   Sound SOUND_ID_ROAD_1
+   Level 1
+   Class:ATM
+
+   ConstructionTiles 21
+   ConstructionTiles 22
+   ConstructionTiles 22
+
+   CantBuildOn TERRAIN_WATER_BEACH
+   CantBuildOn TERRAIN_WATER_DEEP
+   CantBuildOn TERRAIN_WATER_RIFT
+   CantBuildOn TERRAIN_WATER_SHALLOW
+   CantBuildOn TERRAIN_WATER_SHELF
+   CantBuildOn TERRAIN_WATER_TRENCH
+   CantBuildOn TERRAIN_WATER_VOLCANO
+
+   Excludes:ATM
+   Excludes:Farm
+   Excludes:LandDetector
+   Excludes:Mine
+   Excludes:OceanFarm
+   Excludes:OceanDetector
+   Excludes:OceanATM
+   Excludes:Structure1
+   Excludes:Structure2
+   Excludes:OceanMine
+
+   TerrainEffect {
+      Terrain TERRAIN_BROWN_HILL
+      Terrain TERRAIN_DESERT
+      Terrain TERRAIN_FOREST
+      Terrain TERRAIN_GRASSLAND
+      Terrain TERRAIN_HILL
+      Terrain TERRAIN_JUNGLE
+      Terrain TERRAIN_PLAINS
+
+      BonusGold 10
+      EnableAdvance ADVANCE_HORSE_RIDING
+      ProductionCost 250
+      ProductionTime 2
+      TilesetIndex 23
+   }
+}
+

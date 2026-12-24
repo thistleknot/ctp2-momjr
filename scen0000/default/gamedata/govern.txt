@@ -56,8 +56,8 @@ GOVERNMENT_ANARCHY {
    EmpireDistanceScale 0.00001
    MinEmpireDistance 100
    MaxEmpireDistance 4000
-   TooManyCitiesThreshold 1000
-   TooManyCitiesCoefficient 0.5
+   TooManyCitiesThreshold 3
+   TooManyCitiesCoefficient 2.0
    ProfessionalUnits 0
    GrowthRank 0
    ProductionRank 0
@@ -86,12 +86,12 @@ GOVERNMENT_MONARCHY {
    PositiveWagesCoef 1
    NegativeWagesCoef 1
    FoodCoef 1
-   ProductionCoef 1
+   ProductionCoef 1.05
    InfrastructureCoefficient 0.5
    CrimeCoef 1
    CrimeOffset 95
-   KnowledgeCoef 1.25
-   MaxScienceRate 0.6
+   KnowledgeCoef 1
+   MaxScienceRate 0.55
    GoldCoef 1
    CapitalizationCoefficient 0.5
    UnitRushModifier 4
@@ -102,7 +102,7 @@ GOVERNMENT_MONARCHY {
    MaxOutgoingTrade 100000
    PollutionCoef 1.3
    PollutionUnhappyCoef 0.02
-   SupportCoef 1.25
+   SupportCoef 0.75
    TurnsToNewReadiness 10
    ReadyPeaceCoef 0.5
    ReadyPeaceHP 0.5
@@ -110,9 +110,9 @@ GOVERNMENT_MONARCHY {
    ReadyAlertHP 0.8
    ReadyWarCoef 1
    ReadyWarHP 1
-   DefenseCoef 1
-   WarDiscontentMaxUnits 10
-   WarDiscontentPerUnit 0.5
+   DefenseCoef 1.25
+   WarDiscontentMaxUnits 15
+   WarDiscontentPerUnit 0.25
    ConquestDistress -3
    ConquestDistressDecay 0.2
    OverseasCoef 0
@@ -127,8 +127,8 @@ GOVERNMENT_MONARCHY {
    EmpireDistanceScale 0.0015
    MinEmpireDistance 500
    MaxEmpireDistance 2000
-   TooManyCitiesThreshold 20
-   TooManyCitiesCoefficient 1
+   TooManyCitiesThreshold 5
+   TooManyCitiesCoefficient 2.0
    ProfessionalUnits 0
    GrowthRank 2
    ProductionRank 2
@@ -157,13 +157,13 @@ GOVERNMENT_REPUBLIC {
    PositiveWagesCoef 1
    NegativeWagesCoef 1
    FoodCoef 1.15
-   ProductionCoef 1.15
+   ProductionCoef 1.05
    InfrastructureCoefficient 0.5
-   CrimeCoef 1.25
+   CrimeCoef 0.85
    CrimeOffset 95
-   KnowledgeCoef 1.5
-   MaxScienceRate 0.7
-   GoldCoef 1
+   KnowledgeCoef 1.65
+   MaxScienceRate 0.8
+   GoldCoef 1.25
    CapitalizationCoefficient 0.5
    UnitRushModifier 4
    BuildingRushModifier 3
@@ -173,7 +173,7 @@ GOVERNMENT_REPUBLIC {
    MaxOutgoingTrade 100000
    PollutionCoef 1.3
    PollutionUnhappyCoef 0.02
-   SupportCoef 1.5
+   SupportCoef 1.25
    TurnsToNewReadiness 10
    ReadyPeaceCoef 0.5
    ReadyPeaceHP 0.5
@@ -182,8 +182,8 @@ GOVERNMENT_REPUBLIC {
    ReadyWarCoef 1
    ReadyWarHP 1
    DefenseCoef 1
-   WarDiscontentMaxUnits 10
-   WarDiscontentPerUnit 0.5
+   WarDiscontentMaxUnits 6
+   WarDiscontentPerUnit 0.75
    ConquestDistress -3
    ConquestDistressDecay 0.2
    OverseasCoef 0
@@ -198,8 +198,8 @@ GOVERNMENT_REPUBLIC {
    EmpireDistanceScale 0.001
    MinEmpireDistance 500
    MaxEmpireDistance 2000
-   TooManyCitiesThreshold 20
-   TooManyCitiesCoefficient 1
+   TooManyCitiesThreshold 8
+   TooManyCitiesCoefficient 1.5
    ProfessionalUnits 0
    GrowthRank 3
    ProductionRank 3
@@ -228,15 +228,15 @@ GOVERNMENT_THEOCRACY {
    PositiveWagesCoef 1
    NegativeWagesCoef 1
    FoodCoef 1.15
-   ProductionCoef 1
+   ProductionCoef 1.35
    InfrastructureCoefficient 0.5
-   CrimeCoef 0.75
+   CrimeCoef 1.15
    CrimeOffset 95
-   KnowledgeCoef 1.25
-   MaxScienceRate 0.6
-   GoldCoef 1.25
+   KnowledgeCoef 0.85
+   MaxScienceRate 0.5
+   GoldCoef 0.9
    CapitalizationCoefficient 0.5
-   UnitRushModifier 4
+   UnitRushModifier 3
    BuildingRushModifier 3
    WonderRushModifier 6
    EndGameRushModifier 6
@@ -244,7 +244,7 @@ GOVERNMENT_THEOCRACY {
    MaxOutgoingTrade 100000
    PollutionCoef 1.3
    PollutionUnhappyCoef 0.02
-   SupportCoef 1.5
+   SupportCoef 1.65
    TurnsToNewReadiness 10
    ReadyPeaceCoef 0.5
    ReadyPeaceHP 0.5
@@ -252,10 +252,10 @@ GOVERNMENT_THEOCRACY {
    ReadyAlertHP 0.8
    ReadyWarCoef 1
    ReadyWarHP 1
-   DefenseCoef 1.15
-   WarDiscontentMaxUnits 5
-   WarDiscontentPerUnit 1
-   ConquestDistress 0
+   DefenseCoef 1
+   WarDiscontentMaxUnits 12
+   WarDiscontentPerUnit 0.25
+   ConquestDistress -1
    ConquestDistressDecay 0.2
    OverseasCoef 0
    OverseasDefeatDecay 0
@@ -269,8 +269,8 @@ GOVERNMENT_THEOCRACY {
    EmpireDistanceScale 0.0015
    MinEmpireDistance 500
    MaxEmpireDistance 2000
-   TooManyCitiesThreshold 20
-   TooManyCitiesCoefficient 0.5
+   TooManyCitiesThreshold 13
+   TooManyCitiesCoefficient 1.5
    ProfessionalUnits 0
    GrowthRank 3
    ProductionRank 2

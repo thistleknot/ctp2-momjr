@@ -1,4 +1,10 @@
 {
+  "tileimp_added_blocks": [
+    {
+      "id": "TILEIMP_PLANE_PORTAL",
+      "text": "TILEIMP_PLANE_PORTAL {\n   Icon ICON_TILEIMP_PROCESSING_TOWER\n   Tooltip TOOLTIP_TILEIMP_SELECT_OBELISK_BUTTON\n   Statusbar STATUSBAR_TILEIMP_SELECT_OBELISK_BUTTON\n   Sound SOUND_ID_SCIFI_SCREEN\n   Level 1\n   OnlySpecialBuild\n   CantPillage\n\n   ConstructionTiles 77\n   ConstructionTiles 78\n   ConstructionTiles 78\n\n   Effect {\n      IsPlanePortal\n   }\n\n   TerrainEffect {\n      Terrain TERRAIN_BROWN_HILL\n      Terrain TERRAIN_DESERT\n      Terrain TERRAIN_FOREST\n      Terrain TERRAIN_GRASSLAND\n      Terrain TERRAIN_HILL\n      Terrain TERRAIN_JUNGLE\n      Terrain TERRAIN_PLAINS\n      Terrain TERRAIN_SWAMP\n      Terrain TERRAIN_TUNDRA\n      Terrain TERRAIN_MOUNTAIN\n      Terrain TERRAIN_BROWN_MOUNTAIN\n      Terrain TERRAIN_WHITE_HILL\n      Terrain TERRAIN_WHITE_MOUNTAIN\n\n      ProductionCost 0\n      ProductionTime 1\n      TilesetIndex 79\n   }\n}"
+    }
+  ],
   "start_government_advance": "ADVANCE_MONARCHY",
   "start_guaranteed_advances": [
     "ADVANCE_MONARCHY",
@@ -57,7 +63,15 @@
       "_source_exclude": "Units MoM ADDS that have no civ2 original (clones like Centaur Bowman). They are still cast, but must not define the source distribution: two clone rows moved the attack median and silently re-scaled ~30 other units (measured 2026-09-26).",
       "source_exclude": [
         "Centaur Bowman",
-        "Minotaur Crossbow"
+        "Minotaur Crossbow",
+        "Potion Healing",
+        "Potion Poison",
+        "Potion Greek Fire",
+        "Potion Torch",
+        "Ring Might",
+        "Wand Fireballs",
+        "Scroll Fireball",
+        "Scroll Lightning"
       ],
       "attack": [
         10,
@@ -161,10 +175,58 @@
       "UNIT_SERENA",
       "UNIT_ALORRA",
       "UNIT_WARRAX",
-      "UNIT_MALLEUS"
+      "UNIT_MALLEUS",
+      "UNIT_HERO_AERIE_THE_ILLUSIONIST",
+      "UNIT_HERO_ALORRA_THE_ELVEN_ARCHER",
+      "UNIT_HERO_AUREUS_THE_GOLDEN_ONE",
+      "UNIT_HERO_B_SHAN_THE_DERVISH",
+      "UNIT_HERO_BAHGTRU_THE_ORC_WARRIOR",
+      "UNIT_HERO_BRAX_THE_DWARF",
+      "UNIT_HERO_DETH_STRYKE_THE_SWORDSMAN",
+      "UNIT_HERO_ELANA_THE_PRIESTESS",
+      "UNIT_HERO_FANG_THE_DRACONIAN",
+      "UNIT_HERO_GREYFAIRER_THE_DRUID",
+      "UNIT_HERO_GUNTHER_THE_BARBARIAN",
+      "UNIT_HERO_JAER_THE_WIND_MAGE",
+      "UNIT_HERO_MALLEUS_THE_MAGICIAN",
+      "UNIT_HERO_MARCUS_THE_RANGER",
+      "UNIT_HERO_MORGANA_THE_WITCH",
+      "UNIT_HERO_MORTU_THE_BLACK_KNIGHT",
+      "UNIT_HERO_MYSTIC_X_THE_UNKNOWN",
+      "UNIT_HERO_RAKIR_THE_BEASTMASTER",
+      "UNIT_HERO_RAVASHACK_THE_NECROMANCER",
+      "UNIT_HERO_REYWIND_THE_WARRIOR_MAGE",
+      "UNIT_HERO_ROLAND_THE_PALADIN",
+      "UNIT_HERO_SERENA_THE_HEALER",
+      "UNIT_HERO_SHALLA_THE_AMAZON",
+      "UNIT_HERO_SHIN_BO_THE_NINJA",
+      "UNIT_HERO_SHURI_THE_HUNTRESS",
+      "UNIT_HERO_SIR_HAROLD_THE_KNIGHT",
+      "UNIT_HERO_SPYDER_THE_ROGUE",
+      "UNIT_HERO_TAKI_THE_WAR_MONK",
+      "UNIT_HERO_THERIA_THE_THIEF",
+      "UNIT_HERO_TORIN_THE_CHOSEN",
+      "UNIT_HERO_TUMU_THE_ASSASSIN",
+      "UNIT_HERO_VALANA_THE_BARD",
+      "UNIT_HERO_WARRAX_THE_CHAOS_WARRIOR",
+      "UNIT_HERO_YRAMRAG_THE_WARLOCK",
+      "UNIT_HERO_ZALDRON_THE_SAGE"
     ],
     "champions": [
       "UNIT_DEATH_KNIGHT"
+    ],
+    "nonbuildable_rogues": [
+      "UNIT_DEATH_KNIGHT",
+      "UNIT_VAMPIRE",
+      "UNIT_WEREWOLF",
+      "UNIT_DARK_QUEEN"
+    ],
+    "wave4_units": [
+      "UNIT_DARK_DWARF_WARRIOR",
+      "UNIT_DARK_DWARF_CROSSBOW",
+      "UNIT_DARK_DWARF_RUNESMITH",
+      "UNIT_WEREWOLF",
+      "UNIT_DARK_QUEEN"
     ],
     "capstones": [
       "UNIT_LICH"
@@ -172,6 +234,17 @@
     "vessels": [
       "UNIT_LAMP"
     ],
+    "items": [
+      "UNIT_POTION_HEALING",
+      "UNIT_POTION_POISON",
+      "UNIT_POTION_GREEK_FIRE",
+      "UNIT_POTION_TORCH",
+      "UNIT_RING_MIGHT",
+      "UNIT_WAND_FIREBALLS",
+      "UNIT_SCROLL_FIREBALL",
+      "UNIT_SCROLL_LIGHTNING"
+    ],
+    "_doc_items": "Craftable items (items-and-vessels.md): city-built and borne by their owner. Their units.csv rows give ShieldCost, MaxHP and Firepower as written, and they are emitted after UNIT_CITY, the last engine-required unit, so the Units.txt indices of earlier units do not move.",
     "_doc_vessels": "Artifact vessels found in-world or left behind after a genie is defeated. These are immobile; mobile spell-only units use spell_only_units.",
     "spell_only_units": [
       "UNIT_FLOATING_ISLAND",
@@ -181,7 +254,44 @@
     "noncombat_spell_only_units": [
       "UNIT_FLOATING_ISLAND"
     ],
-    "_doc_noncombat_spell_only_units": "Spell-only records whose authored zero attack and defense must survive the unit stat scaling floor; ShieldHunger is zeroed for all spell-only units."
+    "_doc_noncombat_spell_only_units": "Spell-only records whose authored zero attack and defense must survive the unit stat scaling floor; ShieldHunger is zeroed for all spell-only units.",
+    "wave7_heroes": [
+      "UNIT_HERO_AERIE_THE_ILLUSIONIST",
+      "UNIT_HERO_ALORRA_THE_ELVEN_ARCHER",
+      "UNIT_HERO_AUREUS_THE_GOLDEN_ONE",
+      "UNIT_HERO_B_SHAN_THE_DERVISH",
+      "UNIT_HERO_BAHGTRU_THE_ORC_WARRIOR",
+      "UNIT_HERO_BRAX_THE_DWARF",
+      "UNIT_HERO_DETH_STRYKE_THE_SWORDSMAN",
+      "UNIT_HERO_ELANA_THE_PRIESTESS",
+      "UNIT_HERO_FANG_THE_DRACONIAN",
+      "UNIT_HERO_GREYFAIRER_THE_DRUID",
+      "UNIT_HERO_GUNTHER_THE_BARBARIAN",
+      "UNIT_HERO_JAER_THE_WIND_MAGE",
+      "UNIT_HERO_MALLEUS_THE_MAGICIAN",
+      "UNIT_HERO_MARCUS_THE_RANGER",
+      "UNIT_HERO_MORGANA_THE_WITCH",
+      "UNIT_HERO_MORTU_THE_BLACK_KNIGHT",
+      "UNIT_HERO_MYSTIC_X_THE_UNKNOWN",
+      "UNIT_HERO_RAKIR_THE_BEASTMASTER",
+      "UNIT_HERO_RAVASHACK_THE_NECROMANCER",
+      "UNIT_HERO_REYWIND_THE_WARRIOR_MAGE",
+      "UNIT_HERO_ROLAND_THE_PALADIN",
+      "UNIT_HERO_SERENA_THE_HEALER",
+      "UNIT_HERO_SHALLA_THE_AMAZON",
+      "UNIT_HERO_SHIN_BO_THE_NINJA",
+      "UNIT_HERO_SHURI_THE_HUNTRESS",
+      "UNIT_HERO_SIR_HAROLD_THE_KNIGHT",
+      "UNIT_HERO_SPYDER_THE_ROGUE",
+      "UNIT_HERO_TAKI_THE_WAR_MONK",
+      "UNIT_HERO_THERIA_THE_THIEF",
+      "UNIT_HERO_TORIN_THE_CHOSEN",
+      "UNIT_HERO_TUMU_THE_ASSASSIN",
+      "UNIT_HERO_VALANA_THE_BARD",
+      "UNIT_HERO_WARRAX_THE_CHAOS_WARRIOR",
+      "UNIT_HERO_YRAMRAG_THE_WARLOCK",
+      "UNIT_HERO_ZALDRON_THE_SAGE"
+    ]
   },
   "icon_bad_tokens": [
     "\"CM2_Upap001l.tga\"",
@@ -242,18 +352,18 @@
     "summon_price_base": 45,
     "summon_price_rung_step": 30,
     "school_pct": {
-      "life": 100,
-      "nature": 110,
+      "life": 105,
+      "nature": 105,
       "death": 115,
-      "sorcery": 125,
-      "chaos": 140
+      "sorcery": 115,
+      "chaos": 120
     },
     "summon_civ_pct": {
       "life": 64,
-      "nature": 68,
-      "death": 54,
-      "sorcery": 54,
-      "chaos": 92
+      "nature": 62,
+      "death": 60,
+      "sorcery": 62,
+      "chaos": 62
     },
     "building_bonus": {
       "primary": 8,
@@ -350,5 +460,58 @@
     "SPRITE_SETTLER",
     "SPRITE_CATAPULT",
     "SPRITE_GALLEY"
-  ]
+  ],
+  "engine_builtin_fallbacks": {
+    "CityHasUserFlag": {
+      "kind": "expr",
+      "value": "0",
+      "drops": "Wall of Fire: the city flag always reads unset, so the wall's combat check and its upkeep and expiry never run."
+    },
+    "SetCityUserFlag": {
+      "kind": "stmt",
+      "drops": "Wall of Fire: the city flag is never set. The spell still debits 10 mana and shows its done message, with no effect."
+    },
+    "ClearCityUserFlag": {
+      "kind": "stmt",
+      "drops": "Wall of Fire expiry: the flag is never cleared. Moot while SetCityUserFlag is omitted."
+    },
+    "SetGlobalRadar": {
+      "kind": "stmt",
+      "drops": "Nature Awareness: debits mana and shows its message, but the radar is never widened."
+    },
+    "GetUnitHPMaxMod": {
+      "kind": "expr",
+      "value": "0",
+      "drops": "Charm of Life: the charm HP bonus is computed from a base of 0 (the bonus floors at 1)."
+    },
+    "GetUnitMaxHP": {
+      "kind": "expr",
+      "value": "0",
+      "drops": "Charm of Life and healing: max HP reads 0, so the heal branch is skipped and no charm HP bonus is applied."
+    },
+    "GetUnitHP": {
+      "kind": "expr",
+      "value": "0",
+      "drops": "Healing: current HP reads 0, so the heal branch is skipped."
+    },
+    "GetUnitOffense": {
+      "kind": "expr",
+      "value": "0",
+      "drops": "Unit Enchant readout: Attack shows 0 -> 0 in the done message (the enchant itself still applies)."
+    },
+    "GetUnitDefense": {
+      "kind": "expr",
+      "value": "0",
+      "drops": "Unit Enchant readout: Defense shows 0 -> 0 in the done message (the enchant itself still applies)."
+    },
+    "IsUnitElite": {
+      "kind": "expr",
+      "value": "0",
+      "drops": "Unit Enchant readout: Elite always shows 0 in the done message."
+    },
+    "Forester": {
+      "kind": "field",
+      "drops": "War Bears and other forester-trait units: no forest entry-cost field is written. The Great Library text still describes the forest cost (text fix needed)."
+    }
+  }
 }

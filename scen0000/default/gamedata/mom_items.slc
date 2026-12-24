@@ -1,0 +1,1027 @@
+// ===========================================================================
+// mom_items.slc -- Tactical RPG Magic Items & Highlander Rings.
+//
+// SPEC: specs/items-and-vessels.md.
+// ===========================================================================
+
+int_t MomLootType[12];
+int_t MomLootHP[12];
+int_t MomLootOrigin[12];
+int_t MomLootTier[12];
+unit_t MomLootUnit[12];
+int_t MomLootCount;
+int_t MomLootAttacker;
+int_t MomLootDefender;
+location_t MomLootLoc;
+
+// Snap multi-charge Wand/Ring HP down to a multiple of 10 on BeginTurn so city/tile
+// healing never restores spent charges, revert stale combat/move buffs, and auto-bind
+// unbound Rings to co-located Heroes (1 Ring per Hero).
+HandleEvent(BeginTurn) 'MomItemChargeClamp' post {
+    int_t p;
+    int_t i;
+    int_t j;
+    int_t k;
+    int_t n;
+    int_t curHP;
+    int_t rem;
+    int_t moveWanted;
+    int_t heroTaken;
+    unit_t u;
+    unit_t h;
+
+    // Revert any lingering per-combat Ring buffs if BattleAftermath was skipped.
+    for (k = 0; k < 16; k = k + 1) {
+        if (MomRingActiveSlot[k] == 1) {
+            if (MomRingBuffHero[k].valid) {
+                if (MomRingBuffAtk[k] > 0) { ModifyUnitStat(MomRingBuffHero[k], 0, -MomRingBuffAtk[k]); }
+                if (MomRingBuffDef[k] > 0) { ModifyUnitStat(MomRingBuffHero[k], 1, -MomRingBuffDef[k]); }
+                if (MomRingBuffHP[k] > 0) { ModifyUnitStat(MomRingBuffHero[k], 2, -MomRingBuffHP[k]); }
+            }
+            MomRingActiveSlot[k] = 0;
+            MomRingBuffAtk[k] = 0;
+            MomRingBuffDef[k] = 0;
+            MomRingBuffHP[k] = 0;
+            MomRingSaveUsed[k] = 0;
+            MomRingScrollSaveUsed[k] = 0;
+        }
+        // Revert persistent +100 Move if Ring was destroyed or changed owner.
+        if (MomRingMoveApplied[k] == 1) {
+            if (!MomRingOriginUnit[k].valid || !MomRingCarrierHero[k].valid || MomRingOriginUnit[k].owner != MomRingCarrierHero[k].owner) {
+                if (MomRingMoveHero[k].valid) {
+                    ModifyUnitStat(MomRingMoveHero[k], 3, -100);
+                }
+                MomRingMoveApplied[k] = 0;
+            }
+        }
+    }
+
+    p = player[0];
+    if (p >= 1 && p <= 30) {
+        n = player[0].units;
+        for (i = 0; i < n; i = i + 1) {
+            GetUnitByIndex(p, i, u);
+            if (u.valid && (u.type == UnitDB(UNIT_WAND_FIREBALLS) || u.type == UnitDB(UNIT_RING_MIGHT))) {
+                curHP = u.hp;
+                rem = curHP - ((curHP / 10) * 10);
+                if (rem > 0) {
+                    DamageUnit(u, rem);
+                }
+            }
+        }
+
+        // Auto-bind unbound Rings to co-located Heroes (at most 1 Ring per Hero).
+        for (k = 0; k < 16; k = k + 1) {
+            if (MomRingOriginTier[k] > 0) {
+                u = MomRingOriginUnit[k];
+                if (u.valid && u.owner == p && u.type == UnitDB(UNIT_RING_MIGHT)) {
+                    heroTaken = 0;
+                    if (MomRingCarrierSet[k] == 1) {
+                        h = MomRingCarrierHero[k];
+                        if (h.valid && h.owner == p && h.location == u.location) {
+                            heroTaken = 1;
+                        }
+                    }
+                    if (heroTaken == 0) {
+                        MomRingCarrierSet[k] = 0;
+                        if (MomRingMoveApplied[k] == 1 && MomRingMoveHero[k].valid) {
+                            ModifyUnitStat(MomRingMoveHero[k], 3, -100);
+                            MomRingMoveApplied[k] = 0;
+                        }
+                        // Scan for an unringed Hero at u.location
+                        for (i = 0; i < n; i = i + 1) {
+                            GetUnitByIndex(p, i, h);
+                            if (h.valid && h.location == u.location && MomIsHero(h) == 1) {
+                                heroTaken = 0;
+                                heroTaken = 0;
+                                for (j = 0; j < 16; j = j + 1) {
+                                    if (j != k && MomRingOriginTier[j] > 0 && MomRingCarrierSet[j] == 1) {
+                                        if (MomRingOriginUnit[j].valid && MomRingCarrierHero[j] == h) {
+                                            heroTaken = heroTaken + 1;
+                                        }
+                                    }
+                                }
+                                if (heroTaken < 5) {
+                                    MomRingCarrierHero[k] = h;
+                                    MomRingCarrierSet[k] = 1;
+                                    moveWanted = 0;
+                                    if (MomRingOriginSphere[k] == 2 && MomRingOriginTier[k] >= 4) { moveWanted = 1; }
+                                    if (MomRingOriginSphere[k] == 3 && MomRingOriginTier[k] >= 5) { moveWanted = 1; }
+                                    if (MomRingOriginSphere[k] == 5 && MomRingOriginTier[k] >= 2) { moveWanted = 1; }
+                                    if (moveWanted == 1 && MomRingMoveApplied[k] == 0) {
+                                        ModifyUnitStat(h, 3, 100);
+                                        MomRingMoveApplied[k] = 1;
+                                        MomRingMoveHero[k] = h;
+                                    }
+                                    i = n;
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+// City-built vessel charge stacking + per-Age Ring gate + multi-city cap guards:
+// Potions (<=5, healing-only), Scrolls (<=3, 1-shot), Wands (<=2, 3 charges),
+// Rings (1 built per Age tier, 3 charges, stackable on conquest across Heroes).
+HandleEvent(CreateUnit) 'MomItemBuildCharge' post {
+    unit_t createdUnit;
+    unit_t other;
+    location_t loc;
+    int_t sp;
+    int_t cnt;
+    int_t i;
+    int_t merged;
+    int_t curHP;
+    int_t overCap;
+    int_t rAge;
+    int_t rTier;
+    int_t rIdx;
+    int_t oi;
+    int_t oSaved;
+
+    createdUnit = unit[0];
+    if (!createdUnit.valid) { return CONTINUE; }
+    sp = createdUnit.owner;
+    if (sp < 1 || sp > 30) { return CONTINUE; }
+
+    // Potions: healing-only, cap <= 5.
+    if (createdUnit.type == UnitDB(UNIT_POTION_HEALING)) {
+        if (UnitCount(sp, UnitDB(UNIT_POTION_HEALING)) > 5) {
+            KillUnit(createdUnit);
+            AddGold(sp, 50);
+        }
+        return CONTINUE;
+    }
+
+    // Scrolls: 1-shot only (MaxHP 10), cap <= 3.
+    if (createdUnit.type == UnitDB(UNIT_SCROLL_FIREBALL) || createdUnit.type == UnitDB(UNIT_SCROLL_LIGHTNING)) {
+        if (UnitCount(sp, UnitDB(UNIT_SCROLL_FIREBALL)) + UnitCount(sp, UnitDB(UNIT_SCROLL_LIGHTNING)) > 3) {
+            KillUnit(createdUnit);
+            AddGold(sp, 50);
+        }
+        return CONTINUE;
+    }
+
+    if (createdUnit.type != UnitDB(UNIT_WAND_FIREBALLS) && createdUnit.type != UnitDB(UNIT_RING_MIGHT)) {
+        return CONTINUE;
+    }
+
+    loc = createdUnit.location;
+    cnt = GetUnitsAtLocation(loc);
+    merged = 0;
+    for (i = 0; i < cnt && merged == 0; i = i + 1) {
+        GetUnitFromCell(loc, i, other);
+        if (other.valid && other != createdUnit && other.owner == sp && other.type == createdUnit.type) {
+            if (GetUnitHP(other) < GetUnitMaxHP(other)) {
+                HealUnit(other, 10);
+            }
+            KillUnit(createdUnit);
+            merged = 1;
+        }
+    }
+    if (merged == 0) {
+        overCap = 0;
+        if (createdUnit.type == UnitDB(UNIT_WAND_FIREBALLS)) {
+            if (UnitCount(sp, UnitDB(UNIT_WAND_FIREBALLS)) > 2) { overCap = 1; }
+        } elseif (createdUnit.type == UnitDB(UNIT_RING_MIGHT)) {
+            rAge = GetPlayerAge(sp);
+            rTier = 1;
+            if (rAge == 2) { rTier = 2; }
+            elseif (rAge == 3 || rAge == 4) { rTier = 3; }
+            elseif (rAge == 5 || rAge == 6) { rTier = 4; }
+            elseif (rAge >= 7) { rTier = 5; }
+            rIdx = (sp - 1) * 5 + (rTier - 1);
+            if (MomRingAgeBuilt[rIdx] != 0) { overCap = 1; }
+        }
+        if (overCap == 1) {
+            KillUnit(createdUnit);
+            AddGold(sp, 50);
+        } else {
+            curHP = GetUnitHP(createdUnit);
+            if (curHP > 10) {
+                DamageUnit(createdUnit, curHP - 10);
+            }
+            if (createdUnit.type == UnitDB(UNIT_RING_MIGHT)) {
+                MomRingAgeBuilt[rIdx] = 1;
+                oSaved = 0;
+                for (oi = 0; oi < 16 && oSaved == 0; oi = oi + 1) {
+                    if (MomRingOriginTier[oi] == 0 || !MomRingOriginUnit[oi].valid) {
+                        MomRingOriginUnit[oi] = createdUnit;
+                        MomRingOriginSphere[oi] = MomSphere[sp];
+                        MomRingOriginTier[oi] = rTier;
+                        MomRingCarrierSet[oi] = 0;
+                        oSaved = 1;
+                    }
+                }
+            }
+        }
+    }
+}
+
+// Snapshot defender items on Battle pre (covers non-combat defenderSucks city captures).
+HandleEvent(Battle) 'MomItemBattleSnapshot' pre {
+    location_t defLoc;
+    int_t dCount;
+    int_t j;
+    int_t oi;
+    int_t defSet;
+    unit_t u;
+
+    if (!ArmyIsValid(army[0])) { return CONTINUE; }
+    defLoc = location[0];
+    MomLootCount = 0;
+    MomLootAttacker = army[0].owner;
+    MomLootDefender = 0;
+    MomLootLoc = defLoc;
+    defSet = 0;
+
+    dCount = GetUnitsAtLocation(defLoc);
+    for (j = 0; j < dCount && MomLootCount < 12; j = j + 1) {
+        GetUnitFromCell(defLoc, j, u);
+        if (u.valid) {
+            if (defSet == 0) {
+                MomLootDefender = u.owner;
+                defSet = 1;
+            }
+            if (GetUnitHP(u) >= 10) {
+                if (u.type == UnitDB(UNIT_RING_MIGHT)
+                    || u.type == UnitDB(UNIT_WAND_FIREBALLS)
+                    || u.type == UnitDB(UNIT_SCROLL_FIREBALL)
+                    || u.type == UnitDB(UNIT_SCROLL_LIGHTNING)
+                    || u.type == UnitDB(UNIT_POTION_HEALING)) {
+                    MomLootType[MomLootCount] = u.type;
+                    MomLootHP[MomLootCount] = GetUnitHP(u);
+                    MomLootOrigin[MomLootCount] = MomSphere[u.owner];
+                    MomLootTier[MomLootCount] = 1;
+                    MomLootUnit[MomLootCount] = u;
+                    if (u.type == UnitDB(UNIT_RING_MIGHT)) {
+                        for (oi = 0; oi < 16; oi = oi + 1) {
+                            if (MomRingOriginTier[oi] > 0 && MomRingOriginUnit[oi] == u) {
+                                MomLootOrigin[MomLootCount] = MomRingOriginSphere[oi];
+                                MomLootTier[MomLootCount] = MomRingOriginTier[oi];
+                            }
+                        }
+                    }
+                    MomLootCount = MomLootCount + 1;
+                }
+            }
+        }
+    }
+}
+
+// Auto-trigger Wizard/Caster Wands, 1-shot Scrolls (with Sorcery Ring Save),
+// and Hero-bound sphere-tiered Rings on combat start.
+HandleEvent(StartCombat) 'MomItemCombatEngage' pre {
+    army_t atkArmy;
+    location_t defLoc;
+    int_t aCount;
+    int_t dCount;
+    int_t i;
+    int_t j;
+    int_t k;
+    int_t oi;
+    int_t heroTaken;
+    int_t foundTarget;
+    int_t atkHasCaster;
+    int_t defHasCaster;
+    int_t atkSorcerySlot;
+    int_t defSorcerySlot;
+    int_t rOwner;
+    int_t rSph;
+    int_t rTr;
+    int_t bAtk;
+    int_t bDef;
+    int_t bHP;
+    unit_t u;
+    unit_t h;
+    unit_t target;
+    unit_t ringKill[16];
+    int_t ringKillCnt;
+
+    for (k = 0; k < 16; k = k + 1) {
+        if (MomRingActiveSlot[k] == 1 && MomRingBuffHero[k].valid) {
+            if (MomRingBuffAtk[k] > 0) { ModifyUnitStat(MomRingBuffHero[k], 0, -MomRingBuffAtk[k]); }
+            if (MomRingBuffDef[k] > 0) { ModifyUnitStat(MomRingBuffHero[k], 1, -MomRingBuffDef[k]); }
+            if (MomRingBuffHP[k] > 0) { ModifyUnitStat(MomRingBuffHero[k], 2, -MomRingBuffHP[k]); }
+        }
+        MomRingActiveSlot[k] = 0;
+        MomRingBuffAtk[k] = 0;
+        MomRingBuffDef[k] = 0;
+        MomRingBuffHP[k] = 0;
+        MomRingSaveUsed[k] = 0;
+        MomRingScrollSaveUsed[k] = 0;
+    }
+
+    defLoc = location[0];
+    if (!ArmyIsValid(army[0])) { return CONTINUE; }
+    atkArmy = army[0];
+    aCount = atkArmy.size;
+    dCount = GetUnitsAtLocation(defLoc);
+
+    atkHasCaster = 0;
+    for (i = 0; i < aCount; i = i + 1) {
+        GetUnitFromArmy(atkArmy, i, u);
+        if (u.valid && MomIsSpellcaster(u) == 1) { atkHasCaster = 1; }
+    }
+    defHasCaster = 0;
+    for (j = 0; j < dCount; j = j + 1) {
+        GetUnitFromCell(defLoc, j, u);
+        if (u.valid && MomIsSpellcaster(u) == 1) { defHasCaster = 1; }
+    }
+
+    // Activate Attacker Rings (at most 1 Ring per Hero; sphere-flavored Age-tiered <= +3).
+    atkSorcerySlot = -1;
+    ringKillCnt = 0;
+    for (i = 0; i < aCount; i = i + 1) {
+        GetUnitFromArmy(atkArmy, i, u);
+        if (u.valid && u.type == UnitDB(UNIT_RING_MIGHT) && GetUnitHP(u) >= 10) {
+            rOwner = u.owner;
+            if (rOwner >= 1 && rOwner <= 30 && MomMagicCur[rOwner] >= 10) {
+                for (oi = 0; oi < 16; oi = oi + 1) {
+                    if (MomRingOriginTier[oi] > 0 && MomRingOriginUnit[oi] == u && MomRingActiveSlot[oi] == 0) {
+                        heroTaken = 1;
+                        if (MomRingCarrierSet[oi] == 1) {
+                            h = MomRingCarrierHero[oi];
+                            if (h.valid && h.owner == rOwner && h.location == u.location) {
+                                heroTaken = 0;
+                            }
+                        }
+                        if (heroTaken == 1) {
+                            MomRingCarrierSet[oi] = 0;
+                            for (j = 0; j < aCount; j = j + 1) {
+                                GetUnitFromArmy(atkArmy, j, h);
+                                if (h.valid && MomIsHero(h) == 1) {
+                                    heroTaken = 0;
+                                    heroTaken = 0;
+                                    for (k = 0; k < 16; k = k + 1) {
+                                        if (k != oi && MomRingOriginTier[k] > 0 && MomRingCarrierSet[k] == 1) {
+                                            if (MomRingOriginUnit[k].valid && MomRingCarrierHero[k] == h) { heroTaken = heroTaken + 1; }
+                                        }
+                                    }
+                                    if (heroTaken < 5) {
+                                        MomRingCarrierHero[oi] = h;
+                                        MomRingCarrierSet[oi] = 1;
+                                        j = aCount;
+                                    }
+                                }
+                            }
+                        }
+                        if (MomRingCarrierSet[oi] == 1) {
+                        h = MomRingCarrierHero[oi];
+                        if (h.valid && h.owner == rOwner && h.location == u.location && MomIsHero(h) == 1) {
+                            rSph = MomRingOriginSphere[oi];
+                            rTr = MomRingOriginTier[oi];
+                            if (rTr < 1) { rTr = 1; }
+                            bAtk = 0; bDef = 0; bHP = 0;
+                            if (rSph == 1) {
+                                if (rTr == 1) { bDef = 1; }
+                                elseif (rTr == 2) { bDef = 1; bHP = 1; }
+                                elseif (rTr == 3) { bDef = 2; bHP = 1; }
+                                elseif (rTr == 4) { bDef = 2; bHP = 2; }
+                                else { bDef = 3; bHP = 3; }
+                            } elseif (rSph == 2) {
+                                if (rTr == 1) { bHP = 1; }
+                                elseif (rTr == 2) { bDef = 1; bHP = 1; }
+                                elseif (rTr == 3) { bAtk = 1; bDef = 1; bHP = 2; }
+                                elseif (rTr == 4) { bAtk = 1; bDef = 2; bHP = 2; }
+                                else { bAtk = 2; bDef = 2; bHP = 3; }
+                            } elseif (rSph == 3) {
+                                if (rTr == 1) { bDef = 1; }
+                                elseif (rTr == 2) { bAtk = 1; bDef = 1; }
+                                elseif (rTr == 3) { bAtk = 2; bDef = 1; bHP = 1; }
+                                elseif (rTr == 4) { bAtk = 2; bDef = 2; bHP = 1; }
+                                else { bAtk = 2; bDef = 2; bHP = 2; }
+                                if (atkSorcerySlot < 0) { atkSorcerySlot = oi; }
+                            } elseif (rSph == 4) {
+                                if (rTr == 1) { bAtk = 1; }
+                                elseif (rTr == 2) { bAtk = 2; }
+                                elseif (rTr == 3) { bAtk = 2; bDef = 1; }
+                                elseif (rTr == 4) { bAtk = 3; bDef = 1; bHP = 1; }
+                                else { bAtk = 3; bDef = 2; bHP = 2; }
+                            } else {
+                                if (rTr == 1) { bAtk = 1; }
+                                elseif (rTr == 2) { bAtk = 1; }
+                                elseif (rTr == 3) { bAtk = 2; bHP = 1; }
+                                elseif (rTr == 4) { bAtk = 3; bHP = 1; }
+                                else { bAtk = 3; bDef = 1; bHP = 2; }
+                            }
+                            MomMagicCur[rOwner] = MomMagicCur[rOwner] - 10;
+                            if (IsHumanPlayer(rOwner)) { MomMagicCurDisp = MomMagicCur[rOwner]; }
+                            if (bAtk > 0) { ModifyUnitStat(h, 0, bAtk); }
+                            if (bDef > 0) { ModifyUnitStat(h, 1, bDef); }
+                            if (bHP > 0) { ModifyUnitStat(h, 2, bHP); HealUnit(h, bHP); }
+                            MomRingActiveSlot[oi] = 1;
+                            MomRingBuffHero[oi] = h;
+                            MomRingBuffAtk[oi] = bAtk;
+                            MomRingBuffDef[oi] = bDef;
+                            MomRingBuffHP[oi] = bHP;
+                            if (GetUnitHP(u) <= 10) {
+                                ringKill[ringKillCnt] = u;
+                                ringKillCnt = ringKillCnt + 1;
+                            } else {
+                                DamageUnit(u, 10);
+                            }
+                        }
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    // Activate Defender Rings
+    defSorcerySlot = -1;
+    for (j = 0; j < dCount; j = j + 1) {
+        GetUnitFromCell(defLoc, j, u);
+        if (u.valid && u.type == UnitDB(UNIT_RING_MIGHT) && GetUnitHP(u) >= 10) {
+            rOwner = u.owner;
+            if (rOwner >= 1 && rOwner <= 30 && MomMagicCur[rOwner] >= 10) {
+                for (oi = 0; oi < 16; oi = oi + 1) {
+                    if (MomRingOriginTier[oi] > 0 && MomRingOriginUnit[oi] == u && MomRingActiveSlot[oi] == 0) {
+                        heroTaken = 1;
+                        if (MomRingCarrierSet[oi] == 1) {
+                            h = MomRingCarrierHero[oi];
+                            if (h.valid && h.owner == rOwner && h.location == defLoc) {
+                                heroTaken = 0;
+                            }
+                        }
+                        if (heroTaken == 1) {
+                            MomRingCarrierSet[oi] = 0;
+                            for (i = 0; i < dCount; i = i + 1) {
+                                GetUnitFromCell(defLoc, i, h);
+                                if (h.valid && MomIsHero(h) == 1) {
+                                    heroTaken = 0;
+                                    heroTaken = 0;
+                                    for (k = 0; k < 16; k = k + 1) {
+                                        if (k != oi && MomRingOriginTier[k] > 0 && MomRingCarrierSet[k] == 1) {
+                                            if (MomRingOriginUnit[k].valid && MomRingCarrierHero[k] == h) { heroTaken = heroTaken + 1; }
+                                        }
+                                    }
+                                    if (heroTaken < 5) {
+                                        MomRingCarrierHero[oi] = h;
+                                        MomRingCarrierSet[oi] = 1;
+                                        i = dCount;
+                                    }
+                                }
+                            }
+                        }
+                        if (MomRingCarrierSet[oi] == 1) {
+                        h = MomRingCarrierHero[oi];
+                        if (h.valid && h.owner == rOwner && h.location == defLoc && MomIsHero(h) == 1) {
+                            rSph = MomRingOriginSphere[oi];
+                            rTr = MomRingOriginTier[oi];
+                            if (rTr < 1) { rTr = 1; }
+                            bAtk = 0; bDef = 0; bHP = 0;
+                            if (rSph == 1) {
+                                if (rTr == 1) { bDef = 1; }
+                                elseif (rTr == 2) { bDef = 1; bHP = 1; }
+                                elseif (rTr == 3) { bDef = 2; bHP = 1; }
+                                elseif (rTr == 4) { bDef = 2; bHP = 2; }
+                                else { bDef = 3; bHP = 3; }
+                            } elseif (rSph == 2) {
+                                if (rTr == 1) { bHP = 1; }
+                                elseif (rTr == 2) { bDef = 1; bHP = 1; }
+                                elseif (rTr == 3) { bAtk = 1; bDef = 1; bHP = 2; }
+                                elseif (rTr == 4) { bAtk = 1; bDef = 2; bHP = 2; }
+                                else { bAtk = 2; bDef = 2; bHP = 3; }
+                            } elseif (rSph == 3) {
+                                if (rTr == 1) { bDef = 1; }
+                                elseif (rTr == 2) { bAtk = 1; bDef = 1; }
+                                elseif (rTr == 3) { bAtk = 2; bDef = 1; bHP = 1; }
+                                elseif (rTr == 4) { bAtk = 2; bDef = 2; bHP = 1; }
+                                else { bAtk = 2; bDef = 2; bHP = 2; }
+                                if (defSorcerySlot < 0) { defSorcerySlot = oi; }
+                            } elseif (rSph == 4) {
+                                if (rTr == 1) { bAtk = 1; }
+                                elseif (rTr == 2) { bAtk = 2; }
+                                elseif (rTr == 3) { bAtk = 2; bDef = 1; }
+                                elseif (rTr == 4) { bAtk = 3; bDef = 1; bHP = 1; }
+                                else { bAtk = 3; bDef = 2; bHP = 2; }
+                            } else {
+                                if (rTr == 1) { bAtk = 1; }
+                                elseif (rTr == 2) { bAtk = 1; }
+                                elseif (rTr == 3) { bAtk = 2; bHP = 1; }
+                                elseif (rTr == 4) { bAtk = 3; bHP = 1; }
+                                else { bAtk = 3; bDef = 1; bHP = 2; }
+                            }
+                            MomMagicCur[rOwner] = MomMagicCur[rOwner] - 10;
+                            if (IsHumanPlayer(rOwner)) { MomMagicCurDisp = MomMagicCur[rOwner]; }
+                            if (bAtk > 0) { ModifyUnitStat(h, 0, bAtk); }
+                            if (bDef > 0) { ModifyUnitStat(h, 1, bDef); }
+                            if (bHP > 0) { ModifyUnitStat(h, 2, bHP); HealUnit(h, bHP); }
+                            MomRingActiveSlot[oi] = 1;
+                            MomRingBuffHero[oi] = h;
+                            MomRingBuffAtk[oi] = bAtk;
+                            MomRingBuffDef[oi] = bDef;
+                            MomRingBuffHP[oi] = bHP;
+                            if (GetUnitHP(u) <= 10) {
+                                ringKill[ringKillCnt] = u;
+                                ringKillCnt = ringKillCnt + 1;
+                            } else {
+                                DamageUnit(u, 10);
+                            }
+                        }
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    for (k = 0; k < ringKillCnt; k = k + 1) {
+        if (ringKill[k].valid) { KillUnit(ringKill[k]); }
+    }
+
+    // Attacker offensive Scrolls (any unit, 1-shot unless Sorcery Ring saves) & Wands (Casters only).
+    aCount = atkArmy.size;
+    dCount = GetUnitsAtLocation(defLoc);
+    foundTarget = 0;
+    for (j = 0; j < dCount && foundTarget == 0; j = j + 1) {
+        GetUnitFromCell(defLoc, j, target);
+        if (target.valid && GetUnitHP(target) > 0) { foundTarget = 1; }
+    }
+    if (foundTarget == 1) {
+        for (i = aCount - 1; i >= 0; i = i - 1) {
+            GetUnitFromArmy(atkArmy, i, u);
+            if (u.valid && target.valid && GetUnitHP(target) > 0) {
+                if (u.type == UnitDB(UNIT_SCROLL_FIREBALL)) {
+                    DamageUnit(target, 20);
+                    if (atkSorcerySlot >= 0 && MomRingScrollSaveUsed[atkSorcerySlot] == 0) {
+                        MomRingScrollSaveUsed[atkSorcerySlot] = 1;
+                    } else {
+                        KillUnit(u);
+                    }
+                } elseif (u.type == UnitDB(UNIT_SCROLL_LIGHTNING)) {
+                    DamageUnit(target, 30);
+                    if (atkSorcerySlot >= 0 && MomRingScrollSaveUsed[atkSorcerySlot] == 0) {
+                        MomRingScrollSaveUsed[atkSorcerySlot] = 1;
+                    } else {
+                        KillUnit(u);
+                    }
+                } elseif (u.type == UnitDB(UNIT_WAND_FIREBALLS) && atkHasCaster == 1) {
+                    DamageUnit(target, 12);
+                    if (GetUnitHP(u) <= 10) { KillUnit(u); } else { DamageUnit(u, 10); }
+                }
+            }
+        }
+    }
+
+    // Defender offensive Scrolls & Wands.
+    aCount = atkArmy.size;
+    dCount = GetUnitsAtLocation(defLoc);
+    foundTarget = 0;
+    for (i = 0; i < aCount && foundTarget == 0; i = i + 1) {
+        GetUnitFromArmy(atkArmy, i, target);
+        if (target.valid && GetUnitHP(target) > 0) { foundTarget = 1; }
+    }
+    if (foundTarget == 1) {
+        for (j = dCount - 1; j >= 0; j = j - 1) {
+            GetUnitFromCell(defLoc, j, u);
+            if (u.valid && target.valid && GetUnitHP(target) > 0) {
+                if (u.type == UnitDB(UNIT_SCROLL_FIREBALL)) {
+                    DamageUnit(target, 20);
+                    if (defSorcerySlot >= 0 && MomRingScrollSaveUsed[defSorcerySlot] == 0) {
+                        MomRingScrollSaveUsed[defSorcerySlot] = 1;
+                    } else {
+                        KillUnit(u);
+                    }
+                } elseif (u.type == UnitDB(UNIT_SCROLL_LIGHTNING)) {
+                    DamageUnit(target, 30);
+                    if (defSorcerySlot >= 0 && MomRingScrollSaveUsed[defSorcerySlot] == 0) {
+                        MomRingScrollSaveUsed[defSorcerySlot] = 1;
+                    } else {
+                        KillUnit(u);
+                    }
+                } elseif (u.type == UnitDB(UNIT_WAND_FIREBALLS) && defHasCaster == 1) {
+                    DamageUnit(target, 12);
+                    if (GetUnitHP(u) <= 10) { KillUnit(u); } else { DamageUnit(u, 10); }
+                }
+            }
+        }
+    }
+}
+
+// Reactive Healing Potion (<50% HP) + Life Ring Tier 3+ Emergency Save (1/combat, <=25% HP).
+HandleEvent(RunCombat) 'MomItemCombatHeal' post {
+    army_t atkArmy;
+    location_t defLoc;
+    int_t i;
+    int_t k;
+    int_t n;
+    int_t needsHeal;
+    int_t hasPotion;
+    unit_t u;
+    unit_t pot;
+    unit_t h;
+
+    // Life Ring Tier 3+ 1/combat Emergency Save (+3 HP when 0 < HP && HP*4 <= MaxHP).
+    for (k = 0; k < 16; k = k + 1) {
+        if (MomRingActiveSlot[k] == 1 && MomRingOriginSphere[k] == 1 && MomRingOriginTier[k] >= 3 && MomRingSaveUsed[k] == 0) {
+            h = MomRingBuffHero[k];
+            if (h.valid && GetUnitHP(h) > 0 && (GetUnitHP(h) * 4) <= GetUnitMaxHP(h)) {
+                HealUnit(h, 3);
+                MomRingSaveUsed[k] = 1;
+            }
+        }
+    }
+
+    defLoc = location[0];
+    if (ArmyIsValid(army[0])) {
+        atkArmy = army[0];
+        n = atkArmy.size;
+        needsHeal = 0;
+        hasPotion = 0;
+        for (i = 0; i < n; i = i + 1) {
+            GetUnitFromArmy(atkArmy, i, u);
+            if (u.valid) {
+                if (u.type == UnitDB(UNIT_POTION_HEALING)) {
+                    hasPotion = 1;
+                    pot = u;
+                } elseif (GetUnitHP(u) > 0 && (GetUnitHP(u) * 2) < GetUnitMaxHP(u)) {
+                    needsHeal = 1;
+                }
+            }
+        }
+        if (hasPotion == 1 && needsHeal == 1) {
+            for (i = 0; i < n; i = i + 1) {
+                GetUnitFromArmy(atkArmy, i, u);
+                if (u.valid && u.type != UnitDB(UNIT_POTION_HEALING) && GetUnitHP(u) > 0) {
+                    HealUnit(u, 15);
+                }
+            }
+            KillUnit(pot);
+        }
+    }
+
+    n = GetUnitsAtLocation(defLoc);
+    needsHeal = 0;
+    hasPotion = 0;
+    for (i = 0; i < n; i = i + 1) {
+        GetUnitFromCell(defLoc, i, u);
+        if (u.valid) {
+            if (u.type == UnitDB(UNIT_POTION_HEALING)) {
+                hasPotion = 1;
+                pot = u;
+            } elseif (GetUnitHP(u) > 0 && (GetUnitHP(u) * 2) < GetUnitMaxHP(u)) {
+                needsHeal = 1;
+            }
+        }
+    }
+    if (hasPotion == 1 && needsHeal == 1) {
+        for (i = 0; i < n; i = i + 1) {
+            GetUnitFromCell(defLoc, i, u);
+            if (u.valid && u.type != UnitDB(UNIT_POTION_HEALING) && GetUnitHP(u) > 0) {
+                HealUnit(u, 15);
+            }
+        }
+        KillUnit(pot);
+    }
+}
+
+HandleEvent(BattleAftermath) 'MomRingCombatClear' post {
+    int_t k;
+    int_t lk;
+    int_t cnt;
+    int_t i;
+    int_t oi;
+    int_t defAlive;
+    int_t atkAlive;
+    int_t maxHP;
+    int_t sph;
+    int_t grantedChaosAdept;
+    int_t stillAlive;
+    city_t homeCity;
+    unit_t u;
+    unit_t spawned;
+
+    for (k = 0; k < 16; k = k + 1) {
+        if (MomRingActiveSlot[k] == 1) {
+            if (MomRingBuffHero[k].valid) {
+                if (MomRingBuffAtk[k] > 0) { ModifyUnitStat(MomRingBuffHero[k], 0, -MomRingBuffAtk[k]); }
+                if (MomRingBuffDef[k] > 0) { ModifyUnitStat(MomRingBuffHero[k], 1, -MomRingBuffDef[k]); }
+                if (MomRingBuffHP[k] > 0) { ModifyUnitStat(MomRingBuffHero[k], 2, -MomRingBuffHP[k]); }
+            }
+            MomRingActiveSlot[k] = 0;
+            MomRingBuffAtk[k] = 0;
+            MomRingBuffDef[k] = 0;
+            MomRingBuffHP[k] = 0;
+            MomRingSaveUsed[k] = 0;
+            MomRingScrollSaveUsed[k] = 0;
+        }
+        if (MomRingMoveApplied[k] == 1 && !MomRingOriginUnit[k].valid) {
+            if (MomRingMoveHero[k].valid) {
+                ModifyUnitStat(MomRingMoveHero[k], 3, -100);
+            }
+            MomRingMoveApplied[k] = 0;
+        }
+    }
+
+    if (MomLootCount > 0 && MomLootAttacker >= 1 && MomLootAttacker <= 30 && MomLootAttacker != MomLootDefender) {
+        atkAlive = 0;
+        if (ArmyIsValid(army[0]) && army[0].owner == MomLootAttacker) {
+            cnt = army[0].size;
+            for (i = 0; i < cnt; i = i + 1) {
+                GetUnitFromArmy(army[0], i, u);
+                if (u.valid && GetUnitHP(u) >= 1) { atkAlive = 1; }
+            }
+        }
+        defAlive = 0;
+        cnt = GetUnitsAtLocation(MomLootLoc);
+        for (i = 0; i < cnt; i = i + 1) {
+            GetUnitFromCell(MomLootLoc, i, u);
+            if (u.valid && u.owner == MomLootDefender && GetUnitHP(u) >= 1) {
+                if (u.type != UnitDB(UNIT_RING_MIGHT)
+                    && u.type != UnitDB(UNIT_WAND_FIREBALLS)
+                    && u.type != UnitDB(UNIT_SCROLL_FIREBALL)
+                    && u.type != UnitDB(UNIT_SCROLL_LIGHTNING)
+                    && u.type != UnitDB(UNIT_POTION_HEALING)) {
+                    defAlive = 1;
+                }
+            }
+        }
+        if (defAlive == 0 && atkAlive == 1) {
+            GetCityByIndex(MomLootAttacker, 0, homeCity);
+            if (CityIsValid(homeCity)) {
+                sph = MomSphere[MomLootAttacker];
+                grantedChaosAdept = 0;
+                for (lk = 0; lk < MomLootCount; lk = lk + 1) {
+                    stillAlive = 1;
+                    if (MomLootType[lk] == UnitDB(UNIT_POTION_HEALING) && !MomLootUnit[lk].valid) {
+                        stillAlive = 0;
+                    }
+                    if (stillAlive == 1) {
+                        if ((MomLootType[lk] == UnitDB(UNIT_SCROLL_FIREBALL) || MomLootType[lk] == UnitDB(UNIT_SCROLL_LIGHTNING))
+                            && (sph == 4 || sph == 5)
+                            && grantedChaosAdept == 0
+                            && !HasAdvance(MomLootAttacker, AdvanceDB(ADVANCE_CHAOS_ADEPT))) {
+                            GrantAdvance(MomLootAttacker, AdvanceDB(ADVANCE_CHAOS_ADEPT));
+                            grantedChaosAdept = 1;
+                        } else {
+                            CreateUnitFull(MomLootAttacker, MomLootType[lk], MomLootLoc, 100, 0, homeCity, spawned);
+                            if (spawned.valid) {
+                                maxHP = GetUnitMaxHP(spawned);
+                                if (MomLootHP[lk] < maxHP) {
+                                    DamageUnit(spawned, maxHP - MomLootHP[lk]);
+                                }
+                                if (MomLootType[lk] == UnitDB(UNIT_RING_MIGHT)) {
+                                    for (oi = 0; oi < 16; oi = oi + 1) {
+                                        if (MomRingOriginTier[oi] > 0 && MomRingOriginUnit[oi] == spawned) {
+                                            oi = 16;
+                                        } elseif (MomRingOriginTier[oi] == 0 || !MomRingOriginUnit[oi].valid) {
+                                            MomRingOriginUnit[oi] = spawned;
+                                            MomRingOriginSphere[oi] = MomLootOrigin[lk];
+                                            MomRingOriginTier[oi] = MomLootTier[lk];
+                                            MomRingCarrierSet[oi] = 0;
+                                            oi = 16;
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+    MomLootCount = 0;
+}
+
+// ===========================================================================
+// 'j' Menu -> Items & Vessels spoke (status/manual triggers)
+// ===========================================================================
+alertbox 'MomMsgItems' {
+    VerticalButtons();
+    UniformButtonWidth();
+    Text(ID_MOM_MSG_ITEMS);
+
+    Button(ID_BUTTON_CLOSE) { Kill(); }
+
+    Button(ID_MOM_MSG_BTN_POTIONS) {
+        Kill();
+        Message(g.player, 'MomMsgPotions');
+    }
+
+    Button(ID_MOM_MSG_BTN_SCROLLS_WANDS) {
+        Kill();
+        Message(g.player, 'MomMsgScrollsWands');
+    }
+
+    Button(ID_MOM_MSG_BTN_RING_MIGHT) {
+        int_t r_i;
+        int_t r_n;
+        int_t r_found;
+        unit_t r_u;
+        Kill();
+        r_found = 0;
+        player[0] = g.player;
+        r_n = player[0].units;
+        for (r_i = 0; r_i < r_n && r_found == 0; r_i = r_i + 1) {
+            GetUnitByIndex(g.player, r_i, r_u);
+            if (r_u.valid && r_u.type == UnitDB(UNIT_RING_MIGHT)) {
+                r_found = 1;
+            }
+        }
+        if (r_found == 0) {
+            Message(g.player, 'MomMsgItemNone');
+        } else {
+            Message(g.player, 'MomMsgItemUsed');
+        }
+    }
+}
+
+alertbox 'MomMsgPotions' {
+    VerticalButtons();
+    UniformButtonWidth();
+    Text(ID_MOM_MSG_POTIONS);
+
+    Button(ID_BUTTON_CLOSE) { Kill(); }
+
+    Button(ID_MOM_MSG_BTN_POT_HEAL) {
+        int_t ph_i;
+        int_t ph_n;
+        int_t ph_found;
+        unit_t ph_u;
+        unit_t ph_ally;
+        location_t ph_loc;
+        Kill();
+        ph_found = 0;
+        player[0] = g.player;
+        ph_n = player[0].units;
+        for (ph_i = 0; ph_i < ph_n && ph_found == 0; ph_i = ph_i + 1) {
+            GetUnitByIndex(g.player, ph_i, ph_u);
+            if (ph_u.valid && ph_u.type == UnitDB(UNIT_POTION_HEALING)) {
+                ph_found = 1;
+                ph_loc = ph_u.location;
+            }
+        }
+        if (ph_found == 0) {
+            Message(g.player, 'MomMsgItemNone');
+        } else {
+            for (ph_i = 0; ph_i < ph_n; ph_i = ph_i + 1) {
+                GetUnitByIndex(g.player, ph_i, ph_ally);
+                if (ph_ally.valid && ph_ally.location == ph_loc && ph_ally.type != UnitDB(UNIT_POTION_HEALING)) {
+                    HealUnit(ph_ally, 15);
+                }
+            }
+            KillUnit(ph_u);
+            Message(g.player, 'MomMsgItemUsed');
+        }
+    }
+}
+
+alertbox 'MomMsgScrollsWands' {
+    VerticalButtons();
+    UniformButtonWidth();
+    Text(ID_MOM_MSG_SCROLLS_WANDS);
+
+    Button(ID_BUTTON_CLOSE) { Kill(); }
+
+    Button(ID_MOM_MSG_BTN_WAND_FB) {
+        int_t wf_i;
+        int_t wf_j;
+        int_t wf_n;
+        int_t wf_found;
+        int_t wf_caster;
+        unit_t wf_u;
+        unit_t wf_ally;
+        Kill();
+        wf_found = 0;
+        player[0] = g.player;
+        wf_n = player[0].units;
+        for (wf_i = 0; wf_i < wf_n && wf_found == 0; wf_i = wf_i + 1) {
+            GetUnitByIndex(g.player, wf_i, wf_u);
+            if (wf_u.valid && wf_u.type == UnitDB(UNIT_WAND_FIREBALLS)) {
+                wf_caster = 0;
+                for (wf_j = 0; wf_j < wf_n && wf_caster == 0; wf_j = wf_j + 1) {
+                    GetUnitByIndex(g.player, wf_j, wf_ally);
+                    if (wf_ally.valid && wf_ally.location == wf_u.location && MomIsSpellcaster(wf_ally) == 1) {
+                        wf_caster = 1;
+                    }
+                }
+                if (wf_caster == 1) { wf_found = 1; }
+            }
+        }
+        if (wf_found == 0) {
+            Message(g.player, 'MomMsgItemNone');
+        } else {
+            BeginTargetModeEx("MomTargetWandFireball", 5);
+        }
+    }
+
+    Button(ID_MOM_MSG_BTN_SCR_FB) {
+        int_t sf_i;
+        int_t sf_n;
+        int_t sf_found;
+        unit_t sf_u;
+        Kill();
+        sf_found = 0;
+        player[0] = g.player;
+        sf_n = player[0].units;
+        for (sf_i = 0; sf_i < sf_n && sf_found == 0; sf_i = sf_i + 1) {
+            GetUnitByIndex(g.player, sf_i, sf_u);
+            if (sf_u.valid && sf_u.type == UnitDB(UNIT_SCROLL_FIREBALL)) { sf_found = 1; }
+        }
+        if (sf_found == 0) {
+            Message(g.player, 'MomMsgItemNone');
+        } else {
+            BeginTargetModeEx("MomTargetScrollFireball", 5);
+        }
+    }
+
+    Button(ID_MOM_MSG_BTN_SCR_LT) {
+        int_t sb_i;
+        int_t sb_n;
+        int_t sb_found;
+        unit_t sb_u;
+        Kill();
+        sb_found = 0;
+        player[0] = g.player;
+        sb_n = player[0].units;
+        for (sb_i = 0; sb_i < sb_n && sb_found == 0; sb_i = sb_i + 1) {
+            GetUnitByIndex(g.player, sb_i, sb_u);
+            if (sb_u.valid && sb_u.type == UnitDB(UNIT_SCROLL_LIGHTNING)) { sb_found = 1; }
+        }
+        if (sb_found == 0) {
+            Message(g.player, 'MomMsgItemNone');
+        } else {
+            BeginTargetModeEx("MomTargetScrollLightning", 5);
+        }
+    }
+}
+
+messagebox 'MomTargetWandFireball' {
+    int_t i;
+    int_t n;
+    int_t p;
+    int_t found;
+    unit_t u;
+    p = player[0];
+    DamageUnit(unit[0], 12);
+    found = 0;
+    n = player[0].units;
+    for (i = 0; i < n && found == 0; i = i + 1) {
+        GetUnitByIndex(p, i, u);
+        if (u.valid && u.type == UnitDB(UNIT_WAND_FIREBALLS)) {
+            found = 1;
+            if (u.hp <= 10) { KillUnit(u); } else { DamageUnit(u, 10); }
+        }
+    }
+    Text(ID_MOM_MSG_ITEM_HIT);
+    Button(ID_BUTTON_CLOSE) { Kill(); }
+}
+
+messagebox 'MomTargetScrollFireball' {
+    int_t i;
+    int_t n;
+    int_t p;
+    int_t found;
+    unit_t u;
+    p = player[0];
+    DamageUnit(unit[0], 20);
+    found = 0;
+    n = player[0].units;
+    for (i = 0; i < n && found == 0; i = i + 1) {
+        GetUnitByIndex(p, i, u);
+        if (u.valid && u.type == UnitDB(UNIT_SCROLL_FIREBALL)) {
+            found = 1;
+            KillUnit(u);
+        }
+    }
+    Text(ID_MOM_MSG_ITEM_HIT);
+    Button(ID_BUTTON_CLOSE) { Kill(); }
+}
+
+messagebox 'MomTargetScrollLightning' {
+    int_t i;
+    int_t n;
+    int_t p;
+    int_t found;
+    unit_t u;
+    p = player[0];
+    DamageUnit(unit[0], 30);
+    found = 0;
+    n = player[0].units;
+    for (i = 0; i < n && found == 0; i = i + 1) {
+        GetUnitByIndex(p, i, u);
+        if (u.valid && u.type == UnitDB(UNIT_SCROLL_LIGHTNING)) {
+            found = 1;
+            KillUnit(u);
+        }
+    }
+    Text(ID_MOM_MSG_ITEM_HIT);
+    Button(ID_BUTTON_CLOSE) { Kill(); }
+}
+
+alertbox 'MomMsgItemNone' {
+    Text(ID_MOM_MSG_ITEM_NONE);
+    Button(ID_BUTTON_CLOSE) { Kill(); }
+}
+
+alertbox 'MomMsgItemUsed' {
+    Text(ID_MOM_MSG_ITEM_USED);
+    Button(ID_BUTTON_CLOSE) { Kill(); }
+}

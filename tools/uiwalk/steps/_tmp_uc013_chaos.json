@@ -1,0 +1,4449 @@
+[
+  {
+    "do": "wait",
+    "ms": 6000
+  },
+  {
+    "do": "key",
+    "keys": "esc"
+  },
+  {
+    "do": "wait",
+    "ms": 1000
+  },
+  {
+    "do": "key",
+    "keys": "esc"
+  },
+  {
+    "do": "wait_stable",
+    "ms": 15000
+  },
+  {
+    "do": "shot",
+    "name": "ucA_01_main_menu"
+  },
+  {
+    "do": "press",
+    "path": "InitPlayWindow.NewGameButton"
+  },
+  {
+    "do": "wait_stable",
+    "ms": 10000
+  },
+  {
+    "do": "press",
+    "path": "SPNewGameWindow.ScenarioButton"
+  },
+  {
+    "do": "wait_stable",
+    "ms": 10000
+  },
+  {
+    "do": "select",
+    "path": "ScenarioWindow.AvailableListBox",
+    "pack": "mom"
+  },
+  {
+    "do": "wait",
+    "ms": 1000
+  },
+  {
+    "do": "press",
+    "path": "ScenarioWindow.LoadButton"
+  },
+  {
+    "do": "wait_stable",
+    "ms": 10000
+  },
+  {
+    "do": "select",
+    "path": "ScenarioWindow.AvailableListBox",
+    "index": 0
+  },
+  {
+    "do": "wait",
+    "ms": 1000
+  },
+  {
+    "do": "press",
+    "path": "ScenarioWindow.LoadButton"
+  },
+  {
+    "do": "wait_stable",
+    "ms": 15000
+  },
+  {
+    "do": "press",
+    "path": "SPNewGameWindow.TribeButton"
+  },
+  {
+    "do": "wait_stable",
+    "ms": 5000
+  },
+  {
+    "do": "select",
+    "path": "SPNewGameTribeScreen.CivBox",
+    "index": 0
+  },
+  {
+    "do": "wait",
+    "ms": 500
+  },
+  {
+    "do": "key",
+    "keys": "esc"
+  },
+  {
+    "do": "wait_stable",
+    "ms": 5000
+  },
+  {
+    "do": "press",
+    "path": "SPNewGameWindow.StartButton"
+  },
+  {
+    "do": "wait",
+    "ms": 15000
+  },
+  {
+    "do": "wait_stable",
+    "ms": 60000
+  },
+  {
+    "do": "shot",
+    "name": "ucA_02_turn1"
+  },
+  {
+    "do": "key",
+    "keys": "b"
+  },
+  {
+    "do": "wait_stable",
+    "ms": 10000
+  },
+  {
+    "do": "select",
+    "path": "BuildEditorWindow.ItemsBox.UnitsList",
+    "index": 0
+  },
+  {
+    "do": "press",
+    "path": "BuildEditorWindow.ItemsBox.AddButton"
+  },
+  {
+    "do": "wait",
+    "ms": 400
+  },
+  {
+    "do": "select",
+    "path": "BuildEditorWindow.ItemsBox.UnitsList",
+    "index": 2
+  },
+  {
+    "do": "press",
+    "path": "BuildEditorWindow.ItemsBox.AddButton"
+  },
+  {
+    "do": "wait",
+    "ms": 400
+  },
+  {
+    "do": "press",
+    "path": "BuildEditorWindow.ItemsBox.BuildingsButton"
+  },
+  {
+    "do": "wait",
+    "ms": 500
+  },
+  {
+    "do": "select",
+    "path": "BuildEditorWindow.ItemsBox.BuildingList",
+    "index": 0
+  },
+  {
+    "do": "press",
+    "path": "BuildEditorWindow.ItemsBox.AddButton"
+  },
+  {
+    "do": "wait_stable",
+    "ms": 3000
+  },
+  {
+    "do": "shot",
+    "name": "ucBC_03_city1_unit_building_queued"
+  },
+  {
+    "do": "press",
+    "path": "BuildEditorWindow.NormalModeButtons.CloseButton"
+  },
+  {
+    "do": "wait_stable",
+    "ms": 4000
+  },
+  {
+    "do": "press",
+    "path": "ControlPanelWindow.ControlPanel.TurnButton"
+  },
+  {
+    "do": "wait",
+    "ms": 800
+  },
+  {
+    "do": "press",
+    "path": "SciAdvanceScreen.Background.BackButton"
+  },
+  {
+    "do": "press",
+    "path": "BattleViewWindow.ExitButton"
+  },
+  {
+    "do": "press",
+    "path": "ModalWindow.ModalResponseButton"
+  },
+  {
+    "do": "shot",
+    "name": "ucD_turn_01"
+  },
+  {
+    "do": "press",
+    "path": "ControlPanelWindow.ControlPanel.TurnButton"
+  },
+  {
+    "do": "wait",
+    "ms": 800
+  },
+  {
+    "do": "press",
+    "path": "SciAdvanceScreen.Background.BackButton"
+  },
+  {
+    "do": "press",
+    "path": "BattleViewWindow.ExitButton"
+  },
+  {
+    "do": "press",
+    "path": "ModalWindow.ModalResponseButton"
+  },
+  {
+    "do": "press",
+    "path": "ControlPanelWindow.ControlPanel.TurnButton"
+  },
+  {
+    "do": "wait",
+    "ms": 800
+  },
+  {
+    "do": "press",
+    "path": "SciAdvanceScreen.Background.BackButton"
+  },
+  {
+    "do": "press",
+    "path": "BattleViewWindow.ExitButton"
+  },
+  {
+    "do": "press",
+    "path": "ModalWindow.ModalResponseButton"
+  },
+  {
+    "do": "press",
+    "path": "ControlPanelWindow.ControlPanel.TurnButton"
+  },
+  {
+    "do": "wait",
+    "ms": 800
+  },
+  {
+    "do": "press",
+    "path": "SciAdvanceScreen.Background.BackButton"
+  },
+  {
+    "do": "press",
+    "path": "BattleViewWindow.ExitButton"
+  },
+  {
+    "do": "press",
+    "path": "ModalWindow.ModalResponseButton"
+  },
+  {
+    "do": "press",
+    "path": "ControlPanelWindow.ControlPanel.TurnButton"
+  },
+  {
+    "do": "wait",
+    "ms": 800
+  },
+  {
+    "do": "press",
+    "path": "SciAdvanceScreen.Background.BackButton"
+  },
+  {
+    "do": "press",
+    "path": "BattleViewWindow.ExitButton"
+  },
+  {
+    "do": "press",
+    "path": "ModalWindow.ModalResponseButton"
+  },
+  {
+    "do": "shot",
+    "name": "ucD_turn_05"
+  },
+  {
+    "do": "key",
+    "keys": "o"
+  },
+  {
+    "do": "wait",
+    "ms": 300
+  },
+  {
+    "do": "key",
+    "keys": "i"
+  },
+  {
+    "do": "wait",
+    "ms": 300
+  },
+  {
+    "do": "press",
+    "path": "ControlPanelWindow.ControlPanel.TurnButton"
+  },
+  {
+    "do": "wait",
+    "ms": 800
+  },
+  {
+    "do": "press",
+    "path": "SciAdvanceScreen.Background.BackButton"
+  },
+  {
+    "do": "press",
+    "path": "BattleViewWindow.ExitButton"
+  },
+  {
+    "do": "press",
+    "path": "ModalWindow.ModalResponseButton"
+  },
+  {
+    "do": "press",
+    "path": "ControlPanelWindow.ControlPanel.TurnButton"
+  },
+  {
+    "do": "wait",
+    "ms": 800
+  },
+  {
+    "do": "press",
+    "path": "SciAdvanceScreen.Background.BackButton"
+  },
+  {
+    "do": "press",
+    "path": "BattleViewWindow.ExitButton"
+  },
+  {
+    "do": "press",
+    "path": "ModalWindow.ModalResponseButton"
+  },
+  {
+    "do": "key",
+    "keys": "o"
+  },
+  {
+    "do": "wait",
+    "ms": 300
+  },
+  {
+    "do": "key",
+    "keys": "6"
+  },
+  {
+    "do": "wait",
+    "ms": 400
+  },
+  {
+    "do": "press",
+    "path": "ControlPanelWindow.ControlPanel.TurnButton"
+  },
+  {
+    "do": "wait",
+    "ms": 800
+  },
+  {
+    "do": "press",
+    "path": "SciAdvanceScreen.Background.BackButton"
+  },
+  {
+    "do": "press",
+    "path": "BattleViewWindow.ExitButton"
+  },
+  {
+    "do": "press",
+    "path": "ModalWindow.ModalResponseButton"
+  },
+  {
+    "do": "key",
+    "keys": "o"
+  },
+  {
+    "do": "wait",
+    "ms": 300
+  },
+  {
+    "do": "key",
+    "keys": "6"
+  },
+  {
+    "do": "wait",
+    "ms": 400
+  },
+  {
+    "do": "press",
+    "path": "ControlPanelWindow.ControlPanel.TurnButton"
+  },
+  {
+    "do": "wait",
+    "ms": 800
+  },
+  {
+    "do": "press",
+    "path": "SciAdvanceScreen.Background.BackButton"
+  },
+  {
+    "do": "press",
+    "path": "BattleViewWindow.ExitButton"
+  },
+  {
+    "do": "press",
+    "path": "ModalWindow.ModalResponseButton"
+  },
+  {
+    "do": "key",
+    "keys": "o"
+  },
+  {
+    "do": "wait",
+    "ms": 300
+  },
+  {
+    "do": "key",
+    "keys": "6"
+  },
+  {
+    "do": "wait",
+    "ms": 400
+  },
+  {
+    "do": "press",
+    "path": "ControlPanelWindow.ControlPanel.TurnButton"
+  },
+  {
+    "do": "wait",
+    "ms": 800
+  },
+  {
+    "do": "press",
+    "path": "SciAdvanceScreen.Background.BackButton"
+  },
+  {
+    "do": "press",
+    "path": "BattleViewWindow.ExitButton"
+  },
+  {
+    "do": "press",
+    "path": "ModalWindow.ModalResponseButton"
+  },
+  {
+    "do": "press",
+    "path": "DipWizard.ViewButtons.RejectButton"
+  },
+  {
+    "do": "shot",
+    "name": "ucD_turn_10"
+  },
+  {
+    "do": "key",
+    "keys": "o"
+  },
+  {
+    "do": "wait",
+    "ms": 300
+  },
+  {
+    "do": "key",
+    "keys": "6"
+  },
+  {
+    "do": "wait",
+    "ms": 400
+  },
+  {
+    "do": "press",
+    "path": "ControlPanelWindow.ControlPanel.TurnButton"
+  },
+  {
+    "do": "wait",
+    "ms": 800
+  },
+  {
+    "do": "press",
+    "path": "SciAdvanceScreen.Background.BackButton"
+  },
+  {
+    "do": "press",
+    "path": "BattleViewWindow.ExitButton"
+  },
+  {
+    "do": "press",
+    "path": "ModalWindow.ModalResponseButton"
+  },
+  {
+    "do": "key",
+    "keys": "o"
+  },
+  {
+    "do": "wait",
+    "ms": 400
+  },
+  {
+    "do": "key",
+    "keys": "b"
+  },
+  {
+    "do": "wait",
+    "ms": 1500
+  },
+  {
+    "do": "select",
+    "path": "BuildEditorWindow.ItemsBox.UnitsList",
+    "index": 0
+  },
+  {
+    "do": "press",
+    "path": "BuildEditorWindow.ItemsBox.AddButton"
+  },
+  {
+    "do": "press",
+    "path": "BuildEditorWindow.NormalModeButtons.CloseButton"
+  },
+  {
+    "do": "wait",
+    "ms": 1000
+  },
+  {
+    "do": "shot",
+    "name": "ucD_settle2_t12"
+  },
+  {
+    "do": "press",
+    "path": "ControlPanelWindow.ControlPanel.TurnButton"
+  },
+  {
+    "do": "wait",
+    "ms": 800
+  },
+  {
+    "do": "press",
+    "path": "SciAdvanceScreen.Background.BackButton"
+  },
+  {
+    "do": "press",
+    "path": "BattleViewWindow.ExitButton"
+  },
+  {
+    "do": "press",
+    "path": "ModalWindow.ModalResponseButton"
+  },
+  {
+    "do": "press",
+    "path": "ControlPanelWindow.ControlPanel.TurnButton"
+  },
+  {
+    "do": "wait",
+    "ms": 800
+  },
+  {
+    "do": "press",
+    "path": "SciAdvanceScreen.Background.BackButton"
+  },
+  {
+    "do": "press",
+    "path": "BattleViewWindow.ExitButton"
+  },
+  {
+    "do": "press",
+    "path": "ModalWindow.ModalResponseButton"
+  },
+  {
+    "do": "press",
+    "path": "ControlPanelWindow.ControlPanel.TurnButton"
+  },
+  {
+    "do": "wait",
+    "ms": 800
+  },
+  {
+    "do": "press",
+    "path": "SciAdvanceScreen.Background.BackButton"
+  },
+  {
+    "do": "press",
+    "path": "BattleViewWindow.ExitButton"
+  },
+  {
+    "do": "press",
+    "path": "ModalWindow.ModalResponseButton"
+  },
+  {
+    "do": "key",
+    "keys": "j"
+  },
+  {
+    "do": "wait",
+    "ms": 800
+  },
+  {
+    "do": "key",
+    "keys": "2"
+  },
+  {
+    "do": "wait",
+    "ms": 800
+  },
+  {
+    "do": "shot",
+    "name": "ucD_magic"
+  },
+  {
+    "do": "key",
+    "keys": "2"
+  },
+  {
+    "do": "wait",
+    "ms": 500
+  },
+  {
+    "do": "key",
+    "keys": "esc"
+  },
+  {
+    "do": "wait",
+    "ms": 400
+  },
+  {
+    "do": "key",
+    "keys": "esc"
+  },
+  {
+    "do": "wait",
+    "ms": 400
+  },
+  {
+    "do": "press",
+    "path": "ControlPanelWindow.ControlPanel.TurnButton"
+  },
+  {
+    "do": "wait",
+    "ms": 800
+  },
+  {
+    "do": "press",
+    "path": "SciAdvanceScreen.Background.BackButton"
+  },
+  {
+    "do": "press",
+    "path": "BattleViewWindow.ExitButton"
+  },
+  {
+    "do": "press",
+    "path": "ModalWindow.ModalResponseButton"
+  },
+  {
+    "do": "press",
+    "path": "ControlPanelWindow.ControlPanel.TurnButton"
+  },
+  {
+    "do": "wait",
+    "ms": 800
+  },
+  {
+    "do": "press",
+    "path": "SciAdvanceScreen.Background.BackButton"
+  },
+  {
+    "do": "press",
+    "path": "BattleViewWindow.ExitButton"
+  },
+  {
+    "do": "press",
+    "path": "ModalWindow.ModalResponseButton"
+  },
+  {
+    "do": "press",
+    "path": "ControlPanelWindow.ControlPanel.TurnButton"
+  },
+  {
+    "do": "wait",
+    "ms": 800
+  },
+  {
+    "do": "press",
+    "path": "SciAdvanceScreen.Background.BackButton"
+  },
+  {
+    "do": "press",
+    "path": "BattleViewWindow.ExitButton"
+  },
+  {
+    "do": "press",
+    "path": "ModalWindow.ModalResponseButton"
+  },
+  {
+    "do": "press",
+    "path": "ControlPanelWindow.ControlPanel.TurnButton"
+  },
+  {
+    "do": "wait",
+    "ms": 800
+  },
+  {
+    "do": "press",
+    "path": "SciAdvanceScreen.Background.BackButton"
+  },
+  {
+    "do": "press",
+    "path": "BattleViewWindow.ExitButton"
+  },
+  {
+    "do": "press",
+    "path": "ModalWindow.ModalResponseButton"
+  },
+  {
+    "do": "press",
+    "path": "ControlPanelWindow.ControlPanel.TurnButton"
+  },
+  {
+    "do": "wait",
+    "ms": 800
+  },
+  {
+    "do": "press",
+    "path": "SciAdvanceScreen.Background.BackButton"
+  },
+  {
+    "do": "press",
+    "path": "BattleViewWindow.ExitButton"
+  },
+  {
+    "do": "press",
+    "path": "ModalWindow.ModalResponseButton"
+  },
+  {
+    "do": "press",
+    "path": "ControlPanelWindow.ControlPanel.TurnButton"
+  },
+  {
+    "do": "wait",
+    "ms": 800
+  },
+  {
+    "do": "press",
+    "path": "SciAdvanceScreen.Background.BackButton"
+  },
+  {
+    "do": "press",
+    "path": "BattleViewWindow.ExitButton"
+  },
+  {
+    "do": "press",
+    "path": "ModalWindow.ModalResponseButton"
+  },
+  {
+    "do": "press",
+    "path": "DipWizard.ViewButtons.RejectButton"
+  },
+  {
+    "do": "shot",
+    "name": "ucD_turn_20"
+  },
+  {
+    "do": "press",
+    "path": "ControlPanelWindow.ControlPanel.TurnButton"
+  },
+  {
+    "do": "wait",
+    "ms": 800
+  },
+  {
+    "do": "press",
+    "path": "SciAdvanceScreen.Background.BackButton"
+  },
+  {
+    "do": "press",
+    "path": "BattleViewWindow.ExitButton"
+  },
+  {
+    "do": "press",
+    "path": "ModalWindow.ModalResponseButton"
+  },
+  {
+    "do": "press",
+    "path": "ControlPanelWindow.ControlPanel.TurnButton"
+  },
+  {
+    "do": "wait",
+    "ms": 800
+  },
+  {
+    "do": "press",
+    "path": "SciAdvanceScreen.Background.BackButton"
+  },
+  {
+    "do": "press",
+    "path": "BattleViewWindow.ExitButton"
+  },
+  {
+    "do": "press",
+    "path": "ModalWindow.ModalResponseButton"
+  },
+  {
+    "do": "press",
+    "path": "ControlPanelWindow.ControlPanel.TurnButton"
+  },
+  {
+    "do": "wait",
+    "ms": 800
+  },
+  {
+    "do": "press",
+    "path": "SciAdvanceScreen.Background.BackButton"
+  },
+  {
+    "do": "press",
+    "path": "BattleViewWindow.ExitButton"
+  },
+  {
+    "do": "press",
+    "path": "ModalWindow.ModalResponseButton"
+  },
+  {
+    "do": "press",
+    "path": "ControlPanelWindow.ControlPanel.TurnButton"
+  },
+  {
+    "do": "wait",
+    "ms": 800
+  },
+  {
+    "do": "press",
+    "path": "SciAdvanceScreen.Background.BackButton"
+  },
+  {
+    "do": "press",
+    "path": "BattleViewWindow.ExitButton"
+  },
+  {
+    "do": "press",
+    "path": "ModalWindow.ModalResponseButton"
+  },
+  {
+    "do": "press",
+    "path": "ControlPanelWindow.ControlPanel.TurnButton"
+  },
+  {
+    "do": "wait",
+    "ms": 800
+  },
+  {
+    "do": "press",
+    "path": "SciAdvanceScreen.Background.BackButton"
+  },
+  {
+    "do": "press",
+    "path": "BattleViewWindow.ExitButton"
+  },
+  {
+    "do": "press",
+    "path": "ModalWindow.ModalResponseButton"
+  },
+  {
+    "do": "press",
+    "path": "ControlPanelWindow.ControlPanel.TurnButton"
+  },
+  {
+    "do": "wait",
+    "ms": 800
+  },
+  {
+    "do": "press",
+    "path": "SciAdvanceScreen.Background.BackButton"
+  },
+  {
+    "do": "press",
+    "path": "BattleViewWindow.ExitButton"
+  },
+  {
+    "do": "press",
+    "path": "ModalWindow.ModalResponseButton"
+  },
+  {
+    "do": "press",
+    "path": "ControlPanelWindow.ControlPanel.TurnButton"
+  },
+  {
+    "do": "wait",
+    "ms": 800
+  },
+  {
+    "do": "press",
+    "path": "SciAdvanceScreen.Background.BackButton"
+  },
+  {
+    "do": "press",
+    "path": "BattleViewWindow.ExitButton"
+  },
+  {
+    "do": "press",
+    "path": "ModalWindow.ModalResponseButton"
+  },
+  {
+    "do": "press",
+    "path": "ControlPanelWindow.ControlPanel.TurnButton"
+  },
+  {
+    "do": "wait",
+    "ms": 800
+  },
+  {
+    "do": "press",
+    "path": "SciAdvanceScreen.Background.BackButton"
+  },
+  {
+    "do": "press",
+    "path": "BattleViewWindow.ExitButton"
+  },
+  {
+    "do": "press",
+    "path": "ModalWindow.ModalResponseButton"
+  },
+  {
+    "do": "press",
+    "path": "ControlPanelWindow.ControlPanel.TurnButton"
+  },
+  {
+    "do": "wait",
+    "ms": 800
+  },
+  {
+    "do": "press",
+    "path": "SciAdvanceScreen.Background.BackButton"
+  },
+  {
+    "do": "press",
+    "path": "BattleViewWindow.ExitButton"
+  },
+  {
+    "do": "press",
+    "path": "ModalWindow.ModalResponseButton"
+  },
+  {
+    "do": "press",
+    "path": "ControlPanelWindow.ControlPanel.TurnButton"
+  },
+  {
+    "do": "wait",
+    "ms": 800
+  },
+  {
+    "do": "press",
+    "path": "SciAdvanceScreen.Background.BackButton"
+  },
+  {
+    "do": "press",
+    "path": "BattleViewWindow.ExitButton"
+  },
+  {
+    "do": "press",
+    "path": "ModalWindow.ModalResponseButton"
+  },
+  {
+    "do": "press",
+    "path": "DipWizard.ViewButtons.RejectButton"
+  },
+  {
+    "do": "shot",
+    "name": "ucD_turn_30"
+  },
+  {
+    "do": "press",
+    "path": "ControlPanelWindow.ControlPanel.TurnButton"
+  },
+  {
+    "do": "wait",
+    "ms": 800
+  },
+  {
+    "do": "press",
+    "path": "SciAdvanceScreen.Background.BackButton"
+  },
+  {
+    "do": "press",
+    "path": "BattleViewWindow.ExitButton"
+  },
+  {
+    "do": "press",
+    "path": "ModalWindow.ModalResponseButton"
+  },
+  {
+    "do": "press",
+    "path": "ControlPanelWindow.ControlPanel.TurnButton"
+  },
+  {
+    "do": "wait",
+    "ms": 800
+  },
+  {
+    "do": "press",
+    "path": "SciAdvanceScreen.Background.BackButton"
+  },
+  {
+    "do": "press",
+    "path": "BattleViewWindow.ExitButton"
+  },
+  {
+    "do": "press",
+    "path": "ModalWindow.ModalResponseButton"
+  },
+  {
+    "do": "press",
+    "path": "ControlPanelWindow.ControlPanel.TurnButton"
+  },
+  {
+    "do": "wait",
+    "ms": 800
+  },
+  {
+    "do": "press",
+    "path": "SciAdvanceScreen.Background.BackButton"
+  },
+  {
+    "do": "press",
+    "path": "BattleViewWindow.ExitButton"
+  },
+  {
+    "do": "press",
+    "path": "ModalWindow.ModalResponseButton"
+  },
+  {
+    "do": "press",
+    "path": "ControlPanelWindow.ControlPanel.TurnButton"
+  },
+  {
+    "do": "wait",
+    "ms": 800
+  },
+  {
+    "do": "press",
+    "path": "SciAdvanceScreen.Background.BackButton"
+  },
+  {
+    "do": "press",
+    "path": "BattleViewWindow.ExitButton"
+  },
+  {
+    "do": "press",
+    "path": "ModalWindow.ModalResponseButton"
+  },
+  {
+    "do": "press",
+    "path": "ControlPanelWindow.ControlPanel.TurnButton"
+  },
+  {
+    "do": "wait",
+    "ms": 800
+  },
+  {
+    "do": "press",
+    "path": "SciAdvanceScreen.Background.BackButton"
+  },
+  {
+    "do": "press",
+    "path": "BattleViewWindow.ExitButton"
+  },
+  {
+    "do": "press",
+    "path": "ModalWindow.ModalResponseButton"
+  },
+  {
+    "do": "press",
+    "path": "ControlPanelWindow.ControlPanel.TurnButton"
+  },
+  {
+    "do": "wait",
+    "ms": 800
+  },
+  {
+    "do": "press",
+    "path": "SciAdvanceScreen.Background.BackButton"
+  },
+  {
+    "do": "press",
+    "path": "BattleViewWindow.ExitButton"
+  },
+  {
+    "do": "press",
+    "path": "ModalWindow.ModalResponseButton"
+  },
+  {
+    "do": "press",
+    "path": "ControlPanelWindow.ControlPanel.TurnButton"
+  },
+  {
+    "do": "wait",
+    "ms": 800
+  },
+  {
+    "do": "press",
+    "path": "SciAdvanceScreen.Background.BackButton"
+  },
+  {
+    "do": "press",
+    "path": "BattleViewWindow.ExitButton"
+  },
+  {
+    "do": "press",
+    "path": "ModalWindow.ModalResponseButton"
+  },
+  {
+    "do": "press",
+    "path": "ControlPanelWindow.ControlPanel.TurnButton"
+  },
+  {
+    "do": "wait",
+    "ms": 800
+  },
+  {
+    "do": "press",
+    "path": "SciAdvanceScreen.Background.BackButton"
+  },
+  {
+    "do": "press",
+    "path": "BattleViewWindow.ExitButton"
+  },
+  {
+    "do": "press",
+    "path": "ModalWindow.ModalResponseButton"
+  },
+  {
+    "do": "press",
+    "path": "ControlPanelWindow.ControlPanel.TurnButton"
+  },
+  {
+    "do": "wait",
+    "ms": 800
+  },
+  {
+    "do": "press",
+    "path": "SciAdvanceScreen.Background.BackButton"
+  },
+  {
+    "do": "press",
+    "path": "BattleViewWindow.ExitButton"
+  },
+  {
+    "do": "press",
+    "path": "ModalWindow.ModalResponseButton"
+  },
+  {
+    "do": "press",
+    "path": "ControlPanelWindow.ControlPanel.TurnButton"
+  },
+  {
+    "do": "wait",
+    "ms": 800
+  },
+  {
+    "do": "press",
+    "path": "SciAdvanceScreen.Background.BackButton"
+  },
+  {
+    "do": "press",
+    "path": "BattleViewWindow.ExitButton"
+  },
+  {
+    "do": "press",
+    "path": "ModalWindow.ModalResponseButton"
+  },
+  {
+    "do": "press",
+    "path": "DipWizard.ViewButtons.RejectButton"
+  },
+  {
+    "do": "press",
+    "path": "ControlPanelWindow.ControlPanel.TurnButton"
+  },
+  {
+    "do": "wait",
+    "ms": 800
+  },
+  {
+    "do": "press",
+    "path": "SciAdvanceScreen.Background.BackButton"
+  },
+  {
+    "do": "press",
+    "path": "BattleViewWindow.ExitButton"
+  },
+  {
+    "do": "press",
+    "path": "ModalWindow.ModalResponseButton"
+  },
+  {
+    "do": "press",
+    "path": "ControlPanelWindow.ControlPanel.TurnButton"
+  },
+  {
+    "do": "wait",
+    "ms": 800
+  },
+  {
+    "do": "press",
+    "path": "SciAdvanceScreen.Background.BackButton"
+  },
+  {
+    "do": "press",
+    "path": "BattleViewWindow.ExitButton"
+  },
+  {
+    "do": "press",
+    "path": "ModalWindow.ModalResponseButton"
+  },
+  {
+    "do": "press",
+    "path": "ControlPanelWindow.ControlPanel.TurnButton"
+  },
+  {
+    "do": "wait",
+    "ms": 800
+  },
+  {
+    "do": "press",
+    "path": "SciAdvanceScreen.Background.BackButton"
+  },
+  {
+    "do": "press",
+    "path": "BattleViewWindow.ExitButton"
+  },
+  {
+    "do": "press",
+    "path": "ModalWindow.ModalResponseButton"
+  },
+  {
+    "do": "press",
+    "path": "ControlPanelWindow.ControlPanel.TurnButton"
+  },
+  {
+    "do": "wait",
+    "ms": 800
+  },
+  {
+    "do": "press",
+    "path": "SciAdvanceScreen.Background.BackButton"
+  },
+  {
+    "do": "press",
+    "path": "BattleViewWindow.ExitButton"
+  },
+  {
+    "do": "press",
+    "path": "ModalWindow.ModalResponseButton"
+  },
+  {
+    "do": "press",
+    "path": "ControlPanelWindow.ControlPanel.TurnButton"
+  },
+  {
+    "do": "wait",
+    "ms": 800
+  },
+  {
+    "do": "press",
+    "path": "SciAdvanceScreen.Background.BackButton"
+  },
+  {
+    "do": "press",
+    "path": "BattleViewWindow.ExitButton"
+  },
+  {
+    "do": "press",
+    "path": "ModalWindow.ModalResponseButton"
+  },
+  {
+    "do": "press",
+    "path": "ControlPanelWindow.ControlPanel.TurnButton"
+  },
+  {
+    "do": "wait",
+    "ms": 800
+  },
+  {
+    "do": "press",
+    "path": "SciAdvanceScreen.Background.BackButton"
+  },
+  {
+    "do": "press",
+    "path": "BattleViewWindow.ExitButton"
+  },
+  {
+    "do": "press",
+    "path": "ModalWindow.ModalResponseButton"
+  },
+  {
+    "do": "press",
+    "path": "ControlPanelWindow.ControlPanel.TurnButton"
+  },
+  {
+    "do": "wait",
+    "ms": 800
+  },
+  {
+    "do": "press",
+    "path": "SciAdvanceScreen.Background.BackButton"
+  },
+  {
+    "do": "press",
+    "path": "BattleViewWindow.ExitButton"
+  },
+  {
+    "do": "press",
+    "path": "ModalWindow.ModalResponseButton"
+  },
+  {
+    "do": "press",
+    "path": "ControlPanelWindow.ControlPanel.TurnButton"
+  },
+  {
+    "do": "wait",
+    "ms": 800
+  },
+  {
+    "do": "press",
+    "path": "SciAdvanceScreen.Background.BackButton"
+  },
+  {
+    "do": "press",
+    "path": "BattleViewWindow.ExitButton"
+  },
+  {
+    "do": "press",
+    "path": "ModalWindow.ModalResponseButton"
+  },
+  {
+    "do": "press",
+    "path": "ControlPanelWindow.ControlPanel.TurnButton"
+  },
+  {
+    "do": "wait",
+    "ms": 800
+  },
+  {
+    "do": "press",
+    "path": "SciAdvanceScreen.Background.BackButton"
+  },
+  {
+    "do": "press",
+    "path": "BattleViewWindow.ExitButton"
+  },
+  {
+    "do": "press",
+    "path": "ModalWindow.ModalResponseButton"
+  },
+  {
+    "do": "press",
+    "path": "ControlPanelWindow.ControlPanel.TurnButton"
+  },
+  {
+    "do": "wait",
+    "ms": 800
+  },
+  {
+    "do": "press",
+    "path": "SciAdvanceScreen.Background.BackButton"
+  },
+  {
+    "do": "press",
+    "path": "BattleViewWindow.ExitButton"
+  },
+  {
+    "do": "press",
+    "path": "ModalWindow.ModalResponseButton"
+  },
+  {
+    "do": "press",
+    "path": "DipWizard.ViewButtons.RejectButton"
+  },
+  {
+    "do": "press",
+    "path": "ControlPanelWindow.ControlPanel.TurnButton"
+  },
+  {
+    "do": "wait",
+    "ms": 800
+  },
+  {
+    "do": "press",
+    "path": "SciAdvanceScreen.Background.BackButton"
+  },
+  {
+    "do": "press",
+    "path": "BattleViewWindow.ExitButton"
+  },
+  {
+    "do": "press",
+    "path": "ModalWindow.ModalResponseButton"
+  },
+  {
+    "do": "press",
+    "path": "ControlPanelWindow.ControlPanel.TurnButton"
+  },
+  {
+    "do": "wait",
+    "ms": 800
+  },
+  {
+    "do": "press",
+    "path": "SciAdvanceScreen.Background.BackButton"
+  },
+  {
+    "do": "press",
+    "path": "BattleViewWindow.ExitButton"
+  },
+  {
+    "do": "press",
+    "path": "ModalWindow.ModalResponseButton"
+  },
+  {
+    "do": "press",
+    "path": "ControlPanelWindow.ControlPanel.TurnButton"
+  },
+  {
+    "do": "wait",
+    "ms": 800
+  },
+  {
+    "do": "press",
+    "path": "SciAdvanceScreen.Background.BackButton"
+  },
+  {
+    "do": "press",
+    "path": "BattleViewWindow.ExitButton"
+  },
+  {
+    "do": "press",
+    "path": "ModalWindow.ModalResponseButton"
+  },
+  {
+    "do": "press",
+    "path": "ControlPanelWindow.ControlPanel.TurnButton"
+  },
+  {
+    "do": "wait",
+    "ms": 800
+  },
+  {
+    "do": "press",
+    "path": "SciAdvanceScreen.Background.BackButton"
+  },
+  {
+    "do": "press",
+    "path": "BattleViewWindow.ExitButton"
+  },
+  {
+    "do": "press",
+    "path": "ModalWindow.ModalResponseButton"
+  },
+  {
+    "do": "press",
+    "path": "ControlPanelWindow.ControlPanel.TurnButton"
+  },
+  {
+    "do": "wait",
+    "ms": 800
+  },
+  {
+    "do": "press",
+    "path": "SciAdvanceScreen.Background.BackButton"
+  },
+  {
+    "do": "press",
+    "path": "BattleViewWindow.ExitButton"
+  },
+  {
+    "do": "press",
+    "path": "ModalWindow.ModalResponseButton"
+  },
+  {
+    "do": "press",
+    "path": "ControlPanelWindow.ControlPanel.TurnButton"
+  },
+  {
+    "do": "wait",
+    "ms": 800
+  },
+  {
+    "do": "press",
+    "path": "SciAdvanceScreen.Background.BackButton"
+  },
+  {
+    "do": "press",
+    "path": "BattleViewWindow.ExitButton"
+  },
+  {
+    "do": "press",
+    "path": "ModalWindow.ModalResponseButton"
+  },
+  {
+    "do": "press",
+    "path": "ControlPanelWindow.ControlPanel.TurnButton"
+  },
+  {
+    "do": "wait",
+    "ms": 800
+  },
+  {
+    "do": "press",
+    "path": "SciAdvanceScreen.Background.BackButton"
+  },
+  {
+    "do": "press",
+    "path": "BattleViewWindow.ExitButton"
+  },
+  {
+    "do": "press",
+    "path": "ModalWindow.ModalResponseButton"
+  },
+  {
+    "do": "press",
+    "path": "ControlPanelWindow.ControlPanel.TurnButton"
+  },
+  {
+    "do": "wait",
+    "ms": 800
+  },
+  {
+    "do": "press",
+    "path": "SciAdvanceScreen.Background.BackButton"
+  },
+  {
+    "do": "press",
+    "path": "BattleViewWindow.ExitButton"
+  },
+  {
+    "do": "press",
+    "path": "ModalWindow.ModalResponseButton"
+  },
+  {
+    "do": "press",
+    "path": "ControlPanelWindow.ControlPanel.TurnButton"
+  },
+  {
+    "do": "wait",
+    "ms": 800
+  },
+  {
+    "do": "press",
+    "path": "SciAdvanceScreen.Background.BackButton"
+  },
+  {
+    "do": "press",
+    "path": "BattleViewWindow.ExitButton"
+  },
+  {
+    "do": "press",
+    "path": "ModalWindow.ModalResponseButton"
+  },
+  {
+    "do": "press",
+    "path": "ControlPanelWindow.ControlPanel.TurnButton"
+  },
+  {
+    "do": "wait",
+    "ms": 800
+  },
+  {
+    "do": "press",
+    "path": "SciAdvanceScreen.Background.BackButton"
+  },
+  {
+    "do": "press",
+    "path": "BattleViewWindow.ExitButton"
+  },
+  {
+    "do": "press",
+    "path": "ModalWindow.ModalResponseButton"
+  },
+  {
+    "do": "press",
+    "path": "DipWizard.ViewButtons.RejectButton"
+  },
+  {
+    "do": "press",
+    "path": "ControlPanelWindow.ControlPanel.TurnButton"
+  },
+  {
+    "do": "wait",
+    "ms": 800
+  },
+  {
+    "do": "press",
+    "path": "SciAdvanceScreen.Background.BackButton"
+  },
+  {
+    "do": "press",
+    "path": "BattleViewWindow.ExitButton"
+  },
+  {
+    "do": "press",
+    "path": "ModalWindow.ModalResponseButton"
+  },
+  {
+    "do": "press",
+    "path": "ControlPanelWindow.ControlPanel.TurnButton"
+  },
+  {
+    "do": "wait",
+    "ms": 800
+  },
+  {
+    "do": "press",
+    "path": "SciAdvanceScreen.Background.BackButton"
+  },
+  {
+    "do": "press",
+    "path": "BattleViewWindow.ExitButton"
+  },
+  {
+    "do": "press",
+    "path": "ModalWindow.ModalResponseButton"
+  },
+  {
+    "do": "press",
+    "path": "ControlPanelWindow.ControlPanel.TurnButton"
+  },
+  {
+    "do": "wait",
+    "ms": 800
+  },
+  {
+    "do": "press",
+    "path": "SciAdvanceScreen.Background.BackButton"
+  },
+  {
+    "do": "press",
+    "path": "BattleViewWindow.ExitButton"
+  },
+  {
+    "do": "press",
+    "path": "ModalWindow.ModalResponseButton"
+  },
+  {
+    "do": "press",
+    "path": "ControlPanelWindow.ControlPanel.TurnButton"
+  },
+  {
+    "do": "wait",
+    "ms": 800
+  },
+  {
+    "do": "press",
+    "path": "SciAdvanceScreen.Background.BackButton"
+  },
+  {
+    "do": "press",
+    "path": "BattleViewWindow.ExitButton"
+  },
+  {
+    "do": "press",
+    "path": "ModalWindow.ModalResponseButton"
+  },
+  {
+    "do": "press",
+    "path": "ControlPanelWindow.ControlPanel.TurnButton"
+  },
+  {
+    "do": "wait",
+    "ms": 800
+  },
+  {
+    "do": "press",
+    "path": "SciAdvanceScreen.Background.BackButton"
+  },
+  {
+    "do": "press",
+    "path": "BattleViewWindow.ExitButton"
+  },
+  {
+    "do": "press",
+    "path": "ModalWindow.ModalResponseButton"
+  },
+  {
+    "do": "press",
+    "path": "ControlPanelWindow.ControlPanel.TurnButton"
+  },
+  {
+    "do": "wait",
+    "ms": 800
+  },
+  {
+    "do": "press",
+    "path": "SciAdvanceScreen.Background.BackButton"
+  },
+  {
+    "do": "press",
+    "path": "BattleViewWindow.ExitButton"
+  },
+  {
+    "do": "press",
+    "path": "ModalWindow.ModalResponseButton"
+  },
+  {
+    "do": "press",
+    "path": "ControlPanelWindow.ControlPanel.TurnButton"
+  },
+  {
+    "do": "wait",
+    "ms": 800
+  },
+  {
+    "do": "press",
+    "path": "SciAdvanceScreen.Background.BackButton"
+  },
+  {
+    "do": "press",
+    "path": "BattleViewWindow.ExitButton"
+  },
+  {
+    "do": "press",
+    "path": "ModalWindow.ModalResponseButton"
+  },
+  {
+    "do": "press",
+    "path": "ControlPanelWindow.ControlPanel.TurnButton"
+  },
+  {
+    "do": "wait",
+    "ms": 800
+  },
+  {
+    "do": "press",
+    "path": "SciAdvanceScreen.Background.BackButton"
+  },
+  {
+    "do": "press",
+    "path": "BattleViewWindow.ExitButton"
+  },
+  {
+    "do": "press",
+    "path": "ModalWindow.ModalResponseButton"
+  },
+  {
+    "do": "press",
+    "path": "ControlPanelWindow.ControlPanel.TurnButton"
+  },
+  {
+    "do": "wait",
+    "ms": 800
+  },
+  {
+    "do": "press",
+    "path": "SciAdvanceScreen.Background.BackButton"
+  },
+  {
+    "do": "press",
+    "path": "BattleViewWindow.ExitButton"
+  },
+  {
+    "do": "press",
+    "path": "ModalWindow.ModalResponseButton"
+  },
+  {
+    "do": "press",
+    "path": "ControlPanelWindow.ControlPanel.TurnButton"
+  },
+  {
+    "do": "wait",
+    "ms": 800
+  },
+  {
+    "do": "press",
+    "path": "SciAdvanceScreen.Background.BackButton"
+  },
+  {
+    "do": "press",
+    "path": "BattleViewWindow.ExitButton"
+  },
+  {
+    "do": "press",
+    "path": "ModalWindow.ModalResponseButton"
+  },
+  {
+    "do": "press",
+    "path": "DipWizard.ViewButtons.RejectButton"
+  },
+  {
+    "do": "press",
+    "path": "ControlPanelWindow.ControlPanel.TurnButton"
+  },
+  {
+    "do": "wait",
+    "ms": 800
+  },
+  {
+    "do": "press",
+    "path": "SciAdvanceScreen.Background.BackButton"
+  },
+  {
+    "do": "press",
+    "path": "BattleViewWindow.ExitButton"
+  },
+  {
+    "do": "press",
+    "path": "ModalWindow.ModalResponseButton"
+  },
+  {
+    "do": "press",
+    "path": "ControlPanelWindow.ControlPanel.TurnButton"
+  },
+  {
+    "do": "wait",
+    "ms": 800
+  },
+  {
+    "do": "press",
+    "path": "SciAdvanceScreen.Background.BackButton"
+  },
+  {
+    "do": "press",
+    "path": "BattleViewWindow.ExitButton"
+  },
+  {
+    "do": "press",
+    "path": "ModalWindow.ModalResponseButton"
+  },
+  {
+    "do": "press",
+    "path": "ControlPanelWindow.ControlPanel.TurnButton"
+  },
+  {
+    "do": "wait",
+    "ms": 800
+  },
+  {
+    "do": "press",
+    "path": "SciAdvanceScreen.Background.BackButton"
+  },
+  {
+    "do": "press",
+    "path": "BattleViewWindow.ExitButton"
+  },
+  {
+    "do": "press",
+    "path": "ModalWindow.ModalResponseButton"
+  },
+  {
+    "do": "press",
+    "path": "ControlPanelWindow.ControlPanel.TurnButton"
+  },
+  {
+    "do": "wait",
+    "ms": 800
+  },
+  {
+    "do": "press",
+    "path": "SciAdvanceScreen.Background.BackButton"
+  },
+  {
+    "do": "press",
+    "path": "BattleViewWindow.ExitButton"
+  },
+  {
+    "do": "press",
+    "path": "ModalWindow.ModalResponseButton"
+  },
+  {
+    "do": "press",
+    "path": "ControlPanelWindow.ControlPanel.TurnButton"
+  },
+  {
+    "do": "wait",
+    "ms": 800
+  },
+  {
+    "do": "press",
+    "path": "SciAdvanceScreen.Background.BackButton"
+  },
+  {
+    "do": "press",
+    "path": "BattleViewWindow.ExitButton"
+  },
+  {
+    "do": "press",
+    "path": "ModalWindow.ModalResponseButton"
+  },
+  {
+    "do": "press",
+    "path": "ControlPanelWindow.ControlPanel.TurnButton"
+  },
+  {
+    "do": "wait",
+    "ms": 800
+  },
+  {
+    "do": "press",
+    "path": "SciAdvanceScreen.Background.BackButton"
+  },
+  {
+    "do": "press",
+    "path": "BattleViewWindow.ExitButton"
+  },
+  {
+    "do": "press",
+    "path": "ModalWindow.ModalResponseButton"
+  },
+  {
+    "do": "press",
+    "path": "ControlPanelWindow.ControlPanel.TurnButton"
+  },
+  {
+    "do": "wait",
+    "ms": 800
+  },
+  {
+    "do": "press",
+    "path": "SciAdvanceScreen.Background.BackButton"
+  },
+  {
+    "do": "press",
+    "path": "BattleViewWindow.ExitButton"
+  },
+  {
+    "do": "press",
+    "path": "ModalWindow.ModalResponseButton"
+  },
+  {
+    "do": "press",
+    "path": "ControlPanelWindow.ControlPanel.TurnButton"
+  },
+  {
+    "do": "wait",
+    "ms": 800
+  },
+  {
+    "do": "press",
+    "path": "SciAdvanceScreen.Background.BackButton"
+  },
+  {
+    "do": "press",
+    "path": "BattleViewWindow.ExitButton"
+  },
+  {
+    "do": "press",
+    "path": "ModalWindow.ModalResponseButton"
+  },
+  {
+    "do": "press",
+    "path": "ControlPanelWindow.ControlPanel.TurnButton"
+  },
+  {
+    "do": "wait",
+    "ms": 800
+  },
+  {
+    "do": "press",
+    "path": "SciAdvanceScreen.Background.BackButton"
+  },
+  {
+    "do": "press",
+    "path": "BattleViewWindow.ExitButton"
+  },
+  {
+    "do": "press",
+    "path": "ModalWindow.ModalResponseButton"
+  },
+  {
+    "do": "press",
+    "path": "ControlPanelWindow.ControlPanel.TurnButton"
+  },
+  {
+    "do": "wait",
+    "ms": 800
+  },
+  {
+    "do": "press",
+    "path": "SciAdvanceScreen.Background.BackButton"
+  },
+  {
+    "do": "press",
+    "path": "BattleViewWindow.ExitButton"
+  },
+  {
+    "do": "press",
+    "path": "ModalWindow.ModalResponseButton"
+  },
+  {
+    "do": "press",
+    "path": "DipWizard.ViewButtons.RejectButton"
+  },
+  {
+    "do": "press",
+    "path": "ControlPanelWindow.ControlPanel.TurnButton"
+  },
+  {
+    "do": "wait",
+    "ms": 800
+  },
+  {
+    "do": "press",
+    "path": "SciAdvanceScreen.Background.BackButton"
+  },
+  {
+    "do": "press",
+    "path": "BattleViewWindow.ExitButton"
+  },
+  {
+    "do": "press",
+    "path": "ModalWindow.ModalResponseButton"
+  },
+  {
+    "do": "press",
+    "path": "ControlPanelWindow.ControlPanel.TurnButton"
+  },
+  {
+    "do": "wait",
+    "ms": 800
+  },
+  {
+    "do": "press",
+    "path": "SciAdvanceScreen.Background.BackButton"
+  },
+  {
+    "do": "press",
+    "path": "BattleViewWindow.ExitButton"
+  },
+  {
+    "do": "press",
+    "path": "ModalWindow.ModalResponseButton"
+  },
+  {
+    "do": "press",
+    "path": "ControlPanelWindow.ControlPanel.TurnButton"
+  },
+  {
+    "do": "wait",
+    "ms": 800
+  },
+  {
+    "do": "press",
+    "path": "SciAdvanceScreen.Background.BackButton"
+  },
+  {
+    "do": "press",
+    "path": "BattleViewWindow.ExitButton"
+  },
+  {
+    "do": "press",
+    "path": "ModalWindow.ModalResponseButton"
+  },
+  {
+    "do": "press",
+    "path": "ControlPanelWindow.ControlPanel.TurnButton"
+  },
+  {
+    "do": "wait",
+    "ms": 800
+  },
+  {
+    "do": "press",
+    "path": "SciAdvanceScreen.Background.BackButton"
+  },
+  {
+    "do": "press",
+    "path": "BattleViewWindow.ExitButton"
+  },
+  {
+    "do": "press",
+    "path": "ModalWindow.ModalResponseButton"
+  },
+  {
+    "do": "press",
+    "path": "ControlPanelWindow.ControlPanel.TurnButton"
+  },
+  {
+    "do": "wait",
+    "ms": 800
+  },
+  {
+    "do": "press",
+    "path": "SciAdvanceScreen.Background.BackButton"
+  },
+  {
+    "do": "press",
+    "path": "BattleViewWindow.ExitButton"
+  },
+  {
+    "do": "press",
+    "path": "ModalWindow.ModalResponseButton"
+  },
+  {
+    "do": "press",
+    "path": "ControlPanelWindow.ControlPanel.TurnButton"
+  },
+  {
+    "do": "wait",
+    "ms": 800
+  },
+  {
+    "do": "press",
+    "path": "SciAdvanceScreen.Background.BackButton"
+  },
+  {
+    "do": "press",
+    "path": "BattleViewWindow.ExitButton"
+  },
+  {
+    "do": "press",
+    "path": "ModalWindow.ModalResponseButton"
+  },
+  {
+    "do": "press",
+    "path": "ControlPanelWindow.ControlPanel.TurnButton"
+  },
+  {
+    "do": "wait",
+    "ms": 800
+  },
+  {
+    "do": "press",
+    "path": "SciAdvanceScreen.Background.BackButton"
+  },
+  {
+    "do": "press",
+    "path": "BattleViewWindow.ExitButton"
+  },
+  {
+    "do": "press",
+    "path": "ModalWindow.ModalResponseButton"
+  },
+  {
+    "do": "press",
+    "path": "ControlPanelWindow.ControlPanel.TurnButton"
+  },
+  {
+    "do": "wait",
+    "ms": 800
+  },
+  {
+    "do": "press",
+    "path": "SciAdvanceScreen.Background.BackButton"
+  },
+  {
+    "do": "press",
+    "path": "BattleViewWindow.ExitButton"
+  },
+  {
+    "do": "press",
+    "path": "ModalWindow.ModalResponseButton"
+  },
+  {
+    "do": "press",
+    "path": "ControlPanelWindow.ControlPanel.TurnButton"
+  },
+  {
+    "do": "wait",
+    "ms": 800
+  },
+  {
+    "do": "press",
+    "path": "SciAdvanceScreen.Background.BackButton"
+  },
+  {
+    "do": "press",
+    "path": "BattleViewWindow.ExitButton"
+  },
+  {
+    "do": "press",
+    "path": "ModalWindow.ModalResponseButton"
+  },
+  {
+    "do": "press",
+    "path": "ControlPanelWindow.ControlPanel.TurnButton"
+  },
+  {
+    "do": "wait",
+    "ms": 800
+  },
+  {
+    "do": "press",
+    "path": "SciAdvanceScreen.Background.BackButton"
+  },
+  {
+    "do": "press",
+    "path": "BattleViewWindow.ExitButton"
+  },
+  {
+    "do": "press",
+    "path": "ModalWindow.ModalResponseButton"
+  },
+  {
+    "do": "press",
+    "path": "DipWizard.ViewButtons.RejectButton"
+  },
+  {
+    "do": "press",
+    "path": "ControlPanelWindow.ControlPanel.TurnButton"
+  },
+  {
+    "do": "wait",
+    "ms": 800
+  },
+  {
+    "do": "press",
+    "path": "SciAdvanceScreen.Background.BackButton"
+  },
+  {
+    "do": "press",
+    "path": "BattleViewWindow.ExitButton"
+  },
+  {
+    "do": "press",
+    "path": "ModalWindow.ModalResponseButton"
+  },
+  {
+    "do": "press",
+    "path": "ControlPanelWindow.ControlPanel.TurnButton"
+  },
+  {
+    "do": "wait",
+    "ms": 800
+  },
+  {
+    "do": "press",
+    "path": "SciAdvanceScreen.Background.BackButton"
+  },
+  {
+    "do": "press",
+    "path": "BattleViewWindow.ExitButton"
+  },
+  {
+    "do": "press",
+    "path": "ModalWindow.ModalResponseButton"
+  },
+  {
+    "do": "press",
+    "path": "ControlPanelWindow.ControlPanel.TurnButton"
+  },
+  {
+    "do": "wait",
+    "ms": 800
+  },
+  {
+    "do": "press",
+    "path": "SciAdvanceScreen.Background.BackButton"
+  },
+  {
+    "do": "press",
+    "path": "BattleViewWindow.ExitButton"
+  },
+  {
+    "do": "press",
+    "path": "ModalWindow.ModalResponseButton"
+  },
+  {
+    "do": "press",
+    "path": "ControlPanelWindow.ControlPanel.TurnButton"
+  },
+  {
+    "do": "wait",
+    "ms": 800
+  },
+  {
+    "do": "press",
+    "path": "SciAdvanceScreen.Background.BackButton"
+  },
+  {
+    "do": "press",
+    "path": "BattleViewWindow.ExitButton"
+  },
+  {
+    "do": "press",
+    "path": "ModalWindow.ModalResponseButton"
+  },
+  {
+    "do": "press",
+    "path": "ControlPanelWindow.ControlPanel.TurnButton"
+  },
+  {
+    "do": "wait",
+    "ms": 800
+  },
+  {
+    "do": "press",
+    "path": "SciAdvanceScreen.Background.BackButton"
+  },
+  {
+    "do": "press",
+    "path": "BattleViewWindow.ExitButton"
+  },
+  {
+    "do": "press",
+    "path": "ModalWindow.ModalResponseButton"
+  },
+  {
+    "do": "press",
+    "path": "ControlPanelWindow.ControlPanel.TurnButton"
+  },
+  {
+    "do": "wait",
+    "ms": 800
+  },
+  {
+    "do": "press",
+    "path": "SciAdvanceScreen.Background.BackButton"
+  },
+  {
+    "do": "press",
+    "path": "BattleViewWindow.ExitButton"
+  },
+  {
+    "do": "press",
+    "path": "ModalWindow.ModalResponseButton"
+  },
+  {
+    "do": "press",
+    "path": "ControlPanelWindow.ControlPanel.TurnButton"
+  },
+  {
+    "do": "wait",
+    "ms": 800
+  },
+  {
+    "do": "press",
+    "path": "SciAdvanceScreen.Background.BackButton"
+  },
+  {
+    "do": "press",
+    "path": "BattleViewWindow.ExitButton"
+  },
+  {
+    "do": "press",
+    "path": "ModalWindow.ModalResponseButton"
+  },
+  {
+    "do": "press",
+    "path": "ControlPanelWindow.ControlPanel.TurnButton"
+  },
+  {
+    "do": "wait",
+    "ms": 800
+  },
+  {
+    "do": "press",
+    "path": "SciAdvanceScreen.Background.BackButton"
+  },
+  {
+    "do": "press",
+    "path": "BattleViewWindow.ExitButton"
+  },
+  {
+    "do": "press",
+    "path": "ModalWindow.ModalResponseButton"
+  },
+  {
+    "do": "press",
+    "path": "ControlPanelWindow.ControlPanel.TurnButton"
+  },
+  {
+    "do": "wait",
+    "ms": 800
+  },
+  {
+    "do": "press",
+    "path": "SciAdvanceScreen.Background.BackButton"
+  },
+  {
+    "do": "press",
+    "path": "BattleViewWindow.ExitButton"
+  },
+  {
+    "do": "press",
+    "path": "ModalWindow.ModalResponseButton"
+  },
+  {
+    "do": "press",
+    "path": "ControlPanelWindow.ControlPanel.TurnButton"
+  },
+  {
+    "do": "wait",
+    "ms": 800
+  },
+  {
+    "do": "press",
+    "path": "SciAdvanceScreen.Background.BackButton"
+  },
+  {
+    "do": "press",
+    "path": "BattleViewWindow.ExitButton"
+  },
+  {
+    "do": "press",
+    "path": "ModalWindow.ModalResponseButton"
+  },
+  {
+    "do": "press",
+    "path": "DipWizard.ViewButtons.RejectButton"
+  },
+  {
+    "do": "press",
+    "path": "ControlPanelWindow.ControlPanel.TurnButton"
+  },
+  {
+    "do": "wait",
+    "ms": 800
+  },
+  {
+    "do": "press",
+    "path": "SciAdvanceScreen.Background.BackButton"
+  },
+  {
+    "do": "press",
+    "path": "BattleViewWindow.ExitButton"
+  },
+  {
+    "do": "press",
+    "path": "ModalWindow.ModalResponseButton"
+  },
+  {
+    "do": "press",
+    "path": "ControlPanelWindow.ControlPanel.TurnButton"
+  },
+  {
+    "do": "wait",
+    "ms": 800
+  },
+  {
+    "do": "press",
+    "path": "SciAdvanceScreen.Background.BackButton"
+  },
+  {
+    "do": "press",
+    "path": "BattleViewWindow.ExitButton"
+  },
+  {
+    "do": "press",
+    "path": "ModalWindow.ModalResponseButton"
+  },
+  {
+    "do": "press",
+    "path": "ControlPanelWindow.ControlPanel.TurnButton"
+  },
+  {
+    "do": "wait",
+    "ms": 800
+  },
+  {
+    "do": "press",
+    "path": "SciAdvanceScreen.Background.BackButton"
+  },
+  {
+    "do": "press",
+    "path": "BattleViewWindow.ExitButton"
+  },
+  {
+    "do": "press",
+    "path": "ModalWindow.ModalResponseButton"
+  },
+  {
+    "do": "press",
+    "path": "ControlPanelWindow.ControlPanel.TurnButton"
+  },
+  {
+    "do": "wait",
+    "ms": 800
+  },
+  {
+    "do": "press",
+    "path": "SciAdvanceScreen.Background.BackButton"
+  },
+  {
+    "do": "press",
+    "path": "BattleViewWindow.ExitButton"
+  },
+  {
+    "do": "press",
+    "path": "ModalWindow.ModalResponseButton"
+  },
+  {
+    "do": "press",
+    "path": "ControlPanelWindow.ControlPanel.TurnButton"
+  },
+  {
+    "do": "wait",
+    "ms": 800
+  },
+  {
+    "do": "press",
+    "path": "SciAdvanceScreen.Background.BackButton"
+  },
+  {
+    "do": "press",
+    "path": "BattleViewWindow.ExitButton"
+  },
+  {
+    "do": "press",
+    "path": "ModalWindow.ModalResponseButton"
+  },
+  {
+    "do": "press",
+    "path": "ControlPanelWindow.ControlPanel.TurnButton"
+  },
+  {
+    "do": "wait",
+    "ms": 800
+  },
+  {
+    "do": "press",
+    "path": "SciAdvanceScreen.Background.BackButton"
+  },
+  {
+    "do": "press",
+    "path": "BattleViewWindow.ExitButton"
+  },
+  {
+    "do": "press",
+    "path": "ModalWindow.ModalResponseButton"
+  },
+  {
+    "do": "press",
+    "path": "ControlPanelWindow.ControlPanel.TurnButton"
+  },
+  {
+    "do": "wait",
+    "ms": 800
+  },
+  {
+    "do": "press",
+    "path": "SciAdvanceScreen.Background.BackButton"
+  },
+  {
+    "do": "press",
+    "path": "BattleViewWindow.ExitButton"
+  },
+  {
+    "do": "press",
+    "path": "ModalWindow.ModalResponseButton"
+  },
+  {
+    "do": "press",
+    "path": "ControlPanelWindow.ControlPanel.TurnButton"
+  },
+  {
+    "do": "wait",
+    "ms": 800
+  },
+  {
+    "do": "press",
+    "path": "SciAdvanceScreen.Background.BackButton"
+  },
+  {
+    "do": "press",
+    "path": "BattleViewWindow.ExitButton"
+  },
+  {
+    "do": "press",
+    "path": "ModalWindow.ModalResponseButton"
+  },
+  {
+    "do": "press",
+    "path": "ControlPanelWindow.ControlPanel.TurnButton"
+  },
+  {
+    "do": "wait",
+    "ms": 800
+  },
+  {
+    "do": "press",
+    "path": "SciAdvanceScreen.Background.BackButton"
+  },
+  {
+    "do": "press",
+    "path": "BattleViewWindow.ExitButton"
+  },
+  {
+    "do": "press",
+    "path": "ModalWindow.ModalResponseButton"
+  },
+  {
+    "do": "press",
+    "path": "ControlPanelWindow.ControlPanel.TurnButton"
+  },
+  {
+    "do": "wait",
+    "ms": 800
+  },
+  {
+    "do": "press",
+    "path": "SciAdvanceScreen.Background.BackButton"
+  },
+  {
+    "do": "press",
+    "path": "BattleViewWindow.ExitButton"
+  },
+  {
+    "do": "press",
+    "path": "ModalWindow.ModalResponseButton"
+  },
+  {
+    "do": "press",
+    "path": "DipWizard.ViewButtons.RejectButton"
+  },
+  {
+    "do": "press",
+    "path": "ControlPanelWindow.ControlPanel.TurnButton"
+  },
+  {
+    "do": "wait",
+    "ms": 800
+  },
+  {
+    "do": "press",
+    "path": "SciAdvanceScreen.Background.BackButton"
+  },
+  {
+    "do": "press",
+    "path": "BattleViewWindow.ExitButton"
+  },
+  {
+    "do": "press",
+    "path": "ModalWindow.ModalResponseButton"
+  },
+  {
+    "do": "press",
+    "path": "ControlPanelWindow.ControlPanel.TurnButton"
+  },
+  {
+    "do": "wait",
+    "ms": 800
+  },
+  {
+    "do": "press",
+    "path": "SciAdvanceScreen.Background.BackButton"
+  },
+  {
+    "do": "press",
+    "path": "BattleViewWindow.ExitButton"
+  },
+  {
+    "do": "press",
+    "path": "ModalWindow.ModalResponseButton"
+  },
+  {
+    "do": "press",
+    "path": "ControlPanelWindow.ControlPanel.TurnButton"
+  },
+  {
+    "do": "wait",
+    "ms": 800
+  },
+  {
+    "do": "press",
+    "path": "SciAdvanceScreen.Background.BackButton"
+  },
+  {
+    "do": "press",
+    "path": "BattleViewWindow.ExitButton"
+  },
+  {
+    "do": "press",
+    "path": "ModalWindow.ModalResponseButton"
+  },
+  {
+    "do": "press",
+    "path": "ControlPanelWindow.ControlPanel.TurnButton"
+  },
+  {
+    "do": "wait",
+    "ms": 800
+  },
+  {
+    "do": "press",
+    "path": "SciAdvanceScreen.Background.BackButton"
+  },
+  {
+    "do": "press",
+    "path": "BattleViewWindow.ExitButton"
+  },
+  {
+    "do": "press",
+    "path": "ModalWindow.ModalResponseButton"
+  },
+  {
+    "do": "press",
+    "path": "ControlPanelWindow.ControlPanel.TurnButton"
+  },
+  {
+    "do": "wait",
+    "ms": 800
+  },
+  {
+    "do": "press",
+    "path": "SciAdvanceScreen.Background.BackButton"
+  },
+  {
+    "do": "press",
+    "path": "BattleViewWindow.ExitButton"
+  },
+  {
+    "do": "press",
+    "path": "ModalWindow.ModalResponseButton"
+  },
+  {
+    "do": "press",
+    "path": "ControlPanelWindow.ControlPanel.TurnButton"
+  },
+  {
+    "do": "wait",
+    "ms": 800
+  },
+  {
+    "do": "press",
+    "path": "SciAdvanceScreen.Background.BackButton"
+  },
+  {
+    "do": "press",
+    "path": "BattleViewWindow.ExitButton"
+  },
+  {
+    "do": "press",
+    "path": "ModalWindow.ModalResponseButton"
+  },
+  {
+    "do": "press",
+    "path": "ControlPanelWindow.ControlPanel.TurnButton"
+  },
+  {
+    "do": "wait",
+    "ms": 800
+  },
+  {
+    "do": "press",
+    "path": "SciAdvanceScreen.Background.BackButton"
+  },
+  {
+    "do": "press",
+    "path": "BattleViewWindow.ExitButton"
+  },
+  {
+    "do": "press",
+    "path": "ModalWindow.ModalResponseButton"
+  },
+  {
+    "do": "press",
+    "path": "ControlPanelWindow.ControlPanel.TurnButton"
+  },
+  {
+    "do": "wait",
+    "ms": 800
+  },
+  {
+    "do": "press",
+    "path": "SciAdvanceScreen.Background.BackButton"
+  },
+  {
+    "do": "press",
+    "path": "BattleViewWindow.ExitButton"
+  },
+  {
+    "do": "press",
+    "path": "ModalWindow.ModalResponseButton"
+  },
+  {
+    "do": "press",
+    "path": "ControlPanelWindow.ControlPanel.TurnButton"
+  },
+  {
+    "do": "wait",
+    "ms": 800
+  },
+  {
+    "do": "press",
+    "path": "SciAdvanceScreen.Background.BackButton"
+  },
+  {
+    "do": "press",
+    "path": "BattleViewWindow.ExitButton"
+  },
+  {
+    "do": "press",
+    "path": "ModalWindow.ModalResponseButton"
+  },
+  {
+    "do": "press",
+    "path": "ControlPanelWindow.ControlPanel.TurnButton"
+  },
+  {
+    "do": "wait",
+    "ms": 800
+  },
+  {
+    "do": "press",
+    "path": "SciAdvanceScreen.Background.BackButton"
+  },
+  {
+    "do": "press",
+    "path": "BattleViewWindow.ExitButton"
+  },
+  {
+    "do": "press",
+    "path": "ModalWindow.ModalResponseButton"
+  },
+  {
+    "do": "press",
+    "path": "DipWizard.ViewButtons.RejectButton"
+  },
+  {
+    "do": "press",
+    "path": "ControlPanelWindow.ControlPanel.TurnButton"
+  },
+  {
+    "do": "wait",
+    "ms": 800
+  },
+  {
+    "do": "press",
+    "path": "SciAdvanceScreen.Background.BackButton"
+  },
+  {
+    "do": "press",
+    "path": "BattleViewWindow.ExitButton"
+  },
+  {
+    "do": "press",
+    "path": "ModalWindow.ModalResponseButton"
+  },
+  {
+    "do": "press",
+    "path": "ControlPanelWindow.ControlPanel.TurnButton"
+  },
+  {
+    "do": "wait",
+    "ms": 800
+  },
+  {
+    "do": "press",
+    "path": "SciAdvanceScreen.Background.BackButton"
+  },
+  {
+    "do": "press",
+    "path": "BattleViewWindow.ExitButton"
+  },
+  {
+    "do": "press",
+    "path": "ModalWindow.ModalResponseButton"
+  },
+  {
+    "do": "press",
+    "path": "ControlPanelWindow.ControlPanel.TurnButton"
+  },
+  {
+    "do": "wait",
+    "ms": 800
+  },
+  {
+    "do": "press",
+    "path": "SciAdvanceScreen.Background.BackButton"
+  },
+  {
+    "do": "press",
+    "path": "BattleViewWindow.ExitButton"
+  },
+  {
+    "do": "press",
+    "path": "ModalWindow.ModalResponseButton"
+  },
+  {
+    "do": "press",
+    "path": "ControlPanelWindow.ControlPanel.TurnButton"
+  },
+  {
+    "do": "wait",
+    "ms": 800
+  },
+  {
+    "do": "press",
+    "path": "SciAdvanceScreen.Background.BackButton"
+  },
+  {
+    "do": "press",
+    "path": "BattleViewWindow.ExitButton"
+  },
+  {
+    "do": "press",
+    "path": "ModalWindow.ModalResponseButton"
+  },
+  {
+    "do": "press",
+    "path": "ControlPanelWindow.ControlPanel.TurnButton"
+  },
+  {
+    "do": "wait",
+    "ms": 800
+  },
+  {
+    "do": "press",
+    "path": "SciAdvanceScreen.Background.BackButton"
+  },
+  {
+    "do": "press",
+    "path": "BattleViewWindow.ExitButton"
+  },
+  {
+    "do": "press",
+    "path": "ModalWindow.ModalResponseButton"
+  },
+  {
+    "do": "press",
+    "path": "ControlPanelWindow.ControlPanel.TurnButton"
+  },
+  {
+    "do": "wait",
+    "ms": 800
+  },
+  {
+    "do": "press",
+    "path": "SciAdvanceScreen.Background.BackButton"
+  },
+  {
+    "do": "press",
+    "path": "BattleViewWindow.ExitButton"
+  },
+  {
+    "do": "press",
+    "path": "ModalWindow.ModalResponseButton"
+  },
+  {
+    "do": "press",
+    "path": "ControlPanelWindow.ControlPanel.TurnButton"
+  },
+  {
+    "do": "wait",
+    "ms": 800
+  },
+  {
+    "do": "press",
+    "path": "SciAdvanceScreen.Background.BackButton"
+  },
+  {
+    "do": "press",
+    "path": "BattleViewWindow.ExitButton"
+  },
+  {
+    "do": "press",
+    "path": "ModalWindow.ModalResponseButton"
+  },
+  {
+    "do": "press",
+    "path": "ControlPanelWindow.ControlPanel.TurnButton"
+  },
+  {
+    "do": "wait",
+    "ms": 800
+  },
+  {
+    "do": "press",
+    "path": "SciAdvanceScreen.Background.BackButton"
+  },
+  {
+    "do": "press",
+    "path": "BattleViewWindow.ExitButton"
+  },
+  {
+    "do": "press",
+    "path": "ModalWindow.ModalResponseButton"
+  },
+  {
+    "do": "press",
+    "path": "ControlPanelWindow.ControlPanel.TurnButton"
+  },
+  {
+    "do": "wait",
+    "ms": 800
+  },
+  {
+    "do": "press",
+    "path": "SciAdvanceScreen.Background.BackButton"
+  },
+  {
+    "do": "press",
+    "path": "BattleViewWindow.ExitButton"
+  },
+  {
+    "do": "press",
+    "path": "ModalWindow.ModalResponseButton"
+  },
+  {
+    "do": "press",
+    "path": "ControlPanelWindow.ControlPanel.TurnButton"
+  },
+  {
+    "do": "wait",
+    "ms": 800
+  },
+  {
+    "do": "press",
+    "path": "SciAdvanceScreen.Background.BackButton"
+  },
+  {
+    "do": "press",
+    "path": "BattleViewWindow.ExitButton"
+  },
+  {
+    "do": "press",
+    "path": "ModalWindow.ModalResponseButton"
+  },
+  {
+    "do": "press",
+    "path": "DipWizard.ViewButtons.RejectButton"
+  },
+  {
+    "do": "press",
+    "path": "ControlPanelWindow.ControlPanel.TurnButton"
+  },
+  {
+    "do": "wait",
+    "ms": 800
+  },
+  {
+    "do": "press",
+    "path": "SciAdvanceScreen.Background.BackButton"
+  },
+  {
+    "do": "press",
+    "path": "BattleViewWindow.ExitButton"
+  },
+  {
+    "do": "press",
+    "path": "ModalWindow.ModalResponseButton"
+  },
+  {
+    "do": "press",
+    "path": "ControlPanelWindow.ControlPanel.TurnButton"
+  },
+  {
+    "do": "wait",
+    "ms": 800
+  },
+  {
+    "do": "press",
+    "path": "SciAdvanceScreen.Background.BackButton"
+  },
+  {
+    "do": "press",
+    "path": "BattleViewWindow.ExitButton"
+  },
+  {
+    "do": "press",
+    "path": "ModalWindow.ModalResponseButton"
+  },
+  {
+    "do": "press",
+    "path": "ControlPanelWindow.ControlPanel.TurnButton"
+  },
+  {
+    "do": "wait",
+    "ms": 800
+  },
+  {
+    "do": "press",
+    "path": "SciAdvanceScreen.Background.BackButton"
+  },
+  {
+    "do": "press",
+    "path": "BattleViewWindow.ExitButton"
+  },
+  {
+    "do": "press",
+    "path": "ModalWindow.ModalResponseButton"
+  },
+  {
+    "do": "press",
+    "path": "ControlPanelWindow.ControlPanel.TurnButton"
+  },
+  {
+    "do": "wait",
+    "ms": 800
+  },
+  {
+    "do": "press",
+    "path": "SciAdvanceScreen.Background.BackButton"
+  },
+  {
+    "do": "press",
+    "path": "BattleViewWindow.ExitButton"
+  },
+  {
+    "do": "press",
+    "path": "ModalWindow.ModalResponseButton"
+  },
+  {
+    "do": "press",
+    "path": "ControlPanelWindow.ControlPanel.TurnButton"
+  },
+  {
+    "do": "wait",
+    "ms": 800
+  },
+  {
+    "do": "press",
+    "path": "SciAdvanceScreen.Background.BackButton"
+  },
+  {
+    "do": "press",
+    "path": "BattleViewWindow.ExitButton"
+  },
+  {
+    "do": "press",
+    "path": "ModalWindow.ModalResponseButton"
+  },
+  {
+    "do": "press",
+    "path": "ControlPanelWindow.ControlPanel.TurnButton"
+  },
+  {
+    "do": "wait",
+    "ms": 800
+  },
+  {
+    "do": "press",
+    "path": "SciAdvanceScreen.Background.BackButton"
+  },
+  {
+    "do": "press",
+    "path": "BattleViewWindow.ExitButton"
+  },
+  {
+    "do": "press",
+    "path": "ModalWindow.ModalResponseButton"
+  },
+  {
+    "do": "press",
+    "path": "ControlPanelWindow.ControlPanel.TurnButton"
+  },
+  {
+    "do": "wait",
+    "ms": 800
+  },
+  {
+    "do": "press",
+    "path": "SciAdvanceScreen.Background.BackButton"
+  },
+  {
+    "do": "press",
+    "path": "BattleViewWindow.ExitButton"
+  },
+  {
+    "do": "press",
+    "path": "ModalWindow.ModalResponseButton"
+  },
+  {
+    "do": "press",
+    "path": "ControlPanelWindow.ControlPanel.TurnButton"
+  },
+  {
+    "do": "wait",
+    "ms": 800
+  },
+  {
+    "do": "press",
+    "path": "SciAdvanceScreen.Background.BackButton"
+  },
+  {
+    "do": "press",
+    "path": "BattleViewWindow.ExitButton"
+  },
+  {
+    "do": "press",
+    "path": "ModalWindow.ModalResponseButton"
+  },
+  {
+    "do": "press",
+    "path": "ControlPanelWindow.ControlPanel.TurnButton"
+  },
+  {
+    "do": "wait",
+    "ms": 800
+  },
+  {
+    "do": "press",
+    "path": "SciAdvanceScreen.Background.BackButton"
+  },
+  {
+    "do": "press",
+    "path": "BattleViewWindow.ExitButton"
+  },
+  {
+    "do": "press",
+    "path": "ModalWindow.ModalResponseButton"
+  },
+  {
+    "do": "press",
+    "path": "ControlPanelWindow.ControlPanel.TurnButton"
+  },
+  {
+    "do": "wait",
+    "ms": 800
+  },
+  {
+    "do": "press",
+    "path": "SciAdvanceScreen.Background.BackButton"
+  },
+  {
+    "do": "press",
+    "path": "BattleViewWindow.ExitButton"
+  },
+  {
+    "do": "press",
+    "path": "ModalWindow.ModalResponseButton"
+  },
+  {
+    "do": "press",
+    "path": "DipWizard.ViewButtons.RejectButton"
+  },
+  {
+    "do": "press",
+    "path": "ControlPanelWindow.ControlPanel.TurnButton"
+  },
+  {
+    "do": "wait",
+    "ms": 800
+  },
+  {
+    "do": "press",
+    "path": "SciAdvanceScreen.Background.BackButton"
+  },
+  {
+    "do": "press",
+    "path": "BattleViewWindow.ExitButton"
+  },
+  {
+    "do": "press",
+    "path": "ModalWindow.ModalResponseButton"
+  },
+  {
+    "do": "press",
+    "path": "ControlPanelWindow.ControlPanel.TurnButton"
+  },
+  {
+    "do": "wait",
+    "ms": 800
+  },
+  {
+    "do": "press",
+    "path": "SciAdvanceScreen.Background.BackButton"
+  },
+  {
+    "do": "press",
+    "path": "BattleViewWindow.ExitButton"
+  },
+  {
+    "do": "press",
+    "path": "ModalWindow.ModalResponseButton"
+  },
+  {
+    "do": "press",
+    "path": "ControlPanelWindow.ControlPanel.TurnButton"
+  },
+  {
+    "do": "wait",
+    "ms": 800
+  },
+  {
+    "do": "press",
+    "path": "SciAdvanceScreen.Background.BackButton"
+  },
+  {
+    "do": "press",
+    "path": "BattleViewWindow.ExitButton"
+  },
+  {
+    "do": "press",
+    "path": "ModalWindow.ModalResponseButton"
+  },
+  {
+    "do": "press",
+    "path": "ControlPanelWindow.ControlPanel.TurnButton"
+  },
+  {
+    "do": "wait",
+    "ms": 800
+  },
+  {
+    "do": "press",
+    "path": "SciAdvanceScreen.Background.BackButton"
+  },
+  {
+    "do": "press",
+    "path": "BattleViewWindow.ExitButton"
+  },
+  {
+    "do": "press",
+    "path": "ModalWindow.ModalResponseButton"
+  },
+  {
+    "do": "press",
+    "path": "ControlPanelWindow.ControlPanel.TurnButton"
+  },
+  {
+    "do": "wait",
+    "ms": 800
+  },
+  {
+    "do": "press",
+    "path": "SciAdvanceScreen.Background.BackButton"
+  },
+  {
+    "do": "press",
+    "path": "BattleViewWindow.ExitButton"
+  },
+  {
+    "do": "press",
+    "path": "ModalWindow.ModalResponseButton"
+  },
+  {
+    "do": "press",
+    "path": "ControlPanelWindow.ControlPanel.TurnButton"
+  },
+  {
+    "do": "wait",
+    "ms": 800
+  },
+  {
+    "do": "press",
+    "path": "SciAdvanceScreen.Background.BackButton"
+  },
+  {
+    "do": "press",
+    "path": "BattleViewWindow.ExitButton"
+  },
+  {
+    "do": "press",
+    "path": "ModalWindow.ModalResponseButton"
+  },
+  {
+    "do": "press",
+    "path": "ControlPanelWindow.ControlPanel.TurnButton"
+  },
+  {
+    "do": "wait",
+    "ms": 800
+  },
+  {
+    "do": "press",
+    "path": "SciAdvanceScreen.Background.BackButton"
+  },
+  {
+    "do": "press",
+    "path": "BattleViewWindow.ExitButton"
+  },
+  {
+    "do": "press",
+    "path": "ModalWindow.ModalResponseButton"
+  },
+  {
+    "do": "press",
+    "path": "ControlPanelWindow.ControlPanel.TurnButton"
+  },
+  {
+    "do": "wait",
+    "ms": 800
+  },
+  {
+    "do": "press",
+    "path": "SciAdvanceScreen.Background.BackButton"
+  },
+  {
+    "do": "press",
+    "path": "BattleViewWindow.ExitButton"
+  },
+  {
+    "do": "press",
+    "path": "ModalWindow.ModalResponseButton"
+  },
+  {
+    "do": "press",
+    "path": "ControlPanelWindow.ControlPanel.TurnButton"
+  },
+  {
+    "do": "wait",
+    "ms": 800
+  },
+  {
+    "do": "press",
+    "path": "SciAdvanceScreen.Background.BackButton"
+  },
+  {
+    "do": "press",
+    "path": "BattleViewWindow.ExitButton"
+  },
+  {
+    "do": "press",
+    "path": "ModalWindow.ModalResponseButton"
+  },
+  {
+    "do": "press",
+    "path": "ControlPanelWindow.ControlPanel.TurnButton"
+  },
+  {
+    "do": "wait",
+    "ms": 800
+  },
+  {
+    "do": "press",
+    "path": "SciAdvanceScreen.Background.BackButton"
+  },
+  {
+    "do": "press",
+    "path": "BattleViewWindow.ExitButton"
+  },
+  {
+    "do": "press",
+    "path": "ModalWindow.ModalResponseButton"
+  },
+  {
+    "do": "press",
+    "path": "DipWizard.ViewButtons.RejectButton"
+  },
+  {
+    "do": "press",
+    "path": "ControlPanelWindow.ControlPanel.TurnButton"
+  },
+  {
+    "do": "wait",
+    "ms": 800
+  },
+  {
+    "do": "press",
+    "path": "SciAdvanceScreen.Background.BackButton"
+  },
+  {
+    "do": "press",
+    "path": "BattleViewWindow.ExitButton"
+  },
+  {
+    "do": "press",
+    "path": "ModalWindow.ModalResponseButton"
+  },
+  {
+    "do": "press",
+    "path": "ControlPanelWindow.ControlPanel.TurnButton"
+  },
+  {
+    "do": "wait",
+    "ms": 800
+  },
+  {
+    "do": "press",
+    "path": "SciAdvanceScreen.Background.BackButton"
+  },
+  {
+    "do": "press",
+    "path": "BattleViewWindow.ExitButton"
+  },
+  {
+    "do": "press",
+    "path": "ModalWindow.ModalResponseButton"
+  },
+  {
+    "do": "press",
+    "path": "ControlPanelWindow.ControlPanel.TurnButton"
+  },
+  {
+    "do": "wait",
+    "ms": 800
+  },
+  {
+    "do": "press",
+    "path": "SciAdvanceScreen.Background.BackButton"
+  },
+  {
+    "do": "press",
+    "path": "BattleViewWindow.ExitButton"
+  },
+  {
+    "do": "press",
+    "path": "ModalWindow.ModalResponseButton"
+  },
+  {
+    "do": "press",
+    "path": "ControlPanelWindow.ControlPanel.TurnButton"
+  },
+  {
+    "do": "wait",
+    "ms": 800
+  },
+  {
+    "do": "press",
+    "path": "SciAdvanceScreen.Background.BackButton"
+  },
+  {
+    "do": "press",
+    "path": "BattleViewWindow.ExitButton"
+  },
+  {
+    "do": "press",
+    "path": "ModalWindow.ModalResponseButton"
+  },
+  {
+    "do": "press",
+    "path": "ControlPanelWindow.ControlPanel.TurnButton"
+  },
+  {
+    "do": "wait",
+    "ms": 800
+  },
+  {
+    "do": "press",
+    "path": "SciAdvanceScreen.Background.BackButton"
+  },
+  {
+    "do": "press",
+    "path": "BattleViewWindow.ExitButton"
+  },
+  {
+    "do": "press",
+    "path": "ModalWindow.ModalResponseButton"
+  },
+  {
+    "do": "press",
+    "path": "ControlPanelWindow.ControlPanel.TurnButton"
+  },
+  {
+    "do": "wait",
+    "ms": 800
+  },
+  {
+    "do": "press",
+    "path": "SciAdvanceScreen.Background.BackButton"
+  },
+  {
+    "do": "press",
+    "path": "BattleViewWindow.ExitButton"
+  },
+  {
+    "do": "press",
+    "path": "ModalWindow.ModalResponseButton"
+  },
+  {
+    "do": "press",
+    "path": "ControlPanelWindow.ControlPanel.TurnButton"
+  },
+  {
+    "do": "wait",
+    "ms": 800
+  },
+  {
+    "do": "press",
+    "path": "SciAdvanceScreen.Background.BackButton"
+  },
+  {
+    "do": "press",
+    "path": "BattleViewWindow.ExitButton"
+  },
+  {
+    "do": "press",
+    "path": "ModalWindow.ModalResponseButton"
+  },
+  {
+    "do": "press",
+    "path": "ControlPanelWindow.ControlPanel.TurnButton"
+  },
+  {
+    "do": "wait",
+    "ms": 800
+  },
+  {
+    "do": "press",
+    "path": "SciAdvanceScreen.Background.BackButton"
+  },
+  {
+    "do": "press",
+    "path": "BattleViewWindow.ExitButton"
+  },
+  {
+    "do": "press",
+    "path": "ModalWindow.ModalResponseButton"
+  },
+  {
+    "do": "press",
+    "path": "ControlPanelWindow.ControlPanel.TurnButton"
+  },
+  {
+    "do": "wait",
+    "ms": 800
+  },
+  {
+    "do": "press",
+    "path": "SciAdvanceScreen.Background.BackButton"
+  },
+  {
+    "do": "press",
+    "path": "BattleViewWindow.ExitButton"
+  },
+  {
+    "do": "press",
+    "path": "ModalWindow.ModalResponseButton"
+  },
+  {
+    "do": "press",
+    "path": "ControlPanelWindow.ControlPanel.TurnButton"
+  },
+  {
+    "do": "wait",
+    "ms": 800
+  },
+  {
+    "do": "press",
+    "path": "SciAdvanceScreen.Background.BackButton"
+  },
+  {
+    "do": "press",
+    "path": "BattleViewWindow.ExitButton"
+  },
+  {
+    "do": "press",
+    "path": "ModalWindow.ModalResponseButton"
+  },
+  {
+    "do": "press",
+    "path": "DipWizard.ViewButtons.RejectButton"
+  },
+  {
+    "do": "press",
+    "path": "ControlPanelWindow.ControlPanel.TurnButton"
+  },
+  {
+    "do": "wait",
+    "ms": 800
+  },
+  {
+    "do": "press",
+    "path": "SciAdvanceScreen.Background.BackButton"
+  },
+  {
+    "do": "press",
+    "path": "BattleViewWindow.ExitButton"
+  },
+  {
+    "do": "press",
+    "path": "ModalWindow.ModalResponseButton"
+  },
+  {
+    "do": "press",
+    "path": "ControlPanelWindow.ControlPanel.TurnButton"
+  },
+  {
+    "do": "wait",
+    "ms": 800
+  },
+  {
+    "do": "press",
+    "path": "SciAdvanceScreen.Background.BackButton"
+  },
+  {
+    "do": "press",
+    "path": "BattleViewWindow.ExitButton"
+  },
+  {
+    "do": "press",
+    "path": "ModalWindow.ModalResponseButton"
+  },
+  {
+    "do": "press",
+    "path": "ControlPanelWindow.ControlPanel.TurnButton"
+  },
+  {
+    "do": "wait",
+    "ms": 800
+  },
+  {
+    "do": "press",
+    "path": "SciAdvanceScreen.Background.BackButton"
+  },
+  {
+    "do": "press",
+    "path": "BattleViewWindow.ExitButton"
+  },
+  {
+    "do": "press",
+    "path": "ModalWindow.ModalResponseButton"
+  },
+  {
+    "do": "press",
+    "path": "ControlPanelWindow.ControlPanel.TurnButton"
+  },
+  {
+    "do": "wait",
+    "ms": 800
+  },
+  {
+    "do": "press",
+    "path": "SciAdvanceScreen.Background.BackButton"
+  },
+  {
+    "do": "press",
+    "path": "BattleViewWindow.ExitButton"
+  },
+  {
+    "do": "press",
+    "path": "ModalWindow.ModalResponseButton"
+  },
+  {
+    "do": "press",
+    "path": "ControlPanelWindow.ControlPanel.TurnButton"
+  },
+  {
+    "do": "wait",
+    "ms": 800
+  },
+  {
+    "do": "press",
+    "path": "SciAdvanceScreen.Background.BackButton"
+  },
+  {
+    "do": "press",
+    "path": "BattleViewWindow.ExitButton"
+  },
+  {
+    "do": "press",
+    "path": "ModalWindow.ModalResponseButton"
+  },
+  {
+    "do": "press",
+    "path": "ControlPanelWindow.ControlPanel.TurnButton"
+  },
+  {
+    "do": "wait",
+    "ms": 800
+  },
+  {
+    "do": "press",
+    "path": "SciAdvanceScreen.Background.BackButton"
+  },
+  {
+    "do": "press",
+    "path": "BattleViewWindow.ExitButton"
+  },
+  {
+    "do": "press",
+    "path": "ModalWindow.ModalResponseButton"
+  },
+  {
+    "do": "press",
+    "path": "ControlPanelWindow.ControlPanel.TurnButton"
+  },
+  {
+    "do": "wait",
+    "ms": 800
+  },
+  {
+    "do": "press",
+    "path": "SciAdvanceScreen.Background.BackButton"
+  },
+  {
+    "do": "press",
+    "path": "BattleViewWindow.ExitButton"
+  },
+  {
+    "do": "press",
+    "path": "ModalWindow.ModalResponseButton"
+  },
+  {
+    "do": "press",
+    "path": "ControlPanelWindow.ControlPanel.TurnButton"
+  },
+  {
+    "do": "wait",
+    "ms": 800
+  },
+  {
+    "do": "press",
+    "path": "SciAdvanceScreen.Background.BackButton"
+  },
+  {
+    "do": "press",
+    "path": "BattleViewWindow.ExitButton"
+  },
+  {
+    "do": "press",
+    "path": "ModalWindow.ModalResponseButton"
+  },
+  {
+    "do": "press",
+    "path": "ControlPanelWindow.ControlPanel.TurnButton"
+  },
+  {
+    "do": "wait",
+    "ms": 800
+  },
+  {
+    "do": "press",
+    "path": "SciAdvanceScreen.Background.BackButton"
+  },
+  {
+    "do": "press",
+    "path": "BattleViewWindow.ExitButton"
+  },
+  {
+    "do": "press",
+    "path": "ModalWindow.ModalResponseButton"
+  },
+  {
+    "do": "press",
+    "path": "ControlPanelWindow.ControlPanel.TurnButton"
+  },
+  {
+    "do": "wait",
+    "ms": 800
+  },
+  {
+    "do": "press",
+    "path": "SciAdvanceScreen.Background.BackButton"
+  },
+  {
+    "do": "press",
+    "path": "BattleViewWindow.ExitButton"
+  },
+  {
+    "do": "press",
+    "path": "ModalWindow.ModalResponseButton"
+  },
+  {
+    "do": "press",
+    "path": "DipWizard.ViewButtons.RejectButton"
+  },
+  {
+    "do": "press",
+    "path": "ControlPanelWindow.ControlPanel.TurnButton"
+  },
+  {
+    "do": "wait",
+    "ms": 800
+  },
+  {
+    "do": "press",
+    "path": "SciAdvanceScreen.Background.BackButton"
+  },
+  {
+    "do": "press",
+    "path": "BattleViewWindow.ExitButton"
+  },
+  {
+    "do": "press",
+    "path": "ModalWindow.ModalResponseButton"
+  },
+  {
+    "do": "press",
+    "path": "ControlPanelWindow.ControlPanel.TurnButton"
+  },
+  {
+    "do": "wait",
+    "ms": 800
+  },
+  {
+    "do": "press",
+    "path": "SciAdvanceScreen.Background.BackButton"
+  },
+  {
+    "do": "press",
+    "path": "BattleViewWindow.ExitButton"
+  },
+  {
+    "do": "press",
+    "path": "ModalWindow.ModalResponseButton"
+  },
+  {
+    "do": "press",
+    "path": "ControlPanelWindow.ControlPanel.TurnButton"
+  },
+  {
+    "do": "wait",
+    "ms": 800
+  },
+  {
+    "do": "press",
+    "path": "SciAdvanceScreen.Background.BackButton"
+  },
+  {
+    "do": "press",
+    "path": "BattleViewWindow.ExitButton"
+  },
+  {
+    "do": "press",
+    "path": "ModalWindow.ModalResponseButton"
+  },
+  {
+    "do": "press",
+    "path": "ControlPanelWindow.ControlPanel.TurnButton"
+  },
+  {
+    "do": "wait",
+    "ms": 800
+  },
+  {
+    "do": "press",
+    "path": "SciAdvanceScreen.Background.BackButton"
+  },
+  {
+    "do": "press",
+    "path": "BattleViewWindow.ExitButton"
+  },
+  {
+    "do": "press",
+    "path": "ModalWindow.ModalResponseButton"
+  },
+  {
+    "do": "press",
+    "path": "ControlPanelWindow.ControlPanel.TurnButton"
+  },
+  {
+    "do": "wait",
+    "ms": 800
+  },
+  {
+    "do": "press",
+    "path": "SciAdvanceScreen.Background.BackButton"
+  },
+  {
+    "do": "press",
+    "path": "BattleViewWindow.ExitButton"
+  },
+  {
+    "do": "press",
+    "path": "ModalWindow.ModalResponseButton"
+  },
+  {
+    "do": "press",
+    "path": "ControlPanelWindow.ControlPanel.TurnButton"
+  },
+  {
+    "do": "wait",
+    "ms": 800
+  },
+  {
+    "do": "press",
+    "path": "SciAdvanceScreen.Background.BackButton"
+  },
+  {
+    "do": "press",
+    "path": "BattleViewWindow.ExitButton"
+  },
+  {
+    "do": "press",
+    "path": "ModalWindow.ModalResponseButton"
+  },
+  {
+    "do": "press",
+    "path": "ControlPanelWindow.ControlPanel.TurnButton"
+  },
+  {
+    "do": "wait",
+    "ms": 800
+  },
+  {
+    "do": "press",
+    "path": "SciAdvanceScreen.Background.BackButton"
+  },
+  {
+    "do": "press",
+    "path": "BattleViewWindow.ExitButton"
+  },
+  {
+    "do": "press",
+    "path": "ModalWindow.ModalResponseButton"
+  },
+  {
+    "do": "press",
+    "path": "ControlPanelWindow.ControlPanel.TurnButton"
+  },
+  {
+    "do": "wait",
+    "ms": 800
+  },
+  {
+    "do": "press",
+    "path": "SciAdvanceScreen.Background.BackButton"
+  },
+  {
+    "do": "press",
+    "path": "BattleViewWindow.ExitButton"
+  },
+  {
+    "do": "press",
+    "path": "ModalWindow.ModalResponseButton"
+  },
+  {
+    "do": "press",
+    "path": "ControlPanelWindow.ControlPanel.TurnButton"
+  },
+  {
+    "do": "wait",
+    "ms": 800
+  },
+  {
+    "do": "press",
+    "path": "SciAdvanceScreen.Background.BackButton"
+  },
+  {
+    "do": "press",
+    "path": "BattleViewWindow.ExitButton"
+  },
+  {
+    "do": "press",
+    "path": "ModalWindow.ModalResponseButton"
+  },
+  {
+    "do": "press",
+    "path": "ControlPanelWindow.ControlPanel.TurnButton"
+  },
+  {
+    "do": "wait",
+    "ms": 800
+  },
+  {
+    "do": "press",
+    "path": "SciAdvanceScreen.Background.BackButton"
+  },
+  {
+    "do": "press",
+    "path": "BattleViewWindow.ExitButton"
+  },
+  {
+    "do": "press",
+    "path": "ModalWindow.ModalResponseButton"
+  },
+  {
+    "do": "press",
+    "path": "DipWizard.ViewButtons.RejectButton"
+  },
+  {
+    "do": "press",
+    "path": "ControlPanelWindow.ControlPanel.TurnButton"
+  },
+  {
+    "do": "wait",
+    "ms": 800
+  },
+  {
+    "do": "press",
+    "path": "SciAdvanceScreen.Background.BackButton"
+  },
+  {
+    "do": "press",
+    "path": "BattleViewWindow.ExitButton"
+  },
+  {
+    "do": "press",
+    "path": "ModalWindow.ModalResponseButton"
+  },
+  {
+    "do": "press",
+    "path": "ControlPanelWindow.ControlPanel.TurnButton"
+  },
+  {
+    "do": "wait",
+    "ms": 800
+  },
+  {
+    "do": "press",
+    "path": "SciAdvanceScreen.Background.BackButton"
+  },
+  {
+    "do": "press",
+    "path": "BattleViewWindow.ExitButton"
+  },
+  {
+    "do": "press",
+    "path": "ModalWindow.ModalResponseButton"
+  },
+  {
+    "do": "press",
+    "path": "ControlPanelWindow.ControlPanel.TurnButton"
+  },
+  {
+    "do": "wait",
+    "ms": 800
+  },
+  {
+    "do": "press",
+    "path": "SciAdvanceScreen.Background.BackButton"
+  },
+  {
+    "do": "press",
+    "path": "BattleViewWindow.ExitButton"
+  },
+  {
+    "do": "press",
+    "path": "ModalWindow.ModalResponseButton"
+  },
+  {
+    "do": "press",
+    "path": "ControlPanelWindow.ControlPanel.TurnButton"
+  },
+  {
+    "do": "wait",
+    "ms": 800
+  },
+  {
+    "do": "press",
+    "path": "SciAdvanceScreen.Background.BackButton"
+  },
+  {
+    "do": "press",
+    "path": "BattleViewWindow.ExitButton"
+  },
+  {
+    "do": "press",
+    "path": "ModalWindow.ModalResponseButton"
+  },
+  {
+    "do": "press",
+    "path": "ControlPanelWindow.ControlPanel.TurnButton"
+  },
+  {
+    "do": "wait",
+    "ms": 800
+  },
+  {
+    "do": "press",
+    "path": "SciAdvanceScreen.Background.BackButton"
+  },
+  {
+    "do": "press",
+    "path": "BattleViewWindow.ExitButton"
+  },
+  {
+    "do": "press",
+    "path": "ModalWindow.ModalResponseButton"
+  },
+  {
+    "do": "press",
+    "path": "ControlPanelWindow.ControlPanel.TurnButton"
+  },
+  {
+    "do": "wait",
+    "ms": 800
+  },
+  {
+    "do": "press",
+    "path": "SciAdvanceScreen.Background.BackButton"
+  },
+  {
+    "do": "press",
+    "path": "BattleViewWindow.ExitButton"
+  },
+  {
+    "do": "press",
+    "path": "ModalWindow.ModalResponseButton"
+  },
+  {
+    "do": "press",
+    "path": "ControlPanelWindow.ControlPanel.TurnButton"
+  },
+  {
+    "do": "wait",
+    "ms": 800
+  },
+  {
+    "do": "press",
+    "path": "SciAdvanceScreen.Background.BackButton"
+  },
+  {
+    "do": "press",
+    "path": "BattleViewWindow.ExitButton"
+  },
+  {
+    "do": "press",
+    "path": "ModalWindow.ModalResponseButton"
+  },
+  {
+    "do": "press",
+    "path": "ControlPanelWindow.ControlPanel.TurnButton"
+  },
+  {
+    "do": "wait",
+    "ms": 800
+  },
+  {
+    "do": "press",
+    "path": "SciAdvanceScreen.Background.BackButton"
+  },
+  {
+    "do": "press",
+    "path": "BattleViewWindow.ExitButton"
+  },
+  {
+    "do": "press",
+    "path": "ModalWindow.ModalResponseButton"
+  },
+  {
+    "do": "press",
+    "path": "ControlPanelWindow.ControlPanel.TurnButton"
+  },
+  {
+    "do": "wait",
+    "ms": 800
+  },
+  {
+    "do": "press",
+    "path": "SciAdvanceScreen.Background.BackButton"
+  },
+  {
+    "do": "press",
+    "path": "BattleViewWindow.ExitButton"
+  },
+  {
+    "do": "press",
+    "path": "ModalWindow.ModalResponseButton"
+  },
+  {
+    "do": "press",
+    "path": "ControlPanelWindow.ControlPanel.TurnButton"
+  },
+  {
+    "do": "wait",
+    "ms": 800
+  },
+  {
+    "do": "press",
+    "path": "SciAdvanceScreen.Background.BackButton"
+  },
+  {
+    "do": "press",
+    "path": "BattleViewWindow.ExitButton"
+  },
+  {
+    "do": "press",
+    "path": "ModalWindow.ModalResponseButton"
+  },
+  {
+    "do": "press",
+    "path": "DipWizard.ViewButtons.RejectButton"
+  },
+  {
+    "do": "press",
+    "path": "ControlPanelWindow.ControlPanel.TurnButton"
+  },
+  {
+    "do": "wait",
+    "ms": 800
+  },
+  {
+    "do": "press",
+    "path": "SciAdvanceScreen.Background.BackButton"
+  },
+  {
+    "do": "press",
+    "path": "BattleViewWindow.ExitButton"
+  },
+  {
+    "do": "press",
+    "path": "ModalWindow.ModalResponseButton"
+  },
+  {
+    "do": "press",
+    "path": "ControlPanelWindow.ControlPanel.TurnButton"
+  },
+  {
+    "do": "wait",
+    "ms": 800
+  },
+  {
+    "do": "press",
+    "path": "SciAdvanceScreen.Background.BackButton"
+  },
+  {
+    "do": "press",
+    "path": "BattleViewWindow.ExitButton"
+  },
+  {
+    "do": "press",
+    "path": "ModalWindow.ModalResponseButton"
+  },
+  {
+    "do": "press",
+    "path": "ControlPanelWindow.ControlPanel.TurnButton"
+  },
+  {
+    "do": "wait",
+    "ms": 800
+  },
+  {
+    "do": "press",
+    "path": "SciAdvanceScreen.Background.BackButton"
+  },
+  {
+    "do": "press",
+    "path": "BattleViewWindow.ExitButton"
+  },
+  {
+    "do": "press",
+    "path": "ModalWindow.ModalResponseButton"
+  },
+  {
+    "do": "press",
+    "path": "ControlPanelWindow.ControlPanel.TurnButton"
+  },
+  {
+    "do": "wait",
+    "ms": 800
+  },
+  {
+    "do": "press",
+    "path": "SciAdvanceScreen.Background.BackButton"
+  },
+  {
+    "do": "press",
+    "path": "BattleViewWindow.ExitButton"
+  },
+  {
+    "do": "press",
+    "path": "ModalWindow.ModalResponseButton"
+  },
+  {
+    "do": "press",
+    "path": "ControlPanelWindow.ControlPanel.TurnButton"
+  },
+  {
+    "do": "wait",
+    "ms": 800
+  },
+  {
+    "do": "press",
+    "path": "SciAdvanceScreen.Background.BackButton"
+  },
+  {
+    "do": "press",
+    "path": "BattleViewWindow.ExitButton"
+  },
+  {
+    "do": "press",
+    "path": "ModalWindow.ModalResponseButton"
+  },
+  {
+    "do": "press",
+    "path": "ControlPanelWindow.ControlPanel.TurnButton"
+  },
+  {
+    "do": "wait",
+    "ms": 800
+  },
+  {
+    "do": "press",
+    "path": "SciAdvanceScreen.Background.BackButton"
+  },
+  {
+    "do": "press",
+    "path": "BattleViewWindow.ExitButton"
+  },
+  {
+    "do": "press",
+    "path": "ModalWindow.ModalResponseButton"
+  },
+  {
+    "do": "press",
+    "path": "ControlPanelWindow.ControlPanel.TurnButton"
+  },
+  {
+    "do": "wait",
+    "ms": 800
+  },
+  {
+    "do": "press",
+    "path": "SciAdvanceScreen.Background.BackButton"
+  },
+  {
+    "do": "press",
+    "path": "BattleViewWindow.ExitButton"
+  },
+  {
+    "do": "press",
+    "path": "ModalWindow.ModalResponseButton"
+  },
+  {
+    "do": "press",
+    "path": "ControlPanelWindow.ControlPanel.TurnButton"
+  },
+  {
+    "do": "wait",
+    "ms": 800
+  },
+  {
+    "do": "press",
+    "path": "SciAdvanceScreen.Background.BackButton"
+  },
+  {
+    "do": "press",
+    "path": "BattleViewWindow.ExitButton"
+  },
+  {
+    "do": "press",
+    "path": "ModalWindow.ModalResponseButton"
+  },
+  {
+    "do": "press",
+    "path": "ControlPanelWindow.ControlPanel.TurnButton"
+  },
+  {
+    "do": "wait",
+    "ms": 800
+  },
+  {
+    "do": "press",
+    "path": "SciAdvanceScreen.Background.BackButton"
+  },
+  {
+    "do": "press",
+    "path": "BattleViewWindow.ExitButton"
+  },
+  {
+    "do": "press",
+    "path": "ModalWindow.ModalResponseButton"
+  },
+  {
+    "do": "press",
+    "path": "ControlPanelWindow.ControlPanel.TurnButton"
+  },
+  {
+    "do": "wait",
+    "ms": 800
+  },
+  {
+    "do": "press",
+    "path": "SciAdvanceScreen.Background.BackButton"
+  },
+  {
+    "do": "press",
+    "path": "BattleViewWindow.ExitButton"
+  },
+  {
+    "do": "press",
+    "path": "ModalWindow.ModalResponseButton"
+  },
+  {
+    "do": "press",
+    "path": "DipWizard.ViewButtons.RejectButton"
+  },
+  {
+    "do": "shot",
+    "name": "ucD_turn_200"
+  }
+]

@@ -1,0 +1,53 @@
+// ===========================================================================
+// mom_abyss_queen.slc -- 4th warden death -> Dark Queen summon -> Abyss win.
+// SPEC: specs/abyss-use-cases.md (SUC-ABY-13 steps 4-5, D3, D19, OQ-ABY-14..16).
+// ===========================================================================
+
+int_t MomDarkQueenSummoned;
+int_t MomDarkQueenAlive;
+
+HandleEvent(KillUnit) 'MomAbyssWardenAndQueenKill' post {
+    unit_t deadU;
+    location_t uLoc;
+    int_t idx;
+    int_t killerPlayer;
+
+    deadU = unit[0];
+    if (!deadU.valid) {
+        return CONTINUE;
+    }
+
+    uLoc = deadU.location;
+    if (deadU.type == UnitDB(UNIT_LICH) || deadU.type == UnitDB(UNIT_VAMPIRE)) {
+        for (idx = 0; idx < 4; idx = idx + 1) {
+            if (MomWardenAlive[idx] == 1 && uLoc.x == MomWardenX[idx] && uLoc.y == MomWardenY[idx]) {
+                MomWardenAlive[idx] = 0;
+                MomWardensDeadCount = MomWardensDeadCount + 1;
+            }
+        }
+        if (MomWardensDeadCount >= 4 && MomDarkQueenSummoned == 0) {
+            MomDarkQueenSummoned = 1;
+            MomDarkQueenAlive = 1;
+            CreateUnitFull(0, UnitDB(UNIT_DARK_QUEEN), uLoc, 100);
+            Message(g.player, 'MomMsgDarkQueenSummoned');
+        }
+    }
+
+    if (deadU.type == UnitDB(UNIT_DARK_QUEEN) && MomDarkQueenAlive == 1) {
+        MomDarkQueenAlive = 0;
+        MomAbyssWon = 1;
+        killerPlayer = g.player;
+        Message(killerPlayer, 'MomMsgAbyssVictory');
+        GameOver(killerPlayer, 1);
+    }
+}
+
+messagebox 'MomMsgDarkQueenSummoned' {
+    Text(ID_MOM_MSG_DARK_QUEEN_SUMMONED);
+    Button(ID_BUTTON_CLOSE) { Kill(); }
+}
+
+messagebox 'MomMsgAbyssVictory' {
+    Text(ID_MOM_MSG_ABYSS_VICTORY);
+    Button(ID_BUTTON_CLOSE) { Kill(); }
+}

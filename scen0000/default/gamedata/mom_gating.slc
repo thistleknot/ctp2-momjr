@@ -4,10 +4,7 @@
 // (SlicEngine::AddModFuncs, gs/slic/SlicEngine.cpp:3092; bound after scenario
 // segments compile, :1020). Shipped reference: AlexanderTheGreat/AG_mod.slc.
 //
-// IDENTITY, settled by the step-0 probe campaign (2026-07-26):
-//   * advance hook -> g.player. The thePlayer PARAMETER CANNOT carry identity:
-//     CallMod builds it as SLIC_SYM_PLAYER and SetIntValue only writes when the
-//     type is SLIC_SYM_IVAR, so the index is never stored and reads return 0.
+// IDENTITY: the advance hook uses thePlayer; city hooks use theCity.owner.
 //   * build hooks -> validate theCity.valid first, then read theCity.owner.
 //
 // CONSTRAINTS honoured here (slic-two-crash-classes):
@@ -23,9 +20,14 @@
 int_f mod_CanPlayerHaveAdvance(int_t thePlayer, int_t theAdvance)
 {
     // Barbarians and any out-of-range player are unrestricted.
-    if (MomSphere[g.player] < 1) { return 1; }
+    int_t cOwner;
+    int_t cSphere;
+    cOwner = thePlayer;
+    if (cOwner < 1 || cOwner > 30) { return 1; }
+    cSphere = MomSphere[cOwner];
+    if (cSphere < 1) { return 1; }
     // LIFE -- 6 block(s)
-    if (MomSphere[g.player] != 1) {
+    if (cSphere != 1 && cSphere != 2 && cSphere != 3) {
         if (theAdvance == AdvanceDB(ADVANCE_LIFE_MAGIC)
         || theAdvance == AdvanceDB(ADVANCE_LIFE_LORE)
         || theAdvance == AdvanceDB(ADVANCE_LIFE_ADEPT)
@@ -35,7 +37,7 @@ int_f mod_CanPlayerHaveAdvance(int_t thePlayer, int_t theAdvance)
         ) { return 0; }
     }
     // NATURE -- 6 block(s)
-    if (MomSphere[g.player] != 2) {
+    if (cSphere != 1 && cSphere != 2 && cSphere != 3 && cSphere != 5) {
         if (theAdvance == AdvanceDB(ADVANCE_NATURE_MAGIC)
         || theAdvance == AdvanceDB(ADVANCE_NATURE_LORE)
         || theAdvance == AdvanceDB(ADVANCE_NATURE_ADEPT)
@@ -45,7 +47,7 @@ int_f mod_CanPlayerHaveAdvance(int_t thePlayer, int_t theAdvance)
         ) { return 0; }
     }
     // SORCERY -- 6 block(s)
-    if (MomSphere[g.player] != 3) {
+    if (cSphere != 1 && cSphere != 2 && cSphere != 3 && cSphere != 5) {
         if (theAdvance == AdvanceDB(ADVANCE_SORCERY)
         || theAdvance == AdvanceDB(ADVANCE_SORCEROUS_LORE)
         || theAdvance == AdvanceDB(ADVANCE_SORCERY_ADEPT)
@@ -55,7 +57,7 @@ int_f mod_CanPlayerHaveAdvance(int_t thePlayer, int_t theAdvance)
         ) { return 0; }
     }
     // DEATH -- 6 block(s)
-    if (MomSphere[g.player] != 4) {
+    if (cSphere != 4) {
         if (theAdvance == AdvanceDB(ADVANCE_DEATH_MAGIC)
         || theAdvance == AdvanceDB(ADVANCE_DEATH_LORE)
         || theAdvance == AdvanceDB(ADVANCE_DEATH_ADEPT)
@@ -65,7 +67,7 @@ int_f mod_CanPlayerHaveAdvance(int_t thePlayer, int_t theAdvance)
         ) { return 0; }
     }
     // CHAOS -- 6 block(s)
-    if (MomSphere[g.player] != 5) {
+    if (cSphere != 4 && cSphere != 5) {
         if (theAdvance == AdvanceDB(ADVANCE_CHAOS_MAGIC)
         || theAdvance == AdvanceDB(ADVANCE_CHAOS_LORE)
         || theAdvance == AdvanceDB(ADVANCE_CHAOS_ADEPT)
@@ -79,32 +81,62 @@ int_f mod_CanPlayerHaveAdvance(int_t thePlayer, int_t theAdvance)
 
 int_f mod_CanCityBuildUnit(city_t theCity, int_t theUnit)
 {
-    if (theCity.valid == 0) { return 1; }
-    // VESSELS/SPELL-ONLY -- 3, never city-buildable
+    location_t dwLoc;
+    int_t dwT;
+    int_t cOwner;
+    int_t cSphere;
+    int_t rCnt;
+    int_t ri;
+    int_t rCanCharge;
+    int_t rAge;
+    int_t rTier;
+    int_t rIdx;
+    unit_t rUnit;
+    location_t ptLoc;
+    location_t ptR1;
+    location_t ptR2;
+    int_t ptD1;
+    int_t ptD2;
+    int_t ptFound;
+    int_t ptT;
+    if (!theCity.valid) { return 1; }
+    // VESSELS/SPELL-ONLY -- 5, never city-buildable
     if (theUnit == UnitDB(UNIT_LAMP)
     || theUnit == UnitDB(UNIT_FLOATING_ISLAND)
     || theUnit == UnitDB(UNIT_SPRITES)
+    || theUnit == UnitDB(UNIT_VAMPIRE)
+    || theUnit == UnitDB(UNIT_DEATH_KNIGHT)
     ) { return 0; }
     // DWARVES -- terrain-gated: hill/mountain cities only
     if (theUnit == UnitDB(UNIT_DWARF_WARRIOR)
     || theUnit == UnitDB(UNIT_DWARF_CROSSBOW)
     || theUnit == UnitDB(UNIT_DWARF_RUNESMITH)
     ) {
-        if (TerrainType(theCity.location) != 8
-        && TerrainType(theCity.location) != 9
-        && TerrainType(theCity.location) != 18
-        && TerrainType(theCity.location) != 19
-        && TerrainType(theCity.location) != 20
-        && TerrainType(theCity.location) != 21
+        dwLoc = theCity.location;
+        dwT = TerrainType(dwLoc);
+        if (dwT != 8
+        && dwT != 9
+        && dwT != 18
+        && dwT != 19
+        && dwT != 20
+        && dwT != 21
         ) { return 0; }
     }
-    if (theCity.owner < 1 || theCity.owner > 5) { return 1; }
-    // LIFE -- 10 block(s)
-    if (MomSphere[theCity.owner] != 1) {
+    cOwner = theCity.owner;
+    if (cOwner < 1 || cOwner > 30) { return 1; }
+    cSphere = MomSphere[cOwner];
+    if (cSphere < 1) { return 1; }
+    // LIFE -- 15 block(s)
+    if (cSphere != 1) {
         if (theUnit == UnitDB(UNIT_ARCHANGEL)
         || theUnit == UnitDB(UNIT_ARIEL)
         || theUnit == UnitDB(UNIT_CRUSADER)
         || theUnit == UnitDB(UNIT_GUARDIAN_SPIRIT)
+        || theUnit == UnitDB(UNIT_HERO_ELANA_THE_PRIESTESS)
+        || theUnit == UnitDB(UNIT_HERO_ROLAND_THE_PALADIN)
+        || theUnit == UnitDB(UNIT_HERO_SERENA_THE_HEALER)
+        || theUnit == UnitDB(UNIT_HERO_SIR_HAROLD_THE_KNIGHT)
+        || theUnit == UnitDB(UNIT_HERO_TORIN_THE_CHOSEN)
         || theUnit == UnitDB(UNIT_PALADINS)
         || theUnit == UnitDB(UNIT_PEGASUS)
         || theUnit == UnitDB(UNIT_PRIEST)
@@ -113,8 +145,8 @@ int_f mod_CanCityBuildUnit(city_t theCity, int_t theUnit)
         || theUnit == UnitDB(UNIT_UNICORN)
         ) { return 0; }
     }
-    // NATURE -- 17 block(s)
-    if (MomSphere[theCity.owner] != 2) {
+    // NATURE -- 19 block(s)
+    if (cSphere != 2) {
         if (theUnit == UnitDB(UNIT_ALORRA)
         || theUnit == UnitDB(UNIT_BEHEMOTH)
         || theUnit == UnitDB(UNIT_CENTAURS)
@@ -125,22 +157,39 @@ int_f mod_CanCityBuildUnit(city_t theCity, int_t theUnit)
         || theUnit == UnitDB(UNIT_FREYA)
         || theUnit == UnitDB(UNIT_GREAT_WYRM)
         || theUnit == UnitDB(UNIT_GRIFFIN)
+        || theUnit == UnitDB(UNIT_HERO_ALORRA_THE_ELVEN_ARCHER)
+        || theUnit == UnitDB(UNIT_HERO_GREYFAIRER_THE_DRUID)
+        || theUnit == UnitDB(UNIT_HERO_MARCUS_THE_RANGER)
+        || theUnit == UnitDB(UNIT_HERO_RAKIR_THE_BEASTMASTER)
+        || theUnit == UnitDB(UNIT_HERO_SHURI_THE_HUNTRESS)
         || theUnit == UnitDB(UNIT_MERFOLK)
-        || theUnit == UnitDB(UNIT_SPRITES)
         || theUnit == UnitDB(UNIT_TREANT)
         || theUnit == UnitDB(UNIT_WARBEARS)
-        || theUnit == UnitDB(UNIT_WAR_MAMMOTH)
-        || theUnit == UnitDB(UNIT_WAR_TROLL)
         || theUnit == UnitDB(UNIT_WYVERN)
         ) { return 0; }
     }
-    // SORCERY -- 11 block(s)
-    if (MomSphere[theCity.owner] != 3) {
+    // SORCERY -- 26 block(s)
+    if (cSphere != 3) {
         if (theUnit == UnitDB(UNIT_AIR_ELEMENTAL)
         || theUnit == UnitDB(UNIT_APPRENTICE)
         || theUnit == UnitDB(UNIT_CRYSTAL_GOLEM)
         || theUnit == UnitDB(UNIT_DJINN)
-        || theUnit == UnitDB(UNIT_FLOATING_ISLAND)
+        || theUnit == UnitDB(UNIT_HERO_AERIE_THE_ILLUSIONIST)
+        || theUnit == UnitDB(UNIT_HERO_AUREUS_THE_GOLDEN_ONE)
+        || theUnit == UnitDB(UNIT_HERO_B_SHAN_THE_DERVISH)
+        || theUnit == UnitDB(UNIT_HERO_FANG_THE_DRACONIAN)
+        || theUnit == UnitDB(UNIT_HERO_JAER_THE_WIND_MAGE)
+        || theUnit == UnitDB(UNIT_HERO_MALLEUS_THE_MAGICIAN)
+        || theUnit == UnitDB(UNIT_HERO_MORGANA_THE_WITCH)
+        || theUnit == UnitDB(UNIT_HERO_MYSTIC_X_THE_UNKNOWN)
+        || theUnit == UnitDB(UNIT_HERO_REYWIND_THE_WARRIOR_MAGE)
+        || theUnit == UnitDB(UNIT_HERO_SHIN_BO_THE_NINJA)
+        || theUnit == UnitDB(UNIT_HERO_SPYDER_THE_ROGUE)
+        || theUnit == UnitDB(UNIT_HERO_TAKI_THE_WAR_MONK)
+        || theUnit == UnitDB(UNIT_HERO_THERIA_THE_THIEF)
+        || theUnit == UnitDB(UNIT_HERO_TUMU_THE_ASSASSIN)
+        || theUnit == UnitDB(UNIT_HERO_VALANA_THE_BARD)
+        || theUnit == UnitDB(UNIT_HERO_ZALDRON_THE_SAGE)
         || theUnit == UnitDB(UNIT_JAFAR)
         || theUnit == UnitDB(UNIT_MAGE)
         || theUnit == UnitDB(UNIT_PHANTOM_WARRIORS)
@@ -149,30 +198,40 @@ int_f mod_CanCityBuildUnit(city_t theCity, int_t theUnit)
         || theUnit == UnitDB(UNIT_WARLOCK)
         ) { return 0; }
     }
-    // DEATH -- 13 block(s)
-    if (MomSphere[theCity.owner] != 4) {
+    // DEATH -- 14 block(s)
+    if (cSphere != 4) {
         if (theUnit == UnitDB(UNIT_BONE_GOLEM)
-        || theUnit == UnitDB(UNIT_DEATH_KNIGHT)
         || theUnit == UnitDB(UNIT_DEMON)
         || theUnit == UnitDB(UNIT_DRACOLICH)
+        || theUnit == UnitDB(UNIT_HERO_DETH_STRYKE_THE_SWORDSMAN)
+        || theUnit == UnitDB(UNIT_HERO_MORTU_THE_BLACK_KNIGHT)
+        || theUnit == UnitDB(UNIT_HERO_RAVASHACK_THE_NECROMANCER)
         || theUnit == UnitDB(UNIT_LICH)
         || theUnit == UnitDB(UNIT_MALLEUS)
         || theUnit == UnitDB(UNIT_MINION)
         || theUnit == UnitDB(UNIT_RJAK)
         || theUnit == UnitDB(UNIT_SKELETONS)
         || theUnit == UnitDB(UNIT_UNDEAD_DRAGON)
-        || theUnit == UnitDB(UNIT_VAMPIRE)
         || theUnit == UnitDB(UNIT_WRAITH)
         || theUnit == UnitDB(UNIT_ZOMBIES)
         ) { return 0; }
     }
-    // CHAOS -- 15 block(s)
-    if (MomSphere[theCity.owner] != 5) {
-        if (theUnit == UnitDB(UNIT_DROW)
+    // CHAOS -- 27 block(s)
+    if (cSphere != 5) {
+        if (theUnit == UnitDB(UNIT_DARK_DWARF_CROSSBOW)
+        || theUnit == UnitDB(UNIT_DARK_DWARF_RUNESMITH)
+        || theUnit == UnitDB(UNIT_DARK_DWARF_WARRIOR)
+        || theUnit == UnitDB(UNIT_DARK_QUEEN)
+        || theUnit == UnitDB(UNIT_DROW)
         || theUnit == UnitDB(UNIT_EFREET)
         || theUnit == UnitDB(UNIT_GARGOYLE)
         || theUnit == UnitDB(UNIT_GOBLIN)
         || theUnit == UnitDB(UNIT_HELL_HOUNDS)
+        || theUnit == UnitDB(UNIT_HERO_BAHGTRU_THE_ORC_WARRIOR)
+        || theUnit == UnitDB(UNIT_HERO_GUNTHER_THE_BARBARIAN)
+        || theUnit == UnitDB(UNIT_HERO_SHALLA_THE_AMAZON)
+        || theUnit == UnitDB(UNIT_HERO_WARRAX_THE_CHAOS_WARRIOR)
+        || theUnit == UnitDB(UNIT_HERO_YRAMRAG_THE_WARLOCK)
         || theUnit == UnitDB(UNIT_HYDRA)
         || theUnit == UnitDB(UNIT_INFERNAL_DEVICE)
         || theUnit == UnitDB(UNIT_MINOTAUR_CROSSBOW)
@@ -183,28 +242,118 @@ int_f mod_CanCityBuildUnit(city_t theCity, int_t theUnit)
         || theUnit == UnitDB(UNIT_TAURON)
         || theUnit == UnitDB(UNIT_TROLL)
         || theUnit == UnitDB(UNIT_WARRAX)
+        || theUnit == UnitDB(UNIT_WAR_MAMMOTH)
+        || theUnit == UnitDB(UNIT_WAR_TROLL)
+        || theUnit == UnitDB(UNIT_WEREWOLF)
         ) { return 0; }
     }
+    // Global per-player item caps: Scrolls<=3, Wands<=2, Rings<=1, Potions<=5
+    if (theUnit == UnitDB(UNIT_SCROLL_FIREBALL) || theUnit == UnitDB(UNIT_SCROLL_LIGHTNING)) {
+        if (UnitCount(cOwner, UnitDB(UNIT_SCROLL_FIREBALL)) + UnitCount(cOwner, UnitDB(UNIT_SCROLL_LIGHTNING)) >= 3) {
+            rCnt = GetUnitsAtLocation(theCity.location);
+            rCanCharge = 0;
+            for (ri = 0; ri < rCnt && rCanCharge == 0; ri = ri + 1) {
+                GetUnitFromCell(theCity.location, ri, rUnit);
+                if (rUnit.valid && rUnit.owner == cOwner && rUnit.type == theUnit && GetUnitHP(rUnit) < GetUnitMaxHP(rUnit)) {
+                    rCanCharge = 1;
+                }
+            }
+            if (rCanCharge == 0) { return 0; }
+        }
+    }
+    if (theUnit == UnitDB(UNIT_WAND_FIREBALLS)) {
+        if (UnitCount(cOwner, UnitDB(UNIT_WAND_FIREBALLS)) >= 2) {
+            rCnt = GetUnitsAtLocation(theCity.location);
+            rCanCharge = 0;
+            for (ri = 0; ri < rCnt && rCanCharge == 0; ri = ri + 1) {
+                GetUnitFromCell(theCity.location, ri, rUnit);
+                if (rUnit.valid && rUnit.owner == cOwner && rUnit.type == theUnit && GetUnitHP(rUnit) < GetUnitMaxHP(rUnit)) {
+                    rCanCharge = 1;
+                }
+            }
+            if (rCanCharge == 0) { return 0; }
+        }
+    }
+    if (theUnit == UnitDB(UNIT_RING_MIGHT)) {
+        rAge = GetPlayerAge(cOwner);
+        rTier = 1;
+        if (rAge == 2) { rTier = 2; }
+        elseif (rAge == 3 || rAge == 4) { rTier = 3; }
+        elseif (rAge == 5 || rAge == 6) { rTier = 4; }
+        elseif (rAge >= 7) { rTier = 5; }
+        rIdx = (cOwner - 1) * 5 + (rTier - 1);
+        if (MomRingAgeBuilt[rIdx] != 0) {
+            rCnt = GetUnitsAtLocation(theCity.location);
+            rCanCharge = 0;
+            for (ri = 0; ri < rCnt && rCanCharge == 0; ri = ri + 1) {
+                GetUnitFromCell(theCity.location, ri, rUnit);
+                if (rUnit.valid && rUnit.owner == cOwner && rUnit.type == theUnit && GetUnitHP(rUnit) < GetUnitMaxHP(rUnit)) {
+                    rCanCharge = 1;
+                }
+            }
+            if (rCanCharge == 0) { return 0; }
+        }
+    }
+    if (theUnit == UnitDB(UNIT_POTION_HEALING)) {
+        if (UnitCount(cOwner, UnitDB(UNIT_POTION_HEALING)) >= 5) {
+            return 0;
+        }
+    }
+    if (theUnit == UnitDB(UNIT_POTION_TORCH) || theUnit == UnitDB(UNIT_INFERNAL_DEVICE)) {
+        ptFound = 0;
+        if (CityCollectingGood(theCity, ResourceDB(TERRAIN_DESERT_GOOD_TWO)) > 0
+            || CityCollectingGood(theCity, ResourceDB(TERRAIN_TUNDRA_GOOD_TWO)) > 0
+            || CityCollectingGood(theCity, ResourceDB(TERRAIN_SWAMP_GOOD_ONE)) > 0) {
+            ptFound = 1;
+        }
+        if (ptFound == 0) {
+            ptLoc = theCity.location;
+            if (TerrainType(ptLoc) == 6) { ptFound = 1; }
+            for (ptD1 = 0; ptD1 < 8 && ptFound == 0; ptD1 = ptD1 + 1) {
+                if (GetNeighbor(ptLoc, ptD1, ptR1)) {
+                    if (TerrainType(ptR1) == 6) { ptFound = 1; }
+                    // Check outer ring along same direction + adjacent diagonal to avoid 64x overlap
+                    if (ptFound == 0 && GetNeighbor(ptR1, ptD1, ptR2)) {
+                        if (TerrainType(ptR2) == 6) { ptFound = 1; }
+                    }
+                    if (ptFound == 0 && GetNeighbor(ptR1, (ptD1 + 1) % 8, ptR2)) {
+                        if (TerrainType(ptR2) == 6) { ptFound = 1; }
+                    }
+                }
+            }
+        }
+        if (ptFound == 0) { return 0; }
+    }
+    if (theUnit == UnitDB(UNIT_POTION_POISON) || theUnit == UnitDB(UNIT_POTION_GREEK_FIRE)) { return 0; }
     return 1;
 }
 
 int_f mod_CanCityBuildBuilding(city_t theCity, int_t theBuilding)
 {
-    if (theCity.valid == 0) { return 1; }
-    if (theCity.owner < 1 || theCity.owner > 5) { return 1; }
-    // NATURE -- 3 block(s)
-    if (MomSphere[theCity.owner] != 2) {
+    int_t cOwner;
+    int_t cSphere;
+    int_t agFound;
+    int_t agD1;
+    location_t agLoc;
+    location_t agR1;
+    location_t agR2;
+    if (!theCity.valid) { return 1; }
+    cOwner = theCity.owner;
+    if (cOwner < 1 || cOwner > 30) { return 1; }
+    cSphere = MomSphere[cOwner];
+    if (cSphere < 1) { return 1; }
+    // NATURE -- 2 block(s)
+    if (cSphere != 2) {
         if (theBuilding == BuildingDB(IMPROVE_FANTASTIC_STABLE)
-        || theBuilding == BuildingDB(IMPROVE_FORESTERS_GUILD)
         || theBuilding == BuildingDB(IMPROVE_PRIMAL_SOURCE)
         ) { return 0; }
     }
     // SORCERY -- 1 block(s)
-    if (MomSphere[theCity.owner] != 3) {
+    if (cSphere != 3) {
         if (theBuilding == BuildingDB(IMPROVE_BEACON_OF_WISDOM)
         ) { return 0; }
     }
-    // TERRAIN GATING -- 6 building(s) require specific terrain
+    // TERRAIN GATING -- 2 building(s) require specific terrain
     // Generated from improvements.csv terrain_prereq column.
     // Scans city center + 8 neighbors for any matching terrain type.
     location_t tgLoc;
@@ -212,66 +361,6 @@ int_f mod_CanCityBuildBuilding(city_t theCity, int_t theBuilding)
     int_t tgDir;
     int_t tgFound;
     int_t tgT;
-    if (theBuilding == BuildingDB(IMPROVE_SAWMILL)) {
-        tgLoc = theCity.location;
-        tgFound = 0;
-        tgT = TerrainType(tgLoc);
-        if (tgT == 0) { tgFound = 1; }
-        if (tgFound == 0) {
-            for (tgDir = 0; tgDir < 8; tgDir = tgDir + 1) {
-                if (GetNeighbor(tgLoc, tgDir, tgNbr)) {
-                    tgT = TerrainType(tgNbr);
-                    if (tgT == 0) { tgFound = 1; }
-                }
-            }
-        }
-        if (tgFound == 0) { return 0; }
-    }
-    if (theBuilding == BuildingDB(IMPROVE_FORESTERS_GUILD)) {
-        tgLoc = theCity.location;
-        tgFound = 0;
-        tgT = TerrainType(tgLoc);
-        if (tgT == 0) { tgFound = 1; }
-        if (tgFound == 0) {
-            for (tgDir = 0; tgDir < 8; tgDir = tgDir + 1) {
-                if (GetNeighbor(tgLoc, tgDir, tgNbr)) {
-                    tgT = TerrainType(tgNbr);
-                    if (tgT == 0) { tgFound = 1; }
-                }
-            }
-        }
-        if (tgFound == 0) { return 0; }
-    }
-    if (theBuilding == BuildingDB(IMPROVE_MINERS_GUILD)) {
-        tgLoc = theCity.location;
-        tgFound = 0;
-        tgT = TerrainType(tgLoc);
-        if (tgT == 9 || tgT == 18 || tgT == 20 || tgT == 8 || tgT == 19 || tgT == 21) { tgFound = 1; }
-        if (tgFound == 0) {
-            for (tgDir = 0; tgDir < 8; tgDir = tgDir + 1) {
-                if (GetNeighbor(tgLoc, tgDir, tgNbr)) {
-                    tgT = TerrainType(tgNbr);
-                    if (tgT == 9 || tgT == 18 || tgT == 20 || tgT == 8 || tgT == 19 || tgT == 21) { tgFound = 1; }
-                }
-            }
-        }
-        if (tgFound == 0) { return 0; }
-    }
-    if (theBuilding == BuildingDB(IMPROVE_SHIPWRIGHTS_GUILD)) {
-        tgLoc = theCity.location;
-        tgFound = 0;
-        tgT = TerrainType(tgLoc);
-        if (tgT == 10 || tgT == 13 || tgT == 14 || tgT == 22 || tgT == 23) { tgFound = 1; }
-        if (tgFound == 0) {
-            for (tgDir = 0; tgDir < 8; tgDir = tgDir + 1) {
-                if (GetNeighbor(tgLoc, tgDir, tgNbr)) {
-                    tgT = TerrainType(tgNbr);
-                    if (tgT == 10 || tgT == 13 || tgT == 14 || tgT == 22 || tgT == 23) { tgFound = 1; }
-                }
-            }
-        }
-        if (tgFound == 0) { return 0; }
-    }
     if (theBuilding == BuildingDB(IMPROVE_PRIMAL_SOURCE)) {
         tgLoc = theCity.location;
         tgFound = 0;
@@ -302,40 +391,66 @@ int_f mod_CanCityBuildBuilding(city_t theCity, int_t theBuilding)
         }
         if (tgFound == 0) { return 0; }
     }
+    if (theBuilding == BuildingDB(IMPROVE_MERCHANTS_GUILD)) {
+        agFound = 0;
+        if (CityCollectingGood(theCity, ResourceDB(TERRAIN_MOUNTAIN_GOOD_FOUR)) > 0) { agFound = 1; }
+        agLoc = theCity.location;
+        if (agFound == 0 && (TileHasImprovement(agLoc, TerrainImprovementDB(TILEIMP_MINES)) || TileHasImprovement(agLoc, TerrainImprovementDB(TILEIMP_ADVANCED_MINES)))) {
+            agFound = 1;
+        }
+        for (agD1 = 0; agD1 < 8 && agFound == 0; agD1 = agD1 + 1) {
+            if (GetNeighbor(agLoc, agD1, agR1)) {
+                if (TileHasImprovement(agR1, TerrainImprovementDB(TILEIMP_MINES)) || TileHasImprovement(agR1, TerrainImprovementDB(TILEIMP_ADVANCED_MINES))) {
+                    agFound = 1;
+                }
+                if (agFound == 0 && GetNeighbor(agR1, agD1, agR2)) {
+                    if (TileHasImprovement(agR2, TerrainImprovementDB(TILEIMP_MINES)) || TileHasImprovement(agR2, TerrainImprovementDB(TILEIMP_ADVANCED_MINES))) {
+                        agFound = 1;
+                    }
+                }
+            }
+        }
+        if (agFound == 0) { return 0; }
+    }
     return 1;
 }
 
 int_f mod_CanCityBuildWonder(city_t theCity, int_t theWonder)
 {
-    if (theCity.valid == 0) { return 1; }
-    if (theCity.owner < 1 || theCity.owner > 5) { return 1; }
+    int_t cOwner;
+    int_t cSphere;
+    if (!theCity.valid) { return 1; }
+    cOwner = theCity.owner;
+    if (cOwner < 1 || cOwner > 30) { return 1; }
+    cSphere = MomSphere[cOwner];
+    if (cSphere < 1) { return 1; }
     // LIFE -- 2 block(s)
-    if (MomSphere[theCity.owner] != 1) {
+    if (cSphere != 1) {
         if (theWonder == WonderDB(WONDER_CELESTIAL_BEACON)
         || theWonder == WonderDB(WONDER_ENCHANTED_GROTTO)
         ) { return 0; }
     }
     // NATURE -- 2 block(s)
-    if (MomSphere[theCity.owner] != 2) {
+    if (cSphere != 2) {
         if (theWonder == WonderDB(WONDER_FONT_OF_BOUNTY)
         || theWonder == WonderDB(WONDER_GAIAS_SHRINE)
         ) { return 0; }
     }
     // SORCERY -- 3 block(s)
-    if (MomSphere[theCity.owner] != 3) {
+    if (cSphere != 3) {
         if (theWonder == WonderDB(WONDER_ELDRITCH_COLLEGE)
         || theWonder == WonderDB(WONDER_LEAGUE_OF_WIZARDS)
         || theWonder == WonderDB(WONDER_PLEASURE_DOME)
         ) { return 0; }
     }
     // DEATH -- 2 block(s)
-    if (MomSphere[theCity.owner] != 4) {
+    if (cSphere != 4) {
         if (theWonder == WonderDB(WONDER_ENTROPY_ENGINE)
         || theWonder == WonderDB(WONDER_WALL_OF_BONE)
         ) { return 0; }
     }
     // CHAOS -- 2 block(s)
-    if (MomSphere[theCity.owner] != 5) {
+    if (cSphere != 5) {
         if (theWonder == WonderDB(WONDER_ELIXIR_OF_METAMORPHOSIS)
         || theWonder == WonderDB(WONDER_FORGE_OF_CHAOS)
         ) { return 0; }

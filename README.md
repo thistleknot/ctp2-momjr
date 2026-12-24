@@ -1,8 +1,15 @@
 # ctp2-momjr — Master of Magic Total Conversion for Call to Power 2
 
-**v7.1.0** — A Call to Power 2 (Apolyton Edition) total conversion of the classic **Master of Magic** (`MoMJR`), featuring 5 arcane spheres, 135 spells, 44 heroes, Dual Maps (Arcanus & Myrror/Abyss), reactive combat items, and custom-generated fantasy art.
+**v7.1.0** — A Call to Power 2 (Apolyton Edition) total conversion of the classic **Master of Magic** (`MoMJR`), featuring 5 arcane spheres, 135 spells, 44 heroes, Dual Maps (Arcanus & Myrror/Abyss), reactive combat items, strategic resource forging, and custom-generated fantasy art.
+
+> **New Players:** Read the **[Quickstart & Player's Guide](QUICKSTART.md)** for installation (`mom.zip`), Apolyton Edition engine requirements, UI orientation (`j` Spellbook, `v` Dual Maps, City Build Queue, Great Library), and a full Age 1–5+ campaign walkthrough.
 
 ![Arcanus gameplay with terrain tiles, city sprites, strategic goods, and fantasy units](docs/img/arcanus_gameplay_wave2.jpg)
+
+### UI & 200-Turn Gameplay Previews
+| Magic Status & Spellbook (`j` key or radial Spellbook icon) | 200-Turn Death Campaign (`Duskwall`, Mana Crystal & World Omen) | 200-Turn Life Campaign (`Eudoria`, Rivers & Forests) |
+|---|---|---|
+| ![Magic Status Spellbook UI](docs/img/magic_status_spellbook.jpg) | ![200-Turn Death Campaign](docs/img/sim_death_200t.png) | ![200-Turn Life Campaign](docs/img/sim_life_200t.png) |
 
 ---
 

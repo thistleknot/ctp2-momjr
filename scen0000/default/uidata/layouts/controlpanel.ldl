@@ -763,31 +763,7 @@ ControlPanelWindow:CTP2_WINDOW {
 				string  	statustext 	"STATUSBAR_SHORTCUTPAD_GOTO_SCIENCESCR_BUTTON"
 			}
 
-			# MoM: Shortcut button to the Magic spellbook (2026-07-18).
-			# CORRECTED (2026-07-18): the compass ring's 8 petals are ALL
-			# occupied by base buttons -- (55,102) collided directly with
-			# the pre-existing GreatLibraryButton at (55,124), a bug found
-			# by comparing rendered screenshots against this file (the book
-			# icon visible in-game was the STOCK Great Library button, not
-			# this one, hidden underneath it). Relocated below the whole
-			# ring into confirmed-clear space. Fired via the native SLIC
-			# UI-component trigger 'MomOpenSpellbook' in mom_spells.slc --
-			# no engine code.
-			MagicButton:CTP2_BUTTON_ICONIC {
-				# Location.
-				int		xpix		40
-				int		ypix		155
-
-				# Background.
-				string	image00	"mom_magicbtn_x.tga"
-				string	image10	"mom_magicbtn_u.tga"
-				string	image20	"mom_magicbtn_d.tga"
-				string	image30	"mom_magicbtn_h.tga"
-				string	tipwindow	"TOOLTIP_SHORTCUTPAD_GOTO_MAGICSCR_BUTTON"
-				string  	statustext 	"STATUSBAR_SHORTCUTPAD_GOTO_MAGICSCR_BUTTON"
-			}
-
-			# Shortcut button to Trade
+			# Shortcut button to National Management
 			NationalManagementButton:CTP2_BUTTON_ICONIC {
 				# Location.
 				int		xpix		0
@@ -800,6 +776,21 @@ ControlPanelWindow:CTP2_WINDOW {
 				string	image30	"upcb11h.tga"
 				string  	tipwindow 	"TOOLTIP_SHORTCUTPAD_NATLSCR_BUTTON"
 				string  	statustext 	"STATUSBAR_SHORTCUTPAD_NATLSCR_BUTTON"
+			}
+
+			# MoM: Spellbook shortcut button (SLIC RunUITriggers on click)
+			SpellbookButton:CTP2_BUTTON_ICONIC {
+				# Location (south-left of GreatLibraryButton).
+				int		xpix		6
+				int		ypix		130
+
+				# Background.
+				string	image00	"UP_MOM_SPELLBOOK_x.tga"
+				string	image10	"UP_MOM_SPELLBOOK_u.tga"
+				string	image20	"UP_MOM_SPELLBOOK_d.tga"
+				string	image30	"UP_MOM_SPELLBOOK_h.tga"
+				string  	tipwindow 	"TOOLTIP_SHORTCUTPAD_SPELLBOOK_BUTTON"
+				string  	statustext 	"STATUSBAR_SHORTCUTPAD_SPELLBOOK_BUTTON"
 			}
 
 			# Shortcut button to Great Library

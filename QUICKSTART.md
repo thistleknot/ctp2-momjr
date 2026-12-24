@@ -1,0 +1,118 @@
+# Masters of Magic (CTP2) — Quickstart & Player's Guide
+
+Welcome to **Masters of Magic (`MoMJR`)** for **Call to Power 2: Apolyton Edition**. This guide walks you through installing `mom.zip`, orienting yourself in the UI, and surviving a full Age 1–5+ campaign.
+
+---
+
+## 0. Installation & Engine Base
+- **Apolyton Edition Build:** Built on **Call to Power 2: Apolyton Edition (`civctp2` `test/integrated-66dca33`)** with `USE_FORMAT_67` save compatibility, Dual Maps (`MAP_PLANES 2`), and SLIC combat/gating hooks (`mod_UnitAttack`, `mod_UnitRangedAttack`, `mod_UnitDefense`, `mod_CanCityBuild*`).
+- **How to Unpack `mom.zip`:**
+  1. Download **`mom.zip`** from the repository root (`main` branch).
+  2. Extract it directly into your Call to Power 2 `Scenarios\` folder (e.g. `H:\Program Files(x86)\Activision\Call To Power 2\Scenarios\`), so the files land at `Scenarios\mom\packlist.txt` and `Scenarios\mom\scen0000\...`.
+  3. Launch `ctp2.exe` → **New Game** → **Scenario** → select **Masters of Magic** (`mom`).
+
+---
+
+## 0.5. UI Orientation — Where Everything Lives
+![Magic Status Spellbook UI](docs/img/magic_status_spellbook.jpg)
+
+- **Spellbook (`j` key or bottom-left radial Spellbook button):** Opens **MAGIC STATUS**, showing your Mana pool (`0/200`), Net Mana/turn, unlocked Rung (`1/5`), Spell Rarity, and forged Artifacts (`Rings`, `Wands`, `Scrolls`, `Potions`), plus buttons to **Summon Creature**, **Cast a Working**, open **Relics & Items**, or play **Fate Cards**.
+- **Dual Maps (`v` key):** Toggles between **Arcanus** (overworld) and **Myrror / The Abyss** (`MAP_PLANES 2`).
+- **City Build Queue:** Click any city (or use the **City** tab on the bottom-right shortcut pad) to open the Build Manager. Specialist units (`Paladins`, `Crystal Golem`, `Iron Golem`, `Dwarf Runesmith`) and guild buildings (`Agora`, `Power Forge`, `Mechanicians' Guild`, `Beacon of Wisdom`) appear automatically once their **NeedsCityGood** resource is mined locally or imported via caravan trade routes.
+- **Great Library:** Press **F2** (or click the open-book Great Library icon in the radial menu) to inspect unit stats, spell descriptions, and `[Resource Gate: ...]` requirements.
+
+![200-Turn Death Campaign](docs/img/sim_death_200t.png)
+
+---
+
+## 1. The Spellbook (`j` key or Spellbook Button)
+Press **`j`** (or click the Spellbook button on the HUD) to open **MAGIC STATUS**:
+- **Mana Pool:** Stores up to **`200` Mana** (`base + population + foci/buildings - summon upkeep`).
+- **Summon Creature:** Spend mana to summon creatures from your sphere's unlocked **Rung (`1–5`)**. Higher rungs unlock stronger creatures as you research your sphere's magic advances.
+- **Cast a Working:** Cast global/city/unit enchantments unlocked by your magic advances.
+- **Artifacts & Items:** View your empire's forged **Rings**, **Wands**, **Scrolls**, and **Potions**.
+- **Fate & Astrology Cards:** Draw and play cards from the 10-card Fate Deck (1 play per Age). Cards can trigger **Astrology Reactions** when they resonate with World Omens (`Good Moon`, `Bad Moon`, `Conjunction`, `Disjunction`, `Mana Short`, etc.).
+
+---
+
+## 2. Hero Rings — The Five-Ring Limit ("Five Fingers of the Conduit")
+- **Forging:** Each wizard can forge **one Ring per Age** (`Ring of Might`), carrying sphere-flavored combat buffs (`+Attack`, `+Defense`, `+HP`, `+Move`, or combat-save / scroll-save).
+- **Highlander Conquest:** Defeating an enemy stack that carries a Ring transfers that Ring to the victor — allowing you to stack rival spheres' buffs onto your own Heroes.
+- **Why Heroes Are Capped at 5 Rings:**
+  > *A mortal hand bears five fingers, and an arcane ring must sit directly on skin and bone to channel its enchantment. A hero can stack up to **five** rings—one per finger on the casting hand—after which a sixth ring finds no seat and its rival aura shatters against the five already bound.*
+
+---
+
+## 3. Tar Pits (`SWAMP`) & Pitch Resource Gating
+- **Tar Pits (`TERRAIN_SWAMP`):** Dark bubbling tar and pitch pools replace generic swamps on Arcanus.
+- **Pitch / Alchemical Pitch:** A city must have **Tar Pits (`TERRAIN_SWAMP`) within a 2-tile radius** OR be collecting **Pitch / Alchemical Pitch** (`TERRAIN_SWAMP_GOOD_ONE`, `TERRAIN_DESERT_GOOD_TWO`, `TERRAIN_TUNDRA_GOOD_TWO`) to outfit:
+  - **Expedition Torches** (`UNIT_POTION_TORCH`)
+  - **Infernal Devices** (`UNIT_INFERNAL_DEVICE`, Chaos)
+
+---
+
+## 4. Tactical Magic Items
+- **Potions (`Healing`):** Consumable healing reserves usable in the field (capped at `5`).
+- **Wands (`Fireballs`):** Hold up to `n` charges of a ranged combat spell, usable by wizards and spellcasting heroes; recharging in a city adds charges to the existing wand (capped at `2`).
+- **Scrolls (`Fireball`, `Lightning`):** Single-use combat spell vessels that vanish after firing unless saved by a Ring effect (capped at `3`).
+
+---
+
+## 5. Dual Planes (`v` key) & The Abyss
+- Press **`v`** to toggle between **Arcanus** (overworld) and **Myrror / The Abyss** (`MAP_PLANES 2`).
+- **Planar Portals** link both planes; crossing consumes remaining movement for the turn.
+- **Baddie Towers & Abyss Stages:** Clearing guarded Baddie Towers yields Gold and Mana rewards. As the Abyss progresses through Stages `1 -> 3`, Portal Wardens and the **Dark Queen** awaken.
+
+---
+
+## 6. Asymmetrical Wizard Spheres
+- **Life, Nature, Sorcery, Chaos:** Each has access to its primary sphere plus compatible secondary schools (`3` schools total, `18` sphere advances).
+- **Death:** Locked to **Death + Chaos** (`2` schools, `12` advances) with a **Death Pact**:
+  - Barbarians (except Werewolves) and the Dark Queen never attack Death.
+  - Temporary **Vampire** (`6` turns) and **Death Knight** (`5` turns) summons defect to Barbarians when their pact expires.
+  - Undead units regenerate in cities/territory and earn Veteran promotions.
+
+---
+
+## 7. Strategic Forging, Trade Gating & Resource Cycles
+> *"Steel wins a skirmish, but Mithril and Adamantium decide which wizard's banner still flies when the Age turns."*
+
+- **Caravan Trade & Resource Gating (`NeedsCityGood`):** Elite units and advanced guild halls require strategic goods either mined locally or imported via caravan trade routes:
+  - **Mithril (`Brown Hills`):** Unlocks **Paladins**, **Crystal Golems**, and the **Power Forge** (`IMPROVE_XPOWER_PLANT`), granting **+2 Defense** to your armies and **Veteran** forging on creation.
+  - **Adamantium (`Mountains`):** Unlocks **Iron Golems**, **Dwarf Runesmiths**, **Dark Dwarf Runesmiths**, and the **Mechanicians' Guild**, granting **+2 Attack, +1 Defense**, and **Veteran** forging.
+  - **Iron Ore (`Brown Mountains`):** Grants **+1 Attack** across your armies.
+  - **Mana Crystal (`Hills`):** Unlocks the **Beacon of Wisdom** (`+Mana`).
+  - **Wizard's Leaf (`Forest`):** Grants **+2 HP** passive regeneration per turn to wounded mortal units.
+  - **Nightshade (`Swamp`):** Grants **+2 Attack** to **Death** and **Chaos** forces.
+  - **Alchemical Pitch (`Desert` / `Tundra` / `Tar Pits`):** Grants **+2 Ranged Attack** to siege and ranged units, and unlocks **Expedition Torches** and **Infernal Devices**.
+- **Mine Exhaustion & Vein Discovery (`Age 2+`):** Worked mines carry a small per-turn chance to **exhaust** a depleted vein—or **uncover** a brand-new strategic deposit beneath the stone.
+
+---
+
+## 8. The Agora, Fiat Debt & Bank Runs
+> *"When coin gives way to parchment promises, workshops roar—until the crowd demands their gold back."*
+
+- **The Agora (`Merchant's Guild`):** Requires **Gold** in your empire and either **Mines within 2 tiles** or local Gold collection.
+- **Fiat Currency & Debt Stimulus:** Once you research **Economics** (`ADVANCE_ECOGNOMICS`) with Gold and an Agora, your empire enters a renaissance credit boom (**+25 Gold/turn** per Agora)—carrying a **3% per-turn risk** of a **Tulip Crash / Bank Run** (`-60 Gold`).
+
+---
+
+## 9. "28 Days of Night" & Dead-Land Survival
+> *"In the Third Age, the Abyssal sun begins to gutter. By the Fifth, night is eternal—and only caravans of soil, coal, and lumber keep the rim alive."*
+
+- **Abyssal Day/Night Cycle:**
+  - **Ages 1–2:** Endless Day.
+  - **Age 3:** Alternates every **6 rounds** between Day and Night.
+  - **Age 4:** Night lengthens to **8 rounds** out of every 12.
+  - **Age 5+:** **Eternal Night** falls over the Abyss.
+- **Night Combat Modifiers:** On Dead/Abyss terrain during Night, **Barbarians, Death, and Chaos** gain **+2 Attack / +2 Ranged Attack / +2 Defense**, while **Life, Nature, and Sorcery** suffer **-1 Attack** unless carrying **Alchemical Pitch / Expedition Torches**.
+- **Dead-Land Survival (`Soil`, `Coal`, `Lumber`):** Cities settled on Dead/Abyss terrain that collect or import **Soil** (`Tundra`), **Coal** (`Arctic Mountain`), or **Lumber** (`Forest`) receive **+15 Gold/turn** in dead-land agricultural subsidies.
+- **Three-Wizard Major Wish (Vesuvius / Domain of Dread):** Once **3+ living wizards** reach **Rung 2+** in **Age 3+**, a rare **Major Wish** cataclysm can erupt—tearing open a **Domain of Dread** (`Dead` terrain) near the borders.
+
+---
+
+## 10. What to Expect in a Full Campaign
+1. **Age 1 (Founding & Scouting):** Settle near strategic hills/forests, build Mines, and secure **Iron** or **Wizard's Leaf** early.
+2. **Age 2 (Portals & Caravans):** The **Abyssal Obelisk** awakens in the most isolated unexplored region; connect **Mithril / Adamantium / Gold** via trade routes before forging elite units or building an **Agora**.
+3. **Age 3–4 (Nightfalls & Cataclysms):** **28 Days of Night** cycles begin; bring **Pitch / Torches** before marching into the Abyss, and watch for **Major Wish** eruptions and **Bank Runs** once Economics is unlocked.
+4. **Age 5+ (Eternal Night):** Total war across both planes—sustain Abyssal outposts with **Soil, Coal, and Lumber** caravans while contesting the **Dark Queen** and rival High Wizards.

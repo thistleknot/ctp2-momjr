@@ -8,9 +8,29 @@
 // player-per-turn income (unlike Message, AddGold does not flood the event queue).
 // Each player only takes its own sphere's branch, so every faction (human + AI) is paid.
 
+// Tracked volcano locations for Volcanoes_To_Mountains (2%/turn cooling)
+location_t MomVolcanoLoc[16];
+int_t MomVolcanoActive[16];
+
+// Per-player strategic good & Abyss night caches (refreshed each BeginTurn for O(1) combat hooks)
+int_t MomPlayerHasIron[8];
+int_t MomPlayerHasMithril[8];
+int_t MomPlayerHasAdamant[8];
+int_t MomPlayerHasNightshade[8];
+int_t MomPlayerHasPitch[8];
+int_t MomPlayerHasLeaf[8];
+int_t MomPlayerHasGold[8];
+int_t MomPlayerHasDeadSupply[8];
+int_t MomAbyssNightActive;
+int_t MomPlaguePending[8];
+
 HandleEvent(BeginTurn) 'MomSphereTurnBlessings' post {
     int_t p;
     int_t turnGold;
+    int_t ci;
+    int_t nCities;
+    int_t agoraCount;
+    city_t sc;
 
     // player[0] is the BeginTurn event's single player arg (the turn player).
     // p captures its INTEGER index for AddGold()/MomPlayerIsX(); the turn
@@ -36,5 +56,198 @@ HandleEvent(BeginTurn) 'MomSphereTurnBlessings' post {
 
     if (turnGold > 0) {
         AddGold(p, turnGold);
+    }
+
+    // Refresh strategic good caches, Fiat/Agora stimulus, Bank Run, and Dead-Land survival
+    if (p >= 1 && p <= 5) {
+        MomPlayerHasIron[p] = 0;
+        MomPlayerHasMithril[p] = 0;
+        MomPlayerHasAdamant[p] = 0;
+        MomPlayerHasNightshade[p] = 0;
+        MomPlayerHasPitch[p] = 0;
+        MomPlayerHasLeaf[p] = 0;
+        MomPlayerHasGold[p] = 0;
+        MomPlayerHasDeadSupply[p] = 0;
+        agoraCount = 0;
+
+        nCities = player[0].cities;
+        for (ci = 0; ci < nCities; ci = ci + 1) {
+            GetCityByIndex(p, ci, sc);
+            if (CityIsValid(sc)) {
+                if (CityCollectingGood(sc, ResourceDB(TERRAIN_BROWN_MOUNTAIN_GOOD_ONE)) > 0 || CityCollectingGood(sc, ResourceDB(TERRAIN_BROWN_MOUNTAIN_GOOD_THREE)) > 0) {
+                    MomPlayerHasIron[p] = 1;
+                }
+                if (CityCollectingGood(sc, ResourceDB(TERRAIN_BROWN_HILL_GOOD_ONE)) > 0 || CityHasBuilding(sc, "IMPROVE_XPOWER_PLANT")) {
+                    MomPlayerHasMithril[p] = 1;
+                }
+                if (CityCollectingGood(sc, ResourceDB(TERRAIN_MOUNTAIN_GOOD_THREE)) > 0 || CityHasBuilding(sc, "IMPROVE_MECHANICIANS_GUILD")) {
+                    MomPlayerHasAdamant[p] = 1;
+                }
+                if (CityCollectingGood(sc, ResourceDB(TERRAIN_SWAMP_GOOD_FOUR)) > 0) {
+                    MomPlayerHasNightshade[p] = 1;
+                }
+                if (CityCollectingGood(sc, ResourceDB(TERRAIN_DESERT_GOOD_TWO)) > 0 || CityCollectingGood(sc, ResourceDB(TERRAIN_TUNDRA_GOOD_TWO)) > 0 || CityCollectingGood(sc, ResourceDB(TERRAIN_SWAMP_GOOD_ONE)) > 0) {
+                    MomPlayerHasPitch[p] = 1;
+                }
+                if (CityCollectingGood(sc, ResourceDB(TERRAIN_FOREST_GOOD_THREE)) > 0) {
+                    MomPlayerHasLeaf[p] = 1;
+                }
+                if (CityCollectingGood(sc, ResourceDB(TERRAIN_MOUNTAIN_GOOD_FOUR)) > 0) {
+                    MomPlayerHasGold[p] = 1;
+                }
+                if (CityCollectingGood(sc, ResourceDB(TERRAIN_TUNDRA_GOOD_FOUR)) > 0 || CityCollectingGood(sc, ResourceDB(TERRAIN_ARCTIC_MOUNTAIN_GOOD_THREE)) > 0 || CityCollectingGood(sc, ResourceDB(TERRAIN_FOREST_GOOD_ONE)) > 0) {
+                    MomPlayerHasDeadSupply[p] = 1;
+                }
+                if (CityHasBuilding(sc, "IMPROVE_MERCHANTS_GUILD")) {
+                    agoraCount = agoraCount + 1;
+                }
+                if (TerrainType(sc.location) == 17 && MomPlayerHasDeadSupply[p] == 1) {
+                    AddGold(p, 15);
+                }
+            }
+        }
+
+        // Fiat/Debt Economy: Agora + Economics + Gold -> +25 Gold/Agora, 3% Bank Run risk
+        if (agoraCount > 0 && MomPlayerHasGold[p] == 1 && HasAdvance(p, AdvanceDB(ADVANCE_ECOGNOMICS))) {
+            AddGold(p, agoraCount * 25);
+            if (Random(100) < 3) {
+                AddGold(p, -60);
+                if (IsHumanPlayer(p)) {
+                    Message(p, 'MomMsgBankRun');
+                }
+            }
+        }
+    }
+}
+
+//-----------------------------------------------------------------------------
+// Tiered Healing + Healer Aura + Armsmaster Passive XP (from TURNECON.C)
+//-----------------------------------------------------------------------------
+HandleEvent(BeginTurn) 'MomTieredHealingAndXPTick' post {
+    int_t p;
+    int_t numU;
+    int_t uIdx;
+    int_t cCount;
+    int_t ci;
+    int_t curHP;
+    int_t maxHP;
+    int_t healAmt;
+    int_t hasHealer;
+    int_t hasArmsmaster;
+    int_t inCity;
+    int_t hasTemple;
+    int_t xpChance;
+    int_t isSkip;
+    int_t t;
+    unit_t u;
+    unit_t su;
+    city_t c;
+
+    p = player[0];
+    if (p >= 1 && p <= 5) {
+
+    if (MomPlaguePending[p] == 1) {
+        MomPlaguePending[p] = 0;
+        numU = player[0].units;
+        for (uIdx = 0; uIdx < numU; uIdx = uIdx + 1) {
+            GetUnitByIndex(p, uIdx, u);
+            if (u.valid) {
+                curHP = GetUnitHP(u);
+                if (curHP > 10) { DamageUnit(u, 6); }
+            }
+        }
+    }
+
+    numU = player[0].units;
+    for (uIdx = 0; uIdx < numU; uIdx = uIdx + 1) {
+        GetUnitByIndex(p, uIdx, u);
+        if (u.valid) {
+            t = u.type;
+            isSkip = 0;
+            // Skip item vessels only (undead units retain dark regen & Veteran XP)
+            if (t == UnitDB(UNIT_RING_MIGHT) || t == UnitDB(UNIT_WAND_FIREBALLS) || t == UnitDB(UNIT_POTION_HEALING)) { isSkip = 1; }
+            if (t == UnitDB(UNIT_SCROLL_FIREBALL) || t == UnitDB(UNIT_SCROLL_LIGHTNING) || t == UnitDB(UNIT_POTION_TORCH)) { isSkip = 1; }
+
+            if (isSkip == 0) {
+                // Noble (+10 gold/turn) & Sage (+6 mana/turn) Hero Passive Perks
+                if (t == UnitDB(UNIT_HERO_AUREUS_THE_GOLDEN_ONE) || t == UnitDB(UNIT_HERO_VALANA_THE_BARD) || t == UnitDB(UNIT_HERO_SIR_HAROLD_THE_KNIGHT)) {
+                    AddGold(p, 10);
+                }
+                if (t == UnitDB(UNIT_HERO_ZALDRON_THE_SAGE) || t == UnitDB(UNIT_HERO_AERIE_THE_ILLUSIONIST) || t == UnitDB(UNIT_HERO_MYSTIC_X_THE_UNKNOWN)) {
+                    MomMagicCur[p] = MomMagicCur[p] + 6;
+                    if (MomMagicCur[p] > MomMagicMax[p]) { MomMagicCur[p] = MomMagicMax[p]; }
+                }
+
+                // Check same-tile Healer / Armsmaster / City
+                hasHealer = 0;
+                hasArmsmaster = 0;
+                cCount = GetUnitsAtLocation(u.location);
+                for (ci = 0; ci < cCount; ci = ci + 1) {
+                    GetUnitFromCell(u.location, ci, su);
+                    if (su.valid && su.owner == p) {
+                        if (su.type == UnitDB(UNIT_PRIEST) || su.type == UnitDB(UNIT_DRUID) || su.type == UnitDB(UNIT_PALADINS) || su.type == UnitDB(UNIT_ARCHANGEL)) {
+                            hasHealer = 1;
+                        }
+                        if (su.type == UnitDB(UNIT_HERO_SERENA_THE_HEALER) || su.type == UnitDB(UNIT_HERO_ELANA_THE_PRIESTESS) || su.type == UnitDB(UNIT_HERO_GREYFAIRER_THE_DRUID)) {
+                            hasHealer = 1;
+                        }
+                        if (su.type == UnitDB(UNIT_HERO_ROLAND_THE_PALADIN)) {
+                            hasHealer = 1;
+                            hasArmsmaster = 1;
+                        }
+                        if (su.type == UnitDB(UNIT_HERO_TORIN_THE_CHOSEN) || su.type == UnitDB(UNIT_HERO_WARRAX_THE_CHAOS_WARRIOR) || su.type == UnitDB(UNIT_HERO_FANG_THE_DRACONIAN) || su.type == UnitDB(UNIT_HERO_MORTU_THE_BLACK_KNIGHT) || su.type == UnitDB(UNIT_HERO_SIR_HAROLD_THE_KNIGHT)) {
+                            hasArmsmaster = 1;
+                        }
+                    }
+                }
+
+                // Tiered Healing (Death / undead empires use dark regen instead)
+                curHP = GetUnitHP(u);
+                maxHP = GetUnitMaxHP(u);
+                if (curHP > 0 && curHP < maxHP && MomSphere[p] != 4) {
+                    if (MomEnchantStack[59] > 0) {
+                        // Herb Mastery full heal
+                        healAmt = maxHP - curHP;
+                    } else {
+                        healAmt = maxHP / 20;
+                        if (healAmt < 1) { healAmt = 1; }
+                        if (MomPlayerHasLeaf[p] == 1) { healAmt = healAmt + 2; }
+
+                        inCity = 0;
+                        hasTemple = 0;
+                        if (GetCityByLocation(u.location, c)) {
+                            if (CityIsValid(c) && c.owner == p) {
+                                inCity = 1;
+                                if (CityHasBuilding(c, "IMPROVE_TEMPLE") || CityHasBuilding(c, "IMPROVE_CATHEDRAL") || CityHasBuilding(c, "IMPROVE_PRIMAL_SOURCE")) {
+                                    hasTemple = 1;
+                                }
+                            }
+                        }
+                        if (inCity == 1) {
+                            healAmt = maxHP / 10;
+                            if (hasTemple == 1) { healAmt = maxHP / 6; }
+                            if (healAmt < 1) { healAmt = 1; }
+                        }
+                        if (hasHealer == 1) {
+                            if ((maxHP / 5) > healAmt) {
+                                healAmt = maxHP / 5;
+                            }
+                            if (healAmt < 1) { healAmt = 1; }
+                        }
+                    }
+                    HealUnit(u, healAmt);
+                }
+
+                // Passive XP / Veteran promotion (5% base, 25% with Armsmaster hero)
+                if (IsVeteran(u) == 0) {
+                    xpChance = 5;
+                    if (hasArmsmaster == 1) { xpChance = 25; }
+                    if (Random(100) < xpChance) {
+                        SetVeteran(u);
+                    }
+                }
+            }
+        }
+    }
     }
 }

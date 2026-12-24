@@ -1,0 +1,152 @@
+// ===========================================================================
+// mom_abyss_wardens.slc -- 4 Abyss warden sites (2 Lich, 2 Vampire) & waves.
+// SPEC: specs/abyss-use-cases.md (SUC-ABY-07, SUC-ABY-13, D3, D26).
+// ===========================================================================
+
+int_t MomWardenInit;
+int_t MomWardenLastRound;
+int_t MomWardenLastWaveRound;
+int_t MomWardenAlive[4];
+int_t MomWardenX[4];
+int_t MomWardenY[4];
+int_t MomWardensDeadCount;
+int_t MomWardenSpawnedTurn[4];
+unit_t MomWardenUnit[4];
+
+HandleEvent(BeginTurn) 'MomAbyssWardenTick' post {
+    int_t w;
+    int_t h;
+    int_t curRound;
+    int_t savedP;
+    int_t barbUnits;
+    int_t idx;
+    int_t waveCount;
+    int_t k;
+    int_t ox;
+    int_t oy;
+    int_t tryX;
+    int_t tryY;
+    int_t placed;
+    int_t n;
+    int_t i;
+    unit_t u;
+    location_t siteLoc;
+    location_t portalLoc;
+    location_t uLoc;
+
+    if (MomAbyssStage < 2 || MomAbyssPortalInit == 0 || MomAbyssWon == 1) {
+        return CONTINUE;
+    }
+
+    curRound = GetCurrentRound();
+    if (curRound == MomWardenLastRound && MomWardenInit == 1) {
+        return CONTINUE;
+    }
+    MomWardenLastRound = curRound;
+
+    w = GetMapWidth();
+    h = GetMapHeight();
+    MakeLocation(portalLoc, MomAbyssPortalX, MomAbyssPortalY);
+
+    if (MomWardenInit == 0) {
+        MomWardenInit = 1;
+        MomWardenLastWaveRound = curRound - 3;
+        MomWardenX[0] = w / 4;
+        MomWardenY[0] = h / 4;
+        MomWardenX[1] = (w * 3) / 4;
+        MomWardenY[1] = h / 4;
+        MomWardenX[2] = w / 4;
+        MomWardenY[2] = (h * 3) / 4;
+        MomWardenX[3] = (w * 3) / 4;
+        MomWardenY[3] = (h * 3) / 4;
+
+        for (idx = 0; idx < 4; idx = idx + 1) {
+            placed = 0;
+            for (ox = 0; ox <= 5 && placed == 0; ox = ox + 1) {
+                for (oy = 0; oy <= 5 && placed == 0; oy = oy + 1) {
+                    tryX = (MomWardenX[idx] + ox) % w;
+                    tryY = (MomWardenY[idx] + oy) % h;
+                    MakeLocation(siteLoc, tryX, tryY);
+                    if (IsWater(siteLoc) == 0) {
+                        MomWardenX[idx] = tryX;
+                        MomWardenY[idx] = tryY;
+                        placed = 1;
+                    }
+                }
+            }
+            if (placed == 0) {
+                MakeLocation(siteLoc, MomWardenX[idx], MomWardenY[idx]);
+            }
+            MomWardenAlive[idx] = 1;
+            MomWardenSpawnedTurn[idx] = curRound;
+            if (idx < 2) {
+                CreateUnitFull(0, UnitDB(UNIT_LICH), siteLoc, 100);
+            } else {
+                CreateUnitFull(0, UnitDB(UNIT_VAMPIRE), siteLoc, 100);
+            }
+            savedP = player[0];
+            player[0] = 0;
+            n = player[0].units;
+            for (i = 0; i < n; i = i + 1) {
+                GetUnitByIndex(0, i, u);
+                if (u.valid) {
+                    uLoc = u.location;
+                    if (uLoc.x == MomWardenX[idx] && uLoc.y == MomWardenY[idx]) {
+                        MomWardenUnit[idx] = u;
+                    }
+                }
+            }
+            player[0] = savedP;
+        }
+    } else {
+        // Anchor stationary wardens and update dead count from live unit handles
+        for (idx = 0; idx < 4; idx = idx + 1) {
+            if (MomWardenAlive[idx] == 1) {
+                if (MomWardenUnit[idx].valid) {
+                    ClearOrders(MomWardenUnit[idx]);
+                } else {
+                    MomWardenAlive[idx] = 0;
+                    MomWardensDeadCount = MomWardensDeadCount + 1;
+                }
+            }
+        }
+    }
+
+    if (MomAbyssSealed == 1) {
+        return CONTINUE;
+    }
+
+    if (curRound - MomWardenLastWaveRound < 3) {
+        return CONTINUE;
+    }
+
+    savedP = player[0];
+    player[0] = 0;
+    barbUnits = player[0].units;
+    player[0] = savedP;
+    if (barbUnits >= 24) {
+        return CONTINUE;
+    }
+
+    MomWardenLastWaveRound = curRound;
+
+    // Age 3 (MomAbyssStage >= 2): bounded mobile raider waves emerge from portal obelisk.
+    // Raider unit types are strictly disjoint from stationary guardians (UNIT_MINOTAUR_WARRIOR).
+    waveCount = 1;
+    if (MomAbyssStage >= 3) { waveCount = 2; }
+    if (MomAbyssStage >= 4) { waveCount = 3; }
+
+    for (k = 0; k < waveCount; k = k + 1) {
+        if (MomAbyssStage == 2) {
+            CreateUnitFull(0, UnitDB(UNIT_SKELETONS), portalLoc, 100);
+        } elseif (MomAbyssStage == 3) {
+            if (k == 0) {
+                CreateUnitFull(0, UnitDB(UNIT_WEREWOLF), portalLoc, 100);
+            } else {
+                CreateUnitFull(0, UnitDB(UNIT_SKELETONS), portalLoc, 100);
+            }
+        } else {
+            CreateUnitFull(0, UnitDB(UNIT_DROW), portalLoc, 100);
+        }
+    }
+}

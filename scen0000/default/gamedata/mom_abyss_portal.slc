@@ -1,0 +1,247 @@
+// ===========================================================================
+// mom_abyss_portal.slc -- Abyss portal guardian, crossing guard, and seal.
+// SPEC: specs/abyss-use-cases.md (SUC-ABY-02, SUC-ABY-03, SUC-ABY-04, D10, D11).
+// ===========================================================================
+
+int_t MomAbyssPortalInit;
+int_t MomAbyssPortalPending;
+int_t MomAbyssPortalLastRound;
+int_t MomAbyssPortalX;
+int_t MomAbyssPortalY;
+int_t MomAbyssGuardianAlive;
+unit_t MomAbyssGuardianUnit;
+int_t MomAbyssBreachWarned;
+int_t MomPactActive;
+int_t MomPactPlayerA;
+int_t MomPactPlayerB;
+int_t MomPactWaitingShown;
+
+HandleEvent(BeginTurn) 'MomAbyssPortalTick' post {
+    int_t curRound;
+    int_t savedP;
+    int_t i;
+    int_t n;
+    int_t p;
+    int_t livingCivs;
+    int_t repCount;
+    int_t pA;
+    int_t pB;
+    int_t dx;
+    int_t dy;
+    int_t foundRep;
+    int_t foundGuardian;
+    int_t siteOk;
+    int_t placedOk;
+    unit_t u;
+    unit_t repA;
+    unit_t repB;
+    location_t portalLoc;
+    location_t uLoc;
+
+    curRound = GetCurrentRound();
+    if (curRound == MomAbyssPortalLastRound && MomAbyssPortalInit == 1) {
+        return CONTINUE;
+    }
+    MomAbyssPortalLastRound = curRound;
+
+    if (MomAbyssStage >= 1 && MomAbyssPortalInit == 0) {
+        siteOk = FindPlanePortalSite(portalLoc);
+        if (siteOk == 1) {
+            placedOk = PlacePlanePortal(portalLoc);
+            if (placedOk == 1) {
+                MomAbyssPortalX = portalLoc.x;
+                MomAbyssPortalY = portalLoc.y;
+                MomAbyssPortalInit = 1;
+                MomAbyssPortalPending = 0;
+                MomAbyssGuardianAlive = 1;
+                CreateUnitFull(0, UnitDB(UNIT_MINOTAUR_WARRIOR), portalLoc, 100);
+                // Capture exact guardian unit handle at portalLoc
+                savedP = player[0];
+                player[0] = 0;
+                n = player[0].units;
+                for (i = 0; i < n; i = i + 1) {
+                    GetUnitByIndex(0, i, u);
+                    if (u.valid && u.type == UnitDB(UNIT_MINOTAUR_WARRIOR)) {
+                        uLoc = u.location;
+                        if (uLoc.x == MomAbyssPortalX && uLoc.y == MomAbyssPortalY) {
+                            MomAbyssGuardianUnit = u;
+                        }
+                    }
+                }
+                player[0] = savedP;
+            } else {
+                MomAbyssPortalPending = 1;
+            }
+        } else {
+            MomAbyssPortalPending = 1;
+        }
+        return CONTINUE;
+    }
+
+    if (MomAbyssPortalInit == 1 && MomAbyssGuardianAlive == 1) {
+        foundGuardian = 0;
+        if (MomAbyssGuardianUnit.valid) {
+            foundGuardian = 1;
+            ClearOrders(MomAbyssGuardianUnit);
+        } else {
+            savedP = player[0];
+            player[0] = 0;
+            n = player[0].units;
+            for (i = 0; i < n && foundGuardian == 0; i = i + 1) {
+                GetUnitByIndex(0, i, u);
+                if (u.valid && u.type == UnitDB(UNIT_MINOTAUR_WARRIOR)) {
+                    uLoc = u.location;
+                    if (uLoc.x == MomAbyssPortalX && uLoc.y == MomAbyssPortalY) {
+                        MomAbyssGuardianUnit = u;
+                        ClearOrders(MomAbyssGuardianUnit);
+                        foundGuardian = 1;
+                    }
+                }
+            }
+            player[0] = savedP;
+        }
+        if (foundGuardian == 0) {
+            MomAbyssGuardianAlive = 0;
+            if (IsHumanPlayer(g.player)) {
+                Message(g.player, 'MomMsgAbyssGuardianSlain');
+            }
+        }
+    }
+
+    // Two-Avatar Portal Pact (any 2 distinct living civs with a unit within 2 tiles, or solo survivor fallback).
+    if (MomAbyssPortalInit == 1 && MomPactActive == 0) {
+        livingCivs = 0;
+        repCount = 0;
+        pA = 0;
+        pB = 0;
+        savedP = player[0];
+        for (p = 1; p <= 7; p = p + 1) {
+            if (IsPlayerAlive(p)) {
+                livingCivs = livingCivs + 1;
+                player[0] = p;
+                n = player[0].units;
+                foundRep = 0;
+                for (i = 0; i < n && foundRep == 0; i = i + 1) {
+                    GetUnitByIndex(p, i, u);
+                    if (u.valid) {
+                        uLoc = u.location;
+                        dx = uLoc.x - MomAbyssPortalX;
+                        if (dx < 0) { dx = -dx; }
+                        dy = uLoc.y - MomAbyssPortalY;
+                        if (dy < 0) { dy = -dy; }
+                        if (dx <= 2 && dy <= 2) {
+                            foundRep = 1;
+                            if (repCount == 0) {
+                                pA = p;
+                                repA = u;
+                            } elseif (repCount == 1) {
+                                pB = p;
+                                repB = u;
+                            }
+                            repCount = repCount + 1;
+                        }
+                    }
+                }
+            }
+        }
+        player[0] = savedP;
+
+        if (repCount >= 2 || (livingCivs <= 1 && repCount == 1)) {
+            MomPactActive = 1;
+            MomPactPlayerA = pA;
+            MomPactPlayerB = pB;
+            MomAbyssGuardianAlive = 0;
+            if (repA.valid) { SetVeteran(repA); }
+            if (repCount >= 2 && repB.valid) { SetVeteran(repB); }
+            if (IsHumanPlayer(g.player)) {
+                Message(g.player, 'MomMsgAbyssPactOpened');
+            }
+        } elseif (repCount == 1 && livingCivs >= 2 && MomPactWaitingShown == 0) {
+            MomPactWaitingShown = 1;
+            if (IsHumanPlayer(g.player)) {
+                Message(g.player, 'MomMsgAbyssPactWaiting');
+            }
+        }
+    }
+
+    if (MomPactActive == 1) {
+        if (!IsPlayerAlive(MomPactPlayerA) || (MomPactPlayerB > 0 && !IsPlayerAlive(MomPactPlayerB))) {
+            MomPactActive = 0;
+            MomAbyssSealed = 0;
+            if (IsHumanPlayer(g.player)) {
+                Message(g.player, 'MomMsgAbyssPactBroken');
+            }
+        }
+    }
+
+    if (MomAbyssSealed == 1 && !IsPlayerAlive(MomAbyssSealCaster)) {
+        MomAbyssSealed = 0;
+        if (IsHumanPlayer(g.player)) {
+            Message(g.player, 'MomMsgAbyssUnsealed');
+        }
+    }
+
+    if (MomAbyssPortalInit == 1 && MomAbyssStage >= 2 && MomAbyssSealed == 0 && MomAbyssBreachWarned == 0) {
+        MomAbyssBreachWarned = 1;
+        if (IsHumanPlayer(g.player)) {
+            Message(g.player, 'MomMsgAbyssBreachWarn');
+        }
+    }
+}
+
+int_f MomAbyssTrySeal(int_t casterPlayer)
+{
+    if (MomAbyssStage < 1 || MomAbyssGuardianAlive == 1) {
+        return 0;
+    }
+    MomAbyssSealed = 1;
+    MomAbyssSealCaster = casterPlayer;
+    MomAbyssSealTurn = 1;
+    Message(casterPlayer, 'MomMsgAbyssSealed');
+    return 1;
+}
+
+int_f MomAbyssTryUnseal(int_t casterPlayer)
+{
+    if (MomAbyssSealed == 0) {
+        return 0;
+    }
+    MomAbyssSealed = 0;
+    Message(casterPlayer, 'MomMsgAbyssUnsealed');
+    return 1;
+}
+
+messagebox 'MomMsgAbyssGuardianSlain' {
+    Text(ID_MOM_MSG_ABYSS_GUARDIAN_SLAIN);
+    Button(ID_BUTTON_CLOSE) { Kill(); }
+}
+
+messagebox 'MomMsgAbyssSealed' {
+    Text(ID_MOM_MSG_ABYSS_SEALED);
+    Button(ID_BUTTON_CLOSE) { Kill(); }
+}
+
+messagebox 'MomMsgAbyssUnsealed' {
+    Text(ID_MOM_MSG_ABYSS_UNSEALED);
+    Button(ID_BUTTON_CLOSE) { Kill(); }
+}
+
+messagebox 'MomMsgAbyssBreachWarn' {
+    Text(ID_MOM_MSG_ABYSS_BREACH_WARN);
+    Button(ID_BUTTON_CLOSE) { Kill(); }
+}
+
+messagebox 'MomMsgAbyssPactWaiting' {
+    Text(ID_MOM_MSG_ABYSS_PACT_WAITING);
+    Button(ID_BUTTON_CLOSE) { Kill(); }
+}
+
+messagebox 'MomMsgAbyssPactOpened' {
+    Text(ID_MOM_MSG_ABYSS_PACT_OPENED);
+    Button(ID_BUTTON_CLOSE) { Kill(); }
+}
+
+messagebox 'MomMsgAbyssPactBroken' {
+    Text(ID_MOM_MSG_ABYSS_PACT_BROKEN);
+    Button(ID_BUTTON_CLOSE) { Kill(); }
+}

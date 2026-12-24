@@ -87,7 +87,34 @@ HandleEvent(BeginTurn) 'MomAiMagicTick' post {
         // the player; when these two drifted on the UPKEEP rate it produced an
         // AI that could afford what a human could not, which is the defect gate
         // 27 assertion 10 exists to catch.
-        if (MomMagicCur[p] >= ((45 + 30 * MomSphereRung[p]) * MomSummonCivPct[p]) / 100 && MomSummonPrep[p] == 0
+        // Epsilon-greedy exploration (eps = 15%): randomly cast a working or
+        // sustainable summon so long /rnd 200 runs exercise all magic paths.
+        if (roll < 15 && MomMagicCur[p] >= 50) {
+            if (Random(2) == 0 && MomSummonPrep[p] == 0
+                && MomMagicCur[p] >= ((45 + 30 * MomSphereRung[p]) * MomSummonCivPct[p]) / 100) {
+                GetCityByIndex(player[0], 0, tmpCity);
+                pick = MomSummonRoll(p);
+                pickRung = MomSummonRungOf(pick);
+                if (pickRung < 1) { pickRung = 1; }
+                if (CityIsValid(tmpCity) && pick != 0
+                    && MomMagicPerTurn[p] - pickRung * MomUpkeepRate >= 0) {
+                    MomMagicCur[p] = MomMagicCur[p] - (((45 + 30 * pickRung) * MomSummonCivPct[p]) / 100);
+                    MomSummonPendRung[p] = pickRung;
+                    MomSummonPending[p] = pick;
+                    MomSummonPrep[p] = MomSummonPendRung[p];
+                }
+            } else {
+                MomMagicCur[p] = MomMagicCur[p] - 50;
+                if (Random(2) == 0) {
+                    AddGold(p, 50 + Random(100));
+                } else {
+                    GetCityByIndex(player[0], 0, tmpCity);
+                    if (CityIsValid(tmpCity)) {
+                        ModifyCityFood(tmpCity, 5);
+                    }
+                }
+            }
+        } elseif (MomMagicCur[p] >= ((45 + 30 * MomSphereRung[p]) * MomSummonCivPct[p]) / 100 && MomSummonPrep[p] == 0
             && (atWar == 1 || roll < 70)) {
             // The default sink, and the aggressive choice. At war it always
             // prefers a creature; at peace it summons most of the time and

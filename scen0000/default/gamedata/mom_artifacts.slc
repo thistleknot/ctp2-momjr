@@ -65,6 +65,8 @@ HandleEvent(BeginTurn) 'MomArtifactScan' post {
     int_t t;
     int_t held;
     int_t efreets;
+    int_t targetHP;
+    int_t curHP;
     unit_t u;
     city_t homeCity;
 
@@ -161,6 +163,48 @@ HandleEvent(BeginTurn) 'MomArtifactScan' post {
                 MomLampBaneDisp = 4;
             }
         }
+
+        // Non-healing wish HP: clamp any held Lamp back to MomLampWishes[p] * 10
+        // so city/tile healing never restores spent wishes.
+        if (held == 1) {
+            targetHP = MomLampWishes[p] * 10;
+            n = player[0].units;
+            for (i = 0; i < n; i = i + 1) {
+                GetUnitByIndex(p, i, u);
+                if (u.type == UnitDB(UNIT_LAMP)) {
+                    if (targetHP <= 0) {
+                        KillUnit(u);
+                    } else {
+                        curHP = u.hp;
+                        if (curHP > targetHP) {
+                            DamageUnit(u, curHP - targetHP);
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+// Rare Goody Hut Lamp discovery (~5% when a hut yields a unit and the player
+// does not already hold a Lamp).
+HandleEvent(CreateUnit) 'MomHutLampChance' post {
+    int_t p;
+    int_t why;
+    p = player[0];
+    why = value[1];
+    if (why == 9 && p >= 1 && p <= 5) {
+        if (MomHasLamp[p] == 0 && Random(20) == 0) {
+            CreateUnit(p, UnitDB(UNIT_LAMP), location[0], 0);
+            MomHasLamp[p] = 1;
+            MomLampWishes[p] = 3;
+            MomMagicMax[p] = 250;
+            if (IsHumanPlayer(p)) {
+                MomLampWishesDisp = 3;
+                MomLampBaneDisp = 4;
+                Message(p, 'MomMsgLampFound');
+            }
+        }
     }
 }
 
@@ -220,14 +264,38 @@ alertbox 'MomMsgWishes' {
 
     // WISH: RICHES. The genie's safest trick.
     Button(ID_MOM_MSG_BTN_WISH_GOLD) {
+        int_t wg_i;
+        int_t wg_n;
+        unit_t wg_u;
         Kill();
         if (MomLampWishes[g.player] > 0) {
             MomLampWishes[g.player] = MomLampWishes[g.player] - 1;
+            MomLampWishesDisp = MomLampWishes[g.player];
             // AddGold, not `g.player.gold = ...`. There is no writable gold
             // property: g.player is a player INDEX, so the assignment form is a
             // syntax error, and the parser reports it at the NEXT structural
             // token (the `} else {` below) rather than at the offending line.
             AddGold(g.player, 500);
+            player[0] = g.player;
+            wg_n = player[0].units;
+            for (wg_i = 0; wg_i < wg_n; wg_i = wg_i + 1) {
+                GetUnitByIndex(g.player, wg_i, wg_u);
+                if (wg_u.type == UnitDB(UNIT_LAMP)) {
+                    if (MomLampWishes[g.player] <= 0) {
+                        KillUnit(wg_u);
+                    } else {
+                        DamageUnit(wg_u, 10);
+                    }
+                }
+            }
+            if (MomLampWishes[g.player] <= 0) {
+                MomHasLamp[g.player] = 0;
+                MomMagicMax[g.player] = 200;
+                if (MomMagicCur[g.player] > 200) {
+                    MomMagicCur[g.player] = 200;
+                }
+                MomLampBaneDisp = 0;
+            }
             Message(g.player, 'MomMsgWishGoldDone');
         } else {
             Message(g.player, 'MomMsgWishesSpent');
@@ -237,10 +305,34 @@ alertbox 'MomMsgWishes' {
     // WISH: POWER. Fills the pool to whatever the lamp has raised it to, which
     // is why it is worth more while you still hold the lamp than after.
     Button(ID_MOM_MSG_BTN_WISH_POWER) {
+        int_t wp_i;
+        int_t wp_n;
+        unit_t wp_u;
         Kill();
         if (MomLampWishes[g.player] > 0) {
             MomLampWishes[g.player] = MomLampWishes[g.player] - 1;
+            MomLampWishesDisp = MomLampWishes[g.player];
             MomMagicCur[g.player] = MomMagicMax[g.player];
+            player[0] = g.player;
+            wp_n = player[0].units;
+            for (wp_i = 0; wp_i < wp_n; wp_i = wp_i + 1) {
+                GetUnitByIndex(g.player, wp_i, wp_u);
+                if (wp_u.type == UnitDB(UNIT_LAMP)) {
+                    if (MomLampWishes[g.player] <= 0) {
+                        KillUnit(wp_u);
+                    } else {
+                        DamageUnit(wp_u, 10);
+                    }
+                }
+            }
+            if (MomLampWishes[g.player] <= 0) {
+                MomHasLamp[g.player] = 0;
+                MomMagicMax[g.player] = 200;
+                if (MomMagicCur[g.player] > 200) {
+                    MomMagicCur[g.player] = 200;
+                }
+                MomLampBaneDisp = 0;
+            }
             Message(g.player, 'MomMsgWishPowerDone');
         } else {
             Message(g.player, 'MomMsgWishesSpent');
@@ -251,12 +343,36 @@ alertbox 'MomMsgWishes' {
     // MoM's djinn and already exists as a unit with art, so the wish reuses it
     // rather than inventing a creature -- the thing in the lamp IS an efreet.
     Button(ID_MOM_MSG_BTN_WISH_SERVANT) {
+        int_t ws_i;
+        int_t ws_n;
+        unit_t ws_u;
         Kill();
         if (MomLampWishes[g.player] > 0) {
             MomLampWishes[g.player] = MomLampWishes[g.player] - 1;
+            MomLampWishesDisp = MomLampWishes[g.player];
             MomSummonChoice[g.player] = UnitDB(UNIT_EFREET);
             MomSummonPrep[g.player] = 1;
             MomSummonPending[g.player] = UnitDB(UNIT_EFREET);
+            player[0] = g.player;
+            ws_n = player[0].units;
+            for (ws_i = 0; ws_i < ws_n; ws_i = ws_i + 1) {
+                GetUnitByIndex(g.player, ws_i, ws_u);
+                if (ws_u.type == UnitDB(UNIT_LAMP)) {
+                    if (MomLampWishes[g.player] <= 0) {
+                        KillUnit(ws_u);
+                    } else {
+                        DamageUnit(ws_u, 10);
+                    }
+                }
+            }
+            if (MomLampWishes[g.player] <= 0) {
+                MomHasLamp[g.player] = 0;
+                MomMagicMax[g.player] = 200;
+                if (MomMagicCur[g.player] > 200) {
+                    MomMagicCur[g.player] = 200;
+                }
+                MomLampBaneDisp = 0;
+            }
             Message(g.player, 'MomMsgWishServantDone');
         } else {
             Message(g.player, 'MomMsgWishesSpent');

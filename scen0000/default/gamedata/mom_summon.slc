@@ -17,6 +17,7 @@
 // Highest ladder rung each player has reached, 0 = none. Written here and
 // read by MomSummonRoll and mom_ai_magic.slc.
 int_t MomSphereRung[31];
+int_t MomSpawnResult;
 
 // Rung attainment. A separate handler from mom_city_effects.slc's milestone
 // blessings on purpose: that one fires once per sphere root, this one must see
@@ -211,7 +212,7 @@ int_f MomSummonRoll(int_t p)
             if (roll < 100) { return UnitDB(UNIT_CRYSTAL_GOLEM); }
         }
         if (r == 1) {
-            if (roll < 50) { return UnitDB(UNIT_FLOATING_ISLAND); }
+            if (roll < 15) { return UnitDB(UNIT_FLOATING_ISLAND); }
             if (roll < 100) { return UnitDB(UNIT_PHANTOM_WARRIORS); }
         }
     }
@@ -381,9 +382,11 @@ int_f MomSummonRoll(int_t p)
             if (roll < 4) { return UnitDB(UNIT_GOBLIN); }
             if (roll < 8) { return UnitDB(UNIT_HELL_HOUNDS); }
             if (roll < 12) { return UnitDB(UNIT_ORC); }
-            if (roll < 18) { return UnitDB(UNIT_GARGOYLE); }
-            if (roll < 24) { return UnitDB(UNIT_OGRE); }
-            if (roll < 30) { return UnitDB(UNIT_EFREET); }
+            if (roll < 16) { return UnitDB(UNIT_GARGOYLE); }
+            if (roll < 20) { return UnitDB(UNIT_OGRE); }
+            if (roll < 24) { return UnitDB(UNIT_WEREWOLF); }
+            if (roll < 28) { return UnitDB(UNIT_DARK_QUEEN); }
+            if (roll < 32) { return UnitDB(UNIT_EFREET); }
             if (roll < 36) { return UnitDB(UNIT_TROLL); }
             if (roll < 48) { return UnitDB(UNIT_DROW); }
             if (roll < 100) { return UnitDB(UNIT_HYDRA); }
@@ -392,9 +395,11 @@ int_f MomSummonRoll(int_t p)
             if (roll < 5) { return UnitDB(UNIT_GOBLIN); }
             if (roll < 10) { return UnitDB(UNIT_HELL_HOUNDS); }
             if (roll < 16) { return UnitDB(UNIT_ORC); }
-            if (roll < 24) { return UnitDB(UNIT_GARGOYLE); }
-            if (roll < 32) { return UnitDB(UNIT_OGRE); }
-            if (roll < 40) { return UnitDB(UNIT_EFREET); }
+            if (roll < 21) { return UnitDB(UNIT_GARGOYLE); }
+            if (roll < 26) { return UnitDB(UNIT_OGRE); }
+            if (roll < 32) { return UnitDB(UNIT_WEREWOLF); }
+            if (roll < 37) { return UnitDB(UNIT_DARK_QUEEN); }
+            if (roll < 42) { return UnitDB(UNIT_EFREET); }
             if (roll < 48) { return UnitDB(UNIT_TROLL); }
             if (roll < 100) { return UnitDB(UNIT_DROW); }
         }
@@ -402,17 +407,20 @@ int_f MomSummonRoll(int_t p)
             if (roll < 8) { return UnitDB(UNIT_GOBLIN); }
             if (roll < 16) { return UnitDB(UNIT_HELL_HOUNDS); }
             if (roll < 25) { return UnitDB(UNIT_ORC); }
-            if (roll < 37) { return UnitDB(UNIT_GARGOYLE); }
-            if (roll < 50) { return UnitDB(UNIT_OGRE); }
-            if (roll < 75) { return UnitDB(UNIT_EFREET); }
+            if (roll < 33) { return UnitDB(UNIT_GARGOYLE); }
+            if (roll < 41) { return UnitDB(UNIT_OGRE); }
+            if (roll < 50) { return UnitDB(UNIT_WEREWOLF); }
+            if (roll < 66) { return UnitDB(UNIT_DARK_QUEEN); }
+            if (roll < 82) { return UnitDB(UNIT_EFREET); }
             if (roll < 100) { return UnitDB(UNIT_TROLL); }
         }
         if (r == 2) {
             if (roll < 16) { return UnitDB(UNIT_GOBLIN); }
             if (roll < 32) { return UnitDB(UNIT_HELL_HOUNDS); }
             if (roll < 50) { return UnitDB(UNIT_ORC); }
-            if (roll < 75) { return UnitDB(UNIT_GARGOYLE); }
-            if (roll < 100) { return UnitDB(UNIT_OGRE); }
+            if (roll < 66) { return UnitDB(UNIT_GARGOYLE); }
+            if (roll < 82) { return UnitDB(UNIT_OGRE); }
+            if (roll < 100) { return UnitDB(UNIT_WEREWOLF); }
         }
         if (r == 1) {
             if (roll < 33) { return UnitDB(UNIT_GOBLIN); }
@@ -439,6 +447,7 @@ int_f MomSummonRungOf(int_t unitType)
     if (unitType == UnitDB(UNIT_COCKATRICE)) { return 2; }
     if (unitType == UnitDB(UNIT_CRUSADER)) { return 1; }
     if (unitType == UnitDB(UNIT_CRYSTAL_GOLEM)) { return 2; }
+    if (unitType == UnitDB(UNIT_DARK_QUEEN)) { return 3; }
     if (unitType == UnitDB(UNIT_DEMON)) { return 3; }
     if (unitType == UnitDB(UNIT_DJINN)) { return 4; }
     if (unitType == UnitDB(UNIT_DRACOLICH)) { return 4; }
@@ -452,6 +461,40 @@ int_f MomSummonRungOf(int_t unitType)
     if (unitType == UnitDB(UNIT_GREAT_WYRM)) { return 5; }
     if (unitType == UnitDB(UNIT_GUARDIAN_SPIRIT)) { return 1; }
     if (unitType == UnitDB(UNIT_HELL_HOUNDS)) { return 1; }
+    if (unitType == UnitDB(UNIT_HERO_AERIE_THE_ILLUSIONIST)) { return 4; }
+    if (unitType == UnitDB(UNIT_HERO_ALORRA_THE_ELVEN_ARCHER)) { return 4; }
+    if (unitType == UnitDB(UNIT_HERO_AUREUS_THE_GOLDEN_ONE)) { return 3; }
+    if (unitType == UnitDB(UNIT_HERO_BAHGTRU_THE_ORC_WARRIOR)) { return 2; }
+    if (unitType == UnitDB(UNIT_HERO_B_SHAN_THE_DERVISH)) { return 2; }
+    if (unitType == UnitDB(UNIT_HERO_DETH_STRYKE_THE_SWORDSMAN)) { return 4; }
+    if (unitType == UnitDB(UNIT_HERO_ELANA_THE_PRIESTESS)) { return 4; }
+    if (unitType == UnitDB(UNIT_HERO_FANG_THE_DRACONIAN)) { return 3; }
+    if (unitType == UnitDB(UNIT_HERO_GREYFAIRER_THE_DRUID)) { return 2; }
+    if (unitType == UnitDB(UNIT_HERO_GUNTHER_THE_BARBARIAN)) { return 2; }
+    if (unitType == UnitDB(UNIT_HERO_JAER_THE_WIND_MAGE)) { return 3; }
+    if (unitType == UnitDB(UNIT_HERO_MALLEUS_THE_MAGICIAN)) { return 2; }
+    if (unitType == UnitDB(UNIT_HERO_MARCUS_THE_RANGER)) { return 3; }
+    if (unitType == UnitDB(UNIT_HERO_MORGANA_THE_WITCH)) { return 3; }
+    if (unitType == UnitDB(UNIT_HERO_MORTU_THE_BLACK_KNIGHT)) { return 4; }
+    if (unitType == UnitDB(UNIT_HERO_MYSTIC_X_THE_UNKNOWN)) { return 3; }
+    if (unitType == UnitDB(UNIT_HERO_RAKIR_THE_BEASTMASTER)) { return 2; }
+    if (unitType == UnitDB(UNIT_HERO_RAVASHACK_THE_NECROMANCER)) { return 4; }
+    if (unitType == UnitDB(UNIT_HERO_REYWIND_THE_WARRIOR_MAGE)) { return 2; }
+    if (unitType == UnitDB(UNIT_HERO_ROLAND_THE_PALADIN)) { return 4; }
+    if (unitType == UnitDB(UNIT_HERO_SERENA_THE_HEALER)) { return 2; }
+    if (unitType == UnitDB(UNIT_HERO_SHALLA_THE_AMAZON)) { return 3; }
+    if (unitType == UnitDB(UNIT_HERO_SHIN_BO_THE_NINJA)) { return 3; }
+    if (unitType == UnitDB(UNIT_HERO_SHURI_THE_HUNTRESS)) { return 2; }
+    if (unitType == UnitDB(UNIT_HERO_SIR_HAROLD_THE_KNIGHT)) { return 4; }
+    if (unitType == UnitDB(UNIT_HERO_SPYDER_THE_ROGUE)) { return 3; }
+    if (unitType == UnitDB(UNIT_HERO_TAKI_THE_WAR_MONK)) { return 2; }
+    if (unitType == UnitDB(UNIT_HERO_THERIA_THE_THIEF)) { return 2; }
+    if (unitType == UnitDB(UNIT_HERO_TORIN_THE_CHOSEN)) { return 2; }
+    if (unitType == UnitDB(UNIT_HERO_TUMU_THE_ASSASSIN)) { return 2; }
+    if (unitType == UnitDB(UNIT_HERO_VALANA_THE_BARD)) { return 2; }
+    if (unitType == UnitDB(UNIT_HERO_WARRAX_THE_CHAOS_WARRIOR)) { return 4; }
+    if (unitType == UnitDB(UNIT_HERO_YRAMRAG_THE_WARLOCK)) { return 3; }
+    if (unitType == UnitDB(UNIT_HERO_ZALDRON_THE_SAGE)) { return 2; }
     if (unitType == UnitDB(UNIT_HYDRA)) { return 5; }
     if (unitType == UnitDB(UNIT_JAFAR)) { return 1; }
     if (unitType == UnitDB(UNIT_LICH)) { return 5; }
@@ -476,6 +519,7 @@ int_f MomSummonRungOf(int_t unitType)
     if (unitType == UnitDB(UNIT_VAMPIRE)) { return 2; }
     if (unitType == UnitDB(UNIT_WARBEARS)) { return 1; }
     if (unitType == UnitDB(UNIT_WARRAX)) { return 4; }
+    if (unitType == UnitDB(UNIT_WEREWOLF)) { return 2; }
     if (unitType == UnitDB(UNIT_WRAITH)) { return 2; }
     if (unitType == UnitDB(UNIT_ZOMBIES)) { return 1; }
     return 0;

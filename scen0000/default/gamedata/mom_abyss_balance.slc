@@ -1,0 +1,34 @@
+// ===========================================================================
+// mom_abyss_balance.slc -- Death plane balance & Life anti-undead carve-out.
+// SPEC: specs/abyss-use-cases.md (AB-REQ-05, AB-REQ-07, SUC-ABY-05, SUC-ABY-08, BR-ABY-09).
+// ===========================================================================
+
+// MomDeathAbyssDelta declared in mom_func.slc (ahead of mom_magic.slc).
+
+int_f MomAbyssCheckLifeCarveOut(int_t casterPlayer, int_t isAbyssPlane)
+{
+    SetAbyssLifeCarveOut(isAbyssPlane);
+    if (isAbyssPlane == 1) {
+        if (casterPlayer == g.player) {
+            Message(casterPlayer, 'MomMsgLifeCarveOut');
+        }
+        return 1;
+    }
+    return 0;
+}
+
+HandleEvent(BeginTurn) 'MomAbyssBalanceTick' post {
+    MomDeathStage = MomAbyssStage;
+    if (MomAbyssStage == 0) {
+        MomDeathAbyssDelta = 0;
+    } elseif (MomAbyssStage == 1) {
+        MomDeathAbyssDelta = 0;
+    } else {
+        MomDeathAbyssDelta = MomAbyssStage * 4;
+    }
+}
+
+messagebox 'MomMsgLifeCarveOut' {
+    Text(ID_MOM_MSG_LIFE_CARVE_OUT);
+    Button(ID_BUTTON_CLOSE) { Kill(); }
+}
