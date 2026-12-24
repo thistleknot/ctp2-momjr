@@ -1,0 +1,451 @@
+{
+  "id": "MOSS Image SFT | baseline 192x144",
+  "revision": 0,
+  "last_node_id": 9999,
+  "last_link_id": 11,
+  "nodes": [
+    {
+      "id": 1,
+      "type": "UNETLoader",
+      "title": "1",
+      "pos": [
+        80,
+        230
+      ],
+      "size": [
+        300,
+        90
+      ],
+      "flags": {},
+      "order": 0,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "out",
+          "type": "*",
+          "links": []
+        }
+      ],
+      "widgets_values": [
+        "moss_image_sft_int8_convrot.safetensors",
+        "default"
+      ]
+    },
+    {
+      "id": 2,
+      "type": "CLIPLoader",
+      "title": "2",
+      "pos": [
+        80,
+        380
+      ],
+      "size": [
+        300,
+        90
+      ],
+      "flags": {},
+      "order": 1,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "out",
+          "type": "*",
+          "links": []
+        }
+      ],
+      "widgets_values": [
+        "qwen3.5_9b_w4a8_gptq.safetensors",
+        "moss_image",
+        "default"
+      ]
+    },
+    {
+      "id": 3,
+      "type": "VAELoader",
+      "title": "3",
+      "pos": [
+        80,
+        530
+      ],
+      "size": [
+        300,
+        90
+      ],
+      "flags": {},
+      "order": 2,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "out",
+          "type": "*",
+          "links": []
+        }
+      ],
+      "widgets_values": [
+        "flux2-vae_small.safetensors"
+      ]
+    },
+    {
+      "id": 4,
+      "type": "CLIPTextEncode",
+      "title": "POSITIVE PROMPT",
+      "pos": [
+        410,
+        680
+      ],
+      "size": [
+        300,
+        90
+      ],
+      "flags": {},
+      "order": 3,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "clip",
+          "type": "*",
+          "link": 1
+        }
+      ],
+      "outputs": [
+        {
+          "name": "out",
+          "type": "*",
+          "links": []
+        }
+      ],
+      "widgets_values": [
+        ""
+      ]
+    },
+    {
+      "id": 5,
+      "type": "CLIPTextEncode",
+      "title": "NEGATIVE PROMPT",
+      "pos": [
+        410,
+        830
+      ],
+      "size": [
+        300,
+        90
+      ],
+      "flags": {},
+      "order": 4,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "clip",
+          "type": "*",
+          "link": 2
+        }
+      ],
+      "outputs": [
+        {
+          "name": "out",
+          "type": "*",
+          "links": []
+        }
+      ],
+      "widgets_values": [
+        ""
+      ]
+    },
+    {
+      "id": 6,
+      "type": "ModelSamplingAuraFlow",
+      "title": "6",
+      "pos": [
+        410,
+        980
+      ],
+      "size": [
+        300,
+        90
+      ],
+      "flags": {},
+      "order": 5,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "model",
+          "type": "*",
+          "link": 3
+        }
+      ],
+      "outputs": [
+        {
+          "name": "out",
+          "type": "*",
+          "links": []
+        }
+      ],
+      "widgets_values": [
+        5.0,
+        "flow"
+      ]
+    },
+    {
+      "id": 7,
+      "type": "EmptySD3LatentImage",
+      "title": "7",
+      "pos": [
+        80,
+        80
+      ],
+      "size": [
+        300,
+        90
+      ],
+      "flags": {},
+      "order": 6,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "out",
+          "type": "*",
+          "links": []
+        }
+      ],
+      "widgets_values": [
+        192,
+        144,
+        1
+      ]
+    },
+    {
+      "id": 8,
+      "type": "KSampler",
+      "title": "8",
+      "pos": [
+        740,
+        230
+      ],
+      "size": [
+        300,
+        90
+      ],
+      "flags": {},
+      "order": 7,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "model",
+          "type": "*",
+          "link": 4
+        },
+        {
+          "name": "positive",
+          "type": "*",
+          "link": 5
+        },
+        {
+          "name": "negative",
+          "type": "*",
+          "link": 6
+        },
+        {
+          "name": "latent_image",
+          "type": "*",
+          "link": 7
+        }
+      ],
+      "outputs": [
+        {
+          "name": "out",
+          "type": "*",
+          "links": []
+        }
+      ],
+      "widgets_values": [
+        1,
+        "fixed",
+        20,
+        3.5,
+        "euler",
+        "simple",
+        1.0
+      ]
+    },
+    {
+      "id": 9,
+      "type": "VAEDecode",
+      "title": "9",
+      "pos": [
+        1070,
+        380
+      ],
+      "size": [
+        300,
+        90
+      ],
+      "flags": {},
+      "order": 8,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "samples",
+          "type": "*",
+          "link": 8
+        },
+        {
+          "name": "vae",
+          "type": "*",
+          "link": 9
+        }
+      ],
+      "outputs": [
+        {
+          "name": "out",
+          "type": "*",
+          "links": []
+        }
+      ],
+      "widgets_values": []
+    },
+    {
+      "id": 10,
+      "type": "SaveImage",
+      "title": "10",
+      "pos": [
+        1400,
+        530
+      ],
+      "size": [
+        300,
+        90
+      ],
+      "flags": {},
+      "order": 9,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "images",
+          "type": "*",
+          "link": 10
+        }
+      ],
+      "outputs": [
+        {
+          "name": "out",
+          "type": "*",
+          "links": []
+        }
+      ],
+      "widgets_values": [
+        "unit_icons/moss_image_sft_20steps_cfg3p5_192x144"
+      ]
+    },
+    {
+      "id": 9999,
+      "type": "MarkdownNote",
+      "title": "BASELINE SETTINGS AND MEASURED TIMINGS",
+      "pos": [
+        80,
+        20
+      ],
+      "size": [
+        640,
+        300
+      ],
+      "flags": {},
+      "order": 0,
+      "mode": 0,
+      "widgets_values": [
+        "Matched 192x144 icon-framing baseline run: AIRSHIP 113.5s, CENTAURS 68.8s, MINOTAUR_WARRIOR 70.8s. Model moss_image_sft_int8_convrot; Qwen 3.5 9B W4A8; AuraFlow shift 5; 20 steps, CFG 3.5, Euler/simple, seed 1. Positive/negative wiring is corrected. Prompt fields are deliberately blank; use the shared icon-framing suffix and negative prompt in the comparison manifest."
+      ],
+      "inputs": [],
+      "outputs": []
+    }
+  ],
+  "links": [
+    [
+      1,
+      2,
+      0,
+      4,
+      0,
+      "*"
+    ],
+    [
+      2,
+      2,
+      0,
+      5,
+      0,
+      "*"
+    ],
+    [
+      3,
+      1,
+      0,
+      6,
+      0,
+      "*"
+    ],
+    [
+      4,
+      6,
+      0,
+      8,
+      0,
+      "*"
+    ],
+    [
+      5,
+      4,
+      0,
+      8,
+      1,
+      "*"
+    ],
+    [
+      6,
+      5,
+      0,
+      8,
+      2,
+      "*"
+    ],
+    [
+      7,
+      7,
+      0,
+      8,
+      3,
+      "*"
+    ],
+    [
+      8,
+      8,
+      0,
+      9,
+      0,
+      "*"
+    ],
+    [
+      9,
+      3,
+      0,
+      9,
+      1,
+      "*"
+    ],
+    [
+      10,
+      9,
+      0,
+      10,
+      0,
+      "*"
+    ]
+  ],
+  "groups": [],
+  "config": {},
+  "extra": {},
+  "version": 0.4
+}

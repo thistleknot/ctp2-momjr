@@ -2826,6 +2826,29 @@ int_f MomCastSpell(int_t p, int_t spellId)
             Message(MomCastPlayer, 'MomEnchDone');
         }
     } elseif (spellId == 114) {
+        // Fire Bolt (instant_damage) - cost 10
+        if (tgtFound == 1) {
+            cellCount = GetUnitsAtLocation(tgtLoc);
+            if (cellCount > 0) {
+                GetUnitFromCell(tgtLoc, 0, killUnit);
+                if (killUnit.valid && killUnit.owner != p) {
+                    MomMagicCur[p] = MomMagicCur[p] - 10;
+                    if (GetUnitHP(killUnit) <= 10) {
+                        KillUnit(killUnit);
+                    } else {
+                        DamageUnit(killUnit, 10);
+                    }
+                    Message(p, 'MomSpellCast');
+                } else {
+                    Message(p, 'MomNoTargetInRange');
+                }
+            } else {
+                Message(p, 'MomNoTargetInRange');
+            }
+        } else {
+            Message(p, 'MomNoTargetInRange');
+        }
+    } elseif (spellId == 115) {
         // Hell Hounds (summon) - cost 10
         if (MomMagicCur[p] >= 10 && player[0].cities > 0) {
             GetCityByIndex(p, 0, tmpCity);
@@ -2838,7 +2861,7 @@ int_f MomCastSpell(int_t p, int_t spellId)
         } else {
             Message(p, 'MomSpellUnavailable');
         }
-    } elseif (spellId == 115) {
+    } elseif (spellId == 116) {
         // Wall of Fire (city_enchant) - cost 10
         if (MomMagicCur[p] >= 10 && player[0].cities > 0) {
             GetCityByIndex(p, 0, tmpCity);
@@ -2857,10 +2880,10 @@ int_f MomCastSpell(int_t p, int_t spellId)
         } else {
             Message(p, 'MomSpellUnavailable');
         }
-    } elseif (spellId == 116) {
+    } elseif (spellId == 117) {
         // Chaos Channels (instant_damage) - cost 10
         Message(p, 'MomSpellUnavailable');
-    } elseif (spellId == 117) {
+    } elseif (spellId == 118) {
         // Chimeras (summon) - cost 35
         if (MomMagicCur[p] >= 35 && player[0].cities > 0) {
             GetCityByIndex(p, 0, tmpCity);
@@ -2873,7 +2896,7 @@ int_f MomCastSpell(int_t p, int_t spellId)
         } else {
             Message(p, 'MomSpellUnavailable');
         }
-    } elseif (spellId == 118) {
+    } elseif (spellId == 119) {
         // Doom Bat (summon) - cost 30
         if (MomMagicCur[p] >= 30 && player[0].cities > 0) {
             GetCityByIndex(p, 0, tmpCity);
@@ -2886,7 +2909,7 @@ int_f MomCastSpell(int_t p, int_t spellId)
         } else {
             Message(p, 'MomSpellUnavailable');
         }
-    } elseif (spellId == 119) {
+    } elseif (spellId == 120) {
         // Fire Giant (summon) - cost 15
         if (MomMagicCur[p] >= 15 && player[0].cities > 0) {
             GetCityByIndex(p, 0, tmpCity);
@@ -2899,7 +2922,30 @@ int_f MomCastSpell(int_t p, int_t spellId)
         } else {
             Message(p, 'MomSpellUnavailable');
         }
-    } elseif (spellId == 120) {
+    } elseif (spellId == 121) {
+        // Fireball (instant_damage) - cost 10
+        if (tgtFound == 1) {
+            cellCount = GetUnitsAtLocation(tgtLoc);
+            if (cellCount > 0) {
+                GetUnitFromCell(tgtLoc, 0, killUnit);
+                if (killUnit.valid && killUnit.owner != p) {
+                    MomMagicCur[p] = MomMagicCur[p] - 10;
+                    if (GetUnitHP(killUnit) <= 20) {
+                        KillUnit(killUnit);
+                    } else {
+                        DamageUnit(killUnit, 20);
+                    }
+                    Message(p, 'MomSpellCast');
+                } else {
+                    Message(p, 'MomNoTargetInRange');
+                }
+            } else {
+                Message(p, 'MomNoTargetInRange');
+            }
+        } else {
+            Message(p, 'MomNoTargetInRange');
+        }
+    } elseif (spellId == 122) {
         // Flame Blade (unit_enchant) - cost 12
         boundFound = 0;
         for (uIdx = 0; uIdx < numUnits; uIdx = uIdx + 1) {
@@ -2932,7 +2978,7 @@ int_f MomCastSpell(int_t p, int_t spellId)
             }
             Message(MomCastPlayer, 'MomEnchDone');
         }
-    } elseif (spellId == 121) {
+    } elseif (spellId == 123) {
         // Gargoyles (summon) - cost 20
         if (MomMagicCur[p] >= 20 && player[0].cities > 0) {
             GetCityByIndex(p, 0, tmpCity);
@@ -2945,7 +2991,7 @@ int_f MomCastSpell(int_t p, int_t spellId)
         } else {
             Message(p, 'MomSpellUnavailable');
         }
-    } elseif (spellId == 122) {
+    } elseif (spellId == 124) {
         // Immolation (unit_enchant) - cost 15
         boundFound = 0;
         for (uIdx = 0; uIdx < numUnits; uIdx = uIdx + 1) {
@@ -2978,7 +3024,30 @@ int_f MomCastSpell(int_t p, int_t spellId)
             }
             Message(MomCastPlayer, 'MomImmolationDone');
         }
-    } elseif (spellId == 123) {
+    } elseif (spellId == 125) {
+        // Lightning Bolt (instant_damage) - cost 10
+        if (tgtFound == 1) {
+            cellCount = GetUnitsAtLocation(tgtLoc);
+            if (cellCount > 0) {
+                GetUnitFromCell(tgtLoc, 0, killUnit);
+                if (killUnit.valid && killUnit.owner != p) {
+                    MomMagicCur[p] = MomMagicCur[p] - 10;
+                    if (GetUnitHP(killUnit) <= 30) {
+                        KillUnit(killUnit);
+                    } else {
+                        DamageUnit(killUnit, 30);
+                    }
+                    Message(p, 'MomSpellCast');
+                } else {
+                    Message(p, 'MomNoTargetInRange');
+                }
+            } else {
+                Message(p, 'MomNoTargetInRange');
+            }
+        } else {
+            Message(p, 'MomNoTargetInRange');
+        }
+    } elseif (spellId == 126) {
         // Raise Volcano (instant_damage) - cost 20
         if (tgtFound == 1) {
             MomMagicCur[p] = MomMagicCur[p] - 20;
@@ -2987,7 +3056,7 @@ int_f MomCastSpell(int_t p, int_t spellId)
         } else {
             Message(p, 'MomNoTargetInRange');
         }
-    } elseif (spellId == 124) {
+    } elseif (spellId == 127) {
         // Chaos Spawn (summon) - cost 75
         if (MomMagicCur[p] >= 75 && player[0].cities > 0) {
             GetCityByIndex(p, 0, tmpCity);
@@ -3000,7 +3069,7 @@ int_f MomCastSpell(int_t p, int_t spellId)
         } else {
             Message(p, 'MomSpellUnavailable');
         }
-    } elseif (spellId == 125) {
+    } elseif (spellId == 128) {
         // Efreet (summon) - cost 82
         if (MomMagicCur[p] >= 82 && player[0].cities > 0) {
             GetCityByIndex(p, 0, tmpCity);
@@ -3013,7 +3082,7 @@ int_f MomCastSpell(int_t p, int_t spellId)
         } else {
             Message(p, 'MomSpellUnavailable');
         }
-    } elseif (spellId == 126) {
+    } elseif (spellId == 129) {
         // Fire Storm (instant_damage) - cost 37
         // BOUND to UNIT_EFREET (range 2)
         boundFound = 0;
@@ -3037,20 +3106,20 @@ int_f MomCastSpell(int_t p, int_t spellId)
         } else {
             Message(p, 'MomNoTargetInRange');
         }
-    } elseif (spellId == 127) {
+    } elseif (spellId == 130) {
         // Armageddon (global_enchant) - cost 180
         MomMagicCur[p] = MomMagicCur[p] - 180;
-        if (MomEnchantStack[127] < 3) {
-            MomEnchantStack[127] = MomEnchantStack[127] + 1;
+        if (MomEnchantStack[130] < 3) {
+            MomEnchantStack[130] = MomEnchantStack[130] + 1;
         }
         for (pi = 1; pi < 6; pi = pi + 1) {
             if (pi != p) {
-                MomMagicCur[pi] = MomMagicCur[pi] - 30 * MomEnchantStack[127];
+                MomMagicCur[pi] = MomMagicCur[pi] - 30 * MomEnchantStack[130];
                 if (MomMagicCur[pi] < 0) { MomMagicCur[pi] = 0; }
             }
         }
         Message(p, 'MomSpellCast');
-    } elseif (spellId == 128) {
+    } elseif (spellId == 131) {
         // Call the Void (instant_damage) - cost 100
         // BOUND to UNIT_GREAT_WYRM (range 2)
         boundFound = 0;
@@ -3318,37 +3387,37 @@ int_f MomCastSpell(int_t p, int_t spellId)
         } else {
             Message(p, 'MomNoTargetInRange');
         }
-    } elseif (spellId == 129) {
+    } elseif (spellId == 132) {
         // Chaos Surge (global_enchant) - cost 180
         GetCityByIndex(p, 0, tmpCity);
         if (CityIsValid(tmpCity)) {
         MomMagicCur[p] = MomMagicCur[p] - 180;
-        if (MomEnchantStack[129] < 3) {
-            MomEnchantStack[129] = MomEnchantStack[129] + 1;
+        if (MomEnchantStack[132] < 3) {
+            MomEnchantStack[132] = MomEnchantStack[132] + 1;
         }
-        for (ki = 0; ki < MomEnchantStack[129]; ki = ki + 1) {
+        for (ki = 0; ki < MomEnchantStack[132]; ki = ki + 1) {
             CreateUnit(p, UnitDB(UNIT_HELL_HOUNDS), tmpCity.location, 0);
         }
         Message(p, 'MomSpellCast');
         } else {
             Message(p, 'MomSpellUnavailable');
         }
-    } elseif (spellId == 130) {
+    } elseif (spellId == 133) {
         // Doom Mastery (global_enchant) - cost 180
         GetCityByIndex(p, 0, tmpCity);
         if (CityIsValid(tmpCity)) {
         MomMagicCur[p] = MomMagicCur[p] - 180;
-        if (MomEnchantStack[130] < 3) {
-            MomEnchantStack[130] = MomEnchantStack[130] + 1;
+        if (MomEnchantStack[133] < 3) {
+            MomEnchantStack[133] = MomEnchantStack[133] + 1;
         }
-        for (ki = 0; ki < MomEnchantStack[130]; ki = ki + 1) {
+        for (ki = 0; ki < MomEnchantStack[133]; ki = ki + 1) {
             CreateUnit(p, UnitDB(UNIT_GARGOYLE), tmpCity.location, 0);
         }
         Message(p, 'MomSpellCast');
         } else {
             Message(p, 'MomSpellUnavailable');
         }
-    } elseif (spellId == 131) {
+    } elseif (spellId == 134) {
         // Great Drake (summon) - cost 180
         if (MomMagicCur[p] >= 180 && player[0].cities > 0) {
             GetCityByIndex(p, 0, tmpCity);
@@ -3361,20 +3430,20 @@ int_f MomCastSpell(int_t p, int_t spellId)
         } else {
             Message(p, 'MomSpellUnavailable');
         }
-    } elseif (spellId == 132) {
+    } elseif (spellId == 135) {
         // Great Wasting (global_enchant) - cost 180
         MomMagicCur[p] = MomMagicCur[p] - 180;
-        if (MomEnchantStack[132] < 3) {
-            MomEnchantStack[132] = MomEnchantStack[132] + 1;
+        if (MomEnchantStack[135] < 3) {
+            MomEnchantStack[135] = MomEnchantStack[135] + 1;
         }
         for (pi = 1; pi < 6; pi = pi + 1) {
             if (pi != p) {
-                MomMagicCur[pi] = MomMagicCur[pi] - 30 * MomEnchantStack[132];
+                MomMagicCur[pi] = MomMagicCur[pi] - 30 * MomEnchantStack[135];
                 if (MomMagicCur[pi] < 0) { MomMagicCur[pi] = 0; }
             }
         }
         Message(p, 'MomSpellCast');
-    } elseif (spellId == 133) {
+    } elseif (spellId == 136) {
         // Hydra (summon) - cost 130
         if (MomMagicCur[p] >= 130 && player[0].cities > 0) {
             GetCityByIndex(p, 0, tmpCity);
@@ -3387,15 +3456,15 @@ int_f MomCastSpell(int_t p, int_t spellId)
         } else {
             Message(p, 'MomSpellUnavailable');
         }
-    } elseif (spellId == 134) {
+    } elseif (spellId == 137) {
         // Meteor Storm (global_enchant) - cost 180
         MomMagicCur[p] = MomMagicCur[p] - 180;
-        if (MomEnchantStack[134] < 3) {
-            MomEnchantStack[134] = MomEnchantStack[134] + 1;
+        if (MomEnchantStack[137] < 3) {
+            MomEnchantStack[137] = MomEnchantStack[137] + 1;
         }
         for (pi = 1; pi < 6; pi = pi + 1) {
             if (pi != p) {
-                MomMagicCur[pi] = MomMagicCur[pi] - 20 * MomEnchantStack[134];
+                MomMagicCur[pi] = MomMagicCur[pi] - 20 * MomEnchantStack[137];
                 if (MomMagicCur[pi] < 0) { MomMagicCur[pi] = 0; }
             }
         }

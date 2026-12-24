@@ -1,0 +1,1656 @@
+OpenAI Codex v0.177.4
+--------
+workdir: H:\Program Files(x86)\Activision\Call To Power 2\Scenarios\mom
+model: gpt-6.3-astra
+provider: openai
+approval: never
+sandbox: danger-full-access
+reasoning effort: medium
+reasoning summaries: none
+session id: 01a28b81-ba60-7110-aed8-018e417c3171
+--------
+user
+# Brief: unit-to-tribe partition proposal (read-only analysis, proposal only)
+
+Governing intent (operator, 2026-12-18): partition the MoM units among the tribes more cleanly. Method, in the operator's words: "first identify clearly what unit belongs with what tribe, then figure out what units clearly DON'T belong to what tribes, then figure out the remaining delta one judgement at a time." Examples the operator gave: Life should be elves and fey, not minotaurs and dwarves; minotaurs should be some dark tribe; the Necromancer is the Death tribe and should have access to Death Knight, but Death Knight should likely be a corruption of a holy unit made by a spell, not a plain Death build.
+
+Context: the second plane is the Abyss (the Myrror slot): magic, evil and the undead are stronger there, and clerics and paladins lose their blessed powers against undead. Bosses planned for it: Lich, Vampire, Dracolich, Death Knight. This brief covers the partition only.
+
+## Repo
+H:/Program Files(x86)/Activision/Call To Power 2/Scenarios/mom
+
+## Read (do not edit)
+- momjr_csv/units.csv (84 rows; source of truth; `sphere` is column 17; values life, nature, sorcery, death, chaos, neutral)
+- momjr_csv/race_units_wiki.csv (race evidence; read it fully)
+- momjr_csv/tribe_cities.csv, scen0000/default/gamedata/civilisation.txt (tribes: TRIBES_LIFE, _NATURE, _SORCERY, _DEATH, _CHAOS; BARBARIAN is player 0)
+- docs/factions/*.md, specs/faction-roster.md
+- scen0000/default/gamedata/mom_func.slc lines 40-80 (how sphere follows the civ)
+- momjr_csv/spells.csv (summon spells that create units; a unit may be reachable by spell and not by build)
+
+## Task
+Three passes over all 84 units. Every unit appears in exactly one pass-1 list, one pass-2 list or the pass-3 list. Never place a unit by feel; each row cites the column or file that supports it.
+
+1. BELONGS: units whose current sphere is clearly right (race and role agree with the tribe). One row each: name, sphere, evidence.
+2. DOES NOT BELONG: units clearly wrong for their current sphere. One row each: name, current sphere, which tribe(s) it clearly does NOT fit, evidence. Name a proposed sphere only if the evidence settles it.
+3. REMAINDER: the rest, one judgement at a time. For each: name, the 2-3 candidate spheres, the evidence for each, your pick, and what would change your pick.
+
+Also report:
+- Whether Lich, Vampire, Dracolich and Death Knight exist as units in units.csv, and with which sphere and prerequisite.
+- Any unit that is only reachable by a summon spell (spells.csv) and not by a build.
+- Gaps: roles the Abyss needs (warden or boss units, undead) that no unit fills. List them; do not invent stats.
+
+## Rules
+- Evidence only from the repo files above. No invented lore. If race or role is unknown for a unit, write UNKNOWN and put it in pass 3.
+- Do not renumber, rename or edit any unit. Proposal only.
+- State each verdict as: premise -> verdict -> the one line of evidence.
+- Report counts: pass-1 + pass-2 + pass-3 must equal 84.
+
+## Output
+Write exactly one file: Scenarios/mom/.tmp/astra/unit-partition.md (create the folder). Put the counts and a 10-line summary at the top.
+
+## Hard limits
+No git commit or push. No edit to any other file. No edit to anything under scen0000, momjr_csv, docs, specs or the game folders. No deletes. No game launch.
+
+warning: `[features].multi_agent` is deprecated. It still controls the V1 fallback. `[agents].enabled = false` disables subagent tools even when the model selects a subagent version, unless `[features].multi_agent_v2` is enabled.
+warning: `[features].multi_agent` is deprecated. It still controls the V1 fallback. `[agents].enabled = false` disables subagent tools even when the model selects a subagent version, unless `[features].multi_agent_v2` is enabled.
+hook: UserPromptSubmit
+hook: UserPromptSubmit Completed
+codex
+**Your objective:** Produce one evidence-backed partition proposal covering all 84 units. I’ll check the listed sources, distinguish spell access from build access, and verify that each unit appears in exactly one pass.
+hook: PreToolUse
+hook: PreToolUse Completed
+exec
+"C:\\Users\\user\\AppData\\Local\\Microsoft\\WindowsApps\\pwsh.exe" -Command "Get-Content last_known_good.md; Get-Content ~/.harness/claude/rules/orchestration.md | Select-String 'Scout|Fighter|step 4'; Get-ChildItem docs/factions, specs/faction-roster.md -ErrorAction SilentlyContinue | Select-Object Name,Length; Test-Path .tmp/astra/unit-partition.md" in H:\Program Files(x86)\Activision\Call To Power 2\Scenarios\mom
+ succeeded in 592ms:
+# Last known good (MoM)
+
+## Candidate (2026-11-15): spellbook numeric-flow build, awaiting manual acceptance
+
+- Installed executable: `ctp2_program\ctp\ctp2-dbg.exe`, SHA-256 `0E16588EB015DDA7E16366B2CE275255D7E74D7FE2316F33ADBAC7ECA0C3D5A0`; source and installed hashes match. Previous executable backup: `.tmp\clean-build\ctp2-dbg.exe.before-spellbook-j-route-20261115.exe`.
+- Candidate changes: `J` opens the sphere-specific spellbook hub; numeric response keys invoke the same completed-click path; spell and summon flows expose detail before separate confirm/cancel; summon order keeps the existing dynamic channel countdown.
+- Static/spec checks passed, but this candidate is **not** gameplay-verified. Operator acceptance is pending at 800x600. No UIWalk was run. Do not promote this candidate to last-known-good until the operator confirms the flow.
+
+## Lessons from the numeric SLIC flow
+
+- A key reaching a menu is not enough: it must invoke the same response callback as a completed mouse click so navigation continues to the next declared page.
+- Model and test the entire decision sequence: landing page, selection, detail and cost, separate cancel/confirm, then command result. A first keypress must not commit or merely close the dialog.
+- Preserve existing navigation when changing an entry point; routing `J` directly to the spellbook required a More route to keep Magic Status, summons, and Very Rare spells reachable.
+- Build and static checks do not prove the visible flow; use the agreed 800x600 acceptance profile and record the operator result before calling it verified.
+
+## Last runtime-verified (2026-11-12): working build, verified in-game turn 1
+
+- Verified by the operator playing it: New Game with the `mom` pack, then in-game turn 1 with mom civs present (Tribes of Life, etc.). Screenshot from the game, not the harness. Turn 10 and the harness walk are NOT verified.
+- Engine: branch `pr476-with-mom-fixes` in `H:\Games\civctp2-issue471`, commit `69993ef27`, debug exe `ctp2-dbg.exe` 27866624 bytes, SHA-256 `bcd97900c0d6d995…`. Backup copy: `.tmp\clean-build\install-before-leaderfix\ctp2-dbg.exe`.
+- Stack, bottom to top:
+  1. `origin/master` (`cb13a8df2`), already containing PRs #467 and #468.
+  2. PRs #469, #470, #472, #473 merged in order 470, 472, 469, 473, giving `34ef51fa3`.
+  3. PR #476 merged, giving `9f8cd1fd0`.
+  4. `3830405ed` Cap player count to civilisation records (LKG port).
+  5. `325f49765` tolerate scenarios without Gaia endgame records (fork `5affea6`, the #471 Gaia crash fix).
+  6. `69993ef27` Rebuild tribe list from loaded civ DB; leader name from selected civ.
+- NOT in this state: `7eb97ad50` / `34193b2fe` (default empire and leader name). It greyed Peasants and crashed at EndTurn, so it was rolled back.
+- Known open: in-game leader name and default empire still not Tribes of Life / Ariel; turn 10 untested; AI map geometry asserts appear on some runs.
+- Data: `Scenarios\mom\scen0000` = `ff802b7`, unchanged.
+- Runtime DLLs: the 32-bit set (SDL2, SDL2_mixer, tiff, zlib1, jpeg62, zlibwapi, anet2) plus the VS2022 debug set (`anet2d`, `tiffd`, `zlibwapid`, `MSVCP140D`, `VCRUNTIME140D`, `ucrtbased`). Do not use the old VC6 `anet2d.dll` (imports `MSVCRTD.dll`).
+- Game settings: the game rewrites `userprofile.txt` on exit (fullscreen, empire count). Windowed 1280x1024 is the intended setting.
+
+## Previous last known good (2026-11-07), engine 1d47fc2a1
+
+Verified 2026-11-07 by loading to in-game turn 1 (4000BC, Peasants selected) in the headless harness.
+
+## Data
+
+- Commit: `ff802b7` (2026-10-25). Its `scen0000` is identical to `87f5937` (2026-10-24), which also loads.
+- Next commit `d65a4ce` (2026-10-29) does NOT load: loading stalls at about 75–80%.
+- Culprit (isolated): `scen0000/default/gamedata/mom_spellbook_cast.slc` from `d65a4ce`, +805/-38 lines. Standalone test on the good data reproduces the stall (frame hash `732ea15…`).
+- Cleared by isolation: `mom_magic.slc`, `Advance.txt`, `Units.txt`, `uniticon.txt`, and the other five spellbook `.slc` files (each tested on the good data).
+
+## Engine
+
+- Commit: `1d47fc2a1` (2026-10-29), source build, 0 errors, 74 warnings (15:53 build).
+- Required: copy the 16 runtime DLLs from `ctp2_program\ctp` into the build's `ctp2_code\ctp` before any launch
+  (D3D8.dll, D3D9.dll, D3DImm.dll, DDraw.dll, anet2d.dll, liblzma.dll, mss16.dll, mss32.dll, msvcp140.dll, msvcp140d.dll,
+  tiffd.dll, ucrtbased.dll, vcruntime140.dll, vcruntime140_1.dll, vcruntime140d.dll, zlibwapid.dll).
+- Without them the build freezes on the main menu even with 0 errors.
+
+## Evidence
+
+- Run `20261107-065845-lkg-1d47fc2a1-pass1`: turn 1 with the DLLs present.
+- Run `20261107-075254-mom_87f5937`: turn 1 on the two-week data.
+- Run `20261107-104243-mom_bisA`: turn 1 with `d65a4ce` unit/advance/icon data on top of the good data.
+
+## Rules for this repo
+
+- Start any change from the last known good data. Test each change set alone before combining it with others.
+- The first re-import set is the fae movement changes (`move_bonus=100` on the 13-unit roster, and `CargoData { MaxCargo 8 }` on Floating Island). Apply them through the generator, never by hand-editing `scen0000`.
+
+| Dispatcher | Haiku 5.5 medium (ollama: qwopus3.5-reasoning-128k:4b medium; openai: luna) | The default session, the 
+radio operator. Routes tasks, dispatches Fighters, runs verify, counts failures, and escalates on the triggers below. 
+Also picks tools or skills; "Scry" is a retired name for this role. Never plans routes and is never tier-2 support. | 
+The current session's tools and policy. |
+| Scout / reader / transcriber | Haiku 5.5 low (openai: luna low; ollama: Qwen3.5 0.8B) | Reads broadly and returns 
+pointer-rich digests; also transcribes (logs, audio, OCR, verbatim copy-out) without judging. | Read-only by default; 
+writes only transcription and easy single-file fill-in under the Scout-tier gates in `AGENTS.md`. |
+| Ranger / strategist | Sonnet 5.5 medium (OpenAI: Terra 6.1 medium) | Decomposes objectives, scouts dependencies, 
+implements coordinated multi-file changes, owns acceptance, and provides tier-2 support. | Read/write tools; no nested 
+dispatch. |
+| Single-file editor / Fighter / doer | Sonnet 5.5 low | Implements a task scoped to one file and runs its named 
+check. | Read/write tools for the assigned file. |
+- The Dispatcher is the default session in every harness. It routes a work unit by the assignment rule (one effective 
+file with no schema, persistence, auth or generated tag -> Fighter, otherwise Ranger; see `AGENTS.md`, "Intake, 
+planning, and handoff"); it does not decide strategy. Scout supplies the file, caller and reader lists the rule reads. 
+The Dispatcher also selects tools and skills; Scry is a retired name.
+- **Ranger escalates to the Oracle** (operator, 2026-12-14): to plan a task when Ranger judges the plan non-trivial, 
+and at ladder steps 4 and 6. The Dispatcher routes only to Fighter or Ranger and never escalates past Ranger; a 
+planning request enters at Oracle by name and is not an escalation.
+- Ranger owns multi-file implementation, integration, and acceptance. Ranger may scout dependencies and adapt the edit 
+order within the approved file scope.
+- Single-file tasks start with the Fighter (Sonnet low), who implements its plan (the Oracle's, where Ranger requested 
+one) and runs its named check.
+- The Scout reads and transcribes, and may perform easy one-file writing under the gates in `AGENTS.md`; it does not 
+accept its own output.
+- Scout and the Dispatcher are one model tier (the lowest, below Fighter) split by effort when using generalist lab 
+models, Scout low and Dispatcher medium. When specialized fine-tuned models are available, the harness switches 
+agilely: Orchestrator (Dispatcher) and Oracle use a reasoning/strategy model (broad, TRIZ-level, speaking in intents 
+and function headers, helping get unstuck), Fighter uses a tactical coding model (task-specific coding think tokens), 
+and in an OSS harness Ranger uses a generalist model at a higher thinking tier (escalated to before Oracle). If Oracle 
+cannot code, it only points out where to look (`Consult`) and Ranger or Fighter implements the fix.
+- Local (ollama) party: Scout Qwen3.5 0.8B low; Dispatcher (orchestrator) `qwopus3.5-reasoning-128k:4b` medium; Ranger 
+`gemma4-q3:32k` medium; Fighter `kestrel-coder-128k:4b` low; Oracle `qwopus3.5-reasoning-128k:4b` medium (or 
+`qwen38-27b-oracle:32k` when configured).
+| 1 | Fighter | Ranger | Implements the task plan and runs verify |
+| 2 | Fighter | Ranger | Starts from the prior failing line and runs verify |
+| 5 | Fighter | Ranger | Last attempt, against the Oracle's revised plan; runs verify |
+- A Scout digest helps locate evidence; it is not itself a pass/fail result.
+
+Name   : chaos.md
+Length : 3700
+
+
+Name   : death.md
+Length : 3631
+
+
+Name   : heroes.md
+Length : 3589
+
+
+Name   : life.md
+Length : 3356
+
+
+Name   : nature.md
+Length : 3508
+
+
+Name   : neutral.md
+Length : 4010
+
+
+Name   : overview.md
+Length : 2384
+
+
+Name   : sorcery.md
+Length : 3141
+
+
+Name   : faction-roster.md
+Length : 12527
+
+False
+
+
+mcp: retrieve-skills/retrieve_skills started
+mcp: retrieve-skills/retrieve_skills (completed)
+hook: PreToolUse
+hook: PreToolUse Completed
+exec
+"C:\\Users\\user\\AppData\\Local\\Microsoft\\WindowsApps\\pwsh.exe" -Command 'Test-Path .todo/todos.db; Get-Content momjr_csv/units.csv -TotalCount 3; Get-Content momjr_csv/spells.csv -TotalCount 2; Get-Content momjr_csv/race_units_wiki.csv | Measure-Object -Line' in H:\Program Files(x86)\Activision\Call To Power 2\Scenarios\mom
+ succeeded in 706ms:
+True
+cell_index,art_cell_index,name,domain,move,attack,defense,hp,firepower,cost,prereq,icon,sprite,sound_select1,sound_move,sound_attack,sphere,move_bonus,gl_historical,description,unit_traits
+0,0,Peasants,0,1,0a,1d,2h,1f,4,nil,ICON_UNIT_PEASANTS,SPRITE_PEASANTS,SOUND_SELECT1_WARRIOR,SOUND_MOVE_WARRIOR,SOUND_ATTACK_WARRIOR,neutral,,,Peasants found settlements and help expand the five wizard kingdoms.,
+1,1,Zombies,0,1,2a,2d,2h,1f,4,Rfg,ICON_UNIT_ZOMBIES,SPRITE_ZOMBIES,SOUND_SELECT1_WARRIOR,SOUND_MOVE_WARRIOR,SOUND_ATTACK_WARRIOR,death,,,A slow Death warrior; Zombie Mastery can return normal units slain in battle as Zombies.,death_realm
+ident,name,sphere,rarity,type,target,overland_cost,combat_cost,upkeep,research_cost,effect_kind,description,keywords,effects_text
+SPELL_AWARENESS,Awareness,arcane,common,Global Enchantment,--,500,0,3,700,global_enchant,Awareness Realm Arcane Spell Type Global Enchantment Casting Cost 500 Upkeep Cost 3 Research Cost 700 Effects Reveals all rival and neutral Town on both Planes .,reveals:2 rival:3 planes:4 awareness':1 powerful:5,"Reveals all rival and neutral Town on both Planes . This article is about the Arcane spell ""Awareness"". For the more powerful Nature spell, see Nature Awareness ."
+
+Lines Words Characters Property
+----- ----- ---------- --------
+   98                  
+
+
+codex
+**Your objective:** Keep the proposal grounded in the specified files. I’m using the Todo skill for the workspace’s required intake check and reviewing summon access separately so a spell reference alone won’t count as proof that a unit can’t be built.
+mcp: retrieve-skills/read_skill started
+mcp: retrieve-skills/read_skill (completed)
+hook: PreToolUse
+hook: PreToolUse Completed
+exec
+"C:\\Users\\user\\AppData\\Local\\Microsoft\\WindowsApps\\pwsh.exe" -Command 'Get-Content specs/faction-roster.md; Get-Content momjr_csv/race_units_wiki.csv' in H:\Program Files(x86)\Activision\Call To Power 2\Scenarios\mom
+ succeeded in 504ms:
+# Faction Roster Spec
+
+Status: ACTIVE
+Created: 2026-08-07
+Disposition: Built and audited; in-game verification pending
+
+## Summary
+
+Each sphere gets a full roster of thematic units that define its faction identity.
+The roster is tiered by advance prerequisite (early → mid → late game).
+Neutral units serve as shared infrastructure available to any tribe.
+
+## Current rule — natural-terrain movement and Sprite identity (2026-11-03)
+
+The reviewed land roster is Alorra, Elven Archers, Drow, Goblin, Orc, Troll,
+War Troll, War Mammoth, Centaurs, Centaur Bowman, Treant, and Warbears. This
+covers the operator's elves, Goblins, Orcs, Trolls, centaurs, and forest
+creatures; Drow follow the pointed-ear rule. War Mammoth follows its Troll
+race, and Warbears/Treant have direct forest identity evidence. Pegasus already
+uses Air movement. The earlier 12-land-unit roster is superseded for spell
+identity by the separate Sprite disposition below: `spells.csv` explicitly
+gives Sprites both Flying and Forester, so it needs a distinct summon record.
+Do not extend the roster to other Nature/wild units without direct race or
+habitat evidence.
+
+Each roster unit uses `move_bonus=100`, giving it a fixed standard tile cost
+on every traversable land tile, including roads; roads therefore provide no
+movement reduction to these units. Other units retain terrain- and road-based
+costs. This scalar also normalizes ordinary plains, city, and river costs for
+the roster, as well as the requested forest, mountain, hill, swamp, and desert
+costs. Water access remains governed by movement type, not `move_bonus`. Guardian Spirit is a separate incorporeal case: it keeps Land+Mountain movement, gets a fixed 100-point cost across traversable land, and receives no road discount. It does not receive Sea or ShallowWater movement; current movement masks cannot express continental-shelf-only access.
+
+| Requirement | Contract |
+|---|---|
+| R1 | When a MoM unit row has `move_bonus=100`, the system shall emit `MoveBonus 100` in that unit's `Units.txt` block. |
+| R2 | When a MoM unit row omits `move_bonus`, the system shall remove legacy `MoveBonus 100` from that unit's block. |
+| R3 | When a reviewed natural-terrain unit or Guardian Spirit moves over any traversable land tile, the system shall charge 100 movement points regardless of terrain or road improvement. |
+| R4 | When a non-roster human unit moves, the system shall retain terrain-dependent movement costs. |
+| R5 | When a non-roster human unit moves over a road, the system shall apply the normal road movement reduction. |
+| R6 | The 12 reviewed land units and Guardian Spirit shall each have `move_bonus=100` in `units.csv`; Pegasus and other non-roster units shall not gain it from these rules. |
+| R7 | When an army mixes a reviewed unit with a non-roster unit, movement shall follow the engine's all-members eligibility rule; the fixed-cost bonus is not guaranteed for mixed armies. |
+| R8 | Guardian Spirit shall retain Land+Mountain movement types and shall not gain Sea or ShallowWater movement from its incorporeal terrain-cost rule. |
+
+The unit roster CSV is the source of truth; the generator owns the corresponding
+field in `Units.txt`. The engine applies `MoveBonus` only when every army member
+has a move bonus, so mixed armies retain ordinary tile costs and require an
+in-game confirmation after the build.
+
+## Current rule — Sprites (R132)
+
+Sprites are a distinct Nature summon, not Guardian Spirits. The source spell
+records four figures, Flying, Forester, and four ranged attacks; CTP2's single
+unit record cannot preserve the source figure count or repeated ranged attacks.
+The mod must preserve the high-impact identity and travel roles with a separate
+Air-domain unit carrying Forester, and disclose the combat aggregation limits.
+Air movement gives Sprites no road discount. Their Forester trait still guides
+other current army members through Forest at 100 movement points per tile.
+Use the existing Air Elemental icon and sprite only as a visible placeholder;
+record that mismatch for Sweep F. The source's four figures and repeated
+ranged attacks are not mechanically reproduced. Keep Sprites unavailable from
+city production and AI build lists; the spell creates the unit and registers
+its summon upkeep.
+
+| Requirement | Contract |
+|---|---|
+| R9 | When the Sprites spell succeeds, it shall create `UNIT_SPRITES`, a distinct Nature Air unit with Forester, rather than `UNIT_GUARDIAN_SPIRIT`. |
+| R10 | `UNIT_SPRITES` shall use two overland moves and retain the source Flying and Forester travel roles; it shall not receive a land `MoveBonus` or road discount. |
+| R11 | The generated Great Library and cast message shall disclose that the four source figures and repeated ranged attacks are not mechanically reproduced, and that Air Elemental art is temporary proxy art. |
+| R12 | `UNIT_SPRITES` shall be spell-only, enter the shared summon-upkeep ledger only after successful creation, and appear in neither city-build nor AI unit-build lists. |
+| R13 | `UNIT_SPRITES` shall keep its own `ICON_UNIT_SPRITES` Great Library link while that icon record points to the existing Air Elemental icon image. |
+
+R121 added `Floating Island` as an 83rd live unit record, preserving the Airship record. R132 adds Sprites as the 84th. Floating Island is a spell-only, noncombat Air transport with capacity for eight small/medium/large land units. It currently reuses Airship icon/sprite and fighter sound identifiers. Its icon/sprite mismatch remains open for dedicated art; audition the inherited sounds under Sweep F.
+
+`unit_factions.csv` is a review catalog, not the runtime gate authority. Its live
+unit rows mirror each `units.csv` sphere and current prerequisite exactly; keep
+IDs unique and omit placeholders that are absent from the live unit roster.
+
+## Current State (before this change)
+
+- Life: 7 units (mostly summon-tier angels/guardians, lacks buildable infantry)
+- Nature: 14 units (strong, well-rounded)
+- Sorcery: 7 units (lacks early/mid options)
+- Death: 11 units (strong undead roster)
+- Chaos: 9 units (missing conventional infantry)
+- Neutral: 26 units (7 are B# placeholders to remove)
+
+## Target Roster
+
+### Life — Holy Order (target: 11 units)
+| Unit | Role | Stats (a/d/h/f) | Move | Prereq | NEW? |
+|------|------|-----------------|------|--------|------|
+| Guardian Spirit | Light tank | 1a/5d/3h/1f | 2 | Inv | existing |
+| Paladins | Elite melee | 6a/2d/2h/1f | 2 | Ldr | existing |
+| Unicorn | Fast cavalry | 3a/6d/2h/1f | 3 | Lab | existing |
+| Pegasus | Flyer | 5a/2d/2h/2f | 5 | Las | existing |
+| Archangel | Ultimate | 12a/12d/2h/2f | 4 | Mag | existing |
+| Priest | Healer/support | 2a/3d/2h/1f | 1 | Gen | NEW |
+| Crusader | Heavy infantry | 4a/4d/2h/1f | 1 | Inv | NEW |
+| Templar | Elite infantry | 6a/5d/3h/1f | 1 | Lab | NEW |
+| (Ariel) | Hero late | — | — | Too | existing CantBuild |
+| (Serena) | Hero early | — | — | Inv | existing CantBuild |
+
+### Nature — Fey Court (target: 15 units)
+| Unit | Role | Stats | Move | Prereq | NEW? |
+|------|------|-------|------|--------|------|
+| Warbears | Early melee | 3a/3d/2h/1f | 1 | Plu | existing |
+| Centaurs | Fast cavalry | 2a/1d/1h/1f | 2 | Env | existing |
+| Elven Archers | Ranged | 3a/1d/1h/1f | 1 | Cor | existing |
+| Cockatrice | Flying pest | 6a/1d/1h/3f | 2 | PT | existing |
+| Griffin | Fast flyer | 4a/4d/2h/1f | 4 | X4 | existing |
+| War Troll | Heavy | 7a/5d/3h/1f | 1 | Tac | existing |
+| War Mammoth | Siege | 10a/5d/3h/1f | 2 | Exp | existing |
+| Behemoth | Ultimate | 5a/4d/4h/1f | 1 | Rad | existing |
+| Great Wyrm | Ultimate | 15a/9d/6h/2f | 2 | Ref | existing |
+| Merfolk | Naval | 4a/3d/2h/1f | 4 | U3 | existing |
+| Wyvern | Flyer | 8a/4d/2h/2f | 3 | Che | existing |
+| Treant | Slow defender | 3a/8d/4h/1f | 1 | Plu | NEW |
+| Druid | Caster/support | 3a/3d/2h/1f | 1 | PT | NEW |
+| (Freya) | Hero early | — | — | Plu | existing CantBuild |
+| (Alorra) | Hero late | — | — | Rec | existing CantBuild |
+
+### Sorcery — Arcane Enclave (target: 11 units)
+| Unit | Role | Stats | Move | Prereq | NEW? |
+|------|------|-------|------|--------|------|
+| Phantom Warriors | Illusion infantry | 3a/1d/1h/2f | 2 | The | existing |
+| Mage | Caster | 3a/1d/1h/1f | 1 | X6 | existing |
+| Warlock | Elite caster | 12a/2d/2h/2f | 2 | AFl | existing |
+| Storm Giant | Heavy | 8a/4d/2h/1f | 2 | NP | existing |
+| Air Elemental | Fast flyer | 6a/3d/1h/1f | 8 | X2 | existing |
+| Storm Drake | Ultimate flyer | 12a/6d/3h/2f | 5 | Pla | existing |
+| Apprentice | Early caster | 2a/1d/1h/1f | 1 | Hor | NEW |
+| Crystal Golem | Tank | 4a/6d/3h/1f | 1 | X2 | NEW |
+| Djinn | Elite summon | 8a/5d/2h/2f | 3 | Phy | NEW |
+| (Jafar) | Hero | — | — | The | existing CantBuild |
+
+### Death — Necropolis (target: 13 units)
+| Unit | Role | Stats | Move | Prereq | NEW? |
+|------|------|-------|------|--------|------|
+| Skeletons | Cheap fodder | 1a/2d/1h/1f | 1 | Rfg | existing |
+| Zombies | Slow tank | 2a/2d/2h/1f | 1 | Rfg | existing |
+| Wraith | Fast assassin | 4a/3d/2h/1f | 2 | Rob | existing |
+| Minion | Weak summon | 0a/0d/1h/1f | 2 | Wri | existing |
+| Demon | Flyer | 4a/5d/2h/1f | 2 | SFl | existing |
+| Undead Dragon | Air power | 12a/6d/4h/2f | 3 | Sth | existing |
+| Dracolich | Elite flyer | 14a/7d/4h/2f | 3 | Sth | existing |
+| Death Knight | Elite cavalry | 8a/6d/3h/1f | 2 | Mys | existing |
+| Lich | Caster supreme | 6a/8d/3h/2f | 1 | SE | existing |
+| Vampire | Life drain | 5a/4d/2h/2f | 2 | Rob | NEW |
+| Bone Golem | Construct tank | 4a/7d/4h/1f | 1 | SFl | NEW |
+| (Rjak) | Hero early | — | — | Rfg | existing CantBuild |
+| (Malleus) | Hero late | — | — | SE | existing CantBuild |
+
+### Chaos — Underworld Horde (target: 13 units)
+| Unit | Role | Stats | Move | Prereq | NEW? |
+|------|------|-------|------|--------|------|
+| Hell Hounds | Fast early | 4a/2d/1h/1f | 1 | MP | existing |
+| Minotaur | Melee | 1a/2d/2h/1f | 1 | War | existing |
+| Gargoyle | Flyer | 2a/4d/2h/1f | 2 | Med | existing |
+| Salamander | Fire melee | 10a/3d/2h/1f | 2 | X5 | existing |
+| Efreet | Elite fire | 7a/3d/2h/2f | 1 | Met | existing |
+| Hydra | Ultimate | 12a/3d/3h/2f | 1 | Mob | existing |
+| Infernal Device | Siege | 99a/0d/1h/1f | 10 | NF | existing |
+| Goblin | Cheap swarm | 1a/1d/1h/1f | 2 | MP | NEW |
+| Orc | Solid infantry | 3a/2d/2h/1f | 1 | MP | NEW |
+| Ogre | Heavy hitter | 6a/3d/3h/2f | 1 | Med | NEW |
+| Troll | Regenerating | 5a/4d/3h/1f | 1 | Met | NEW |
+| Drow | Fast elite | 4a/3d/2h/2f | 2 | Min | NEW |
+| (Tauron) | Hero early | — | — | MP | existing CantBuild |
+| (Warrax) | Hero late | — | — | Min | existing CantBuild |
+
+### Neutral — Shared (cleanup B# placeholders)
+Remove: B3, B4, B5, B6, B7, B8, B9 (7 placeholder units with no prereq and identical stats)
+Keep: Peasants, Spearmen, Swordsmen, Knights, Iron Golem, Catapult, Steam Cannon,
+      Galley, Warship, Airship, Caravan, Settler, Lamp, War Mage, Arch Mage,
+      Dwarf Warrior, Dwarf Crossbow, Dwarf Runesmith
+
+## New Units Summary (15 total)
+
+| Sphere | Units to Add |
+|--------|-------------|
+| Life | Priest, Crusader, Templar |
+| Nature | Treant, Druid |
+| Sorcery | Apprentice, Crystal Golem, Djinn |
+| Death | Vampire, Bone Golem |
+| Chaos | Goblin, Orc, Ogre, Troll, Drow |
+
+## Proxy Sprites
+
+All new units use existing sprites until proper art is extracted from
+H:\games\civ2\HoMM2Mod1.1\Units.gif or commissioned:
+
+| New Unit | Proxy Sprite |
+|----------|-------------|
+| Priest | SPRITE_GUARDIAN_SPIRIT |
+| Crusader | SPRITE_KNIGHTS |
+| Templar | SPRITE_PALADINS |
+| Treant | SPRITE_WAR_MAMMOTH |
+| Druid | SPRITE_MAGE |
+| Apprentice | SPRITE_PHANTOM_WARRIORS |
+| Crystal Golem | SPRITE_IRON_GOLEM |
+| Djinn | SPRITE_AIR_ELEMENTAL |
+| Vampire | SPRITE_WRAITH |
+| Bone Golem | SPRITE_IRON_GOLEM |
+| Goblin | SPRITE_MINION |
+| Orc | SPRITE_MINOTAUR |
+| Ogre | SPRITE_WAR_TROLL |
+| Troll | SPRITE_WAR_TROLL |
+| Drow | SPRITE_DEMON |
+
+## B# Placeholder Cleanup
+
+The 7 B# units (B3, B4, B5, B6, B7, B8, B9) have prereq "no" which means they're
+already hidden from the build queue (the generator masks "no" prereq units). They
+will be removed from units.csv entirely to declutter.
+
+## Acceptance Criteria
+
+1. 15 new units in units.csv with correct sphere/prereq/stats
+2. 7 B# placeholders removed
+3. Generator produces clean Units.txt with all new units
+4. Audit PASS (FAIL: 0)
+5. All new sphere units appear in correct tribe's build list
+6. Terrain gating still works for dwarves
+7. Flight test clean (0 SLIC errors)
+ident,name,race,melee_attack,ranged_attack,defense,resistance,hit_points,movement,build_cost,upkeep,requires_building,description
+UNIT_BAHGTRU_THE_ORC_WARRIOR,Bahgtru the Orc Warrior,Orc,6,0,4,6,8,0,0,0,,Bahgtru The Orc Warrior Type Non- Champion Hiring Cost 100 Upkeep Cost 2 Prereq.
+UNIT_BARBARIAN_BOWMEN,Barbarian Bowmen,Barbarian,0,0,0,5,0,0,30,0,,"Barbarian Bowmen Race Barbarians Req. Town Buildings Barracks , Sawmill Construction Cost 30 Upkeep Cost 1 1 Unit Properties # of figures 6 Moves 1 Melee Attack per figure 1 Ranged Attack per figure 1"
+UNIT_BARBARIAN_CAVALRY,Barbarian Cavalry,Barbarian,0,0,0,5,0,0,60,0,,"Barbarian Cavalry Race Barbarian Req. Town Buildings Barracks , Stables Construction Cost 60 Upkeep Cost 2 1 Unit Properties # of figures 4 Moves 2 Melee Attack per figure 4 Defense per figure 2 Resis"
+UNIT_BARBARIAN_SHAMANS,Barbarian Shamans,Barbarian,0,0,0,7,0,0,50,0,,Barbarian Shamans Race Barbarians Req. Town Buildings Shrine Construction Cost 50 Upkeep Cost 1 1 Unit Properties # of figures 4 Moves 1 Melee Attack per figure 2 Ranged Attack per figure 2 ( ) Defens
+UNIT_BARBARIAN_SPEARMEN,Barbarian Spearmen,Barbarian,0,0,0,5,0,0,15,0,,Barbarian Spearmen Race Barbarians Req. Town Buildings None Construction Cost 15 Upkeep Cost 1 Unit Properties # of figures 8 Moves 1 Melee Attack per figure 1 Defense per figure 2 Resistance 5 Hit Po
+UNIT_BARBARIAN_SWORDSMEN,Barbarian Swordsmen,Barbarian,0,0,0,5,0,0,30,0,,"Barbarian Swordsmen Race Barbarians Req. Town Buildings Barracks , Smithy Construction Cost 30 Upkeep Cost 1 1 Unit Properties # of figures 6 Moves 1 Melee Attack per figure 3 Defense per figure 2 Res"
+UNIT_BEASTMEN_BOWMEN,Beastmen Bowmen,Beastmen,0,0,0,5,0,0,60,0,,"Beastmen Bowmen Race Beastmen Req. Town Buildings Barracks , Sawmill Construction Cost 60 Upkeep Cost 2 1 Unit Properties # of figures 6 Moves 1 Melee Attack per figure 2 Ranged Attack per figure 1 De"
+UNIT_BEASTMEN_ENGINEERS,Beastmen Engineers,Beastmen,0,0,0,5,0,0,60,0,,Beastmen Engineers Race Beastmen Req. Town Buildings Builders' Hall Construction Cost 60 Upkeep Cost 2 1 Unit Properties # of figures 6 Moves 1 Melee Attack per figure 2 Defense per figure 1 Resistanc
+UNIT_BEASTMEN_HALBERDIERS,Beastmen Halberdiers,Beastmen,0,0,0,5,0,0,80,0,,Beastmen Halberdiers Race Beastmen Req. Town Buildings Armory Construction Cost 80 Upkeep Cost 2 1 Unit Properties # of figures 6 Moves 1 Melee Attack per figure 5 Defense per figure 3 Resistance 5 Hi
+UNIT_BEASTMEN_MAGICIANS,Beastmen Magicians,Beastmen,0,0,0,9,0,0,180,0,,Beastmen Magicians Race Beastmen Req. Town Buildings Wizards' Guild Construction Cost 180 Upkeep Cost 4 1 Unit Properties # of figures 4 Moves 1 Melee Attack per figure 2 Ranged Attack per figure 5 ( 
+UNIT_BEASTMEN_PRIESTS,Beastmen Priests,Beastmen,0,0,0,8,0,0,150,0,,Beastmen Priests Race Beastmen Req. Town Buildings Parthenon Construction Cost 150 Upkeep Cost 3 1 Unit Properties # of figures 4 Moves 1 Melee Attack per figure 4 Ranged Attack per figure 4 ( ) Defen
+UNIT_BEASTMEN_SETTLERS,Beastmen Settlers,Beastmen,0,0,0,5,0,0,120,0,,Beastmen Settlers Race Beastmen Req. Town Buildings None Construction Cost 120 Upkeep Cost 3 1 Unit Properties # of figures 1 Moves 1 Melee Attack per figure 1 Defense per figure 1 Resistance 5 Hit Po
+UNIT_BEASTMEN_SPEARMEN,Beastmen Spearmen,Beastmen,0,0,0,5,0,0,20,0,,Beastmen Spearmen Race Beastmen Req. Town Buildings None Construction Cost 20 Upkeep Cost 1 Unit Properties # of figures 8 Moves 1 Melee Attack per figure 2 Defense per figure 2 Resistance 5 Hit Point
+UNIT_BEASTMEN_SWORDSMEN,Beastmen Swordsmen,Beastmen,0,0,0,5,0,0,40,0,,"Beastmen Swordsmen Race Beastmen Req. Town Buildings Barracks , Smithy Construction Cost 40 Upkeep Cost 1 1 Unit Properties # of figures 6 Moves 1 Melee Attack per figure 4 Defense per figure 2 Resist"
+UNIT_BOWMEN,Bowmen,Barbarian,0,0,0,4,0,0,30,0,,"Bowmen Req. Town Buildings Barracks , Sawmill Variants Barbarian Bowmen Gnoll Bowmen Halfling Bowmen High Men Bowmen Nomad Bowmen Orc Bowmen Beastmen Bowmen Draconian Bowmen Baseline Properties Constr"
+UNIT_BRAX_THE_DWARF,Brax the Dwarf,Dwarf,5,0,4,10,10,0,0,0,,Brax The Dwarf Type Non- Champion Hiring Cost 100 Upkeep Cost 2 Prereq.
+UNIT_CATAPULT,Catapult,Beastmen,0,0,0,4,0,0,100,0,,Catapult Race High Elves High Men Nomads Orcs Beastmen Dark Elves Req.
+UNIT_CAVALRY,Cavalry,Barbarian,0,0,0,4,0,0,40,0,,"Cavalry Req. Town Buildings Barracks , Stables Variants Barbarian Cavalry High Elf Cavalry High Men Cavalry Orc Cavalry Dark Elf Cavalry Baseline Properties Construction Cost 40 Upkeep Cost 1 1 # of f"
+UNIT_DARK_ELF_CAVALRY,Dark Elf Cavalry,Dark Elf,0,0,0,7,0,0,100,0,,"Dark Elf Cavalry Race Dark Elves Req. Town Buildings Barracks , Stables Construction Cost 100 Upkeep Cost 2 1 Unit Properties # of figures 4 Moves 2 Melee Attack per figure 4 Ranged Attack per figure "
+UNIT_DARK_ELF_HALBERDIERS,Dark Elf Halberdiers,Dark Elf,0,0,0,7,0,0,100,0,,Dark Elf Halberdiers Race Dark Elves Req. Town Buildings Armory Construction Cost 100 Upkeep Cost 2 1 Unit Properties # of figures 6 Moves 1 Melee Attack per figure 4 Ranged Attack per figure 1 ( ) De
+UNIT_DARK_ELF_PRIESTS,Dark Elf Priests,Dark Elf,0,0,0,10,0,0,200,0,,Dark Elf Priests Race Dark Elves Req. Town Buildings Parthenon Construction Cost 200 Upkeep Cost 4 1 Unit Properties # of figures 4 Moves 1 Melee Attack per figure 3 Ranged Attack per figure 6 ( ) Def
+UNIT_DARK_ELF_SPEARMEN,Dark Elf Spearmen,Dark Elf,0,0,0,7,0,0,25,0,,Dark Elf Spearmen Race Dark Elves Req. Town Buildings None Construction Cost 25 Upkeep Cost 1 Unit Properties # of figures 8 Moves 1 Melee Attack per figure 1 Ranged Attack per figure 1 ( ) Defense pe
+UNIT_DARK_ELF_SWORDSMEN,Dark Elf Swordsmen,Dark Elf,0,0,0,7,0,0,50,0,,"Dark Elf Swordsmen Race Dark Elves Req. Town Buildings Barracks , Smithy Construction Cost 50 Upkeep Cost 1 1 Unit Properties # of figures 6 Moves 1 Melee Attack per figure 3 Ranged Attack per figure "
+UNIT_DRACONIAN_BOWMEN,Draconian Bowmen,Draconian,0,0,0,6,0,0,45,0,,"Draconian Bowmen Race Draconians Req. Town Buildings Barracks , Sawmill Construction Cost 45 Upkeep Cost 1 1 Unit Properties # of figures 6 Moves 2 Melee Attack per figure 1 Ranged Attack per figure 1"
+UNIT_DRACONIAN_ENGINEERS,Draconian Engineers,Draconian,0,0,0,6,0,0,100,0,,Draconian Engineers Race Draconians Req. Town Buildings Builders' Hall Construction Cost 100 Upkeep Cost 2 1 Unit Properties # of figures 6 Moves 2 Melee Attack per figure 1 Defense per figure 2 Resis
+UNIT_DRACONIAN_HALBERDIERS,Draconian Halberdiers,Draconian,0,0,0,6,0,0,100,0,,Draconian Halberdiers Race Draconians Req. Town Buildings Armory Construction Cost 100 Upkeep Cost 2 1 Unit Properties # of figures 6 Moves 2 Melee Attack per figure 4 Defense per figure 4 Resistance 
+UNIT_DRACONIAN_MAGICIANS,Draconian Magicians,Draconian,0,0,0,10,0,0,180,0,,Draconian Magicians Race Draconians Req. Town Buildings Wizards' Guild Construction Cost 180 Upkeep Cost 4 1 Unit Properties # of figures 4 Moves 2 Melee Attack per figure 1 Ranged Attack per figure 5
+UNIT_DRACONIAN_SHAMANS,Draconian Shamans,Draconian,0,0,0,8,0,0,75,0,,Draconian Shamans Race Draconians Req. Town Buildings Shrine Construction Cost 75 Upkeep Cost 2 1 Unit Properties # of figures 4 Moves 2 Melee Attack per figure 2 Ranged Attack per figure 2 ( ) Defens
+UNIT_DRACONIAN_SPEARMEN,Draconian Spearmen,Draconian,0,0,0,6,0,0,25,0,,Draconian Spearmen Race Draconians Req. Town Buildings None Construction Cost 25 Upkeep Cost 1 Unit Properties # of figures 8 Moves 2 Melee Attack per figure 1 Defense per figure 3 Resistance 6 Hit Po
+UNIT_DRACONIAN_SWORDSMEN,Draconian Swordsmen,Draconian,0,0,0,6,0,0,50,0,,"Draconian Swordsmen Race Draconians Req. Town Buildings Barracks , Smithy Construction Cost 50 Upkeep Cost 1 1 Unit Properties # of figures 6 Moves 2 Melee Attack per figure 3 Defense per figure 3 Res"
+UNIT_DWARF_ENGINEERS,Dwarf Engineers,Dwarf,0,0,0,8,0,0,40,0,,Dwarf Engineers Race Dwarves Req. Town Buildings Builders' Hall Construction Cost 40 Upkeep Cost 1 1 Unit Properties # of figures 6 Moves 1 Melee Attack per figure 1 Defense per figure 1 Resistance 8 
+UNIT_DWARF_HALBERDIERS,Dwarf Halberdiers,Dwarf,0,0,0,8,0,0,100,0,,Dwarf Halberdiers Race Dwarves Req. Town Buildings Armory Construction Cost 100 Upkeep Cost 2 1 Unit Properties # of figures 6 Moves 1 Melee Attack per figure 4 Defense per figure 3 Resistance 8 Hit P
+UNIT_DWARF_SWORDSMEN,Dwarf Swordsmen,Dwarf,0,0,0,8,0,0,50,0,,"Dwarf Swordsmen Race Dwarves Req. Town Buildings Barracks , Smithy Construction Cost 50 Upkeep Cost 1 Unit Properties # of figures 6 Moves 1 Melee Attack per figure 3 Defense per figure 2 Resistance 8"
+UNIT_ENGINEERS,Engineers,Beastmen,0,0,0,4,0,0,40,0,,Engineers Req. Town Buildings Builders' Hall Variants High Men Engineers Klackon Engineers Orc Engineers Beastmen Engineers Draconian Engineers * Dwarf Engineers Baseline Properties Construction Cost 
+UNIT_FANG_THE_DRACONIAN,Fang the Draconian,Draconian,7,0,5,6,8,0,0,0,,Fang The Draconian Type Non- Champion Hiring Cost 200 Upkeep Cost 4 Prereq.
+UNIT_GALLEY,Galley,Barbarian,0,0,0,6,0,0,100,0,,Galley Race Barbarians Gnolls High Elves High Men Nomads Orcs Dark Elves Draconians Req.
+UNIT_GNOLL_BOWMEN,Gnoll Bowmen,Gnoll,0,0,0,4,0,0,30,0,,"Gnoll Bowmen Race Gnolls Req. Town Buildings Barracks , Sawmill Construction Cost 30 Upkeep Cost 1 1 Unit Properties # of figures 6 Moves 1 Melee Attack per figure 3 Ranged Attack per figure 1 Defense"
+UNIT_GNOLL_HALBERDIERS,Gnoll Halberdiers,Gnoll,0,0,0,4,0,0,40,0,,Gnoll Halberdiers Race Gnolls Req. Town Buildings Armory Construction Cost 40 Upkeep Cost 1 1 Unit Properties # of figures 6 Moves 1 Melee Attack per figure 6 Defense per figure 3 Resistance 4 Hit Poi
+UNIT_GNOLL_SETTLERS,Gnoll Settlers,Gnoll,0,0,0,4,0,0,60,0,,Gnoll Settlers Race Gnolls Req. Town Buildings None Construction Cost 60 Upkeep Cost 2 1 Unit Properties # of figures 1 Moves 1 Melee Attack per figure 2 Defense per figure 1 Resistance 4 Hit Points p
+UNIT_GNOLL_SPEARMEN,Gnoll Spearmen,Gnoll,0,0,0,4,0,0,10,0,,Gnoll Spearmen Race Gnolls Req. Town Buildings None Construction Cost 10 Upkeep Cost 1 Unit Properties # of figures 8 Moves 1 Melee Attack per figure 3 Defense per figure 2 Resistance 4 Hit Points per
+UNIT_GNOLL_SWORDSMEN,Gnoll Swordsmen,Gnoll,0,0,0,4,0,0,20,0,,"Gnoll Swordsmen Race Gnolls Req. Town Buildings Barracks , Smithy Construction Cost 20 Upkeep Cost 1 1 Unit Properties # of figures 6 Moves 1 Melee Attack per figure 5 Defense per figure 2 Resistance "
+UNIT_GUNTHER_THE_BARBARIAN,Gunther the Barbarian,Barbarian,5,0,3,6,9,0,0,0,,Gunther The Barbarian Type Non- Champion Hiring Cost 100 Upkeep Cost 2 Prereq.
+UNIT_HALBERDIERS,Halberdiers,Beastmen,0,0,0,4,0,0,40,0,,Halberdiers Req. Town Buildings Armory Variants Gnoll Halberdiers High Elf Halberdiers Klackon Halberdiers Lizardmen Halberdiers Orc Halberdiers Beastmen Halberdiers Dark Elf Halberdiers Draconian Hal
+UNIT_HALFLING_BOWMEN,Halfling Bowmen,Halfling,0,0,0,6,0,0,45,0,,"Halfling Bowmen Race Halflings Req. Town Buildings Barracks , Sawmill Construction Cost 45 Upkeep Cost 1 1 Unit Properties # of figures 6 Moves 1 Melee Attack per figure 1 Ranged Attack per figure 1 D"
+UNIT_HALFLING_SHAMANS,Halfling Shamans,Halfling,0,0,0,8,0,0,75,0,,Halfling Shamans Race Halflings Req. Town Buildings Shrine Construction Cost 75 Upkeep Cost 2 1 Unit Properties # of figures 4 Moves 1 Melee Attack per figure 1 Ranged Attack per figure 2 ( ) Defense 
+UNIT_HALFLING_SPEARMEN,Halfling Spearmen,Halfling,0,0,0,6,0,0,15,0,,Halfling Spearmen Race Halflings Req. Town Buildings None Construction Cost 15 Upkeep Cost 1 Unit Properties # of figures 8 Moves 1 Melee Attack per figure 1 Defense per figure 2 Resistance 6 Hit Poin
+UNIT_HALFLING_SWORDSMEN,Halfling Swordsmen,Halfling,0,0,0,6,0,0,30,0,,"Halfling Swordsmen Race Halflings Req. Town Buildings Barracks , Smithy Construction Cost 30 Upkeep Cost 1 1 Unit Properties # of figures 8 Moves 1 Melee Attack per figure 2 Defense per figure 2 Resis"
+UNIT_HIGH_ELF_CAVALRY,High Elf Cavalry,High Elf,0,0,0,6,0,0,60,0,,"High Elf Cavalry Race High Elves Req. Town Buildings Barracks , Stables Construction Cost 60 Upkeep Cost 2 1 Unit Properties # of figures 4 Moves 2 Melee Attack per figure 4 Defense per figure 2 Resis"
+UNIT_HIGH_ELF_HALBERDIERS,High Elf Halberdiers,High Elf,0,0,0,6,0,0,60,0,,High Elf Halberdiers Race High Elves Req. Town Buildings Armory Construction Cost 60 Upkeep Cost 2 1 Unit Properties # of figures 6 Moves 1 Melee Attack per figure 4 Defense per figure 3 Resistance 6 
+UNIT_HIGH_ELF_MAGICIANS,High Elf Magicians,High Elf,0,0,0,10,0,0,180,0,,High Elf Magicians Race High Elves Req. Town Buildings Wizards' Guild Construction Cost 180 Upkeep Cost 4 1 Unit Properties # of figures 4 Moves 2 Melee Attack per figure 1 Ranged Attack per figure 5 
+UNIT_HIGH_ELF_SPEARMEN,High Elf Spearmen,High Elf,0,0,0,6,0,0,15,0,,High Elf Spearmen Race High Elves Req. Town Buildings None Construction Cost 15 Upkeep Cost 1 Unit Properties # of figures 8 Moves 1 Melee Attack per figure 1 Defense per figure 2 Resistance 6 Hit Poi
+UNIT_HIGH_ELF_SWORDSMEN,High Elf Swordsmen,High Elf,0,0,0,6,0,0,30,0,,"High Elf Swordsmen Race High Elves Req. Town Buildings Barracks , Smithy Construction Cost 30 Upkeep Cost 1 1 Unit Properties # of figures 6 Moves 1 Melee Attack per figure 3 Defense per figure 2 Resi"
+UNIT_HIGH_MEN_BOWMEN,High Men Bowmen,High Men,0,0,0,4,0,0,30,0,,"High Men Bowmen Race High Men Req. Town Buildings Barracks , Sawmill Construction Cost 30 Upkeep Cost 1 1 Unit Properties # of figures 6 Moves 1 Melee Attack per figure 1 Ranged Attack per figure 1 De"
+UNIT_HIGH_MEN_CAVALRY,High Men Cavalry,High Men,0,0,0,4,0,0,40,0,,"High Men Cavalry Race High Men Req. Town Buildings Barracks , Stables Construction Cost 40 Upkeep Cost 1 1 Unit Properties # of figures 4 Moves 2 Melee Attack per figure 4 Defense per figure 2 Resista"
+UNIT_HIGH_MEN_ENGINEERS,High Men Engineers,High Men,0,0,0,4,0,0,40,0,,High Men Engineers Race High Men Req. Town Buildings Builders' Hall Construction Cost 40 Upkeep Cost 1 1 Unit Properties # of figures 6 Moves 1 Melee Attack per figure 1 Defense per figure 1 Resistanc
+UNIT_HIGH_MEN_MAGICIANS,High Men Magicians,High Men,0,0,0,8,0,0,120,0,,High Men Magicians Race High Men Req. Town Buildings Wizards' Guild Construction Cost 120 Upkeep Cost 3 1 Unit Properties # of figures 6 Moves 1 Melee Attack per figure 1 Ranged Attack per figure 5 ( 
+UNIT_HIGH_MEN_PIKEMEN,High Men Pikemen,High Men,0,0,0,5,0,0,80,0,,High Men Pikemen Race High Men Req. Town Buildings Fighters' Guild Construction Cost 80 Upkeep Cost 2 1 Unit Properties # of figures 8 Moves 1 Melee Attack per figure 5 * Defense per figure 3 Resistan
+UNIT_HIGH_MEN_PRIESTS,High Men Priests,High Men,0,0,0,7,0,0,100,0,,High Men Priests Race High Men Req. Town Buildings Parthenon Construction Cost 100 Upkeep Cost 2 1 Unit Properties # of figures 4 Moves 1 Melee Attack per figure 3 Ranged Attack per figure 4 ( ) Defen
+UNIT_HIGH_MEN_SPEARMEN,High Men Spearmen,High Men,0,0,0,4,0,0,10,0,,High Men Spearmen Race High Men Req. Town Buildings None Construction Cost 10 Upkeep Cost 1 Unit Properties # of figures 8 Moves 1 Melee Attack per figure 1 Defense per figure 2 Resistance 4 Hit Point
+UNIT_HIGH_MEN_SWORDSMEN,High Men Swordsmen,High Men,0,0,0,4,0,0,20,0,,"High Men Swordsmen Race High Men Req. Town Buildings Barracks , Smithy Construction Cost 20 Upkeep Cost 1 1 Unit Properties # of figures 6 Moves 1 Melee Attack per figure 3 Defense per figure 2 Resist"
+UNIT_HORSEBOWMEN,Horsebowmen,Nomad,0,0,0,4,0,0,60,0,,"Horsebowmen Race Nomads Req. Town Buildings Barracks , Stables Construction Cost 60 Upkeep Cost 2 1 Unit Properties # of figures 4 Moves 2 Melee Attack per figure 4 Ranged Attack per figure 2 Defense "
+UNIT_KLACKON_ENGINEERS,Klackon Engineers,Klackon,0,0,0,5,0,0,80,0,,Klackon Engineers Race Klackons Req. Town Buildings Builders' Hall Construction Cost 80 Upkeep Cost 2 1 Unit Properties # of figures 6 Moves 1 Melee Attack per figure 1 Defense per figure 1 Resistance
+UNIT_KLACKON_HALBERDIERS,Klackon Halberdiers,Klackon,0,0,0,5,0,0,80,0,,Klackon Halberdiers Race Klackons Req. Town Buildings Armory Construction Cost 80 Upkeep Cost 2 1 Unit Properties # of figures 6 Moves 1 Melee Attack per figure 4 Defense per figure 5 Resistance 5 Hit
+UNIT_KLACKON_SPEARMEN,Klackon Spearmen,Klackon,0,0,0,5,0,0,20,0,,Klackon Spearmen Race Klackons Req. Town Buildings None Construction Cost 20 Upkeep Cost 1 Unit Properties # of figures 8 Moves 1 Melee Attack per figure 1 Defense per figure 4 Resistance 5 Hit Points
+UNIT_KLACKON_SWORDSMEN,Klackon Swordsmen,Klackon,0,0,0,5,0,0,40,0,,"Klackon Swordsmen Race Klackons Req. Town Buildings Barracks , Smithy Construction Cost 40 Upkeep Cost 1 1 Unit Properties # of figures 6 Moves 1 Melee Attack per figure 3 Defense per figure 4 Resista"
+UNIT_LIZARDMEN_HALBERDIERS,Lizardmen Halberdiers,Lizardmen,0,0,0,4,0,0,40,0,,Lizardmen Halberdiers Race Lizardmen Req. Town Buildings Armory Construction Cost 40 Upkeep Cost 1 1 Unit Properties # of figures 6 Moves 1 / 1 Melee Attack per figure 4 Defense per figure 4 Resistanc
+UNIT_LIZARDMEN_SHAMANS,Lizardmen Shamans,Lizardmen,0,0,0,6,0,0,60,0,,Lizardmen Shamans Race Lizardmen Req. Town Buildings Shrine Construction Cost 60 Upkeep Cost 2 1 Unit Properties # of figures 4 Moves 1 / 1 Melee Attack per figure 2 Ranged Attack per figure 2 ( ) Def
+UNIT_LIZARDMEN_SPEARMEN,Lizardmen Spearmen,Lizardmen,0,0,0,4,0,0,10,0,,Lizardmen Spearmen Race Lizardmen Req. Town Buildings None Construction Cost 10 Upkeep Cost 1 Unit Properties # of figures 8 Moves 1 / 1 Melee Attack per figure 1 Defense per figure 3 Resistance 4 Hit
+UNIT_LIZARDMEN_SWORDSMEN,Lizardmen Swordsmen,Lizardmen,0,0,0,4,0,0,20,0,,"Lizardmen Swordsmen Race Lizardmen Req. Town Buildings Barracks , Smithy Construction Cost 20 Upkeep Cost 1 1 Unit Properties # of figures 6 Moves 1 / 1 Melee Attack per figure 3 Defense per figure 3 "
+UNIT_LONGBOWMEN,Longbowmen,High Elves,0,0,0,6,0,0,80,0,,"Longbowmen Race High Elves Req. Town Buildings Barracks , Sawmill Construction Cost 80 Upkeep Cost 2 1 Unit Properties # of figures 6 Moves 1 Melee Attack per figure 1 Ranged Attack per figure 3 Defen"
+UNIT_MAGICIANS,Magicians,Beastmen,0,0,0,8,0,0,120,0,,Magicians Req. Town Buildings Wizards' Guild Variants High Elf Magicians High Men Magicians Orc Magicians Beastmen Magicians Draconian Magicians Baseline Properties Construction Cost 120 Upkeep Cost 3
+UNIT_NOMAD_BOWMEN,Nomad Bowmen,Nomad,0,0,0,4,0,0,30,0,,"Nomad Bowmen Race Nomads Req. Town Buildings Barracks , Sawmill Construction Cost 30 Upkeep Cost 1 1 Unit Properties # of figures 6 Moves 1 Melee Attack per figure 1 Ranged Attack per figure 1 Defense"
+UNIT_NOMAD_MAGICIANS,Nomad Magicians,Nomad,0,0,0,8,0,0,0,0,,Nomad Magicians File:Tactical NomadMagicians.png Race Nomad Req.
+UNIT_NOMAD_PIKEMEN,Nomad Pikemen,Nomad,0,0,0,5,0,0,80,0,,Nomad Pikemen Race Nomads Req. Town Buildings Fighters' Guild Construction Cost 80 Upkeep Cost 2 1 Unit Properties # of figures 8 Moves 1 Melee Attack per figure 5 * Defense per figure 3 Resistance 5 
+UNIT_NOMAD_PRIESTS,Nomad Priests,High Men,0,0,0,7,0,0,100,0,,Nomad Priests Race High Men Req. Town Buildings Parthenon Construction Cost 100 Upkeep Cost 2 1 Unit Properties # of figures 4 Moves 1 Melee Attack per figure 3 Ranged Attack per figure 4 ( ) Defense 
+UNIT_NOMAD_SPEARMEN,Nomad Spearmen,Nomad,0,0,0,4,0,0,10,0,,Nomad Spearmen Race Nomads Req. Town Buildings None Construction Cost 10 Upkeep Cost 1 Unit Properties # of figures 8 Moves 1 Melee Attack per figure 1 Defense per figure 2 Resistance 4 Hit Points per
+UNIT_NOMAD_SWORDSMEN,Nomad Swordsmen,Nomad,0,0,0,4,0,0,20,0,,"Nomad Swordsmen Race Nomads Req. Town Buildings Barracks , Smithy Construction Cost 20 Upkeep Cost 1 1 Unit Properties # of figures 6 Moves 1 Melee Attack per figure 3 Defense per figure 2 Resistance "
+UNIT_ORC_BOWMEN,Orc Bowmen,Orc,0,0,0,4,0,0,30,0,,"Orc Bowmen Race Orcs Req. Town Buildings Barracks , Sawmill Construction Cost 30 Upkeep Cost 1 1 Unit Properties # of figures 6 Moves 1 Melee Attack per figure 1 Ranged Attack per figure 1 Defense per"
+UNIT_ORC_CAVALRY,Orc Cavalry,Orc,0,0,0,4,0,0,40,0,,"Orc Cavalry Race Orcs Req. Town Buildings Barracks , Stables Construction Cost 40 Upkeep Cost 1 1 Unit Properties # of figures 4 Moves 2 Melee Attack per figure 4 Defense per figure 2 Resistance 4 Hit"
+UNIT_ORC_ENGINEERS,Orc Engineers,Orc,0,0,0,4,0,0,40,0,,Orc Engineers Race Orcs Req. Town Buildings Builders' Hall Construction Cost 40 Upkeep Cost 1 1 Unit Properties # of figures 6 Moves 1 Melee Attack per figure 1 Defense per figure 1 Resistance 4 Hit P
+UNIT_ORC_HALBERDIERS,Orc Halberdiers,Orc,0,0,0,4,0,0,40,0,,Orc Halberdiers Race Orcs Req. Town Buildings Armory Construction Cost 40 Upkeep Cost 1 1 Unit Properties # of figures 6 Moves 1 Melee Attack per figure 4 Defense per figure 3 Resistance 4 Hit Points 
+UNIT_ORC_MAGICIANS,Orc Magicians,Orc,0,0,0,8,0,0,120,0,,Orc Magicians Race Orcs Req. Town Buildings Wizards' Guild Construction Cost 120 Upkeep Cost 3 1 Unit Properties # of figures 4 Moves 1 Melee Attack per figure 1 Ranged Attack per figure 5 ( ) Defense
+UNIT_ORC_SHAMANS,Orc Shamans,Orc,0,0,0,6,0,0,60,0,,Orc Shamans Race Orcs Req. Town Buildings Shrine Construction Cost 60 Upkeep Cost 2 1 Unit Properties # of figures 4 Moves 1 Melee Attack per figure 2 Ranged Attack per figure 2 ( ) Defense per figure
+UNIT_ORC_SPEARMEN,Orc Spearmen,Orc,0,0,0,4,0,0,10,0,,Orc Spearmen Race Orcs Req. Town Buildings None Construction Cost 10 Upkeep Cost 1 Unit Properties # of figures 8 Moves 1 Melee Attack per figure 1 Defense per figure 2 Resistance 4 Hit Points per fig
+UNIT_ORC_SWORDSMEN,Orc Swordsmen,Orc,0,0,0,4,0,0,20,0,,"Orc Swordsmen Race Orcs Req. Town Buildings Barracks , Smithy Construction Cost 20 Upkeep Cost 1 1 Unit Properties # of figures 6 Moves 1 Melee Attack per figure 3 Defense per figure 2 Resistance 4 Hi"
+UNIT_PIKEMEN,Pikemen,High Men,0,0,0,5,0,0,80,0,,Pikemen Req. Town Buildings Fighters' Guild Variants High Men Pikemen Nomad Pikemen Baseline Properties Construction Cost 80 Upkeep Cost 2 1 # of figures 8 Moves 1 Melee Attack per figure 5 * Defense 
+UNIT_PRIESTS,Priests,Beastmen,0,0,0,7,0,0,100,0,,Priests Req. Town Buildings Parthenon Variants High Men Priests Nomad Priests Beastmen Priests Dark Elf Priests Baseline Properties Construction Cost 100 Upkeep Cost 2 1 # of figures 4 Moves 1 Melee A
+UNIT_SHAMANS,Shamans,Barbarian,0,0,0,6,0,0,50,0,,Shamans Req. Town Buildings Shrine Variants Barbarian Shamans Halfling Shamans Lizardmen Shamans Orc Shamans Draconian Shamans Troll Shamans Baseline Properties Construction Cost 50 Upkeep Cost 1 1 # 
+UNIT_SPEARMEN,Spearmen,Barbarian,0,0,0,4,0,0,10,0,,Spearmen Req. Town Buildings None Variants Barbarian Spearmen Gnoll Spearmen Halfling Spearmen High Elf Spearmen High Men Spearmen Klackon Spearmen Lizardmen Spearmen Nomad Spearmen Orc Spearmen Beast
+UNIT_SWORDSMEN,Swordsmen,Barbarian,0,0,0,4,0,0,20,0,,"Swordsmen Req. Town Buildings Barracks , Smithy Variants Barbarian Swordsmen Gnoll Swordsmen Halfling Swordsmen High Elf Swordsmen High Men Swordsmen Klackon Swordsmen Lizardmen Swordsmen Nomad Swords"
+UNIT_TRIREME,Trireme,Lizardmen,0,0,0,4,0,0,60,0,,Trireme Race All except Lizardmen Req. Town Buildings Shipwrights' Guild Construction Cost 60 Upkeep Cost 2 1 Unit Properties # of figures 1 Moves 2 Melee Attack per figure 6 Defense per figure 4 Resi
+UNIT_TROLL_HALBERDIERS,Troll Halberdiers,Troll,0,0,0,7,0,0,120,0,,Troll Halberdiers Race Trolls Req. Town Buildings Armory Construction Cost 120 Upkeep Cost 3 1 Unit Properties # of figures 4 Moves 1 Melee Attack per figure 6 Defense per figure 3 Resistance 7 Hit Po
+UNIT_TROLL_SHAMANS,Troll Shamans,Troll,0,0,0,8,0,0,180,0,,Troll Shamans Race Trolls Req. Town Buildings Shrine Construction Cost 180 Upkeep Cost 4 1 Unit Properties # of figures 4 Moves 1 Melee Attack per figure 4 Ranged Attack per figure 2 ( ) Defense per f
+UNIT_TROLL_SPEARMEN,Troll Spearmen,Troll,0,0,0,7,0,0,30,0,,Troll Spearmen Race Trolls Req. Town Buildings None Construction Cost 30 Upkeep Cost 1 Unit Properties # of figures 4 Moves 1 Melee Attack per figure 3 Defense per figure 2 Resistance 7 Hit Points per
+UNIT_TROLL_SWORDSMEN,Troll Swordsmen,Troll,0,0,0,7,0,0,60,0,,"Troll Swordsmen Race Trolls Req. Town Buildings Barracks , Smithy Construction Cost 60 Upkeep Cost 2 1 Unit Properties # of figures 4 Moves 1 Melee Attack per figure 5 Defense per figure 2 Resistance "
+UNIT_WAR_TROLLS,War Trolls,Troll,0,0,0,8,0,0,160,0,,War Trolls Race Troll Req. Town Buildings Fighters' Guild Construction Cost 160 Upkeep Cost 4 1 Unit Properties # of figures 4 Moves 2 Melee Attack per figure 8 * Defense per figure 4 Resistance 8 * H
+UNIT_WARSHIP,Warship,Barbarian,0,0,0,7,0,0,160,0,,Warship Race Barbarians High Men Orcs Req. Town Buildings Maritime Guild Construction Cost 160 Upkeep Cost 4 1 Unit Properties # of figures 1 Moves 4 Melee Attack per figure 10 Ranged Attack per figur
+
+hook: PreToolUse
+hook: PreToolUse Completed
+exec
+"C:\\Users\\user\\AppData\\Local\\Microsoft\\WindowsApps\\pwsh.exe" -Command 'git rev-parse --show-toplevel' in H:\Program Files(x86)\Activision\Call To Power 2\Scenarios\mom
+ succeeded in 741ms:
+H:/Program Files(x86)/Activision/Call To Power 2/Scenarios/mom
+
+mcp: todo/list_todos started
+mcp: todo/list_todos (completed)
+hook: PreToolUse
+hook: PreToolUse Completed
+exec
+"C:\\Users\\user\\AppData\\Local\\Microsoft\\WindowsApps\\pwsh.exe" -Command 'Import-Csv momjr_csv/units.csv | ForEach-Object {"$($_.name) $($_.sphere) $($_.prereq) $($_.description)"} ' in H:\Program Files(x86)\Activision\Call To Power 2\Scenarios\mom
+ succeeded in 577ms:
+Peasants neutral nil Peasants found settlements and help expand the five wizard kingdoms.
+Zombies death Rfg A slow Death warrior; Zombie Mastery can return normal units slain in battle as Zombies.
+Spearmen neutral nil Low-cost spear infantry in the shared roster.
+Swordsmen neutral Bro Sword-armed infantry in the shared roster.
+Phantom Warriors sorcery The Illusion infantry in the Sorcery roster.
+Hell Hounds chaos MP Fast early combat units in the Chaos roster.
+Warbears nature Plu Nature's War Bears are Forester scouts, able to lead other units quickly through forests.
+Warlock sorcery AFl An elite caster in the Sorcery roster.
+Ariel life Too The Life wizard in the five-kingdom roster.
+Jafar sorcery The The Sorcery wizard in the five-kingdom roster.
+Rjak death Rfg A Death faction leader in the five-kingdom roster.
+Tauron chaos MP The Chaos wizard in the five-kingdom roster.
+Serena life Inv A Life faction leader in the five-kingdom roster.
+Freya nature Plu A Nature faction leader in the five-kingdom roster.
+Alorra nature Rec Alorra is a Nature hero identified as an Elven Archer.
+Centaurs nature Env Fae cavalry from the Nature roster.
+Elven Archers nature Cor Nature's ranged unit for striking at a distance.
+Mage sorcery X6 A caster in the Sorcery roster.
+Wyvern nature Che A flying unit in the Nature roster.
+Knights neutral Chi Mounted cavalry in the shared roster.
+Paladins life Ldr Elite melee fighters in the Life roster.
+Unicorn life Lab Fast cavalry in the Life roster.
+Iron Golem neutral Esp A durable construct in the shared roster.
+Catapult neutral Mat A siege engine in the shared roster.
+Steam Cannon neutral X3 A heavy siege engine in the shared roster.
+Efreet chaos Met An elite fire unit in the Chaos roster.
+Wraith death Rob A fast Death raider.
+Griffin nature X4 A flying combat unit in the Nature roster.
+Pegasus life Las A flyer in the Life roster.
+Galley neutral Map A naval unit in the shared roster.
+Warship neutral Eng A combat ship in the shared roster.
+Hydra chaos Mob An ultimate unit in the Chaos roster.
+Airship neutral X3 An aerial unit in the shared roster.
+Minotaur Warrior chaos War A melee fighter in the Chaos roster.
+War Troll nature Tac A heavy Nature fighter from the Troll race.
+Gargoyle chaos Med A flyer in the Chaos roster.
+Guardian Spirit life Inv A spirit called through Life magic.
+Cockatrice nature PT A flying pest in the Nature roster.
+Salamander chaos X5 A fire melee unit in the Chaos roster.
+Infernal Device chaos NF A siege unit in the Chaos roster.
+Minion death Wri A fragile Death summon.
+Demon death SFl Death's flying combat unit.
+Caravan neutral Tra A trade unit in the shared roster.
+War Mammoth nature Exp A siege unit included through the Troll race.
+Storm Giant sorcery NP A heavy unit in the Sorcery roster.
+Air Elemental sorcery X2 A fast flyer in the Sorcery roster.
+Storm Drake sorcery Pla An ultimate flyer in the Sorcery roster.
+Warrax chaos Min The Chaos wizard in the five-kingdom roster.
+Undead Dragon death SE An airborne heavy unit in the Death roster.
+Great Wyrm nature Ref An ultimate unit in the Nature roster.
+Behemoth nature Rad An ultimate unit in the Nature roster.
+Malleus death SE A Death faction master in the five-kingdom roster.
+Merfolk nature U3 A naval unit in the Nature roster.
+Archangel life Mag An ultimate flyer in the Life roster.
+Settler neutral nil A settlement-founding unit in the shared roster.
+Skeletons death Rfg A low-cost infantry unit in the Death roster.
+Dracolich death Sth An elite flyer in the Death roster.
+Death Knight death Mys Death's elite cavalry.
+Lich death SE A high-tier Death caster.
+Lamp neutral nil A stationary civilian unit in the shared roster.
+War Mage neutral E1 A combat mage in the shared roster.
+Arch Mage neutral Fli An advanced combat mage in the shared roster.
+Dwarf Warrior neutral Iro A close-combat dwarf in the shared roster.
+Dwarf Crossbow neutral Mas A crossbow unit in the shared roster.
+Dwarf Runesmith neutral Esp A runesmith unit in the shared roster.
+Priest life Gen A healer and support unit in the Life roster.
+Crusader life Inv Heavy infantry in the Life roster.
+Templar life Lab Elite infantry in the Life roster.
+Treant nature Plu A slow, heavily defended forest creature.
+Druid nature PT A caster and support unit in the Nature roster.
+Apprentice sorcery Hor An early caster in the Sorcery roster.
+Crystal Golem sorcery X2 A durable construct in the Sorcery roster.
+Djinn sorcery Phy An elite flying unit in the Sorcery roster.
+Vampire death Rob A life-draining fighter in the Death roster.
+Bone Golem death SFl A durable construct in the Death roster.
+Goblin chaos MP A low-cost infantry unit in the Chaos roster.
+Orc chaos MP Dependable infantry in the Chaos roster.
+Ogre chaos Med A heavy hitter in the Chaos roster.
+Troll chaos Met A heavy melee fighter in the Chaos roster.
+Drow chaos Min A pointed-ear Drow warrior, counted among the fae by the roster rule.
+Centaur Bowman nature Env A centaur archer in the Nature roster.
+Minotaur Crossbow chaos War A ranged fighter in the Chaos roster.
+Floating Island sorcery nil A spell-only air transport carrying up to eight land units across ocean tiles; uses Airship art.
+Sprites nature Plu A spell-only Air unit with Forester; retains the source Flying and forest-guidance roles. Cannot be built in cities. The source four-figure count and repeated ranged attacks are not mechanically reproduced. Air Elemental icon and sprite are temporary proxy art.
+
+hook: PreToolUse
+hook: PreToolUse Completed
+exec
+"C:\\Users\\user\\AppData\\Local\\Microsoft\\WindowsApps\\pwsh.exe" -Command 'Get-Content docs/factions/overview.md, docs/factions/neutral.md,docs/factions/death.md; Get-Content scen0000/default/gamedata/mom_func.slc | Select-Object -Skip 39 -First 41; Import-Csv momjr_csv/spells.csv | Where-Object {$_.type -match '"'summon' -or "'$_.effect_kind -match '"'summon'} | Group-Object sphere | ForEach-Object {\""'$($_.Name) $($_.Group.name -join '"', ')\"}" in H:\Program Files(x86)\Activision\Call To Power 2\Scenarios\mom
+ succeeded in 576ms:
+# Faction Overview
+
+Masters of Magic has five sphere-aligned factions plus a neutral pool of shared
+units. Each faction has a distinct identity, unit roster, and strategic personality.
+
+## The Five Factions
+
+| Faction | Sphere | Player | Theme | Units |
+|---------|--------|--------|-------|-------|
+| Holy Order | Life | 1 | Protection, healing, angels | 10 |
+| Fey Court | Nature | 2 | Growth, creatures, primal force | 15 |
+| Arcane Enclave | Sorcery | 3 | Knowledge, illusion, control | 11 |
+| Necropolis | Death | 4 | Undead, drain, inevitability | 13 |
+| Underworld | Chaos | 5 | Fire, destruction, demons | 13 |
+
+Neutral units (Dwarves, Knights, Settlers, siege) are available to all factions
+based on advance prerequisites.
+
+## Roster Design
+
+Each faction's roster is **tiered by advance prerequisite**:
+
+- **Early game** (rung 1-2): Cheap troops, light creatures
+- **Mid game** (rung 3-4): Elite infantry, powerful creatures
+- **Late game** (rung 5-6): Ultimate creatures, heroes
+
+Higher-tier units require deeper sphere research. A Nature wizard at rung 1
+has Warbears and Centaurs. At rung 5 they can field Great Wyrms and Behemoths.
+
+## Unit Stat Format
+
+Throughout the faction pages, unit stats are shown as:
+
+- **a** = Attack strength
+- **d** = Defense strength
+- **h** = Hit points per figure
+- **f** = Firepower (damage multiplier)
+- **Move** = Tiles per turn (domain: Land/Air/Sea)
+
+## Heroes
+
+Each sphere has 1-2 named heroes. Heroes are:
+
+- **CantBuild** — never appear in city build queues
+- **Summon-only** — acquired through spellbook summon spells
+- **Ladder-gated** — unlocked at specific sphere advance rungs
+- **Not unique** — you CAN summon the same hero twice (mana cost is the scarcity)
+
+See [Heroes](heroes.md) for the complete hero roster and rules.
+
+## Unit Art
+
+<details markdown="1">
+<summary>Observer Sheet (All Units) — click to expand</summary>
+
+![Units Contact Sheet](../img/observer_sheets/units_contact_sheet.png)
+
+</details>
+
+<details markdown="1">
+<summary>HoMM2 Source Material — click to expand</summary>
+
+![HoMM2 Units](../img/HoMM2_Units_sheet.png)
+
+</details>
+
+<details markdown="1">
+<summary>Sprite Sheets (In-Game TGAs) — click to expand</summary>
+
+![Land units](../sprite_sheets/sprite_sheet_land.png)
+
+![Air units](../sprite_sheets/sprite_sheet_air.png)
+
+![Sea units](../sprite_sheets/sprite_sheet_sea.png)
+
+</details>
+# Neutral — Dwarves & Mercenaries
+
+Neutral units belong to no sphere. They're available to any faction that
+researches the correct mundane advances. They form the backbone infrastructure:
+settlers, siege, naval, and the terrain-gated Dwarves.
+
+## Identity
+
+- **Theme**: Technology, craftsmanship, civilization
+- **No sphere alignment**: Available to all factions equally
+- **Gate**: Advance prerequisites (not sphere ladder)
+- **Dwarves**: Additionally gated by mountain/hill terrain
+
+## Unit Roster
+
+### Common Units (any faction)
+
+| Unit | Role | Atk | Def | HP | FP | Move | Domain | Prereq |
+|------|------|-----|-----|----|----|------|--------|--------|
+| Peasants | Scout | 0 | 1 | 2 | 1 | 1 | Land | — |
+| Spearmen | Basic defense | 1 | 1 | 1 | 1 | 1 | Land | — |
+| Swordsmen | Basic melee | 2 | 2 | 1 | 1 | 1 | Land | Bronze Working |
+| Knights | Cavalry | 4 | 2 | 1 | 1 | 2 | Land | Chivalry |
+| Catapult | Siege | 6 | 1 | 1 | 1 | 1 | Land | Mathematics |
+| Steam Cannon | Heavy siege | 10 | 2 | 2 | 2 | 1 | Land | Artificing |
+| Iron Golem | Construct tank | 8 | 5 | 4 | 1 | 1 | Land | Thaumaturgy |
+| Settler | City founder | 0 | 2 | 2 | 1 | 1 | Land | — |
+| Caravan | Trade | 0 | 1 | 1 | 1 | 1 | Land | Trade |
+
+### Naval Units
+
+| Unit | Role | Atk | Def | HP | FP | Move | Domain | Prereq |
+|------|------|-----|-----|----|----|------|--------|--------|
+| Galley | Transport | 1 | 1 | 1 | 1 | 3 | Sea | Map Making |
+| Warship | Naval combat | 7 | 3 | 2 | 1 | 4 | Sea | Sea Mastery |
+
+### Air Units
+
+| Unit | Role | Atk | Def | HP | FP | Move | Domain | Prereq |
+|------|------|-----|-----|----|----|------|--------|--------|
+| Airship | Fast recon | 5 | 1 | 1 | 1 | 6 | Air | Artificing |
+
+### Mage Units (Proximity Casting)
+
+| Unit | Role | Atk | Def | HP | FP | Move | Range | Prereq |
+|------|------|-----|-----|----|----|------|-------|--------|
+| War Mage | Tactical caster | 4 | 2 | 1 | 1 | 1 | 1 tile | Rune Lore |
+| Arch Mage | Strategic caster | 6 | 3 | 2 | 2 | 1 | 2 tiles | Wizardry |
+
+### Dwarves (Mountain-Gated)
+
+| Unit | Role | Atk | Def | HP | FP | Move | Prereq | Terrain |
+|------|------|-----|-----|----|----|------|--------|---------|
+| Dwarf Warrior | Melee tank | 4 | 5 | 3 | 1 | 1 | Iron Working | Hill/Mountain |
+| Dwarf Crossbow | Ranged | 3 | 3 | 2 | 2 | 1 | Masonry | Hill/Mountain |
+| Dwarf Runesmith | Magic-resist | 5 | 6 | 3 | 1 | 1 | Thaumaturgy | Hill/Mountain |
+
+## Dwarves: The Mountain Question
+
+Dwarves are NOT a sphere. They're a **resource** — like iron deposits or mana
+nodes. They exist where mountains are. Any faction that holds mountain territory
+and researches the right advance can recruit them.
+
+This matches the original MoM design: dwarves are a neutral race recruitable by
+any wizard who conquers their cities.
+
+### Terrain Gate
+
+A city must be on hill or mountain terrain to build Dwarf units. The
+`mod_CanCityBuildUnit` check verifies terrain type before allowing production.
+
+### Dwarf Runesmith
+
+The Runesmith deserves special mention: 5 attack, 6 defense, and 50% base magic
+resistance. She's the best anti-magic unit available to all factions — expensive
+to reach (Thaumaturgy requires deep mundane research) but worth it against
+spell-heavy opponents.
+
+## The Lamp
+
+| Unit | Role | Atk | Def | HP | FP | Move | Prereq |
+|------|------|-----|-----|----|----|------|--------|
+| Lamp | Artifact carrier | 0 | 1 | 1 | 1 | 0 | — |
+
+The Lamp is a unique immobile artifact unit that grants +15% spell resistance to
+its owner's armies. See [Artifacts](../systems/artifacts.md) for details.
+
+## Strategic Role
+
+Neutral units fill gaps that sphere rosters don't cover:
+- **Settlers** — only way to found new cities
+- **War Mage / Arch Mage** — required for proximity casting (all factions need these)
+- **Knights** — solid cavalry before sphere-specific elite unlock
+- **Steam Cannon** — late-game siege when creature attacks won't break walls
+- **Dwarves** — the best conventional infantry available to anyone with mountains
+# Death — Necropolis
+
+The Necropolis commands the undead: skeletal hordes, wraiths, liches, and dragons
+of bone. Death's strength is inevitability — your units ignore conventional
+defense, drain life, and what dies joins your army.
+
+## Identity
+
+- **Theme**: Undead, drain, decay, inevitability
+- **Strength**: Ignores conventional defense, life drain, raising fallen
+- **Weakness**: Stopped by holy magic (Life), expensive elite units
+- **Stress mode**: Desperate over-extension, draining faster than replenishing
+
+## Advance Ladder
+
+```
+Death Magic → Death Lore → Death Adept → Death Mage → Death Wizard → Death Master
+```
+
+School multiplier: 115%, max pool: 240.
+
+## Unit Roster
+
+| Unit | Role | Atk | Def | HP | FP | Move | Domain | Prereq |
+|------|------|-----|-----|----|----|------|--------|--------|
+| Skeletons | Cheap fodder | 1 | 2 | 1 | 1 | 1 | Land | Death Lore |
+| Zombies | Slow tank | 2 | 2 | 2 | 1 | 1 | Land | Death Lore |
+| Minion | Weak summon | 0 | 0 | 1 | 1 | 2 | Land | Writing |
+| Wraith | Fast assassin | 4 | 3 | 2 | 1 | 2 | Land | Death Adept |
+| Death Knight | Elite cavalry | 8 | 6 | 3 | 1 | 2 | Land | Mysticism |
+| Demon | Flyer | 4 | 5 | 2 | 1 | 2 | Air | Death Mage |
+| Lich | Caster supreme | 6 | 8 | 3 | 2 | 1 | Land | Death Master |
+| Undead Dragon | Air power | 12 | 6 | 4 | 2 | 3 | Air | Death Wizard |
+| Dracolich | Elite flyer | 14 | 7 | 4 | 2 | 3 | Air | Death Wizard |
+
+## Heroes
+
+| Hero | Stats | Move | Prereq | Role |
+|------|-------|------|--------|------|
+| Rjak | 6a/6d/2h/2f | 2 | Death Lore | Early balanced hero |
+| Malleus | 8a/2d/2h/1f | 2 | Death Master | Late offense hero |
+
+Rjak is well-rounded and available early. Malleus hits like a truck but arrives
+late in the game.
+
+## Key Spells (Death Sphere)
+
+| Spell | Rarity | Type | Cost | Effect |
+|-------|--------|------|------|--------|
+| Skeletons | Common | Summoning | 25 | Summon skeleton unit |
+| Black Sleep | Common | Unit Curse | 15 | Target falls asleep |
+| Weakness | Common | Unit Curse | 5 | -2 attack, -2 defense |
+| Drain Power | Uncommon | Instant | 50 | Steal 50-150 mana |
+| Wraith Form | Rare | Unit Enchantment | 150 | Non-corporeal |
+| Black Wind | Rare | Instant | 200 | Kill figures by resist |
+| Death Wish | Very Rare | Instant | 500 | Mass resist-or-die |
+| Animate Dead | Very Rare | Combat Instant | 50 | Raise fallen as undead |
+| Eternal Night | Very Rare | Global Enchantment | 1000 | Permanent Darkness |
+
+## Playstyle
+
+Death is the **attrition and inevitability** faction:
+
+1. **Flood with Skeletons/Zombies** — cheap, expendable, pin enemies in place
+2. **Death Knight is your signature piece** — channels Death Wish, fast, durable
+3. **Lich for mana drain** — Cruel Unminding removes 30 mana per cast
+4. **Wraiths for assassination** — fast, bypasses conventional defense
+5. **Dracolich/Undead Dragon for endgame** — flying 14-attack ultimate
+
+## The Death Knight
+
+The Death Knight deserves special mention. It is:
+- Death's signature unit for the Death Wish binding
+- NOT a hero (stays buildable, not CantBuild)
+- Range 1 for signature spell delivery
+- Available at Mysticism (early-mid game)
+- Elite stats: 8a/6d/3h — one of the best conventional units
+
+## Matchups
+
+| vs Sphere | Advantage | Vulnerability |
+|-----------|-----------|---------------|
+| Life | Weak (Paladins resist Death, holy burns undead) | Almost all Death spells resisted |
+| Sorcery | Moderate (drain bypasses illusions) | Dispel strips Wraith Form |
+| Nature | Moderate (undead immune to poison/fear) | Raw creature stats overwhelm |
+| Chaos | Strong (undead resist fire somewhat) | — |
+//     run dozens of times a turn for an answer that cannot change mid-game.
+//   * ONE WRITER. The mapping is established in exactly one place, so a seat
+//     that is not a tribe reads 0 everywhere rather than accidentally matching.
+//
+// CivilizationIndex takes a QUOTED civ record name ("TRIBES_LIFE" from
+// civilisation.txt), unlike UnitDB()/AdvanceDB() which take bare idents -- the
+// same split documented in slic-builtin-ident-quoting-splits. Verified against
+// 484 call sites of this idiom in Ages of Man.
+// ---------------------------------------------------------------------------
+
+HandleEvent(BeginTurn) 'MomSphereIdentify' post {
+    int_t sp;
+
+    sp = player[0];
+
+    // Guard the index before touching the array, as everywhere else in this mod:
+    // player 0 is the barbarian and indexing the sphere arrays for it was the
+    // original turn-10 crash.
+    if (sp >= 0 && sp <= 30) {
+        MomSphere[sp] = 0;
+        if (PlayerCivilization(sp) == CivilizationIndex("TRIBES_LIFE")) {
+            MomSphere[sp] = 1;
+        } elseif (PlayerCivilization(sp) == CivilizationIndex("TRIBES_NATURE")) {
+            MomSphere[sp] = 2;
+        } elseif (PlayerCivilization(sp) == CivilizationIndex("TRIBES_SORCERY")) {
+            MomSphere[sp] = 3;
+        } elseif (PlayerCivilization(sp) == CivilizationIndex("TRIBES_DEATH")) {
+            MomSphere[sp] = 4;
+        } elseif (PlayerCivilization(sp) == CivilizationIndex("TRIBES_CHAOS")) {
+            MomSphere[sp] = 5;
+        }
+    }
+}
+
+int_f MomPlayerIsLife(int_t p_1)
+{
+    if (MomSphere[p_1] == 1) {
+        return 1;
+    }
+    return 0;
+}
+arcane Magic Spirit, Summon Champion, Summon Hero
+chaos Chaos Spawn, Chimeras, Doom Bat, Efreet, Fire Elemental, Fire Giant, Gargoyles, Great Drake, Hell Hounds, Hydra
+death Death Knights, Demon Lord, Ghouls, Lycanthropy, Night Stalker, Shadow Demons, Skeletons, Wraiths
+life Angel, Arch Angel, Guardian Spirit, Incarnation, Unicorns
+nature Basilisk, Behemoth, Cockatrices, Colossus, Earth Elemental, Giant Spiders, Gorgons, Great Wyrm, Sprites, Stone Giant, War Bears
+sorcery Air Elemental, Djinn, Floating Island, Nagas, Phantom Beast, Phantom Warriors, Sky Drake, Storm Giant
+
+hook: PreToolUse
+hook: PreToolUse Completed
+exec
+"C:\\Users\\user\\AppData\\Local\\Microsoft\\WindowsApps\\pwsh.exe" -Command 'Import-Csv momjr_csv/units.csv | Where-Object {$_.unit_traits -or $_.gl_historical} | ForEach-Object {"$($_.name) $($_.unit_traits) $($_.gl_historical)"}; Get-Content docs/factions/heroes.md; Import-Csv momjr_csv/spells.csv | Where-Object {$_.name -in '"'Death Knights','Summon Hero','Summon Champion'} | Format-List name,effects_text" in H:\Program Files(x86)\Activision\Call To Power 2\Scenarios\mom
+ succeeded in 583ms:
+Zombies death_realm 
+Warbears  War Bears are basic Nature melee creatures in Master of Magic. Their Forester ability makes them useful forest scouts and lets them guide other units through forests.
+Wraith death_realm 
+Minion death_realm 
+Demon death_realm 
+Undead Dragon death_realm 
+Skeletons death_realm;missile_immune 
+Dracolich death_realm 
+Death Knight death_realm 
+Lich death_realm 
+Vampire death_realm 
+Bone Golem death_realm 
+Floating Island floating_island_transport A noncombat air transport that carries up to eight land units across ocean tiles. This mod reuses Airship icon and sprite art until dedicated art is available.
+Sprites  Spell-only unit; it cannot be built in cities. Source Sprites have four figures and Ranged Attack x4; these figures and repeated ranged attacks are not mechanically reproduced in CTP2. The unit uses temporary Air Elemental icon and sprite art.
+# Heroes
+
+Heroes are queen-pieces: powerful, unique-feeling, summon-only. They never appear
+in city build queues. The only path to a hero is through the spellbook.
+
+## Core Rules
+
+1. **CantBuild.** All named heroes have the CantBuild flag. They never appear in
+   any city's production queue.
+2. **Summon-only.** Heroes come through spellbook summon spells (Summon Hero,
+   Summon Champion, or sphere-specific summons).
+3. **Ladder-gated.** Each hero is tied to a specific advance on the sphere ladder.
+   Early heroes at rung 1-2, late heroes at rung 4-5.
+4. **Not truly unique.** You CAN have two of the same hero if you summon twice.
+   The cost (mana + draw luck) is the scarcity, not an engine-enforced cap.
+
+## Hero Roster
+
+| Hero | Sphere | Stats | Move | Prereq | Ladder Position |
+|------|--------|-------|------|--------|----------------|
+| Serena | Life | 3a/4d/2h/1f | 2 | Life Lore (Inv) | Early (rung 2) |
+| Ariel | Life | 3a/8d/2h/2f | 2 | Life Wizard (Too) | Late (rung 5) |
+| Freya | Nature | 4a/5d/2h/2f | 3 | Nature Lore (Plu) | Early (rung 2) |
+| Alorra | Nature | 6a/2d/2h/1f | 2 | Nature Wizard (Rec) | Late (rung 5) |
+| Jafar | Sorcery | 6a/4d/2h/2f | 4 | Sorcerous Lore (The) | Early (rung 2) |
+| Rjak | Death | 6a/6d/2h/2f | 2 | Death Lore (Rfg) | Early (rung 2) |
+| Malleus | Death | 8a/2d/2h/1f | 2 | Death Master (SE) | Late (rung 6) |
+| Tauron | Chaos | 8a/3d/2h/3f | 2 | Chaos Lore (MP) | Early (rung 2) |
+| Warrax | Chaos | 8a/3d/2h/2f | 2 | Chaos Wizard (Min) | Late (rung 5) |
+
+## Early vs Late Heroes
+
+**Early heroes** (rung 2) are available shortly after entering your sphere's
+magic ladder. They're strong for their timing but not dominant:
+- Serena (Life): defensive support, 4 defense
+- Freya (Nature): mobile, 3 move speed
+- Jafar (Sorcery): fastest hero in the game, 4 move
+- Rjak (Death): balanced fighter, 6/6 attack/defense
+- Tauron (Chaos): highest firepower (3), raw damage
+
+**Late heroes** (rung 5-6) require deep sphere investment but are powerhouses:
+- Ariel (Life): 8 defense, nearly unkillable tank
+- Alorra (Nature): 6 attack glass cannon
+- Malleus (Death): 8 attack assassin
+- Warrax (Chaos): 8 attack bruiser
+
+Sorcery only has one hero (Jafar) — they rely on summoned creatures and control
+instead of hero power.
+
+## Heroes as Aura Emitters
+
+Heroes of a sphere serve as mobile resistance aura sources:
+- Ariel (Life) protects nearby units against Death magic
+- Freya (Nature) protects nearby units against Sorcery magic
+- Tauron (Chaos) protects nearby units against Nature magic
+- Rjak (Death) protects nearby units against Life magic
+- Jafar (Sorcery) protects nearby units against Chaos magic (moderate)
+
+Positioning a hero with your army provides the "strong aura" tier (60% resistance
+against the opposing sphere) for all co-located units.
+
+## Losing and Resuming Heroes
+
+When a hero dies:
+- They're gone from the map immediately
+- They can be resummoned (same spell, same mana cost)
+- No permanent death — just the cost of resummoning
+- Think of it as: heroes are powerful spirits you channel, not mortal beings
+
+## The Scarcity Design
+
+Why heroes are summon-only instead of buildable:
+
+- **Drama.** Each hero summon is a meaningful event, not routine production.
+- **Investment.** You spend mana (which could fund other spells) to call a hero.
+- **Positioning.** Heroes appear at your Summoning Circle, not at arbitrary cities.
+- **Hand luck.** You need to draw the summon spell. This prevents guaranteed timing.
+- **Counter-play.** Opponents can see your hero and prioritize killing it, knowing
+  the resummon cost is real.
+
+name         : Summon Champion
+effects_text : 
+
+name         : Summon Hero
+effects_text : Summons one non- Champion Hero to your Summoning Circle . The summoned Hero is chosen at random from 
+               all living, non- Champion Heroes whom are not currently in your employ. You may freely hire or dismiss 
+               the summoned Hero. Summoned Heros do not request payment for hiring, but do have an Upkeep Cost . 
+               Summon Champion Realm Arcane Spell Type Summoning Spell Casting Cost 750 Research Cost 1,250 Effects 
+               Same as Summon Hero , and also: The summoned Hero is chosen from all living Champions , some of whom 
+               are only eligible if the caster possesses certain Spellbooks . If no valid Champions are found, a 
+               random non- Champion Hero will be summoned instead, as per Summon Hero . This article details the 
+               effects and usage of the Summon Hero and Summon Champion spells, highlighting any points in which 
+               Summon Champion behaves differently than the basic spell. Please heed the notes. Summon Hero and Summon 
+               Champion are a pair of similar Instant Spells from the Arcane Realm . Both perform nearly the same 
+               function, though they have several important differences, outlined below. Both spells may only be cast 
+               on the overland map, and are intended to trigger an event where a random Hero approaches the caster to 
+               ask for employment. The same event does occur at random during the normal course of the game; Summon 
+               Hero and Summon Champion are mainly designed to force it to occur immediately . Summon Hero Summo
+
+name         : Death Knights
+effects_text : Death Knights Realm Death Spell Properties Spell Rarity Very Rare Casting Cost 600 Upkeep Cost 8 per 
+               turn Research Cost 2,250 Unit Properties # of Figures 4 Moves 3 Melee Attack per figure 9 Defense per 
+               figure 8 Resistance 10 Hit Points per figure 8 Unit Abilities +30% To Hit Poison Immunity Weapon 
+               Immunity Illusions Immunity Cold Immunity Death Immunity Armor Piercing First Strike Life Steal -4 
+               Death Knights are a type of Fantastic Unit featured in Master of Magic . Death Knights belong to the 
+               Death Realm , and may be summoned using a Summoning Spell of the same name. Death Knights are one of 
+               the most powerful Melee Attack units in the game. They combine high mobility with survivability and 
+               deadly close combat prowess. In addition, units slain by Death Knights have a chance of rising again as 
+               Undead to serve the master of these dark riders.
+
+
+collab: Wait
+hook: PreToolUse
+hook: PreToolUse Completed
+exec
+"C:\\Users\\user\\AppData\\Local\\Microsoft\\WindowsApps\\pwsh.exe" -Command "Select-String -Path docs/factions/*.md,specs/faction-roster.md -Pattern 'summon.only|spell.only|CantBuild|warden|Abyss|Death Knight|fae|Elven' | ForEach-Object {\""'$($_.Filename) $($_.LineNumber) $($_.Line)"}; Get-Content momjr_csv/tribe_cities.csv -TotalCount 6; Select-String -Path scen0000/default/gamedata/civilisation.txt -Pattern '"'"'^(TRIBES_|BARBARIAN)'"'" in H:\Program Files(x86)\Activision\Call To Power 2\Scenarios\mom
+ succeeded in 587ms:
+death.md 30 | Death Knight | Elite cavalry | 8 | 6 | 3 | 1 | 2 | Land | Mysticism |
+death.md 65 2. **Death Knight is your signature piece** — channels Death Wish, fast, durable
+death.md 70 ## The Death Knight
+death.md 72 The Death Knight deserves special mention. It is:
+death.md 74 - NOT a hero (stays buildable, not CantBuild)
+heroes.md 3 Heroes are queen-pieces: powerful, unique-feeling, summon-only. They never appear
+heroes.md 8 1. **CantBuild.** All named heroes have the CantBuild flag. They never appear in
+heroes.md 10 2. **Summon-only.** Heroes come through spellbook summon spells (Summon Hero,
+heroes.md 72 Why heroes are summon-only instead of buildable:
+life.md 43 Both heroes are summon-only (CantBuild). Ariel has exceptional defense, making
+nature.md 27 | Elven Archers | Ranged | 3 | 1 | 1 | 1 | 1 | Land | Pantheism |
+overview.md 44 - **CantBuild** — never appear in city build queues
+overview.md 45 - **Summon-only** — acquired through spellbook summon spells
+faction-roster.md 15 The reviewed land roster is Alorra, Elven Archers, Drow, Goblin, Orc, Troll,
+faction-roster.md 69 | R12 | `UNIT_SPRITES` shall be spell-only, enter the shared summon-upkeep ledger only after successful creation, and appear in neither city-build nor AI unit-build lists. |
+faction-roster.md 72 R121 added `Floating Island` as an 83rd live unit record, preserving the Airship record. R132 adds Sprites as the 84th. Floating Island is a spell-only, noncombat Air transport with capacity for eight small/medium/large land units. It currently reuses Airship icon/sprite and fighter sound identifiers. Its icon/sprite mismatch remains open for dedicated art; audition the inherited sounds under Sweep F.
+faction-roster.md 100 | (Ariel) | Hero late | — | — | Too | existing CantBuild |
+faction-roster.md 101 | (Serena) | Hero early | — | — | Inv | existing CantBuild |
+faction-roster.md 108 | Elven Archers | Ranged | 3a/1d/1h/1f | 1 | Cor | existing |
+faction-roster.md 119 | (Freya) | Hero early | — | — | Plu | existing CantBuild |
+faction-roster.md 120 | (Alorra) | Hero late | — | — | Rec | existing CantBuild |
+faction-roster.md 134 | (Jafar) | Hero | — | — | The | existing CantBuild |
+faction-roster.md 146 | Death Knight | Elite cavalry | 8a/6d/3h/1f | 2 | Mys | existing |
+faction-roster.md 150 | (Rjak) | Hero early | — | — | Rfg | existing CantBuild |
+faction-roster.md 151 | (Malleus) | Hero late | — | — | SE | existing CantBuild |
+faction-roster.md 168 | (Tauron) | Hero early | — | — | MP | existing CantBuild |
+faction-roster.md 169 | (Warrax) | Hero late | — | — | Min | existing CantBuild |
+ctp2_civ_id,city_1,city_2,city_3,city_4,city_5,city_6,city_7,city_8,city_9,city_10,city_11,city_12,city_13,city_14,city_15
+TRIBES_LIFE,Eudoria,Silvermere,Verdant Keep,Leafwarden,Thornhaven,Crystal Spring,Meadowgate,Sunrise Harbor,Dawn Keep,Golden Vale,Sylvan Hold,Lightborn,Serenwall,Dawnstead,Brightmere
+TRIBES_NATURE,Stonecircle,Deepwood,Mossvale,Ferndale,Briarpass,Bogmoor,Rushwater,Roothold,Glenwatch,Harvestmoor,Ironbark,Thornwood,Greenveil,Wildmere,Stonehaven
+TRIBES_SORCERY,Alzur,Cloudspire,Stormreach,Arcane Hold,Myrror Gate,Crystal Tower,Windspire,Tempest Keep,Yssindra,Ethereal Port,Voidwatch,Glimmergate,Arcanus,Prismhaven,Mirrorhold
+TRIBES_DEATH,Duskwall,Grimhold,Deathknell,Ashbury,Tombgate,Nighthold,Soulgate,Pale Harbor,Dustfall,Shadowmere,Bonewatch,Coldveil,Wraithport,Darkrest,Gravemoor
+TRIBES_CHAOS,Hellrock,Darkstone,Cinder Keep,Flamewall,Ashguard,Cinderfield,Blazewatch,Embermoor,Scorchport,Ragegate,Ashhold,Infernwall,Cinderfall,Magmawatch,Ruingate
+
+scen0000\default\gamedata\civilisation.txt:38:BARBARIAN	#0
+scen0000\default\gamedata\civilisation.txt:93:TRIBES_LIFE	#1
+scen0000\default\gamedata\civilisation.txt:125:TRIBES_NATURE	#2
+scen0000\default\gamedata\civilisation.txt:157:TRIBES_SORCERY	#3
+scen0000\default\gamedata\civilisation.txt:189:TRIBES_DEATH	#4
+scen0000\default\gamedata\civilisation.txt:221:TRIBES_CHAOS	#5
+
+
+collab: Wait
+codex
+**Your objective:** Separate tribe membership from how units are acquired. All four planned bosses already have Death rows. The Death guide explicitly keeps Death Knight buildable, while the spell list names Death Knights as a summon. I’ll mark holy-unit corruption as a proposed change.
+collab: Wait
+hook: PreToolUse
+hook: PreToolUse Completed
+exec
+"C:\\Users\\user\\AppData\\Local\\Microsoft\\WindowsApps\\pwsh.exe" -Command 'Get-Content -Encoding UTF8 .tmp/astra/unit-partition.md' in H:\Program Files(x86)\Activision\Call To Power 2\Scenarios\mom
+ succeeded in 498ms:
+# Unit-to-tribe partition proposal
+Counts — pass 1 BELONGS 14 + pass 2 DOES NOT BELONG 5 + pass 3 REMAINDER 65 = 84.
+1. Life receives elves and explicitly identified fey under the operator’s direction.
+2. The current Nature Alorra, Centaurs, Elven Archers and Centaur Bowman conflict with that direction.
+3. The current Chaos Drow also conflicts with the stated Life elf and fey direction.
+4. Both Minotaur units remain provisionally Chaos, with Death a dark-tribe alternative.
+5. Neutral Dwarves are shared and terrain-gated, so neutral availability alone does not make them Life units.
+6. The Death faction retains an undead core and all four named Abyss bosses have unit rows.
+7. Death Knight has a current buildable roster entry and a Death Knights spell record, while holy corruption remains a proposal.
+8. Sprites and Floating Island are explicitly spell-only, while hero routing is less specifically evidenced.
+9. Many roles or races remain unknown, so their picks are provisional.
+10. Abyss wardens and boss-specific behavior have no explicit assignment in the supplied unit records.
+
+## Scope and reading rules
+
+This is a proposal from the supplied files and operator direction. `neutral` is shared availability, not a sixth civilization. `tribe_cities.csv`, `civilisation.txt` and `mom_func.slc` identify the five tribes, BARBARIAN player 0, and the civilization-to-sphere mapping. No build access follows from the sphere column alone. The operator’s newer Life direction supersedes older Nature and Chaos roster placements for elves and explicitly identified fey. A question about a candidate is not evidence of a unit’s eligibility. UNKNOWN marks an identity or role the cited sources do not settle. Each arrow reads premise -> verdict -> evidence or condition.
+
+## Pass 1 — BELONGS
+
+| Unit | Current sphere | Premise -> verdict -> evidence |
+|---|---|---|
+| Zombies | death | units.csv description identifies a slow Death warrior and Zombie Mastery; death.md identifies zombies as undead -> belongs in death -> units.csv description identifies a slow Death warrior and Zombie Mastery; death.md identifies zombies as undead. |
+| Phantom Warriors | sorcery | units.csv identifies illusion infantry; sorcery.md names illusions as a Sorcery theme -> belongs in sorcery -> units.csv identifies illusion infantry; sorcery.md names illusions as a Sorcery theme. |
+| Warbears | nature | units.csv historical text identifies War Bears as Nature creatures and Forester scouts; nature.md describes the creature roster -> belongs in nature -> units.csv historical text identifies War Bears as Nature creatures and Forester scouts; nature.md describes the creature roster. |
+| Efreet | chaos | units.csv describes an elite fire unit; chaos.md names fire as a Chaos theme and Efreet as elite fire -> belongs in chaos -> units.csv describes an elite fire unit; chaos.md names fire as a Chaos theme and Efreet as elite fire. |
+| Wraith | death | units.csv identifies a Death raider; death.md identifies wraiths as undead assassins -> belongs in death -> units.csv identifies a Death raider; death.md identifies wraiths as undead assassins. |
+| Guardian Spirit | life | units.csv identifies a spirit called through Life magic; life.md lists its protective tank role -> belongs in life -> units.csv identifies a spirit called through Life magic; life.md lists its protective tank role. |
+| Salamander | chaos | units.csv describes fire melee; chaos.md names fire as a Chaos theme and Salamander as fire melee -> belongs in chaos -> units.csv describes fire melee; chaos.md names fire as a Chaos theme and Salamander as fire melee. |
+| Air Elemental | sorcery | spells.csv identifies the Air Elemental as a Sorcery summon and units.csv calls it a fast flyer -> belongs in sorcery -> spells.csv identifies the Air Elemental as a Sorcery summon and units.csv calls it a fast flyer. |
+| Undead Dragon | death | units.csv name identifies undead and its description gives Death air power; death.md calls these dragons of bone -> belongs in death -> units.csv name identifies undead and its description gives Death air power; death.md calls these dragons of bone. |
+| Skeletons | death | units.csv identifies Death infantry; death.md identifies skeletal hordes as undead -> belongs in death -> units.csv identifies Death infantry; death.md identifies skeletal hordes as undead. |
+| Dracolich | death | units.csv describes the Death flyer; death.md identifies the Dracolich with its bone dragons -> belongs in death -> units.csv describes the Death flyer; death.md identifies the Dracolich with its bone dragons. |
+| Lich | death | units.csv describes a Death caster; death.md identifies liches among its undead -> belongs in death -> units.csv describes a Death caster; death.md identifies liches among its undead. |
+| Treant | nature | units.csv description identifies a forest creature and defender; nature.md centers forests and creatures -> belongs in nature -> units.csv description identifies a forest creature and defender; nature.md centers forests and creatures. |
+| Floating Island | sorcery | units.csv identifies a spell-only air transport; spells.csv identifies Floating Island as a Sorcery summon -> belongs in sorcery -> units.csv identifies a spell-only air transport; spells.csv identifies Floating Island as a Sorcery summon. |
+
+## Pass 2 — DOES NOT BELONG
+
+| Unit | Current sphere | Premise -> verdict -> evidence |
+|---|---|---|
+| Alorra | nature | units.csv identifies Alorra as an Elven Archer + operator’s Life elf/fey rule -> does not belong to nature, proposed Life -> units.csv `description` and the operator’s stated rule. |
+| Centaurs | nature | units.csv describes Centaurs as fae cavalry + operator’s Life elf/fey rule -> does not belong to nature, proposed Life -> units.csv `description` and the operator’s stated rule. |
+| Elven Archers | nature | units.csv name identifies elven archers; race_units_wiki.csv Longbowmen identifies High Elves as ranged troops + operator’s Life elf/fey rule -> does not belong to nature, proposed Life -> units.csv `description` and the operator’s stated rule. |
+| Drow | chaos | units.csv calls Drow pointed-ear fae and a warrior; specs/faction-roster.md confirms the pointed-ear rule + operator’s Life elf/fey rule -> does not belong to chaos, proposed Life -> units.csv `description` and the operator’s stated rule. |
+| Centaur Bowman | nature | units.csv identifies a centaur archer and identifies Centaurs as fae cavalry + operator’s Life elf/fey rule -> does not belong to nature, proposed Life -> units.csv `description` and the operator’s stated rule. |
+
+## Pass 3 — REMAINDER
+
+The first candidate is the current sphere. Candidates indicate plausible review alternatives, not established access. For shared neutral units, considering a tribe-specific candidate asks whether shared access should be restricted. Named heroes retain their documented faction provisionally even when the shared Arcane hero pool is a candidate, because that pool does not identify which hero it creates.
+
+| Unit | Candidate spheres | Premise -> verdict -> evidence and change condition |
+|---|---|---|
+| Peasants | neutral, life | race UNKNOWN; neutral is current in units.csv, description ‘Peasants found settlements and help expand the five wizard kingdoms.’; life candidate: life.md describes protective warriors and shared units.csv description does not specify a unit-exclusive tribe -> pick retain neutral provisionally -> an explicit rule reserving this role to one tribe would change the pick. |
+| Spearmen | neutral, life | race UNKNOWN; neutral is current in units.csv, description ‘Low-cost spear infantry in the shared roster.’; life candidate: life.md describes protective warriors and shared units.csv description does not specify a unit-exclusive tribe -> pick retain neutral provisionally -> an explicit rule reserving this role to one tribe would change the pick. |
+| Swordsmen | neutral, life | race UNKNOWN; neutral is current in units.csv, description ‘Sword-armed infantry in the shared roster.’; life candidate: life.md describes protective warriors and shared units.csv description does not specify a unit-exclusive tribe -> pick retain neutral provisionally -> an explicit rule reserving this role to one tribe would change the pick. |
+| Hell Hounds | chaos, death | race UNKNOWN; chaos is current in units.csv, description ‘Fast early combat units in the Chaos roster.’; death candidate: death.md names undead, life drain and necromancy as Death themes -> pick retain chaos provisionally -> a documented race and explicit tribe assignment or exclusion for this unit would change the pick. |
+| Warlock | sorcery, neutral | race UNKNOWN; sorcery is current in units.csv, description ‘An elite caster in the Sorcery roster.’; neutral candidate: neutral.md includes shared combat mages and ordinary shared units, but does not list this exact role -> pick retain sorcery provisionally -> explicit race identity or an exclusive role assignment would change the pick. |
+| Ariel | life, neutral | race UNKNOWN; life is current in units.csv, description ‘The Life wizard in the five-kingdom roster.’; neutral candidate: heroes.md calls heroes summon-only and spells.csv Summon Hero describes a shared Arcane hero pool, but neither establishes this individual as neutral -> pick retain life provisionally -> an explicit race identity or a unit-specific summon and ownership rule would change the pick. |
+| Jafar | sorcery, neutral | race UNKNOWN; sorcery is current in units.csv, description ‘The Sorcery wizard in the five-kingdom roster.’; neutral candidate: heroes.md calls heroes summon-only and spells.csv Summon Hero describes a shared Arcane hero pool, but neither establishes this individual as neutral -> pick retain sorcery provisionally -> an explicit race identity or a unit-specific summon and ownership rule would change the pick. |
+| Rjak | death, neutral | race UNKNOWN; death is current in units.csv, description ‘A Death faction leader in the five-kingdom roster.’; neutral candidate: heroes.md calls heroes summon-only and spells.csv Summon Hero describes a shared Arcane hero pool, but neither establishes this individual as neutral -> pick retain death provisionally -> an explicit race identity or a unit-specific summon and ownership rule would change the pick. |
+| Tauron | chaos, neutral | race UNKNOWN; chaos is current in units.csv, description ‘The Chaos wizard in the five-kingdom roster.’; neutral candidate: heroes.md calls heroes summon-only and spells.csv Summon Hero describes a shared Arcane hero pool, but neither establishes this individual as neutral -> pick retain chaos provisionally -> an explicit race identity or a unit-specific summon and ownership rule would change the pick. |
+| Serena | life, neutral | race UNKNOWN; life is current in units.csv, description ‘A Life faction leader in the five-kingdom roster.’; neutral candidate: heroes.md calls heroes summon-only and spells.csv Summon Hero describes a shared Arcane hero pool, but neither establishes this individual as neutral -> pick retain life provisionally -> an explicit race identity or a unit-specific summon and ownership rule would change the pick. |
+| Freya | nature, neutral | race UNKNOWN; nature is current in units.csv, description ‘A Nature faction leader in the five-kingdom roster.’; neutral candidate: heroes.md calls heroes summon-only and spells.csv Summon Hero describes a shared Arcane hero pool, but neither establishes this individual as neutral -> pick retain nature provisionally -> an explicit race identity or a unit-specific summon and ownership rule would change the pick. |
+| Mage | sorcery, neutral | race UNKNOWN; sorcery is current in units.csv, description ‘A caster in the Sorcery roster.’; neutral candidate: neutral.md includes shared combat mages and ordinary shared units, but does not list this exact role -> pick retain sorcery provisionally -> explicit race identity or an exclusive role assignment would change the pick. |
+| Wyvern | nature, life | race or species identity beyond name UNKNOWN; nature is current in units.csv, description ‘A flying unit in the Nature roster.’; life candidate: life.md includes Unicorn and Pegasus but provides no rule assigning all creatures to Life -> pick retain nature provisionally -> direct habitat, race or tribe evidence for this particular creature would change the pick. |
+| Knights | neutral, life | race UNKNOWN; neutral is current in units.csv, description ‘Mounted cavalry in the shared roster.’; life candidate: life.md describes protective warriors and shared units.csv description does not specify a unit-exclusive tribe -> pick retain neutral provisionally -> an explicit rule reserving this role to one tribe would change the pick. |
+| Paladins | life, nature | race UNKNOWN; life is current in units.csv, description ‘Elite melee fighters in the Life roster.’; nature candidate: nature.md describes forest creatures, while units.csv establishes this unit’s role only as quoted -> pick retain life provisionally -> a documented race and explicit tribe assignment or exclusion for this unit would change the pick. |
+| Unicorn | life, nature | race or species identity beyond name UNKNOWN; life is current in units.csv, description ‘Fast cavalry in the Life roster.’; nature candidate: nature.md describes the creature roster -> pick retain life provisionally -> direct habitat, race or tribe evidence for this particular creature would change the pick. |
+| Iron Golem | neutral, life | race not applicable or UNKNOWN; neutral is current in units.csv, description ‘A durable construct in the shared roster.’; life candidate: life.md describes protective warriors and shared units.csv description does not specify a unit-exclusive tribe -> pick retain neutral provisionally -> an explicit rule reserving this role to one tribe would change the pick. |
+| Catapult | neutral, life | race not applicable or UNKNOWN; neutral is current in units.csv, description ‘A siege engine in the shared roster.’; life candidate: life.md describes protective warriors and shared units.csv description does not specify a unit-exclusive tribe -> pick retain neutral provisionally -> an explicit rule reserving this role to one tribe would change the pick. |
+| Steam Cannon | neutral, life | race not applicable or UNKNOWN; neutral is current in units.csv, description ‘A heavy siege engine in the shared roster.’; life candidate: life.md describes protective warriors and shared units.csv description does not specify a unit-exclusive tribe -> pick retain neutral provisionally -> an explicit rule reserving this role to one tribe would change the pick. |
+| Griffin | nature, life | race or species identity beyond name UNKNOWN; nature is current in units.csv, description ‘A flying combat unit in the Nature roster.’; life candidate: life.md includes Unicorn and Pegasus but provides no rule assigning all creatures to Life -> pick retain nature provisionally -> direct habitat, race or tribe evidence for this particular creature would change the pick. |
+| Pegasus | life, nature | race or species identity beyond name UNKNOWN; life is current in units.csv, description ‘A flyer in the Life roster.’; nature candidate: nature.md describes the creature roster -> pick retain life provisionally -> direct habitat, race or tribe evidence for this particular creature would change the pick. |
+| Galley | neutral, life | race not applicable or UNKNOWN; neutral is current in units.csv, description ‘A naval unit in the shared roster.’; life candidate: life.md describes protective warriors and shared units.csv description does not specify a unit-exclusive tribe -> pick retain neutral provisionally -> an explicit rule reserving this role to one tribe would change the pick. |
+| Warship | neutral, life | race not applicable or UNKNOWN; neutral is current in units.csv, description ‘A combat ship in the shared roster.’; life candidate: life.md describes protective warriors and shared units.csv description does not specify a unit-exclusive tribe -> pick retain neutral provisionally -> an explicit rule reserving this role to one tribe would change the pick. |
+| Hydra | chaos, nature | race or species identity beyond name UNKNOWN; chaos is current in units.csv, description ‘An ultimate unit in the Chaos roster.’; nature candidate: nature.md describes the creature roster -> pick retain chaos provisionally -> direct habitat, race or tribe evidence for this particular creature would change the pick. |
+| Airship | neutral, life | race not applicable or UNKNOWN; neutral is current in units.csv, description ‘An aerial unit in the shared roster.’; life candidate: life.md describes protective warriors and shared units.csv description does not specify a unit-exclusive tribe -> pick retain neutral provisionally -> an explicit rule reserving this role to one tribe would change the pick. |
+| Minotaur Warrior | chaos, death | race Minotaur; chaos is the current sphere and chaos.md includes Minotaur early melee; units.csv describes ‘A melee fighter in the Chaos roster.’; death candidate: death.md identifies Death as the undead faction, a dark-tribe candidate but gives no minotaur assignment -> pick retain chaos provisionally -> a direct minotaur-to-Death or other dark-tribe assignment would change the pick. |
+| War Troll | nature, chaos | race Troll; nature is current in units.csv, description ‘A heavy Nature fighter from the Troll race.’; chaos candidate: units.csv assigns Troll to Chaos, providing a competing assignment for the same race -> pick retain nature provisionally -> an explicit decision whether Troll race and its War Mammoth stay together would change the pick. |
+| Gargoyle | chaos, death | race UNKNOWN; chaos is current in units.csv, description ‘A flyer in the Chaos roster.’; death candidate: death.md names undead, life drain and necromancy as Death themes -> pick retain chaos provisionally -> a documented race and explicit tribe assignment or exclusion for this unit would change the pick. |
+| Cockatrice | nature, life | race or species identity beyond name UNKNOWN; nature is current in units.csv, description ‘A flying pest in the Nature roster.’; life candidate: life.md includes Unicorn and Pegasus but provides no rule assigning all creatures to Life -> pick retain nature provisionally -> direct habitat, race or tribe evidence for this particular creature would change the pick. |
+| Infernal Device | chaos, death | race not applicable; precise siege role is named in chaos.md; chaos is current in units.csv, description ‘A siege unit in the Chaos roster.’; death candidate: death.md names undead, life drain and necromancy as Death themes -> pick retain chaos provisionally -> a documented race and explicit tribe assignment or exclusion for this unit would change the pick. |
+| Minion | death, chaos | race UNKNOWN; death is current in units.csv, description ‘A fragile Death summon.’; chaos candidate: chaos.md names Underworld demons, but no source identifies Minion as one -> pick retain death provisionally -> the identity and creature type of the Minion would change the pick. |
+| Demon | death, chaos | race Demon; death.md and units.csv list Demon as a Death flyer; chaos candidate: chaos.md explicitly names demons in its theme -> pick retain death provisionally -> an explicit ruling on Death versus Chaos demons would change the pick. |
+| Caravan | neutral, life | race not applicable or UNKNOWN; neutral is current in units.csv, description ‘A trade unit in the shared roster.’; life candidate: life.md describes protective warriors and shared units.csv description does not specify a unit-exclusive tribe -> pick retain neutral provisionally -> an explicit rule reserving this role to one tribe would change the pick. |
+| War Mammoth | nature, chaos | Troll-associated siege beast; nature is current in units.csv, description ‘A siege unit included through the Troll race.’; chaos candidate: units.csv assigns Troll to Chaos, providing a competing assignment for the same race -> pick retain nature provisionally -> an explicit decision whether Troll race and its War Mammoth stay together would change the pick. |
+| Storm Giant | sorcery, neutral | race UNKNOWN; sorcery is current in units.csv, description ‘A heavy unit in the Sorcery roster.’; neutral candidate: neutral.md places shared infrastructure and several mages outside spheres -> pick retain sorcery provisionally -> a documented race and explicit tribe assignment or exclusion for this unit would change the pick. |
+| Storm Drake | sorcery, neutral | race UNKNOWN; sorcery is current in units.csv, description ‘An ultimate flyer in the Sorcery roster.’; neutral candidate: neutral.md places shared infrastructure and several mages outside spheres -> pick retain sorcery provisionally -> a documented race and explicit tribe assignment or exclusion for this unit would change the pick. |
+| Warrax | chaos, neutral | race UNKNOWN; chaos is current in units.csv, description ‘The Chaos wizard in the five-kingdom roster.’; neutral candidate: heroes.md calls heroes summon-only and spells.csv Summon Hero describes a shared Arcane hero pool, but neither establishes this individual as neutral -> pick retain chaos provisionally -> an explicit race identity or a unit-specific summon and ownership rule would change the pick. |
+| Great Wyrm | nature, life | race or species identity beyond name UNKNOWN; nature is current in units.csv, description ‘An ultimate unit in the Nature roster.’; life candidate: life.md includes Unicorn and Pegasus but provides no rule assigning all creatures to Life -> pick retain nature provisionally -> direct habitat, race or tribe evidence for this particular creature would change the pick. |
+| Behemoth | nature, life | race or species identity beyond name UNKNOWN; nature is current in units.csv, description ‘An ultimate unit in the Nature roster.’; life candidate: life.md includes Unicorn and Pegasus but provides no rule assigning all creatures to Life -> pick retain nature provisionally -> direct habitat, race or tribe evidence for this particular creature would change the pick. |
+| Malleus | death, neutral | race UNKNOWN; death is current in units.csv, description ‘A Death faction master in the five-kingdom roster.’; neutral candidate: heroes.md calls heroes summon-only and spells.csv Summon Hero describes a shared Arcane hero pool, but neither establishes this individual as neutral -> pick retain death provisionally -> an explicit race identity or a unit-specific summon and ownership rule would change the pick. |
+| Merfolk | nature, life | race or species identity beyond name UNKNOWN; nature is current in units.csv, description ‘A naval unit in the Nature roster.’; life candidate: life.md includes Unicorn and Pegasus but provides no rule assigning all creatures to Life -> pick retain nature provisionally -> direct habitat, race or tribe evidence for this particular creature would change the pick. |
+| Archangel | life, nature | race UNKNOWN; life is current in units.csv, description ‘An ultimate flyer in the Life roster.’; nature candidate: nature.md describes forest creatures, while units.csv establishes this unit’s role only as quoted -> pick retain life provisionally -> a documented race and explicit tribe assignment or exclusion for this unit would change the pick. |
+| Settler | neutral, life | race UNKNOWN; neutral is current in units.csv, description ‘A settlement-founding unit in the shared roster.’; life candidate: life.md describes protective warriors and shared units.csv description does not specify a unit-exclusive tribe -> pick retain neutral provisionally -> an explicit rule reserving this role to one tribe would change the pick. |
+| Death Knight | death, life | race UNKNOWN; units.csv lists Death elite cavalry; death.md calls Death Knight a buildable Death signature unit; life candidate: life.md identifies Paladins as Life holy warriors, and the operator proposes corrupting a holy unit into Death Knight -> pick retain death provisionally -> a decision on the holy source unit and the corruption spell would change the pick. |
+| Lamp | neutral, life | race not applicable or UNKNOWN; neutral is current in units.csv, description ‘A stationary civilian unit in the shared roster.’; life candidate: life.md describes protective warriors and shared units.csv description does not specify a unit-exclusive tribe -> pick retain neutral provisionally -> an explicit rule reserving this role to one tribe would change the pick. |
+| War Mage | neutral, sorcery | race UNKNOWN; neutral is current in units.csv, description ‘A combat mage in the shared roster.’; sorcery candidate: sorcery.md centers casters and units.csv lists Mage and Warlock as Sorcery casters -> pick retain neutral provisionally -> an explicit rule making ordinary combat mages sphere-exclusive would change the pick. |
+| Arch Mage | neutral, sorcery | race UNKNOWN; neutral is current in units.csv, description ‘An advanced combat mage in the shared roster.’; sorcery candidate: sorcery.md centers casters and units.csv lists Mage and Warlock as Sorcery casters -> pick retain neutral provisionally -> an explicit rule making ordinary combat mages sphere-exclusive would change the pick. |
+| Dwarf Warrior | neutral, nature | race Dwarf; neutral is the shared, mountain/hill-gated Dwarf roster in neutral.md; units.csv describes ‘A close-combat dwarf in the shared roster.’; nature candidate: nature.md describes creatures and terrain, but provides no dwarf assignment -> pick retain neutral provisionally -> an explicit dwarf tribe assignment that supersedes neutral.md would change the pick. |
+| Dwarf Crossbow | neutral, nature | race Dwarf; neutral is the shared, mountain/hill-gated Dwarf roster in neutral.md; units.csv describes ‘A crossbow unit in the shared roster.’; nature candidate: nature.md describes creatures and terrain, but provides no dwarf assignment -> pick retain neutral provisionally -> an explicit dwarf tribe assignment that supersedes neutral.md would change the pick. |
+| Dwarf Runesmith | neutral, nature | role UNKNOWN; neutral is the shared, mountain/hill-gated Dwarf roster in neutral.md; units.csv describes ‘A runesmith unit in the shared roster.’; nature candidate: nature.md describes creatures and terrain, but provides no dwarf assignment -> pick retain neutral provisionally -> an explicit dwarf tribe assignment that supersedes neutral.md would change the pick. |
+| Priest | life, neutral | race UNKNOWN; life is current in units.csv, description ‘A healer and support unit in the Life roster.’; neutral candidate: neutral.md includes shared combat mages and ordinary shared units, but does not list this exact role -> pick retain life provisionally -> explicit race identity or an exclusive role assignment would change the pick. |
+| Crusader | life, neutral | race UNKNOWN; life is current in units.csv, description ‘Heavy infantry in the Life roster.’; neutral candidate: neutral.md includes shared combat mages and ordinary shared units, but does not list this exact role -> pick retain life provisionally -> explicit race identity or an exclusive role assignment would change the pick. |
+| Templar | life, neutral | race UNKNOWN; life is current in units.csv, description ‘Elite infantry in the Life roster.’; neutral candidate: neutral.md includes shared combat mages and ordinary shared units, but does not list this exact role -> pick retain life provisionally -> explicit race identity or an exclusive role assignment would change the pick. |
+| Druid | nature, neutral | race UNKNOWN; nature is current in units.csv, description ‘A caster and support unit in the Nature roster.’; neutral candidate: neutral.md includes shared combat mages and ordinary shared units, but does not list this exact role -> pick retain nature provisionally -> explicit race identity or an exclusive role assignment would change the pick. |
+| Apprentice | sorcery, neutral | race UNKNOWN; sorcery is current in units.csv, description ‘An early caster in the Sorcery roster.’; neutral candidate: neutral.md includes shared combat mages and ordinary shared units, but does not list this exact role -> pick retain sorcery provisionally -> explicit race identity or an exclusive role assignment would change the pick. |
+| Crystal Golem | sorcery, neutral | race not applicable or UNKNOWN; sorcery is current in units.csv, description ‘A durable construct in the Sorcery roster.’; neutral candidate: neutral.md lists Iron Golem as a shared construct -> pick retain sorcery provisionally -> a construct ownership rule for Crystal Golem would change the pick. |
+| Djinn | sorcery, chaos | race or creature classification UNKNOWN; sorcery is current in units.csv, description ‘An elite flying unit in the Sorcery roster.’; chaos candidate: chaos.md lists Efreet as a Chaos fire unit, while a relationship to Djinn is not stated -> pick retain sorcery provisionally -> explicit source connecting or separating the two creatures would change the pick. |
+| Vampire | death, chaos | race or undead status UNKNOWN from listed files; units.csv identifies a life-draining Death fighter and death.md makes drain a Death theme; chaos candidate: chaos.md identifies Underworld forces, but supplies no vampire assignment -> pick retain death provisionally -> explicit vampire identity or a ruling on Abyss boss ownership would change the pick. |
+| Bone Golem | death, neutral | undead status UNKNOWN; death is current in units.csv, description ‘A durable construct in the Death roster.’; neutral candidate: neutral.md lists Iron Golem as a shared durable construct -> pick retain death provisionally -> explicit bone-golem identity or a construct ownership rule would change the pick. |
+| Goblin | chaos, nature | race Goblin; chaos is current in units.csv, description ‘A low-cost infantry unit in the Chaos roster.’; nature candidate: specs/faction-roster.md groups Goblin and Orc with the reviewed natural-terrain roster, though that movement rule does not assign a tribe -> pick retain chaos provisionally -> an explicit racial tribe assignment independent of movement would change the pick. |
+| Orc | chaos, nature | race Orc; chaos is current in units.csv, description ‘Dependable infantry in the Chaos roster.’; nature candidate: specs/faction-roster.md groups Goblin and Orc with the reviewed natural-terrain roster, though that movement rule does not assign a tribe -> pick retain chaos provisionally -> an explicit racial tribe assignment independent of movement would change the pick. |
+| Ogre | chaos, nature | race Ogre; chaos is current in units.csv, description ‘A heavy hitter in the Chaos roster.’; nature candidate: nature.md includes heavy War Troll and other creatures, but supplies no Ogre assignment -> pick retain chaos provisionally -> an explicit racial tribe assignment independent of movement would change the pick. |
+| Troll | chaos, nature | race Troll; chaos is current in units.csv, description ‘A heavy melee fighter in the Chaos roster.’; nature candidate: units.csv assigns War Troll to Nature and identifies it as Troll race -> pick retain chaos provisionally -> an explicit decision whether the two Troll units share a tribe would change the pick. |
+| Minotaur Crossbow | chaos, death | race Minotaur; chaos is the current sphere and chaos.md includes Minotaur early melee; units.csv describes ‘A ranged fighter in the Chaos roster.’; death candidate: death.md identifies Death as the undead faction, a dark-tribe candidate but gives no minotaur assignment -> pick retain chaos provisionally -> a direct minotaur-to-Death or other dark-tribe assignment would change the pick. |
+| Sprites | nature, life | race UNKNOWN; units.csv and R132 in specs/faction-roster.md identify a Nature flying Forester summon; life candidate: operator assigns fey to Life, but units.csv and specs/faction-roster.md do not explicitly identify Sprites as fey -> pick retain nature provisionally -> explicit confirmation whether Sprites count as fey for the partition would change the pick. |
+
+## Abyss boss inventory
+
+| Boss | units.csv sphere | units.csv prerequisite | Evidence and limit |
+|---|---|---|---|
+| Lich | death | SE | units.csv describes a high-tier Death caster. |
+| Vampire | death | Rob | units.csv describes a life-draining Death fighter. |
+| Dracolich | death | Sth | units.csv describes an elite Death flyer. |
+| Death Knight | death | Mys | units.csv describes Death elite cavalry. |
+
+`docs/factions/death.md` explicitly says Death Knight is buildable. `spells.csv` has a Death **Death Knights** summoning spell, which describes a summoned plural source unit. This is evidence for a source spell, not proof of this mod’s exact spell-to-unit mapping or a holy corruption mechanic. The operator’s proposed spell corruption of a holy unit is an open design change. `units.csv` prerequisite codes above are copied literally, without assuming they prove either build access or spell routing.
+
+## Spell-only units and limits
+
+- **Sprites** -> spell-only -> `units.csv` description and `specs/faction-roster.md` R12 explicitly exclude city production and AI unit build lists; `spells.csv` has the Nature Sprites summon.
+- **Floating Island** -> spell-only -> `units.csv` description and `specs/faction-roster.md` R121 explicitly say spell-only; `spells.csv` has the Sorcery Floating Island summon.
+- **Named heroes** -> documented summon-only, exact individual spell mapping UNKNOWN -> `docs/factions/heroes.md` says all named heroes have CantBuild and are summoned through the spellbook; `spells.csv` Summon Hero describes a random Arcane hero pool and Summon Champion has no effect text. The listed files do not establish a specific summon spell creates each named CSV hero.
+- A summon spell name matching a unit does not by itself prove runtime routing or city-build exclusion. This includes Death Knights, Skeletons, Wraiths and other matching spell entries.
+
+## Abyss coverage gaps
+
+- **Abyss warden** -> no explicitly assigned warden -> no unit description in units.csv identifies that role.
+- **Lich, Vampire, Dracolich and Death Knight boss designation** -> unit records exist, but boss assignment and boss-specific behavior are UNKNOWN -> units.csv names the units without Abyss boss roles.
+- **Holy-unit corruption into Death Knight** -> no confirmed transformation -> spells.csv Death Knights is a summoning spell, and death.md specifies a buildable unit.
+- **Abyss-specific loss of cleric and paladin blessings against undead** -> no assigned unit or rule demonstrated in the listed roster evidence -> the operator supplied this plane context, while units.csv provides no plane-specific ability.
+- **Undead rank-and-file coverage** -> basic undead are present -> death.md and units.csv identify Skeletons, Zombies, Wraith and undead dragons. No additional specific undead role is established as required by the supplied brief.
+
+Evidence is limited to the named repository files and the operator’s stated intent. Unit names, indices, prerequisites and live data are unchanged.
+
+hook: PreToolUse
+hook: PreToolUse Completed
+exec
+"C:\\Users\\user\\AppData\\Local\\Microsoft\\WindowsApps\\pwsh.exe" -Command 'Import-Csv momjr_csv/spells.csv | Where-Object {$_.name -in '"'Sprites','Hell Hounds','Arch Angel','Gargoyles','War Bears','Storm Giant','Djinn','Hydra','Unicorns','Behemoth','Great Wyrm','Cockatrices'} | ForEach-Object {"'$_.name; ($_.effects_text -split '"'\\. ' | Where-Object {"'$_ -match '"'type of|race|fey|fae|fairy|elves|creature|beast|angelic'} | Select-Object -First 2)}; Get-Content docs/factions/chaos.md | Select-String -Pattern 'Minotaur|Infernal|theme|Efreet|Salamander'; Get-Content specs/faction-roster.md | Select-Object -Skip 150 -First 52" in H:\Program Files(x86)\Activision\Call To Power 2\Scenarios\mom
+ succeeded in 648ms:
+Arch Angel
+Archangel ) is a type of Fantastic Unit featured in Master of Magic 
+Unicorns
+Unicorns Realm Life Spell Properties Spell Rarity Uncommon Casting Cost 250 Upkeep Cost 5 per turn Research Cost 560 Unit Properties # of Figures 4 Moves 2 * Melee Attack per figure 5 Defense per figure 3 Resistance 7 Hit Points per figure 6 Unit Abilities +20% To Hit Teleporting Poison Immunity Resistance to All +2 Unicorns are a type of Fantastic Unit featured in Master of Magic 
+Furthermore, the very presence of Unicorns in an army improves all friendly units' Resistance scores by +2 , including that of the Unicorns themselves.
+Behemoth
+Behemoth Realm Nature Spell Properties Spell Rarity Very Rare Casting Cost 700 Upkeep Cost 15 per turn Research Cost 2,000 Unit Properties # of Figures 1 Moves 2 Melee Attack per figure 25 Defense per figure 9 Resistance 10 Hit Points per figure 45 Unit Abilities +20% To Hit The Behemoth is a type of Fantastic Unit featured in Master of Magic 
+The Behemoth is one of the most powerful (and most expensive) Fantastic Creatures in the Nature Magic arsenal, delivering a massively-powerful Melee Attack 
+Cockatrices
+Cockatrices Realm Nature Spell Properties Spell Rarity Uncommon Casting Cost 275 Upkeep Cost 8 per turn Research Cost 620 Unit Properties # of Figures 4 Moves 2 Melee Attack per figure 4 Defense per figure 3 Resistance 7 Hit Points per figure 3 Unit Abilities +10% To Hit Stoning Touch -3 Cockatrices are a type of Fantastic Unit featured in Master of Magic 
+This makes Cockatrices very dangerous even to enemies that are much more powerful than themselves.
+Great Wyrm
+Great Wyrm Realm Nature Spell Properties Spell Rarity Very Rare Casting Cost 1,000 Upkeep Cost 20 per turn Research Cost 5,000 Unit Properties # of Figures 1 Moves 3 * Melee Attack per figure 25 Defense per figure 12 Resistance 12 Hit Points per figure 45 Unit Abilities +30% To Hit Merging Poison Touch 15 The Great Wyrm is a type of Fantastic Unit featured in Master of Magic 
+The Great Wyrm is easily the strongest Nature unit, and is by far one of the most powerful Fantastic Creatures in the game
+Sprites
+Sprites Realm Nature Spell Properties Spell Rarity Common Casting Cost 100 Upkeep Cost 3 per turn Research Cost 220 Unit Properties # of Figures 4 Moves 2 Melee Attack per figure 2 Ranged Attack per figure 3 Defense per figure 2 Resistance 8 Hit Points per figure 1 Unit Abilities Ranged Attack x4 +10% To Hit Forester Sprites are a type of Fantastic Unit featured in Master of Magic 
+War Bears
+War Bears Realm Nature Spell Properties Spell Rarity Common Casting Cost 70 Upkeep Cost 2 per turn Research Cost 130 Unit Properties # of Figures 2 Moves 2 Melee Attack per figure 7 Defense per figure 3 Resistance 6 Hit Points per figure 8 Unit Abilities Forester War Bears are a type of Fantastic Unit featured in Master of Magic 
+Djinn
+Djinn Realm Sorcery Spell Properties Spell Rarity Very Rare Casting Cost 650 Upkeep Cost 17 per turn Research Cost 1,850 Unit Properties # of Figures 1 Moves 3 Melee Attack per figure 15 Ranged Attack per figure 8 Defense per figure 8 Resistance 10 Hit Points per figure 20 Unit Abilities +30% To Hit Teleporting Wind Walking Caster ( 20 ) The Djinn is a type of Fantastic Unit featured in Master of Magic 
+Storm Giant
+Storm Giant Realm Sorcery Spell Properties Spell Rarity Rare Casting Cost 500 Upkeep Cost 10 per turn Research Cost 1,200 Unit Properties # of Figures 1 Moves 2 Melee Attack per figure 12 Ranged Attack per figure 10 Defense per figure 7 Resistance 9 Hit Points per figure 20 Unit Abilities Ranged Attack x4 +20% To Hit Wall Crusher Armor Piercing The Storm Giant is a type of Fantastic Unit featured in Master of Magic 
+Gargoyles
+Gargoyles Realm Chaos Spell Properties Spell Rarity Uncommon Casting Cost 200 Upkeep Cost 5 per turn Research Cost 500 Unit Properties # of Figures 4 Moves 2 Melee Attack per figure 4 Defense per figure 8 Resistance 7 Hit Points per figure 4 Unit Abilities +10% To Hit Poison Immunity Stoning Immunity Gargoyles are a type of Fantastic Unit featured in Master of Magic 
+Hell Hounds
+Hell Hounds Realm Chaos Spell Properties Spell Rarity Common Casting Cost 40 Upkeep Cost 1 per turn Research Cost 80 Unit Properties # of Figures 4 Moves 2 Melee Attack per figure 3 Defense per figure 2 Resistance 6 Hit Points per figure 4 Unit Abilities +10% To Hit Fire Breath 3 Hell Hounds are a type of Fantastic Unit featured in Master of Magic 
+Hydra
+The Hydra is a type of Fantastic Unit featured in Master of Magic 
+
+- **Theme**: Fire, randomness, destruction, demons
+| Minotaur | Early melee | 1 | 2 | 2 | 1 | 1 | Land | Warrior Code |
+| Salamander | Fire melee | 10 | 3 | 2 | 1 | 2 | Land | Pyrotechnics |
+| Efreet | Elite fire | 7 | 3 | 2 | 2 | 1 | Land | Chaos Mage |
+| Infernal Device | Suicide siege | 99 | 0 | 1 | 1 | 10 | Air | Grand Mastery |
+2. **Efreet for Fire Storm binding** — range 2, spawns Hell Hounds at target
+3. **Salamander as your mid-game hammer** — 10 attack, fast
+4. **Infernal Device for suicide strikes** — 99 attack, 0 defense, dies on contact
+| (Malleus) | Hero late | — | — | SE | existing CantBuild |
+
+### Chaos — Underworld Horde (target: 13 units)
+| Unit | Role | Stats | Move | Prereq | NEW? |
+|------|------|-------|------|--------|------|
+| Hell Hounds | Fast early | 4a/2d/1h/1f | 1 | MP | existing |
+| Minotaur | Melee | 1a/2d/2h/1f | 1 | War | existing |
+| Gargoyle | Flyer | 2a/4d/2h/1f | 2 | Med | existing |
+| Salamander | Fire melee | 10a/3d/2h/1f | 2 | X5 | existing |
+| Efreet | Elite fire | 7a/3d/2h/2f | 1 | Met | existing |
+| Hydra | Ultimate | 12a/3d/3h/2f | 1 | Mob | existing |
+| Infernal Device | Siege | 99a/0d/1h/1f | 10 | NF | existing |
+| Goblin | Cheap swarm | 1a/1d/1h/1f | 2 | MP | NEW |
+| Orc | Solid infantry | 3a/2d/2h/1f | 1 | MP | NEW |
+| Ogre | Heavy hitter | 6a/3d/3h/2f | 1 | Med | NEW |
+| Troll | Regenerating | 5a/4d/3h/1f | 1 | Met | NEW |
+| Drow | Fast elite | 4a/3d/2h/2f | 2 | Min | NEW |
+| (Tauron) | Hero early | — | — | MP | existing CantBuild |
+| (Warrax) | Hero late | — | — | Min | existing CantBuild |
+
+### Neutral — Shared (cleanup B# placeholders)
+Remove: B3, B4, B5, B6, B7, B8, B9 (7 placeholder units with no prereq and identical stats)
+Keep: Peasants, Spearmen, Swordsmen, Knights, Iron Golem, Catapult, Steam Cannon,
+      Galley, Warship, Airship, Caravan, Settler, Lamp, War Mage, Arch Mage,
+      Dwarf Warrior, Dwarf Crossbow, Dwarf Runesmith
+
+## New Units Summary (15 total)
+
+| Sphere | Units to Add |
+|--------|-------------|
+| Life | Priest, Crusader, Templar |
+| Nature | Treant, Druid |
+| Sorcery | Apprentice, Crystal Golem, Djinn |
+| Death | Vampire, Bone Golem |
+| Chaos | Goblin, Orc, Ogre, Troll, Drow |
+
+## Proxy Sprites
+
+All new units use existing sprites until proper art is extracted from
+H:\games\civ2\HoMM2Mod1.1\Units.gif or commissioned:
+
+| New Unit | Proxy Sprite |
+|----------|-------------|
+| Priest | SPRITE_GUARDIAN_SPIRIT |
+| Crusader | SPRITE_KNIGHTS |
+| Templar | SPRITE_PALADINS |
+| Treant | SPRITE_WAR_MAMMOTH |
+| Druid | SPRITE_MAGE |
+| Apprentice | SPRITE_PHANTOM_WARRIORS |
+| Crystal Golem | SPRITE_IRON_GOLEM |
+| Djinn | SPRITE_AIR_ELEMENTAL |
+| Vampire | SPRITE_WRAITH |
+
+
+collab: Wait
+codex
+**Your objective:** Make each disputed placement reviewable on its own. The first draft covered all 84 names, but several alternatives relied on broad faction themes. I’m tightening those rows against specific roster entries and checking the nine named heroes separately from the two units explicitly marked spell-only in `units.csv`.
+collab: Wait
+hook: PreToolUse
+hook: PreToolUse Completed
+exec
+"C:\\Users\\user\\AppData\\Local\\Microsoft\\WindowsApps\\pwsh.exe" -Command 'Get-Content -Encoding UTF8 .tmp/astra/unit-partition.md | Select-Object -First 112' in H:\Program Files(x86)\Activision\Call To Power 2\Scenarios\mom
+ succeeded in 450ms:
+# Unit-to-tribe partition proposal
+Counts — pass 1 BELONGS 25 + pass 2 DOES NOT BELONG 5 + pass 3 REMAINDER 54 = 84.
+1. Life receives elves and explicitly identified fey under the operator’s direction.
+2. The current Nature Alorra, Centaurs, Elven Archers and Centaur Bowman conflict with that direction.
+3. The current Chaos Drow also conflicts with the stated Life elf and fey direction.
+4. Both Minotaur units remain provisionally Chaos, with Death a dark-tribe alternative.
+5. Neutral Dwarves are shared and terrain-gated, so neutral availability alone does not make them Life units.
+6. The Death faction retains an undead core and all four named Abyss bosses have unit rows.
+7. Death Knight has a current buildable roster entry and a Death Knights spell record, while holy corruption remains a proposal.
+8. Sprites and Floating Island are explicitly spell-only, while hero routing is less specifically evidenced.
+9. Many roles or races remain unknown, so their picks are provisional.
+10. Abyss wardens and boss-specific behavior have no explicit assignment in the supplied unit records.
+
+## Scope and reading rules
+
+This is a proposal from the supplied files and operator direction. `neutral` is shared availability, not a sixth civilization. `tribe_cities.csv`, `civilisation.txt` and `mom_func.slc` identify the five tribes, BARBARIAN player 0, and the civilization-to-sphere mapping. No build access follows from the sphere column alone. The operator’s newer Life direction supersedes older Nature and Chaos roster placements for elves and explicitly identified fey. A question about a candidate is not evidence of a unit’s eligibility. UNKNOWN marks an identity or role the cited sources do not settle. Each arrow reads premise -> verdict -> evidence or condition.
+
+## Pass 1 — BELONGS
+
+| Unit | Current sphere | Premise -> verdict -> evidence |
+|---|---|---|
+| Zombies | death | units.csv description identifies a slow Death warrior and Zombie Mastery; death.md identifies zombies as undead -> belongs in death -> units.csv description. |
+| Phantom Warriors | sorcery | units.csv identifies illusion infantry; sorcery.md names illusions as a Sorcery theme -> belongs in sorcery -> units.csv. |
+| Warbears | nature | units.csv historical text identifies War Bears as Nature creatures and Forester scouts; nature.md describes the creature roster -> belongs in nature -> units.csv historical text. |
+| Efreet | chaos | units.csv describes an elite fire unit; chaos.md names fire as a Chaos theme and Efreet as elite fire -> belongs in chaos -> units.csv. |
+| Wraith | death | units.csv identifies a Death raider; death.md identifies wraiths as undead assassins -> belongs in death -> units.csv. |
+| Guardian Spirit | life | units.csv identifies a spirit called through Life magic; life.md lists its protective tank role -> belongs in life -> units.csv. |
+| Salamander | chaos | units.csv describes fire melee; chaos.md names fire as a Chaos theme and Salamander as fire melee -> belongs in chaos -> units.csv. |
+| Air Elemental | sorcery | spells.csv identifies the Air Elemental as a Sorcery summon and units.csv calls it a fast flyer -> belongs in sorcery -> spells.csv. |
+| Undead Dragon | death | units.csv name identifies undead and its description gives Death air power; death.md calls these dragons of bone -> belongs in death -> units.csv name. |
+| Skeletons | death | units.csv identifies Death infantry; death.md identifies skeletal hordes as undead -> belongs in death -> units.csv. |
+| Dracolich | death | units.csv describes the Death flyer; death.md identifies the Dracolich with its bone dragons -> belongs in death -> units.csv. |
+| Lich | death | units.csv describes a Death caster; death.md identifies liches among its undead -> belongs in death -> units.csv. |
+| Treant | nature | units.csv description identifies a forest creature and defender; nature.md centers forests and creatures -> belongs in nature -> units.csv description. |
+| Floating Island | sorcery | units.csv identifies a spell-only air transport; spells.csv identifies Floating Island as a Sorcery summon -> belongs in sorcery -> units.csv. |
+| Iron Golem | neutral | A shared construct tank -> belongs in neutral -> units.csv description; neutral.md common units. |
+| Catapult | neutral | A shared siege engine -> belongs in neutral -> units.csv description; neutral.md common units. |
+| Steam Cannon | neutral | A shared heavy siege engine -> belongs in neutral -> units.csv description; neutral.md common units. |
+| Galley | neutral | A shared naval transport -> belongs in neutral -> units.csv description; neutral.md naval units. |
+| Warship | neutral | A shared naval combat ship -> belongs in neutral -> units.csv description; neutral.md naval units. |
+| Airship | neutral | A shared aerial craft -> belongs in neutral -> units.csv description; neutral.md air units. |
+| Caravan | neutral | A shared trade unit -> belongs in neutral -> units.csv description; neutral.md common units. |
+| Dwarf Warrior | neutral | A dwarf close-combat unit on the shared terrain-gated Dwarf roster -> belongs in neutral -> units.csv description; neutral.md Dwarves. |
+| Dwarf Crossbow | neutral | A dwarf ranged unit on the shared terrain-gated Dwarf roster -> belongs in neutral -> units.csv name; neutral.md Dwarves. |
+| Dwarf Runesmith | neutral | A dwarf runesmith with an anti-magic role on the shared terrain-gated Dwarf roster -> belongs in neutral -> units.csv name; neutral.md Dwarves. |
+| Infernal Device | chaos | A Chaos suicide siege device -> belongs in chaos -> units.csv description; chaos.md roster. |
+
+## Pass 2 — DOES NOT BELONG
+
+| Unit | Current sphere | Premise -> verdict -> evidence |
+|---|---|---|
+| Alorra | nature | units.csv identifies Alorra as an Elven Archer + operator’s Life elf/fey rule -> does not belong to nature, proposed Life -> units.csv `description` and the operator’s stated rule. |
+| Centaurs | nature | units.csv describes Centaurs as fae cavalry + operator’s Life elf/fey rule -> does not belong to nature, proposed Life -> units.csv `description` and the operator’s stated rule. |
+| Elven Archers | nature | units.csv name identifies elven archers; race_units_wiki.csv Longbowmen identifies High Elves as ranged troops + operator’s Life elf/fey rule -> does not belong to nature, proposed Life -> units.csv `description` and the operator’s stated rule. |
+| Drow | chaos | units.csv calls Drow pointed-ear fae and a warrior; specs/faction-roster.md confirms the pointed-ear rule + operator’s Life elf/fey rule -> does not belong to chaos, proposed Life -> units.csv `description` and the operator’s stated rule. |
+| Centaur Bowman | nature | units.csv identifies a centaur archer and identifies Centaurs as fae cavalry + operator’s Life elf/fey rule -> does not belong to nature, proposed Life -> units.csv `description` and the operator’s stated rule. |
+
+## Pass 3 — REMAINDER
+
+Candidates are possibilities for review. Neutral denotes shared access. A parallel role or an Arcane hero pool does not prove access for a particular unit. UNKNOWN identifies missing unit-specific evidence.
+
+| Unit | Candidate spheres | Premise -> verdict -> evidence and change condition |
+|---|---|---|
+| Peasants | neutral, life | race UNKNOWN; neutral serves all five kingdoms as a founder; Life is an alternative only if its founding population is assigned Life -> retain neutral -> units.csv Peasants description; life.md Life faction. Change if the founder’s race is established as Life-exclusive. |
+| Spearmen | neutral, life | race UNKNOWN; neutral has shared spear infantry; Life is plausible for the High Elf variant if this record represents it -> retain neutral -> units.csv description; race_units_wiki.csv High Elf Spearmen. Change if this row is specified as High Elf. |
+| Swordsmen | neutral, life | race UNKNOWN; neutral has shared sword infantry; Life is plausible for the High Elf variant if this record represents it -> retain neutral -> units.csv description; race_units_wiki.csv High Elf Swordsmen. Change if this row is specified as High Elf. |
+| Hell Hounds | chaos, death | creature origin UNKNOWN; Chaos has a same-name summon; Death has a summoned creature roster including Wraiths, with no Hell Hounds link -> retain Chaos -> spells.csv Hell Hounds and Wraiths. Change if Hell Hounds are explicitly assigned to Death. |
+| Warlock | sorcery, neutral | race UNKNOWN; sorcery is current in units.csv, description ‘An elite caster in the Sorcery roster.’; neutral candidate: neutral.md includes shared combat mages and ordinary shared units, but does not list this exact role -> pick retain sorcery provisionally -> explicit race identity or an exclusive role assignment would change the pick. |
+| Ariel | life, neutral | race UNKNOWN; life is current in units.csv, description ‘The Life wizard in the five-kingdom roster.’; neutral candidate: heroes.md calls heroes summon-only and spells.csv Summon Hero describes a shared Arcane hero pool, but neither establishes this individual as neutral -> pick retain life provisionally -> an explicit race identity or a unit-specific summon and ownership rule would change the pick. |
+| Jafar | sorcery, neutral | race UNKNOWN; sorcery is current in units.csv, description ‘The Sorcery wizard in the five-kingdom roster.’; neutral candidate: heroes.md calls heroes summon-only and spells.csv Summon Hero describes a shared Arcane hero pool, but neither establishes this individual as neutral -> pick retain sorcery provisionally -> an explicit race identity or a unit-specific summon and ownership rule would change the pick. |
+| Rjak | death, neutral | race UNKNOWN; death is current in units.csv, description ‘A Death faction leader in the five-kingdom roster.’; neutral candidate: heroes.md calls heroes summon-only and spells.csv Summon Hero describes a shared Arcane hero pool, but neither establishes this individual as neutral -> pick retain death provisionally -> an explicit race identity or a unit-specific summon and ownership rule would change the pick. |
+| Tauron | chaos, neutral | race UNKNOWN; chaos is current in units.csv, description ‘The Chaos wizard in the five-kingdom roster.’; neutral candidate: heroes.md calls heroes summon-only and spells.csv Summon Hero describes a shared Arcane hero pool, but neither establishes this individual as neutral -> pick retain chaos provisionally -> an explicit race identity or a unit-specific summon and ownership rule would change the pick. |
+| Serena | life, neutral | race UNKNOWN; life is current in units.csv, description ‘A Life faction leader in the five-kingdom roster.’; neutral candidate: heroes.md calls heroes summon-only and spells.csv Summon Hero describes a shared Arcane hero pool, but neither establishes this individual as neutral -> pick retain life provisionally -> an explicit race identity or a unit-specific summon and ownership rule would change the pick. |
+| Freya | nature, neutral | race UNKNOWN; nature is current in units.csv, description ‘A Nature faction leader in the five-kingdom roster.’; neutral candidate: heroes.md calls heroes summon-only and spells.csv Summon Hero describes a shared Arcane hero pool, but neither establishes this individual as neutral -> pick retain nature provisionally -> an explicit race identity or a unit-specific summon and ownership rule would change the pick. |
+| Mage | sorcery, neutral | race UNKNOWN; sorcery is current in units.csv, description ‘A caster in the Sorcery roster.’; neutral candidate: neutral.md includes shared combat mages and ordinary shared units, but does not list this exact role -> pick retain sorcery provisionally -> explicit race identity or an exclusive role assignment would change the pick. |
+| Wyvern | nature, chaos | race identity UNKNOWN; Nature lists Wyvern as a flyer; Chaos lists Hydra as an ultimate creature -> retain Nature -> nature.md Wyvern; chaos.md Hydra. Change if Wyvern is assigned with Chaos creatures. |
+| Knights | neutral, life | race UNKNOWN; neutral lists shared cavalry; Life fields Paladins as elite mounted warriors -> retain neutral -> neutral.md Knights; life.md Paladins. Change if Knights represent a Life holy cavalry unit. |
+| Paladins | life, neutral | race UNKNOWN; Life fields holy Paladins; neutral fields Knights as shared cavalry -> retain Life -> life.md Paladins; neutral.md Knights. Change if the unit is defined as generic shared cavalry. |
+| Unicorn | life, nature | creature identity beyond name UNKNOWN; Life lists Unicorn cavalry and its summon; Nature lists War Bears as summoned creatures -> retain Life -> life.md Unicorn; spells.csv Unicorns and War Bears. Change if Unicorn is explicitly classified as Life fey or reassigned to Nature. |
+| Griffin | nature, life | creature identity beyond name UNKNOWN; Nature lists Griffin as fast flyer; Life lists Pegasus as flyer -> retain Nature -> nature.md Griffin; life.md Pegasus. Change if Griffin is explicitly included among Life fey. |
+| Pegasus | life, nature | creature identity beyond name UNKNOWN; Life lists Pegasus as flyer; Nature lists Griffin as flyer -> retain Life -> life.md Pegasus; nature.md Griffin. Change if Pegasus is assigned to Nature or explicitly classified as fey. |
+| Hydra | chaos, nature | creature identity beyond name UNKNOWN; Chaos has the Hydra summon and ultimate; Nature has the Behemoth summon and ultimate -> retain Chaos -> spells.csv Hydra and Behemoth; chaos.md. Change if Hydra is explicitly assigned to Nature. |
+| Minotaur Warrior | chaos, death | race Minotaur; Chaos lists generic Minotaur early melee; Death is the other dark tribe named by the operator, without a minotaur assignment -> retain Chaos -> chaos.md Minotaur; units.csv Minotaur Warrior; operator direction. Change if minotaurs are assigned to Death. |
+| War Troll | nature, chaos | race Troll; nature is current in units.csv, description ‘A heavy Nature fighter from the Troll race.’; chaos candidate: units.csv assigns Troll to Chaos, providing a competing assignment for the same race -> pick retain nature provisionally -> an explicit decision whether Troll race and its War Mammoth stay together would change the pick. |
+| Gargoyle | chaos, sorcery | creature identity UNKNOWN; Chaos has Gargoyles as a summon and durable flyer; Sorcery has Air Elemental as a summoned flyer -> retain Chaos -> spells.csv Gargoyles and Air Elemental; chaos.md. Change if Gargoyle is explicitly reassigned to Sorcery. |
+| Cockatrice | nature, chaos | creature identity beyond name UNKNOWN; Nature has Cockatrices as a summon and flyer; Chaos has Gargoyles as summoned flyers -> retain Nature -> spells.csv Cockatrices and Gargoyles; nature.md. Change if Cockatrice is explicitly assigned to Chaos. |
+| Minion | death, chaos | race UNKNOWN; death is current in units.csv, description ‘A fragile Death summon.’; chaos candidate: chaos.md names Underworld demons, but no source identifies Minion as one -> pick retain death provisionally -> the identity and creature type of the Minion would change the pick. |
+| Demon | death, chaos | race Demon; death.md and units.csv list Demon as a Death flyer; chaos candidate: chaos.md explicitly names demons in its theme -> pick retain death provisionally -> an explicit ruling on Death versus Chaos demons would change the pick. |
+| War Mammoth | nature, chaos | Troll-associated siege beast; nature is current in units.csv, description ‘A siege unit included through the Troll race.’; chaos candidate: units.csv assigns Troll to Chaos, providing a competing assignment for the same race -> pick retain nature provisionally -> an explicit decision whether Troll race and its War Mammoth stay together would change the pick. |
+| Storm Giant | sorcery, nature | race UNKNOWN; Sorcery has Storm Giant summon and heavy unit; Nature has Stone Giant summon -> retain Sorcery -> spells.csv Storm Giant and Stone Giant; units.csv description. Change if this Storm Giant is specified as the Nature giant. |
+| Storm Drake | sorcery, chaos | creature identity UNKNOWN; Sorcery lists Storm Drake as ultimate flyer; Chaos has Great Drake summon -> retain Sorcery -> units.csv Storm Drake; spells.csv Great Drake. Change if Storm Drake is explicitly identified as a Chaos drake. |
+| Warrax | chaos, neutral | race UNKNOWN; chaos is current in units.csv, description ‘The Chaos wizard in the five-kingdom roster.’; neutral candidate: heroes.md calls heroes summon-only and spells.csv Summon Hero describes a shared Arcane hero pool, but neither establishes this individual as neutral -> pick retain chaos provisionally -> an explicit race identity or a unit-specific summon and ownership rule would change the pick. |
+| Great Wyrm | nature, chaos | creature identity beyond name UNKNOWN; Nature has Great Wyrm summon and ultimate; Chaos has Great Drake summon -> retain Nature -> spells.csv Great Wyrm and Great Drake. Change if this Wyrm is explicitly identified with Chaos drakes. |
+| Behemoth | nature, chaos | creature identity beyond name UNKNOWN; Nature has Behemoth summon and ultimate; Chaos has Hydra summon and ultimate -> retain Nature -> spells.csv Behemoth and Hydra. Change if Behemoth is explicitly assigned to Chaos. |
+| Malleus | death, neutral | race UNKNOWN; death is current in units.csv, description ‘A Death faction master in the five-kingdom roster.’; neutral candidate: heroes.md calls heroes summon-only and spells.csv Summon Hero describes a shared Arcane hero pool, but neither establishes this individual as neutral -> pick retain death provisionally -> an explicit race identity or a unit-specific summon and ownership rule would change the pick. |
+| Merfolk | nature, neutral | race or identity beyond name UNKNOWN; Nature lists Merfolk as naval; neutral has shared Galley and Warship naval roles -> retain Nature -> nature.md Merfolk; neutral.md naval units. Change if Merfolk are specified as a shared naval people. |
+| Archangel | life, sorcery | creature identity beyond name UNKNOWN; Life lists Archangel ultimate and Arch Angel summon; Sorcery lists Storm Drake ultimate flyer -> retain Life -> life.md Archangel; spells.csv Arch Angel; sorcery.md Storm Drake. Change if Archangel is explicitly assigned to Sorcery. |
+| Settler | neutral, life | race UNKNOWN; neutral lists the shared founder; Life is a candidate if this founder is identified as elf or fey -> retain neutral -> neutral.md Settler; operator’s Life elf/fey direction. Change if the Settler record is given that identity. |
+| Death Knight | death, life | race UNKNOWN; units.csv lists Death elite cavalry; death.md calls Death Knight a buildable Death signature unit; life candidate: life.md identifies Paladins as Life holy warriors, and the operator proposes corrupting a holy unit into Death Knight -> pick retain death provisionally -> a decision on the holy source unit and the corruption spell would change the pick. |
+| Lamp | neutral, sorcery | purpose UNKNOWN; neutral calls Lamp stationary civilian; Sorcery has a magic-unit roster but no Lamp assignment -> retain neutral -> units.csv description; sorcery.md roster. Change if Lamp is defined as a Sorcery artifact. |
+| War Mage | neutral, sorcery | race UNKNOWN; neutral is current in units.csv, description ‘A combat mage in the shared roster.’; sorcery candidate: sorcery.md centers casters and units.csv lists Mage and Warlock as Sorcery casters -> pick retain neutral provisionally -> an explicit rule making ordinary combat mages sphere-exclusive would change the pick. |
+| Arch Mage | neutral, sorcery | race UNKNOWN; neutral is current in units.csv, description ‘An advanced combat mage in the shared roster.’; sorcery candidate: sorcery.md centers casters and units.csv lists Mage and Warlock as Sorcery casters -> pick retain neutral provisionally -> an explicit rule making ordinary combat mages sphere-exclusive would change the pick. |
+| Priest | life, neutral | race UNKNOWN; Life lists healer Priest; race_units_wiki.csv lists Priests for several races -> retain Life -> life.md Priest; race_units_wiki.csv Priests. Change if this Priest is identified as the shared multi-race role. |
+| Crusader | life, neutral | race UNKNOWN; Life lists Crusader heavy infantry; neutral lists Swordsmen as common infantry -> retain Life -> life.md Crusader; neutral.md Swordsmen. Change if Crusader is defined as ordinary shared infantry. |
+| Templar | life, neutral | race UNKNOWN; Life lists Templar elite infantry; neutral lists Swordsmen as common infantry -> retain Life -> life.md Templar; neutral.md Swordsmen. Change if Templar is defined as shared infantry. |
+| Druid | nature, neutral | race UNKNOWN; Nature lists Druid caster/support; neutral lists War Mage as shared caster -> retain Nature -> units.csv Druid description; neutral.md War Mage. Change if Druid is specified as a shared caster. |
+| Apprentice | sorcery, neutral | race UNKNOWN; Sorcery lists early caster Apprentice; neutral lists War Mage as a shared caster -> retain Sorcery -> units.csv Apprentice description; neutral.md War Mage. Change if apprentices are declared a shared mage role. |
+| Crystal Golem | sorcery, neutral | race not applicable or UNKNOWN; sorcery is current in units.csv, description ‘A durable construct in the Sorcery roster.’; neutral candidate: neutral.md lists Iron Golem as a shared construct -> pick retain sorcery provisionally -> a construct ownership rule for Crystal Golem would change the pick. |
+| Djinn | sorcery, chaos | race or creature classification UNKNOWN; sorcery is current in units.csv, description ‘An elite flying unit in the Sorcery roster.’; chaos candidate: chaos.md lists Efreet as a Chaos fire unit, while a relationship to Djinn is not stated -> pick retain sorcery provisionally -> explicit source connecting or separating the two creatures would change the pick. |
+| Vampire | death, chaos | undead identity UNKNOWN in the listed row; Death lists Vampire as life-draining fighter; Chaos lists Demon as an Underworld creature theme -> retain Death -> units.csv Vampire; death.md drain; chaos.md theme. Change if Vampire is explicitly assigned to Chaos. |
+| Bone Golem | death, neutral | undead status UNKNOWN; death is current in units.csv, description ‘A durable construct in the Death roster.’; neutral candidate: neutral.md lists Iron Golem as a shared durable construct -> pick retain death provisionally -> explicit bone-golem identity or a construct ownership rule would change the pick. |
+| Goblin | chaos, nature | race Goblin; chaos is current in units.csv, description ‘A low-cost infantry unit in the Chaos roster.’; nature candidate: specs/faction-roster.md groups Goblin and Orc with the reviewed natural-terrain roster, though that movement rule does not assign a tribe -> pick retain chaos provisionally -> an explicit racial tribe assignment independent of movement would change the pick. |
+
+hook: PreToolUse
+hook: PreToolUse Completed
+exec
+"C:\\Users\\user\\AppData\\Local\\Microsoft\\WindowsApps\\pwsh.exe" -Command "Get-Content docs/factions/life.md,docs/factions/nature.md,docs/factions/sorcery.md | Select-String '"'^'"\\| [A-Z]["'^|]+'"\\| ["'^|]+'"\\| [0-9]+ \\| [0-9]+ \\|' ; Get-Content .tmp/astra/unit-partition.md -Encoding UTF8 | Select-Object -Last 29" in H:\Program Files(x86)\Activision\Call To Power 2\Scenarios\mom
+ succeeded in 489ms:
+
+| Priest | Healer/support | 2 | 3 | 2 | 1 | 1 | Life Lore |
+| Guardian Spirit | Light tank | 1 | 5 | 3 | 1 | 2 | Life Lore |
+| Crusader | Heavy infantry | 4 | 4 | 2 | 1 | 1 | Life Lore |
+| Templar | Elite infantry | 6 | 5 | 3 | 1 | 1 | Life Adept |
+| Unicorn | Fast cavalry | 3 | 6 | 2 | 1 | 3 | Life Adept |
+| Paladins | Elite melee | 6 | 2 | 2 | 1 | 2 | Holy Warriors |
+| Pegasus | Flyer | 5 | 2 | 2 | 2 | 5 | Life Mage |
+| Archangel | Ultimate | 12 | 12 | 2 | 2 | 4 | Life Master |
+| Centaurs | Fast cavalry | 2 | 1 | 1 | 1 | 2 | Land | Shamanism |
+| Elven Archers | Ranged | 3 | 1 | 1 | 1 | 1 | Land | Pantheism |
+| Warbears | Early melee | 3 | 3 | 2 | 1 | 1 | Land | Nature Lore |
+| Cockatrice | Flying pest | 6 | 1 | 1 | 3 | 2 | Air | Nature Adept |
+| Griffin | Fast flyer | 4 | 4 | 2 | 1 | 4 | Air | Greater Fauna Lore |
+| War Troll | Heavy melee | 7 | 5 | 3 | 1 | 1 | Land | Tactics |
+| Wyvern | Strong flyer | 8 | 4 | 2 | 2 | 3 | Air | Greater Fauna Lore |
+| War Mammoth | Siege beast | 10 | 5 | 3 | 1 | 2 | Land | Grand Mastery |
+| Behemoth | Ultimate tank | 5 | 4 | 4 | 1 | 1 | Land | Nature Mage |
+| Great Wyrm | Ultimate | 15 | 9 | 6 | 2 | 2 | Land | Nature Master |
+| Merfolk | Naval | 4 | 3 | 2 | 1 | 4 | Sea | Sea Lore |
+| Phantom Warriors | Illusion infantry | 3 | 1 | 1 | 2 | 2 | Land | Sorcerous Lore |
+| Mage | Caster | 3 | 1 | 1 | 1 | 1 | Land | Occult Studies |
+| Warlock | Elite caster | 12 | 2 | 2 | 2 | 2 | Land | Wizardry |
+| Storm Giant | Heavy | 8 | 4 | 2 | 1 | 2 | Land | Sorcery Mage |
+| Air Elemental | Fast flyer | 6 | 3 | 1 | 1 | 8 | Air | Sorcery Adept |
+| Storm Drake | Ultimate flyer | 12 | 6 | 3 | 2 | 5 | Air | Sorcery Master |
+| Sprites | nature, life | race UNKNOWN; units.csv and R132 in specs/faction-roster.md identify a Nature flying Forester summon; life candidate: operator assigns fey to Life, but units.csv and specs/faction-roster.md do not explicitly identify Sprites as fey -> pick retain nature provisionally -> explicit confirmation whether Sprites count as fey for the partition would change the pick. |
+
+## Abyss boss inventory
+
+| Boss | units.csv sphere | units.csv prerequisite | Evidence and limit |
+|---|---|---|---|
+| Lich | death | SE | units.csv describes a high-tier Death caster. |
+| Vampire | death | Rob | units.csv describes a life-draining Death fighter. |
+| Dracolich | death | Sth | units.csv describes an elite Death flyer. |
+| Death Knight | death | Mys | units.csv describes Death elite cavalry. |
+
+`docs/factions/death.md` explicitly says Death Knight is buildable. `spells.csv` has a Death **Death Knights** summoning spell, which describes a summoned plural source unit. This is evidence for a source spell, not proof of this mod’s exact spell-to-unit mapping or a holy corruption mechanic. The operator’s proposed spell corruption of a holy unit is an open design change. `units.csv` prerequisite codes above are copied literally, without assuming they prove either build access or spell routing.
+
+## Spell-only units and limits
+
+- **Sprites** -> spell-only -> `units.csv` description and `specs/faction-roster.md` R12 explicitly exclude city production and AI unit build lists; `spells.csv` has the Nature Sprites summon.
+- **Floating Island** -> spell-only -> `units.csv` description and `specs/faction-roster.md` R121 explicitly say spell-only; `spells.csv` has the Sorcery Floating Island summon.
+- **Ariel, Serena, Freya, Alorra, Jafar, Rjak, Malleus, Tauron and Warrax** -> documented summon-only, exact individual spell mapping UNKNOWN -> `docs/factions/heroes.md` says all named heroes have CantBuild and are summoned through the spellbook; `spells.csv` Summon Hero describes a random Arcane hero pool and Summon Champion has no effect text. The listed files do not establish a specific summon spell creates each named CSV hero.
+- A summon spell name matching a unit does not by itself prove runtime routing or city-build exclusion. This includes Death Knights, Skeletons, Wraiths and other matching spell entries.
+
+## Abyss coverage gaps
+
+- **Abyss warden** -> no explicitly assigned warden -> no unit description in units.csv identifies that role.
+- **Lich, Vampire, Dracolich and Death Knight boss designation** -> unit records exist, but boss assignment and boss-specific behavior are UNKNOWN -> units.csv names the units without Abyss boss roles.
+- **Holy-unit corruption into Death Knight** -> no confirmed transformation -> spells.csv Death Knights is a summoning spell, and death.md specifies a buildable unit.
+- **Abyss-specific loss of cleric and paladin blessings against undead** -> no assigned unit or rule demonstrated in the listed roster evidence -> the operator supplied this plane context, while units.csv provides no plane-specific ability.
+- **Undead rank-and-file coverage** -> basic undead are present -> death.md and units.csv identify Skeletons, Zombies, Wraith and undead dragons. No additional specific undead role is established as required by the supplied brief.
+
+Evidence is limited to the named repository files and the operator’s stated intent. Unit names, indices, prerequisites and live data are unchanged.
+
+
+collab: Wait
+hook: PreToolUse
+hook: PreToolUse Completed
+exec
+"C:\\Users\\user\\AppData\\Local\\Microsoft\\WindowsApps\\pwsh.exe" -Command "@'
+import csv,re,collections,pathlib
+s=pathlib.Path('.tmp/astra/unit-partition.md').read_text(encoding='utf-8-sig')
+u={r['name']:r for r in csv.DictReader(open('momjr_csv/units.csv',encoding='utf-8-sig'))}
+p=s.split('## Abyss boss')[0].split('## Pass ')[1:]
+rows=[[l.split('|')[1].strip() for l in t.splitlines() if l.startswith('| ') and l.count('->')==2 and not l.startswith('| Unit |')] for t in p]
+print(list(map(len,rows)),collections.Counter(sum(rows,[]))==collections.Counter(u.keys()))
+print(s[:920])
+for l in s.splitlines():
+ if l.startswith(('| Lamp ','| Vampire ','| Death Knight ','| Peasants ','| Djinn ','| Minotaur','| Alorra ','| Sprites ')):print(l)
+'@ | python -B -" in H:\Program Files(x86)\Activision\Call To Power 2\Scenarios\mom
+ succeeded in 710ms:
+[26, 5, 53] True
+# Unit-to-tribe partition proposal
+Counts � pass 1 BELONGS 26 + pass 2 DOES NOT BELONG 5 + pass 3 REMAINDER 53 = 84.
+1. Life receives elves and explicitly identified fey under the operator�s direction.
+2. The current Nature Alorra, Centaurs, Elven Archers and Centaur Bowman conflict with that direction.
+3. The current Chaos Drow also conflicts with the stated Life elf and fey direction.
+4. Both Minotaur units remain provisionally Chaos, with Death a dark-tribe alternative.
+5. Neutral Dwarves are shared and terrain-gated, so neutral availability alone does not make them Life units.
+6. The Death faction retains an undead core and all four named Abyss bosses have unit rows.
+7. Death Knight has a current buildable roster entry and a Death Knights spell record, while holy corruption remains a proposal.
+8. Sprites and Floating Island are explicitly spell-only, while hero routing is less specifically evidenced.
+9.
+| Lamp | neutral | A shared stationary artifact carrier granting resistance -> belongs in neutral -> units.csv description; neutral.md The Lamp. |
+| Alorra | nature | units.csv identifies Alorra as an Elven Archer + operator�s Life elf/fey rule -> does not belong to nature, proposed Life -> units.csv `description` and the operator�s stated rule. |
+| Peasants | neutral, life | race UNKNOWN; the five-kingdom founder is shared, while Life is plausible only if this record represents its elf/fey population -> retain neutral -> units.csv Peasants description; operator�s Life rule. Change if this founder is identified as elf or fey. |
+| Minotaur Warrior | chaos, death | race Minotaur; Chaos lists Minotaur melee, while Death is an inferred dark-tribe alternative with no minotaur evidence -> retain Chaos -> chaos.md Minotaur; units.csv Minotaur Warrior; operator�s dark-tribe direction. Change if minotaurs are explicitly assigned to Death. |
+| Death Knight | death, life | race UNKNOWN; Death has its elite cavalry and Life has holy Paladins, a possible source for the operator�s proposed corruption -> retain Death ownership and propose a Death corruption spell -> units.csv Death Knight; death.md buildability; life.md Paladins; operator direction. Change ownership only if a Life-owned Death Knight is explicitly established. |
+| Djinn | sorcery, chaos | race or creature classification UNKNOWN; Sorcery has the Djinn summon, while Chaos has the flying Efreet fire unit and no stated relationship to Djinn -> retain Sorcery -> spells.csv Djinn; chaos.md Efreet; units.csv Djinn. Change if evidence explicitly connects Djinn to Chaos Efreet. |
+| Vampire | death, chaos | undead identity UNKNOWN; Death identifies the Vampire as a life-draining fighter, while Chaos includes the Demon and Death also fields a Demon, showing cross-faction creature overlap -> retain Death -> units.csv Vampire and Demon; death.md drain; chaos.md demons. Change if Vampire is explicitly assigned to Chaos. |
+| Minotaur Crossbow | chaos, death | race Minotaur; Chaos lists generic Minotaur melee, while Death is an inferred dark-tribe alternative with no minotaur evidence -> retain Chaos -> chaos.md Minotaur; units.csv Minotaur Crossbow; operator�s dark-tribe direction. Change if minotaurs are explicitly assigned to Death. |
+| Sprites | nature, life | race UNKNOWN; units.csv and R132 in specs/faction-roster.md identify a Nature flying Forester summon; life candidate: operator assigns fey to Life, but units.csv and specs/faction-roster.md do not explicitly identify Sprites as fey -> pick retain nature provisionally -> explicit confirmation whether Sprites count as fey for the partition would change the pick. |
+| Vampire | death | Rob | units.csv describes a life-draining Death fighter. |
+| Death Knight | death | Mys | units.csv describes Death elite cavalry. |
+
+collab: Wait
+codex
+**Your objective:** Produce an evidence-backed unit-to-tribe partition proposal covering all 84 units.
+
+**Completed and verified.** [Read the proposal](.tmp/astra/unit-partition.md).
+
+| Pass | Units |
+|---|---:|
+| BELONGS | 26 |
+| DOES NOT BELONG | 5 |
+| REMAINDER | 53 |
+| **Total** | **84** |
+
+The proposal recommends moving **Alorra, Centaurs, Elven Archers, Centaur Bowman and Drow** to Life. Both Minotaur units provisionally remain Chaos, and Dwarves remain neutral.
+
+All four planned Abyss bosses exist in Death. The proposal distinguishes Death Knight’s current buildability from the proposed holy-unit corruption mechanic.
+
+**Validation passed.** Every CSV unit appears exactly once, with no omissions or duplicates. Uncertain placements remain explicitly provisional.
+
+Only the requested Markdown file was written. No game data changed, no game launched, and no commit or push occurred.
+tokens used
+77,468
+**Your objective:** Produce an evidence-backed unit-to-tribe partition proposal covering all 84 units.
+
+**Completed and verified.** [Read the proposal](.tmp/astra/unit-partition.md).
+
+| Pass | Units |
+|---|---:|
+| BELONGS | 26 |
+| DOES NOT BELONG | 5 |
+| REMAINDER | 53 |
+| **Total** | **84** |
+
+The proposal recommends moving **Alorra, Centaurs, Elven Archers, Centaur Bowman and Drow** to Life. Both Minotaur units provisionally remain Chaos, and Dwarves remain neutral.
+
+All four planned Abyss bosses exist in Death. The proposal distinguishes Death Knight’s current buildability from the proposed holy-unit corruption mechanic.
+
+**Validation passed.** Every CSV unit appears exactly once, with no omissions or duplicates. Uncertain placements remain explicitly provisional.
+
+Only the requested Markdown file was written. No game data changed, no game launched, and no commit or push occurred.

@@ -13,7 +13,7 @@ alertbox 'MomSpellHub_chaos' {
     Button(ID_MOM_SPELL_CLOSE) {
         Kill();
     }
-    // Common (4 spells) -- requires rung >= 1
+    // Common (5 spells) -- requires rung >= 1
     Button(ID_MOM_SPELLHUB_BTN_COMMON) {
         Kill();
         if (MomSphereRung[player[0]] >= 1) {
@@ -22,7 +22,7 @@ alertbox 'MomSpellHub_chaos' {
             Message(player[0], 'MomSpellLocked');
         }
     }
-    // Uncommon (8 spells) -- requires rung >= 1
+    // Uncommon (10 spells) -- requires rung >= 1
     Button(ID_MOM_SPELLHUB_BTN_UNCOMMON) {
         Kill();
         if (MomSphereRung[player[0]] >= 1 && MomSpellHandRarity[player[0]] >= 1) {
@@ -51,7 +51,7 @@ alertbox 'MomSpellHub_chaos' {
     }
 }
 
-// ----- CHAOS / Common: 4 spells, 2 page(s) -----
+// ----- CHAOS / Common: 5 spells, 2 page(s) -----
 
 // Page 1 of 2
 alertbox 'MomSpell_chaos_COMMON_1' {
@@ -68,7 +68,7 @@ alertbox 'MomSpell_chaos_COMMON_1' {
         Kill();
         Message(player[0], 'MomSpell_chaos_COMMON_2');
     }
-    // [3] Hell Hounds (10 mana)
+    // [3] Fire Bolt (10 mana)
     Button(ID_MOM_SPELL_BTN_3) {
         Kill();
         Message(player[0], 'MomSpellConfirm_114');
@@ -100,14 +100,19 @@ alertbox 'MomSpell_chaos_COMMON_2' {
         Kill();
         Message(player[0], 'MomSpell_chaos_COMMON_1');
     }
-    // [1] Wall of Fire (10 mana)
+    // [2] Wall of Fire (10 mana)
+    Button(ID_MOM_SPELL_BTN_2) {
+        Kill();
+        Message(player[0], 'MomSpellConfirm_116');
+    }
+    // [1] Hell Hounds (10 mana)
     Button(ID_MOM_SPELL_BTN_1) {
         Kill();
         Message(player[0], 'MomSpellConfirm_115');
     }
 }
 
-// ----- CHAOS / Uncommon: 8 spells, 3 page(s) -----
+// ----- CHAOS / Uncommon: 10 spells, 3 page(s) -----
 
 // Page 1 of 3
 alertbox 'MomSpell_chaos_UNCOMMON_1' {
@@ -127,17 +132,17 @@ alertbox 'MomSpell_chaos_UNCOMMON_1' {
     // [3] Doom Bat (30 mana)
     Button(ID_MOM_SPELL_BTN_3) {
         Kill();
-        Message(player[0], 'MomSpellConfirm_118');
+        Message(player[0], 'MomSpellConfirm_119');
     }
     // [2] Chimeras (35 mana)
     Button(ID_MOM_SPELL_BTN_2) {
         Kill();
-        Message(player[0], 'MomSpellConfirm_117');
+        Message(player[0], 'MomSpellConfirm_118');
     }
     // [1] Chaos Channels (10 mana)
     Button(ID_MOM_SPELL_BTN_1) {
         Kill();
-        Message(player[0], 'MomSpellConfirm_116');
+        Message(player[0], 'MomSpellConfirm_117');
     }
 }
 
@@ -161,15 +166,15 @@ alertbox 'MomSpell_chaos_UNCOMMON_2' {
         Kill();
         Message(player[0], 'MomSpell_chaos_UNCOMMON_1');
     }
-    // [2] Flame Blade (12 mana)
+    // [2] Fireball (10 mana)
     Button(ID_MOM_SPELL_BTN_2) {
         Kill();
-        Message(player[0], 'MomSpellConfirm_120');
+        Message(player[0], 'MomSpellConfirm_121');
     }
     // [1] Fire Giant (15 mana)
     Button(ID_MOM_SPELL_BTN_1) {
         Kill();
-        Message(player[0], 'MomSpellConfirm_119');
+        Message(player[0], 'MomSpellConfirm_120');
     }
 }
 
@@ -188,20 +193,15 @@ alertbox 'MomSpell_chaos_UNCOMMON_3' {
         Kill();
         Message(player[0], 'MomSpell_chaos_UNCOMMON_2');
     }
-    // [3] Raise Volcano (20 mana)
-    Button(ID_MOM_SPELL_BTN_3) {
+    // [2] Gargoyles (20 mana)
+    Button(ID_MOM_SPELL_BTN_2) {
         Kill();
         Message(player[0], 'MomSpellConfirm_123');
     }
-    // [2] Immolation (15 mana)
-    Button(ID_MOM_SPELL_BTN_2) {
-        Kill();
-        Message(player[0], 'MomSpellConfirm_122');
-    }
-    // [1] Gargoyles (20 mana)
+    // [1] Flame Blade (12 mana)
     Button(ID_MOM_SPELL_BTN_1) {
         Kill();
-        Message(player[0], 'MomSpellConfirm_121');
+        Message(player[0], 'MomSpellConfirm_122');
     }
 }
 
@@ -220,17 +220,17 @@ alertbox 'MomSpell_chaos_RARE_1' {
     // [3] Fire Storm (37 mana)
     Button(ID_MOM_SPELL_BTN_3) {
         Kill();
-        Message(player[0], 'MomSpellConfirm_126');
+        Message(player[0], 'MomSpellConfirm_129');
     }
     // [2] Efreet (82 mana)
     Button(ID_MOM_SPELL_BTN_2) {
         Kill();
-        Message(player[0], 'MomSpellConfirm_125');
+        Message(player[0], 'MomSpellConfirm_128');
     }
     // [1] Chaos Spawn (75 mana)
     Button(ID_MOM_SPELL_BTN_1) {
         Kill();
-        Message(player[0], 'MomSpellConfirm_124');
+        Message(player[0], 'MomSpellConfirm_127');
     }
 }
 
@@ -254,17 +254,17 @@ alertbox 'MomSpell_chaos_VERY_RARE_1' {
     // [3] Chaos Surge (180 mana)
     Button(ID_MOM_SPELL_BTN_3) {
         Kill();
-        Message(player[0], 'MomSpellConfirm_129');
+        Message(player[0], 'MomSpellConfirm_132');
     }
     // [2] Call the Void (100 mana)
     Button(ID_MOM_SPELL_BTN_2) {
         Kill();
-        Message(player[0], 'MomSpellConfirm_128');
+        Message(player[0], 'MomSpellConfirm_131');
     }
     // [1] Armageddon (180 mana)
     Button(ID_MOM_SPELL_BTN_1) {
         Kill();
-        Message(player[0], 'MomSpellConfirm_127');
+        Message(player[0], 'MomSpellConfirm_130');
     }
 }
 
@@ -291,12 +291,12 @@ alertbox 'MomSpell_chaos_VERY_RARE_2' {
     // [2] Great Drake (180 mana)
     Button(ID_MOM_SPELL_BTN_2) {
         Kill();
-        Message(player[0], 'MomSpellConfirm_131');
+        Message(player[0], 'MomSpellConfirm_134');
     }
     // [1] Doom Mastery (180 mana)
     Button(ID_MOM_SPELL_BTN_1) {
         Kill();
-        Message(player[0], 'MomSpellConfirm_130');
+        Message(player[0], 'MomSpellConfirm_133');
     }
 }
 
@@ -318,17 +318,17 @@ alertbox 'MomSpell_chaos_VERY_RARE_3' {
     // [3] Meteor Storm (180 mana)
     Button(ID_MOM_SPELL_BTN_3) {
         Kill();
-        Message(player[0], 'MomSpellConfirm_134');
+        Message(player[0], 'MomSpellConfirm_137');
     }
     // [2] Hydra (130 mana)
     Button(ID_MOM_SPELL_BTN_2) {
         Kill();
-        Message(player[0], 'MomSpellConfirm_133');
+        Message(player[0], 'MomSpellConfirm_136');
     }
     // [1] Great Wasting (180 mana)
     Button(ID_MOM_SPELL_BTN_1) {
         Kill();
-        Message(player[0], 'MomSpellConfirm_132');
+        Message(player[0], 'MomSpellConfirm_135');
     }
 }
 
@@ -376,10 +376,32 @@ alertbox 'MomSpellConfirm_113' {
     }
 }
 
-// Confirmation for Hell Hounds
+// Confirmation for Fire Bolt
 alertbox 'MomSpellConfirm_114' {
     Show();
     Text(ID_MOM_SPELL_DESC_114);
+    Button(ID_MOM_SPELL_CLOSE) {
+        Kill();
+        Message(player[0], 'MomSpellHub_chaos');
+    }
+    Button(ID_MOM_SPELL_INFO) {
+        Kill();
+        LibraryConcept(ConceptDB(CONCEPT_SPELL_FIRE_BOLT));
+    }
+    Button(ID_MOM_SPELL_BTN_1) {
+        if (MomMagicCur[player[0]] >= 10) {
+            MomCastSpell(player[0], 114);
+        } else {
+            Message(player[0], 'MomNotEnoughMana');
+        }
+        Kill();
+    }
+}
+
+// Confirmation for Hell Hounds
+alertbox 'MomSpellConfirm_115' {
+    Show();
+    Text(ID_MOM_SPELL_DESC_115);
     Button(ID_MOM_SPELL_CLOSE) {
         Kill();
         Message(player[0], 'MomSpellHub_chaos');
@@ -390,7 +412,7 @@ alertbox 'MomSpellConfirm_114' {
     }
     Button(ID_MOM_SPELL_BTN_1) {
         if (MomMagicCur[player[0]] >= 10) {
-            MomCastSpell(player[0], 114);
+            MomCastSpell(player[0], 115);
             if (MomCastSummonType != 0) {
                 MomCastSummonRung = MomSummonRungOf(MomCastSummonType);
                 if (MomCastSummonRung < 1) { MomCastSummonRung = 1; }
@@ -415,28 +437,6 @@ alertbox 'MomSpellConfirm_114' {
 }
 
 // Confirmation for Wall of Fire
-alertbox 'MomSpellConfirm_115' {
-    Show();
-    Text(ID_MOM_SPELL_DESC_115);
-    Button(ID_MOM_SPELL_CLOSE) {
-        Kill();
-        Message(player[0], 'MomSpellHub_chaos');
-    }
-    Button(ID_MOM_SPELL_INFO) {
-        Kill();
-        LibraryConcept(ConceptDB(CONCEPT_SPELL_WALL_OF_FIRE));
-    }
-    Button(ID_MOM_SPELL_BTN_1) {
-        if (MomMagicCur[player[0]] >= 10) {
-            MomCastSpell(player[0], 115);
-        } else {
-            Message(player[0], 'MomNotEnoughMana');
-        }
-        Kill();
-    }
-}
-
-// Confirmation for Chaos Channels
 alertbox 'MomSpellConfirm_116' {
     Show();
     Text(ID_MOM_SPELL_DESC_116);
@@ -446,7 +446,7 @@ alertbox 'MomSpellConfirm_116' {
     }
     Button(ID_MOM_SPELL_INFO) {
         Kill();
-        LibraryConcept(ConceptDB(CONCEPT_SPELL_CHAOS_CHANNELS));
+        LibraryConcept(ConceptDB(CONCEPT_SPELL_WALL_OF_FIRE));
     }
     Button(ID_MOM_SPELL_BTN_1) {
         if (MomMagicCur[player[0]] >= 10) {
@@ -458,10 +458,32 @@ alertbox 'MomSpellConfirm_116' {
     }
 }
 
-// Confirmation for Chimeras
+// Confirmation for Chaos Channels
 alertbox 'MomSpellConfirm_117' {
     Show();
     Text(ID_MOM_SPELL_DESC_117);
+    Button(ID_MOM_SPELL_CLOSE) {
+        Kill();
+        Message(player[0], 'MomSpellHub_chaos');
+    }
+    Button(ID_MOM_SPELL_INFO) {
+        Kill();
+        LibraryConcept(ConceptDB(CONCEPT_SPELL_CHAOS_CHANNELS));
+    }
+    Button(ID_MOM_SPELL_BTN_1) {
+        if (MomMagicCur[player[0]] >= 10) {
+            MomCastSpell(player[0], 117);
+        } else {
+            Message(player[0], 'MomNotEnoughMana');
+        }
+        Kill();
+    }
+}
+
+// Confirmation for Chimeras
+alertbox 'MomSpellConfirm_118' {
+    Show();
+    Text(ID_MOM_SPELL_DESC_118);
     Button(ID_MOM_SPELL_CLOSE) {
         Kill();
         Message(player[0], 'MomSpellHub_chaos');
@@ -472,44 +494,6 @@ alertbox 'MomSpellConfirm_117' {
     }
     Button(ID_MOM_SPELL_BTN_1) {
         if (MomMagicCur[player[0]] >= 35) {
-            MomCastSpell(player[0], 117);
-            if (MomCastSummonType != 0) {
-                MomCastSummonRung = MomSummonRungOf(MomCastSummonType);
-                if (MomCastSummonRung < 1) { MomCastSummonRung = 1; }
-                MomSpawnResult = 0;
-                MomSpawnSphereUnit(player[0], MomCastSummonType, MomCastSummonRung);
-                if (MomSpawnResult == 1) {
-                    MomMagicCur[player[0]] = MomMagicCur[player[0]] - MomCastSummonCost;
-                    if (IsHumanPlayer(player[0])) { MomMagicCurDisp = MomMagicCur[player[0]]; }
-                    Message(player[0], 'MomSpellCast');
-                } else {
-                    Message(player[0], 'MomSummonFailed');
-                }
-                MomCastSummonType = 0;
-                MomCastSummonCost = 0;
-                MomCastSummonRung = 0;
-            }
-        } else {
-            Message(player[0], 'MomNotEnoughMana');
-        }
-        Kill();
-    }
-}
-
-// Confirmation for Doom Bat
-alertbox 'MomSpellConfirm_118' {
-    Show();
-    Text(ID_MOM_SPELL_DESC_118);
-    Button(ID_MOM_SPELL_CLOSE) {
-        Kill();
-        Message(player[0], 'MomSpellHub_chaos');
-    }
-    Button(ID_MOM_SPELL_INFO) {
-        Kill();
-        LibraryConcept(ConceptDB(CONCEPT_SPELL_DOOM_BAT));
-    }
-    Button(ID_MOM_SPELL_BTN_1) {
-        if (MomMagicCur[player[0]] >= 30) {
             MomCastSpell(player[0], 118);
             if (MomCastSummonType != 0) {
                 MomCastSummonRung = MomSummonRungOf(MomCastSummonType);
@@ -534,7 +518,7 @@ alertbox 'MomSpellConfirm_118' {
     }
 }
 
-// Confirmation for Fire Giant
+// Confirmation for Doom Bat
 alertbox 'MomSpellConfirm_119' {
     Show();
     Text(ID_MOM_SPELL_DESC_119);
@@ -544,10 +528,10 @@ alertbox 'MomSpellConfirm_119' {
     }
     Button(ID_MOM_SPELL_INFO) {
         Kill();
-        LibraryConcept(ConceptDB(CONCEPT_SPELL_FIRE_GIANT));
+        LibraryConcept(ConceptDB(CONCEPT_SPELL_DOOM_BAT));
     }
     Button(ID_MOM_SPELL_BTN_1) {
-        if (MomMagicCur[player[0]] >= 15) {
+        if (MomMagicCur[player[0]] >= 30) {
             MomCastSpell(player[0], 119);
             if (MomCastSummonType != 0) {
                 MomCastSummonRung = MomSummonRungOf(MomCastSummonType);
@@ -572,10 +556,70 @@ alertbox 'MomSpellConfirm_119' {
     }
 }
 
-// Confirmation for Flame Blade
+// Confirmation for Fire Giant
 alertbox 'MomSpellConfirm_120' {
     Show();
     Text(ID_MOM_SPELL_DESC_120);
+    Button(ID_MOM_SPELL_CLOSE) {
+        Kill();
+        Message(player[0], 'MomSpellHub_chaos');
+    }
+    Button(ID_MOM_SPELL_INFO) {
+        Kill();
+        LibraryConcept(ConceptDB(CONCEPT_SPELL_FIRE_GIANT));
+    }
+    Button(ID_MOM_SPELL_BTN_1) {
+        if (MomMagicCur[player[0]] >= 15) {
+            MomCastSpell(player[0], 120);
+            if (MomCastSummonType != 0) {
+                MomCastSummonRung = MomSummonRungOf(MomCastSummonType);
+                if (MomCastSummonRung < 1) { MomCastSummonRung = 1; }
+                MomSpawnResult = 0;
+                MomSpawnSphereUnit(player[0], MomCastSummonType, MomCastSummonRung);
+                if (MomSpawnResult == 1) {
+                    MomMagicCur[player[0]] = MomMagicCur[player[0]] - MomCastSummonCost;
+                    if (IsHumanPlayer(player[0])) { MomMagicCurDisp = MomMagicCur[player[0]]; }
+                    Message(player[0], 'MomSpellCast');
+                } else {
+                    Message(player[0], 'MomSummonFailed');
+                }
+                MomCastSummonType = 0;
+                MomCastSummonCost = 0;
+                MomCastSummonRung = 0;
+            }
+        } else {
+            Message(player[0], 'MomNotEnoughMana');
+        }
+        Kill();
+    }
+}
+
+// Confirmation for Fireball
+alertbox 'MomSpellConfirm_121' {
+    Show();
+    Text(ID_MOM_SPELL_DESC_121);
+    Button(ID_MOM_SPELL_CLOSE) {
+        Kill();
+        Message(player[0], 'MomSpellHub_chaos');
+    }
+    Button(ID_MOM_SPELL_INFO) {
+        Kill();
+        LibraryConcept(ConceptDB(CONCEPT_SPELL_FIREBALL));
+    }
+    Button(ID_MOM_SPELL_BTN_1) {
+        if (MomMagicCur[player[0]] >= 10) {
+            MomCastSpell(player[0], 121);
+        } else {
+            Message(player[0], 'MomNotEnoughMana');
+        }
+        Kill();
+    }
+}
+
+// Confirmation for Flame Blade
+alertbox 'MomSpellConfirm_122' {
+    Show();
+    Text(ID_MOM_SPELL_DESC_122);
     Button(ID_MOM_SPELL_CLOSE) {
         Kill();
         Message(player[0], 'MomSpellHub_chaos');
@@ -586,7 +630,7 @@ alertbox 'MomSpellConfirm_120' {
     }
     Button(ID_MOM_SPELL_BTN_1) {
         if (MomMagicCur[player[0]] >= 12) {
-            MomCastSpell(player[0], 120);
+            MomCastSpell(player[0], 122);
         } else {
             Message(player[0], 'MomNotEnoughMana');
         }
@@ -595,9 +639,9 @@ alertbox 'MomSpellConfirm_120' {
 }
 
 // Confirmation for Gargoyles
-alertbox 'MomSpellConfirm_121' {
+alertbox 'MomSpellConfirm_123' {
     Show();
-    Text(ID_MOM_SPELL_DESC_121);
+    Text(ID_MOM_SPELL_DESC_123);
     Button(ID_MOM_SPELL_CLOSE) {
         Kill();
         Message(player[0], 'MomSpellHub_chaos');
@@ -608,7 +652,7 @@ alertbox 'MomSpellConfirm_121' {
     }
     Button(ID_MOM_SPELL_BTN_1) {
         if (MomMagicCur[player[0]] >= 20) {
-            MomCastSpell(player[0], 121);
+            MomCastSpell(player[0], 123);
             if (MomCastSummonType != 0) {
                 MomCastSummonRung = MomSummonRungOf(MomCastSummonType);
                 if (MomCastSummonRung < 1) { MomCastSummonRung = 1; }
@@ -633,9 +677,9 @@ alertbox 'MomSpellConfirm_121' {
 }
 
 // Confirmation for Immolation
-alertbox 'MomSpellConfirm_122' {
+alertbox 'MomSpellConfirm_124' {
     Show();
-    Text(ID_MOM_SPELL_DESC_122);
+    Text(ID_MOM_SPELL_DESC_124);
     Button(ID_MOM_SPELL_CLOSE) {
         Kill();
         Message(player[0], 'MomSpellHub_chaos');
@@ -646,7 +690,29 @@ alertbox 'MomSpellConfirm_122' {
     }
     Button(ID_MOM_SPELL_BTN_1) {
         if (MomMagicCur[player[0]] >= 15) {
-            MomCastSpell(player[0], 122);
+            MomCastSpell(player[0], 124);
+        } else {
+            Message(player[0], 'MomNotEnoughMana');
+        }
+        Kill();
+    }
+}
+
+// Confirmation for Lightning Bolt
+alertbox 'MomSpellConfirm_125' {
+    Show();
+    Text(ID_MOM_SPELL_DESC_125);
+    Button(ID_MOM_SPELL_CLOSE) {
+        Kill();
+        Message(player[0], 'MomSpellHub_chaos');
+    }
+    Button(ID_MOM_SPELL_INFO) {
+        Kill();
+        LibraryConcept(ConceptDB(CONCEPT_SPELL_LIGHTNING_BOLT));
+    }
+    Button(ID_MOM_SPELL_BTN_1) {
+        if (MomMagicCur[player[0]] >= 10) {
+            MomCastSpell(player[0], 125);
         } else {
             Message(player[0], 'MomNotEnoughMana');
         }
@@ -655,9 +721,9 @@ alertbox 'MomSpellConfirm_122' {
 }
 
 // Confirmation for Raise Volcano
-alertbox 'MomSpellConfirm_123' {
+alertbox 'MomSpellConfirm_126' {
     Show();
-    Text(ID_MOM_SPELL_DESC_123);
+    Text(ID_MOM_SPELL_DESC_126);
     Button(ID_MOM_SPELL_CLOSE) {
         Kill();
         Message(player[0], 'MomSpellHub_chaos');
@@ -668,7 +734,7 @@ alertbox 'MomSpellConfirm_123' {
     }
     Button(ID_MOM_SPELL_BTN_1) {
         if (MomMagicCur[player[0]] >= 20) {
-            MomCastSpell(player[0], 123);
+            MomCastSpell(player[0], 126);
         } else {
             Message(player[0], 'MomNotEnoughMana');
         }
@@ -677,9 +743,9 @@ alertbox 'MomSpellConfirm_123' {
 }
 
 // Confirmation for Chaos Spawn
-alertbox 'MomSpellConfirm_124' {
+alertbox 'MomSpellConfirm_127' {
     Show();
-    Text(ID_MOM_SPELL_DESC_124);
+    Text(ID_MOM_SPELL_DESC_127);
     Button(ID_MOM_SPELL_CLOSE) {
         Kill();
         Message(player[0], 'MomSpellHub_chaos');
@@ -690,7 +756,7 @@ alertbox 'MomSpellConfirm_124' {
     }
     Button(ID_MOM_SPELL_BTN_1) {
         if (MomMagicCur[player[0]] >= 75) {
-            MomCastSpell(player[0], 124);
+            MomCastSpell(player[0], 127);
             if (MomCastSummonType != 0) {
                 MomCastSummonRung = MomSummonRungOf(MomCastSummonType);
                 if (MomCastSummonRung < 1) { MomCastSummonRung = 1; }
@@ -715,9 +781,9 @@ alertbox 'MomSpellConfirm_124' {
 }
 
 // Confirmation for Efreet
-alertbox 'MomSpellConfirm_125' {
+alertbox 'MomSpellConfirm_128' {
     Show();
-    Text(ID_MOM_SPELL_DESC_125);
+    Text(ID_MOM_SPELL_DESC_128);
     Button(ID_MOM_SPELL_CLOSE) {
         Kill();
         Message(player[0], 'MomSpellHub_chaos');
@@ -728,7 +794,7 @@ alertbox 'MomSpellConfirm_125' {
     }
     Button(ID_MOM_SPELL_BTN_1) {
         if (MomMagicCur[player[0]] >= 82) {
-            MomCastSpell(player[0], 125);
+            MomCastSpell(player[0], 128);
             if (MomCastSummonType != 0) {
                 MomCastSummonRung = MomSummonRungOf(MomCastSummonType);
                 if (MomCastSummonRung < 1) { MomCastSummonRung = 1; }
@@ -753,9 +819,9 @@ alertbox 'MomSpellConfirm_125' {
 }
 
 // Confirmation for Fire Storm
-alertbox 'MomSpellConfirm_126' {
+alertbox 'MomSpellConfirm_129' {
     Show();
-    Text(ID_MOM_SPELL_DESC_126);
+    Text(ID_MOM_SPELL_DESC_129);
     Button(ID_MOM_SPELL_CLOSE) {
         Kill();
         Message(player[0], 'MomSpellHub_chaos');
@@ -766,72 +832,6 @@ alertbox 'MomSpellConfirm_126' {
     }
     Button(ID_MOM_SPELL_BTN_1) {
         if (MomMagicCur[player[0]] >= 37) {
-            MomCastSpell(player[0], 126);
-        } else {
-            Message(player[0], 'MomNotEnoughMana');
-        }
-        Kill();
-    }
-}
-
-// Confirmation for Armageddon
-alertbox 'MomSpellConfirm_127' {
-    Show();
-    Text(ID_MOM_SPELL_DESC_127);
-    Button(ID_MOM_SPELL_CLOSE) {
-        Kill();
-        Message(player[0], 'MomSpellHub_chaos');
-    }
-    Button(ID_MOM_SPELL_INFO) {
-        Kill();
-        LibraryConcept(ConceptDB(CONCEPT_SPELL_ARMAGEDDON));
-    }
-    Button(ID_MOM_SPELL_BTN_1) {
-        if (MomMagicCur[player[0]] >= 180) {
-            MomCastSpell(player[0], 127);
-        } else {
-            Message(player[0], 'MomNotEnoughMana');
-        }
-        Kill();
-    }
-}
-
-// Confirmation for Call the Void
-alertbox 'MomSpellConfirm_128' {
-    Show();
-    Text(ID_MOM_SPELL_DESC_128);
-    Button(ID_MOM_SPELL_CLOSE) {
-        Kill();
-        Message(player[0], 'MomSpellHub_chaos');
-    }
-    Button(ID_MOM_SPELL_INFO) {
-        Kill();
-        LibraryConcept(ConceptDB(CONCEPT_SPELL_CALL_THE_VOID));
-    }
-    Button(ID_MOM_SPELL_BTN_1) {
-        if (MomMagicCur[player[0]] >= 100) {
-            MomCastSpell(player[0], 128);
-        } else {
-            Message(player[0], 'MomNotEnoughMana');
-        }
-        Kill();
-    }
-}
-
-// Confirmation for Chaos Surge
-alertbox 'MomSpellConfirm_129' {
-    Show();
-    Text(ID_MOM_SPELL_DESC_129);
-    Button(ID_MOM_SPELL_CLOSE) {
-        Kill();
-        Message(player[0], 'MomSpellHub_chaos');
-    }
-    Button(ID_MOM_SPELL_INFO) {
-        Kill();
-        LibraryConcept(ConceptDB(CONCEPT_SPELL_CHAOS_SURGE));
-    }
-    Button(ID_MOM_SPELL_BTN_1) {
-        if (MomMagicCur[player[0]] >= 180) {
             MomCastSpell(player[0], 129);
         } else {
             Message(player[0], 'MomNotEnoughMana');
@@ -840,7 +840,7 @@ alertbox 'MomSpellConfirm_129' {
     }
 }
 
-// Confirmation for Doom Mastery
+// Confirmation for Armageddon
 alertbox 'MomSpellConfirm_130' {
     Show();
     Text(ID_MOM_SPELL_DESC_130);
@@ -850,7 +850,7 @@ alertbox 'MomSpellConfirm_130' {
     }
     Button(ID_MOM_SPELL_INFO) {
         Kill();
-        LibraryConcept(ConceptDB(CONCEPT_SPELL_DOOM_MASTERY));
+        LibraryConcept(ConceptDB(CONCEPT_SPELL_ARMAGEDDON));
     }
     Button(ID_MOM_SPELL_BTN_1) {
         if (MomMagicCur[player[0]] >= 180) {
@@ -862,10 +862,76 @@ alertbox 'MomSpellConfirm_130' {
     }
 }
 
-// Confirmation for Great Drake
+// Confirmation for Call the Void
 alertbox 'MomSpellConfirm_131' {
     Show();
     Text(ID_MOM_SPELL_DESC_131);
+    Button(ID_MOM_SPELL_CLOSE) {
+        Kill();
+        Message(player[0], 'MomSpellHub_chaos');
+    }
+    Button(ID_MOM_SPELL_INFO) {
+        Kill();
+        LibraryConcept(ConceptDB(CONCEPT_SPELL_CALL_THE_VOID));
+    }
+    Button(ID_MOM_SPELL_BTN_1) {
+        if (MomMagicCur[player[0]] >= 100) {
+            MomCastSpell(player[0], 131);
+        } else {
+            Message(player[0], 'MomNotEnoughMana');
+        }
+        Kill();
+    }
+}
+
+// Confirmation for Chaos Surge
+alertbox 'MomSpellConfirm_132' {
+    Show();
+    Text(ID_MOM_SPELL_DESC_132);
+    Button(ID_MOM_SPELL_CLOSE) {
+        Kill();
+        Message(player[0], 'MomSpellHub_chaos');
+    }
+    Button(ID_MOM_SPELL_INFO) {
+        Kill();
+        LibraryConcept(ConceptDB(CONCEPT_SPELL_CHAOS_SURGE));
+    }
+    Button(ID_MOM_SPELL_BTN_1) {
+        if (MomMagicCur[player[0]] >= 180) {
+            MomCastSpell(player[0], 132);
+        } else {
+            Message(player[0], 'MomNotEnoughMana');
+        }
+        Kill();
+    }
+}
+
+// Confirmation for Doom Mastery
+alertbox 'MomSpellConfirm_133' {
+    Show();
+    Text(ID_MOM_SPELL_DESC_133);
+    Button(ID_MOM_SPELL_CLOSE) {
+        Kill();
+        Message(player[0], 'MomSpellHub_chaos');
+    }
+    Button(ID_MOM_SPELL_INFO) {
+        Kill();
+        LibraryConcept(ConceptDB(CONCEPT_SPELL_DOOM_MASTERY));
+    }
+    Button(ID_MOM_SPELL_BTN_1) {
+        if (MomMagicCur[player[0]] >= 180) {
+            MomCastSpell(player[0], 133);
+        } else {
+            Message(player[0], 'MomNotEnoughMana');
+        }
+        Kill();
+    }
+}
+
+// Confirmation for Great Drake
+alertbox 'MomSpellConfirm_134' {
+    Show();
+    Text(ID_MOM_SPELL_DESC_134);
     Button(ID_MOM_SPELL_CLOSE) {
         Kill();
         Message(player[0], 'MomSpellHub_chaos');
@@ -876,7 +942,7 @@ alertbox 'MomSpellConfirm_131' {
     }
     Button(ID_MOM_SPELL_BTN_1) {
         if (MomMagicCur[player[0]] >= 180) {
-            MomCastSpell(player[0], 131);
+            MomCastSpell(player[0], 134);
             if (MomCastSummonType != 0) {
                 MomCastSummonRung = MomSummonRungOf(MomCastSummonType);
                 if (MomCastSummonRung < 1) { MomCastSummonRung = 1; }
@@ -901,9 +967,9 @@ alertbox 'MomSpellConfirm_131' {
 }
 
 // Confirmation for Great Wasting
-alertbox 'MomSpellConfirm_132' {
+alertbox 'MomSpellConfirm_135' {
     Show();
-    Text(ID_MOM_SPELL_DESC_132);
+    Text(ID_MOM_SPELL_DESC_135);
     Button(ID_MOM_SPELL_CLOSE) {
         Kill();
         Message(player[0], 'MomSpellHub_chaos');
@@ -914,7 +980,7 @@ alertbox 'MomSpellConfirm_132' {
     }
     Button(ID_MOM_SPELL_BTN_1) {
         if (MomMagicCur[player[0]] >= 180) {
-            MomCastSpell(player[0], 132);
+            MomCastSpell(player[0], 135);
         } else {
             Message(player[0], 'MomNotEnoughMana');
         }
@@ -923,9 +989,9 @@ alertbox 'MomSpellConfirm_132' {
 }
 
 // Confirmation for Hydra
-alertbox 'MomSpellConfirm_133' {
+alertbox 'MomSpellConfirm_136' {
     Show();
-    Text(ID_MOM_SPELL_DESC_133);
+    Text(ID_MOM_SPELL_DESC_136);
     Button(ID_MOM_SPELL_CLOSE) {
         Kill();
         Message(player[0], 'MomSpellHub_chaos');
@@ -936,7 +1002,7 @@ alertbox 'MomSpellConfirm_133' {
     }
     Button(ID_MOM_SPELL_BTN_1) {
         if (MomMagicCur[player[0]] >= 130) {
-            MomCastSpell(player[0], 133);
+            MomCastSpell(player[0], 136);
             if (MomCastSummonType != 0) {
                 MomCastSummonRung = MomSummonRungOf(MomCastSummonType);
                 if (MomCastSummonRung < 1) { MomCastSummonRung = 1; }
@@ -961,9 +1027,9 @@ alertbox 'MomSpellConfirm_133' {
 }
 
 // Confirmation for Meteor Storm
-alertbox 'MomSpellConfirm_134' {
+alertbox 'MomSpellConfirm_137' {
     Show();
-    Text(ID_MOM_SPELL_DESC_134);
+    Text(ID_MOM_SPELL_DESC_137);
     Button(ID_MOM_SPELL_CLOSE) {
         Kill();
         Message(player[0], 'MomSpellHub_chaos');
@@ -974,7 +1040,7 @@ alertbox 'MomSpellConfirm_134' {
     }
     Button(ID_MOM_SPELL_BTN_1) {
         if (MomMagicCur[player[0]] >= 180) {
-            MomCastSpell(player[0], 134);
+            MomCastSpell(player[0], 137);
         } else {
             Message(player[0], 'MomNotEnoughMana');
         }

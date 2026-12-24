@@ -1,0 +1,139 @@
+// ===========================================================================
+// mom_abyss_curses.slc -- Curses and blessings in saved SLIC arrays.
+// SPEC: specs/abyss-use-cases.md (SUC-ABY-14, SUC-ABY-11, AB-REQ-09, D15-D17, D24).
+// ===========================================================================
+
+unit_t MomBlessedUnits[64];
+int_t MomBlessedCount;
+
+unit_t MomNoVetUnits[64];
+int_t MomNoVetCount;
+
+int_t MomStatCurseOwner[32];
+int_t MomStatCurseDelta[32];
+int_t MomStatCurseActive[32];
+
+int_t MomCityCurseTurns[32];
+
+int_f MomAbyssBlessUnit(unit_t u)
+{
+    int_t i;
+
+    if (!u.valid) {
+        return 0;
+    }
+    for (i = 0; i < MomBlessedCount; i = i + 1) {
+        if (MomBlessedUnits[i].valid) {
+            if (MomBlessedUnits[i] == u) {
+                return 0;
+            }
+        }
+    }
+    if (MomBlessedCount < 64) {
+        MomBlessedUnits[MomBlessedCount] = u;
+        MomBlessedCount = MomBlessedCount + 1;
+    }
+    SetVeteran(u);
+    return 1;
+}
+
+int_f MomAbyssCurseNoVet(unit_t u)
+{
+    int_t i;
+
+    if (!u.valid) {
+        return 0;
+    }
+    for (i = 0; i < MomNoVetCount; i = i + 1) {
+        if (MomNoVetUnits[i].valid) {
+            if (MomNoVetUnits[i] == u) {
+                UnsetVeteran(u);
+                return 1;
+            }
+        }
+    }
+    if (MomNoVetCount < 64) {
+        MomNoVetUnits[MomNoVetCount] = u;
+        MomNoVetCount = MomNoVetCount + 1;
+    }
+    UnsetVeteran(u);
+    return 1;
+}
+
+int_f MomAbyssCurseTransform(unit_t victim, int_t targetUnitDB)
+{
+    location_t loc;
+
+    if (!victim.valid) {
+        return 0;
+    }
+    loc = victim.location;
+    KillUnit(victim);
+    CreateUnitFull(0, targetUnitDB, loc, 100);
+    return 1;
+}
+
+// Pure-SLIC stopgap: veteran status is stripped on BeginTurn in MomAbyssCurseTick
+// (no HandleEvent(UnitGainedVeteranStatus) exists in GameEventDescription.h).
+
+int_f MomAbyssApplyCityFamine(city_t c, int_t turns)
+{
+    int_t p;
+    if (!c.valid) {
+        return 0;
+    }
+    p = c.owner;
+    if (p >= 1 && p <= 5) {
+        MomCityCurseTurns[p] = turns;
+    }
+    ModifyCityFood(c, -5);
+    return 1;
+}
+
+HandleEvent(BeginTurn) 'MomAbyssCurseTick' post {
+    int_t p;
+    int_t i;
+    int_t n;
+    unit_t u;
+
+    p = player[0];
+    if (p < 1 || p > 7) {
+        return CONTINUE;
+    }
+
+    if (MomCityCurseTurns[p] > 0) {
+        MomCityCurseTurns[p] = MomCityCurseTurns[p] - 1;
+        if (MomCityCurseTurns[p] == 0) {
+            int_t ci;
+            int_t cn;
+            city_t fc;
+            cn = player[0].cities;
+            for (ci = 0; ci < cn; ci = ci + 1) {
+                GetCityByIndex(p, ci, fc);
+                if (fc.valid) {
+                    ModifyCityFood(fc, 0);
+                }
+            }
+        }
+    }
+
+    for (i = 0; i < MomNoVetCount; i = i + 1) {
+        if (MomNoVetUnits[i].valid && MomNoVetUnits[i].owner == p) {
+            UnsetVeteran(MomNoVetUnits[i]);
+        }
+    }
+
+    for (i = 0; i < 32; i = i + 1) {
+        if (MomStatCurseActive[i] == 1 && MomStatCurseOwner[i] == p) {
+            n = player[0].units;
+            if (n > 0) {
+                GetUnitByIndex(p, 0, u);
+                if (u.valid) {
+                    ModifyUnitStat(u, 0, MomStatCurseDelta[i]);
+                }
+            }
+            MomStatCurseActive[i] = 0;
+            MomStatCurseDelta[i] = 0;
+        }
+    }
+}

@@ -30,7 +30,7 @@ HandleEvent(BeginTurn) 'MomItemChargeClamp' post {
         n = player[0].units;
         for (i = 0; i < n; i = i + 1) {
             GetUnitByIndex(p, i, u);
-            if (u.valid && u.type == UnitDB(UNIT_WAND_FIREBALLS)) {
+            if (u.valid && (u.type == UnitDB(UNIT_WAND_FIREBALLS) || u.type == UnitDB(UNIT_SCROLL_FIREBALL) || u.type == UnitDB(UNIT_SCROLL_LIGHTNING))) {
                 curHP = u.hp;
                 rem = curHP - ((curHP / 10) * 10);
                 if (rem > 0) {
@@ -109,7 +109,51 @@ HandleEvent(BeginTurn) 'MomItemChargeClamp' post {
     }
 }
 
-// Auto-trigger offensive one-hit-wonder Potions/Scrolls and 3-charge Wands on combat start.
+// City-built vessel charge stacking: only 1 Wand/Scroll of each type per city;
+// first build starts at 1 charge (10 HP) and rebuilding the same item in a city
+// holding one adds +1 charge (+10 HP, up to MaxHP 30 = 3 charges) and removes the duplicate.
+HandleEvent(CreateUnit) 'MomItemBuildCharge' post {
+    unit_t createdUnit;
+    unit_t other;
+    location_t loc;
+    int_t sp;
+    int_t cnt;
+    int_t i;
+    int_t merged;
+    int_t curHP;
+
+    createdUnit = unit[0];
+    if (!createdUnit.valid) { return CONTINUE; }
+    if (createdUnit.type != UnitDB(UNIT_WAND_FIREBALLS)
+        && createdUnit.type != UnitDB(UNIT_SCROLL_FIREBALL)
+        && createdUnit.type != UnitDB(UNIT_SCROLL_LIGHTNING)) {
+        return CONTINUE;
+    }
+    sp = createdUnit.owner;
+    if (sp < 1 || sp > 30) { return CONTINUE; }
+
+    loc = createdUnit.location;
+    cnt = GetUnitsAtLocation(loc);
+    merged = 0;
+    for (i = 0; i < cnt && merged == 0; i = i + 1) {
+        GetUnitFromCell(loc, i, other);
+        if (other.valid && other != createdUnit && other.owner == sp && other.type == createdUnit.type) {
+            if (GetUnitHP(other) < GetUnitMaxHP(other)) {
+                HealUnit(other, 10);
+            }
+            KillUnit(createdUnit);
+            merged = 1;
+        }
+    }
+    if (merged == 0) {
+        curHP = GetUnitHP(createdUnit);
+        if (curHP > 10) {
+            DamageUnit(createdUnit, curHP - 10);
+        }
+    }
+}
+
+// Auto-trigger offensive one-hit-wonder Potions and N-charge Wands/Scrolls on combat start.
 HandleEvent(StartCombat) 'MomItemCombatEngage' pre {
     army_t atkArmy;
     location_t defLoc;
@@ -151,10 +195,18 @@ HandleEvent(StartCombat) 'MomItemCombatEngage' pre {
                         KillUnit(u);
                     } elseif (u.type == UnitDB(UNIT_SCROLL_FIREBALL)) {
                         DamageUnit(target, 20);
-                        KillUnit(u);
+                        if (GetUnitHP(u) <= 10) {
+                            KillUnit(u);
+                        } else {
+                            DamageUnit(u, 10);
+                        }
                     } elseif (u.type == UnitDB(UNIT_SCROLL_LIGHTNING)) {
                         DamageUnit(target, 30);
-                        KillUnit(u);
+                        if (GetUnitHP(u) <= 10) {
+                            KillUnit(u);
+                        } else {
+                            DamageUnit(u, 10);
+                        }
                     } elseif (u.type == UnitDB(UNIT_WAND_FIREBALLS)) {
                         DamageUnit(target, 12);
                         if (GetUnitHP(u) <= 10) {
@@ -195,10 +247,18 @@ HandleEvent(StartCombat) 'MomItemCombatEngage' pre {
                         KillUnit(u);
                     } elseif (u.type == UnitDB(UNIT_SCROLL_FIREBALL)) {
                         DamageUnit(target, 20);
-                        KillUnit(u);
+                        if (GetUnitHP(u) <= 10) {
+                            KillUnit(u);
+                        } else {
+                            DamageUnit(u, 10);
+                        }
                     } elseif (u.type == UnitDB(UNIT_SCROLL_LIGHTNING)) {
                         DamageUnit(target, 30);
-                        KillUnit(u);
+                        if (GetUnitHP(u) <= 10) {
+                            KillUnit(u);
+                        } else {
+                            DamageUnit(u, 10);
+                        }
                     } elseif (u.type == UnitDB(UNIT_WAND_FIREBALLS)) {
                         DamageUnit(target, 12);
                         if (GetUnitHP(u) <= 10) {

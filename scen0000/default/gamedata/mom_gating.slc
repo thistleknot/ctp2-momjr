@@ -27,7 +27,7 @@ int_f mod_CanPlayerHaveAdvance(int_t thePlayer, int_t theAdvance)
     cSphere = MomSphere[cOwner];
     if (cSphere < 1) { return 1; }
     // LIFE -- 6 block(s)
-    if (cSphere != 1) {
+    if (cSphere != 1 && cSphere != 2 && cSphere != 3) {
         if (theAdvance == AdvanceDB(ADVANCE_LIFE_MAGIC)
         || theAdvance == AdvanceDB(ADVANCE_LIFE_LORE)
         || theAdvance == AdvanceDB(ADVANCE_LIFE_ADEPT)
@@ -37,7 +37,7 @@ int_f mod_CanPlayerHaveAdvance(int_t thePlayer, int_t theAdvance)
         ) { return 0; }
     }
     // NATURE -- 6 block(s)
-    if (cSphere != 2) {
+    if (cSphere != 1 && cSphere != 2 && cSphere != 3 && cSphere != 5) {
         if (theAdvance == AdvanceDB(ADVANCE_NATURE_MAGIC)
         || theAdvance == AdvanceDB(ADVANCE_NATURE_LORE)
         || theAdvance == AdvanceDB(ADVANCE_NATURE_ADEPT)
@@ -47,7 +47,7 @@ int_f mod_CanPlayerHaveAdvance(int_t thePlayer, int_t theAdvance)
         ) { return 0; }
     }
     // SORCERY -- 6 block(s)
-    if (cSphere != 3) {
+    if (cSphere != 1 && cSphere != 2 && cSphere != 3) {
         if (theAdvance == AdvanceDB(ADVANCE_SORCERY)
         || theAdvance == AdvanceDB(ADVANCE_SORCEROUS_LORE)
         || theAdvance == AdvanceDB(ADVANCE_SORCERY_ADEPT)
@@ -67,7 +67,7 @@ int_f mod_CanPlayerHaveAdvance(int_t thePlayer, int_t theAdvance)
         ) { return 0; }
     }
     // CHAOS -- 6 block(s)
-    if (cSphere != 5) {
+    if (cSphere != 4 && cSphere != 5) {
         if (theAdvance == AdvanceDB(ADVANCE_CHAOS_MAGIC)
         || theAdvance == AdvanceDB(ADVANCE_CHAOS_LORE)
         || theAdvance == AdvanceDB(ADVANCE_CHAOS_ADEPT)
@@ -147,7 +147,7 @@ int_f mod_CanCityBuildUnit(city_t theCity, int_t theUnit)
         || theUnit == UnitDB(UNIT_HERO_RAKIR_THE_BEASTMASTER)
         || theUnit == UnitDB(UNIT_HERO_SHURI_THE_HUNTRESS)
         || theUnit == UnitDB(UNIT_MERFOLK)
-        || theUnit == UnitDB(UNIT_TREANT)
+            || theUnit == UnitDB(UNIT_TREANT)
         || theUnit == UnitDB(UNIT_WARBEARS)
         || theUnit == UnitDB(UNIT_WYVERN)
         ) { return 0; }
@@ -158,7 +158,7 @@ int_f mod_CanCityBuildUnit(city_t theCity, int_t theUnit)
         || theUnit == UnitDB(UNIT_APPRENTICE)
         || theUnit == UnitDB(UNIT_CRYSTAL_GOLEM)
         || theUnit == UnitDB(UNIT_DJINN)
-        || theUnit == UnitDB(UNIT_HERO_AERIE_THE_ILLUSIONIST)
+            || theUnit == UnitDB(UNIT_HERO_AERIE_THE_ILLUSIONIST)
         || theUnit == UnitDB(UNIT_HERO_AUREUS_THE_GOLDEN_ONE)
         || theUnit == UnitDB(UNIT_HERO_B_SHAN_THE_DERVISH)
         || theUnit == UnitDB(UNIT_HERO_FANG_THE_DRACONIAN)

@@ -1,0 +1,17 @@
+[preflight] windowed 800x600; actual client size will be checked before input
+Traceback (most recent call last):
+  File "H:\Program Files(x86)\Activision\Call To Power 2\Scenarios\mom\tools\uiwalk\uiwalk.py", line 1553, in <module>
+    sys.exit(main())
+  File "H:\Program Files(x86)\Activision\Call To Power 2\Scenarios\mom\tools\uiwalk\uiwalk.py", line 1537, in main
+    results = run_steps(game, inp, steps, run_dir, args.baseline, args.dry)
+  File "H:\Program Files(x86)\Activision\Call To Power 2\Scenarios\mom\tools\uiwalk\uiwalk.py", line 1399, in run_steps
+    wait_stable(game, step.get("ms", 5000))
+  File "H:\Program Files(x86)\Activision\Call To Power 2\Scenarios\mom\tools\uiwalk\uiwalk.py", line 1306, in wait_stable
+    prev = game.screenshot()
+  File "H:\Program Files(x86)\Activision\Call To Power 2\Scenarios\mom\tools\uiwalk\uiwalk.py", line 1158, in screenshot
+    hwnd = self.get_hwnd()
+  File "H:\Program Files(x86)\Activision\Call To Power 2\Scenarios\mom\tools\uiwalk\uiwalk.py", line 1108, in get_hwnd
+    self._assert_no_blocking_modal()
+  File "H:\Program Files(x86)\Activision\Call To Power 2\Scenarios\mom\tools\uiwalk\uiwalk.py", line 1097, in _assert_no_blocking_modal
+    raise RuntimeError(
+RuntimeError: game is blocked on a native modal dialog: ['Database Error: &Yes | &No | civilisation.txt:50: Expected string ID\n\nContinue?']. The engine's message pump is stopped, so every capture from here on would be a byte-identical stale frame. Common cause: --save names a save the engine cannot load (it defaults to 'uiwalk_start'); pass --save none for a menu-entry walk.

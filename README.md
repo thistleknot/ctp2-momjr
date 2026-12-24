@@ -10,12 +10,12 @@
 
 | Feature | Source / Provenance | Summary |
 |---|---|---|
-| **5-Sphere Color Wheel & Opposition** | `inspirations.md` (MtG + Enneagram contraposition) | `Life`, `Nature`, `Sorcery`, `Death`, `Chaos` with opposing-sphere immunity, `+30%` aura protection, and `20%` Chaos entropy resistance. |
-| **135 Spells & Standalone Spellbook UI** | Classic MoM + `MoMJR` (`mom_spells.slc`, `mom_msg.slc`) | Castable via the ornate **`SpellbookButton`** (bottom-left of the radial wheel, preserving `NationalManagementButton`) or the **`j`** hotkey (`MagicMenu`); requires `aui_Ldl::Reload` ([civctp2#522](https://github.com/civctp2/civctp2/pull/522)) for scenario `.ldl` loading. |
+| **5-Sphere Color Wheel & Asymmetrical Schools** | `inspirations.md` (MtG + Enneagram contraposition) | General empire/arcane tree + asymmetrical 2–3 spheres per school (`Life`/`Nature`/`Sorcery` Arcanus triad; `Death` + `Chaos`; `Chaos` + `Nature`) with opposing-sphere immunity, `+30%` aura protection, and `20%` Chaos entropy resistance. |
+| **Spells, Tech-Rung Unlocks & Standalone Spellbook UI** | Classic MoM + `MoMJR` (`mom_spells.slc`, `mom_msg.slc`, `Great_Library.txt`) | Deterministic tech-rung rarity unlocks (`Fire Bolt`, `Fireball`, `Lightning Bolt`, etc.) visible in Advance Great Library entries, castable via the ornate **`SpellbookButton`** (preserving `NationalManagementButton`) or **`j`** (`MagicMenu`); requires `aui_Ldl::Reload` ([civctp2#522](https://github.com/civctp2/civctp2/pull/522)). |
 | **Mana Economy, Upkeep & AI Magic** | Classic MoM + `MoMJR` (`mom_magic.slc`, `mom_ai_magic.slc`) | Fixed `200`-mana base pool (`250` with a discovered `Lamp`), city/node mana income, per-turn summon upkeep with weighted insolvency disband, and AI spellcasting. |
 | **Dual Maps & Abyss Campaign** | Classic MoM (Arcanus/Myrror) + `MoMJR` (`mom_abyss_*.slc`) | 5-stage Abyssal portal progression, 4 Abyss wardens (`2` Lich + `2` Vampire), dungeon tower encounters, and Dark Queen boss victory. |
 | **44 Heroes & Champions** | Classic MoM roster + `MoMJR` (`Units.txt`, `mom_abyss_heroes.slc`, `mom_gating.slc`) | `35` `UNIT_HERO_*` (`CantBuild`, sphere-gated, Abyss-summoned) + `9` wizard/champion units (`Ariel`, `Jafar`, `Rjak`, `Tauron`, `Serena`, `Freya`, `Alorra`, `Warrax`, `Malleus`), unified in dark-fantasy oil-painted portraits. |
-| **Reactive Combat Items & Vessels** | `MoMJR` original (`mom_items.slc`, `specs/items-and-vessels.md`) | Potions & Scrolls auto-trigger in combat (`Potion of Healing` only below 50% HP), `Wand of Fireballs` fires 3 charges across battles, and `Ring of Might` grants a persistent `+3/+3` stack aura. |
+| **Reactive Combat Items & Stored-Charge Vessels** | `MoMJR` original (`mom_items.slc`, `specs/items-and-vessels.md`) | Potions auto-trigger in combat (`Potion of Healing` only below 50% HP); Scrolls & Wands (`Fireball`, `Lightning`) store up to 3 charges (`1` per city build, stacking into a single vessel per city) and expire at 0; `Ring of Might` grants a persistent `+3/+3` stack aura; `Lamp` (`GU154.SPR`) scaled down on-map. |
 | **Fantasy Trade Goods** | `MoMJR` original (`goods.txt`, `gl_str.txt`) | Fantasy-themed strategic/trade resources (`Iron`, `Gold`, `Copper`, `Mithral`, `Adamantium`, `Pitch/Tar`, `Cotton`, etc.). |
 | **Unified Dark-Fantasy Art & Tilesets** | `MoMJR` ComfyUI pipeline (`192.168.3.17:8188`) | Few-shot style-normalized units, advances, buildings, wonders, governments, 26 Abyss tiles, and 11 custom Arcanus tiles (with uniform shallow coastal water and restored stock `WATER_SHALLOW` / `WATER_DEEP`). |
 
@@ -32,9 +32,9 @@ Every icon and tileset shown to players is compiled from `Scenarios/mom/scen0000
 | Buildings | 21 | 21 | 0 | 0 | 0 |
 | Wonders | 23 | 23 | 0 | 0 | 0 |
 | Governments | 4 | 4 | 0 | 0 | 0 |
-| Terrain | 23 | 0 | 23 | 0 | 3 |
-| Tile improvements | 23 | 0 | 23 | 0 | 2 |
-| Arcanus tileset | 25 | 11 | 14 | 0 | 0 |
+| Terrain | 23 | 23 | 0 | 0 | 3 |
+| Tile improvements | 23 | 23 | 0 | 0 | 2 |
+| Arcanus tileset | 25 | 12 | 13 | 0 | 0 |
 | Abyss tileset | 26 | 26 | 0 | 0 | 0 |
 
 ### Units

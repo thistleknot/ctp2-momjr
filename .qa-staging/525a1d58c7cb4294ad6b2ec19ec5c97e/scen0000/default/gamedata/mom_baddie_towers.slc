@@ -1,0 +1,320 @@
+// ===========================================================================
+// mom_baddie_towers.slc -- Non-civ baddie towers, patrols, and clearing rewards.
+// SPEC: docs/systems/baddie-towers.md
+// ===========================================================================
+
+int_t MomTowerInit;
+int_t MomTowerLastRound;
+int_t MomTowerLastPatrolRound;
+int_t MomTowerPatrolIdx;
+int_t MomTowerActive[4];
+int_t MomTowerType[4];
+int_t MomTowerX[4];
+int_t MomTowerY[4];
+int_t MomTowerEntrant[4];
+
+HandleEvent(BeginTurn) 'MomBaddieTowerTick' post {
+    int_t w;
+    int_t h;
+    int_t curRound;
+    int_t savedP;
+    int_t idx;
+    int_t attempt;
+    int_t rx;
+    int_t ry;
+    int_t siteOk;
+    int_t placed;
+    int_t p;
+    int_t ci;
+    int_t cCount;
+    int_t j;
+    int_t i;
+    int_t n;
+    int_t hasGuard;
+    int_t barbUnits;
+    int_t d;
+    int_t patIdx;
+    int_t spawned;
+    int_t rewardGold;
+    int_t rewardMana;
+    int_t vetDone;
+    city_t tmpCity;
+    unit_t u;
+    location_t tryLoc;
+    location_t towerLoc;
+    location_t spawnLoc;
+    location_t uLoc;
+
+    if (MomAbyssStage < 1 || MomAbyssWon == 1) {
+        return CONTINUE;
+    }
+
+    curRound = GetCurrentRound();
+    if (curRound == MomTowerLastRound && MomTowerInit == 1) {
+        return CONTINUE;
+    }
+    MomTowerLastRound = curRound;
+
+    w = GetMapWidth();
+    h = GetMapHeight();
+
+    if (MomTowerInit == 0) {
+        MomTowerInit = 1;
+        MomTowerLastPatrolRound = curRound - 2;
+        MomTowerPatrolIdx = 0;
+
+        for (idx = 0; idx < 4; idx = idx + 1) {
+            placed = 0;
+            for (attempt = 0; attempt < 40 && placed == 0; attempt = attempt + 1) {
+                rx = Random(w);
+                ry = Random(h);
+                MakeLocation(tryLoc, rx, ry);
+                if (!IsWater(tryLoc) && GetUnitsAtLocation(tryLoc) == 0) {
+                    siteOk = 1;
+                    savedP = player[0];
+                    for (p = 1; p <= 7 && siteOk == 1; p = p + 1) {
+                        if (IsPlayerAlive(p)) {
+                            player[0] = p;
+                            cCount = player[0].cities;
+                            for (ci = 0; ci < cCount && siteOk == 1; ci = ci + 1) {
+                                GetCityByIndex(p, ci, tmpCity);
+                                if (CityIsValid(tmpCity)) {
+                                    if (Distance(tryLoc, tmpCity.location) < 6) {
+                                        siteOk = 0;
+                                    }
+                                }
+                            }
+                        }
+                    }
+                    player[0] = savedP;
+
+                    for (j = 0; j < idx && siteOk == 1; j = j + 1) {
+                        MakeLocation(towerLoc, MomTowerX[j], MomTowerY[j]);
+                        if (Distance(tryLoc, towerLoc) < 6) {
+                            siteOk = 0;
+                        }
+                    }
+
+                    if (siteOk == 1) {
+                        MomTowerX[idx] = rx;
+                        MomTowerY[idx] = ry;
+                        placed = 1;
+                    }
+                }
+            }
+
+            if (placed == 0) {
+                if (idx == 0) {
+                    MomTowerX[idx] = w / 4;
+                    MomTowerY[idx] = h / 4;
+                } elseif (idx == 1) {
+                    MomTowerX[idx] = (w * 3) / 4;
+                    MomTowerY[idx] = h / 4;
+                } elseif (idx == 2) {
+                    MomTowerX[idx] = w / 4;
+                    MomTowerY[idx] = (h * 3) / 4;
+                } else {
+                    MomTowerX[idx] = (w * 3) / 4;
+                    MomTowerY[idx] = (h * 3) / 4;
+                }
+            }
+
+            MomTowerActive[idx] = 1;
+            MomTowerEntrant[idx] = 0;
+            if (idx == 0 || idx == 2) {
+                MomTowerType[idx] = 0;
+            } else {
+                MomTowerType[idx] = 1;
+            }
+
+            MakeLocation(towerLoc, MomTowerX[idx], MomTowerY[idx]);
+            if (MomTowerType[idx] == 0) {
+                CreateUnitFull(0, UnitDB(UNIT_DEATH_KNIGHT), towerLoc, 100);
+                CreateUnitFull(0, UnitDB(UNIT_SKELETONS), towerLoc, 100);
+            } else {
+                CreateUnitFull(0, UnitDB(UNIT_VAMPIRE), towerLoc, 100);
+                CreateUnitFull(0, UnitDB(UNIT_WRAITH), towerLoc, 100);
+            }
+        }
+        return CONTINUE;
+    }
+
+    // Check whether an approached tower's garrison was cleared.
+    for (idx = 0; idx < 4; idx = idx + 1) {
+        if (MomTowerActive[idx] == 1 && MomTowerEntrant[idx] >= 1 && MomTowerEntrant[idx] <= 7) {
+            hasGuard = 0;
+            savedP = player[0];
+            player[0] = 0;
+            n = player[0].units;
+            for (i = 0; i < n && hasGuard == 0; i = i + 1) {
+                GetUnitByIndex(0, i, u);
+                if (u.valid) {
+                    uLoc = u.location;
+                    if (uLoc.x == MomTowerX[idx] && uLoc.y == MomTowerY[idx]) {
+                        hasGuard = 1;
+                    }
+                }
+            }
+            player[0] = savedP;
+
+            if (hasGuard == 0) {
+                MomTowerActive[idx] = 0;
+                p = MomTowerEntrant[idx];
+                if (IsPlayerAlive(p)) {
+                    rewardGold = 125 + MomAbyssStage * 50;
+                    AddGold(p, rewardGold);
+                    rewardMana = 35 + MomAbyssStage * 15;
+                    if (MomMagicMax[p] > 0) {
+                        MomMagicCur[p] = MomMagicCur[p] + rewardMana;
+                        if (MomMagicCur[p] > MomMagicMax[p]) {
+                            MomMagicCur[p] = MomMagicMax[p];
+                        }
+                    }
+
+                    MakeLocation(towerLoc, MomTowerX[idx], MomTowerY[idx]);
+                    vetDone = 0;
+                    savedP = player[0];
+                    player[0] = p;
+                    n = player[0].units;
+                    for (i = 0; i < n && vetDone == 0; i = i + 1) {
+                        GetUnitByIndex(p, i, u);
+                        if (u.valid) {
+                            if (Distance(u.location, towerLoc) <= 2) {
+                                SetVeteran(u);
+                                vetDone = 1;
+                            }
+                        }
+                    }
+                    player[0] = savedP;
+
+                    if (p == g.player && IsHumanPlayer(p)) {
+                        Message(p, 'MomMsgAbyssDungeonCleared');
+                    }
+                }
+            }
+        }
+    }
+
+    // Periodic bounded patrols from active towers in Age 2+.
+    if (MomAbyssSealed == 1) {
+        return CONTINUE;
+    }
+    if (curRound - MomTowerLastPatrolRound < 4) {
+        return CONTINUE;
+    }
+
+    savedP = player[0];
+    player[0] = 0;
+    barbUnits = player[0].units;
+    player[0] = savedP;
+    if (barbUnits >= 24) {
+        return CONTINUE;
+    }
+
+    spawned = 0;
+    for (j = 0; j < 4 && spawned == 0; j = j + 1) {
+        patIdx = MomTowerPatrolIdx + j;
+        if (patIdx >= 4) {
+            patIdx = patIdx - 4;
+        }
+        if (MomTowerActive[patIdx] == 1) {
+            MomTowerLastPatrolRound = curRound;
+            MomTowerPatrolIdx = patIdx + 1;
+            if (MomTowerPatrolIdx >= 4) {
+                MomTowerPatrolIdx = 0;
+            }
+            MakeLocation(towerLoc, MomTowerX[patIdx], MomTowerY[patIdx]);
+            spawnLoc = towerLoc;
+            placed = 0;
+            for (d = 0; d < 8 && placed == 0; d = d + 1) {
+                if (GetNeighbor(towerLoc, d, tryLoc)) {
+                    if (!IsWater(tryLoc) && GetUnitsAtLocation(tryLoc) == 0) {
+                        spawnLoc = tryLoc;
+                        placed = 1;
+                    }
+                }
+            }
+            if (MomAbyssStage >= 2) {
+                CreateUnitFull(0, UnitDB(UNIT_WRAITH), spawnLoc, 100);
+            } else {
+                CreateUnitFull(0, UnitDB(UNIT_SKELETONS), spawnLoc, 100);
+            }
+            spawned = 1;
+        }
+    }
+}
+
+HandleEvent(MoveUnits) 'MomBaddieTowerRattle' post {
+    location_t loc;
+    location_t towerLoc;
+    location_t uLoc;
+    int_t p;
+    int_t idx;
+    int_t dist;
+    int_t savedP;
+    int_t n;
+    int_t i;
+    int_t hasGuard;
+    int_t rewardGold;
+    int_t rewardMana;
+    unit_t u;
+
+    if (MomTowerInit == 0 || MomAbyssWon == 1) {
+        return CONTINUE;
+    }
+    if (army[0].size <= 0) {
+        return CONTINUE;
+    }
+    p = army[0].owner;
+    if (p < 1 || p > 7) {
+        return CONTINUE;
+    }
+    loc = location[1];
+
+    for (idx = 0; idx < 4; idx = idx + 1) {
+        if (MomTowerActive[idx] == 1) {
+            MakeLocation(towerLoc, MomTowerX[idx], MomTowerY[idx]);
+            dist = Distance(loc, towerLoc);
+            if (dist <= 1) {
+                MomTowerEntrant[idx] = p;
+                if (loc.x == MomTowerX[idx] && loc.y == MomTowerY[idx]) {
+                    hasGuard = 0;
+                    savedP = player[0];
+                    player[0] = 0;
+                    n = player[0].units;
+                    for (i = 0; i < n && hasGuard == 0; i = i + 1) {
+                        GetUnitByIndex(0, i, u);
+                        if (u.valid) {
+                            uLoc = u.location;
+                            if (uLoc.x == MomTowerX[idx] && uLoc.y == MomTowerY[idx]) {
+                                hasGuard = 1;
+                            }
+                        }
+                    }
+                    player[0] = savedP;
+
+                    if (hasGuard == 0) {
+                        MomTowerActive[idx] = 0;
+                        rewardGold = 125 + MomAbyssStage * 50;
+                        AddGold(p, rewardGold);
+                        rewardMana = 35 + MomAbyssStage * 15;
+                        if (MomMagicMax[p] > 0) {
+                            MomMagicCur[p] = MomMagicCur[p] + rewardMana;
+                            if (MomMagicCur[p] > MomMagicMax[p]) {
+                                MomMagicCur[p] = MomMagicMax[p];
+                            }
+                        }
+                        if (GetUnitFromArmy(army[0], 0, u)) {
+                            if (u.valid) {
+                                SetVeteran(u);
+                            }
+                        }
+                        if (p == g.player && IsHumanPlayer(p)) {
+                            Message(p, 'MomMsgAbyssDungeonCleared');
+                        }
+                    }
+                }
+            }
+        }
+    }
+}

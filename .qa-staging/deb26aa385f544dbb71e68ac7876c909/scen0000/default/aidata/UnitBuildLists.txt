@@ -1,0 +1,235 @@
+#----------------------------------------------------------------------------
+#
+# MoM scenario override -- generator-owned.
+# Keep AI production on visible MoM units; do not inherit stock CTP2 lists.
+#
+#----------------------------------------------------------------------------
+
+# 22
+
+## 1 #########################################################
+UNIT_BUILD_LIST_AIR {
+  Unit UNIT_INFERNAL_DEVICE
+  Unit UNIT_AIR_ELEMENTAL
+  Unit UNIT_GARGOYLE
+  Unit UNIT_GRIFFIN
+  Unit UNIT_COCKATRICE
+  Unit UNIT_DEMON
+  Unit UNIT_UNDEAD_DRAGON
+  Unit UNIT_WYVERN
+  Unit UNIT_PEGASUS
+  Unit UNIT_AIRSHIP
+  Unit UNIT_DRACOLICH
+  Unit UNIT_DJINN
+  Unit UNIT_ARCHANGEL
+  Unit UNIT_STORM_DRAKE
+}
+
+## 2 #########################################################
+UNIT_BUILD_LIST_AIR_TRANSPORT {
+  Unit UNIT_AIRSHIP
+}
+
+## 3 #########################################################
+UNIT_BUILD_LIST_DEFENSE {
+  Unit UNIT_SPEARMEN
+  Unit UNIT_CENTAURS
+  Unit UNIT_CENTAUR_BOWMAN
+  Unit UNIT_SWORDSMEN
+  Unit UNIT_MINOTAUR_CROSSBOW
+  Unit UNIT_MINOTAUR_WARRIOR
+  Unit UNIT_DARK_DWARF_CROSSBOW
+  Unit UNIT_DWARF_CROSSBOW
+  Unit UNIT_GOBLIN
+  Unit UNIT_SKELETONS
+  Unit UNIT_PHANTOM_WARRIORS
+  Unit UNIT_GUARDIAN_SPIRIT
+  Unit UNIT_ZOMBIES
+  Unit UNIT_ORC
+  Unit UNIT_WARBEARS
+  Unit UNIT_CARAVAN
+  Unit UNIT_MINION
+  Unit UNIT_APPRENTICE
+  Unit UNIT_PRIEST
+  Unit UNIT_ELVEN_ARCHERS
+  Unit UNIT_MAGE
+  Unit UNIT_KNIGHTS
+  Unit UNIT_WAR_MAGE
+  Unit UNIT_CATAPULT
+  Unit UNIT_ARCH_MAGE
+  Unit UNIT_WAR_TROLL
+  Unit UNIT_WAR_MAMMOTH
+  Unit UNIT_WARLOCK
+  Unit UNIT_CRUSADER
+  Unit UNIT_DRUID
+  Unit UNIT_TREANT
+  Unit UNIT_HELL_HOUNDS
+  Unit UNIT_DARK_DWARF_WARRIOR
+  Unit UNIT_DWARF_WARRIOR
+  Unit UNIT_UNICORN
+  Unit UNIT_WRAITH
+  Unit UNIT_CRYSTAL_GOLEM
+  Unit UNIT_VAMPIRE
+  Unit UNIT_OGRE
+  Unit UNIT_TEMPLAR
+  Unit UNIT_TROLL
+  Unit UNIT_SALAMANDER
+  Unit UNIT_BONE_GOLEM
+  Unit UNIT_PALADINS
+  Unit UNIT_BEHEMOTH
+  Unit UNIT_EFREET
+  Unit UNIT_STORM_GIANT
+  Unit UNIT_DARK_DWARF_RUNESMITH
+  Unit UNIT_DWARF_RUNESMITH
+  Unit UNIT_IRON_GOLEM
+  Unit UNIT_LICH
+  Unit UNIT_HYDRA
+  Unit UNIT_GREAT_WYRM
+  Unit UNIT_STEAM_CANNON
+}
+
+## 4 #########################################################
+UNIT_BUILD_LIST_FREIGHT {
+  Unit UNIT_CARAVAN
+}
+
+## 5 #########################################################
+UNIT_BUILD_LIST_LAND_SETTLER {
+  Unit UNIT_PEASANTS
+}
+
+## 6 #########################################################
+UNIT_BUILD_LIST_NAVAL_SPECIAL {
+  Unit UNIT_GALLEY
+  Unit UNIT_WARSHIP
+}
+
+## 7 #########################################################
+UNIT_BUILD_LIST_OFFENSE {
+  Unit UNIT_SPEARMEN
+  Unit UNIT_CENTAURS
+  Unit UNIT_CENTAUR_BOWMAN
+  Unit UNIT_SWORDSMEN
+  Unit UNIT_MINOTAUR_CROSSBOW
+  Unit UNIT_MINOTAUR_WARRIOR
+  Unit UNIT_DARK_DWARF_CROSSBOW
+  Unit UNIT_DWARF_CROSSBOW
+  Unit UNIT_GOBLIN
+  Unit UNIT_SKELETONS
+  Unit UNIT_PHANTOM_WARRIORS
+  Unit UNIT_GUARDIAN_SPIRIT
+  Unit UNIT_ZOMBIES
+  Unit UNIT_ORC
+  Unit UNIT_WARBEARS
+  Unit UNIT_CARAVAN
+  Unit UNIT_MINION
+  Unit UNIT_APPRENTICE
+  Unit UNIT_PRIEST
+  Unit UNIT_ELVEN_ARCHERS
+  Unit UNIT_MAGE
+  Unit UNIT_KNIGHTS
+  Unit UNIT_WAR_MAGE
+  Unit UNIT_CATAPULT
+  Unit UNIT_ARCH_MAGE
+  Unit UNIT_WAR_TROLL
+  Unit UNIT_WAR_MAMMOTH
+  Unit UNIT_WARLOCK
+  Unit UNIT_CRUSADER
+  Unit UNIT_DRUID
+  Unit UNIT_TREANT
+  Unit UNIT_HELL_HOUNDS
+  Unit UNIT_DARK_DWARF_WARRIOR
+  Unit UNIT_DWARF_WARRIOR
+  Unit UNIT_UNICORN
+  Unit UNIT_WRAITH
+  Unit UNIT_CRYSTAL_GOLEM
+  Unit UNIT_VAMPIRE
+  Unit UNIT_OGRE
+  Unit UNIT_TEMPLAR
+  Unit UNIT_TROLL
+  Unit UNIT_SALAMANDER
+  Unit UNIT_BONE_GOLEM
+  Unit UNIT_PALADINS
+  Unit UNIT_BEHEMOTH
+  Unit UNIT_EFREET
+  Unit UNIT_STORM_GIANT
+  Unit UNIT_DARK_DWARF_RUNESMITH
+  Unit UNIT_DWARF_RUNESMITH
+  Unit UNIT_IRON_GOLEM
+  Unit UNIT_LICH
+  Unit UNIT_HYDRA
+  Unit UNIT_GREAT_WYRM
+  Unit UNIT_STEAM_CANNON
+}
+
+## 8 #########################################################
+UNIT_BUILD_LIST_RANGED {
+  Unit UNIT_MAGE
+  Unit UNIT_CATAPULT
+  Unit UNIT_WARLOCK
+  Unit UNIT_INFERNAL_DEVICE
+  Unit UNIT_STEAM_CANNON
+}
+
+## 9 #########################################################
+UNIT_BUILD_LIST_SEA {
+  Unit UNIT_GALLEY
+  Unit UNIT_MERFOLK
+  Unit UNIT_WARSHIP
+}
+
+## 10 #########################################################
+UNIT_BUILD_LIST_SEA_SETTLER {
+}
+
+## 11 #########################################################
+UNIT_BUILD_LIST_SEA_TRANSPORT {
+  Unit UNIT_GALLEY
+  Unit UNIT_WARSHIP
+}
+
+## 12 #########################################################
+UNIT_BUILD_LIST_SPECIAL_ANTISLAVERY {
+}
+
+## 13 #########################################################
+UNIT_BUILD_LIST_SPECIAL_DIPLOMACY {
+}
+
+## 14 #########################################################
+UNIT_BUILD_LIST_SPECIAL_DIPLOMATIC {
+}
+
+## 15 #########################################################
+UNIT_BUILD_LIST_SPECIAL_ECONOMIC {
+}
+
+## 16 #########################################################
+UNIT_BUILD_LIST_SPECIAL_ECOTOPIAN {
+}
+
+## 17 #########################################################
+UNIT_BUILD_LIST_SPECIAL_MILITARIST {
+}
+
+## 18 #########################################################
+UNIT_BUILD_LIST_SPECIAL_MISSIONARY {
+}
+
+## 19 #########################################################
+UNIT_BUILD_LIST_SPECIAL_NUCLEAR {
+}
+
+## 20 #########################################################
+UNIT_BUILD_LIST_SPECIAL_SCIENTIST {
+}
+
+## 21 #########################################################
+UNIT_BUILD_LIST_SPECIAL_SLAVERY {
+}
+
+## 22 #########################################################
+UNIT_BUILD_LIST_SPECIAL_SPY {
+}
+
+### ALL UNITS DONE ###

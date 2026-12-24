@@ -1,0 +1,81 @@
+// ===========================================================================
+// mom_abyss_wardens.slc -- 4 Abyss warden sites (2 Lich, 2 Vampire) & waves.
+// SPEC: specs/abyss-use-cases.md (SUC-ABY-07, SUC-ABY-13, D3, D26).
+// ===========================================================================
+
+int_t MomWardenInit;
+int_t MomWardenAlive[4];
+int_t MomWardenX[4];
+int_t MomWardenY[4];
+int_t MomWardensDeadCount;
+int_t MomWardenSpawnedTurn[4];
+
+HandleEvent(BeginTurn) 'MomAbyssWardenTick' post {
+    int_t w;
+    int_t h;
+    int_t idx;
+    int_t waveCount;
+    int_t k;
+    location_t siteLoc;
+    location_t portalLoc;
+
+    if (player[0] != 1 || MomAbyssStage < 1) {
+        return CONTINUE;
+    }
+
+    w = GetMapWidth();
+    h = GetMapHeight();
+    MakeLocation(portalLoc, MomAbyssPortalX, MomAbyssPortalY);
+
+    if (MomWardenInit == 0) {
+        MomWardenInit = 1;
+        MomWardenX[0] = w / 4;
+        MomWardenY[0] = h / 4;
+        MomWardenX[1] = (w * 3) / 4;
+        MomWardenY[1] = h / 4;
+        MomWardenX[2] = w / 4;
+        MomWardenY[2] = (h * 3) / 4;
+        MomWardenX[3] = (w * 3) / 4;
+        MomWardenY[3] = (h * 3) / 4;
+
+        for (idx = 0; idx < 4; idx = idx + 1) {
+            MomWardenAlive[idx] = 1;
+            MomWardenSpawnedTurn[idx] = 0;
+            MakeLocation(siteLoc, MomWardenX[idx], MomWardenY[idx]);
+            if (idx < 2) {
+                CreateUnitFull(0, UnitDB(UNIT_LICH), siteLoc, 100);
+            } else {
+                CreateUnitFull(0, UnitDB(UNIT_VAMPIRE), siteLoc, 100);
+            }
+        }
+    }
+
+    if (MomAbyssSealed == 1) {
+        return CONTINUE;
+    }
+
+    // SUC-ABY-13 owns spawns at stage 1 (discovery); SUC-ABY-07 owns stage >= 2.
+    waveCount = 1;
+    if (MomAbyssStage >= 2) { waveCount = 2; }
+    if (MomAbyssStage >= 3) { waveCount = 3; }
+
+    for (idx = 0; idx < 4; idx = idx + 1) {
+        if (MomWardenAlive[idx] == 1 && MomWardenSpawnedTurn[idx] == 0) {
+            MomWardenSpawnedTurn[idx] = 1;
+            MakeLocation(siteLoc, MomWardenX[idx], MomWardenY[idx]);
+            for (k = 0; k < waveCount; k = k + 1) {
+                if (MomAbyssStage == 1) {
+                    CreateUnitFull(0, UnitDB(UNIT_SKELETONS), siteLoc, 100);
+                } elseif (MomAbyssStage == 2) {
+                    CreateUnitFull(0, UnitDB(UNIT_MINOTAUR_WARRIOR), siteLoc, 100);
+                } else {
+                    CreateUnitFull(0, UnitDB(UNIT_DROW), siteLoc, 100);
+                }
+            }
+        }
+    }
+
+    for (idx = 0; idx < 4; idx = idx + 1) {
+        MomWardenSpawnedTurn[idx] = 0;
+    }
+}
