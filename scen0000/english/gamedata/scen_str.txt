@@ -20,7 +20,7 @@ MOM_MSG_BLESS_CHAOS		"Chaos magic floods your coffers with an unpredictable wind
 MOM_MSG_MAGIC_POWER		"Magic Power: {MomMagicCurDisp} / {MomMagicMaxDisp}  (+{MomMagicGenDisp} per turn)"
 
 # Interactive magic menu (hotkey 'j' -> keypress.cpp hook -> SLIC segment 'MagicMenu')
-MOM_MSG_MAGIC_MENU		"<g:MOM_SLIC_SPELLBOOK.tga>MAGIC STATUS  (Mana {MomMagicCurDisp}/{MomMagicMaxDisp}, Net {MomNetDisp}/t)\nRung {MomRungDisp}/5 | Spell Rarity {MomSpellRarityDisp}/4 | Summon {MomSummonCostDisp} | Prep {MomPrepDisp}t\nArtifacts: Rings {MomRingCountDisp} | Wands {MomWandCountDisp}/2 | Scrolls {MomScrollCountDisp}/3 | Potions {MomPotionCountDisp}/5"
+MOM_MSG_MAGIC_MENU		"MAGIC STATUS  (Mana {MomMagicCurDisp}/{MomMagicMaxDisp}, Net {MomNetDisp}/t)\nRung {MomRungDisp}/5 | Spell Rarity {MomSpellRarityDisp}/4 | Summon {MomSummonCostDisp} | Prep {MomPrepDisp}t\nArtifacts: Rings {MomRingCountDisp} | Wands {MomWandCountDisp}/2 | Scrolls {MomScrollCountDisp}/3 | Potions {MomPotionCountDisp}/5\n<g:MOM_SLIC_SPELLBOOK.tga>"
 # The 'Preparing' line REPLACED the standing "upkeep is charged per creature, by its
 # rung" note rather than being added under it, for the fixed-height reason below --
 # the rate is still discoverable from the Income/upkeep arithmetic on the line above.
