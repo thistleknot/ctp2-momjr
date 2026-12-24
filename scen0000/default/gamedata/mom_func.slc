@@ -553,6 +553,11 @@ int_t MomRingBuffDef[16];
 int_t MomRingBuffHP[16];
 int_t MomRingSaveUsed[16];
 int_t MomRingScrollSaveUsed[16];
+int_t MomSpellRarityDisp;
+int_t MomRingCountDisp;
+int_t MomWandCountDisp;
+int_t MomScrollCountDisp;
+int_t MomPotionCountDisp;
 
 int_f MomIsHero(unit_t u)
 {

@@ -337,6 +337,11 @@ HandleEvent(BeginTurn) 'MomMagicPoolTick' post {
             // price is worse than one that quotes none. Same expression as the
             // click gate and the AI gate: 45 + 30*ladder rung.
             MomSummonCostDisp = ((45 + 30 * MomSphereRung[p]) * MomSummonCivPct[p]) / 100;
+            MomSpellRarityDisp = MomSpellHandRarity[p] + 1;
+            MomRingCountDisp = UnitCount(p, UnitDB(UNIT_RING_MIGHT));
+            MomWandCountDisp = UnitCount(p, UnitDB(UNIT_WAND_FIREBALLS));
+            MomScrollCountDisp = UnitCount(p, UnitDB(UNIT_SCROLL_FIREBALL)) + UnitCount(p, UnitDB(UNIT_SCROLL_LIGHTNING));
+            MomPotionCountDisp = UnitCount(p, UnitDB(UNIT_POTION_HEALING));
         }
 
         // Periodic popup every 10 rounds: REMOVED 2026-07-25, redundant and harmful.
