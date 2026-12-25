@@ -163,8 +163,17 @@ HandleEvent(BeginTurn) 'MomBaddieTowerTick' post {
                 p = MomTowerEntrant[idx];
                 if (IsPlayerAlive(p)) {
                     rewardGold = 125 + MomAbyssStage * 50;
-                    AddGold(p, rewardGold);
                     rewardMana = 35 + MomAbyssStage * 15;
+                    if (MomTowerTorchBonus[idx] == 1) {
+                        rewardGold = rewardGold + (rewardGold / 4);
+                        rewardMana = rewardMana + (rewardMana / 4);
+                        MomTowerTorchBonus[idx] = 0;
+                    }
+                    AddGold(p, rewardGold);
+                    MomFame[p] = MomFame[p] + 3;
+                    MomAbyssPressure = MomAbyssPressure - 10;
+                    if (MomAbyssPressure < 0) { MomAbyssPressure = 0; }
+                    MomDrawCardForPlayer(p);
                     if (MomMagicMax[p] > 0) {
                         MomMagicCur[p] = MomMagicCur[p] + rewardMana;
                         if (MomMagicCur[p] > MomMagicMax[p]) {
@@ -322,6 +331,9 @@ HandleEvent(MoveUnits) 'MomBaddieTowerRattle' post {
                         }
                         AddGold(p, rewardGold);
                         MomFame[p] = MomFame[p] + 3;
+                        MomAbyssPressure = MomAbyssPressure - 10;
+                        if (MomAbyssPressure < 0) { MomAbyssPressure = 0; }
+                        MomDrawCardForPlayer(p);
                         if (MomMagicMax[p] > 0) {
                             MomMagicCur[p] = MomMagicCur[p] + rewardMana;
                             if (MomMagicCur[p] > MomMagicMax[p]) {

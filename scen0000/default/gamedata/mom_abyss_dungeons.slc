@@ -10,6 +10,9 @@ int_t MomDungeonEntrant[4];
 int_t MomDungeonX[4];
 int_t MomDungeonY[4];
 int_t MomDungeonTorchBonus[4];
+int_t MomPendDungeonIdx;
+int_t MomPendDungeonHasTorch;
+unit_t MomPendDungeonTorchUnit;
 
 HandleEvent(BeginTurn) 'MomAbyssDungeonInit' post {
     int_t w;
@@ -83,6 +86,9 @@ HandleEvent(BeginTurn) 'MomAbyssDungeonInit' post {
                     }
                     AddGold(p, rewardGold);
                     MomFame[p] = MomFame[p] + 2;
+                    MomAbyssPressure = MomAbyssPressure - 10;
+                    if (MomAbyssPressure < 0) { MomAbyssPressure = 0; }
+                    MomDrawCardForPlayer(p);
                     PrintText(ID_MOM_MSG_ABYSS_DUNGEON_CLEARED);
                     if (p == g.player) {
                         Message(p, 'MomMsgAbyssDungeonCleared');
@@ -122,23 +128,140 @@ HandleEvent(MoveUnits) 'MomAbyssDungeonEntry' post {
     }
     for (idx = 0; idx < 4; idx = idx + 1) {
         if (MomDungeonActive[idx] == 1 && loc.x == MomDungeonX[idx] && loc.y == MomDungeonY[idx]) {
-            MomDungeonActive[idx] = 2;
-            MomDungeonEntrant[idx] = p;
-            if (hasTorch == 1) {
-                MomDungeonTorchBonus[idx] = 1;
-                if (torchUnit.valid) {
-                    KillUnit(torchUnit);
-                }
-            }
-            if (hasTorch == 1 && Random(100) < 50) {
-                // Expedition Torches reveal hidden passage: bypass guardian encounter
-            } elseif (MomAbyssStage >= 2) {
-                CreateUnitFull(0, UnitDB(UNIT_WRAITH), loc, 100);
+            if (IsHumanPlayer(p) && p == g.player) {
+                MomPendDungeonIdx = idx;
+                MomPendDungeonHasTorch = hasTorch;
+                MomPendDungeonTorchUnit = torchUnit;
+                Message(p, 'MomDungeonEncounter');
             } else {
-                CreateUnitFull(0, UnitDB(UNIT_SKELETONS), loc, 100);
+                MomDungeonActive[idx] = 2;
+                MomDungeonEntrant[idx] = p;
+                if (hasTorch == 1) {
+                    MomDungeonTorchBonus[idx] = 1;
+                    if (torchUnit.valid) {
+                        KillUnit(torchUnit);
+                    }
+                }
+                if (hasTorch == 1 && Random(100) < 50) {
+                    // Expedition Torches reveal hidden passage: bypass guardian encounter
+                } elseif (MomAbyssStage >= 2) {
+                    CreateUnitFull(0, UnitDB(UNIT_WRAITH), loc, 100);
+                } else {
+                    CreateUnitFull(0, UnitDB(UNIT_SKELETONS), loc, 100);
+                }
             }
         }
     }
+}
+
+alertbox 'MomDungeonEncounter' {
+    Show();
+    VerticalButtons();
+    UniformButtonWidth();
+    Text(ID_MOM_MSG_DUNGEON_ENCOUNTER);
+
+    Button(ID_BUTTON_CLOSE) {
+        Kill();
+    }
+
+    Button(ID_MOM_MSG_BTN_DUNG_FIGHT) {
+        int_t dIdxFight;
+        location_t dLocFight;
+        dIdxFight = MomPendDungeonIdx;
+        if (dIdxFight >= 0 && dIdxFight < 4 && MomDungeonActive[dIdxFight] == 1) {
+            MomDungeonActive[dIdxFight] = 2;
+            MomDungeonEntrant[dIdxFight] = g.player;
+            if (MomPendDungeonHasTorch == 1 && MomPendDungeonTorchUnit.valid) {
+                MomDungeonTorchBonus[dIdxFight] = 1;
+                KillUnit(MomPendDungeonTorchUnit);
+            }
+            MakeLocation(dLocFight, MomDungeonX[dIdxFight], MomDungeonY[dIdxFight]);
+            if (MomAbyssStage >= 2) {
+                CreateUnitFull(0, UnitDB(UNIT_WRAITH), dLocFight, 100);
+            } else {
+                CreateUnitFull(0, UnitDB(UNIT_SKELETONS), dLocFight, 100);
+            }
+        }
+        Kill();
+    }
+
+    Button(ID_MOM_MSG_BTN_DUNG_SEARCH) {
+        int_t dIdxSearch;
+        int_t sGold;
+        int_t trapRoll;
+        location_t dLocSearch;
+        dIdxSearch = MomPendDungeonIdx;
+        if (dIdxSearch >= 0 && dIdxSearch < 4 && MomDungeonActive[dIdxSearch] == 1) {
+            MakeLocation(dLocSearch, MomDungeonX[dIdxSearch], MomDungeonY[dIdxSearch]);
+            if (MomPendDungeonHasTorch == 1 && MomPendDungeonTorchUnit.valid) {
+                KillUnit(MomPendDungeonTorchUnit);
+                sGold = 100 + MomAbyssStage * 60;
+                AddGold(g.player, sGold);
+                MomMagicCur[g.player] = MomMagicCur[g.player] + 20;
+                if (MomMagicCur[g.player] > MomMagicMax[g.player]) { MomMagicCur[g.player] = MomMagicMax[g.player]; }
+                MomDrawCardForPlayer(g.player);
+                trapRoll = Random(100);
+                if (trapRoll < 25) {
+                    MomDungeonActive[dIdxSearch] = 2;
+                    MomDungeonEntrant[dIdxSearch] = g.player;
+                    CreateUnitFull(0, UnitDB(UNIT_SKELETONS), dLocSearch, 100);
+                    Message(g.player, 'MomMsgDungeonSearchTrap');
+                } else {
+                    MomDungeonActive[dIdxSearch] = 0;
+                    Message(g.player, 'MomMsgDungeonSearchOk');
+                }
+            } else {
+                trapRoll = Random(100);
+                if (trapRoll < 50) {
+                    MomDungeonActive[dIdxSearch] = 2;
+                    MomDungeonEntrant[dIdxSearch] = g.player;
+                    CreateUnitFull(0, UnitDB(UNIT_SKELETONS), dLocSearch, 100);
+                    Message(g.player, 'MomMsgDungeonSearchTrap');
+                } else {
+                    MomDungeonActive[dIdxSearch] = 0;
+                    sGold = 80 + MomAbyssStage * 50;
+                    AddGold(g.player, sGold);
+                    MomDrawCardForPlayer(g.player);
+                    Message(g.player, 'MomMsgDungeonSearchOk');
+                }
+            }
+        }
+        Kill();
+    }
+
+    Button(ID_MOM_MSG_BTN_DUNG_BYPASS) {
+        int_t dIdxBypass;
+        int_t bGold;
+        dIdxBypass = MomPendDungeonIdx;
+        if (dIdxBypass >= 0 && dIdxBypass < 4 && MomDungeonActive[dIdxBypass] == 1) {
+            MomDungeonActive[dIdxBypass] = 0;
+            bGold = 40 + MomAbyssStage * 20;
+            AddGold(g.player, bGold);
+            MomFame[g.player] = MomFame[g.player] + 1;
+            MomAbyssPressure = MomAbyssPressure - 5;
+            if (MomAbyssPressure < 0) { MomAbyssPressure = 0; }
+            Message(g.player, 'MomMsgDungeonBypassed');
+        }
+        Kill();
+    }
+}
+
+messagebox 'MomMsgDungeonSearchOk' {
+    Show();
+    Text(ID_MOM_MSG_DUNGEON_SEARCH_OK);
+    Button(ID_BUTTON_CLOSE) { Kill(); }
+}
+
+messagebox 'MomMsgDungeonSearchTrap' {
+    Show();
+    Text(ID_MOM_MSG_DUNGEON_SEARCH_TRAP);
+    Button(ID_BUTTON_CLOSE) { Kill(); }
+}
+
+messagebox 'MomMsgDungeonBypassed' {
+    Show();
+    Text(ID_MOM_MSG_DUNGEON_BYPASSED);
+    Button(ID_BUTTON_CLOSE) { Kill(); }
 }
 
 messagebox 'MomMsgAbyssDungeonCleared' {

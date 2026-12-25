@@ -4,7 +4,6 @@
 // ===========================================================================
 
 int_t MomAbyssStage;
-int_t MomAbyssPressure;
 int_t MomAbyssSealed;
 int_t MomAbyssSealCaster;
 int_t MomAbyssSealTurn;
@@ -31,6 +30,18 @@ HandleEvent(BeginTurn) 'MomAbyssStageTick' post {
     int_t prevStage;
     int_t step;
     int_t nextNight;
+    int_t ovCard;
+    int_t savedP;
+    int_t barbCnt;
+    int_t uCnt;
+    int_t ui;
+    int_t d;
+    int_t placed;
+    int_t hp;
+    city_t capC;
+    location_t spLoc;
+    location_t tryLoc;
+    unit_t ou;
 
     curRound = GetCurrentRound();
     if (curRound == MomAbyssLastRound && MomAbyssChaosDeathPeace == 1) {
@@ -95,6 +106,109 @@ HandleEvent(BeginTurn) 'MomAbyssStageTick' post {
         if (MomAbyssStage == 3) { Message(g.player, 'MomMsgAbyssOverrun'); }
         if (MomAbyssStage == 4) { Message(g.player, 'MomMsgAbyssBosses'); }
     }
+
+    // Dark Queen Overlord Threat Deck (triggers at 15, 30, 45... without resetting MomAbyssPressure)
+    if (MomAbyssSealed == 0 && MomAbyssStage >= 2) {
+        if (MomAbyssNextThreat == 0) {
+            MomAbyssNextThreat = 15;
+        }
+        if (MomAbyssPressure >= MomAbyssNextThreat) {
+            MomAbyssNextThreat = MomAbyssNextThreat + 15;
+            ovCard = 1 + Random(3);
+            for (p = 1; p <= 7; p = p + 1) {
+                if (IsPlayerAlive(p)) {
+                    if (MomPlayerHasHierophantWard[p] == 1) {
+                        MomPlayerHasHierophantWard[p] = 0;
+                        if (IsHumanPlayer(p) && p == g.player) {
+                            Message(p, 'MomOverlordWarded');
+                        }
+                    } else {
+                        if (ovCard == 1) {
+                            savedP = player[0];
+                            player[0] = 0;
+                            barbCnt = player[0].units;
+                            player[0] = p;
+                            if (barbCnt < 24 && player[0].cities > 0) {
+                                GetCityByIndex(p, 0, capC);
+                                if (CityIsValid(capC)) {
+                                    spLoc = capC.location;
+                                    placed = 0;
+                                    for (d = 0; d < 8 && placed == 0; d = d + 1) {
+                                        if (GetNeighbor(spLoc, d, tryLoc)) {
+                                            if (!IsWater(tryLoc) && GetUnitsAtLocation(tryLoc) == 0) {
+                                                spLoc = tryLoc;
+                                                placed = 1;
+                                            }
+                                        }
+                                    }
+                                    if (placed == 1) {
+                                        if (MomAbyssStage >= 3) {
+                                            CreateUnitFull(0, UnitDB(UNIT_WRAITH), spLoc, 100);
+                                        } else {
+                                            CreateUnitFull(0, UnitDB(UNIT_SKELETONS), spLoc, 100);
+                                        }
+                                    }
+                                }
+                            }
+                            player[0] = savedP;
+                            if (IsHumanPlayer(p) && p == g.player) { Message(p, 'MomOverlordWandering'); }
+                        } elseif (ovCard == 2) {
+                            if (MomSphere[p] != 4) {
+                                savedP = player[0];
+                                player[0] = p;
+                                uCnt = player[0].units;
+                                placed = 0;
+                                for (ui = 0; ui < uCnt && placed == 0; ui = ui + 1) {
+                                    GetUnitByIndex(p, ui, ou);
+                                    if (ou.valid) {
+                                        hp = GetUnitHP(ou);
+                                        if (hp > 15) {
+                                            DamageUnit(ou, 12);
+                                            placed = 1;
+                                        }
+                                    }
+                                }
+                                player[0] = savedP;
+                                if (placed == 0) { AddGold(p, -20); }
+                            }
+                            if (IsHumanPlayer(p) && p == g.player) { Message(p, 'MomOverlordAmbush'); }
+                        } else {
+                            if (MomSphere[p] != 4) {
+                                MomMagicCur[p] = MomMagicCur[p] - 30;
+                                if (MomMagicCur[p] < 0) { MomMagicCur[p] = 0; }
+                                if (p == g.player) { MomMagicCurDisp = MomMagicCur[p]; }
+                            }
+                            if (IsHumanPlayer(p) && p == g.player) { Message(p, 'MomOverlordDrain'); }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+messagebox 'MomOverlordWandering' {
+    Show();
+    Text(ID_MOM_MSG_OVERLORD_WANDERING);
+    Button(ID_BUTTON_CLOSE) { Kill(); }
+}
+
+messagebox 'MomOverlordAmbush' {
+    Show();
+    Text(ID_MOM_MSG_OVERLORD_AMBUSH);
+    Button(ID_BUTTON_CLOSE) { Kill(); }
+}
+
+messagebox 'MomOverlordDrain' {
+    Show();
+    Text(ID_MOM_MSG_OVERLORD_DRAIN);
+    Button(ID_BUTTON_CLOSE) { Kill(); }
+}
+
+messagebox 'MomOverlordWarded' {
+    Show();
+    Text(ID_MOM_MSG_OVERLORD_WARDED);
+    Button(ID_BUTTON_CLOSE) { Kill(); }
 }
 
 messagebox 'MomMsgAbyssDiscovery' {
