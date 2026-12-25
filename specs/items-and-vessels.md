@@ -1,5 +1,5 @@
 ---
-description: 'Craftable items and discovered vessels (Lamps, Potions, Rings, Wands, Scrolls): domain partitioning, non-healing HP as charges, CantBeAttacked stack deployment, and vertical J-menu access.'
+description: 'Craftable items and discovered vessels (Lamps, Potions, Rings, Wands, Scrolls): pre-derived Sphere-gated roster, upfront Mana build costs, non-healing HP as charges, CantBeAttacked stack deployment, and vertical J-menu access.'
 ---
 
 ***definitions***
@@ -9,32 +9,50 @@ description: 'Craftable items and discovered vessels (Lamps, Potions, Rings, Wan
 - :Consumable: is a 1-use :Vessel: (`MaxHP 10`) destroyed on activation (`KillUnit`).
 - :MultiCharge: is a multi-use :Vessel: (`MaxHP 30` = 3 charges) that loses `10` HP per use and is destroyed when HP reaches `0`.
 - :Lamp: is a discovered wildcard-wish :Vessel: (`UNIT_LAMP`). Never city-buildable; grants `3` minor wishes chosen at use time, then expires.
-- :Scroll: is a city-built :Consumable: :Vessel: (`MaxHP 10`, `1` charge, global cap `3` units) storing a single researched spell (*Lightning*, *Fireball*), usable by any unit in combat before vanishing, and lootable on conquest.
-- :Wand: is a city-built :MultiCharge: offensive :Vessel: (`MaxHP 30`, up to `3` charges, global cap `2` units), usable only by Wizards and Spellcasting Heroes (`MomIsSpellcaster`), and lootable on conquest.
-- :Potion: is a city-built :Consumable: tactical healing :Vessel: (`MaxHP 10`, global cap `5` units), usable by any unit in combat (`RunCombat` below 50% HP), and lootable on conquest.
-- :Ring: is a Highlander :MultiCharge: :Vessel: (`UNIT_RING_MIGHT`, `MaxHP 30`, up to `3` charges, `1` buildable per civ, originating-sphere tracked), usable only by Heroes (`MomIsHero`); Rings stack (`+3/+3` per Ring at `10` mana + `1` charge per combat) and transfer to the victor on conquest.
+- :Potion: is a city-built universal :Consumable: alchemical :Vessel: (`MaxHP 10`, global cap `5` total across all potions, `10` Mana on build), activated via `'j'` -> `Potions` for a 1-turn stack buff (or reactive `<50%` HP heal / `StartCombat` Acid splash), and lootable on conquest.
+- :Scroll: is a city-built Sphere-gated :Consumable: :Vessel: (`MaxHP 10`, `1` charge, global cap `5` units, `25` Mana on build, `5` per Sphere = `25` total), usable by any unit in combat before vanishing (Sorcery Ring can save 1/combat), and lootable on conquest.
+- :Wand: is a city-built Sphere-gated :MultiCharge: offensive :Vessel: (`MaxHP 30`, up to `3` charges, global cap `2` units, `35` Mana per charge on build, `3` per Sphere = `15` total), usable only by Wizards and Spellcasting Heroes (`MomIsSpellcaster`), and lootable on conquest.
+- :Ring: is a Highlander :MultiCharge: :Vessel: (`UNIT_RING_MIGHT`, `MaxHP 30`, up to `3` charges, `1` buildable per Age tier per civ, `40` Mana per charge on build + `10` Mana/combat, originating-sphere tracked), usable only by Heroes (`MomIsHero`); Rings stack and transfer to the victor on conquest.
 
 ***requirements***
 
-**Magic SHALL be partitioned across four distinct lanes:**
+**Magic SHALL be partitioned across five distinct lanes (no wildcard Scrolls/Wands — on-the-fly spell flexibility belongs exclusively to Mana Stones):**
 
-| Lane | Source | Choice Timing | Uses | Portable |
-|---|---|---|---|---|
-| **Cast Spells** (`J` menu) | Live mana pool + sphere | At cast time | Unlimited (mana-gated) | Global |
-| **Lamps** | Rare Goody Hut / freed Efreet (`CantBuild`) | At wish time (`Riches`, `Power`, `Servant`) | 3 wishes (`MaxHP 30`), expires | Anchored (`MaxMovePoints 0`) |
-| **Scrolls** | City-built (Shields + Mana), global cap `3` | Researched spell at build time (*Lightning*, *Fireball*) | Up to 3 charges (`MaxHP 30`, +1/build), expires at 0 | Borne (`CantBeAttacked`) |
-| **Wands** | City-built (Shields + Mana), global cap `2` | Researched spell (*Fireballs*) | Up to 3 charges (`MaxHP 30`, +1/build), expires at 0 | Borne (`CantBeAttacked`) |
-| **Potions** | City-built (Shields + Mana), global cap `5` | Fixed (*Potion of Healing*) | 1 use (`MaxHP 10`), expires on trigger | Borne (`CantBeAttacked`) |
-| **Rings** | City-built (Shields + Mana), global cap `1` | Fixed type (*Ring of Might*) | Up to 3 charges (`MaxHP 30`, +1/build), `10` mana + `1` charge/combat, expires at 0 | Borne (`CantBeAttacked`) |
+| Lane | Source | Choice Timing | Uses | Upfront Mana Cost | Global Cap | Portable |
+|---|---|---|---|---|---|---|
+| **Cast Spells** (`J` menu) | Live mana pool + Mana Stones | At cast time (wildcard) | Unlimited (mana-gated) | Per spell | — | Global |
+| **Lamps** | Rare Goody Hut / freed Efreet (`CantBuild`) | At wish time (`Riches`, `Power`, `Servant`) | 3 wishes (`MaxHP 30`), expires | `0` | — | Anchored (`MaxMovePoints 0`) |
+| **Potions** (`6` universal) | City-built (Shields + Mana) | Pre-derived color-coded vial | 1 use (`MaxHP 10`) | `10` Mana | `5` total | Borne (`CantBeAttacked`) |
+| **Scrolls** (`25` = `5`/Sphere) | City-built (Shields + Mana, `CivilisationOnly`) | Pre-derived Sphere spell | 1 use (`MaxHP 10`) | `25` Mana | `5` total | Borne (`CantBeAttacked`) |
+| **Wands** (`15` = `3`/Sphere) | City-built (Shields + Mana, `CivilisationOnly`) | Pre-derived Sphere bolt | Up to 3 charges (`MaxHP 30`, +1/build) | `35` Mana/charge | `2` total | Borne (`CantBeAttacked`) |
+| **Rings** (`1` type, 5 Age tiers) | City-built (Shields + Mana) | Fixed (*Ring of Might*, Sphere-tiered) | Up to 3 charges (`MaxHP 30`, +1/build) | `40` Mana/charge (+`10`/combat) | `1`/Age | Borne (`CantBeAttacked`) |
+
+**Universal Potions (`6` units, activated via `'j'` -> `Potions` 2-page menu for 1-turn buffs):**
+- `UNIT_POTION_HEALING` (`ADVANCE_POTTERY`, **Blue**): Heal stack `+15 HP` (also reactive `<50% HP` in `RunCombat`).
+- `UNIT_POTION_POISON` (internal ID kept for save compat; displayed as **Potion of Acid**, `ADVANCE_ALCHEMY`, **Yellowish**): `15` corrosive splash dmg in `StartCombat` or enemy `-2` Defense on activation.
+- `UNIT_POTION_STRENGTH` (`ADVANCE_ALCHEMY`, **Red**): `+2` Attack to stacked allies for 1 turn.
+- `UNIT_POTION_SPEED` (`ADVANCE_ALCHEMY`, **Bright Orange**): `+1` Movement (`+100` MP) to stacked allies for 1 turn.
+- `UNIT_POTION_IRON_SKIN` (`ADVANCE_ALCHEMY`, **Silver**): `+2` Defense to stacked allies for 1 turn.
+- `UNIT_POTION_MANA_SURGE` (`ADVANCE_ALCHEMY`, **Violet**): Instant `+30` Mana to `MomMagicCur[p]`.
+*(Expedition Torches `UNIT_POTION_TORCH` remains dungeon/Abyss gear; `UNIT_POTION_GREEK_FIRE` remains build-blocked for save compatibility.)*
+
+**Sphere-Gated Scrolls (`25` total = `5` per Sphere, `1` charge, any unit, `25` Mana):**
+- **Life:** `STAR_FIRES` (`LIFE_MAGIC`), `BLESS` (`LIFE_MAGIC`), `DISPEL_EVIL` (`LIFE_LORE`), `HEROISM` (`LIFE_LORE`), `LIONHEART` (`LIFE_ADEPT`).
+- **Nature:** `WEB` (`NATURE_MAGIC`), `EARTH_TO_MUD` (`NATURE_MAGIC`), `ICE_BOLT` (`NATURE_LORE`), `CRACKS_CALL` (`NATURE_LORE`), `PETRIFY` (`NATURE_ADEPT`).
+- **Sorcery:** `CONFUSION` (`SORCERY`), `VERTIGO` (`SORCERY`), `PSIONIC_BLAST` (`SORCEROUS_LORE`), `LIGHTNING` (`SORCEROUS_LORE`), `BANISH` (`SORCERY_ADEPT`).
+- **Death:** `WEAKNESS` (`DEATH_MAGIC`), `CLOAK_OF_FEAR` (`DEATH_MAGIC`), `BLACK_SLEEP` (`DEATH_LORE`), `LIFE_DRAIN` (`DEATH_LORE`), `BERSERK` (`DEATH_ADEPT`).
+- **Chaos:** `FIRE_BOLT` (`CHAOS_MAGIC`), `SHATTER` (`CHAOS_MAGIC`), `FIREBALL` (`CHAOS_LORE`), `FLAME_BLADE` (`CHAOS_LORE`), `WARP_LIGHTNING` (`CHAOS_ADEPT`).
+
+**Sphere-Gated Wands (`15` total = `3` per Sphere, `3` charges / `30` HP, casters only, `35` Mana/charge):**
+- **Life:** `STAR_FIRES` (`LIFE_MAGIC`), `DISPEL_EVIL` (`LIFE_LORE`), `RADIANCE` (`LIFE_ADEPT`).
+- **Nature:** `ICE_BOLTS` (`NATURE_MAGIC`), `WEBS` (`NATURE_LORE`), `PETRIFICATION` (`NATURE_ADEPT`).
+- **Sorcery:** `PSIONIC_BLAST` (`SORCERY`), `LIGHTNING` (`SORCEROUS_LORE`), `MIND_STORM` (`SORCERY_ADEPT`).
+- **Death:** `WEAKNESS` (`DEATH_MAGIC`), `LIFE_DRAIN` (`DEATH_LORE`), `BLACK_WIND` (`DEATH_ADEPT`).
+- **Chaos:** `FIREBALLS` (`CHAOS_MAGIC`), `LIGHTNING_BOLT` (`CHAOS_LORE`), `DOOM_BOLTS` (`CHAOS_ADEPT`).
 
 **`UNIT_LAMP` SHALL NOT be city-buildable.**
 - `Units.txt`: `CantBuild` set, `EnableAdvance` omitted.
 - Acquisition: rare Goody Hut discovery (`~5%` on `CAUSE_NEW_ARMY_GOODY_HUT` when player does not hold a Lamp) or freed when a bound `UNIT_EFREET` dies/disbands.
-- Expiration: `MaxHP 30` (`10` HP per wish). Spending a wish deals `10` HP damage; spending the 3rd wish destroys `UNIT_LAMP` (`KillUnit`). `MomArtifactScan` clamps `UNIT_LAMP` HP to `MomLampWishes[p] * 10` on `BeginTurn` so city/tile healing never restores spent wishes.
-
-- **Scrolls & Wands (`UNIT_SCROLL_FIREBALL`, `UNIT_SCROLL_LIGHTNING`, `UNIT_WAND_FIREBALLS`, `MaxHP 30`):** Stored-charge combat vessels (10 HP per charge, max 3 charges). First build in a city starts at `1` charge (`10` HP); rebuilding the same unit in a city already holding one adds `+1` charge (`+10` HP, capped at `30` HP) to the existing unit instead of creating a duplicate (only one vessel of each type per city). In combat (`StartCombat`), each fires automatically against the enemy stack, loses `1` charge (`-10` HP), and expires (`KillUnit`) when its last charge (`<= 10` HP) is spent.
-- **Potions (`MaxHP 10`):** Reactive combat "one-hit wonders" (`UNIT_POTION_HEALING` triggers in `RunCombat` only if an ally drops below 50% HP; `UNIT_POTION_POISON` and `UNIT_POTION_GREEK_FIRE` trigger in `StartCombat` and consume `KillUnit`; `UNIT_POTION_TORCH` is passive).
-- **Rings (`UNIT_RING_MIGHT`, `MaxHP 30`, global cap `1`):** Charged via city rebuilds (`1` charge = `10` HP per build, max `3` charges). In combat (`StartCombat`), spends `10` mana + `1` charge (`10` HP) once per battle to grant `+3/+3` (`mod_UnitAttack` / `mod_UnitDefense`) to its stacked allies for that battle, expiring (`KillUnit`) when its last charge is spent.
-- **Global Per-Player Item Caps (`mod_CanCityBuildUnit` + `MomItemBuildCharge`):** Scrolls `<= 3`, Wands `<= 2`, Rings `<= 1`, Potions `<= 5` (Scrolls/Wands/Rings allow building a recharge when the city holds a damaged same-type vessel).
-- All craftable items (`Potions`, `Rings`, `Wands`, `Scrolls`) carry `CantBeAttacked`, `Civilian`, `CantCaptureCity`, `NoZoc`, and `Borne` movement (`MaxMovePoints 400`).
-- The `J` menu (`MagicMenu` -> `MomMsgItems`) remains available for status/manual inspection without consuming `UNIT_RING_MIGHT`.
+- Expiration: `MaxHP 30` (`10` HP per wish). `MomArtifactScan` clamps `UNIT_LAMP` HP to `MomLampWishes[p] * 10` on `BeginTurn` so city/tile healing never restores spent wishes.
+- All craftable items (`Potions`, `Rings`, `Wands`, `Scrolls`) carry `CantBeAttacked`, `Civilian`, `CantCaptureCity`, `NoZoc`, `GoodyHutExcluded`, and `Borne` movement (`MaxMovePoints 400`).
+- Scrolls and Wands reuse existing base `DefaultSprite` entries (`SPRITE_SCROLL_*`, `SPRITE_WAND_FIREBALLS`, `SPRITE_POTION_*`) while giving every vessel its own unique `ICON_UNIT_*.tga`.

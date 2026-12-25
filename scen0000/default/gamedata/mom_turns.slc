@@ -32,6 +32,11 @@ int_t MomPlayerHasHierophantWard[8];
 int_t MomChariotTurns[8];
 unit_t MomChariotUnits[32];
 int_t MomChariotAtkApplied[32];
+unit_t MomPotBuffUnit[32];
+int_t MomPotBuffStat[32];
+int_t MomPotBuffDelta[32];
+int_t MomPotBuffOwner[32];
+int_t MomPotBuffActive[32];
 
 HandleEvent(BeginTurn) 'MomSphereTurnBlessings' post {
     int_t p;
@@ -41,8 +46,10 @@ HandleEvent(BeginTurn) 'MomSphereTurnBlessings' post {
     int_t agoraCount;
     int_t chSlot;
     int_t chIdx;
+    int_t pbIdx;
     city_t sc;
     unit_t chU;
+    unit_t pbU;
 
     // player[0] is the BeginTurn event's single player arg (the turn player).
     // p captures its INTEGER index for AddGold()/MomPlayerIsX(); the turn
@@ -81,6 +88,20 @@ HandleEvent(BeginTurn) 'MomSphereTurnBlessings' post {
                     ModifyUnitStat(chU, 3, -100);
                 }
                 MomChariotAtkApplied[chIdx] = 0;
+            }
+        }
+    }
+
+    // Revert 1-turn Potion buffs cleanly on owner's next BeginTurn
+    if (p >= 1 && p <= 7) {
+        for (pbIdx = 0; pbIdx < 32; pbIdx = pbIdx + 1) {
+            if (MomPotBuffActive[pbIdx] == 1 && MomPotBuffOwner[pbIdx] == p) {
+                pbU = MomPotBuffUnit[pbIdx];
+                if (pbU.valid) {
+                    ModifyUnitStat(pbU, MomPotBuffStat[pbIdx], -MomPotBuffDelta[pbIdx]);
+                }
+                MomPotBuffActive[pbIdx] = 0;
+                MomPotBuffDelta[pbIdx] = 0;
             }
         }
     }

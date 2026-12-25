@@ -633,3 +633,217 @@ int_f MomIsSpellcaster(unit_t u)
     }
     return 0;
 }
+
+// ===========================================================================
+// Magic Vessels helpers (Potions, 25 Sphere Scrolls, 15 Sphere Wands)
+// ===========================================================================
+int_f MomIsPotionUnit(int_t uType)
+{
+    if (uType == UnitDB(UNIT_POTION_HEALING)
+    || uType == UnitDB(UNIT_POTION_POISON)
+    || uType == UnitDB(UNIT_POTION_STRENGTH)
+    || uType == UnitDB(UNIT_POTION_SPEED)
+    || uType == UnitDB(UNIT_POTION_IRON_SKIN)
+    || uType == UnitDB(UNIT_POTION_MANA_SURGE)) {
+        return 1;
+    }
+    return 0;
+}
+
+int_f MomIsScrollUnit(int_t uType)
+{
+    if (uType == UnitDB(UNIT_SCROLL_STAR_FIRES)
+    || uType == UnitDB(UNIT_SCROLL_BLESS)
+    || uType == UnitDB(UNIT_SCROLL_DISPEL_EVIL)
+    || uType == UnitDB(UNIT_SCROLL_HEROISM)
+    || uType == UnitDB(UNIT_SCROLL_LIONHEART)
+    || uType == UnitDB(UNIT_SCROLL_WEB)
+    || uType == UnitDB(UNIT_SCROLL_EARTH_TO_MUD)
+    || uType == UnitDB(UNIT_SCROLL_ICE_BOLT)
+    || uType == UnitDB(UNIT_SCROLL_CRACKS_CALL)
+    || uType == UnitDB(UNIT_SCROLL_PETRIFY)
+    || uType == UnitDB(UNIT_SCROLL_CONFUSION)
+    || uType == UnitDB(UNIT_SCROLL_VERTIGO)
+    || uType == UnitDB(UNIT_SCROLL_PSIONIC_BLAST)
+    || uType == UnitDB(UNIT_SCROLL_LIGHTNING)
+    || uType == UnitDB(UNIT_SCROLL_BANISH)
+    || uType == UnitDB(UNIT_SCROLL_WEAKNESS)
+    || uType == UnitDB(UNIT_SCROLL_CLOAK_OF_FEAR)
+    || uType == UnitDB(UNIT_SCROLL_BLACK_SLEEP)
+    || uType == UnitDB(UNIT_SCROLL_LIFE_DRAIN)
+    || uType == UnitDB(UNIT_SCROLL_BERSERK)
+    || uType == UnitDB(UNIT_SCROLL_FIRE_BOLT)
+    || uType == UnitDB(UNIT_SCROLL_SHATTER)
+    || uType == UnitDB(UNIT_SCROLL_FIREBALL)
+    || uType == UnitDB(UNIT_SCROLL_FLAME_BLADE)
+    || uType == UnitDB(UNIT_SCROLL_WARP_LIGHTNING)) {
+        return 1;
+    }
+    return 0;
+}
+
+int_f MomIsWandUnit(int_t uType)
+{
+    if (uType == UnitDB(UNIT_WAND_STAR_FIRES)
+    || uType == UnitDB(UNIT_WAND_DISPEL_EVIL)
+    || uType == UnitDB(UNIT_WAND_RADIANCE)
+    || uType == UnitDB(UNIT_WAND_ICE_BOLTS)
+    || uType == UnitDB(UNIT_WAND_WEBS)
+    || uType == UnitDB(UNIT_WAND_PETRIFICATION)
+    || uType == UnitDB(UNIT_WAND_PSIONIC_BLAST)
+    || uType == UnitDB(UNIT_WAND_LIGHTNING)
+    || uType == UnitDB(UNIT_WAND_MIND_STORM)
+    || uType == UnitDB(UNIT_WAND_WEAKNESS)
+    || uType == UnitDB(UNIT_WAND_LIFE_DRAIN)
+    || uType == UnitDB(UNIT_WAND_BLACK_WIND)
+    || uType == UnitDB(UNIT_WAND_FIREBALLS)
+    || uType == UnitDB(UNIT_WAND_LIGHTNING_BOLT)
+    || uType == UnitDB(UNIT_WAND_DOOM_BOLTS)) {
+        return 1;
+    }
+    return 0;
+}
+
+int_f MomVesselSphere(int_t uType)
+{
+    // Life = 1
+    if (uType == UnitDB(UNIT_SCROLL_STAR_FIRES) || uType == UnitDB(UNIT_SCROLL_BLESS)
+    || uType == UnitDB(UNIT_SCROLL_DISPEL_EVIL) || uType == UnitDB(UNIT_SCROLL_HEROISM)
+    || uType == UnitDB(UNIT_SCROLL_LIONHEART) || uType == UnitDB(UNIT_WAND_STAR_FIRES)
+    || uType == UnitDB(UNIT_WAND_DISPEL_EVIL) || uType == UnitDB(UNIT_WAND_RADIANCE)) {
+        return 1;
+    }
+    // Nature = 2
+    if (uType == UnitDB(UNIT_SCROLL_WEB) || uType == UnitDB(UNIT_SCROLL_EARTH_TO_MUD)
+    || uType == UnitDB(UNIT_SCROLL_ICE_BOLT) || uType == UnitDB(UNIT_SCROLL_CRACKS_CALL)
+    || uType == UnitDB(UNIT_SCROLL_PETRIFY) || uType == UnitDB(UNIT_WAND_ICE_BOLTS)
+    || uType == UnitDB(UNIT_WAND_WEBS) || uType == UnitDB(UNIT_WAND_PETRIFICATION)) {
+        return 2;
+    }
+    // Sorcery = 3
+    if (uType == UnitDB(UNIT_SCROLL_CONFUSION) || uType == UnitDB(UNIT_SCROLL_VERTIGO)
+    || uType == UnitDB(UNIT_SCROLL_PSIONIC_BLAST) || uType == UnitDB(UNIT_SCROLL_LIGHTNING)
+    || uType == UnitDB(UNIT_SCROLL_BANISH) || uType == UnitDB(UNIT_WAND_PSIONIC_BLAST)
+    || uType == UnitDB(UNIT_WAND_LIGHTNING) || uType == UnitDB(UNIT_WAND_MIND_STORM)) {
+        return 3;
+    }
+    // Death = 4
+    if (uType == UnitDB(UNIT_SCROLL_WEAKNESS) || uType == UnitDB(UNIT_SCROLL_CLOAK_OF_FEAR)
+    || uType == UnitDB(UNIT_SCROLL_BLACK_SLEEP) || uType == UnitDB(UNIT_SCROLL_LIFE_DRAIN)
+    || uType == UnitDB(UNIT_SCROLL_BERSERK) || uType == UnitDB(UNIT_WAND_WEAKNESS)
+    || uType == UnitDB(UNIT_WAND_LIFE_DRAIN) || uType == UnitDB(UNIT_WAND_BLACK_WIND)) {
+        return 4;
+    }
+    // Chaos = 5
+    if (uType == UnitDB(UNIT_SCROLL_FIRE_BOLT) || uType == UnitDB(UNIT_SCROLL_SHATTER)
+    || uType == UnitDB(UNIT_SCROLL_FIREBALL) || uType == UnitDB(UNIT_SCROLL_FLAME_BLADE)
+    || uType == UnitDB(UNIT_SCROLL_WARP_LIGHTNING) || uType == UnitDB(UNIT_WAND_FIREBALLS)
+    || uType == UnitDB(UNIT_WAND_LIGHTNING_BOLT) || uType == UnitDB(UNIT_WAND_DOOM_BOLTS)) {
+        return 5;
+    }
+    return 0;
+}
+
+int_f MomScrollDamage(int_t uType)
+{
+    if (uType == UnitDB(UNIT_SCROLL_WARP_LIGHTNING)) { return 32; }
+    if (uType == UnitDB(UNIT_SCROLL_LIGHTNING)) { return 30; }
+    if (uType == UnitDB(UNIT_SCROLL_PETRIFY)) { return 28; }
+    if (uType == UnitDB(UNIT_SCROLL_CRACKS_CALL)) { return 24; }
+    if (uType == UnitDB(UNIT_SCROLL_DISPEL_EVIL)) { return 22; }
+    if (uType == UnitDB(UNIT_SCROLL_PSIONIC_BLAST)) { return 22; }
+    if (uType == UnitDB(UNIT_SCROLL_FIREBALL)) { return 20; }
+    if (uType == UnitDB(UNIT_SCROLL_BANISH)) { return 20; }
+    if (uType == UnitDB(UNIT_SCROLL_BLACK_SLEEP)) { return 20; }
+    if (uType == UnitDB(UNIT_SCROLL_LIFE_DRAIN)) { return 20; }
+    if (uType == UnitDB(UNIT_SCROLL_ICE_BOLT)) { return 18; }
+    if (uType == UnitDB(UNIT_SCROLL_STAR_FIRES)) { return 15; }
+    if (uType == UnitDB(UNIT_SCROLL_FIRE_BOLT)) { return 15; }
+    if (uType == UnitDB(UNIT_SCROLL_CONFUSION)) { return 14; }
+    if (uType == UnitDB(UNIT_SCROLL_VERTIGO)) { return 14; }
+    if (uType == UnitDB(UNIT_SCROLL_SHATTER)) { return 14; }
+    if (uType == UnitDB(UNIT_SCROLL_WEAKNESS)) { return 12; }
+    if (uType == UnitDB(UNIT_SCROLL_CLOAK_OF_FEAR)) { return 12; }
+    if (uType == UnitDB(UNIT_SCROLL_EARTH_TO_MUD)) { return 10; }
+    if (uType == UnitDB(UNIT_SCROLL_WEB)) { return 8; }
+    // Buff scrolls still contribute minor opening arcana if auto-fired
+    return 10;
+}
+
+int_f MomWandDamage(int_t uType)
+{
+    if (uType == UnitDB(UNIT_WAND_DOOM_BOLTS)) { return 20; }
+    if (uType == UnitDB(UNIT_WAND_PETRIFICATION)) { return 18; }
+    if (uType == UnitDB(UNIT_WAND_MIND_STORM)) { return 18; }
+    if (uType == UnitDB(UNIT_WAND_BLACK_WIND)) { return 18; }
+    if (uType == UnitDB(UNIT_WAND_RADIANCE)) { return 16; }
+    if (uType == UnitDB(UNIT_WAND_LIGHTNING)) { return 16; }
+    if (uType == UnitDB(UNIT_WAND_LIGHTNING_BOLT)) { return 15; }
+    if (uType == UnitDB(UNIT_WAND_DISPEL_EVIL)) { return 14; }
+    if (uType == UnitDB(UNIT_WAND_LIFE_DRAIN)) { return 14; }
+    if (uType == UnitDB(UNIT_WAND_PSIONIC_BLAST)) { return 13; }
+    if (uType == UnitDB(UNIT_WAND_ICE_BOLTS)) { return 12; }
+    if (uType == UnitDB(UNIT_WAND_FIREBALLS)) { return 12; }
+    if (uType == UnitDB(UNIT_WAND_STAR_FIRES)) { return 10; }
+    if (uType == UnitDB(UNIT_WAND_WEAKNESS)) { return 10; }
+    if (uType == UnitDB(UNIT_WAND_WEBS)) { return 8; }
+    return 12;
+}
+
+int_f MomCountPlayerPotions(int_t p)
+{
+    return UnitCount(p, UnitDB(UNIT_POTION_HEALING))
+         + UnitCount(p, UnitDB(UNIT_POTION_POISON))
+         + UnitCount(p, UnitDB(UNIT_POTION_STRENGTH))
+         + UnitCount(p, UnitDB(UNIT_POTION_SPEED))
+         + UnitCount(p, UnitDB(UNIT_POTION_IRON_SKIN))
+         + UnitCount(p, UnitDB(UNIT_POTION_MANA_SURGE));
+}
+
+int_f MomCountPlayerScrolls(int_t p)
+{
+    return UnitCount(p, UnitDB(UNIT_SCROLL_STAR_FIRES))
+         + UnitCount(p, UnitDB(UNIT_SCROLL_BLESS))
+         + UnitCount(p, UnitDB(UNIT_SCROLL_DISPEL_EVIL))
+         + UnitCount(p, UnitDB(UNIT_SCROLL_HEROISM))
+         + UnitCount(p, UnitDB(UNIT_SCROLL_LIONHEART))
+         + UnitCount(p, UnitDB(UNIT_SCROLL_WEB))
+         + UnitCount(p, UnitDB(UNIT_SCROLL_EARTH_TO_MUD))
+         + UnitCount(p, UnitDB(UNIT_SCROLL_ICE_BOLT))
+         + UnitCount(p, UnitDB(UNIT_SCROLL_CRACKS_CALL))
+         + UnitCount(p, UnitDB(UNIT_SCROLL_PETRIFY))
+         + UnitCount(p, UnitDB(UNIT_SCROLL_CONFUSION))
+         + UnitCount(p, UnitDB(UNIT_SCROLL_VERTIGO))
+         + UnitCount(p, UnitDB(UNIT_SCROLL_PSIONIC_BLAST))
+         + UnitCount(p, UnitDB(UNIT_SCROLL_LIGHTNING))
+         + UnitCount(p, UnitDB(UNIT_SCROLL_BANISH))
+         + UnitCount(p, UnitDB(UNIT_SCROLL_WEAKNESS))
+         + UnitCount(p, UnitDB(UNIT_SCROLL_CLOAK_OF_FEAR))
+         + UnitCount(p, UnitDB(UNIT_SCROLL_BLACK_SLEEP))
+         + UnitCount(p, UnitDB(UNIT_SCROLL_LIFE_DRAIN))
+         + UnitCount(p, UnitDB(UNIT_SCROLL_BERSERK))
+         + UnitCount(p, UnitDB(UNIT_SCROLL_FIRE_BOLT))
+         + UnitCount(p, UnitDB(UNIT_SCROLL_SHATTER))
+         + UnitCount(p, UnitDB(UNIT_SCROLL_FIREBALL))
+         + UnitCount(p, UnitDB(UNIT_SCROLL_FLAME_BLADE))
+         + UnitCount(p, UnitDB(UNIT_SCROLL_WARP_LIGHTNING));
+}
+
+int_f MomCountPlayerWands(int_t p)
+{
+    return UnitCount(p, UnitDB(UNIT_WAND_STAR_FIRES))
+         + UnitCount(p, UnitDB(UNIT_WAND_DISPEL_EVIL))
+         + UnitCount(p, UnitDB(UNIT_WAND_RADIANCE))
+         + UnitCount(p, UnitDB(UNIT_WAND_ICE_BOLTS))
+         + UnitCount(p, UnitDB(UNIT_WAND_WEBS))
+         + UnitCount(p, UnitDB(UNIT_WAND_PETRIFICATION))
+         + UnitCount(p, UnitDB(UNIT_WAND_PSIONIC_BLAST))
+         + UnitCount(p, UnitDB(UNIT_WAND_LIGHTNING))
+         + UnitCount(p, UnitDB(UNIT_WAND_MIND_STORM))
+         + UnitCount(p, UnitDB(UNIT_WAND_WEAKNESS))
+         + UnitCount(p, UnitDB(UNIT_WAND_LIFE_DRAIN))
+         + UnitCount(p, UnitDB(UNIT_WAND_BLACK_WIND))
+         + UnitCount(p, UnitDB(UNIT_WAND_FIREBALLS))
+         + UnitCount(p, UnitDB(UNIT_WAND_LIGHTNING_BOLT))
+         + UnitCount(p, UnitDB(UNIT_WAND_DOOM_BOLTS));
+}

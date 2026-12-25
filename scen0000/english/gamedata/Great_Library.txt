@@ -4206,7 +4206,7 @@ Food Hunger: {UnitDB(UnitRecord[0]).FoodHunger}
 [END]
 [UNIT_POTION_POISON_PREREQ]
 <c:245,240,225><h:0,0,0>Requires:
-<L:DATABASE_ADVANCES,ADVANCE_BRONZE_WORKING>Bronze Working<e>
+<L:DATABASE_ADVANCES,ADVANCE_ALCHEMY>Alchemy<e>
 [END]
 [UNIT_POTION_POISON_STATISTICS]
 <c:245,240,225><h:0,0,0>Attack: {UnitDB(UnitRecord[0]).Attack / 100}
@@ -4222,7 +4222,7 @@ Upkeep: {UnitDB(UnitRecord[0]).ShieldHunger} Shields
 Food Hunger: {UnitDB(UnitRecord[0]).FoodHunger}
 [END]
 [UNIT_POTION_POISON_GAMEPLAY]
-<c:245,240,225><h:0,0,0>Potion Poison: attack 0, defense 0, 10 hit points, firepower 1. Moves 4 tiles per turn and sees 2 tiles. Costs 70 production to build. Requires <L:DATABASE_ADVANCES,ADVANCE_BRONZE_WORKING>Bronze Working<e>.
+<c:245,240,225><h:0,0,0>Potion of Acid: attack 0, defense 0, 10 hit points, firepower 1. Moves 4 tiles per turn and sees 2 tiles. Costs 70 production to build. Requires <L:DATABASE_ADVANCES,ADVANCE_ALCHEMY>Alchemy<e>.
 [END]
 [UNIT_POTION_POISON_HISTORICAL]
 <c:245,240,225><h:0,0,0>This unit is part of the Master of Magic roster.
@@ -8147,7 +8147,7 @@ Resource Gate: Requires Mithril in any city; grants Veteran forging. <c:245,240,
 <c:245,240,225><h:0,0,0>Summary of Potion Healing.
 [END]
 [UNIT_POTION_POISON_SUMMARY]
-<c:245,240,225><h:0,0,0>Summary of Potion Poison.
+<c:245,240,225><h:0,0,0>Potion of Acid (Yellow, 10 Mana): corrosive splash / -2 enemy Def.
 [END]
 [UNIT_POTION_TORCH_SUMMARY]
 <c:245,240,225><h:0,0,0>Summary of Potion Torch.
@@ -10264,4 +10264,1111 @@ Sorcery: <L:DATABASE_CONCEPTS,CONCEPT_SPELL_FLOATING_ISLAND>Floating Island<e>, 
 Death: <L:DATABASE_CONCEPTS,CONCEPT_SPELL_CLOAK_OF_FEAR>Cloak of Fear<e>, <L:DATABASE_CONCEPTS,CONCEPT_SPELL_DARK_RITUALS>Dark Rituals<e>, <L:DATABASE_CONCEPTS,CONCEPT_SPELL_GHOULS>Ghouls<e>, <L:DATABASE_CONCEPTS,CONCEPT_SPELL_SKELETONS>Skeletons<e>, <L:DATABASE_CONCEPTS,CONCEPT_SPELL_BLACK_CHANNELS>Black Channels<e>, <L:DATABASE_CONCEPTS,CONCEPT_SPELL_DRAIN_POWER>Drain Power<e>, <L:DATABASE_CONCEPTS,CONCEPT_SPELL_LYCANTHROPY>Lycanthropy<e>, <L:DATABASE_CONCEPTS,CONCEPT_SPELL_NIGHT_STALKER>Night Stalker<e>, <L:DATABASE_CONCEPTS,CONCEPT_SPELL_SHADOW_DEMONS>Shadow Demons<e>, <L:DATABASE_CONCEPTS,CONCEPT_SPELL_SUBVERSION>Subversion<e>, <L:DATABASE_CONCEPTS,CONCEPT_SPELL_WALL_OF_DARKNESS>Wall of Darkness<e>, <L:DATABASE_CONCEPTS,CONCEPT_SPELL_BLACK_WIND>Black Wind<e>, <L:DATABASE_CONCEPTS,CONCEPT_SPELL_CLOUD_OF_SHADOW>Cloud of Shadow<e>, <L:DATABASE_CONCEPTS,CONCEPT_SPELL_WARP_NODE>Warp Node<e>, <L:DATABASE_CONCEPTS,CONCEPT_SPELL_WRAITH_FORM>Wraith Form<e>, <L:DATABASE_CONCEPTS,CONCEPT_SPELL_WRAITHS>Wraiths<e>, <L:DATABASE_CONCEPTS,CONCEPT_SPELL_ZOMBIE_MASTERY>Zombie Mastery<e>, <L:DATABASE_CONCEPTS,CONCEPT_SPELL_CRUEL_UNMINDING>Cruel Unminding<e>, <L:DATABASE_CONCEPTS,CONCEPT_SPELL_DEATH_KNIGHTS>Death Knights<e>, <L:DATABASE_CONCEPTS,CONCEPT_SPELL_DEATH_WISH>Death Wish<e>, <L:DATABASE_CONCEPTS,CONCEPT_SPELL_DEMON_LORD>Demon Lord<e>, <L:DATABASE_CONCEPTS,CONCEPT_SPELL_ETERNAL_NIGHT>Eternal Night<e>, <L:DATABASE_CONCEPTS,CONCEPT_SPELL_EVIL_OMENS>Evil Omens<e>
 
 Chaos: <L:DATABASE_CONCEPTS,CONCEPT_SPELL_CORRUPTION>Corruption<e>, <L:DATABASE_CONCEPTS,CONCEPT_SPELL_ELDRITCH_WEAPON>Eldritch Weapon<e>, <L:DATABASE_CONCEPTS,CONCEPT_SPELL_FIRE_BOLT>Fire Bolt<e>, <L:DATABASE_CONCEPTS,CONCEPT_SPELL_HELL_HOUNDS>Hell Hounds<e>, <L:DATABASE_CONCEPTS,CONCEPT_SPELL_WALL_OF_FIRE>Wall of Fire<e>, <L:DATABASE_CONCEPTS,CONCEPT_SPELL_CHAOS_CHANNELS>Chaos Channels<e>, <L:DATABASE_CONCEPTS,CONCEPT_SPELL_CHIMERAS>Chimeras<e>, <L:DATABASE_CONCEPTS,CONCEPT_SPELL_DOOM_BAT>Doom Bat<e>, <L:DATABASE_CONCEPTS,CONCEPT_SPELL_FIRE_GIANT>Fire Giant<e>, <L:DATABASE_CONCEPTS,CONCEPT_SPELL_FIREBALL>Fireball<e>, <L:DATABASE_CONCEPTS,CONCEPT_SPELL_FLAME_BLADE>Flame Blade<e>, <L:DATABASE_CONCEPTS,CONCEPT_SPELL_GARGOYLES>Gargoyles<e>, <L:DATABASE_CONCEPTS,CONCEPT_SPELL_IMMOLATION>Immolation<e>, <L:DATABASE_CONCEPTS,CONCEPT_SPELL_LIGHTNING_BOLT>Lightning Bolt<e>, <L:DATABASE_CONCEPTS,CONCEPT_SPELL_RAISE_VOLCANO>Raise Volcano<e>, <L:DATABASE_CONCEPTS,CONCEPT_SPELL_CHAOS_SPAWN>Chaos Spawn<e>, <L:DATABASE_CONCEPTS,CONCEPT_SPELL_EFREET>Efreet<e>, <L:DATABASE_CONCEPTS,CONCEPT_SPELL_FIRE_STORM>Fire Storm<e>, <L:DATABASE_CONCEPTS,CONCEPT_SPELL_ARMAGEDDON>Armageddon<e>, <L:DATABASE_CONCEPTS,CONCEPT_SPELL_CALL_THE_VOID>Call the Void<e>, <L:DATABASE_CONCEPTS,CONCEPT_SPELL_CHAOS_SURGE>Chaos Surge<e>, <L:DATABASE_CONCEPTS,CONCEPT_SPELL_DOOM_MASTERY>Doom Mastery<e>, <L:DATABASE_CONCEPTS,CONCEPT_SPELL_GREAT_DRAKE>Great Drake<e>, <L:DATABASE_CONCEPTS,CONCEPT_SPELL_GREAT_WASTING>Great Wasting<e>, <L:DATABASE_CONCEPTS,CONCEPT_SPELL_HYDRA>Hydra<e>, <L:DATABASE_CONCEPTS,CONCEPT_SPELL_METEOR_STORM>Meteor Storm<e>
+[END]
+
+[UNIT_POTION_STRENGTH_PREREQ]
+<c:245,240,225><h:0,0,0>Requires:
+<L:DATABASE_ADVANCES,ADVANCE_ALCHEMY>Alchemy<e>
+[END]
+[UNIT_POTION_STRENGTH_STATISTICS]
+<c:245,240,225><h:0,0,0>Attack: {UnitDB(UnitRecord[0]).Attack / 100}
+Ranged: {UnitDB(UnitRecord[0]).ZBRangeAttack}
+Defense: {UnitDB(UnitRecord[0]).Defense / 100}
+Armor: {UnitDB(UnitRecord[0]).Armor / 100}
+Damage: {UnitDB(UnitRecord[0]).Firepower}
+Vision: {UnitDB(UnitRecord[0]).VisionRange}
+Movement: {UnitDB(UnitRecord[0]).MaxMovePoints / 10000}
+Max HP: {UnitDB(UnitRecord[0]).MaxHP}
+Costs: {UnitDB(UnitRecord[0]).ShieldCost}
+Upkeep: {UnitDB(UnitRecord[0]).ShieldHunger} Shields
+Food Hunger: {UnitDB(UnitRecord[0]).FoodHunger}
+[END]
+[UNIT_POTION_STRENGTH_GAMEPLAY]
+<c:245,240,225><h:0,0,0>Potion of Strength (Red vial): 1-use consumable crafted for 10 Mana; activate via Magic Menu -> Potions for +2 Attack for 1 turn.
+[END]
+[UNIT_POTION_STRENGTH_HISTORICAL]
+<c:245,240,225><h:0,0,0>This magic vessel belongs to the Master of Magic roster.
+[END]
+[UNIT_POTION_STRENGTH_SUMMARY]
+<c:245,240,225><h:0,0,0>Potion of Strength (Red, 10 Mana): +2 Attack to stacked allies for 1 turn.
+[END]
+
+[UNIT_POTION_SPEED_PREREQ]
+<c:245,240,225><h:0,0,0>Requires:
+<L:DATABASE_ADVANCES,ADVANCE_ALCHEMY>Alchemy<e>
+[END]
+[UNIT_POTION_SPEED_STATISTICS]
+<c:245,240,225><h:0,0,0>Attack: {UnitDB(UnitRecord[0]).Attack / 100}
+Ranged: {UnitDB(UnitRecord[0]).ZBRangeAttack}
+Defense: {UnitDB(UnitRecord[0]).Defense / 100}
+Armor: {UnitDB(UnitRecord[0]).Armor / 100}
+Damage: {UnitDB(UnitRecord[0]).Firepower}
+Vision: {UnitDB(UnitRecord[0]).VisionRange}
+Movement: {UnitDB(UnitRecord[0]).MaxMovePoints / 10000}
+Max HP: {UnitDB(UnitRecord[0]).MaxHP}
+Costs: {UnitDB(UnitRecord[0]).ShieldCost}
+Upkeep: {UnitDB(UnitRecord[0]).ShieldHunger} Shields
+Food Hunger: {UnitDB(UnitRecord[0]).FoodHunger}
+[END]
+[UNIT_POTION_SPEED_GAMEPLAY]
+<c:245,240,225><h:0,0,0>Potion of Speed (Bright Orange vial): 1-use consumable crafted for 10 Mana; activate via Magic Menu -> Potions for +1 Move for 1 turn.
+[END]
+[UNIT_POTION_SPEED_HISTORICAL]
+<c:245,240,225><h:0,0,0>This magic vessel belongs to the Master of Magic roster.
+[END]
+[UNIT_POTION_SPEED_SUMMARY]
+<c:245,240,225><h:0,0,0>Potion of Speed (Orange, 10 Mana): +1 Movement to stacked allies for 1 turn.
+[END]
+
+[UNIT_POTION_IRON_SKIN_PREREQ]
+<c:245,240,225><h:0,0,0>Requires:
+<L:DATABASE_ADVANCES,ADVANCE_ALCHEMY>Alchemy<e>
+[END]
+[UNIT_POTION_IRON_SKIN_STATISTICS]
+<c:245,240,225><h:0,0,0>Attack: {UnitDB(UnitRecord[0]).Attack / 100}
+Ranged: {UnitDB(UnitRecord[0]).ZBRangeAttack}
+Defense: {UnitDB(UnitRecord[0]).Defense / 100}
+Armor: {UnitDB(UnitRecord[0]).Armor / 100}
+Damage: {UnitDB(UnitRecord[0]).Firepower}
+Vision: {UnitDB(UnitRecord[0]).VisionRange}
+Movement: {UnitDB(UnitRecord[0]).MaxMovePoints / 10000}
+Max HP: {UnitDB(UnitRecord[0]).MaxHP}
+Costs: {UnitDB(UnitRecord[0]).ShieldCost}
+Upkeep: {UnitDB(UnitRecord[0]).ShieldHunger} Shields
+Food Hunger: {UnitDB(UnitRecord[0]).FoodHunger}
+[END]
+[UNIT_POTION_IRON_SKIN_GAMEPLAY]
+<c:245,240,225><h:0,0,0>Potion of Iron Skin (Silver vial): 1-use consumable crafted for 10 Mana; activate via Magic Menu -> Potions for +2 Defense for 1 turn.
+[END]
+[UNIT_POTION_IRON_SKIN_HISTORICAL]
+<c:245,240,225><h:0,0,0>This magic vessel belongs to the Master of Magic roster.
+[END]
+[UNIT_POTION_IRON_SKIN_SUMMARY]
+<c:245,240,225><h:0,0,0>Potion of Iron Skin (Silver, 10 Mana): +2 Defense to stacked allies for 1 turn.
+[END]
+
+[UNIT_POTION_MANA_SURGE_PREREQ]
+<c:245,240,225><h:0,0,0>Requires:
+<L:DATABASE_ADVANCES,ADVANCE_ALCHEMY>Alchemy<e>
+[END]
+[UNIT_POTION_MANA_SURGE_STATISTICS]
+<c:245,240,225><h:0,0,0>Attack: {UnitDB(UnitRecord[0]).Attack / 100}
+Ranged: {UnitDB(UnitRecord[0]).ZBRangeAttack}
+Defense: {UnitDB(UnitRecord[0]).Defense / 100}
+Armor: {UnitDB(UnitRecord[0]).Armor / 100}
+Damage: {UnitDB(UnitRecord[0]).Firepower}
+Vision: {UnitDB(UnitRecord[0]).VisionRange}
+Movement: {UnitDB(UnitRecord[0]).MaxMovePoints / 10000}
+Max HP: {UnitDB(UnitRecord[0]).MaxHP}
+Costs: {UnitDB(UnitRecord[0]).ShieldCost}
+Upkeep: {UnitDB(UnitRecord[0]).ShieldHunger} Shields
+Food Hunger: {UnitDB(UnitRecord[0]).FoodHunger}
+[END]
+[UNIT_POTION_MANA_SURGE_GAMEPLAY]
+<c:245,240,225><h:0,0,0>Potion of Mana Surge (Violet vial): 1-use consumable crafted for 10 Mana; activate via Magic Menu -> Potions for +30 instant Mana.
+[END]
+[UNIT_POTION_MANA_SURGE_HISTORICAL]
+<c:245,240,225><h:0,0,0>This magic vessel belongs to the Master of Magic roster.
+[END]
+[UNIT_POTION_MANA_SURGE_SUMMARY]
+<c:245,240,225><h:0,0,0>Potion of Mana Surge (Violet, 10 Mana): instant +30 Mana to pool.
+[END]
+
+[UNIT_SCROLL_STAR_FIRES_PREREQ]
+<c:245,240,225><h:0,0,0>Requires:
+<L:DATABASE_ADVANCES,ADVANCE_LIFE_MAGIC>Life Magic<e>
+[END]
+[UNIT_SCROLL_STAR_FIRES_STATISTICS]
+<c:245,240,225><h:0,0,0>Attack: {UnitDB(UnitRecord[0]).Attack / 100}
+Ranged: {UnitDB(UnitRecord[0]).ZBRangeAttack}
+Defense: {UnitDB(UnitRecord[0]).Defense / 100}
+Armor: {UnitDB(UnitRecord[0]).Armor / 100}
+Damage: {UnitDB(UnitRecord[0]).Firepower}
+Vision: {UnitDB(UnitRecord[0]).VisionRange}
+Movement: {UnitDB(UnitRecord[0]).MaxMovePoints / 10000}
+Max HP: {UnitDB(UnitRecord[0]).MaxHP}
+Costs: {UnitDB(UnitRecord[0]).ShieldCost}
+Upkeep: {UnitDB(UnitRecord[0]).ShieldHunger} Shields
+Food Hunger: {UnitDB(UnitRecord[0]).FoodHunger}
+[END]
+[UNIT_SCROLL_STAR_FIRES_GAMEPLAY]
+<c:245,240,225><h:0,0,0>Scroll of Star Fires (Life): 1-shot vessel crafted for 25 Mana; deals 15 radiant dmg (25 vs Death/Chaos) in battle.
+[END]
+[UNIT_SCROLL_STAR_FIRES_HISTORICAL]
+<c:245,240,225><h:0,0,0>This magic vessel belongs to the Master of Magic roster.
+[END]
+[UNIT_SCROLL_STAR_FIRES_SUMMARY]
+<c:245,240,225><h:0,0,0>Life Scroll (25 Mana, 1 charge): 15 dmg (25 vs Death/Chaos).
+[END]
+
+[UNIT_SCROLL_BLESS_PREREQ]
+<c:245,240,225><h:0,0,0>Requires:
+<L:DATABASE_ADVANCES,ADVANCE_LIFE_MAGIC>Life Magic<e>
+[END]
+[UNIT_SCROLL_BLESS_STATISTICS]
+<c:245,240,225><h:0,0,0>Attack: {UnitDB(UnitRecord[0]).Attack / 100}
+Ranged: {UnitDB(UnitRecord[0]).ZBRangeAttack}
+Defense: {UnitDB(UnitRecord[0]).Defense / 100}
+Armor: {UnitDB(UnitRecord[0]).Armor / 100}
+Damage: {UnitDB(UnitRecord[0]).Firepower}
+Vision: {UnitDB(UnitRecord[0]).VisionRange}
+Movement: {UnitDB(UnitRecord[0]).MaxMovePoints / 10000}
+Max HP: {UnitDB(UnitRecord[0]).MaxHP}
+Costs: {UnitDB(UnitRecord[0]).ShieldCost}
+Upkeep: {UnitDB(UnitRecord[0]).ShieldHunger} Shields
+Food Hunger: {UnitDB(UnitRecord[0]).FoodHunger}
+[END]
+[UNIT_SCROLL_BLESS_GAMEPLAY]
+<c:245,240,225><h:0,0,0>Scroll of Bless (Life): 1-shot vessel crafted for 25 Mana; grants +2 Defense ward to stacked allies in battle.
+[END]
+[UNIT_SCROLL_BLESS_HISTORICAL]
+<c:245,240,225><h:0,0,0>This magic vessel belongs to the Master of Magic roster.
+[END]
+[UNIT_SCROLL_BLESS_SUMMARY]
+<c:245,240,225><h:0,0,0>Life Scroll (25 Mana, 1 charge): +2 Defense to stacked allies.
+[END]
+
+[UNIT_SCROLL_DISPEL_EVIL_PREREQ]
+<c:245,240,225><h:0,0,0>Requires:
+<L:DATABASE_ADVANCES,ADVANCE_LIFE_LORE>Life Lore<e>
+[END]
+[UNIT_SCROLL_DISPEL_EVIL_STATISTICS]
+<c:245,240,225><h:0,0,0>Attack: {UnitDB(UnitRecord[0]).Attack / 100}
+Ranged: {UnitDB(UnitRecord[0]).ZBRangeAttack}
+Defense: {UnitDB(UnitRecord[0]).Defense / 100}
+Armor: {UnitDB(UnitRecord[0]).Armor / 100}
+Damage: {UnitDB(UnitRecord[0]).Firepower}
+Vision: {UnitDB(UnitRecord[0]).VisionRange}
+Movement: {UnitDB(UnitRecord[0]).MaxMovePoints / 10000}
+Max HP: {UnitDB(UnitRecord[0]).MaxHP}
+Costs: {UnitDB(UnitRecord[0]).ShieldCost}
+Upkeep: {UnitDB(UnitRecord[0]).ShieldHunger} Shields
+Food Hunger: {UnitDB(UnitRecord[0]).FoodHunger}
+[END]
+[UNIT_SCROLL_DISPEL_EVIL_GAMEPLAY]
+<c:245,240,225><h:0,0,0>Scroll of Dispel Evil (Life): 1-shot vessel crafted for 25 Mana; deals 22 dmg (35 vs Death/Chaos/Abyssal) in battle.
+[END]
+[UNIT_SCROLL_DISPEL_EVIL_HISTORICAL]
+<c:245,240,225><h:0,0,0>This magic vessel belongs to the Master of Magic roster.
+[END]
+[UNIT_SCROLL_DISPEL_EVIL_SUMMARY]
+<c:245,240,225><h:0,0,0>Life Scroll (25 Mana, 1 charge): 22 dmg (35 vs Evil).
+[END]
+
+[UNIT_SCROLL_HEROISM_PREREQ]
+<c:245,240,225><h:0,0,0>Requires:
+<L:DATABASE_ADVANCES,ADVANCE_LIFE_LORE>Life Lore<e>
+[END]
+[UNIT_SCROLL_HEROISM_STATISTICS]
+<c:245,240,225><h:0,0,0>Attack: {UnitDB(UnitRecord[0]).Attack / 100}
+Ranged: {UnitDB(UnitRecord[0]).ZBRangeAttack}
+Defense: {UnitDB(UnitRecord[0]).Defense / 100}
+Armor: {UnitDB(UnitRecord[0]).Armor / 100}
+Damage: {UnitDB(UnitRecord[0]).Firepower}
+Vision: {UnitDB(UnitRecord[0]).VisionRange}
+Movement: {UnitDB(UnitRecord[0]).MaxMovePoints / 10000}
+Max HP: {UnitDB(UnitRecord[0]).MaxHP}
+Costs: {UnitDB(UnitRecord[0]).ShieldCost}
+Upkeep: {UnitDB(UnitRecord[0]).ShieldHunger} Shields
+Food Hunger: {UnitDB(UnitRecord[0]).FoodHunger}
+[END]
+[UNIT_SCROLL_HEROISM_GAMEPLAY]
+<c:245,240,225><h:0,0,0>Scroll of Heroism (Life): 1-shot vessel crafted for 25 Mana; promotes a stacked ally to Veteran status in battle.
+[END]
+[UNIT_SCROLL_HEROISM_HISTORICAL]
+<c:245,240,225><h:0,0,0>This magic vessel belongs to the Master of Magic roster.
+[END]
+[UNIT_SCROLL_HEROISM_SUMMARY]
+<c:245,240,225><h:0,0,0>Life Scroll (25 Mana, 1 charge): promotes a stacked ally to Veteran.
+[END]
+
+[UNIT_SCROLL_LIONHEART_PREREQ]
+<c:245,240,225><h:0,0,0>Requires:
+<L:DATABASE_ADVANCES,ADVANCE_LIFE_ADEPT>Life Adept<e>
+[END]
+[UNIT_SCROLL_LIONHEART_STATISTICS]
+<c:245,240,225><h:0,0,0>Attack: {UnitDB(UnitRecord[0]).Attack / 100}
+Ranged: {UnitDB(UnitRecord[0]).ZBRangeAttack}
+Defense: {UnitDB(UnitRecord[0]).Defense / 100}
+Armor: {UnitDB(UnitRecord[0]).Armor / 100}
+Damage: {UnitDB(UnitRecord[0]).Firepower}
+Vision: {UnitDB(UnitRecord[0]).VisionRange}
+Movement: {UnitDB(UnitRecord[0]).MaxMovePoints / 10000}
+Max HP: {UnitDB(UnitRecord[0]).MaxHP}
+Costs: {UnitDB(UnitRecord[0]).ShieldCost}
+Upkeep: {UnitDB(UnitRecord[0]).ShieldHunger} Shields
+Food Hunger: {UnitDB(UnitRecord[0]).FoodHunger}
+[END]
+[UNIT_SCROLL_LIONHEART_GAMEPLAY]
+<c:245,240,225><h:0,0,0>Scroll of Lionheart (Life): 1-shot vessel crafted for 25 Mana; grants +3/+3 and heals +10 HP on a stacked ally.
+[END]
+[UNIT_SCROLL_LIONHEART_HISTORICAL]
+<c:245,240,225><h:0,0,0>This magic vessel belongs to the Master of Magic roster.
+[END]
+[UNIT_SCROLL_LIONHEART_SUMMARY]
+<c:245,240,225><h:0,0,0>Life Scroll (25 Mana, 1 charge): +3/+3 & +10 HP to stacked ally.
+[END]
+
+[UNIT_SCROLL_WEB_PREREQ]
+<c:245,240,225><h:0,0,0>Requires:
+<L:DATABASE_ADVANCES,ADVANCE_NATURE_MAGIC>Nature Magic<e>
+[END]
+[UNIT_SCROLL_WEB_STATISTICS]
+<c:245,240,225><h:0,0,0>Attack: {UnitDB(UnitRecord[0]).Attack / 100}
+Ranged: {UnitDB(UnitRecord[0]).ZBRangeAttack}
+Defense: {UnitDB(UnitRecord[0]).Defense / 100}
+Armor: {UnitDB(UnitRecord[0]).Armor / 100}
+Damage: {UnitDB(UnitRecord[0]).Firepower}
+Vision: {UnitDB(UnitRecord[0]).VisionRange}
+Movement: {UnitDB(UnitRecord[0]).MaxMovePoints / 10000}
+Max HP: {UnitDB(UnitRecord[0]).MaxHP}
+Costs: {UnitDB(UnitRecord[0]).ShieldCost}
+Upkeep: {UnitDB(UnitRecord[0]).ShieldHunger} Shields
+Food Hunger: {UnitDB(UnitRecord[0]).FoodHunger}
+[END]
+[UNIT_SCROLL_WEB_GAMEPLAY]
+<c:245,240,225><h:0,0,0>Scroll of Web (Nature): 1-shot vessel crafted for 25 Mana; deals 8 dmg and snares the enemy target (-200 Move).
+[END]
+[UNIT_SCROLL_WEB_HISTORICAL]
+<c:245,240,225><h:0,0,0>This magic vessel belongs to the Master of Magic roster.
+[END]
+[UNIT_SCROLL_WEB_SUMMARY]
+<c:245,240,225><h:0,0,0>Nature Scroll (25 Mana, 1 charge): roots enemy (-200 Move).
+[END]
+
+[UNIT_SCROLL_EARTH_TO_MUD_PREREQ]
+<c:245,240,225><h:0,0,0>Requires:
+<L:DATABASE_ADVANCES,ADVANCE_NATURE_MAGIC>Nature Magic<e>
+[END]
+[UNIT_SCROLL_EARTH_TO_MUD_STATISTICS]
+<c:245,240,225><h:0,0,0>Attack: {UnitDB(UnitRecord[0]).Attack / 100}
+Ranged: {UnitDB(UnitRecord[0]).ZBRangeAttack}
+Defense: {UnitDB(UnitRecord[0]).Defense / 100}
+Armor: {UnitDB(UnitRecord[0]).Armor / 100}
+Damage: {UnitDB(UnitRecord[0]).Firepower}
+Vision: {UnitDB(UnitRecord[0]).VisionRange}
+Movement: {UnitDB(UnitRecord[0]).MaxMovePoints / 10000}
+Max HP: {UnitDB(UnitRecord[0]).MaxHP}
+Costs: {UnitDB(UnitRecord[0]).ShieldCost}
+Upkeep: {UnitDB(UnitRecord[0]).ShieldHunger} Shields
+Food Hunger: {UnitDB(UnitRecord[0]).FoodHunger}
+[END]
+[UNIT_SCROLL_EARTH_TO_MUD_GAMEPLAY]
+<c:245,240,225><h:0,0,0>Scroll of Earth to Mud (Nature): 1-shot vessel crafted for 25 Mana; deals 10 dmg and slows the enemy target.
+[END]
+[UNIT_SCROLL_EARTH_TO_MUD_HISTORICAL]
+<c:245,240,225><h:0,0,0>This magic vessel belongs to the Master of Magic roster.
+[END]
+[UNIT_SCROLL_EARTH_TO_MUD_SUMMARY]
+<c:245,240,225><h:0,0,0>Nature Scroll (25 Mana, 1 charge): 10 dmg + -100 Move slow.
+[END]
+
+[UNIT_SCROLL_ICE_BOLT_PREREQ]
+<c:245,240,225><h:0,0,0>Requires:
+<L:DATABASE_ADVANCES,ADVANCE_NATURE_LORE>Nature Lore<e>
+[END]
+[UNIT_SCROLL_ICE_BOLT_STATISTICS]
+<c:245,240,225><h:0,0,0>Attack: {UnitDB(UnitRecord[0]).Attack / 100}
+Ranged: {UnitDB(UnitRecord[0]).ZBRangeAttack}
+Defense: {UnitDB(UnitRecord[0]).Defense / 100}
+Armor: {UnitDB(UnitRecord[0]).Armor / 100}
+Damage: {UnitDB(UnitRecord[0]).Firepower}
+Vision: {UnitDB(UnitRecord[0]).VisionRange}
+Movement: {UnitDB(UnitRecord[0]).MaxMovePoints / 10000}
+Max HP: {UnitDB(UnitRecord[0]).MaxHP}
+Costs: {UnitDB(UnitRecord[0]).ShieldCost}
+Upkeep: {UnitDB(UnitRecord[0]).ShieldHunger} Shields
+Food Hunger: {UnitDB(UnitRecord[0]).FoodHunger}
+[END]
+[UNIT_SCROLL_ICE_BOLT_GAMEPLAY]
+<c:245,240,225><h:0,0,0>Scroll of Ice Bolt (Nature): 1-shot vessel crafted for 25 Mana; deals 18 cold dmg and slows the enemy target.
+[END]
+[UNIT_SCROLL_ICE_BOLT_HISTORICAL]
+<c:245,240,225><h:0,0,0>This magic vessel belongs to the Master of Magic roster.
+[END]
+[UNIT_SCROLL_ICE_BOLT_SUMMARY]
+<c:245,240,225><h:0,0,0>Nature Scroll (25 Mana, 1 charge): 18 cold dmg + -100 Move.
+[END]
+
+[UNIT_SCROLL_CRACKS_CALL_PREREQ]
+<c:245,240,225><h:0,0,0>Requires:
+<L:DATABASE_ADVANCES,ADVANCE_NATURE_LORE>Nature Lore<e>
+[END]
+[UNIT_SCROLL_CRACKS_CALL_STATISTICS]
+<c:245,240,225><h:0,0,0>Attack: {UnitDB(UnitRecord[0]).Attack / 100}
+Ranged: {UnitDB(UnitRecord[0]).ZBRangeAttack}
+Defense: {UnitDB(UnitRecord[0]).Defense / 100}
+Armor: {UnitDB(UnitRecord[0]).Armor / 100}
+Damage: {UnitDB(UnitRecord[0]).Firepower}
+Vision: {UnitDB(UnitRecord[0]).VisionRange}
+Movement: {UnitDB(UnitRecord[0]).MaxMovePoints / 10000}
+Max HP: {UnitDB(UnitRecord[0]).MaxHP}
+Costs: {UnitDB(UnitRecord[0]).ShieldCost}
+Upkeep: {UnitDB(UnitRecord[0]).ShieldHunger} Shields
+Food Hunger: {UnitDB(UnitRecord[0]).FoodHunger}
+[END]
+[UNIT_SCROLL_CRACKS_CALL_GAMEPLAY]
+<c:245,240,225><h:0,0,0>Scroll of Cracks Call (Nature): 1-shot vessel crafted for 25 Mana; opens a fissure dealing 24 dmg to the enemy.
+[END]
+[UNIT_SCROLL_CRACKS_CALL_HISTORICAL]
+<c:245,240,225><h:0,0,0>This magic vessel belongs to the Master of Magic roster.
+[END]
+[UNIT_SCROLL_CRACKS_CALL_SUMMARY]
+<c:245,240,225><h:0,0,0>Nature Scroll (25 Mana, 1 charge): 24 earth dmg.
+[END]
+
+[UNIT_SCROLL_PETRIFY_PREREQ]
+<c:245,240,225><h:0,0,0>Requires:
+<L:DATABASE_ADVANCES,ADVANCE_NATURE_ADEPT>Nature Adept<e>
+[END]
+[UNIT_SCROLL_PETRIFY_STATISTICS]
+<c:245,240,225><h:0,0,0>Attack: {UnitDB(UnitRecord[0]).Attack / 100}
+Ranged: {UnitDB(UnitRecord[0]).ZBRangeAttack}
+Defense: {UnitDB(UnitRecord[0]).Defense / 100}
+Armor: {UnitDB(UnitRecord[0]).Armor / 100}
+Damage: {UnitDB(UnitRecord[0]).Firepower}
+Vision: {UnitDB(UnitRecord[0]).VisionRange}
+Movement: {UnitDB(UnitRecord[0]).MaxMovePoints / 10000}
+Max HP: {UnitDB(UnitRecord[0]).MaxHP}
+Costs: {UnitDB(UnitRecord[0]).ShieldCost}
+Upkeep: {UnitDB(UnitRecord[0]).ShieldHunger} Shields
+Food Hunger: {UnitDB(UnitRecord[0]).FoodHunger}
+[END]
+[UNIT_SCROLL_PETRIFY_GAMEPLAY]
+<c:245,240,225><h:0,0,0>Scroll of Petrify (Nature): 1-shot vessel crafted for 25 Mana; turns enemy to stone for 28 dmg and -200 Move.
+[END]
+[UNIT_SCROLL_PETRIFY_HISTORICAL]
+<c:245,240,225><h:0,0,0>This magic vessel belongs to the Master of Magic roster.
+[END]
+[UNIT_SCROLL_PETRIFY_SUMMARY]
+<c:245,240,225><h:0,0,0>Nature Scroll (25 Mana, 1 charge): 28 dmg + -200 Move.
+[END]
+
+[UNIT_SCROLL_CONFUSION_PREREQ]
+<c:245,240,225><h:0,0,0>Requires:
+<L:DATABASE_ADVANCES,ADVANCE_SORCERY>Sorcery<e>
+[END]
+[UNIT_SCROLL_CONFUSION_STATISTICS]
+<c:245,240,225><h:0,0,0>Attack: {UnitDB(UnitRecord[0]).Attack / 100}
+Ranged: {UnitDB(UnitRecord[0]).ZBRangeAttack}
+Defense: {UnitDB(UnitRecord[0]).Defense / 100}
+Armor: {UnitDB(UnitRecord[0]).Armor / 100}
+Damage: {UnitDB(UnitRecord[0]).Firepower}
+Vision: {UnitDB(UnitRecord[0]).VisionRange}
+Movement: {UnitDB(UnitRecord[0]).MaxMovePoints / 10000}
+Max HP: {UnitDB(UnitRecord[0]).MaxHP}
+Costs: {UnitDB(UnitRecord[0]).ShieldCost}
+Upkeep: {UnitDB(UnitRecord[0]).ShieldHunger} Shields
+Food Hunger: {UnitDB(UnitRecord[0]).FoodHunger}
+[END]
+[UNIT_SCROLL_CONFUSION_GAMEPLAY]
+<c:245,240,225><h:0,0,0>Scroll of Confusion (Sorcery): 1-shot vessel crafted for 25 Mana; deals 14 dmg and lowers enemy Attack by 2.
+[END]
+[UNIT_SCROLL_CONFUSION_HISTORICAL]
+<c:245,240,225><h:0,0,0>This magic vessel belongs to the Master of Magic roster.
+[END]
+[UNIT_SCROLL_CONFUSION_SUMMARY]
+<c:245,240,225><h:0,0,0>Sorcery Scroll (25 Mana, 1 charge): 14 dmg + -2 enemy Attack.
+[END]
+
+[UNIT_SCROLL_VERTIGO_PREREQ]
+<c:245,240,225><h:0,0,0>Requires:
+<L:DATABASE_ADVANCES,ADVANCE_SORCERY>Sorcery<e>
+[END]
+[UNIT_SCROLL_VERTIGO_STATISTICS]
+<c:245,240,225><h:0,0,0>Attack: {UnitDB(UnitRecord[0]).Attack / 100}
+Ranged: {UnitDB(UnitRecord[0]).ZBRangeAttack}
+Defense: {UnitDB(UnitRecord[0]).Defense / 100}
+Armor: {UnitDB(UnitRecord[0]).Armor / 100}
+Damage: {UnitDB(UnitRecord[0]).Firepower}
+Vision: {UnitDB(UnitRecord[0]).VisionRange}
+Movement: {UnitDB(UnitRecord[0]).MaxMovePoints / 10000}
+Max HP: {UnitDB(UnitRecord[0]).MaxHP}
+Costs: {UnitDB(UnitRecord[0]).ShieldCost}
+Upkeep: {UnitDB(UnitRecord[0]).ShieldHunger} Shields
+Food Hunger: {UnitDB(UnitRecord[0]).FoodHunger}
+[END]
+[UNIT_SCROLL_VERTIGO_GAMEPLAY]
+<c:245,240,225><h:0,0,0>Scroll of Vertigo (Sorcery): 1-shot vessel crafted for 25 Mana; deals 14 dmg and lowers enemy Defense by 2.
+[END]
+[UNIT_SCROLL_VERTIGO_HISTORICAL]
+<c:245,240,225><h:0,0,0>This magic vessel belongs to the Master of Magic roster.
+[END]
+[UNIT_SCROLL_VERTIGO_SUMMARY]
+<c:245,240,225><h:0,0,0>Sorcery Scroll (25 Mana, 1 charge): 14 dmg + -2 enemy Defense.
+[END]
+
+[UNIT_SCROLL_PSIONIC_BLAST_PREREQ]
+<c:245,240,225><h:0,0,0>Requires:
+<L:DATABASE_ADVANCES,ADVANCE_SORCEROUS_LORE>Sorcerous Lore<e>
+[END]
+[UNIT_SCROLL_PSIONIC_BLAST_STATISTICS]
+<c:245,240,225><h:0,0,0>Attack: {UnitDB(UnitRecord[0]).Attack / 100}
+Ranged: {UnitDB(UnitRecord[0]).ZBRangeAttack}
+Defense: {UnitDB(UnitRecord[0]).Defense / 100}
+Armor: {UnitDB(UnitRecord[0]).Armor / 100}
+Damage: {UnitDB(UnitRecord[0]).Firepower}
+Vision: {UnitDB(UnitRecord[0]).VisionRange}
+Movement: {UnitDB(UnitRecord[0]).MaxMovePoints / 10000}
+Max HP: {UnitDB(UnitRecord[0]).MaxHP}
+Costs: {UnitDB(UnitRecord[0]).ShieldCost}
+Upkeep: {UnitDB(UnitRecord[0]).ShieldHunger} Shields
+Food Hunger: {UnitDB(UnitRecord[0]).FoodHunger}
+[END]
+[UNIT_SCROLL_PSIONIC_BLAST_GAMEPLAY]
+<c:245,240,225><h:0,0,0>Scroll of Psionic Blast (Sorcery): 1-shot vessel crafted for 25 Mana; deals 22 armor-piercing mind dmg.
+[END]
+[UNIT_SCROLL_PSIONIC_BLAST_HISTORICAL]
+<c:245,240,225><h:0,0,0>This magic vessel belongs to the Master of Magic roster.
+[END]
+[UNIT_SCROLL_PSIONIC_BLAST_SUMMARY]
+<c:245,240,225><h:0,0,0>Sorcery Scroll (25 Mana, 1 charge): 22 piercing dmg.
+[END]
+
+[UNIT_SCROLL_BANISH_PREREQ]
+<c:245,240,225><h:0,0,0>Requires:
+<L:DATABASE_ADVANCES,ADVANCE_SORCERY_ADEPT>Sorcery Adept<e>
+[END]
+[UNIT_SCROLL_BANISH_STATISTICS]
+<c:245,240,225><h:0,0,0>Attack: {UnitDB(UnitRecord[0]).Attack / 100}
+Ranged: {UnitDB(UnitRecord[0]).ZBRangeAttack}
+Defense: {UnitDB(UnitRecord[0]).Defense / 100}
+Armor: {UnitDB(UnitRecord[0]).Armor / 100}
+Damage: {UnitDB(UnitRecord[0]).Firepower}
+Vision: {UnitDB(UnitRecord[0]).VisionRange}
+Movement: {UnitDB(UnitRecord[0]).MaxMovePoints / 10000}
+Max HP: {UnitDB(UnitRecord[0]).MaxHP}
+Costs: {UnitDB(UnitRecord[0]).ShieldCost}
+Upkeep: {UnitDB(UnitRecord[0]).ShieldHunger} Shields
+Food Hunger: {UnitDB(UnitRecord[0]).FoodHunger}
+[END]
+[UNIT_SCROLL_BANISH_GAMEPLAY]
+<c:245,240,225><h:0,0,0>Scroll of Banish (Sorcery): 1-shot vessel crafted for 25 Mana; deals 20 dmg (40 vs Abyssal/Summoned foes).
+[END]
+[UNIT_SCROLL_BANISH_HISTORICAL]
+<c:245,240,225><h:0,0,0>This magic vessel belongs to the Master of Magic roster.
+[END]
+[UNIT_SCROLL_BANISH_SUMMARY]
+<c:245,240,225><h:0,0,0>Sorcery Scroll (25 Mana, 1 charge): 20 dmg (40 vs Abyssal/Summoned).
+[END]
+
+[UNIT_SCROLL_WEAKNESS_PREREQ]
+<c:245,240,225><h:0,0,0>Requires:
+<L:DATABASE_ADVANCES,ADVANCE_DEATH_MAGIC>Death Magic<e>
+[END]
+[UNIT_SCROLL_WEAKNESS_STATISTICS]
+<c:245,240,225><h:0,0,0>Attack: {UnitDB(UnitRecord[0]).Attack / 100}
+Ranged: {UnitDB(UnitRecord[0]).ZBRangeAttack}
+Defense: {UnitDB(UnitRecord[0]).Defense / 100}
+Armor: {UnitDB(UnitRecord[0]).Armor / 100}
+Damage: {UnitDB(UnitRecord[0]).Firepower}
+Vision: {UnitDB(UnitRecord[0]).VisionRange}
+Movement: {UnitDB(UnitRecord[0]).MaxMovePoints / 10000}
+Max HP: {UnitDB(UnitRecord[0]).MaxHP}
+Costs: {UnitDB(UnitRecord[0]).ShieldCost}
+Upkeep: {UnitDB(UnitRecord[0]).ShieldHunger} Shields
+Food Hunger: {UnitDB(UnitRecord[0]).FoodHunger}
+[END]
+[UNIT_SCROLL_WEAKNESS_GAMEPLAY]
+<c:245,240,225><h:0,0,0>Scroll of Weakness (Death): 1-shot vessel crafted for 25 Mana; deals 12 dmg and reduces enemy Attack by 3.
+[END]
+[UNIT_SCROLL_WEAKNESS_HISTORICAL]
+<c:245,240,225><h:0,0,0>This magic vessel belongs to the Master of Magic roster.
+[END]
+[UNIT_SCROLL_WEAKNESS_SUMMARY]
+<c:245,240,225><h:0,0,0>Death Scroll (25 Mana, 1 charge): 12 dmg + -3 enemy Attack.
+[END]
+
+[UNIT_SCROLL_CLOAK_OF_FEAR_PREREQ]
+<c:245,240,225><h:0,0,0>Requires:
+<L:DATABASE_ADVANCES,ADVANCE_DEATH_MAGIC>Death Magic<e>
+[END]
+[UNIT_SCROLL_CLOAK_OF_FEAR_STATISTICS]
+<c:245,240,225><h:0,0,0>Attack: {UnitDB(UnitRecord[0]).Attack / 100}
+Ranged: {UnitDB(UnitRecord[0]).ZBRangeAttack}
+Defense: {UnitDB(UnitRecord[0]).Defense / 100}
+Armor: {UnitDB(UnitRecord[0]).Armor / 100}
+Damage: {UnitDB(UnitRecord[0]).Firepower}
+Vision: {UnitDB(UnitRecord[0]).VisionRange}
+Movement: {UnitDB(UnitRecord[0]).MaxMovePoints / 10000}
+Max HP: {UnitDB(UnitRecord[0]).MaxHP}
+Costs: {UnitDB(UnitRecord[0]).ShieldCost}
+Upkeep: {UnitDB(UnitRecord[0]).ShieldHunger} Shields
+Food Hunger: {UnitDB(UnitRecord[0]).FoodHunger}
+[END]
+[UNIT_SCROLL_CLOAK_OF_FEAR_GAMEPLAY]
+<c:245,240,225><h:0,0,0>Scroll of Cloak of Fear (Death): 1-shot vessel crafted for 25 Mana; deals 12 dread dmg and bolsters ally Defense.
+[END]
+[UNIT_SCROLL_CLOAK_OF_FEAR_HISTORICAL]
+<c:245,240,225><h:0,0,0>This magic vessel belongs to the Master of Magic roster.
+[END]
+[UNIT_SCROLL_CLOAK_OF_FEAR_SUMMARY]
+<c:245,240,225><h:0,0,0>Death Scroll (25 Mana, 1 charge): 12 dread dmg + +2 ally Def.
+[END]
+
+[UNIT_SCROLL_BLACK_SLEEP_PREREQ]
+<c:245,240,225><h:0,0,0>Requires:
+<L:DATABASE_ADVANCES,ADVANCE_DEATH_LORE>Death Lore<e>
+[END]
+[UNIT_SCROLL_BLACK_SLEEP_STATISTICS]
+<c:245,240,225><h:0,0,0>Attack: {UnitDB(UnitRecord[0]).Attack / 100}
+Ranged: {UnitDB(UnitRecord[0]).ZBRangeAttack}
+Defense: {UnitDB(UnitRecord[0]).Defense / 100}
+Armor: {UnitDB(UnitRecord[0]).Armor / 100}
+Damage: {UnitDB(UnitRecord[0]).Firepower}
+Vision: {UnitDB(UnitRecord[0]).VisionRange}
+Movement: {UnitDB(UnitRecord[0]).MaxMovePoints / 10000}
+Max HP: {UnitDB(UnitRecord[0]).MaxHP}
+Costs: {UnitDB(UnitRecord[0]).ShieldCost}
+Upkeep: {UnitDB(UnitRecord[0]).ShieldHunger} Shields
+Food Hunger: {UnitDB(UnitRecord[0]).FoodHunger}
+[END]
+[UNIT_SCROLL_BLACK_SLEEP_GAMEPLAY]
+<c:245,240,225><h:0,0,0>Scroll of Black Sleep (Death): 1-shot vessel crafted for 25 Mana; overwhelms the target for 20 shadow dmg.
+[END]
+[UNIT_SCROLL_BLACK_SLEEP_HISTORICAL]
+<c:245,240,225><h:0,0,0>This magic vessel belongs to the Master of Magic roster.
+[END]
+[UNIT_SCROLL_BLACK_SLEEP_SUMMARY]
+<c:245,240,225><h:0,0,0>Death Scroll (25 Mana, 1 charge): 20 shadow dmg.
+[END]
+
+[UNIT_SCROLL_LIFE_DRAIN_PREREQ]
+<c:245,240,225><h:0,0,0>Requires:
+<L:DATABASE_ADVANCES,ADVANCE_DEATH_LORE>Death Lore<e>
+[END]
+[UNIT_SCROLL_LIFE_DRAIN_STATISTICS]
+<c:245,240,225><h:0,0,0>Attack: {UnitDB(UnitRecord[0]).Attack / 100}
+Ranged: {UnitDB(UnitRecord[0]).ZBRangeAttack}
+Defense: {UnitDB(UnitRecord[0]).Defense / 100}
+Armor: {UnitDB(UnitRecord[0]).Armor / 100}
+Damage: {UnitDB(UnitRecord[0]).Firepower}
+Vision: {UnitDB(UnitRecord[0]).VisionRange}
+Movement: {UnitDB(UnitRecord[0]).MaxMovePoints / 10000}
+Max HP: {UnitDB(UnitRecord[0]).MaxHP}
+Costs: {UnitDB(UnitRecord[0]).ShieldCost}
+Upkeep: {UnitDB(UnitRecord[0]).ShieldHunger} Shields
+Food Hunger: {UnitDB(UnitRecord[0]).FoodHunger}
+[END]
+[UNIT_SCROLL_LIFE_DRAIN_GAMEPLAY]
+<c:245,240,225><h:0,0,0>Scroll of Life Drain (Death): 1-shot vessel crafted for 25 Mana; drains 20 HP and heals a stacked ally +10 HP.
+[END]
+[UNIT_SCROLL_LIFE_DRAIN_HISTORICAL]
+<c:245,240,225><h:0,0,0>This magic vessel belongs to the Master of Magic roster.
+[END]
+[UNIT_SCROLL_LIFE_DRAIN_SUMMARY]
+<c:245,240,225><h:0,0,0>Death Scroll (25 Mana, 1 charge): 20 dmg + +10 HP heal.
+[END]
+
+[UNIT_SCROLL_BERSERK_PREREQ]
+<c:245,240,225><h:0,0,0>Requires:
+<L:DATABASE_ADVANCES,ADVANCE_DEATH_ADEPT>Death Adept<e>
+[END]
+[UNIT_SCROLL_BERSERK_STATISTICS]
+<c:245,240,225><h:0,0,0>Attack: {UnitDB(UnitRecord[0]).Attack / 100}
+Ranged: {UnitDB(UnitRecord[0]).ZBRangeAttack}
+Defense: {UnitDB(UnitRecord[0]).Defense / 100}
+Armor: {UnitDB(UnitRecord[0]).Armor / 100}
+Damage: {UnitDB(UnitRecord[0]).Firepower}
+Vision: {UnitDB(UnitRecord[0]).VisionRange}
+Movement: {UnitDB(UnitRecord[0]).MaxMovePoints / 10000}
+Max HP: {UnitDB(UnitRecord[0]).MaxHP}
+Costs: {UnitDB(UnitRecord[0]).ShieldCost}
+Upkeep: {UnitDB(UnitRecord[0]).ShieldHunger} Shields
+Food Hunger: {UnitDB(UnitRecord[0]).FoodHunger}
+[END]
+[UNIT_SCROLL_BERSERK_GAMEPLAY]
+<c:245,240,225><h:0,0,0>Scroll of Berserk (Death): 1-shot vessel crafted for 25 Mana; sends a stacked ally into a +4 Attack frenzy.
+[END]
+[UNIT_SCROLL_BERSERK_HISTORICAL]
+<c:245,240,225><h:0,0,0>This magic vessel belongs to the Master of Magic roster.
+[END]
+[UNIT_SCROLL_BERSERK_SUMMARY]
+<c:245,240,225><h:0,0,0>Death Scroll (25 Mana, 1 charge): +4 Attack to stacked ally.
+[END]
+
+[UNIT_SCROLL_FIRE_BOLT_PREREQ]
+<c:245,240,225><h:0,0,0>Requires:
+<L:DATABASE_ADVANCES,ADVANCE_CHAOS_MAGIC>Chaos Magic<e>
+[END]
+[UNIT_SCROLL_FIRE_BOLT_STATISTICS]
+<c:245,240,225><h:0,0,0>Attack: {UnitDB(UnitRecord[0]).Attack / 100}
+Ranged: {UnitDB(UnitRecord[0]).ZBRangeAttack}
+Defense: {UnitDB(UnitRecord[0]).Defense / 100}
+Armor: {UnitDB(UnitRecord[0]).Armor / 100}
+Damage: {UnitDB(UnitRecord[0]).Firepower}
+Vision: {UnitDB(UnitRecord[0]).VisionRange}
+Movement: {UnitDB(UnitRecord[0]).MaxMovePoints / 10000}
+Max HP: {UnitDB(UnitRecord[0]).MaxHP}
+Costs: {UnitDB(UnitRecord[0]).ShieldCost}
+Upkeep: {UnitDB(UnitRecord[0]).ShieldHunger} Shields
+Food Hunger: {UnitDB(UnitRecord[0]).FoodHunger}
+[END]
+[UNIT_SCROLL_FIRE_BOLT_GAMEPLAY]
+<c:245,240,225><h:0,0,0>Scroll of Fire Bolt (Chaos): 1-shot vessel crafted for 25 Mana; hurls a bolt of flame for 15 fire dmg.
+[END]
+[UNIT_SCROLL_FIRE_BOLT_HISTORICAL]
+<c:245,240,225><h:0,0,0>This magic vessel belongs to the Master of Magic roster.
+[END]
+[UNIT_SCROLL_FIRE_BOLT_SUMMARY]
+<c:245,240,225><h:0,0,0>Chaos Scroll (25 Mana, 1 charge): 15 fire dmg.
+[END]
+
+[UNIT_SCROLL_SHATTER_PREREQ]
+<c:245,240,225><h:0,0,0>Requires:
+<L:DATABASE_ADVANCES,ADVANCE_CHAOS_MAGIC>Chaos Magic<e>
+[END]
+[UNIT_SCROLL_SHATTER_STATISTICS]
+<c:245,240,225><h:0,0,0>Attack: {UnitDB(UnitRecord[0]).Attack / 100}
+Ranged: {UnitDB(UnitRecord[0]).ZBRangeAttack}
+Defense: {UnitDB(UnitRecord[0]).Defense / 100}
+Armor: {UnitDB(UnitRecord[0]).Armor / 100}
+Damage: {UnitDB(UnitRecord[0]).Firepower}
+Vision: {UnitDB(UnitRecord[0]).VisionRange}
+Movement: {UnitDB(UnitRecord[0]).MaxMovePoints / 10000}
+Max HP: {UnitDB(UnitRecord[0]).MaxHP}
+Costs: {UnitDB(UnitRecord[0]).ShieldCost}
+Upkeep: {UnitDB(UnitRecord[0]).ShieldHunger} Shields
+Food Hunger: {UnitDB(UnitRecord[0]).FoodHunger}
+[END]
+[UNIT_SCROLL_SHATTER_GAMEPLAY]
+<c:245,240,225><h:0,0,0>Scroll of Shatter (Chaos): 1-shot vessel crafted for 25 Mana; deals 14 dmg and shatters enemy armor (-3 Def).
+[END]
+[UNIT_SCROLL_SHATTER_HISTORICAL]
+<c:245,240,225><h:0,0,0>This magic vessel belongs to the Master of Magic roster.
+[END]
+[UNIT_SCROLL_SHATTER_SUMMARY]
+<c:245,240,225><h:0,0,0>Chaos Scroll (25 Mana, 1 charge): 14 dmg + -3 enemy Defense.
+[END]
+
+[UNIT_SCROLL_FLAME_BLADE_PREREQ]
+<c:245,240,225><h:0,0,0>Requires:
+<L:DATABASE_ADVANCES,ADVANCE_CHAOS_LORE>Chaos Lore<e>
+[END]
+[UNIT_SCROLL_FLAME_BLADE_STATISTICS]
+<c:245,240,225><h:0,0,0>Attack: {UnitDB(UnitRecord[0]).Attack / 100}
+Ranged: {UnitDB(UnitRecord[0]).ZBRangeAttack}
+Defense: {UnitDB(UnitRecord[0]).Defense / 100}
+Armor: {UnitDB(UnitRecord[0]).Armor / 100}
+Damage: {UnitDB(UnitRecord[0]).Firepower}
+Vision: {UnitDB(UnitRecord[0]).VisionRange}
+Movement: {UnitDB(UnitRecord[0]).MaxMovePoints / 10000}
+Max HP: {UnitDB(UnitRecord[0]).MaxHP}
+Costs: {UnitDB(UnitRecord[0]).ShieldCost}
+Upkeep: {UnitDB(UnitRecord[0]).ShieldHunger} Shields
+Food Hunger: {UnitDB(UnitRecord[0]).FoodHunger}
+[END]
+[UNIT_SCROLL_FLAME_BLADE_GAMEPLAY]
+<c:245,240,225><h:0,0,0>Scroll of Flame Blade (Chaos): 1-shot vessel crafted for 25 Mana; ignites a stacked ally's weapon (+3 Attack).
+[END]
+[UNIT_SCROLL_FLAME_BLADE_HISTORICAL]
+<c:245,240,225><h:0,0,0>This magic vessel belongs to the Master of Magic roster.
+[END]
+[UNIT_SCROLL_FLAME_BLADE_SUMMARY]
+<c:245,240,225><h:0,0,0>Chaos Scroll (25 Mana, 1 charge): +3 Attack to stacked ally.
+[END]
+
+[UNIT_SCROLL_WARP_LIGHTNING_PREREQ]
+<c:245,240,225><h:0,0,0>Requires:
+<L:DATABASE_ADVANCES,ADVANCE_CHAOS_ADEPT>Chaos Adept<e>
+[END]
+[UNIT_SCROLL_WARP_LIGHTNING_STATISTICS]
+<c:245,240,225><h:0,0,0>Attack: {UnitDB(UnitRecord[0]).Attack / 100}
+Ranged: {UnitDB(UnitRecord[0]).ZBRangeAttack}
+Defense: {UnitDB(UnitRecord[0]).Defense / 100}
+Armor: {UnitDB(UnitRecord[0]).Armor / 100}
+Damage: {UnitDB(UnitRecord[0]).Firepower}
+Vision: {UnitDB(UnitRecord[0]).VisionRange}
+Movement: {UnitDB(UnitRecord[0]).MaxMovePoints / 10000}
+Max HP: {UnitDB(UnitRecord[0]).MaxHP}
+Costs: {UnitDB(UnitRecord[0]).ShieldCost}
+Upkeep: {UnitDB(UnitRecord[0]).ShieldHunger} Shields
+Food Hunger: {UnitDB(UnitRecord[0]).FoodHunger}
+[END]
+[UNIT_SCROLL_WARP_LIGHTNING_GAMEPLAY]
+<c:245,240,225><h:0,0,0>Scroll of Warp Lightning (Chaos): 1-shot vessel crafted for 25 Mana; unleashes 32 crackling chaos shock dmg.
+[END]
+[UNIT_SCROLL_WARP_LIGHTNING_HISTORICAL]
+<c:245,240,225><h:0,0,0>This magic vessel belongs to the Master of Magic roster.
+[END]
+[UNIT_SCROLL_WARP_LIGHTNING_SUMMARY]
+<c:245,240,225><h:0,0,0>Chaos Scroll (25 Mana, 1 charge): 32 chaos shock dmg.
+[END]
+
+[UNIT_WAND_STAR_FIRES_PREREQ]
+<c:245,240,225><h:0,0,0>Requires:
+<L:DATABASE_ADVANCES,ADVANCE_LIFE_MAGIC>Life Magic<e>
+[END]
+[UNIT_WAND_STAR_FIRES_STATISTICS]
+<c:245,240,225><h:0,0,0>Attack: {UnitDB(UnitRecord[0]).Attack / 100}
+Ranged: {UnitDB(UnitRecord[0]).ZBRangeAttack}
+Defense: {UnitDB(UnitRecord[0]).Defense / 100}
+Armor: {UnitDB(UnitRecord[0]).Armor / 100}
+Damage: {UnitDB(UnitRecord[0]).Firepower}
+Vision: {UnitDB(UnitRecord[0]).VisionRange}
+Movement: {UnitDB(UnitRecord[0]).MaxMovePoints / 10000}
+Max HP: {UnitDB(UnitRecord[0]).MaxHP}
+Costs: {UnitDB(UnitRecord[0]).ShieldCost}
+Upkeep: {UnitDB(UnitRecord[0]).ShieldHunger} Shields
+Food Hunger: {UnitDB(UnitRecord[0]).FoodHunger}
+[END]
+[UNIT_WAND_STAR_FIRES_GAMEPLAY]
+<c:245,240,225><h:0,0,0>Wand of Star Fires (Life): 3-charge caster wand (35 Mana/charge); deals 10 dmg (18 vs Death/Chaos).
+[END]
+[UNIT_WAND_STAR_FIRES_HISTORICAL]
+<c:245,240,225><h:0,0,0>This magic vessel belongs to the Master of Magic roster.
+[END]
+[UNIT_WAND_STAR_FIRES_SUMMARY]
+<c:245,240,225><h:0,0,0>Life Wand (35 Mana/chg, 3 chg, Casters): 10 dmg (18 vs Evil).
+[END]
+
+[UNIT_WAND_DISPEL_EVIL_PREREQ]
+<c:245,240,225><h:0,0,0>Requires:
+<L:DATABASE_ADVANCES,ADVANCE_LIFE_LORE>Life Lore<e>
+[END]
+[UNIT_WAND_DISPEL_EVIL_STATISTICS]
+<c:245,240,225><h:0,0,0>Attack: {UnitDB(UnitRecord[0]).Attack / 100}
+Ranged: {UnitDB(UnitRecord[0]).ZBRangeAttack}
+Defense: {UnitDB(UnitRecord[0]).Defense / 100}
+Armor: {UnitDB(UnitRecord[0]).Armor / 100}
+Damage: {UnitDB(UnitRecord[0]).Firepower}
+Vision: {UnitDB(UnitRecord[0]).VisionRange}
+Movement: {UnitDB(UnitRecord[0]).MaxMovePoints / 10000}
+Max HP: {UnitDB(UnitRecord[0]).MaxHP}
+Costs: {UnitDB(UnitRecord[0]).ShieldCost}
+Upkeep: {UnitDB(UnitRecord[0]).ShieldHunger} Shields
+Food Hunger: {UnitDB(UnitRecord[0]).FoodHunger}
+[END]
+[UNIT_WAND_DISPEL_EVIL_GAMEPLAY]
+<c:245,240,225><h:0,0,0>Wand of Dispel Evil (Life): 3-charge caster wand (35 Mana/charge); deals 14 dmg (24 vs Evil).
+[END]
+[UNIT_WAND_DISPEL_EVIL_HISTORICAL]
+<c:245,240,225><h:0,0,0>This magic vessel belongs to the Master of Magic roster.
+[END]
+[UNIT_WAND_DISPEL_EVIL_SUMMARY]
+<c:245,240,225><h:0,0,0>Life Wand (35 Mana/chg, 3 chg, Casters): 14 dmg (24 vs Evil).
+[END]
+
+[UNIT_WAND_RADIANCE_PREREQ]
+<c:245,240,225><h:0,0,0>Requires:
+<L:DATABASE_ADVANCES,ADVANCE_LIFE_ADEPT>Life Adept<e>
+[END]
+[UNIT_WAND_RADIANCE_STATISTICS]
+<c:245,240,225><h:0,0,0>Attack: {UnitDB(UnitRecord[0]).Attack / 100}
+Ranged: {UnitDB(UnitRecord[0]).ZBRangeAttack}
+Defense: {UnitDB(UnitRecord[0]).Defense / 100}
+Armor: {UnitDB(UnitRecord[0]).Armor / 100}
+Damage: {UnitDB(UnitRecord[0]).Firepower}
+Vision: {UnitDB(UnitRecord[0]).VisionRange}
+Movement: {UnitDB(UnitRecord[0]).MaxMovePoints / 10000}
+Max HP: {UnitDB(UnitRecord[0]).MaxHP}
+Costs: {UnitDB(UnitRecord[0]).ShieldCost}
+Upkeep: {UnitDB(UnitRecord[0]).ShieldHunger} Shields
+Food Hunger: {UnitDB(UnitRecord[0]).FoodHunger}
+[END]
+[UNIT_WAND_RADIANCE_GAMEPLAY]
+<c:245,240,225><h:0,0,0>Wand of Radiance (Life): 3-charge caster wand (35 Mana/charge); deals 16 dmg and heals an ally +5 HP.
+[END]
+[UNIT_WAND_RADIANCE_HISTORICAL]
+<c:245,240,225><h:0,0,0>This magic vessel belongs to the Master of Magic roster.
+[END]
+[UNIT_WAND_RADIANCE_SUMMARY]
+<c:245,240,225><h:0,0,0>Life Wand (35 Mana/chg, 3 chg, Casters): 16 dmg + +5 HP heal.
+[END]
+
+[UNIT_WAND_ICE_BOLTS_PREREQ]
+<c:245,240,225><h:0,0,0>Requires:
+<L:DATABASE_ADVANCES,ADVANCE_NATURE_MAGIC>Nature Magic<e>
+[END]
+[UNIT_WAND_ICE_BOLTS_STATISTICS]
+<c:245,240,225><h:0,0,0>Attack: {UnitDB(UnitRecord[0]).Attack / 100}
+Ranged: {UnitDB(UnitRecord[0]).ZBRangeAttack}
+Defense: {UnitDB(UnitRecord[0]).Defense / 100}
+Armor: {UnitDB(UnitRecord[0]).Armor / 100}
+Damage: {UnitDB(UnitRecord[0]).Firepower}
+Vision: {UnitDB(UnitRecord[0]).VisionRange}
+Movement: {UnitDB(UnitRecord[0]).MaxMovePoints / 10000}
+Max HP: {UnitDB(UnitRecord[0]).MaxHP}
+Costs: {UnitDB(UnitRecord[0]).ShieldCost}
+Upkeep: {UnitDB(UnitRecord[0]).ShieldHunger} Shields
+Food Hunger: {UnitDB(UnitRecord[0]).FoodHunger}
+[END]
+[UNIT_WAND_ICE_BOLTS_GAMEPLAY]
+<c:245,240,225><h:0,0,0>Wand of Ice Bolts (Nature): 3-charge caster wand (35 Mana/charge); deals 12 cold dmg and slows target.
+[END]
+[UNIT_WAND_ICE_BOLTS_HISTORICAL]
+<c:245,240,225><h:0,0,0>This magic vessel belongs to the Master of Magic roster.
+[END]
+[UNIT_WAND_ICE_BOLTS_SUMMARY]
+<c:245,240,225><h:0,0,0>Nature Wand (35 Mana/chg, 3 chg, Casters): 12 dmg + slow.
+[END]
+
+[UNIT_WAND_WEBS_PREREQ]
+<c:245,240,225><h:0,0,0>Requires:
+<L:DATABASE_ADVANCES,ADVANCE_NATURE_LORE>Nature Lore<e>
+[END]
+[UNIT_WAND_WEBS_STATISTICS]
+<c:245,240,225><h:0,0,0>Attack: {UnitDB(UnitRecord[0]).Attack / 100}
+Ranged: {UnitDB(UnitRecord[0]).ZBRangeAttack}
+Defense: {UnitDB(UnitRecord[0]).Defense / 100}
+Armor: {UnitDB(UnitRecord[0]).Armor / 100}
+Damage: {UnitDB(UnitRecord[0]).Firepower}
+Vision: {UnitDB(UnitRecord[0]).VisionRange}
+Movement: {UnitDB(UnitRecord[0]).MaxMovePoints / 10000}
+Max HP: {UnitDB(UnitRecord[0]).MaxHP}
+Costs: {UnitDB(UnitRecord[0]).ShieldCost}
+Upkeep: {UnitDB(UnitRecord[0]).ShieldHunger} Shields
+Food Hunger: {UnitDB(UnitRecord[0]).FoodHunger}
+[END]
+[UNIT_WAND_WEBS_GAMEPLAY]
+<c:245,240,225><h:0,0,0>Wand of Webs (Nature): 3-charge caster wand (35 Mana/charge); deals 8 dmg and snares enemy (-200 Move).
+[END]
+[UNIT_WAND_WEBS_HISTORICAL]
+<c:245,240,225><h:0,0,0>This magic vessel belongs to the Master of Magic roster.
+[END]
+[UNIT_WAND_WEBS_SUMMARY]
+<c:245,240,225><h:0,0,0>Nature Wand (35 Mana/chg, 3 chg, Casters): 8 dmg + -200 Move.
+[END]
+
+[UNIT_WAND_PETRIFICATION_PREREQ]
+<c:245,240,225><h:0,0,0>Requires:
+<L:DATABASE_ADVANCES,ADVANCE_NATURE_ADEPT>Nature Adept<e>
+[END]
+[UNIT_WAND_PETRIFICATION_STATISTICS]
+<c:245,240,225><h:0,0,0>Attack: {UnitDB(UnitRecord[0]).Attack / 100}
+Ranged: {UnitDB(UnitRecord[0]).ZBRangeAttack}
+Defense: {UnitDB(UnitRecord[0]).Defense / 100}
+Armor: {UnitDB(UnitRecord[0]).Armor / 100}
+Damage: {UnitDB(UnitRecord[0]).Firepower}
+Vision: {UnitDB(UnitRecord[0]).VisionRange}
+Movement: {UnitDB(UnitRecord[0]).MaxMovePoints / 10000}
+Max HP: {UnitDB(UnitRecord[0]).MaxHP}
+Costs: {UnitDB(UnitRecord[0]).ShieldCost}
+Upkeep: {UnitDB(UnitRecord[0]).ShieldHunger} Shields
+Food Hunger: {UnitDB(UnitRecord[0]).FoodHunger}
+[END]
+[UNIT_WAND_PETRIFICATION_GAMEPLAY]
+<c:245,240,225><h:0,0,0>Wand of Petrification (Nature): 3-charge caster wand (35 Mana/charge); deals 18 dmg and slows (-200 Move).
+[END]
+[UNIT_WAND_PETRIFICATION_HISTORICAL]
+<c:245,240,225><h:0,0,0>This magic vessel belongs to the Master of Magic roster.
+[END]
+[UNIT_WAND_PETRIFICATION_SUMMARY]
+<c:245,240,225><h:0,0,0>Nature Wand (35 Mana/chg, 3 chg, Casters): 18 dmg + stun.
+[END]
+
+[UNIT_WAND_PSIONIC_BLAST_PREREQ]
+<c:245,240,225><h:0,0,0>Requires:
+<L:DATABASE_ADVANCES,ADVANCE_SORCERY>Sorcery<e>
+[END]
+[UNIT_WAND_PSIONIC_BLAST_STATISTICS]
+<c:245,240,225><h:0,0,0>Attack: {UnitDB(UnitRecord[0]).Attack / 100}
+Ranged: {UnitDB(UnitRecord[0]).ZBRangeAttack}
+Defense: {UnitDB(UnitRecord[0]).Defense / 100}
+Armor: {UnitDB(UnitRecord[0]).Armor / 100}
+Damage: {UnitDB(UnitRecord[0]).Firepower}
+Vision: {UnitDB(UnitRecord[0]).VisionRange}
+Movement: {UnitDB(UnitRecord[0]).MaxMovePoints / 10000}
+Max HP: {UnitDB(UnitRecord[0]).MaxHP}
+Costs: {UnitDB(UnitRecord[0]).ShieldCost}
+Upkeep: {UnitDB(UnitRecord[0]).ShieldHunger} Shields
+Food Hunger: {UnitDB(UnitRecord[0]).FoodHunger}
+[END]
+[UNIT_WAND_PSIONIC_BLAST_GAMEPLAY]
+<c:245,240,225><h:0,0,0>Wand of Psionic Blast (Sorcery): 3-charge caster wand (35 Mana/charge); deals 13 armor-piercing dmg.
+[END]
+[UNIT_WAND_PSIONIC_BLAST_HISTORICAL]
+<c:245,240,225><h:0,0,0>This magic vessel belongs to the Master of Magic roster.
+[END]
+[UNIT_WAND_PSIONIC_BLAST_SUMMARY]
+<c:245,240,225><h:0,0,0>Sorcery Wand (35 Mana/chg, 3 chg, Casters): 13 pierce dmg.
+[END]
+
+[UNIT_WAND_LIGHTNING_PREREQ]
+<c:245,240,225><h:0,0,0>Requires:
+<L:DATABASE_ADVANCES,ADVANCE_SORCEROUS_LORE>Sorcerous Lore<e>
+[END]
+[UNIT_WAND_LIGHTNING_STATISTICS]
+<c:245,240,225><h:0,0,0>Attack: {UnitDB(UnitRecord[0]).Attack / 100}
+Ranged: {UnitDB(UnitRecord[0]).ZBRangeAttack}
+Defense: {UnitDB(UnitRecord[0]).Defense / 100}
+Armor: {UnitDB(UnitRecord[0]).Armor / 100}
+Damage: {UnitDB(UnitRecord[0]).Firepower}
+Vision: {UnitDB(UnitRecord[0]).VisionRange}
+Movement: {UnitDB(UnitRecord[0]).MaxMovePoints / 10000}
+Max HP: {UnitDB(UnitRecord[0]).MaxHP}
+Costs: {UnitDB(UnitRecord[0]).ShieldCost}
+Upkeep: {UnitDB(UnitRecord[0]).ShieldHunger} Shields
+Food Hunger: {UnitDB(UnitRecord[0]).FoodHunger}
+[END]
+[UNIT_WAND_LIGHTNING_GAMEPLAY]
+<c:245,240,225><h:0,0,0>Wand of Lightning (Sorcery): 3-charge caster wand (35 Mana/charge); deals 16 lightning dmg.
+[END]
+[UNIT_WAND_LIGHTNING_HISTORICAL]
+<c:245,240,225><h:0,0,0>This magic vessel belongs to the Master of Magic roster.
+[END]
+[UNIT_WAND_LIGHTNING_SUMMARY]
+<c:245,240,225><h:0,0,0>Sorcery Wand (35 Mana/chg, 3 chg, Casters): 16 shock dmg.
+[END]
+
+[UNIT_WAND_MIND_STORM_PREREQ]
+<c:245,240,225><h:0,0,0>Requires:
+<L:DATABASE_ADVANCES,ADVANCE_SORCERY_ADEPT>Sorcery Adept<e>
+[END]
+[UNIT_WAND_MIND_STORM_STATISTICS]
+<c:245,240,225><h:0,0,0>Attack: {UnitDB(UnitRecord[0]).Attack / 100}
+Ranged: {UnitDB(UnitRecord[0]).ZBRangeAttack}
+Defense: {UnitDB(UnitRecord[0]).Defense / 100}
+Armor: {UnitDB(UnitRecord[0]).Armor / 100}
+Damage: {UnitDB(UnitRecord[0]).Firepower}
+Vision: {UnitDB(UnitRecord[0]).VisionRange}
+Movement: {UnitDB(UnitRecord[0]).MaxMovePoints / 10000}
+Max HP: {UnitDB(UnitRecord[0]).MaxHP}
+Costs: {UnitDB(UnitRecord[0]).ShieldCost}
+Upkeep: {UnitDB(UnitRecord[0]).ShieldHunger} Shields
+Food Hunger: {UnitDB(UnitRecord[0]).FoodHunger}
+[END]
+[UNIT_WAND_MIND_STORM_GAMEPLAY]
+<c:245,240,225><h:0,0,0>Wand of Mind Storm (Sorcery): 3-charge caster wand (35 Mana/charge); deals 18 dmg and lowers Atk/Def by 2.
+[END]
+[UNIT_WAND_MIND_STORM_HISTORICAL]
+<c:245,240,225><h:0,0,0>This magic vessel belongs to the Master of Magic roster.
+[END]
+[UNIT_WAND_MIND_STORM_SUMMARY]
+<c:245,240,225><h:0,0,0>Sorcery Wand (35 Mana/chg, 3 chg, Casters): 18 dmg + -2/-2.
+[END]
+
+[UNIT_WAND_WEAKNESS_PREREQ]
+<c:245,240,225><h:0,0,0>Requires:
+<L:DATABASE_ADVANCES,ADVANCE_DEATH_MAGIC>Death Magic<e>
+[END]
+[UNIT_WAND_WEAKNESS_STATISTICS]
+<c:245,240,225><h:0,0,0>Attack: {UnitDB(UnitRecord[0]).Attack / 100}
+Ranged: {UnitDB(UnitRecord[0]).ZBRangeAttack}
+Defense: {UnitDB(UnitRecord[0]).Defense / 100}
+Armor: {UnitDB(UnitRecord[0]).Armor / 100}
+Damage: {UnitDB(UnitRecord[0]).Firepower}
+Vision: {UnitDB(UnitRecord[0]).VisionRange}
+Movement: {UnitDB(UnitRecord[0]).MaxMovePoints / 10000}
+Max HP: {UnitDB(UnitRecord[0]).MaxHP}
+Costs: {UnitDB(UnitRecord[0]).ShieldCost}
+Upkeep: {UnitDB(UnitRecord[0]).ShieldHunger} Shields
+Food Hunger: {UnitDB(UnitRecord[0]).FoodHunger}
+[END]
+[UNIT_WAND_WEAKNESS_GAMEPLAY]
+<c:245,240,225><h:0,0,0>Wand of Weakness (Death): 3-charge caster wand (35 Mana/charge); deals 10 dmg and lowers enemy Atk by 2.
+[END]
+[UNIT_WAND_WEAKNESS_HISTORICAL]
+<c:245,240,225><h:0,0,0>This magic vessel belongs to the Master of Magic roster.
+[END]
+[UNIT_WAND_WEAKNESS_SUMMARY]
+<c:245,240,225><h:0,0,0>Death Wand (35 Mana/chg, 3 chg, Casters): 10 dmg + -2 Atk.
+[END]
+
+[UNIT_WAND_LIFE_DRAIN_PREREQ]
+<c:245,240,225><h:0,0,0>Requires:
+<L:DATABASE_ADVANCES,ADVANCE_DEATH_LORE>Death Lore<e>
+[END]
+[UNIT_WAND_LIFE_DRAIN_STATISTICS]
+<c:245,240,225><h:0,0,0>Attack: {UnitDB(UnitRecord[0]).Attack / 100}
+Ranged: {UnitDB(UnitRecord[0]).ZBRangeAttack}
+Defense: {UnitDB(UnitRecord[0]).Defense / 100}
+Armor: {UnitDB(UnitRecord[0]).Armor / 100}
+Damage: {UnitDB(UnitRecord[0]).Firepower}
+Vision: {UnitDB(UnitRecord[0]).VisionRange}
+Movement: {UnitDB(UnitRecord[0]).MaxMovePoints / 10000}
+Max HP: {UnitDB(UnitRecord[0]).MaxHP}
+Costs: {UnitDB(UnitRecord[0]).ShieldCost}
+Upkeep: {UnitDB(UnitRecord[0]).ShieldHunger} Shields
+Food Hunger: {UnitDB(UnitRecord[0]).FoodHunger}
+[END]
+[UNIT_WAND_LIFE_DRAIN_GAMEPLAY]
+<c:245,240,225><h:0,0,0>Wand of Life Drain (Death): 3-charge caster wand (35 Mana/charge); deals 14 dmg and heals ally +6 HP.
+[END]
+[UNIT_WAND_LIFE_DRAIN_HISTORICAL]
+<c:245,240,225><h:0,0,0>This magic vessel belongs to the Master of Magic roster.
+[END]
+[UNIT_WAND_LIFE_DRAIN_SUMMARY]
+<c:245,240,225><h:0,0,0>Death Wand (35 Mana/chg, 3 chg, Casters): 14 dmg + +6 HP heal.
+[END]
+
+[UNIT_WAND_BLACK_WIND_PREREQ]
+<c:245,240,225><h:0,0,0>Requires:
+<L:DATABASE_ADVANCES,ADVANCE_DEATH_ADEPT>Death Adept<e>
+[END]
+[UNIT_WAND_BLACK_WIND_STATISTICS]
+<c:245,240,225><h:0,0,0>Attack: {UnitDB(UnitRecord[0]).Attack / 100}
+Ranged: {UnitDB(UnitRecord[0]).ZBRangeAttack}
+Defense: {UnitDB(UnitRecord[0]).Defense / 100}
+Armor: {UnitDB(UnitRecord[0]).Armor / 100}
+Damage: {UnitDB(UnitRecord[0]).Firepower}
+Vision: {UnitDB(UnitRecord[0]).VisionRange}
+Movement: {UnitDB(UnitRecord[0]).MaxMovePoints / 10000}
+Max HP: {UnitDB(UnitRecord[0]).MaxHP}
+Costs: {UnitDB(UnitRecord[0]).ShieldCost}
+Upkeep: {UnitDB(UnitRecord[0]).ShieldHunger} Shields
+Food Hunger: {UnitDB(UnitRecord[0]).FoodHunger}
+[END]
+[UNIT_WAND_BLACK_WIND_GAMEPLAY]
+<c:245,240,225><h:0,0,0>Wand of Black Wind (Death): 3-charge caster wand (35 Mana/charge); deals 18 shadow dmg.
+[END]
+[UNIT_WAND_BLACK_WIND_HISTORICAL]
+<c:245,240,225><h:0,0,0>This magic vessel belongs to the Master of Magic roster.
+[END]
+[UNIT_WAND_BLACK_WIND_SUMMARY]
+<c:245,240,225><h:0,0,0>Death Wand (35 Mana/chg, 3 chg, Casters): 18 shadow dmg.
+[END]
+
+[UNIT_WAND_LIGHTNING_BOLT_PREREQ]
+<c:245,240,225><h:0,0,0>Requires:
+<L:DATABASE_ADVANCES,ADVANCE_CHAOS_LORE>Chaos Lore<e>
+[END]
+[UNIT_WAND_LIGHTNING_BOLT_STATISTICS]
+<c:245,240,225><h:0,0,0>Attack: {UnitDB(UnitRecord[0]).Attack / 100}
+Ranged: {UnitDB(UnitRecord[0]).ZBRangeAttack}
+Defense: {UnitDB(UnitRecord[0]).Defense / 100}
+Armor: {UnitDB(UnitRecord[0]).Armor / 100}
+Damage: {UnitDB(UnitRecord[0]).Firepower}
+Vision: {UnitDB(UnitRecord[0]).VisionRange}
+Movement: {UnitDB(UnitRecord[0]).MaxMovePoints / 10000}
+Max HP: {UnitDB(UnitRecord[0]).MaxHP}
+Costs: {UnitDB(UnitRecord[0]).ShieldCost}
+Upkeep: {UnitDB(UnitRecord[0]).ShieldHunger} Shields
+Food Hunger: {UnitDB(UnitRecord[0]).FoodHunger}
+[END]
+[UNIT_WAND_LIGHTNING_BOLT_GAMEPLAY]
+<c:245,240,225><h:0,0,0>Wand of Lightning Bolt (Chaos): 3-charge caster wand (35 Mana/charge); deals 15 chaos lightning dmg.
+[END]
+[UNIT_WAND_LIGHTNING_BOLT_HISTORICAL]
+<c:245,240,225><h:0,0,0>This magic vessel belongs to the Master of Magic roster.
+[END]
+[UNIT_WAND_LIGHTNING_BOLT_SUMMARY]
+<c:245,240,225><h:0,0,0>Chaos Wand (35 Mana/chg, 3 chg, Casters): 15 shock dmg.
+[END]
+
+[UNIT_WAND_DOOM_BOLTS_PREREQ]
+<c:245,240,225><h:0,0,0>Requires:
+<L:DATABASE_ADVANCES,ADVANCE_CHAOS_ADEPT>Chaos Adept<e>
+[END]
+[UNIT_WAND_DOOM_BOLTS_STATISTICS]
+<c:245,240,225><h:0,0,0>Attack: {UnitDB(UnitRecord[0]).Attack / 100}
+Ranged: {UnitDB(UnitRecord[0]).ZBRangeAttack}
+Defense: {UnitDB(UnitRecord[0]).Defense / 100}
+Armor: {UnitDB(UnitRecord[0]).Armor / 100}
+Damage: {UnitDB(UnitRecord[0]).Firepower}
+Vision: {UnitDB(UnitRecord[0]).VisionRange}
+Movement: {UnitDB(UnitRecord[0]).MaxMovePoints / 10000}
+Max HP: {UnitDB(UnitRecord[0]).MaxHP}
+Costs: {UnitDB(UnitRecord[0]).ShieldCost}
+Upkeep: {UnitDB(UnitRecord[0]).ShieldHunger} Shields
+Food Hunger: {UnitDB(UnitRecord[0]).FoodHunger}
+[END]
+[UNIT_WAND_DOOM_BOLTS_GAMEPLAY]
+<c:245,240,225><h:0,0,0>Wand of Doom Bolts (Chaos): 3-charge caster wand (35 Mana/charge); deals 20 heavy doom bolt dmg.
+[END]
+[UNIT_WAND_DOOM_BOLTS_HISTORICAL]
+<c:245,240,225><h:0,0,0>This magic vessel belongs to the Master of Magic roster.
+[END]
+[UNIT_WAND_DOOM_BOLTS_SUMMARY]
+<c:245,240,225><h:0,0,0>Chaos Wand (35 Mana/chg, 3 chg, Casters): 20 heavy dmg.
 [END]

@@ -247,22 +247,17 @@ int_f mod_CanCityBuildUnit(city_t theCity, int_t theUnit)
         || theUnit == UnitDB(UNIT_WEREWOLF)
         ) { return 0; }
     }
-    // Global per-player item caps: Scrolls<=3, Wands<=2, Rings<=1, Potions<=5
-    if (theUnit == UnitDB(UNIT_SCROLL_FIREBALL) || theUnit == UnitDB(UNIT_SCROLL_LIGHTNING)) {
-        if (UnitCount(cOwner, UnitDB(UNIT_SCROLL_FIREBALL)) + UnitCount(cOwner, UnitDB(UNIT_SCROLL_LIGHTNING)) >= 3) {
-            rCnt = GetUnitsAtLocation(theCity.location);
-            rCanCharge = 0;
-            for (ri = 0; ri < rCnt && rCanCharge == 0; ri = ri + 1) {
-                GetUnitFromCell(theCity.location, ri, rUnit);
-                if (rUnit.valid && rUnit.owner == cOwner && rUnit.type == theUnit && GetUnitHP(rUnit) < GetUnitMaxHP(rUnit)) {
-                    rCanCharge = 1;
-                }
-            }
-            if (rCanCharge == 0) { return 0; }
-        }
+    // Global per-player item caps + Sphere gating + upfront Mana cost:
+    // Potions<=5 (10 Mana), Scrolls<=5 (25 Mana), Wands<=2 (35 Mana/chg), Rings 1/Age (40 Mana/chg)
+    if (MomIsScrollUnit(theUnit) == 1) {
+        if (MomVesselSphere(theUnit) != cSphere) { return 0; }
+        if (MomMagicCur[cOwner] < 25) { return 0; }
+        if (MomCountPlayerScrolls(cOwner) >= 5) { return 0; }
     }
-    if (theUnit == UnitDB(UNIT_WAND_FIREBALLS)) {
-        if (UnitCount(cOwner, UnitDB(UNIT_WAND_FIREBALLS)) >= 2) {
+    if (MomIsWandUnit(theUnit) == 1) {
+        if (MomVesselSphere(theUnit) != cSphere) { return 0; }
+        if (MomMagicCur[cOwner] < 35) { return 0; }
+        if (MomCountPlayerWands(cOwner) >= 2) {
             rCnt = GetUnitsAtLocation(theCity.location);
             rCanCharge = 0;
             for (ri = 0; ri < rCnt && rCanCharge == 0; ri = ri + 1) {
@@ -275,6 +270,7 @@ int_f mod_CanCityBuildUnit(city_t theCity, int_t theUnit)
         }
     }
     if (theUnit == UnitDB(UNIT_RING_MIGHT)) {
+        if (MomMagicCur[cOwner] < 40) { return 0; }
         rAge = GetPlayerAge(cOwner);
         rTier = 1;
         if (rAge == 2) { rTier = 2; }
@@ -294,8 +290,9 @@ int_f mod_CanCityBuildUnit(city_t theCity, int_t theUnit)
             if (rCanCharge == 0) { return 0; }
         }
     }
-    if (theUnit == UnitDB(UNIT_POTION_HEALING)) {
-        if (UnitCount(cOwner, UnitDB(UNIT_POTION_HEALING)) >= 5) {
+    if (MomIsPotionUnit(theUnit) == 1) {
+        if (MomMagicCur[cOwner] < 10) { return 0; }
+        if (MomCountPlayerPotions(cOwner) >= 5) {
             return 0;
         }
     }
@@ -322,7 +319,7 @@ int_f mod_CanCityBuildUnit(city_t theCity, int_t theUnit)
         }
         if (ptFound == 0) { return 0; }
     }
-    if (theUnit == UnitDB(UNIT_POTION_POISON) || theUnit == UnitDB(UNIT_POTION_GREEK_FIRE)) { return 0; }
+    if (theUnit == UnitDB(UNIT_POTION_GREEK_FIRE)) { return 0; }
     return 1;
 }
 

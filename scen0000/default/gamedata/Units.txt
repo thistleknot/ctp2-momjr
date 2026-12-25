@@ -4246,7 +4246,7 @@ UNIT_POTION_POISON {
    FoodHunger 0
    MaxMovePoints 400
    VisionRange 2
-   EnableAdvance ADVANCE_BRONZE_WORKING
+   EnableAdvance ADVANCE_ALCHEMY
    ActiveDefenseRange 0
    LossMoveToDmgNone
    MaxFuel 0
@@ -4406,7 +4406,7 @@ UNIT_WAND_FIREBALLS {
    FoodHunger 0
    MaxMovePoints 400
    VisionRange 2
-   EnableAdvance ADVANCE_ARTIFICING
+   EnableAdvance ADVANCE_CHAOS_MAGIC
    ActiveDefenseRange 0
    LossMoveToDmgNone
    MaxFuel 0
@@ -4446,7 +4446,7 @@ UNIT_SCROLL_FIREBALL {
    FoodHunger 0
    MaxMovePoints 400
    VisionRange 2
-   EnableAdvance ADVANCE_WRITING
+   EnableAdvance ADVANCE_CHAOS_LORE
    ActiveDefenseRange 0
    LossMoveToDmgNone
    MaxFuel 0
@@ -4486,7 +4486,7 @@ UNIT_SCROLL_LIGHTNING {
    FoodHunger 0
    MaxMovePoints 400
    VisionRange 2
-   EnableAdvance ADVANCE_THEOLOGY
+   EnableAdvance ADVANCE_SORCEROUS_LORE
    ActiveDefenseRange 0
    LossMoveToDmgNone
    MaxFuel 0
@@ -6678,3 +6678,1643 @@ UNIT_HERO_ZALDRON_THE_SAGE {
 }
 
 
+
+UNIT_POTION_STRENGTH {
+   Description DESCRIPTION_UNIT_POTION_STRENGTH
+   DefaultIcon ICON_UNIT_POTION_STRENGTH
+   DefaultSprite SPRITE_POTION_HEALING
+   Category UNIT_CATEGORY_GENERIC
+   Attack 0
+   Defense 0
+   ZBRangeAttack 0
+   Firepower 1
+   Armor 1
+   MaxHP 10
+   ShieldCost 70
+   PowerPoints 50
+   ShieldHunger 0
+   GoldHunger 0
+   FoodHunger 0
+   MaxMovePoints 400
+   VisionRange 2
+   EnableAdvance ADVANCE_ALCHEMY
+   ActiveDefenseRange 0
+   LossMoveToDmgNone
+   MaxFuel 0
+   Civilian
+   CantCaptureCity
+   CantBeAttacked
+   NoZoc
+   GoodyHutExcluded
+   CanBeExpelled
+   MovementType: Land
+   SoundSelect1 SOUND_SELECT1_WARRIOR
+   SoundSelect2 SOUND_SELECT2_WARRIOR
+   SoundMove SOUND_MOVE_WARRIOR
+   SoundAcknowledge SOUND_ACKNOWLEDGE_WARRIOR
+   SoundCantMove SOUND_CANTMOVE_WARRIOR
+   SoundAttack SOUND_ATTACK_WARRIOR
+   SoundWork SOUND_WORK_WARRIOR
+   SoundVictory SOUND_VICTORY_WARRIOR
+   SoundDeath SOUND_DEATH_WARRIOR
+}
+
+UNIT_POTION_SPEED {
+   Description DESCRIPTION_UNIT_POTION_SPEED
+   DefaultIcon ICON_UNIT_POTION_SPEED
+   DefaultSprite SPRITE_POTION_HEALING
+   Category UNIT_CATEGORY_GENERIC
+   Attack 0
+   Defense 0
+   ZBRangeAttack 0
+   Firepower 1
+   Armor 1
+   MaxHP 10
+   ShieldCost 70
+   PowerPoints 50
+   ShieldHunger 0
+   GoldHunger 0
+   FoodHunger 0
+   MaxMovePoints 400
+   VisionRange 2
+   EnableAdvance ADVANCE_ALCHEMY
+   ActiveDefenseRange 0
+   LossMoveToDmgNone
+   MaxFuel 0
+   Civilian
+   CantCaptureCity
+   CantBeAttacked
+   NoZoc
+   GoodyHutExcluded
+   CanBeExpelled
+   MovementType: Land
+   SoundSelect1 SOUND_SELECT1_WARRIOR
+   SoundSelect2 SOUND_SELECT2_WARRIOR
+   SoundMove SOUND_MOVE_WARRIOR
+   SoundAcknowledge SOUND_ACKNOWLEDGE_WARRIOR
+   SoundCantMove SOUND_CANTMOVE_WARRIOR
+   SoundAttack SOUND_ATTACK_WARRIOR
+   SoundWork SOUND_WORK_WARRIOR
+   SoundVictory SOUND_VICTORY_WARRIOR
+   SoundDeath SOUND_DEATH_WARRIOR
+}
+
+UNIT_POTION_IRON_SKIN {
+   Description DESCRIPTION_UNIT_POTION_IRON_SKIN
+   DefaultIcon ICON_UNIT_POTION_IRON_SKIN
+   DefaultSprite SPRITE_POTION_HEALING
+   Category UNIT_CATEGORY_GENERIC
+   Attack 0
+   Defense 0
+   ZBRangeAttack 0
+   Firepower 1
+   Armor 1
+   MaxHP 10
+   ShieldCost 70
+   PowerPoints 50
+   ShieldHunger 0
+   GoldHunger 0
+   FoodHunger 0
+   MaxMovePoints 400
+   VisionRange 2
+   EnableAdvance ADVANCE_ALCHEMY
+   ActiveDefenseRange 0
+   LossMoveToDmgNone
+   MaxFuel 0
+   Civilian
+   CantCaptureCity
+   CantBeAttacked
+   NoZoc
+   GoodyHutExcluded
+   CanBeExpelled
+   MovementType: Land
+   SoundSelect1 SOUND_SELECT1_WARRIOR
+   SoundSelect2 SOUND_SELECT2_WARRIOR
+   SoundMove SOUND_MOVE_WARRIOR
+   SoundAcknowledge SOUND_ACKNOWLEDGE_WARRIOR
+   SoundCantMove SOUND_CANTMOVE_WARRIOR
+   SoundAttack SOUND_ATTACK_WARRIOR
+   SoundWork SOUND_WORK_WARRIOR
+   SoundVictory SOUND_VICTORY_WARRIOR
+   SoundDeath SOUND_DEATH_WARRIOR
+}
+
+UNIT_POTION_MANA_SURGE {
+   Description DESCRIPTION_UNIT_POTION_MANA_SURGE
+   DefaultIcon ICON_UNIT_POTION_MANA_SURGE
+   DefaultSprite SPRITE_POTION_HEALING
+   Category UNIT_CATEGORY_GENERIC
+   Attack 0
+   Defense 0
+   ZBRangeAttack 0
+   Firepower 1
+   Armor 1
+   MaxHP 10
+   ShieldCost 80
+   PowerPoints 50
+   ShieldHunger 0
+   GoldHunger 0
+   FoodHunger 0
+   MaxMovePoints 400
+   VisionRange 2
+   EnableAdvance ADVANCE_ALCHEMY
+   ActiveDefenseRange 0
+   LossMoveToDmgNone
+   MaxFuel 0
+   Civilian
+   CantCaptureCity
+   CantBeAttacked
+   NoZoc
+   GoodyHutExcluded
+   CanBeExpelled
+   MovementType: Land
+   SoundSelect1 SOUND_SELECT1_WARRIOR
+   SoundSelect2 SOUND_SELECT2_WARRIOR
+   SoundMove SOUND_MOVE_WARRIOR
+   SoundAcknowledge SOUND_ACKNOWLEDGE_WARRIOR
+   SoundCantMove SOUND_CANTMOVE_WARRIOR
+   SoundAttack SOUND_ATTACK_WARRIOR
+   SoundWork SOUND_WORK_WARRIOR
+   SoundVictory SOUND_VICTORY_WARRIOR
+   SoundDeath SOUND_DEATH_WARRIOR
+}
+
+UNIT_SCROLL_STAR_FIRES {
+   Description DESCRIPTION_UNIT_SCROLL_STAR_FIRES
+   DefaultIcon ICON_UNIT_SCROLL_STAR_FIRES
+   DefaultSprite SPRITE_SCROLL_LIGHTNING
+   Category UNIT_CATEGORY_GENERIC
+   Attack 0
+   Defense 0
+   ZBRangeAttack 0
+   Firepower 1
+   Armor 1
+   MaxHP 10
+   ShieldCost 85
+   PowerPoints 50
+   ShieldHunger 0
+   GoldHunger 0
+   FoodHunger 0
+   MaxMovePoints 400
+   VisionRange 2
+   EnableAdvance ADVANCE_LIFE_MAGIC
+   ActiveDefenseRange 0
+   LossMoveToDmgNone
+   MaxFuel 0
+   Civilian
+   CantCaptureCity
+   CantBeAttacked
+   NoZoc
+   GoodyHutExcluded
+   CanBeExpelled
+   MovementType: Land
+   SoundSelect1 SOUND_SELECT1_WARRIOR
+   SoundSelect2 SOUND_SELECT2_WARRIOR
+   SoundMove SOUND_MOVE_WARRIOR
+   SoundAcknowledge SOUND_ACKNOWLEDGE_WARRIOR
+   SoundCantMove SOUND_CANTMOVE_WARRIOR
+   SoundAttack SOUND_ATTACK_WARRIOR
+   SoundWork SOUND_WORK_WARRIOR
+   SoundVictory SOUND_VICTORY_WARRIOR
+   SoundDeath SOUND_DEATH_WARRIOR
+}
+
+UNIT_SCROLL_BLESS {
+   Description DESCRIPTION_UNIT_SCROLL_BLESS
+   DefaultIcon ICON_UNIT_SCROLL_BLESS
+   DefaultSprite SPRITE_SCROLL_LIGHTNING
+   Category UNIT_CATEGORY_GENERIC
+   Attack 0
+   Defense 0
+   ZBRangeAttack 0
+   Firepower 1
+   Armor 1
+   MaxHP 10
+   ShieldCost 85
+   PowerPoints 50
+   ShieldHunger 0
+   GoldHunger 0
+   FoodHunger 0
+   MaxMovePoints 400
+   VisionRange 2
+   EnableAdvance ADVANCE_LIFE_MAGIC
+   ActiveDefenseRange 0
+   LossMoveToDmgNone
+   MaxFuel 0
+   Civilian
+   CantCaptureCity
+   CantBeAttacked
+   NoZoc
+   GoodyHutExcluded
+   CanBeExpelled
+   MovementType: Land
+   SoundSelect1 SOUND_SELECT1_WARRIOR
+   SoundSelect2 SOUND_SELECT2_WARRIOR
+   SoundMove SOUND_MOVE_WARRIOR
+   SoundAcknowledge SOUND_ACKNOWLEDGE_WARRIOR
+   SoundCantMove SOUND_CANTMOVE_WARRIOR
+   SoundAttack SOUND_ATTACK_WARRIOR
+   SoundWork SOUND_WORK_WARRIOR
+   SoundVictory SOUND_VICTORY_WARRIOR
+   SoundDeath SOUND_DEATH_WARRIOR
+}
+
+UNIT_SCROLL_DISPEL_EVIL {
+   Description DESCRIPTION_UNIT_SCROLL_DISPEL_EVIL
+   DefaultIcon ICON_UNIT_SCROLL_DISPEL_EVIL
+   DefaultSprite SPRITE_SCROLL_LIGHTNING
+   Category UNIT_CATEGORY_GENERIC
+   Attack 0
+   Defense 0
+   ZBRangeAttack 0
+   Firepower 1
+   Armor 1
+   MaxHP 10
+   ShieldCost 100
+   PowerPoints 50
+   ShieldHunger 0
+   GoldHunger 0
+   FoodHunger 0
+   MaxMovePoints 400
+   VisionRange 2
+   EnableAdvance ADVANCE_LIFE_LORE
+   ActiveDefenseRange 0
+   LossMoveToDmgNone
+   MaxFuel 0
+   Civilian
+   CantCaptureCity
+   CantBeAttacked
+   NoZoc
+   GoodyHutExcluded
+   CanBeExpelled
+   MovementType: Land
+   SoundSelect1 SOUND_SELECT1_WARRIOR
+   SoundSelect2 SOUND_SELECT2_WARRIOR
+   SoundMove SOUND_MOVE_WARRIOR
+   SoundAcknowledge SOUND_ACKNOWLEDGE_WARRIOR
+   SoundCantMove SOUND_CANTMOVE_WARRIOR
+   SoundAttack SOUND_ATTACK_WARRIOR
+   SoundWork SOUND_WORK_WARRIOR
+   SoundVictory SOUND_VICTORY_WARRIOR
+   SoundDeath SOUND_DEATH_WARRIOR
+}
+
+UNIT_SCROLL_HEROISM {
+   Description DESCRIPTION_UNIT_SCROLL_HEROISM
+   DefaultIcon ICON_UNIT_SCROLL_HEROISM
+   DefaultSprite SPRITE_SCROLL_LIGHTNING
+   Category UNIT_CATEGORY_GENERIC
+   Attack 0
+   Defense 0
+   ZBRangeAttack 0
+   Firepower 1
+   Armor 1
+   MaxHP 10
+   ShieldCost 95
+   PowerPoints 50
+   ShieldHunger 0
+   GoldHunger 0
+   FoodHunger 0
+   MaxMovePoints 400
+   VisionRange 2
+   EnableAdvance ADVANCE_LIFE_LORE
+   ActiveDefenseRange 0
+   LossMoveToDmgNone
+   MaxFuel 0
+   Civilian
+   CantCaptureCity
+   CantBeAttacked
+   NoZoc
+   GoodyHutExcluded
+   CanBeExpelled
+   MovementType: Land
+   SoundSelect1 SOUND_SELECT1_WARRIOR
+   SoundSelect2 SOUND_SELECT2_WARRIOR
+   SoundMove SOUND_MOVE_WARRIOR
+   SoundAcknowledge SOUND_ACKNOWLEDGE_WARRIOR
+   SoundCantMove SOUND_CANTMOVE_WARRIOR
+   SoundAttack SOUND_ATTACK_WARRIOR
+   SoundWork SOUND_WORK_WARRIOR
+   SoundVictory SOUND_VICTORY_WARRIOR
+   SoundDeath SOUND_DEATH_WARRIOR
+}
+
+UNIT_SCROLL_LIONHEART {
+   Description DESCRIPTION_UNIT_SCROLL_LIONHEART
+   DefaultIcon ICON_UNIT_SCROLL_LIONHEART
+   DefaultSprite SPRITE_SCROLL_LIGHTNING
+   Category UNIT_CATEGORY_GENERIC
+   Attack 0
+   Defense 0
+   ZBRangeAttack 0
+   Firepower 1
+   Armor 1
+   MaxHP 10
+   ShieldCost 115
+   PowerPoints 50
+   ShieldHunger 0
+   GoldHunger 0
+   FoodHunger 0
+   MaxMovePoints 400
+   VisionRange 2
+   EnableAdvance ADVANCE_LIFE_ADEPT
+   ActiveDefenseRange 0
+   LossMoveToDmgNone
+   MaxFuel 0
+   Civilian
+   CantCaptureCity
+   CantBeAttacked
+   NoZoc
+   GoodyHutExcluded
+   CanBeExpelled
+   MovementType: Land
+   SoundSelect1 SOUND_SELECT1_WARRIOR
+   SoundSelect2 SOUND_SELECT2_WARRIOR
+   SoundMove SOUND_MOVE_WARRIOR
+   SoundAcknowledge SOUND_ACKNOWLEDGE_WARRIOR
+   SoundCantMove SOUND_CANTMOVE_WARRIOR
+   SoundAttack SOUND_ATTACK_WARRIOR
+   SoundWork SOUND_WORK_WARRIOR
+   SoundVictory SOUND_VICTORY_WARRIOR
+   SoundDeath SOUND_DEATH_WARRIOR
+}
+
+UNIT_SCROLL_WEB {
+   Description DESCRIPTION_UNIT_SCROLL_WEB
+   DefaultIcon ICON_UNIT_SCROLL_WEB
+   DefaultSprite SPRITE_SCROLL_LIGHTNING
+   Category UNIT_CATEGORY_GENERIC
+   Attack 0
+   Defense 0
+   ZBRangeAttack 0
+   Firepower 1
+   Armor 1
+   MaxHP 10
+   ShieldCost 85
+   PowerPoints 50
+   ShieldHunger 0
+   GoldHunger 0
+   FoodHunger 0
+   MaxMovePoints 400
+   VisionRange 2
+   EnableAdvance ADVANCE_NATURE_MAGIC
+   ActiveDefenseRange 0
+   LossMoveToDmgNone
+   MaxFuel 0
+   Civilian
+   CantCaptureCity
+   CantBeAttacked
+   NoZoc
+   GoodyHutExcluded
+   CanBeExpelled
+   MovementType: Land
+   SoundSelect1 SOUND_SELECT1_WARRIOR
+   SoundSelect2 SOUND_SELECT2_WARRIOR
+   SoundMove SOUND_MOVE_WARRIOR
+   SoundAcknowledge SOUND_ACKNOWLEDGE_WARRIOR
+   SoundCantMove SOUND_CANTMOVE_WARRIOR
+   SoundAttack SOUND_ATTACK_WARRIOR
+   SoundWork SOUND_WORK_WARRIOR
+   SoundVictory SOUND_VICTORY_WARRIOR
+   SoundDeath SOUND_DEATH_WARRIOR
+}
+
+UNIT_SCROLL_EARTH_TO_MUD {
+   Description DESCRIPTION_UNIT_SCROLL_EARTH_TO_MUD
+   DefaultIcon ICON_UNIT_SCROLL_EARTH_TO_MUD
+   DefaultSprite SPRITE_SCROLL_LIGHTNING
+   Category UNIT_CATEGORY_GENERIC
+   Attack 0
+   Defense 0
+   ZBRangeAttack 0
+   Firepower 1
+   Armor 1
+   MaxHP 10
+   ShieldCost 85
+   PowerPoints 50
+   ShieldHunger 0
+   GoldHunger 0
+   FoodHunger 0
+   MaxMovePoints 400
+   VisionRange 2
+   EnableAdvance ADVANCE_NATURE_MAGIC
+   ActiveDefenseRange 0
+   LossMoveToDmgNone
+   MaxFuel 0
+   Civilian
+   CantCaptureCity
+   CantBeAttacked
+   NoZoc
+   GoodyHutExcluded
+   CanBeExpelled
+   MovementType: Land
+   SoundSelect1 SOUND_SELECT1_WARRIOR
+   SoundSelect2 SOUND_SELECT2_WARRIOR
+   SoundMove SOUND_MOVE_WARRIOR
+   SoundAcknowledge SOUND_ACKNOWLEDGE_WARRIOR
+   SoundCantMove SOUND_CANTMOVE_WARRIOR
+   SoundAttack SOUND_ATTACK_WARRIOR
+   SoundWork SOUND_WORK_WARRIOR
+   SoundVictory SOUND_VICTORY_WARRIOR
+   SoundDeath SOUND_DEATH_WARRIOR
+}
+
+UNIT_SCROLL_ICE_BOLT {
+   Description DESCRIPTION_UNIT_SCROLL_ICE_BOLT
+   DefaultIcon ICON_UNIT_SCROLL_ICE_BOLT
+   DefaultSprite SPRITE_SCROLL_LIGHTNING
+   Category UNIT_CATEGORY_GENERIC
+   Attack 0
+   Defense 0
+   ZBRangeAttack 0
+   Firepower 1
+   Armor 1
+   MaxHP 10
+   ShieldCost 100
+   PowerPoints 50
+   ShieldHunger 0
+   GoldHunger 0
+   FoodHunger 0
+   MaxMovePoints 400
+   VisionRange 2
+   EnableAdvance ADVANCE_NATURE_LORE
+   ActiveDefenseRange 0
+   LossMoveToDmgNone
+   MaxFuel 0
+   Civilian
+   CantCaptureCity
+   CantBeAttacked
+   NoZoc
+   GoodyHutExcluded
+   CanBeExpelled
+   MovementType: Land
+   SoundSelect1 SOUND_SELECT1_WARRIOR
+   SoundSelect2 SOUND_SELECT2_WARRIOR
+   SoundMove SOUND_MOVE_WARRIOR
+   SoundAcknowledge SOUND_ACKNOWLEDGE_WARRIOR
+   SoundCantMove SOUND_CANTMOVE_WARRIOR
+   SoundAttack SOUND_ATTACK_WARRIOR
+   SoundWork SOUND_WORK_WARRIOR
+   SoundVictory SOUND_VICTORY_WARRIOR
+   SoundDeath SOUND_DEATH_WARRIOR
+}
+
+UNIT_SCROLL_CRACKS_CALL {
+   Description DESCRIPTION_UNIT_SCROLL_CRACKS_CALL
+   DefaultIcon ICON_UNIT_SCROLL_CRACKS_CALL
+   DefaultSprite SPRITE_SCROLL_LIGHTNING
+   Category UNIT_CATEGORY_GENERIC
+   Attack 0
+   Defense 0
+   ZBRangeAttack 0
+   Firepower 1
+   Armor 1
+   MaxHP 10
+   ShieldCost 105
+   PowerPoints 50
+   ShieldHunger 0
+   GoldHunger 0
+   FoodHunger 0
+   MaxMovePoints 400
+   VisionRange 2
+   EnableAdvance ADVANCE_NATURE_LORE
+   ActiveDefenseRange 0
+   LossMoveToDmgNone
+   MaxFuel 0
+   Civilian
+   CantCaptureCity
+   CantBeAttacked
+   NoZoc
+   GoodyHutExcluded
+   CanBeExpelled
+   MovementType: Land
+   SoundSelect1 SOUND_SELECT1_WARRIOR
+   SoundSelect2 SOUND_SELECT2_WARRIOR
+   SoundMove SOUND_MOVE_WARRIOR
+   SoundAcknowledge SOUND_ACKNOWLEDGE_WARRIOR
+   SoundCantMove SOUND_CANTMOVE_WARRIOR
+   SoundAttack SOUND_ATTACK_WARRIOR
+   SoundWork SOUND_WORK_WARRIOR
+   SoundVictory SOUND_VICTORY_WARRIOR
+   SoundDeath SOUND_DEATH_WARRIOR
+}
+
+UNIT_SCROLL_PETRIFY {
+   Description DESCRIPTION_UNIT_SCROLL_PETRIFY
+   DefaultIcon ICON_UNIT_SCROLL_PETRIFY
+   DefaultSprite SPRITE_SCROLL_LIGHTNING
+   Category UNIT_CATEGORY_GENERIC
+   Attack 0
+   Defense 0
+   ZBRangeAttack 0
+   Firepower 1
+   Armor 1
+   MaxHP 10
+   ShieldCost 115
+   PowerPoints 50
+   ShieldHunger 0
+   GoldHunger 0
+   FoodHunger 0
+   MaxMovePoints 400
+   VisionRange 2
+   EnableAdvance ADVANCE_NATURE_ADEPT
+   ActiveDefenseRange 0
+   LossMoveToDmgNone
+   MaxFuel 0
+   Civilian
+   CantCaptureCity
+   CantBeAttacked
+   NoZoc
+   GoodyHutExcluded
+   CanBeExpelled
+   MovementType: Land
+   SoundSelect1 SOUND_SELECT1_WARRIOR
+   SoundSelect2 SOUND_SELECT2_WARRIOR
+   SoundMove SOUND_MOVE_WARRIOR
+   SoundAcknowledge SOUND_ACKNOWLEDGE_WARRIOR
+   SoundCantMove SOUND_CANTMOVE_WARRIOR
+   SoundAttack SOUND_ATTACK_WARRIOR
+   SoundWork SOUND_WORK_WARRIOR
+   SoundVictory SOUND_VICTORY_WARRIOR
+   SoundDeath SOUND_DEATH_WARRIOR
+}
+
+UNIT_SCROLL_CONFUSION {
+   Description DESCRIPTION_UNIT_SCROLL_CONFUSION
+   DefaultIcon ICON_UNIT_SCROLL_CONFUSION
+   DefaultSprite SPRITE_SCROLL_LIGHTNING
+   Category UNIT_CATEGORY_GENERIC
+   Attack 0
+   Defense 0
+   ZBRangeAttack 0
+   Firepower 1
+   Armor 1
+   MaxHP 10
+   ShieldCost 85
+   PowerPoints 50
+   ShieldHunger 0
+   GoldHunger 0
+   FoodHunger 0
+   MaxMovePoints 400
+   VisionRange 2
+   EnableAdvance ADVANCE_SORCERY
+   ActiveDefenseRange 0
+   LossMoveToDmgNone
+   MaxFuel 0
+   Civilian
+   CantCaptureCity
+   CantBeAttacked
+   NoZoc
+   GoodyHutExcluded
+   CanBeExpelled
+   MovementType: Land
+   SoundSelect1 SOUND_SELECT1_WARRIOR
+   SoundSelect2 SOUND_SELECT2_WARRIOR
+   SoundMove SOUND_MOVE_WARRIOR
+   SoundAcknowledge SOUND_ACKNOWLEDGE_WARRIOR
+   SoundCantMove SOUND_CANTMOVE_WARRIOR
+   SoundAttack SOUND_ATTACK_WARRIOR
+   SoundWork SOUND_WORK_WARRIOR
+   SoundVictory SOUND_VICTORY_WARRIOR
+   SoundDeath SOUND_DEATH_WARRIOR
+}
+
+UNIT_SCROLL_VERTIGO {
+   Description DESCRIPTION_UNIT_SCROLL_VERTIGO
+   DefaultIcon ICON_UNIT_SCROLL_VERTIGO
+   DefaultSprite SPRITE_SCROLL_LIGHTNING
+   Category UNIT_CATEGORY_GENERIC
+   Attack 0
+   Defense 0
+   ZBRangeAttack 0
+   Firepower 1
+   Armor 1
+   MaxHP 10
+   ShieldCost 85
+   PowerPoints 50
+   ShieldHunger 0
+   GoldHunger 0
+   FoodHunger 0
+   MaxMovePoints 400
+   VisionRange 2
+   EnableAdvance ADVANCE_SORCERY
+   ActiveDefenseRange 0
+   LossMoveToDmgNone
+   MaxFuel 0
+   Civilian
+   CantCaptureCity
+   CantBeAttacked
+   NoZoc
+   GoodyHutExcluded
+   CanBeExpelled
+   MovementType: Land
+   SoundSelect1 SOUND_SELECT1_WARRIOR
+   SoundSelect2 SOUND_SELECT2_WARRIOR
+   SoundMove SOUND_MOVE_WARRIOR
+   SoundAcknowledge SOUND_ACKNOWLEDGE_WARRIOR
+   SoundCantMove SOUND_CANTMOVE_WARRIOR
+   SoundAttack SOUND_ATTACK_WARRIOR
+   SoundWork SOUND_WORK_WARRIOR
+   SoundVictory SOUND_VICTORY_WARRIOR
+   SoundDeath SOUND_DEATH_WARRIOR
+}
+
+UNIT_SCROLL_PSIONIC_BLAST {
+   Description DESCRIPTION_UNIT_SCROLL_PSIONIC_BLAST
+   DefaultIcon ICON_UNIT_SCROLL_PSIONIC_BLAST
+   DefaultSprite SPRITE_SCROLL_LIGHTNING
+   Category UNIT_CATEGORY_GENERIC
+   Attack 0
+   Defense 0
+   ZBRangeAttack 0
+   Firepower 1
+   Armor 1
+   MaxHP 10
+   ShieldCost 100
+   PowerPoints 50
+   ShieldHunger 0
+   GoldHunger 0
+   FoodHunger 0
+   MaxMovePoints 400
+   VisionRange 2
+   EnableAdvance ADVANCE_SORCEROUS_LORE
+   ActiveDefenseRange 0
+   LossMoveToDmgNone
+   MaxFuel 0
+   Civilian
+   CantCaptureCity
+   CantBeAttacked
+   NoZoc
+   GoodyHutExcluded
+   CanBeExpelled
+   MovementType: Land
+   SoundSelect1 SOUND_SELECT1_WARRIOR
+   SoundSelect2 SOUND_SELECT2_WARRIOR
+   SoundMove SOUND_MOVE_WARRIOR
+   SoundAcknowledge SOUND_ACKNOWLEDGE_WARRIOR
+   SoundCantMove SOUND_CANTMOVE_WARRIOR
+   SoundAttack SOUND_ATTACK_WARRIOR
+   SoundWork SOUND_WORK_WARRIOR
+   SoundVictory SOUND_VICTORY_WARRIOR
+   SoundDeath SOUND_DEATH_WARRIOR
+}
+
+UNIT_SCROLL_BANISH {
+   Description DESCRIPTION_UNIT_SCROLL_BANISH
+   DefaultIcon ICON_UNIT_SCROLL_BANISH
+   DefaultSprite SPRITE_SCROLL_LIGHTNING
+   Category UNIT_CATEGORY_GENERIC
+   Attack 0
+   Defense 0
+   ZBRangeAttack 0
+   Firepower 1
+   Armor 1
+   MaxHP 10
+   ShieldCost 115
+   PowerPoints 50
+   ShieldHunger 0
+   GoldHunger 0
+   FoodHunger 0
+   MaxMovePoints 400
+   VisionRange 2
+   EnableAdvance ADVANCE_SORCERY_ADEPT
+   ActiveDefenseRange 0
+   LossMoveToDmgNone
+   MaxFuel 0
+   Civilian
+   CantCaptureCity
+   CantBeAttacked
+   NoZoc
+   GoodyHutExcluded
+   CanBeExpelled
+   MovementType: Land
+   SoundSelect1 SOUND_SELECT1_WARRIOR
+   SoundSelect2 SOUND_SELECT2_WARRIOR
+   SoundMove SOUND_MOVE_WARRIOR
+   SoundAcknowledge SOUND_ACKNOWLEDGE_WARRIOR
+   SoundCantMove SOUND_CANTMOVE_WARRIOR
+   SoundAttack SOUND_ATTACK_WARRIOR
+   SoundWork SOUND_WORK_WARRIOR
+   SoundVictory SOUND_VICTORY_WARRIOR
+   SoundDeath SOUND_DEATH_WARRIOR
+}
+
+UNIT_SCROLL_WEAKNESS {
+   Description DESCRIPTION_UNIT_SCROLL_WEAKNESS
+   DefaultIcon ICON_UNIT_SCROLL_WEAKNESS
+   DefaultSprite SPRITE_SCROLL_FIREBALL
+   Category UNIT_CATEGORY_GENERIC
+   Attack 0
+   Defense 0
+   ZBRangeAttack 0
+   Firepower 1
+   Armor 1
+   MaxHP 10
+   ShieldCost 85
+   PowerPoints 50
+   ShieldHunger 0
+   GoldHunger 0
+   FoodHunger 0
+   MaxMovePoints 400
+   VisionRange 2
+   EnableAdvance ADVANCE_DEATH_MAGIC
+   ActiveDefenseRange 0
+   LossMoveToDmgNone
+   MaxFuel 0
+   Civilian
+   CantCaptureCity
+   CantBeAttacked
+   NoZoc
+   GoodyHutExcluded
+   CanBeExpelled
+   MovementType: Land
+   SoundSelect1 SOUND_SELECT1_WARRIOR
+   SoundSelect2 SOUND_SELECT2_WARRIOR
+   SoundMove SOUND_MOVE_WARRIOR
+   SoundAcknowledge SOUND_ACKNOWLEDGE_WARRIOR
+   SoundCantMove SOUND_CANTMOVE_WARRIOR
+   SoundAttack SOUND_ATTACK_WARRIOR
+   SoundWork SOUND_WORK_WARRIOR
+   SoundVictory SOUND_VICTORY_WARRIOR
+   SoundDeath SOUND_DEATH_WARRIOR
+}
+
+UNIT_SCROLL_CLOAK_OF_FEAR {
+   Description DESCRIPTION_UNIT_SCROLL_CLOAK_OF_FEAR
+   DefaultIcon ICON_UNIT_SCROLL_CLOAK_OF_FEAR
+   DefaultSprite SPRITE_SCROLL_FIREBALL
+   Category UNIT_CATEGORY_GENERIC
+   Attack 0
+   Defense 0
+   ZBRangeAttack 0
+   Firepower 1
+   Armor 1
+   MaxHP 10
+   ShieldCost 85
+   PowerPoints 50
+   ShieldHunger 0
+   GoldHunger 0
+   FoodHunger 0
+   MaxMovePoints 400
+   VisionRange 2
+   EnableAdvance ADVANCE_DEATH_MAGIC
+   ActiveDefenseRange 0
+   LossMoveToDmgNone
+   MaxFuel 0
+   Civilian
+   CantCaptureCity
+   CantBeAttacked
+   NoZoc
+   GoodyHutExcluded
+   CanBeExpelled
+   MovementType: Land
+   SoundSelect1 SOUND_SELECT1_WARRIOR
+   SoundSelect2 SOUND_SELECT2_WARRIOR
+   SoundMove SOUND_MOVE_WARRIOR
+   SoundAcknowledge SOUND_ACKNOWLEDGE_WARRIOR
+   SoundCantMove SOUND_CANTMOVE_WARRIOR
+   SoundAttack SOUND_ATTACK_WARRIOR
+   SoundWork SOUND_WORK_WARRIOR
+   SoundVictory SOUND_VICTORY_WARRIOR
+   SoundDeath SOUND_DEATH_WARRIOR
+}
+
+UNIT_SCROLL_BLACK_SLEEP {
+   Description DESCRIPTION_UNIT_SCROLL_BLACK_SLEEP
+   DefaultIcon ICON_UNIT_SCROLL_BLACK_SLEEP
+   DefaultSprite SPRITE_SCROLL_FIREBALL
+   Category UNIT_CATEGORY_GENERIC
+   Attack 0
+   Defense 0
+   ZBRangeAttack 0
+   Firepower 1
+   Armor 1
+   MaxHP 10
+   ShieldCost 100
+   PowerPoints 50
+   ShieldHunger 0
+   GoldHunger 0
+   FoodHunger 0
+   MaxMovePoints 400
+   VisionRange 2
+   EnableAdvance ADVANCE_DEATH_LORE
+   ActiveDefenseRange 0
+   LossMoveToDmgNone
+   MaxFuel 0
+   Civilian
+   CantCaptureCity
+   CantBeAttacked
+   NoZoc
+   GoodyHutExcluded
+   CanBeExpelled
+   MovementType: Land
+   SoundSelect1 SOUND_SELECT1_WARRIOR
+   SoundSelect2 SOUND_SELECT2_WARRIOR
+   SoundMove SOUND_MOVE_WARRIOR
+   SoundAcknowledge SOUND_ACKNOWLEDGE_WARRIOR
+   SoundCantMove SOUND_CANTMOVE_WARRIOR
+   SoundAttack SOUND_ATTACK_WARRIOR
+   SoundWork SOUND_WORK_WARRIOR
+   SoundVictory SOUND_VICTORY_WARRIOR
+   SoundDeath SOUND_DEATH_WARRIOR
+}
+
+UNIT_SCROLL_LIFE_DRAIN {
+   Description DESCRIPTION_UNIT_SCROLL_LIFE_DRAIN
+   DefaultIcon ICON_UNIT_SCROLL_LIFE_DRAIN
+   DefaultSprite SPRITE_SCROLL_FIREBALL
+   Category UNIT_CATEGORY_GENERIC
+   Attack 0
+   Defense 0
+   ZBRangeAttack 0
+   Firepower 1
+   Armor 1
+   MaxHP 10
+   ShieldCost 105
+   PowerPoints 50
+   ShieldHunger 0
+   GoldHunger 0
+   FoodHunger 0
+   MaxMovePoints 400
+   VisionRange 2
+   EnableAdvance ADVANCE_DEATH_LORE
+   ActiveDefenseRange 0
+   LossMoveToDmgNone
+   MaxFuel 0
+   Civilian
+   CantCaptureCity
+   CantBeAttacked
+   NoZoc
+   GoodyHutExcluded
+   CanBeExpelled
+   MovementType: Land
+   SoundSelect1 SOUND_SELECT1_WARRIOR
+   SoundSelect2 SOUND_SELECT2_WARRIOR
+   SoundMove SOUND_MOVE_WARRIOR
+   SoundAcknowledge SOUND_ACKNOWLEDGE_WARRIOR
+   SoundCantMove SOUND_CANTMOVE_WARRIOR
+   SoundAttack SOUND_ATTACK_WARRIOR
+   SoundWork SOUND_WORK_WARRIOR
+   SoundVictory SOUND_VICTORY_WARRIOR
+   SoundDeath SOUND_DEATH_WARRIOR
+}
+
+UNIT_SCROLL_BERSERK {
+   Description DESCRIPTION_UNIT_SCROLL_BERSERK
+   DefaultIcon ICON_UNIT_SCROLL_BERSERK
+   DefaultSprite SPRITE_SCROLL_FIREBALL
+   Category UNIT_CATEGORY_GENERIC
+   Attack 0
+   Defense 0
+   ZBRangeAttack 0
+   Firepower 1
+   Armor 1
+   MaxHP 10
+   ShieldCost 115
+   PowerPoints 50
+   ShieldHunger 0
+   GoldHunger 0
+   FoodHunger 0
+   MaxMovePoints 400
+   VisionRange 2
+   EnableAdvance ADVANCE_DEATH_ADEPT
+   ActiveDefenseRange 0
+   LossMoveToDmgNone
+   MaxFuel 0
+   Civilian
+   CantCaptureCity
+   CantBeAttacked
+   NoZoc
+   GoodyHutExcluded
+   CanBeExpelled
+   MovementType: Land
+   SoundSelect1 SOUND_SELECT1_WARRIOR
+   SoundSelect2 SOUND_SELECT2_WARRIOR
+   SoundMove SOUND_MOVE_WARRIOR
+   SoundAcknowledge SOUND_ACKNOWLEDGE_WARRIOR
+   SoundCantMove SOUND_CANTMOVE_WARRIOR
+   SoundAttack SOUND_ATTACK_WARRIOR
+   SoundWork SOUND_WORK_WARRIOR
+   SoundVictory SOUND_VICTORY_WARRIOR
+   SoundDeath SOUND_DEATH_WARRIOR
+}
+
+UNIT_SCROLL_FIRE_BOLT {
+   Description DESCRIPTION_UNIT_SCROLL_FIRE_BOLT
+   DefaultIcon ICON_UNIT_SCROLL_FIRE_BOLT
+   DefaultSprite SPRITE_SCROLL_FIREBALL
+   Category UNIT_CATEGORY_GENERIC
+   Attack 0
+   Defense 0
+   ZBRangeAttack 0
+   Firepower 1
+   Armor 1
+   MaxHP 10
+   ShieldCost 85
+   PowerPoints 50
+   ShieldHunger 0
+   GoldHunger 0
+   FoodHunger 0
+   MaxMovePoints 400
+   VisionRange 2
+   EnableAdvance ADVANCE_CHAOS_MAGIC
+   ActiveDefenseRange 0
+   LossMoveToDmgNone
+   MaxFuel 0
+   Civilian
+   CantCaptureCity
+   CantBeAttacked
+   NoZoc
+   GoodyHutExcluded
+   CanBeExpelled
+   MovementType: Land
+   SoundSelect1 SOUND_SELECT1_WARRIOR
+   SoundSelect2 SOUND_SELECT2_WARRIOR
+   SoundMove SOUND_MOVE_WARRIOR
+   SoundAcknowledge SOUND_ACKNOWLEDGE_WARRIOR
+   SoundCantMove SOUND_CANTMOVE_WARRIOR
+   SoundAttack SOUND_ATTACK_WARRIOR
+   SoundWork SOUND_WORK_WARRIOR
+   SoundVictory SOUND_VICTORY_WARRIOR
+   SoundDeath SOUND_DEATH_WARRIOR
+}
+
+UNIT_SCROLL_SHATTER {
+   Description DESCRIPTION_UNIT_SCROLL_SHATTER
+   DefaultIcon ICON_UNIT_SCROLL_SHATTER
+   DefaultSprite SPRITE_SCROLL_FIREBALL
+   Category UNIT_CATEGORY_GENERIC
+   Attack 0
+   Defense 0
+   ZBRangeAttack 0
+   Firepower 1
+   Armor 1
+   MaxHP 10
+   ShieldCost 85
+   PowerPoints 50
+   ShieldHunger 0
+   GoldHunger 0
+   FoodHunger 0
+   MaxMovePoints 400
+   VisionRange 2
+   EnableAdvance ADVANCE_CHAOS_MAGIC
+   ActiveDefenseRange 0
+   LossMoveToDmgNone
+   MaxFuel 0
+   Civilian
+   CantCaptureCity
+   CantBeAttacked
+   NoZoc
+   GoodyHutExcluded
+   CanBeExpelled
+   MovementType: Land
+   SoundSelect1 SOUND_SELECT1_WARRIOR
+   SoundSelect2 SOUND_SELECT2_WARRIOR
+   SoundMove SOUND_MOVE_WARRIOR
+   SoundAcknowledge SOUND_ACKNOWLEDGE_WARRIOR
+   SoundCantMove SOUND_CANTMOVE_WARRIOR
+   SoundAttack SOUND_ATTACK_WARRIOR
+   SoundWork SOUND_WORK_WARRIOR
+   SoundVictory SOUND_VICTORY_WARRIOR
+   SoundDeath SOUND_DEATH_WARRIOR
+}
+
+UNIT_SCROLL_FLAME_BLADE {
+   Description DESCRIPTION_UNIT_SCROLL_FLAME_BLADE
+   DefaultIcon ICON_UNIT_SCROLL_FLAME_BLADE
+   DefaultSprite SPRITE_SCROLL_FIREBALL
+   Category UNIT_CATEGORY_GENERIC
+   Attack 0
+   Defense 0
+   ZBRangeAttack 0
+   Firepower 1
+   Armor 1
+   MaxHP 10
+   ShieldCost 100
+   PowerPoints 50
+   ShieldHunger 0
+   GoldHunger 0
+   FoodHunger 0
+   MaxMovePoints 400
+   VisionRange 2
+   EnableAdvance ADVANCE_CHAOS_LORE
+   ActiveDefenseRange 0
+   LossMoveToDmgNone
+   MaxFuel 0
+   Civilian
+   CantCaptureCity
+   CantBeAttacked
+   NoZoc
+   GoodyHutExcluded
+   CanBeExpelled
+   MovementType: Land
+   SoundSelect1 SOUND_SELECT1_WARRIOR
+   SoundSelect2 SOUND_SELECT2_WARRIOR
+   SoundMove SOUND_MOVE_WARRIOR
+   SoundAcknowledge SOUND_ACKNOWLEDGE_WARRIOR
+   SoundCantMove SOUND_CANTMOVE_WARRIOR
+   SoundAttack SOUND_ATTACK_WARRIOR
+   SoundWork SOUND_WORK_WARRIOR
+   SoundVictory SOUND_VICTORY_WARRIOR
+   SoundDeath SOUND_DEATH_WARRIOR
+}
+
+UNIT_SCROLL_WARP_LIGHTNING {
+   Description DESCRIPTION_UNIT_SCROLL_WARP_LIGHTNING
+   DefaultIcon ICON_UNIT_SCROLL_WARP_LIGHTNING
+   DefaultSprite SPRITE_SCROLL_FIREBALL
+   Category UNIT_CATEGORY_GENERIC
+   Attack 0
+   Defense 0
+   ZBRangeAttack 0
+   Firepower 1
+   Armor 1
+   MaxHP 10
+   ShieldCost 115
+   PowerPoints 50
+   ShieldHunger 0
+   GoldHunger 0
+   FoodHunger 0
+   MaxMovePoints 400
+   VisionRange 2
+   EnableAdvance ADVANCE_CHAOS_ADEPT
+   ActiveDefenseRange 0
+   LossMoveToDmgNone
+   MaxFuel 0
+   Civilian
+   CantCaptureCity
+   CantBeAttacked
+   NoZoc
+   GoodyHutExcluded
+   CanBeExpelled
+   MovementType: Land
+   SoundSelect1 SOUND_SELECT1_WARRIOR
+   SoundSelect2 SOUND_SELECT2_WARRIOR
+   SoundMove SOUND_MOVE_WARRIOR
+   SoundAcknowledge SOUND_ACKNOWLEDGE_WARRIOR
+   SoundCantMove SOUND_CANTMOVE_WARRIOR
+   SoundAttack SOUND_ATTACK_WARRIOR
+   SoundWork SOUND_WORK_WARRIOR
+   SoundVictory SOUND_VICTORY_WARRIOR
+   SoundDeath SOUND_DEATH_WARRIOR
+}
+
+UNIT_WAND_STAR_FIRES {
+   Description DESCRIPTION_UNIT_WAND_STAR_FIRES
+   DefaultIcon ICON_UNIT_WAND_STAR_FIRES
+   DefaultSprite SPRITE_WAND_FIREBALLS
+   Category UNIT_CATEGORY_GENERIC
+   Attack 0
+   Defense 0
+   ZBRangeAttack 0
+   Firepower 1
+   Armor 1
+   MaxHP 30
+   ShieldCost 130
+   PowerPoints 50
+   ShieldHunger 0
+   GoldHunger 0
+   FoodHunger 0
+   MaxMovePoints 400
+   VisionRange 2
+   EnableAdvance ADVANCE_LIFE_MAGIC
+   ActiveDefenseRange 0
+   LossMoveToDmgNone
+   MaxFuel 0
+   Civilian
+   CantCaptureCity
+   CantBeAttacked
+   NoZoc
+   GoodyHutExcluded
+   CanBeExpelled
+   MovementType: Land
+   SoundSelect1 SOUND_SELECT1_WARRIOR
+   SoundSelect2 SOUND_SELECT2_WARRIOR
+   SoundMove SOUND_MOVE_WARRIOR
+   SoundAcknowledge SOUND_ACKNOWLEDGE_WARRIOR
+   SoundCantMove SOUND_CANTMOVE_WARRIOR
+   SoundAttack SOUND_ATTACK_WARRIOR
+   SoundWork SOUND_WORK_WARRIOR
+   SoundVictory SOUND_VICTORY_WARRIOR
+   SoundDeath SOUND_DEATH_WARRIOR
+}
+
+UNIT_WAND_DISPEL_EVIL {
+   Description DESCRIPTION_UNIT_WAND_DISPEL_EVIL
+   DefaultIcon ICON_UNIT_WAND_DISPEL_EVIL
+   DefaultSprite SPRITE_WAND_FIREBALLS
+   Category UNIT_CATEGORY_GENERIC
+   Attack 0
+   Defense 0
+   ZBRangeAttack 0
+   Firepower 1
+   Armor 1
+   MaxHP 30
+   ShieldCost 145
+   PowerPoints 50
+   ShieldHunger 0
+   GoldHunger 0
+   FoodHunger 0
+   MaxMovePoints 400
+   VisionRange 2
+   EnableAdvance ADVANCE_LIFE_LORE
+   ActiveDefenseRange 0
+   LossMoveToDmgNone
+   MaxFuel 0
+   Civilian
+   CantCaptureCity
+   CantBeAttacked
+   NoZoc
+   GoodyHutExcluded
+   CanBeExpelled
+   MovementType: Land
+   SoundSelect1 SOUND_SELECT1_WARRIOR
+   SoundSelect2 SOUND_SELECT2_WARRIOR
+   SoundMove SOUND_MOVE_WARRIOR
+   SoundAcknowledge SOUND_ACKNOWLEDGE_WARRIOR
+   SoundCantMove SOUND_CANTMOVE_WARRIOR
+   SoundAttack SOUND_ATTACK_WARRIOR
+   SoundWork SOUND_WORK_WARRIOR
+   SoundVictory SOUND_VICTORY_WARRIOR
+   SoundDeath SOUND_DEATH_WARRIOR
+}
+
+UNIT_WAND_RADIANCE {
+   Description DESCRIPTION_UNIT_WAND_RADIANCE
+   DefaultIcon ICON_UNIT_WAND_RADIANCE
+   DefaultSprite SPRITE_WAND_FIREBALLS
+   Category UNIT_CATEGORY_GENERIC
+   Attack 0
+   Defense 0
+   ZBRangeAttack 0
+   Firepower 1
+   Armor 1
+   MaxHP 30
+   ShieldCost 160
+   PowerPoints 50
+   ShieldHunger 0
+   GoldHunger 0
+   FoodHunger 0
+   MaxMovePoints 400
+   VisionRange 2
+   EnableAdvance ADVANCE_LIFE_ADEPT
+   ActiveDefenseRange 0
+   LossMoveToDmgNone
+   MaxFuel 0
+   Civilian
+   CantCaptureCity
+   CantBeAttacked
+   NoZoc
+   GoodyHutExcluded
+   CanBeExpelled
+   MovementType: Land
+   SoundSelect1 SOUND_SELECT1_WARRIOR
+   SoundSelect2 SOUND_SELECT2_WARRIOR
+   SoundMove SOUND_MOVE_WARRIOR
+   SoundAcknowledge SOUND_ACKNOWLEDGE_WARRIOR
+   SoundCantMove SOUND_CANTMOVE_WARRIOR
+   SoundAttack SOUND_ATTACK_WARRIOR
+   SoundWork SOUND_WORK_WARRIOR
+   SoundVictory SOUND_VICTORY_WARRIOR
+   SoundDeath SOUND_DEATH_WARRIOR
+}
+
+UNIT_WAND_ICE_BOLTS {
+   Description DESCRIPTION_UNIT_WAND_ICE_BOLTS
+   DefaultIcon ICON_UNIT_WAND_ICE_BOLTS
+   DefaultSprite SPRITE_WAND_FIREBALLS
+   Category UNIT_CATEGORY_GENERIC
+   Attack 0
+   Defense 0
+   ZBRangeAttack 0
+   Firepower 1
+   Armor 1
+   MaxHP 30
+   ShieldCost 130
+   PowerPoints 50
+   ShieldHunger 0
+   GoldHunger 0
+   FoodHunger 0
+   MaxMovePoints 400
+   VisionRange 2
+   EnableAdvance ADVANCE_NATURE_MAGIC
+   ActiveDefenseRange 0
+   LossMoveToDmgNone
+   MaxFuel 0
+   Civilian
+   CantCaptureCity
+   CantBeAttacked
+   NoZoc
+   GoodyHutExcluded
+   CanBeExpelled
+   MovementType: Land
+   SoundSelect1 SOUND_SELECT1_WARRIOR
+   SoundSelect2 SOUND_SELECT2_WARRIOR
+   SoundMove SOUND_MOVE_WARRIOR
+   SoundAcknowledge SOUND_ACKNOWLEDGE_WARRIOR
+   SoundCantMove SOUND_CANTMOVE_WARRIOR
+   SoundAttack SOUND_ATTACK_WARRIOR
+   SoundWork SOUND_WORK_WARRIOR
+   SoundVictory SOUND_VICTORY_WARRIOR
+   SoundDeath SOUND_DEATH_WARRIOR
+}
+
+UNIT_WAND_WEBS {
+   Description DESCRIPTION_UNIT_WAND_WEBS
+   DefaultIcon ICON_UNIT_WAND_WEBS
+   DefaultSprite SPRITE_WAND_FIREBALLS
+   Category UNIT_CATEGORY_GENERIC
+   Attack 0
+   Defense 0
+   ZBRangeAttack 0
+   Firepower 1
+   Armor 1
+   MaxHP 30
+   ShieldCost 145
+   PowerPoints 50
+   ShieldHunger 0
+   GoldHunger 0
+   FoodHunger 0
+   MaxMovePoints 400
+   VisionRange 2
+   EnableAdvance ADVANCE_NATURE_LORE
+   ActiveDefenseRange 0
+   LossMoveToDmgNone
+   MaxFuel 0
+   Civilian
+   CantCaptureCity
+   CantBeAttacked
+   NoZoc
+   GoodyHutExcluded
+   CanBeExpelled
+   MovementType: Land
+   SoundSelect1 SOUND_SELECT1_WARRIOR
+   SoundSelect2 SOUND_SELECT2_WARRIOR
+   SoundMove SOUND_MOVE_WARRIOR
+   SoundAcknowledge SOUND_ACKNOWLEDGE_WARRIOR
+   SoundCantMove SOUND_CANTMOVE_WARRIOR
+   SoundAttack SOUND_ATTACK_WARRIOR
+   SoundWork SOUND_WORK_WARRIOR
+   SoundVictory SOUND_VICTORY_WARRIOR
+   SoundDeath SOUND_DEATH_WARRIOR
+}
+
+UNIT_WAND_PETRIFICATION {
+   Description DESCRIPTION_UNIT_WAND_PETRIFICATION
+   DefaultIcon ICON_UNIT_WAND_PETRIFICATION
+   DefaultSprite SPRITE_WAND_FIREBALLS
+   Category UNIT_CATEGORY_GENERIC
+   Attack 0
+   Defense 0
+   ZBRangeAttack 0
+   Firepower 1
+   Armor 1
+   MaxHP 30
+   ShieldCost 160
+   PowerPoints 50
+   ShieldHunger 0
+   GoldHunger 0
+   FoodHunger 0
+   MaxMovePoints 400
+   VisionRange 2
+   EnableAdvance ADVANCE_NATURE_ADEPT
+   ActiveDefenseRange 0
+   LossMoveToDmgNone
+   MaxFuel 0
+   Civilian
+   CantCaptureCity
+   CantBeAttacked
+   NoZoc
+   GoodyHutExcluded
+   CanBeExpelled
+   MovementType: Land
+   SoundSelect1 SOUND_SELECT1_WARRIOR
+   SoundSelect2 SOUND_SELECT2_WARRIOR
+   SoundMove SOUND_MOVE_WARRIOR
+   SoundAcknowledge SOUND_ACKNOWLEDGE_WARRIOR
+   SoundCantMove SOUND_CANTMOVE_WARRIOR
+   SoundAttack SOUND_ATTACK_WARRIOR
+   SoundWork SOUND_WORK_WARRIOR
+   SoundVictory SOUND_VICTORY_WARRIOR
+   SoundDeath SOUND_DEATH_WARRIOR
+}
+
+UNIT_WAND_PSIONIC_BLAST {
+   Description DESCRIPTION_UNIT_WAND_PSIONIC_BLAST
+   DefaultIcon ICON_UNIT_WAND_PSIONIC_BLAST
+   DefaultSprite SPRITE_WAND_FIREBALLS
+   Category UNIT_CATEGORY_GENERIC
+   Attack 0
+   Defense 0
+   ZBRangeAttack 0
+   Firepower 1
+   Armor 1
+   MaxHP 30
+   ShieldCost 130
+   PowerPoints 50
+   ShieldHunger 0
+   GoldHunger 0
+   FoodHunger 0
+   MaxMovePoints 400
+   VisionRange 2
+   EnableAdvance ADVANCE_SORCERY
+   ActiveDefenseRange 0
+   LossMoveToDmgNone
+   MaxFuel 0
+   Civilian
+   CantCaptureCity
+   CantBeAttacked
+   NoZoc
+   GoodyHutExcluded
+   CanBeExpelled
+   MovementType: Land
+   SoundSelect1 SOUND_SELECT1_WARRIOR
+   SoundSelect2 SOUND_SELECT2_WARRIOR
+   SoundMove SOUND_MOVE_WARRIOR
+   SoundAcknowledge SOUND_ACKNOWLEDGE_WARRIOR
+   SoundCantMove SOUND_CANTMOVE_WARRIOR
+   SoundAttack SOUND_ATTACK_WARRIOR
+   SoundWork SOUND_WORK_WARRIOR
+   SoundVictory SOUND_VICTORY_WARRIOR
+   SoundDeath SOUND_DEATH_WARRIOR
+}
+
+UNIT_WAND_LIGHTNING {
+   Description DESCRIPTION_UNIT_WAND_LIGHTNING
+   DefaultIcon ICON_UNIT_WAND_LIGHTNING
+   DefaultSprite SPRITE_WAND_FIREBALLS
+   Category UNIT_CATEGORY_GENERIC
+   Attack 0
+   Defense 0
+   ZBRangeAttack 0
+   Firepower 1
+   Armor 1
+   MaxHP 30
+   ShieldCost 145
+   PowerPoints 50
+   ShieldHunger 0
+   GoldHunger 0
+   FoodHunger 0
+   MaxMovePoints 400
+   VisionRange 2
+   EnableAdvance ADVANCE_SORCEROUS_LORE
+   ActiveDefenseRange 0
+   LossMoveToDmgNone
+   MaxFuel 0
+   Civilian
+   CantCaptureCity
+   CantBeAttacked
+   NoZoc
+   GoodyHutExcluded
+   CanBeExpelled
+   MovementType: Land
+   SoundSelect1 SOUND_SELECT1_WARRIOR
+   SoundSelect2 SOUND_SELECT2_WARRIOR
+   SoundMove SOUND_MOVE_WARRIOR
+   SoundAcknowledge SOUND_ACKNOWLEDGE_WARRIOR
+   SoundCantMove SOUND_CANTMOVE_WARRIOR
+   SoundAttack SOUND_ATTACK_WARRIOR
+   SoundWork SOUND_WORK_WARRIOR
+   SoundVictory SOUND_VICTORY_WARRIOR
+   SoundDeath SOUND_DEATH_WARRIOR
+}
+
+UNIT_WAND_MIND_STORM {
+   Description DESCRIPTION_UNIT_WAND_MIND_STORM
+   DefaultIcon ICON_UNIT_WAND_MIND_STORM
+   DefaultSprite SPRITE_WAND_FIREBALLS
+   Category UNIT_CATEGORY_GENERIC
+   Attack 0
+   Defense 0
+   ZBRangeAttack 0
+   Firepower 1
+   Armor 1
+   MaxHP 30
+   ShieldCost 160
+   PowerPoints 50
+   ShieldHunger 0
+   GoldHunger 0
+   FoodHunger 0
+   MaxMovePoints 400
+   VisionRange 2
+   EnableAdvance ADVANCE_SORCERY_ADEPT
+   ActiveDefenseRange 0
+   LossMoveToDmgNone
+   MaxFuel 0
+   Civilian
+   CantCaptureCity
+   CantBeAttacked
+   NoZoc
+   GoodyHutExcluded
+   CanBeExpelled
+   MovementType: Land
+   SoundSelect1 SOUND_SELECT1_WARRIOR
+   SoundSelect2 SOUND_SELECT2_WARRIOR
+   SoundMove SOUND_MOVE_WARRIOR
+   SoundAcknowledge SOUND_ACKNOWLEDGE_WARRIOR
+   SoundCantMove SOUND_CANTMOVE_WARRIOR
+   SoundAttack SOUND_ATTACK_WARRIOR
+   SoundWork SOUND_WORK_WARRIOR
+   SoundVictory SOUND_VICTORY_WARRIOR
+   SoundDeath SOUND_DEATH_WARRIOR
+}
+
+UNIT_WAND_WEAKNESS {
+   Description DESCRIPTION_UNIT_WAND_WEAKNESS
+   DefaultIcon ICON_UNIT_WAND_WEAKNESS
+   DefaultSprite SPRITE_WAND_FIREBALLS
+   Category UNIT_CATEGORY_GENERIC
+   Attack 0
+   Defense 0
+   ZBRangeAttack 0
+   Firepower 1
+   Armor 1
+   MaxHP 30
+   ShieldCost 130
+   PowerPoints 50
+   ShieldHunger 0
+   GoldHunger 0
+   FoodHunger 0
+   MaxMovePoints 400
+   VisionRange 2
+   EnableAdvance ADVANCE_DEATH_MAGIC
+   ActiveDefenseRange 0
+   LossMoveToDmgNone
+   MaxFuel 0
+   Civilian
+   CantCaptureCity
+   CantBeAttacked
+   NoZoc
+   GoodyHutExcluded
+   CanBeExpelled
+   MovementType: Land
+   SoundSelect1 SOUND_SELECT1_WARRIOR
+   SoundSelect2 SOUND_SELECT2_WARRIOR
+   SoundMove SOUND_MOVE_WARRIOR
+   SoundAcknowledge SOUND_ACKNOWLEDGE_WARRIOR
+   SoundCantMove SOUND_CANTMOVE_WARRIOR
+   SoundAttack SOUND_ATTACK_WARRIOR
+   SoundWork SOUND_WORK_WARRIOR
+   SoundVictory SOUND_VICTORY_WARRIOR
+   SoundDeath SOUND_DEATH_WARRIOR
+}
+
+UNIT_WAND_LIFE_DRAIN {
+   Description DESCRIPTION_UNIT_WAND_LIFE_DRAIN
+   DefaultIcon ICON_UNIT_WAND_LIFE_DRAIN
+   DefaultSprite SPRITE_WAND_FIREBALLS
+   Category UNIT_CATEGORY_GENERIC
+   Attack 0
+   Defense 0
+   ZBRangeAttack 0
+   Firepower 1
+   Armor 1
+   MaxHP 30
+   ShieldCost 145
+   PowerPoints 50
+   ShieldHunger 0
+   GoldHunger 0
+   FoodHunger 0
+   MaxMovePoints 400
+   VisionRange 2
+   EnableAdvance ADVANCE_DEATH_LORE
+   ActiveDefenseRange 0
+   LossMoveToDmgNone
+   MaxFuel 0
+   Civilian
+   CantCaptureCity
+   CantBeAttacked
+   NoZoc
+   GoodyHutExcluded
+   CanBeExpelled
+   MovementType: Land
+   SoundSelect1 SOUND_SELECT1_WARRIOR
+   SoundSelect2 SOUND_SELECT2_WARRIOR
+   SoundMove SOUND_MOVE_WARRIOR
+   SoundAcknowledge SOUND_ACKNOWLEDGE_WARRIOR
+   SoundCantMove SOUND_CANTMOVE_WARRIOR
+   SoundAttack SOUND_ATTACK_WARRIOR
+   SoundWork SOUND_WORK_WARRIOR
+   SoundVictory SOUND_VICTORY_WARRIOR
+   SoundDeath SOUND_DEATH_WARRIOR
+}
+
+UNIT_WAND_BLACK_WIND {
+   Description DESCRIPTION_UNIT_WAND_BLACK_WIND
+   DefaultIcon ICON_UNIT_WAND_BLACK_WIND
+   DefaultSprite SPRITE_WAND_FIREBALLS
+   Category UNIT_CATEGORY_GENERIC
+   Attack 0
+   Defense 0
+   ZBRangeAttack 0
+   Firepower 1
+   Armor 1
+   MaxHP 30
+   ShieldCost 160
+   PowerPoints 50
+   ShieldHunger 0
+   GoldHunger 0
+   FoodHunger 0
+   MaxMovePoints 400
+   VisionRange 2
+   EnableAdvance ADVANCE_DEATH_ADEPT
+   ActiveDefenseRange 0
+   LossMoveToDmgNone
+   MaxFuel 0
+   Civilian
+   CantCaptureCity
+   CantBeAttacked
+   NoZoc
+   GoodyHutExcluded
+   CanBeExpelled
+   MovementType: Land
+   SoundSelect1 SOUND_SELECT1_WARRIOR
+   SoundSelect2 SOUND_SELECT2_WARRIOR
+   SoundMove SOUND_MOVE_WARRIOR
+   SoundAcknowledge SOUND_ACKNOWLEDGE_WARRIOR
+   SoundCantMove SOUND_CANTMOVE_WARRIOR
+   SoundAttack SOUND_ATTACK_WARRIOR
+   SoundWork SOUND_WORK_WARRIOR
+   SoundVictory SOUND_VICTORY_WARRIOR
+   SoundDeath SOUND_DEATH_WARRIOR
+}
+
+UNIT_WAND_LIGHTNING_BOLT {
+   Description DESCRIPTION_UNIT_WAND_LIGHTNING_BOLT
+   DefaultIcon ICON_UNIT_WAND_LIGHTNING_BOLT
+   DefaultSprite SPRITE_WAND_FIREBALLS
+   Category UNIT_CATEGORY_GENERIC
+   Attack 0
+   Defense 0
+   ZBRangeAttack 0
+   Firepower 1
+   Armor 1
+   MaxHP 30
+   ShieldCost 145
+   PowerPoints 50
+   ShieldHunger 0
+   GoldHunger 0
+   FoodHunger 0
+   MaxMovePoints 400
+   VisionRange 2
+   EnableAdvance ADVANCE_CHAOS_LORE
+   ActiveDefenseRange 0
+   LossMoveToDmgNone
+   MaxFuel 0
+   Civilian
+   CantCaptureCity
+   CantBeAttacked
+   NoZoc
+   GoodyHutExcluded
+   CanBeExpelled
+   MovementType: Land
+   SoundSelect1 SOUND_SELECT1_WARRIOR
+   SoundSelect2 SOUND_SELECT2_WARRIOR
+   SoundMove SOUND_MOVE_WARRIOR
+   SoundAcknowledge SOUND_ACKNOWLEDGE_WARRIOR
+   SoundCantMove SOUND_CANTMOVE_WARRIOR
+   SoundAttack SOUND_ATTACK_WARRIOR
+   SoundWork SOUND_WORK_WARRIOR
+   SoundVictory SOUND_VICTORY_WARRIOR
+   SoundDeath SOUND_DEATH_WARRIOR
+}
+
+UNIT_WAND_DOOM_BOLTS {
+   Description DESCRIPTION_UNIT_WAND_DOOM_BOLTS
+   DefaultIcon ICON_UNIT_WAND_DOOM_BOLTS
+   DefaultSprite SPRITE_WAND_FIREBALLS
+   Category UNIT_CATEGORY_GENERIC
+   Attack 0
+   Defense 0
+   ZBRangeAttack 0
+   Firepower 1
+   Armor 1
+   MaxHP 30
+   ShieldCost 160
+   PowerPoints 50
+   ShieldHunger 0
+   GoldHunger 0
+   FoodHunger 0
+   MaxMovePoints 400
+   VisionRange 2
+   EnableAdvance ADVANCE_CHAOS_ADEPT
+   ActiveDefenseRange 0
+   LossMoveToDmgNone
+   MaxFuel 0
+   Civilian
+   CantCaptureCity
+   CantBeAttacked
+   NoZoc
+   GoodyHutExcluded
+   CanBeExpelled
+   MovementType: Land
+   SoundSelect1 SOUND_SELECT1_WARRIOR
+   SoundSelect2 SOUND_SELECT2_WARRIOR
+   SoundMove SOUND_MOVE_WARRIOR
+   SoundAcknowledge SOUND_ACKNOWLEDGE_WARRIOR
+   SoundCantMove SOUND_CANTMOVE_WARRIOR
+   SoundAttack SOUND_ATTACK_WARRIOR
+   SoundWork SOUND_WORK_WARRIOR
+   SoundVictory SOUND_VICTORY_WARRIOR
+   SoundDeath SOUND_DEATH_WARRIOR
+}
