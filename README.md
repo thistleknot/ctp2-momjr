@@ -1,6 +1,6 @@
 # ctp2-momjr — Master of Magic Total Conversion for Call to Power 2
 
-**v7.1.0** — A Call to Power 2 (Apolyton Edition) total conversion of the classic **Master of Magic** (`MoMJR`), featuring 5 arcane spheres, 135 spells, 44 heroes, Dual Maps (Arcanus & Myrror/Abyss), reactive combat items, strategic resource forging, and custom-generated fantasy art.
+**v8.0.0** — A Call to Power 2 (Apolyton Edition) total conversion of the classic **Master of Magic** (`MoMJR`), featuring 5 arcane spheres, 135 spells, 44 heroes, Dual Maps (Arcanus & Myrror/Abyss), 15 Major Arcana Tarot cards, 3-choice Underdark Dungeons, universal Potions, Sphere Scrolls & Wands, 5 Wonder-forged Combinatorial Highlander Rings, and 100% custom-generated fantasy art.
 
 > **New Players:** Read the **[Quickstart & Player's Guide](QUICKSTART.md)** for installation (`mom.zip`), Apolyton Edition engine requirements, UI orientation (`j` Spellbook, `v` Dual Maps, City Build Queue, Great Library), and a full Age 1–5+ campaign walkthrough.
 
@@ -17,9 +17,11 @@
 
 - **5 Arcane Spheres (`Life`, `Nature`, `Sorcery`, `Death`, `Chaos`):** Each sphere has its own research ladder, summonable creature roster, city blessings, and `135` spells castable from the in-game **`j`** Magic Menu (`MagicMenu`).
 - **Mana Economy & Upkeep:** Fixed `200`-mana base pool (`250` with a discovered `Lamp`), mana income from cities and mana nodes, and per-turn summon upkeep with AI magic support (`MomAiMagicTick`).
-- **Dual Maps & Abyss Campaign (`mom_abyss_*.slc`):** 5-stage Abyssal portal progression, 4 Abyss wardens (2 Lich + 2 Vampire), dungeon encounters, Dark Queen boss victory, and hero win progression.
-- **Reactive Items & Vessels (`mom_items.slc`):** Potions & Scrolls auto-trigger in combat when stacked with an army (`Potion of Healing` only below 50% HP), Wands fire 3 charges across battles, and `Ring of Might` grants a persistent `+3/+3` aura while carried.
-- **44 Heroes & 131 Shipped Units:** Summonable sphere/neutral heroes (`CantBuild`) and rank-cast unit stats (`MaxHP` `10`–`100`).
+- **Dual Maps & 3-Choice Underdark Dungeons (`mom_abyss_*.slc`):** 5-stage Abyssal portal progression, 4 Abyss wardens (2 Lich + 2 Vampire), interactive 3-choice Underdark Dungeons (`Breach & Fight`, `Search for Treasure`, `Scout & Bypass`), Expedition Torches, Dark Queen boss victory, and hero win progression.
+- **15 Major Arcana Tarot Cards & Dark Queen Overlord Threat Deck (`mom_events.slc`):** 5-slot Major Arcana Tarot hand with custom card art (`'j'` -> `Fate Cards`) paired against a Dark Queen Overlord Threat deck (Wandering Monster, Shadow Ambush, Mana Drain) counterable by *The Hierophant* Astral Ward.
+- **Universal Potions, Sphere Scrolls & Sphere Wands (`mom_items.slc`):** 6 color-coded universal Potions accessible via `'j'` -> `Potions` (`Healing`, `Iron Skin`, `Mana Surge`, `Acid`, `Speed`, `Strength`), plus **25 Sphere Scrolls** (`5`/Sphere) and **15 Sphere Wands** (`3`/Sphere) with upfront Mana build costs and reactive combat triggers.
+- **5 Wonder-Forged Combinatorial Highlander Artifact Rings (`mom_items.slc`, `mom_artifacts.slc`, `mom_abyss_queen.slc`):** 5 unique Sphere Artifact Rings (`'j'` -> `Relics & Items` -> `Artifacts` -> `Highlander Rings`) forged via iconic Wonders with Age/Mana power scaling (`+1/+2/+3`), multi-Age decay, 525 unique budgeted combinatorial rolls (`+1/+2/+3` Stat Archetype + 15 Sphere Prefixes + 7 non-duplicating Mythic Suffixes), **10 two-color Venn-diagram overlap cascades**, **Triad Resonance** decay immunity (`>= 3` Rings), and the **5-Ring Dark Queen Shatter** endgame victory.
+- **44 Heroes & 172 Shipped Units & Items:** Summonable sphere/neutral heroes (`CantBuild`), rank-cast unit stats (`MaxHP` `10`–`100`), and full custom art across every unit, item, terrain, and tileset.
 
 ---
 
@@ -29,18 +31,18 @@ Every icon and tileset shown to players is compiled from `Scenarios/mom/scen0000
 
 | Part | Shown to players | Mod's own art | Stock game art | Missing | Hidden (not drawn) |
 |---|---:|---:|---:|---:|---:|
-| Units | 131 | 131 | 0 | 0 | 2 |
+| Units | 172 | 172 | 0 | 0 | 2 |
 | Advances | 85 | 85 | 0 | 0 | 60 |
 | Buildings | 21 | 21 | 0 | 0 | 0 |
 | Wonders | 23 | 23 | 0 | 0 | 0 |
 | Governments | 4 | 4 | 0 | 0 | 0 |
-| Terrain | 23 | 0 | 23 | 0 | 3 |
-| Tile improvements | 23 | 0 | 23 | 0 | 2 |
-| Arcanus tileset | 25 | 13 | 12 | 0 | 0 |
+| Terrain | 23 | 23 | 0 | 0 | 3 |
+| Tile improvements | 23 | 23 | 0 | 0 | 2 |
+| Arcanus tileset | 25 | 25 | 0 | 0 | 0 |
 | Abyss tileset | 26 | 26 | 0 | 0 | 0 |
 
 ### Units
-![All 131 unit icons](docs/img/sheets/units.png)
+![All 172 unit icons](docs/img/sheets/units.png)
 
 ### Advances
 ![All 85 advance icons](docs/img/sheets/advances.png)

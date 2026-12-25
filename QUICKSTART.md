@@ -30,8 +30,9 @@ Press **`j`** (or click the Spellbook button on the HUD) to open **MAGIC STATUS*
 - **Mana Pool:** Stores up to **`200` Mana** (`base + population + foci/buildings - summon upkeep`).
 - **Summon Creature:** Spend mana to summon creatures from your sphere's unlocked **Rung (`1–5`)**. Higher rungs unlock stronger creatures as you research your sphere's magic advances.
 - **Cast a Working:** Cast global/city/unit enchantments unlocked by your magic advances.
-- **Artifacts & Items:** View your empire's forged **Rings**, **Wands**, **Scrolls**, and **Potions**.
-- **Fate & Astrology Cards:** Draw and play cards from the 10-card Fate Deck (1 play per Age). Cards can trigger **Astrology Reactions** when they resonate with World Omens (`Good Moon`, `Bad Moon`, `Conjunction`, `Disjunction`, `Mana Short`, etc.).
+- **Relics & Items (`Artifacts` / `Items`):** Manage **Artifacts** (discovered **Lamps** + 5 Wonder-forged combinatorial **Highlander Rings** via the Ring Codex, with `+1/+2/+3` stats, multi-Age decay, 10 Venn-diagram overlaps, and 5-Ring Limited Wish / Dark Queen Shatter) and city-crafted **Items** (`6` universal **Potions**, `25` Sphere **Scrolls**, `15` Sphere **Wands**).
+- **Major Arcana Tarot Deck (`5`-Card Hand):** Open **Fate Cards** from the **`j`** Spellbook (`2` pages: Slots `1–3` and `4–5` + **Inspect**) to hold up to **`5` illustrated Tarot cards** (`The Star`, `The Moon`, `The Hierophant`, `The Emperor`, `The Empress`, `The Magician`, `The Hermit`, `The Chariot`, `Justice`, `Wheel of Fortune`). Draw cards from Dungeons, Baddie Towers, Fame Milestones (`10/20/30`), and Age Transitions; held cards also trigger automatic **Astrology Reactions** on matching World Omens!
+- **Dark Queen Overlord Threat Deck & 3-Choice Dungeon Encounters:** As **Abyss Pressure** crosses `15, 30, 45...`, the Dark Queen plays illustrated Overlord cards (*Wandering Monster*, *Shadow Ambush*, *Mana Drain*)—counterable by **The Hierophant** ward. Entering an Underdark Dungeon pops a **3-Choice Encounter Card** (*Breach & Fight*, *Search for Treasure* with `Expedition Torches`, or *Scout & Bypass*), and clearing Dungeons or Baddie Towers drains `-10` Overlord Threat.
 
 ---
 

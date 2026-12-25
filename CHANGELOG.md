@@ -9,6 +9,94 @@ noise is not a change.
 
 ---
 
+## [8.0.0] — 2026-12-25 — Item Ecosystem Overhaul & Combinatorial Highlander Rings
+
+**Major.** Gameplay + UI + Art. Requires a NEW game: saves cache compiled SLIC and unit DB entries.
+
+### Added
+
+- **5 Wonder-Forged Combinatorial Highlander Artifact Rings:** Reclassified Rings as **Artifact Vessels** under `'j'` -> `Relics & Items` -> `Artifacts` -> `Highlander Rings`, replacing city-built `UNIT_RING_MIGHT` charges with 5 unique Sphere Artifacts forged on Wonder completion (`WONDER_MYSTIC_XS_TOWER`, `WONDER_GAIAS_SHRINE`, `WONDER_WALL_OF_BONE`, `WONDER_FORGE_OF_CHAOS`, `WONDER_CELESTIAL_BEACON`). Each Ring grants eternal `+1/+2/+3` combinatorial Hero buffs (`<= +3` hard cap), scales initial `ForgePower` (`1..3`) with forging Age and Mana store, decays across later Ages unless stabilized, and rolls a unique budgeted tuple across 525 archetypes (5 Stat Archetypes × 15 Sphere Prefixes × 7 non-duplicating Mythic Suffixes: *Phoenix*, *Arcanist*, *Delver*, *Fate*, *Sovereign*, *Forge*, *Slayer*).
+- **Venn-Diagram Overlap Cascades, Per-Ring Codex Inspection & 5-Ring Endgame:** Holding Rings from multiple Spheres triggers **10 two-color Venn-diagram overlap cascades**, **Triad Resonance** (`>= 3` Rings: multi-Age decay immunity + `+10` Mana/turn), and **5-Ring Highlander Convergence** (Living Mana Stone `+25` Mana/turn, `'j'` **Limited Wish**, and the **Dark Queen Shatter** victory path). Every forged Ring's Sphere, Age, Power Tier, Stat, Prefix, owner, and Mythic Suffix is inspectable in the **Ring Codex** under `Artifacts`.
+- **6 Color-Coded Universal Potions & `'j'` -> `Potions` Menu:** Added `Potion of Healing`, `Potion of Iron Skin`, `Potion of Mana Surge`, `Potion of Acid`, `Potion of Speed`, and `Potion of Strength` with custom icons and dedicated Magic Menu access.
+- **25 Sphere Scrolls (`5`/Sphere) & 15 Sphere Wands (`3`/Sphere):** Expanded city-craftable reactive combat items with upfront Mana build costs, custom art, and Great Library documentation (`131` -> `172` shipped unit icons).
+
+### Changed
+
+- **Unit Art Convergence & Documentation:** Aligned Dwarf Warrior/Crossbow/Runesmith and Dark Dwarf Warrior/Crossbow art to Brax/Dark Dwarf style, removed grey halos on Treant/Mage/Centaurs/Alorra, synced `README.md` Art & Spritesheets counts (`172` units, `23/23` terrain & tile improvements, `25/25` Arcanus tiles, `26/26` Abyss tiles), and updated in-game version strings (`packlist.txt`, `scen0000/scenario.txt`).
+
+---
+
+## [7.5.0] — 2026-12-24 — 15 Major Arcana Tarot Deck, 3-Choice Underdark Dungeons & Expedition Torches
+
+**Minor.** Gameplay + Art. Tag `v7.5.0` (`9c3ccff`).
+
+### Added
+
+- **15 Major Arcana Tarot Cards & Dark Queen Overlord Threat Deck:** Expanded Fate Cards into a 5-slot Major Arcana Tarot hand (10 playable Arcana cards with custom `MOM_TAROT_*.tga` art, card back, and Inspect view) paired with a 3-card Overlord Threat deck (Wandering Monster, Shadow Ambush, Mana Drain) counterable by *The Hierophant* Astral Ward.
+- **3-Choice Underdark Dungeons:** Vault encounters now present three tactical options: `Breach & Fight`, `Search for Treasure` (Gold + Tarot card or guardian trap), and `Scout & Bypass` (`+Gold`, `+1` Fame, `-5` Threat).
+- **Cross-Game Loops & Expedition Torches:** Wired Fame milestone payouts (`10/20/30` Fame) and `20+` Fame `+1/+1` mastery, Combined-Arms Morale (`+1` Attack for `3+` distinct unit types), elemental adjacency resource seeding, rare Desert (`3%`), and Tar Pits–gated **Expedition Torches** (consumed on dungeon/tower entry for `+50%` loot, `+15` Mana, `50%` encounter bypass, and `+1` Night Attack).
+
+### Fixed
+
+- Restored 121 unit TGAs, repacked shrub-free Desert and Tar Pits Swamp into `gtset555.til` and clean RGB565 `gtset565.til` while preserving dense Forest canopy, tuned AI expansion, and verified 5/5 sphere simulations.
+
+---
+
+## [7.4.0] — 2026-12-24 — Multi-Sphere Schools, MoM Events, Resource Gating & Quickstart Guide
+
+**Minor.** Gameplay + UI + Docs. Tag `v7.4.0` (`e74944c`).
+
+### Added
+
+- **Multi-Sphere Schools & Unified Magic Menu:** Adopted `3/3/3/3/2` sphere school distribution, added tactical Fireball/Lightning spells and Death Abyss mastery / Barbarian pact (`mom_death_pact.slc`), unified `SpellbookButton` and `'j'` hotkey on `MagicMenu` with spell rarity, item counts, and 80×60 SLIC menu art.
+- **Events, Progression & Economy Loops:** Added MoM random World Events/Omens, Fate/Astrology deck, Mithril/Adamantium weapon grades, city capture plunder/fame, Noble/Sage hero perks, tiered healing, Armsmaster XP, enchantment diplomacy, stateless combat buffs, Abyss night cycle, and Fiat/Agora economy.
+- **Resource Gating, Terrain Icons & Quickstart:** Added strategic resource gating, `23/23` custom terrain and tile-improvement icons, `QUICKSTART.md`, parallel simulation runner (`run_parallel_sims.py`), and 200-turn campaign screenshots; merged `fix/uiwalk-mouse-flood` onto `main`.
+
+### Changed
+
+- Renamed Abyss tilesets to `plane1_{555,565}.til`, normalized Dwarf/Dark Dwarf/Hero/Spearmen/Swordsmen art scale, downscaled Lamp and magic items to `52%`, darkened dense Forest canopy, and rebuilt rolling Hill tiles.
+
+---
+
+## [7.3.0] — 2026-12-22 — Wave-3 Few-Shot Art Convergence & Standalone SpellbookButton
+
+**Minor.** Art + UI. Tag `v7.3.0` (`7686bbb`).
+
+### Added
+
+- **Standalone `SpellbookButton`:** Restored stock `NationalManagementButton` (removing shadowed `upcb11*.tga`) and placed a standalone ornate `SpellbookButton` at `(6, 130)` inside `ControlPanelWindow`/`ShortcutPad`.
+
+### Changed
+
+- **3-Pass Few-Shot Art Convergence:** Completed 20-sample 3-pass convergence across units, governments, buildings, wonders, unique advances, and dark-fantasy `HERO_` portraits; rescaled Drow and Dark Dwarves/Dwarves/Goblin; shipped uniform coastal/ocean tiles and Wave-3 terrains.
+
+### Fixed
+
+- Defringed exterior and interior light-gray cutout halos across 123 unit TGAs and updated `README.md` with Wave-3 gameplay screenshot and feature provenance.
+
+---
+
+## [7.2.0] — 2026-12-21 — Abyss Portals, Great Library Lore Overhaul, Logging-SDL Balance & Reactive Items
+
+**Minor.** Gameplay + Lore + Art + Tooling. Tag `v7.2.0` (`12d9740`).
+
+### Added
+
+- **Abyss Portal Campaign & Pact:** Made the Abyssal Obelisk unbuildable, appearing in Age 2 as an unexplored stargate and spawning bounded monster waves in Age 3; added named Abyssal Wardens, Two-Avatar Portal Pact (Raistlin–Crysania Concord), dungeon combat payouts, and famine expiry.
+- **Reactive Combat Items & Auto-Explore:** Gated craftable items across Ages 1–7 with reactive combat triggers, imported 35 MoM hero portraits, added city/good `.SPR` sprites, strategic goods, stone-fort goody huts, `ORDER_AUTO_EXPLORE` (`ButtonLocation 10`), and 15% epsilon-greedy AI magic exploration (`MomAiMagicTick`).
+- **Logging-SDL Simulation & Class Balance:** Added `run_sim.py` and balance audit scripts, class-balance revisions 1–3, Monarchy/Republic/Theocracy `3/5/8/13` phi city caps, `CivilisationOnly`, Centaur/Minotaur asymmetry, and `GoodyHutExcluded`.
+
+### Changed
+
+- **Great Library & 2e Lore Overhaul:** Added 2e-style Player's Guide to Arcanus & the Abyss; rewrote 143 unit/hero/glyph stubs, 82 proxy-unit histories, 48 spell descriptions, and item lore; cross-correlated advances with unlocked units, items, buildings, wonders, spells, and tile improvements.
+- **Wave-2 Art & 16-bit TGA Pipeline:** Repacked Wave-2 Arcanus terrain tiles, upgraded `packicon.tga`, fixed bottom-origin TGA orientation, and standardized 16-bit RGB555/ARGB1555 output.
+
+### Fixed
+
+- Hardened SLIC `KillUnit`/`CaptureCity`/`BeginTurn` handlers with nested `.valid` and `IsPlayerAlive` guards across `mom_abyss_*.slc` and `mom_items.slc`.
+
+---
+
 ## [4.0.0] — 2026-08-05 — artifacts are vessels, and the magic UI is one tree
 
 **Major.** Gameplay + UI + tools. Requires a NEW game: saves cache compiled SLIC.

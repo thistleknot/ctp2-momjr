@@ -12,20 +12,20 @@ description: 'Craftable items and discovered vessels (Lamps, Potions, Rings, Wan
 - :Potion: is a city-built universal :Consumable: alchemical :Vessel: (`MaxHP 10`, global cap `5` total across all potions, `10` Mana on build), activated via `'j'` -> `Potions` for a 1-turn stack buff (or reactive `<50%` HP heal / `StartCombat` Acid splash), and lootable on conquest.
 - :Scroll: is a city-built Sphere-gated :Consumable: :Vessel: (`MaxHP 10`, `1` charge, global cap `5` units, `25` Mana on build, `5` per Sphere = `25` total), usable by any unit in combat before vanishing (Sorcery Ring can save 1/combat), and lootable on conquest.
 - :Wand: is a city-built Sphere-gated :MultiCharge: offensive :Vessel: (`MaxHP 30`, up to `3` charges, global cap `2` units, `35` Mana per charge on build, `3` per Sphere = `15` total), usable only by Wizards and Spellcasting Heroes (`MomIsSpellcaster`), and lootable on conquest.
-- :Ring: is a Highlander :MultiCharge: :Vessel: (`UNIT_RING_MIGHT`, `MaxHP 30`, up to `3` charges, `1` buildable per Age tier per civ, `40` Mana per charge on build + `10` Mana/combat, originating-sphere tracked), usable only by Heroes (`MomIsHero`); Rings stack and transfer to the victor on conquest.
+- :Ring: is one of **5 unique Wonder-forged Highlander Artifact Rings** (`UNIT_RING_MIGHT`, `1` per Sphere — NOT city-buildable; classified as an **Artifact Vessel** under `'j'` -> `Relics & Items` -> `Artifacts`), with eternal `+1/+2/+3` combinatorial Hero stats (`<= +3` hard cap), Age & Mana-store ForgePower scaling, multi-Age power decay (suspended by Triad Resonance), a unique budgeted combinatorial `(Stat Archetype, Sphere Prefix, Mythic Suffix)` roll per game, **10 two-color Venn-Diagram overlap cascades**, and **5-Ring Highlander Convergence** (Living Mana Stone + Limited Wish + Dark Queen Shatter Endgame). See [[highlander-rings-use-cases.md]].
 
 ***requirements***
 
-**Magic SHALL be partitioned across five distinct lanes (no wildcard Scrolls/Wands — on-the-fly spell flexibility belongs exclusively to Mana Stones):**
+**Magic SHALL be partitioned across five distinct lanes (no wildcard Scrolls/Wands — on-the-fly spell flexibility belongs exclusively to Mana Stones; Lamps and Highlander Rings are Artifact Vessels, not city-crafted items):**
 
 | Lane | Source | Choice Timing | Uses | Upfront Mana Cost | Global Cap | Portable |
 |---|---|---|---|---|---|---|
 | **Cast Spells** (`J` menu) | Live mana pool + Mana Stones | At cast time (wildcard) | Unlimited (mana-gated) | Per spell | — | Global |
-| **Lamps** | Rare Goody Hut / freed Efreet (`CantBuild`) | At wish time (`Riches`, `Power`, `Servant`) | 3 wishes (`MaxHP 30`), expires | `0` | — | Anchored (`MaxMovePoints 0`) |
+| **Lamps** (Artifact) | Rare Goody Hut / freed Efreet (`CantBuild`) | At wish time (`Riches`, `Power`, `Servant`) | 3 wishes (`MaxHP 30`), expires | `0` | — | Anchored (`MaxMovePoints 0`) |
+| **Highlander Rings** (Artifact, `5` unique) | Wonder-forged (`1`/Sphere, never city-built) | Budgeted combinatorial roll (`+1/+2/+3` Stat + Sphere Prefix + unique Mythic Suffix) | Eternal (Age/Mana `ForgePower`, multi-Age decay, Triad immunity) | `0` (Wonder + Mana store scaling) | `5` world total (`1`/Sphere) | Borne Artifact (`CantBeAttacked`, lootable) |
 | **Potions** (`6` universal) | City-built (Shields + Mana) | Pre-derived color-coded vial | 1 use (`MaxHP 10`) | `10` Mana | `5` total | Borne (`CantBeAttacked`) |
 | **Scrolls** (`25` = `5`/Sphere) | City-built (Shields + Mana, `CivilisationOnly`) | Pre-derived Sphere spell | 1 use (`MaxHP 10`) | `25` Mana | `5` total | Borne (`CantBeAttacked`) |
 | **Wands** (`15` = `3`/Sphere) | City-built (Shields + Mana, `CivilisationOnly`) | Pre-derived Sphere bolt | Up to 3 charges (`MaxHP 30`, +1/build) | `35` Mana/charge | `2` total | Borne (`CantBeAttacked`) |
-| **Rings** (`1` type, 5 Age tiers) | City-built (Shields + Mana) | Fixed (*Ring of Might*, Sphere-tiered) | Up to 3 charges (`MaxHP 30`, +1/build) | `40` Mana/charge (+`10`/combat) | `1`/Age | Borne (`CantBeAttacked`) |
 
 **Universal Potions (`6` units, activated via `'j'` -> `Potions` 2-page menu for 1-turn buffs):**
 - `UNIT_POTION_HEALING` (`ADVANCE_POTTERY`, **Blue**): Heal stack `+15 HP` (also reactive `<50% HP` in `RunCombat`).

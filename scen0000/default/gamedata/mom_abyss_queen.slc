@@ -10,7 +10,7 @@ int_t MomDarkQueenAlive;
 int_t MomDarkQueenState;
 int_t MomDarkQueenSlayer;
 int_t MomQueenLastRound;
-unit_t MomDarkQueenUnit;
+// unit_t MomDarkQueenUnit declared in mom_turns.slc (ahead of mom_items.slc)
 
 HandleEvent(KillUnit) 'MomDarkQueenSlayWatch' pre {
     unit_t victim;
@@ -58,8 +58,7 @@ HandleEvent(BeginTurn) 'MomAbyssQueenTick' post {
         return CONTINUE;
     }
 
-    // Alternative Death Victory ("Abyss Mastery"): Death never faces the Dark Queen;
-    // instead Death wins by mastering the Abyss (Stage >= 4 & Pressure >= 60, or Stage >= 3 + Rune of Rulership).
+    // Alternative Death Victory ("Abyss Mastery") + 5-Ring Highlander Endgame Victory:
     for (p = 1; p <= 7; p = p + 1) {
         if (IsPlayerAlive(p)) {
             if (MomSphere[p] == 4) {
@@ -73,6 +72,19 @@ HandleEvent(BeginTurn) 'MomAbyssQueenTick' post {
                     GameOver(p, 1);
                     return CONTINUE;
                 }
+            } elseif (MomRingVennCount[p] >= 5 && MomAbyssStage >= 2) {
+                if (MomDarkQueenUnit.valid) {
+                    KillUnit(MomDarkQueenUnit);
+                }
+                MomDarkQueenAlive = 0;
+                MomDarkQueenSlayer = p;
+                MomAbyssWon = 1;
+                MomDarkQueenState = 4;
+                if (IsHumanPlayer(p)) {
+                    Message(p, 'MomMsgRingEndgame');
+                }
+                GameOver(p, 1);
+                return CONTINUE;
             }
         }
     }

@@ -269,26 +269,9 @@ int_f mod_CanCityBuildUnit(city_t theCity, int_t theUnit)
             if (rCanCharge == 0) { return 0; }
         }
     }
+    // Highlander Rings (5 unique total): Wonder-forged ONLY (never city-buildable)
     if (theUnit == UnitDB(UNIT_RING_MIGHT)) {
-        if (MomMagicCur[cOwner] < 40) { return 0; }
-        rAge = GetPlayerAge(cOwner);
-        rTier = 1;
-        if (rAge == 2) { rTier = 2; }
-        elseif (rAge == 3 || rAge == 4) { rTier = 3; }
-        elseif (rAge == 5 || rAge == 6) { rTier = 4; }
-        elseif (rAge >= 7) { rTier = 5; }
-        rIdx = (cOwner - 1) * 5 + (rTier - 1);
-        if (MomRingAgeBuilt[rIdx] != 0) {
-            rCnt = GetUnitsAtLocation(theCity.location);
-            rCanCharge = 0;
-            for (ri = 0; ri < rCnt && rCanCharge == 0; ri = ri + 1) {
-                GetUnitFromCell(theCity.location, ri, rUnit);
-                if (rUnit.valid && rUnit.owner == cOwner && rUnit.type == theUnit && GetUnitHP(rUnit) < GetUnitMaxHP(rUnit)) {
-                    rCanCharge = 1;
-                }
-            }
-            if (rCanCharge == 0) { return 0; }
-        }
+        return 0;
     }
     if (MomIsPotionUnit(theUnit) == 1) {
         if (MomMagicCur[cOwner] < 10) { return 0; }

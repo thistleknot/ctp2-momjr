@@ -12,6 +12,7 @@ int_t MomDungeonY[4];
 int_t MomDungeonTorchBonus[4];
 int_t MomPendDungeonIdx;
 int_t MomPendDungeonHasTorch;
+int_t MomPendDungeonDelver;
 unit_t MomPendDungeonTorchUnit;
 
 HandleEvent(BeginTurn) 'MomAbyssDungeonInit' post {
@@ -25,7 +26,10 @@ HandleEvent(BeginTurn) 'MomAbyssDungeonInit' post {
     int_t hasGuard;
     int_t rewardGold;
     int_t p;
+    int_t dSlot;
+    int_t hasDelver;
     unit_t u;
+    unit_t dRingU;
     location_t uLoc;
 
     if (MomAbyssStage < 1) {
@@ -87,6 +91,19 @@ HandleEvent(BeginTurn) 'MomAbyssDungeonInit' post {
                     AddGold(p, rewardGold);
                     MomFame[p] = MomFame[p] + 2;
                     MomAbyssPressure = MomAbyssPressure - 10;
+                    // Mythic Suffix 3 ('of the Delver'): extra -5 Abyss Pressure on dungeon clear
+                    hasDelver = 0;
+                    for (dSlot = 0; dSlot < 5 && hasDelver == 0; dSlot = dSlot + 1) {
+                        if (MomRingWonderForged[dSlot] == 1 && MomRingSuffixId[dSlot] == 3) {
+                            dRingU = MomRingOriginUnit[dSlot];
+                            if (dRingU.valid) {
+                                if (dRingU.owner == p) { hasDelver = 1; }
+                            }
+                        }
+                    }
+                    if (hasDelver == 1) {
+                        MomAbyssPressure = MomAbyssPressure - 5;
+                    }
                     if (MomAbyssPressure < 0) { MomAbyssPressure = 0; }
                     MomDrawCardForPlayer(p);
                     PrintText(ID_MOM_MSG_ABYSS_DUNGEON_CLEARED);
@@ -104,10 +121,13 @@ HandleEvent(MoveUnits) 'MomAbyssDungeonEntry' post {
     int_t p;
     int_t idx;
     int_t hasTorch;
+    int_t hasDelver;
+    int_t dSlot;
     int_t uCnt;
     int_t ui;
     unit_t su;
     unit_t torchUnit;
+    unit_t dRingU;
 
     if (army[0].size <= 0) {
         return CONTINUE;
@@ -117,13 +137,24 @@ HandleEvent(MoveUnits) 'MomAbyssDungeonEntry' post {
         return CONTINUE;
     }
     loc = location[1];
-    hasTorch = 0;
-    uCnt = GetUnitsAtLocation(loc);
-    for (ui = 0; ui < uCnt && hasTorch == 0; ui = ui + 1) {
-        GetUnitFromCell(loc, ui, su);
-        if (su.valid && su.owner == p && su.type == UnitDB(UNIT_POTION_TORCH)) {
-            hasTorch = 1;
-            torchUnit = su;
+    hasDelver = 0;
+    for (dSlot = 0; dSlot < 5 && hasDelver == 0; dSlot = dSlot + 1) {
+        if (MomRingWonderForged[dSlot] == 1 && MomRingSuffixId[dSlot] == 3) {
+            dRingU = MomRingOriginUnit[dSlot];
+            if (dRingU.valid) {
+                if (dRingU.owner == p) { hasDelver = 1; }
+            }
+        }
+    }
+    hasTorch = hasDelver;
+    if (hasDelver == 0) {
+        uCnt = GetUnitsAtLocation(loc);
+        for (ui = 0; ui < uCnt && hasTorch == 0; ui = ui + 1) {
+            GetUnitFromCell(loc, ui, su);
+            if (su.valid && su.owner == p && su.type == UnitDB(UNIT_POTION_TORCH)) {
+                hasTorch = 1;
+                torchUnit = su;
+            }
         }
     }
     for (idx = 0; idx < 4; idx = idx + 1) {
@@ -131,6 +162,7 @@ HandleEvent(MoveUnits) 'MomAbyssDungeonEntry' post {
             if (IsHumanPlayer(p) && p == g.player) {
                 MomPendDungeonIdx = idx;
                 MomPendDungeonHasTorch = hasTorch;
+                MomPendDungeonDelver = hasDelver;
                 MomPendDungeonTorchUnit = torchUnit;
                 Message(p, 'MomDungeonEncounter');
             } else {
@@ -138,7 +170,7 @@ HandleEvent(MoveUnits) 'MomAbyssDungeonEntry' post {
                 MomDungeonEntrant[idx] = p;
                 if (hasTorch == 1) {
                     MomDungeonTorchBonus[idx] = 1;
-                    if (torchUnit.valid) {
+                    if (hasDelver == 0 && torchUnit.valid) {
                         KillUnit(torchUnit);
                     }
                 }
@@ -171,9 +203,11 @@ alertbox 'MomDungeonEncounter' {
         if (dIdxFight >= 0 && dIdxFight < 4 && MomDungeonActive[dIdxFight] == 1) {
             MomDungeonActive[dIdxFight] = 2;
             MomDungeonEntrant[dIdxFight] = g.player;
-            if (MomPendDungeonHasTorch == 1 && MomPendDungeonTorchUnit.valid) {
+            if (MomPendDungeonHasTorch == 1) {
                 MomDungeonTorchBonus[dIdxFight] = 1;
-                KillUnit(MomPendDungeonTorchUnit);
+                if (MomPendDungeonDelver == 0 && MomPendDungeonTorchUnit.valid) {
+                    KillUnit(MomPendDungeonTorchUnit);
+                }
             }
             MakeLocation(dLocFight, MomDungeonX[dIdxFight], MomDungeonY[dIdxFight]);
             if (MomAbyssStage >= 2) {
@@ -193,8 +227,10 @@ alertbox 'MomDungeonEncounter' {
         dIdxSearch = MomPendDungeonIdx;
         if (dIdxSearch >= 0 && dIdxSearch < 4 && MomDungeonActive[dIdxSearch] == 1) {
             MakeLocation(dLocSearch, MomDungeonX[dIdxSearch], MomDungeonY[dIdxSearch]);
-            if (MomPendDungeonHasTorch == 1 && MomPendDungeonTorchUnit.valid) {
-                KillUnit(MomPendDungeonTorchUnit);
+            if (MomPendDungeonHasTorch == 1 && (MomPendDungeonDelver == 1 || MomPendDungeonTorchUnit.valid)) {
+                if (MomPendDungeonDelver == 0 && MomPendDungeonTorchUnit.valid) {
+                    KillUnit(MomPendDungeonTorchUnit);
+                }
                 sGold = 100 + MomAbyssStage * 60;
                 AddGold(g.player, sGold);
                 MomMagicCur[g.player] = MomMagicCur[g.player] + 20;

@@ -38,10 +38,13 @@ HandleEvent(BeginTurn) 'MomAbyssStageTick' post {
     int_t d;
     int_t placed;
     int_t hp;
+    int_t fSlot;
+    int_t fateWarded;
     city_t capC;
     location_t spLoc;
     location_t tryLoc;
     unit_t ou;
+    unit_t fRingU;
 
     curRound = GetCurrentRound();
     if (curRound == MomAbyssLastRound && MomAbyssChaosDeathPeace == 1) {
@@ -117,8 +120,23 @@ HandleEvent(BeginTurn) 'MomAbyssStageTick' post {
             ovCard = 1 + Random(3);
             for (p = 1; p <= 7; p = p + 1) {
                 if (IsPlayerAlive(p)) {
-                    if (MomPlayerHasHierophantWard[p] == 1) {
-                        MomPlayerHasHierophantWard[p] = 0;
+                    fateWarded = 0;
+                    if (MomPlayerHasHierophantWard[p] == 0 && MomRingFateCD[p] == 0) {
+                        for (fSlot = 0; fSlot < 5 && fateWarded == 0; fSlot = fSlot + 1) {
+                            if (MomRingWonderForged[fSlot] == 1 && MomRingSuffixId[fSlot] == 4) {
+                                fRingU = MomRingOriginUnit[fSlot];
+                                if (fRingU.valid) {
+                                    if (fRingU.owner == p) { fateWarded = 1; }
+                                }
+                            }
+                        }
+                    }
+                    if (MomPlayerHasHierophantWard[p] == 1 || fateWarded == 1) {
+                        if (MomPlayerHasHierophantWard[p] == 1) {
+                            MomPlayerHasHierophantWard[p] = 0;
+                        } else {
+                            MomRingFateCD[p] = 15;
+                        }
                         if (IsHumanPlayer(p) && p == g.player) {
                             Message(p, 'MomOverlordWarded');
                         }

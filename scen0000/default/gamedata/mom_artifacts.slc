@@ -212,10 +212,12 @@ HandleEvent(CreateUnit) 'MomHutLampChance' post {
 // THE ARTIFACTS SPOKE. Reached from the hub's Artifacts arm, which only exists
 // on the hub variant shown while holding a vessel (mom_msg.slc).
 //
-// Three arms: Close, Back, Wishes. Well inside the five-arm ceiling, which
-// leaves room for a second vessel type to add an arm here later.
+// Four arms: Close, Back, Wishes (Lamp), Highlander Rings. Well inside the
+// five-arm ceiling.
 // ---------------------------------------------------------------------------
 alertbox 'MomMsgArtifacts' {
+    VerticalButtons();
+    UniformButtonWidth();
     Text(ID_MOM_MSG_ARTIFACTS);
 
     Button(ID_BUTTON_CLOSE) {
@@ -224,18 +226,30 @@ alertbox 'MomMsgArtifacts' {
 
     Button(ID_MOM_MSG_BTN_BACK) {
         Kill();
-        Message(g.player, 'MagicMenu');
+        Message(g.player, 'MomRelicsHub');
     }
 
     Button(ID_MOM_MSG_BTN_WISHES) {
         Kill();
         // Inlined array read, not a predicate call -- see CRASH DISCIPLINE.
-        if (MomLampWishes[g.player] > 0) {
+        if (MomHasLamp[g.player] == 0) {
+            Message(g.player, 'MomMsgNoLamp');
+        } elseif (MomLampWishes[g.player] > 0) {
             Message(g.player, 'MomMsgWishes');
         } else {
             Message(g.player, 'MomMsgWishesSpent');
         }
     }
+
+    Button(ID_MOM_MSG_BTN_RING_MIGHT) {
+        Kill();
+        Message(g.player, 'MomMsgRingCodex');
+    }
+}
+
+alertbox 'MomMsgNoLamp' {
+    Text(ID_MOM_MSG_NO_LAMP);
+    Button(ID_BUTTON_CLOSE) { Kill(); }
 }
 
 // ---------------------------------------------------------------------------
