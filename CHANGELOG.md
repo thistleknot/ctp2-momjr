@@ -9,6 +9,25 @@ noise is not a change.
 
 ---
 
+## [8.2.0] — 2026-12-26 — Pitch Resource Art, Wetlands Rename, 75/25 Terrain Overlays & Unit Halo Cleanup
+
+**Minor.** Art + Strings + Docs. Save-compatible with `v8.1.x` (no SLIC, unit-stat, or AI data changes).
+
+### Added
+
+- **Custom Pitch Resource Art (`TERRAIN_SWAMP_GOOD_ONE`):** Added custom hand-painted isometric Swamp Pitch tar-pit art — `UPGP001L.TGA` (`160×120` 16-bit RGB555, `38,418` B), `UPGI01.TGA` (`160×120` 16-bit RGB555, `38,418` B), and `GG001.SPR` (`10,082` B `FRPS` v1.3, `_SPRITEFILETYPE_GOOD = 7`).
+
+### Changed
+
+- **Pitch & Wetlands Display Strings (`gl_str.txt`, `goods.txt`, `tips_str.txt`, `Great_Library.txt`):** Overrode `TERRAIN_SWAMP_GOOD_ONE` display name to **`Pitch`** (matching existing SLIC `MomPlayerHasPitch` mechanics), renamed `TERRAIN_SWAMP` player-facing text from `Swamp` to **`Wetlands`** (keeping the internal `TERRAIN_SWAMP` DB ID intact), updated terraform tooltip/statusbar strings, and aligned the Wetlands `Goods:` list in `Great_Library.txt` to `Pitch / Rice / Wild Mana / Nightshade`.
+- **75/25 Terrain Overlays (`gtset555.til`, `gtset565.til`):** Applied the `75% mod / 25% original` admixture in-place across all `38` variants of **Wetlands** (`btype=6`, `13` variants), **Jungle** (`btype=7`, `10` variants), and **Forest** (`btype=22`, `15` variants), preserving all `1,245` native `0..3` edge-transition markers verbatim in each `.til` file (`58,962` px blended per file).
+
+### Fixed
+
+- **Studio-Grey Halo & Shadow Cleanup (8 TGAs):** Cleaned leftover flat `RGB(123, 123, 123)` studio-grey background blobs and floor shadow strips across both `ICON_UNIT_*` and `SPRITE_*` pairs for **`MAGE`** (`-196` px), **`WAR_MAGE`** (`-139` px), **`DROW`** (`-101` px), and **`PEGASUS`** (`-728` px + `34` faint bottom shadow px), preserving beards, robes, armor, staves, and hooves.
+
+---
+
 ## [8.1.1] — 2026-12-26 — Barovia Pact Documentation & Final Balance Sweep Validation
 
 **Patch.** Docs + Simulation Harness + Balance Validation. Save-compatible with v8.1.0 (no SLIC/unit/AI data changes).
