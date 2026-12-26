@@ -340,6 +340,9 @@ HandleEvent(MoveUnits) 'MomDesertExplore' post {
     location_t loc;
     location_t nLoc;
 
+    if (!ArmyIsValid(army[0])) {
+        return CONTINUE;
+    }
     if (army[0].size <= 0) {
         return CONTINUE;
     }

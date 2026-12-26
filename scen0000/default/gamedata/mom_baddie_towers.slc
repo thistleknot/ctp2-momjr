@@ -274,6 +274,9 @@ HandleEvent(MoveUnits) 'MomBaddieTowerRattle' post {
     if (MomTowerInit == 0 || MomAbyssWon == 1) {
         return CONTINUE;
     }
+    if (!ArmyIsValid(army[0])) {
+        return CONTINUE;
+    }
     if (army[0].size <= 0) {
         return CONTINUE;
     }
@@ -340,7 +343,7 @@ HandleEvent(MoveUnits) 'MomBaddieTowerRattle' post {
                                 MomMagicCur[p] = MomMagicMax[p];
                             }
                         }
-                        if (GetUnitFromArmy(army[0], 0, u)) {
+                        if (ArmyIsValid(army[0]) && GetUnitFromArmy(army[0], 0, u)) {
                             if (u.valid) {
                                 SetVeteran(u);
                             }

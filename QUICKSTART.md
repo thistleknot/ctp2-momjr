@@ -5,7 +5,7 @@ Welcome to **Masters of Magic (`MoMJR`)** for **Call to Power 2: Apolyton Editio
 ---
 
 ## 0. Installation & Engine Base
-- **Apolyton Edition Build:** Built on **Call to Power 2: Apolyton Edition (`civctp2` `test/integrated-66dca33`)** with `USE_FORMAT_67` save compatibility, Dual Maps (`MAP_PLANES 2`), and SLIC combat/gating hooks (`mod_UnitAttack`, `mod_UnitRangedAttack`, `mod_UnitDefense`, `mod_CanCityBuild*`).
+- **Apolyton Edition Build:** Built on **Call to Power 2: Apolyton Edition (`civctp2` `test/integrated-7e22871bc-redux-hires`)** with `USE_FORMAT_67` save compatibility, Dual Maps (`MAP_PLANES 2`), and SLIC combat/gating hooks (`mod_UnitAttack`, `mod_UnitRangedAttack`, `mod_UnitDefense`, `mod_CanCityBuild*`).
 - **How to Unpack `mom.zip`:**
   1. Download **`mom.zip`** from the repository root (`main` branch).
   2. Extract it directly into your Call to Power 2 `Scenarios\` folder (e.g. `H:\Program Files(x86)\Activision\Call To Power 2\Scenarios\`), so the files land at `Scenarios\mom\packlist.txt` and `Scenarios\mom\scen0000\...`.
@@ -14,14 +14,14 @@ Welcome to **Masters of Magic (`MoMJR`)** for **Call to Power 2: Apolyton Editio
 ---
 
 ## 0.5. UI Orientation — Where Everything Lives
-![Magic Status Spellbook UI](docs/img/magic_status_spellbook.jpg)
+![Magic Status Hub UI](docs/img/magic_status_v8.png)
 
 - **Spellbook (`j` key or bottom-left radial Spellbook button):** Opens **MAGIC STATUS**, showing your Mana pool (`0/200`), Net Mana/turn, unlocked Rung (`1/5`), Spell Rarity, and forged Artifacts (`Rings`, `Wands`, `Scrolls`, `Potions`), plus buttons to **Summon Creature**, **Cast a Working**, open **Relics & Items**, or play **Fate Cards**.
 - **Dual Maps (`v` key):** Toggles between **Arcanus** (overworld) and **Myrror / The Abyss** (`MAP_PLANES 2`).
 - **City Build Queue:** Click any city (or use the **City** tab on the bottom-right shortcut pad) to open the Build Manager. Specialist units (`Paladins`, `Crystal Golem`, `Iron Golem`, `Dwarf Runesmith`) and guild buildings (`Agora`, `Power Forge`, `Mechanicians' Guild`, `Beacon of Wisdom`) appear automatically once their **NeedsCityGood** resource is mined locally or imported via caravan trade routes.
 - **Great Library:** Press **F2** (or click the open-book Great Library icon in the radial menu) to inspect unit stats, spell descriptions, and `[Resource Gate: ...]` requirements.
 
-![200-Turn Death Campaign](docs/img/sim_death_200t.png)
+![Spellbook Cast a Working Rarity Picker](docs/img/spellbook_casting_v8.png)
 
 ---
 
@@ -37,7 +37,8 @@ Press **`j`** (or click the Spellbook button on the HUD) to open **MAGIC STATUS*
 ---
 
 ## 2. Hero Rings — The Five-Ring Limit ("Five Fingers of the Conduit")
-- **Forging:** Each wizard can forge **one Ring per Age** (`Ring of Might`), carrying sphere-flavored combat buffs (`+Attack`, `+Defense`, `+HP`, `+Move`, or combat-save / scroll-save).
+- **Wonder-Forged Highlander Artifact Rings (`5` total):** Rather than city-built charges, each of the **5 unique Sphere Artifact Rings** is forged when its iconic sphere Wonder is completed. Inspect forged Rings in the **Ring Codex** under **`'j'` -> `Relics & Items` -> `Artifacts` -> `Highlander Rings`**.
+- **Combinatorial Power & Cascades:** Each Ring rolls a budgeted tuple (`+1/+2/+3` Stat Archetype + Sphere Prefix + non-duplicating Mythic Suffix). Holding multiple Rings triggers **10 two-color Venn-diagram overlap cascades**, **Triad Resonance** (`>= 3` Rings: decay immunity + `+10` Mana/turn), and **5-Ring Limited Wish / Dark Queen Shatter**.
 - **Highlander Conquest:** Defeating an enemy stack that carries a Ring transfers that Ring to the victor — allowing you to stack rival spheres' buffs onto your own Heroes.
 - **Why Heroes Are Capped at 5 Rings:**
   > *A mortal hand bears five fingers, and an arcane ring must sit directly on skin and bone to channel its enchantment. A hero can stack up to **five** rings—one per finger on the casting hand—after which a sixth ring finds no seat and its rival aura shatters against the five already bound.*
@@ -55,9 +56,9 @@ Press **`j`** (or click the Spellbook button on the HUD) to open **MAGIC STATUS*
 ---
 
 ## 4. Tactical Magic Items
-- **Potions (`Healing`):** Consumable healing reserves usable in the field (capped at `5`).
-- **Wands (`Fireballs`):** Hold up to `n` charges of a ranged combat spell, usable by wizards and spellcasting heroes; recharging in a city adds charges to the existing wand (capped at `2`).
-- **Scrolls (`Fireball`, `Lightning`):** Single-use combat spell vessels that vanish after firing unless saved by a Ring effect (capped at `3`).
+- **6 Universal Potions (`'j'` -> `Relics & Items` -> `Items` -> `Potions`):** Color-coded consumables crafted with upfront Mana costs: **`Healing`**, **`Iron Skin`**, **`Mana Surge`**, **`Acid`**, **`Speed`**, and **`Strength`** (capped at `5`).
+- **15 Sphere Wands (`3`/Sphere):** Hold up to `n` charges of a ranged combat spell, usable by wizards and spellcasting heroes; recharging in a city adds charges to the existing wand (capped at `2`).
+- **25 Sphere Scrolls (`5`/Sphere):** Single-use combat spell vessels that vanish after firing unless saved by a Ring effect (capped at `5`).
 
 ---
 
@@ -71,7 +72,7 @@ Press **`j`** (or click the Spellbook button on the HUD) to open **MAGIC STATUS*
 ## 6. Asymmetrical Wizard Spheres
 - **Life, Nature, Sorcery, Chaos:** Each has access to its primary sphere plus compatible secondary schools (`3` schools total, `18` sphere advances).
 - **Death:** Locked to **Death + Chaos** (`2` schools, `12` advances) with a **Death Pact**:
-  - Barbarians (except Werewolves) and the Dark Queen never attack Death.
+  - **Barovia Pact:** Superstitious Barbarians (except Werewolves) have a **~65% chance to stand down** rather than raid Death (no invisible city-capture forcefield). Slaying a Barbarian harvests **`+15` Mana** (*Sacrificial Tribute*) but triggers **"Bad Juju"**, breaking the truce for **`25` turns** (or **permanently after `3` sacrifices**). The **Dark Queen** remains non-hostile.
   - Temporary **Vampire** (`6` turns) and **Death Knight** (`5` turns) summons defect to Barbarians when their pact expires.
   - Undead units regenerate in cities/territory and earn Veteran promotions.
 

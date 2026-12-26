@@ -6,14 +6,14 @@ UNIT_ZOMBIES {
    DefaultIcon ICON_UNIT_ZOMBIES
    DefaultSprite SPRITE_ZOMBIES
    Category UNIT_CATEGORY_ATTACK
-   Attack 12
-   Defense 18
+   Attack 16
+   Defense 22
    ZBRangeAttack 0
    Firepower 1
    Armor 1
-   MaxHP 35
-   ShieldCost 440
-   PowerPoints 220
+   MaxHP 38
+   ShieldCost 390
+   PowerPoints 195
    ShieldHunger 1
    GoldHunger 0
    FoodHunger 0
@@ -164,9 +164,9 @@ UNIT_PHANTOM_WARRIORS {
    ZBRangeAttack 0
    Firepower 2
    Armor 1
-   MaxHP 35
-   ShieldCost 370
-   PowerPoints 185
+   MaxHP 30
+   ShieldCost 440
+   PowerPoints 220
    ShieldHunger 1
    GoldHunger 0
    FoodHunger 0
@@ -1941,14 +1941,14 @@ UNIT_MINION {
    DefaultIcon ICON_UNIT_MINION
    DefaultSprite SPRITE_MINION
    Category UNIT_CATEGORY_ATTACK
-   Attack 10
-   Defense 10
+   Attack 14
+   Defense 14
    ZBRangeAttack 0
    Firepower 1
    Armor 1
-   MaxHP 10
-   ShieldCost 460
-   PowerPoints 230
+   MaxHP 20
+   ShieldCost 260
+   PowerPoints 130
    ShieldHunger 1
    GoldHunger 0
    FoodHunger 0
@@ -2612,14 +2612,14 @@ UNIT_SKELETONS {
    DefaultIcon ICON_UNIT_SKELETONS
    DefaultSprite SPRITE_SKELETONS
    Category UNIT_CATEGORY_ATTACK
-   Attack 10
-   Defense 18
+   Attack 13
+   Defense 20
    ZBRangeAttack 0
    Firepower 1
    Armor 1
-   MaxHP 20
-   ShieldCost 370
-   PowerPoints 185
+   MaxHP 28
+   ShieldCost 280
+   PowerPoints 140
    ShieldHunger 1
    GoldHunger 0
    FoodHunger 0
@@ -4091,7 +4091,6 @@ UNIT_PEASANTS {
    FoodHunger 0
    MaxMovePoints 100
    VisionRange 2
-   EnableAdvance ADVANCE_WARRIOR_CODE
    ActiveDefenseRange 0
    LossMoveToDmgNone
    MaxFuel 0

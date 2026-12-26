@@ -118,6 +118,26 @@ def start_new_game_for_civ(game: uiwalk.Game, inp: uiwalk.PostInput, civ: str) -
     uiwalk.run_steps(game, inp, steps, run_dir, None, False)
 
 
+KNOWN_DEFERRED_ASSERTS = (
+    'HasFlankerUnitList',
+    'HasCargoData',
+    'cheapindex >= 0',
+    'insert_ok',
+    'DIP_WIZ_STAGE_VIEW_PROPOSAL',
+    'MAX_ENTRY - 6',
+    'nodes_opened < cutoff',
+    'teleportTargetOccupiedByForeigner',
+    'WorldDistance.cpp',
+)
+PLANE_GOODS_RE = re.compile(
+    r'\[DualMaps\]\s*PlaneGoods\s+'
+    r'p0\(mana=(\d+),crystal=(\d+),mithril=(\d+),adamant=(\d+)\)\s+'
+    r'p1\(mana=(\d+),crystal=(\d+),mithril=(\d+),adamant=(\d+)\)'
+)
+P1_DEFEAT_RE = re.compile(r'MessageWindow created: owner=1 .*has been captured by enemy forces!')
+P1_DEAD_MARKER = 'Player::CheckPlayerDead : m_all_cities->Num()=0, m_all_units->Num()=0'
+
+
 def parse_args():
     ap = argparse.ArgumentParser(description='Headless ctp2-log.exe simulation runner')
     ap.add_argument('save_name', nargs='?', default='QUICKSAVE-Freya')
@@ -127,15 +147,22 @@ def parse_args():
                     help='Start a fresh MoM game as this sphere civ instead of loading a save')
     ap.add_argument('--turns', type=int, default=None, help='Override rnd_count')
     ap.add_argument('--max-wait', type=int, default=None, help='Override max_wait_s')
+    ap.add_argument('--run-id', type=int, default=None, help='Sweep pass/run index (1-based)')
+    ap.add_argument('--out-dir', type=str, default=None, help='Directory for JSON checkpoints')
     args = ap.parse_args()
     rnd_count = args.turns if args.turns is not None else args.rnd_count
     max_wait_s = args.max_wait if args.max_wait is not None else args.max_wait_s
-    return args.save_name, rnd_count, max_wait_s, args.civ
+    return args.save_name, rnd_count, max_wait_s, args.civ, args.run_id, args.out_dir
 
 
 def main():
-    save_name, rnd_count, max_wait_s, civ = parse_args()
-    label = f'civ_{civ}' if civ else save_name
+    save_name, rnd_count, max_wait_s, civ, run_id, out_dir = parse_args()
+    if civ and run_id is not None:
+        label = f'civ_{civ}_r{run_id}'
+    elif civ:
+        label = f'civ_{civ}'
+    else:
+        label = save_name
 
     os.environ.setdefault('UIWALK_EXE', 'ctp2-log.exe')
     os.environ['UIWALK_ALLOW_SIZE_MISMATCH'] = '1'
@@ -145,9 +172,16 @@ def main():
             lf.unlink()
         except OSError:
             pass
+    crash_file = LOG_DIR / 'crash.txt'
+    if crash_file.exists():
+        try:
+            crash_file.unlink()
+        except OSError:
+            pass
 
     stalled = False
     exited_early = False
+    p1_defeated = False
     orig_profile = _patch_userprofile(CIV_INDEX[civ] if civ else None)
     game = uiwalk.Game()
     try:
@@ -168,7 +202,7 @@ def main():
         start_png = ROOT / '.tmp' / f'sim_{label}_start.png'
         if start_arr is not None:
             from PIL import Image
-            Image.fromarray(start_arr).save(start_png)
+            Image.fromarray(start_arr[:, :, ::-1]).save(start_png)
             print(f'CAPTURED_START {start_png}')
 
         time.sleep(4.0)
@@ -207,6 +241,10 @@ def main():
                 if new_turns > turns_seen:
                     turns_seen = new_turns
                     last_turn_time = time.time()
+                if civ and P1_DEFEAT_RE.search(txt_now):
+                    p1_defeated = True
+                    print(f'P1_DEFEATED_STOP at turn {turns_seen}/{rnd_count} in {time.time()-start:.1f}s')
+                    break
                 if turns_seen >= rnd_count:
                     print(f'TARGET_TURNS_REACHED {turns_seen}/{rnd_count} in {time.time()-start:.1f}s')
                     break
@@ -215,14 +253,14 @@ def main():
                 stalled = True
                 break
         out_arr = game.screenshot()
-        if out_arr is not None and start_arr is not None and (out_arr == start_arr).all():
+        if out_arr is not None and start_arr is not None and out_arr.shape == start_arr.shape and (out_arr == start_arr).all():
             uiwalk.inject_trigger(hwnd, 'press:ControlPanelWindow.ControlPanel.TurnButton')
             time.sleep(0.5)
             out_arr = game.screenshot()
         if out_arr is not None:
             from PIL import Image
             out_png = ROOT / '.tmp' / f'sim_{label}_end.png'
-            Image.fromarray(out_arr).save(out_png)
+            Image.fromarray(out_arr[:, :, ::-1]).save(out_png)
             print(f'CAPTURED {out_png}')
     finally:
         if game.proc and game.proc.poll() is None:
@@ -237,8 +275,10 @@ def main():
     text = _read_all_logs()
     asserts = Counter()
     slic_errs = []
+    unit_builds = Counter()
     player_cities = defaultdict(set)
     player_city_turns = Counter()
+    cities_by_turn = defaultdict(lambda: defaultdict(set))
     cur_turn = 0
     end_turn_cities = defaultdict(set)
     turn_events = 0
@@ -250,28 +290,78 @@ def main():
             asserts[m.group(1)[:120] if m else line.strip()[:120]] += 1
         if any(k in line.lower() for k in ['slic error', 'not found in string', 'syntax error', 'different types', 'not a member']):
             slic_errs.append(line.strip())
+        um = re.search(r'is buildig a unit:\s*(.+)', line)
+        if um:
+            unit_builds[um.group(1).strip()] += 1
         m = re.search(r'MapAnalysis::BeginTurn: player (\d+) city ([^\s]+)', line)
         if m:
             p = int(m.group(1))
             cname = m.group(2)
             player_cities[p].add(cname)
             player_city_turns[p] += 1
-            if cur_turn >= max(1, rnd_count - 5):
-                end_turn_cities[p].add(cname)
+            cities_by_turn[cur_turn][p].add(cname)
             turn_events += 1
+
+    city_snapshots = {}
+    for cp in (25, 50, 75, 80, 100, 150, 200):
+        cand = [t for t in cities_by_turn if cp - 3 <= t <= cp]
+        if cand:
+            snap_t = max(cand)
+            city_snapshots[str(cp)] = {str(p): len(cset) for p, cset in sorted(cities_by_turn[snap_t].items())}
+
+    if cities_by_turn:
+        last_turn = max(cities_by_turn.keys())
+        for t, pmap in cities_by_turn.items():
+            if t >= max(1, last_turn - 5):
+                for p, cset in pmap.items():
+                    end_turn_cities[p].update(cset)
+
+    if civ and (P1_DEFEAT_RE.search(text) or P1_DEAD_MARKER in text):
+        p1_defeated = True
+
+    crashed = (LOG_DIR / 'crash.txt').exists()
+    plane_goods = None
+    pg_m = PLANE_GOODS_RE.search(text)
+    if pg_m:
+        vals = [int(v) for v in pg_m.groups()]
+        plane_goods = {
+            'p0': {'mana': vals[0], 'crystal': vals[1], 'mithril': vals[2], 'adamant': vals[3]},
+            'p1': {'mana': vals[4], 'crystal': vals[5], 'mithril': vals[6], 'adamant': vals[7]},
+        }
+    plane_goods_ok = (
+        bool(plane_goods)
+        and plane_goods['p1']['mana'] > plane_goods['p0']['mana']
+        and plane_goods['p1']['mithril'] > plane_goods['p0']['mithril']
+        and plane_goods['p1']['adamant'] > plane_goods['p0']['adamant']
+    ) if civ else True
+
+    unexpected_asserts = [
+        [msg, cnt]
+        for msg, cnt in asserts.most_common()
+        if not any(pat in msg for pat in KNOWN_DEFERRED_ASSERTS)
+    ]
 
     turns_advanced = max(0, text.count('Player[1]::BeginTurn: running') - 1)
     magic_events = sum(1 for ln in text.splitlines() if any(k in ln for k in ('MomMsgSpellbook', 'MomSpellCast', 'MomMagic', 'MomAbyss')))
     print(f'LOG_BYTES={len(text)} TURNS_ADVANCED={turns_advanced} BEGIN_TURN_CITY_LINES={turn_events} MAGIC_SLIC_EVENTS={magic_events}')
-    print(f'SLIC_ERRORS={len(slic_errs)}')
+    print(f'CRASHED={crashed} SLIC_ERRORS={len(slic_errs)} PLANE_GOODS_OK={plane_goods_ok}')
+    if plane_goods:
+        print(f'PLANE_GOODS={plane_goods}')
     for e in slic_errs[:10]:
         print('  SLIC:', e)
-    print(f'ASSERTS_DISTINCT={len(asserts)} TOTAL={sum(asserts.values())}')
+    print(f'ASSERTS_DISTINCT={len(asserts)} TOTAL={sum(asserts.values())} UNEXPECTED={len(unexpected_asserts)}')
     for a, cnt in asserts.most_common(10):
         print(f'  [{cnt}x] {a}')
+    if unexpected_asserts:
+        print('UNEXPECTED_ASSERTS:')
+        for a, cnt in unexpected_asserts[:10]:
+            print(f'  [{cnt}x] {a}')
     print('PLAYER_CITIES_OBSERVED:')
     for p in sorted(player_cities):
         print(f'  Player {p}: {len(player_cities[p])} cities -> {sorted(player_cities[p])}')
+    print('UNIT_BUILDS_TOP15:')
+    for uname, cnt in unit_builds.most_common(15):
+        print(f'  {uname}: {cnt}')
 
     diff_px = -1
     if start_png.exists() and (ROOT / '.tmp' / f'sim_{label}_end.png').exists():
@@ -284,39 +374,65 @@ def main():
     print(f'VISUAL_DIFF_PX={diff_px}')
 
     missing_players = [p for p in range(1, 6) if not player_cities[p]] if civ else []
-    passed = not (slic_errs or stalled or exited_early or turns_advanced < rnd_count or diff_px == 0 or missing_players)
-    results_dir = ROOT / 'Scenarios' / 'mom' / 'tools' / 'sim' / 'results'
+    turns_ok = (turns_advanced >= rnd_count) or (p1_defeated and turns_advanced >= min(75, rnd_count))
+    passed = not (
+        slic_errs
+        or crashed
+        or stalled
+        or exited_early
+        or not turns_ok
+        or diff_px == 0
+        or missing_players
+        or unexpected_asserts
+        or (civ and not plane_goods_ok)
+    )
+    results_dir = Path(out_dir) if out_dir else (ROOT / 'Scenarios' / 'mom' / 'tools' / 'sim' / 'results')
     results_dir.mkdir(parents=True, exist_ok=True)
     record = {
         'label': label,
         'civ': civ or save_name,
+        'run_id': run_id,
         'turns_advanced': turns_advanced,
         'target_turns': rnd_count,
         'log_bytes': len(text),
         'begin_turn_city_lines': turn_events,
         'magic_slic_events': magic_events,
+        'crashed': crashed,
+        'p1_defeated': p1_defeated,
         'slic_errors': len(slic_errs),
+        'plane_goods': plane_goods,
+        'plane_goods_ok': plane_goods_ok,
         'asserts_distinct': len(asserts),
         'asserts_total': sum(asserts.values()),
         'asserts_top': asserts.most_common(10),
+        'unexpected_asserts': unexpected_asserts,
+        'missing_players': missing_players,
         'visual_diff_px': diff_px,
         'stalled': stalled,
         'exited_early': exited_early,
         'player_cities': {str(p): sorted(player_cities[p]) for p in sorted(player_cities)},
         'player_city_turns': {str(p): player_city_turns[p] for p in sorted(player_city_turns)},
         'end_cities': {str(p): sorted(end_turn_cities[p]) for p in sorted(end_turn_cities)},
+        'city_snapshots': city_snapshots,
+        'unit_builds': unit_builds.most_common(30),
         'passed': passed,
     }
     (results_dir / f'{label}.json').write_text(json.dumps(record, indent=2), encoding='utf-8')
-    summary_path = results_dir / 'summary.json'
-    summary = json.loads(summary_path.read_text(encoding='utf-8')) if summary_path.exists() else {}
-    summary[label] = record
-    summary_path.write_text(json.dumps(summary, indent=2), encoding='utf-8')
+    if run_id is None:
+        summary_path = results_dir / 'summary.json'
+        summary = json.loads(summary_path.read_text(encoding='utf-8')) if summary_path.exists() else {}
+        summary[label] = record
+        summary_path.write_text(json.dumps(summary, indent=2), encoding='utf-8')
 
     if not passed:
-        print(f'SIM_FAIL slic={len(slic_errs)} asserts={len(asserts)} stalled={stalled} exited_early={exited_early} turns={turns_advanced}/{rnd_count} diff_px={diff_px}')
+        print(
+            f'SIM_FAIL slic={len(slic_errs)} crashed={crashed} p1_def={p1_defeated} asserts={len(asserts)} '
+            f'unexpected={len(unexpected_asserts)} plane_ok={plane_goods_ok} '
+            f'stalled={stalled} exited_early={exited_early} turns={turns_advanced}/{rnd_count} '
+            f'diff_px={diff_px} missing={missing_players}'
+        )
         return 1
-    print(f'SIM_PASS civ={label} turns={turns_advanced}/{rnd_count}')
+    print(f'SIM_PASS civ={label} turns={turns_advanced}/{rnd_count} p1_def={p1_defeated}')
     return 0
 
 

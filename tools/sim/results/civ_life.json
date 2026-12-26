@@ -1,79 +1,217 @@
 {
-  "label": "civ_life",
+  "label": "civ_life_r1",
   "civ": "life",
-  "turns_advanced": 31,
-  "target_turns": 30,
-  "log_bytes": 13090398,
-  "begin_turn_city_lines": 1372,
-  "magic_slic_events": 0,
+  "run_id": 1,
+  "turns_advanced": 80,
+  "target_turns": 80,
+  "log_bytes": 39232154,
+  "begin_turn_city_lines": 7758,
+  "magic_slic_events": 2,
+  "crashed": false,
+  "p1_defeated": false,
   "slic_errors": 0,
+  "plane_goods": {
+    "p0": {
+      "mana": 7,
+      "crystal": 2,
+      "mithril": 4,
+      "adamant": 3
+    },
+    "p1": {
+      "mana": 51,
+      "crystal": 39,
+      "mithril": 27,
+      "adamant": 19
+    }
+  },
+  "plane_goods_ok": true,
   "asserts_distinct": 3,
-  "asserts_total": 443,
+  "asserts_total": 965,
   "asserts_top": [
     [
       "c3debug.cpp@309 : Assertion (strategy.HasFlankerUnitList()) Failed in File:H:\\Games\\civctp2-test-agg\\ctp2_code\\ai\\CityMa",
-      373
+      961
     ],
     [
       "c3debug.cpp@309 : Assertion (cheapindex >= 0) Failed in File:H:\\Games\\civctp2-test-agg\\ctp2_code\\gs\\gameobj\\Player.cpp, ",
-      69
+      3
     ],
     [
       "c3debug.cpp@309 : Assertion (entry_pos < MAX_ENTRY - 6) Failed in File:H:\\Games\\civctp2-test-agg\\ctp2_code\\ui\\interface\\",
       1
     ]
   ],
-  "visual_diff_px": 100261,
+  "unexpected_asserts": [],
+  "missing_players": [],
+  "visual_diff_px": 2015,
   "stalled": false,
   "exited_early": false,
   "player_cities": {
+    "0": [
+      "Bogmoor",
+      "Stormreach"
+    ],
     "1": [
       "Eudoria"
     ],
     "2": [
+      "Bogmoor",
+      "Briarpass",
       "Deepwood",
+      "Ferndale",
+      "Glenwatch",
+      "Harvestmoor",
+      "Ironbark",
+      "Mossvale",
+      "Roothold",
+      "Rushwater",
       "Stonecircle"
     ],
     "3": [
       "Alzur",
-      "Cloudspire"
+      "Arcane",
+      "Cloudspire",
+      "Crystal",
+      "Myrror",
+      "Stormreach"
     ],
     "4": [
+      "Ashbury",
+      "Bonewatch",
+      "Deathknell",
       "Duskwall",
-      "Grimhold"
+      "Dustfall",
+      "Grimhold",
+      "Nighthold",
+      "Pale",
+      "Roothold",
+      "Shadowmere",
+      "Soulgate",
+      "Tombgate"
     ],
     "5": [
+      "Ashguard",
+      "Blazewatch",
+      "Cinder",
+      "Cinderfield",
       "Darkstone",
+      "Flamewall",
       "Hellrock"
     ]
   },
   "player_city_turns": {
-    "1": 186,
-    "2": 322,
-    "3": 308,
-    "4": 276,
-    "5": 280
+    "0": 149,
+    "1": 480,
+    "2": 2434,
+    "3": 1541,
+    "4": 1725,
+    "5": 1429
   },
   "end_cities": {
     "1": [
       "Eudoria"
     ],
     "2": [
+      "Bogmoor",
+      "Briarpass",
       "Deepwood",
+      "Ferndale",
+      "Glenwatch",
+      "Harvestmoor",
+      "Ironbark",
+      "Mossvale",
+      "Roothold",
+      "Rushwater",
       "Stonecircle"
     ],
     "3": [
       "Alzur",
-      "Cloudspire"
+      "Arcane",
+      "Cloudspire",
+      "Crystal",
+      "Myrror"
     ],
     "4": [
+      "Bonewatch",
+      "Deathknell",
       "Duskwall",
-      "Grimhold"
+      "Dustfall",
+      "Grimhold",
+      "Pale",
+      "Roothold",
+      "Shadowmere",
+      "Soulgate",
+      "Tombgate"
     ],
     "5": [
+      "Ashguard",
+      "Blazewatch",
+      "Cinderfield",
       "Darkstone",
+      "Flamewall",
       "Hellrock"
     ]
   },
+  "city_snapshots": {
+    "25": {
+      "1": 1,
+      "2": 3,
+      "3": 3,
+      "4": 2,
+      "5": 2
+    },
+    "50": {
+      "0": 1,
+      "1": 1,
+      "2": 7,
+      "3": 3,
+      "4": 3,
+      "5": 4
+    },
+    "75": {
+      "1": 1,
+      "2": 9,
+      "3": 5,
+      "4": 9,
+      "5": 5
+    },
+    "80": {
+      "1": 1,
+      "2": 10,
+      "3": 5,
+      "4": 10,
+      "5": 6
+    }
+  },
+  "unit_builds": [
+    [
+      "Peasants",
+      49
+    ],
+    [
+      "Hell Hounds",
+      24
+    ],
+    [
+      "Zombies",
+      23
+    ],
+    [
+      "Treant",
+      22
+    ],
+    [
+      "Apprentice",
+      14
+    ],
+    [
+      "Spearmen",
+      1
+    ],
+    [
+      "Swordsmen",
+      1
+    ]
+  ],
   "passed": true
 }

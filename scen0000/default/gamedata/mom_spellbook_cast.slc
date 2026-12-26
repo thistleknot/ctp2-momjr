@@ -4295,6 +4295,9 @@ HandleEvent(CreateUnit) 'MomCharmLifeCreate' post {
     int_t healed;
     unit_t createdUnit;
     createdUnit = unit[0];
+    if (!createdUnit.valid) {
+        return CONTINUE;
+    }
     sp = createdUnit.owner;
     if (sp >= 1 && sp <= 30) {
         if (MomCharmLifeActive[sp] == 1) {

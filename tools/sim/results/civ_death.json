@@ -1,155 +1,218 @@
 {
-  "label": "civ_death",
+  "label": "civ_death_r1",
   "civ": "death",
-  "turns_advanced": 200,
-  "target_turns": 200,
-  "log_bytes": 103617430,
-  "begin_turn_city_lines": 21550,
-  "magic_slic_events": 0,
+  "run_id": 1,
+  "turns_advanced": 80,
+  "target_turns": 80,
+  "log_bytes": 40919127,
+  "begin_turn_city_lines": 8545,
+  "magic_slic_events": 2,
+  "crashed": false,
+  "p1_defeated": false,
   "slic_errors": 0,
-  "asserts_distinct": 5,
-  "asserts_total": 6126,
+  "plane_goods": {
+    "p0": {
+      "mana": 8,
+      "crystal": 2,
+      "mithril": 2,
+      "adamant": 2
+    },
+    "p1": {
+      "mana": 51,
+      "crystal": 32,
+      "mithril": 19,
+      "adamant": 20
+    }
+  },
+  "plane_goods_ok": true,
+  "asserts_distinct": 3,
+  "asserts_total": 966,
   "asserts_top": [
     [
-      "c3debug.cpp@309 : Assertion (insert_ok) Failed in File:H:\\Games\\civctp2-test-agg\\ctp2_code\\ai\\CityManagement\\Governor.cp",
-      3617
-    ],
-    [
       "c3debug.cpp@309 : Assertion (strategy.HasFlankerUnitList()) Failed in File:H:\\Games\\civctp2-test-agg\\ctp2_code\\ai\\CityMa",
-      2407
+      961
     ],
     [
       "c3debug.cpp@309 : Assertion (cheapindex >= 0) Failed in File:H:\\Games\\civctp2-test-agg\\ctp2_code\\gs\\gameobj\\Player.cpp, ",
-      98
-    ],
-    [
-      "c3debug.cpp@309 : Assertion (nodes_opened < cutoff) Failed in File:H:\\Games\\civctp2-test-agg\\ctp2_code\\robot\\pathing\\Ast",
-      3
+      4
     ],
     [
       "c3debug.cpp@309 : Assertion (entry_pos < MAX_ENTRY - 6) Failed in File:H:\\Games\\civctp2-test-agg\\ctp2_code\\ui\\interface\\",
       1
     ]
   ],
-  "visual_diff_px": 122423,
+  "unexpected_asserts": [],
+  "missing_players": [],
+  "visual_diff_px": 314948,
   "stalled": false,
   "exited_early": false,
   "player_cities": {
     "0": [
-      "Ashguard",
-      "Blazewatch",
-      "Cinderfall",
-      "Cinderfield",
-      "Scorchport",
-      "Vandals"
+      "Sunrise"
     ],
     "1": [
       "Duskwall"
     ],
     "2": [
+      "Bogmoor",
+      "Briarpass",
       "Deepwood",
+      "Ferndale",
+      "Mossvale",
+      "Rushwater",
       "Stonecircle"
     ],
     "3": [
       "Alzur",
       "Arcane",
-      "Arcanus",
       "Cloudspire",
       "Crystal",
-      "Ethereal",
-      "Glimmergate",
-      "Mirrorhold",
       "Myrror",
-      "Prismhaven",
       "Stormreach",
       "Tempest",
-      "Voidwatch",
       "Windspire",
       "Yssindra"
     ],
     "4": [
       "Ashguard",
-      "Ashhold",
       "Blazewatch",
       "Cinder",
-      "Cinderfall",
       "Cinderfield",
       "Darkstone",
-      "Darkstone1",
       "Embermoor",
       "Flamewall",
       "Hellrock",
-      "Hellrock1",
-      "Infernwall",
-      "Magmawatch",
-      "Ragegate",
-      "Ruingate",
       "Scorchport"
     ],
     "5": [
-      "Cinderfield",
+      "Crystal",
+      "Dawn",
       "Eudoria",
-      "Scorchport",
+      "Golden",
+      "Leafwarden",
+      "Meadowgate",
       "Silvermere",
-      "Verdant",
-      "Windspire"
+      "Sunrise",
+      "Thornhaven",
+      "Verdant"
     ]
   },
   "player_city_turns": {
-    "0": 1104,
-    "1": 1203,
-    "2": 2380,
-    "3": 6987,
-    "4": 6894,
-    "5": 2982
+    "0": 1,
+    "1": 480,
+    "2": 1811,
+    "3": 2021,
+    "4": 1825,
+    "5": 2407
   },
   "end_cities": {
     "0": [
-      "Ashguard",
-      "Cinderfall",
-      "Vandals"
+      "Sunrise"
     ],
     "1": [
       "Duskwall"
     ],
     "2": [
+      "Bogmoor",
+      "Briarpass",
       "Deepwood",
+      "Ferndale",
+      "Mossvale",
+      "Rushwater",
       "Stonecircle"
     ],
     "3": [
       "Alzur",
       "Arcane",
-      "Arcanus",
       "Cloudspire",
-      "Crystal",
-      "Glimmergate",
-      "Mirrorhold",
+      "Myrror",
       "Stormreach",
       "Tempest",
-      "Voidwatch",
+      "Windspire",
       "Yssindra"
     ],
     "4": [
       "Ashguard",
-      "Ashhold",
-      "Blazewatch",
+      "Cinder",
+      "Cinderfield",
       "Darkstone",
-      "Darkstone1",
+      "Embermoor",
       "Flamewall",
       "Hellrock",
-      "Hellrock1",
-      "Infernwall",
-      "Magmawatch",
-      "Ragegate"
+      "Scorchport"
     ],
     "5": [
-      "Cinderfield",
+      "Crystal",
+      "Dawn",
       "Eudoria",
-      "Scorchport",
+      "Golden",
+      "Leafwarden",
+      "Meadowgate",
       "Silvermere",
-      "Verdant",
-      "Windspire"
+      "Sunrise",
+      "Thornhaven",
+      "Verdant"
     ]
   },
+  "city_snapshots": {
+    "25": {
+      "1": 1,
+      "2": 3,
+      "3": 4,
+      "4": 3,
+      "5": 4
+    },
+    "50": {
+      "1": 1,
+      "2": 4,
+      "3": 6,
+      "4": 4,
+      "5": 5
+    },
+    "75": {
+      "1": 1,
+      "2": 6,
+      "3": 7,
+      "4": 7,
+      "5": 10
+    },
+    "80": {
+      "1": 1,
+      "2": 7,
+      "3": 8,
+      "4": 7,
+      "5": 10
+    }
+  },
+  "unit_builds": [
+    [
+      "Peasants",
+      46
+    ],
+    [
+      "Crusader",
+      23
+    ],
+    [
+      "Hell Hounds",
+      19
+    ],
+    [
+      "Apprentice",
+      16
+    ],
+    [
+      "Treant",
+      12
+    ],
+    [
+      "Spearmen",
+      1
+    ],
+    [
+      "Minotaur Warrior",
+      1
+    ]
+  ],
   "passed": true
 }

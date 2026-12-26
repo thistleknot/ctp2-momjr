@@ -1,124 +1,201 @@
 {
-  "label": "civ_sorcery",
+  "label": "civ_sorcery_r1",
   "civ": "sorcery",
-  "turns_advanced": 200,
-  "target_turns": 200,
-  "log_bytes": 100830205,
-  "begin_turn_city_lines": 19540,
-  "magic_slic_events": 0,
+  "run_id": 1,
+  "turns_advanced": 59,
+  "target_turns": 80,
+  "log_bytes": 27539054,
+  "begin_turn_city_lines": 6707,
+  "magic_slic_events": 2,
+  "crashed": false,
+  "p1_defeated": true,
   "slic_errors": 0,
-  "asserts_distinct": 5,
-  "asserts_total": 4835,
+  "plane_goods": {
+    "p0": {
+      "mana": 2,
+      "crystal": 3,
+      "mithril": 3,
+      "adamant": 2
+    },
+    "p1": {
+      "mana": 66,
+      "crystal": 39,
+      "mithril": 21,
+      "adamant": 18
+    }
+  },
+  "plane_goods_ok": true,
+  "asserts_distinct": 4,
+  "asserts_total": 724,
   "asserts_top": [
     [
       "c3debug.cpp@309 : Assertion (strategy.HasFlankerUnitList()) Failed in File:H:\\Games\\civctp2-test-agg\\ctp2_code\\ai\\CityMa",
-      2401
-    ],
-    [
-      "c3debug.cpp@309 : Assertion (insert_ok) Failed in File:H:\\Games\\civctp2-test-agg\\ctp2_code\\ai\\CityManagement\\Governor.cp",
-      2254
+      719
     ],
     [
       "c3debug.cpp@309 : Assertion (cheapindex >= 0) Failed in File:H:\\Games\\civctp2-test-agg\\ctp2_code\\gs\\gameobj\\Player.cpp, ",
-      92
-    ],
-    [
-      "c3debug.cpp@309 : Assertion (g_theUnitDB->Get(best_unit_type)->HasCargoData()) Failed in File:H:\\Games\\civctp2-test-agg\\",
-      87
+      3
     ],
     [
       "c3debug.cpp@309 : Assertion (entry_pos < MAX_ENTRY - 6) Failed in File:H:\\Games\\civctp2-test-agg\\ctp2_code\\ui\\interface\\",
       1
+    ],
+    [
+      "c3debug.cpp@309 : Assertion (insert_ok) Failed in File:H:\\Games\\civctp2-test-agg\\ctp2_code\\ai\\CityManagement\\Governor.cp",
+      1
     ]
   ],
-  "visual_diff_px": 103417,
+  "unexpected_asserts": [],
+  "missing_players": [],
+  "visual_diff_px": 228786,
   "stalled": false,
   "exited_early": false,
   "player_cities": {
+    "0": [
+      "Briarpass"
+    ],
     "1": [
       "Alzur"
     ],
     "2": [
       "Bogmoor",
       "Briarpass",
+      "Cinderfield",
       "Deepwood",
       "Ferndale",
-      "Glenwatch",
-      "Harvestmoor",
-      "Ironbark",
       "Mossvale",
-      "Roothold",
       "Rushwater",
       "Stonecircle"
     ],
     "3": [
       "Ashbury",
-      "Bonewatch",
-      "Coldveil",
       "Deathknell",
       "Duskwall",
       "Dustfall",
       "Grimhold",
       "Nighthold",
       "Pale",
-      "Shadowmere",
       "Soulgate",
       "Tombgate"
     ],
     "4": [
+      "Ashguard",
+      "Ashhold",
+      "Blazewatch",
+      "Cinder",
+      "Cinderfield",
       "Darkstone",
-      "Hellrock"
+      "Embermoor",
+      "Flamewall",
+      "Hellrock",
+      "Ragegate",
+      "Scorchport"
     ],
     "5": [
+      "Ashbury",
+      "Crystal",
       "Eudoria",
-      "Silvermere"
+      "Leafwarden",
+      "Meadowgate",
+      "Silvermere",
+      "Sunrise",
+      "Thornhaven",
+      "Verdant"
     ]
   },
   "player_city_turns": {
-    "1": 1200,
-    "2": 7039,
-    "3": 6833,
-    "4": 2376,
-    "5": 2092
+    "0": 36,
+    "1": 359,
+    "2": 1268,
+    "3": 1495,
+    "4": 2046,
+    "5": 1503
   },
   "end_cities": {
+    "0": [
+      "Briarpass"
+    ],
     "1": [
       "Alzur"
     ],
     "2": [
       "Bogmoor",
-      "Briarpass",
+      "Cinderfield",
       "Deepwood",
       "Ferndale",
-      "Glenwatch",
-      "Harvestmoor",
-      "Ironbark",
       "Mossvale",
-      "Roothold",
       "Rushwater",
       "Stonecircle"
     ],
     "3": [
-      "Bonewatch",
-      "Coldveil",
       "Deathknell",
       "Duskwall",
       "Dustfall",
       "Grimhold",
-      "Nighthold",
       "Pale",
-      "Shadowmere",
       "Soulgate",
       "Tombgate"
     ],
     "4": [
+      "Ashguard",
+      "Ashhold",
+      "Blazewatch",
+      "Cinder",
       "Darkstone",
-      "Hellrock"
+      "Embermoor",
+      "Flamewall",
+      "Hellrock",
+      "Ragegate",
+      "Scorchport"
     ],
     "5": [
+      "Ashbury",
+      "Crystal",
       "Eudoria",
-      "Silvermere"
+      "Leafwarden",
+      "Meadowgate",
+      "Silvermere",
+      "Sunrise",
+      "Verdant"
     ]
   },
-  "passed": true
+  "city_snapshots": {
+    "25": {
+      "1": 1,
+      "2": 2,
+      "3": 4,
+      "4": 4,
+      "5": 4
+    },
+    "50": {
+      "1": 1,
+      "2": 7,
+      "3": 7,
+      "4": 11,
+      "5": 7
+    }
+  },
+  "unit_builds": [
+    [
+      "Peasants",
+      50
+    ],
+    [
+      "Zombies",
+      23
+    ],
+    [
+      "Hell Hounds",
+      21
+    ],
+    [
+      "Crusader",
+      19
+    ],
+    [
+      "Treant",
+      16
+    ]
+  ],
+  "passed": false
 }

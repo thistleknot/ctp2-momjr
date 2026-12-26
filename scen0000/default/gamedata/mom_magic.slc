@@ -98,9 +98,7 @@ int_f MomRecalcMagicPerTurn(int_t mp_1)
     if (mp_1 >= 1 && mp_1 <= 7) {
         if (MomSphere[mp_1] == 4) {
             gen = gen + MomDeathAbyssDelta;
-            if (MomDeathStage == 0) {
-                gen = gen * 85 / 100;
-            } elseif (MomDeathStage >= 2) {
+            if (MomDeathStage >= 2) {
                 gen = gen * 120 / 100;
             }
             if (gen < 5) {
@@ -196,13 +194,8 @@ HandleEvent(BeginTurn) 'MomMagicPoolTick' post {
         if (MomMagicMax[p] == 0) {
             MomMagicMax[p] = 200;
         }
-        // Seed rung 1: Common spells available from turn 1 for your own sphere.
-        // Without this, a tribe must research its *_MAGIC root advance before any
-        // spells work -- which contradicts the MoM design where you START with
-        // your school's basics. Fires every turn but only writes once (< 1 guard).
-        if (MomSphereRung[p] < 1) {
-            MomSphereRung[p] = 1;
-        }
+        // MomSphereRung[p] starts at 0 until MomSphereRootGrant fires GrantAdvance
+        // for the sphere's *_MAGIC root advance once the first city exists.
         // Hero Stats: derived from sphere rung. Each rung = +2 Power, +5 Fortitude.
         MomHeroPower[p] = MomSphereRung[p] * 2;
         MomHeroFortitude[p] = MomSphereRung[p] * 5;
@@ -469,7 +462,7 @@ HandleEvent(BeginTurn) 'MomSphereRootGrant' post {
 
     rp = player[0];
 
-    if (rp >= 1 && rp <= 30 && MomSphere[rp] >= 1 && MomSphereRung[rp] < 1) {
+    if (rp >= 1 && rp <= 30 && MomSphere[rp] >= 1 && MomSphereRung[rp] < 1 && player[0].cities > 0) {
         if (MomSphere[rp] == 1) {
             GrantAdvance(rp, AdvanceDB(ADVANCE_LIFE_MAGIC));
         } elseif (MomSphere[rp] == 2) {

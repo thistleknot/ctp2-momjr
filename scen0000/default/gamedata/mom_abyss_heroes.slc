@@ -78,10 +78,10 @@ HandleEvent(VictoryMoveOrder) 'MomHeroVictoryWatch' post {
     if (MomHeroCount <= 0) {
         return CONTINUE;
     }
-    a = army[0];
-    if (!ArmyIsValid(a)) {
+    if (!ArmyIsValid(army[0])) {
         return CONTINUE;
     }
+    a = army[0];
     tmpLoc = a.location;
     cellUnits = GetUnitsAtLocation(tmpLoc);
     for (j = 0; j < cellUnits; j = j + 1) {

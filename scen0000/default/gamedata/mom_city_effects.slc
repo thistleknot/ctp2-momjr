@@ -56,6 +56,9 @@ HandleEvent(CreateBuilding) 'MomSphereCityEffects' post {
     int_t p;
     int_t burstGold;
 
+    if (!CityIsValid(city[0])) {
+        return CONTINUE;
+    }
     p = city[0].owner;
     burstGold = 0;
 

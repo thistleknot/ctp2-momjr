@@ -7,6 +7,30 @@ unit_t MomTempUndeadUnit[16];
 int_t MomTempUndeadExpRound[16];
 int_t MomTempUndeadType[16];
 int_t MomTempUndeadOwner[16];
+int_t MomDeathSacrifices[31];
+int_t MomDeathPactBrokenUntil[31];
+
+// Sacrificial Tribute ("Bad Juju"): slaying a Barbarian grants Death +15 Mana
+// but breaks the superstitious truce for 25 turns (permanently after 3 sacrifices).
+HandleEvent(KillUnit) 'MomDeathSacrificeTribute' pre {
+    unit_t victim;
+    int_t killer;
+
+    victim = unit[0];
+    if (!victim.valid) { return CONTINUE; }
+    if (victim.owner != 0) { return CONTINUE; }
+    killer = player[0];
+    if (killer < 1 || killer > 7) { return CONTINUE; }
+    if (MomSphere[killer] != 4) { return CONTINUE; }
+
+    MomMagicCur[killer] = MomMagicCur[killer] + 15;
+    if (MomMagicMax[killer] > 0 && MomMagicCur[killer] > MomMagicMax[killer]) {
+        MomMagicCur[killer] = MomMagicMax[killer];
+    }
+    MomDeathSacrifices[killer] = MomDeathSacrifices[killer] + 1;
+    MomDeathPactBrokenUntil[killer] = GetCurrentRound() + 25;
+    return CONTINUE;
+}
 
 // Track one-time temporary Vampire (6 turns) and Death Knight (5 turns) summons for Death.
 HandleEvent(CreateUnit) 'MomTempUndeadTrack' post {
@@ -92,7 +116,8 @@ HandleEvent(BeginTurn) 'MomTempUndeadTick' post {
     }
 }
 
-// Barbarians (except Werewolves) never attack Death; Dark Queen and Death never fight.
+// Barovia Pact: superstitious Barbarians (except Werewolves) have a reduced
+// marauder chance against Death while the pact holds; Dark Queen and Death never fight.
 HandleEvent(FinishAttack) 'MomBarbNoAtkDeath' pre {
     army_t atkArmy;
     location_t defLoc;
@@ -102,6 +127,7 @@ HandleEvent(FinishAttack) 'MomBarbNoAtkDeath' pre {
     int_t hasWerewolf;
     int_t hasDarkQueen;
     int_t hitsDeath;
+    int_t deathTargetP;
     int_t queenVsDeath;
     unit_t u;
     unit_t leadU;
@@ -123,17 +149,24 @@ HandleEvent(FinishAttack) 'MomBarbNoAtkDeath' pre {
     }
 
     hitsDeath = 0;
+    deathTargetP = 0;
     queenVsDeath = 0;
     if (GetCityByLocation(defLoc, defCity)) {
         if (defCity.valid && defCity.owner >= 1 && defCity.owner <= 30) {
-            if (MomSphere[defCity.owner] == 4) { hitsDeath = 1; }
+            if (MomSphere[defCity.owner] == 4) {
+                hitsDeath = 1;
+                deathTargetP = defCity.owner;
+            }
         }
     }
     cnt = GetUnitsAtLocation(defLoc);
     for (i = 0; i < cnt; i = i + 1) {
         GetUnitFromCell(defLoc, i, u);
         if (u.valid) {
-            if (u.owner >= 1 && u.owner <= 30 && MomSphere[u.owner] == 4) { hitsDeath = 1; }
+            if (u.owner >= 1 && u.owner <= 30 && MomSphere[u.owner] == 4) {
+                hitsDeath = 1;
+                deathTargetP = u.owner;
+            }
             if (u.type == UnitDB(UNIT_DARK_QUEEN) && atkArmy.owner >= 1 && atkArmy.owner <= 30) {
                 if (MomSphere[atkArmy.owner] == 4) { queenVsDeath = 1; }
             }
@@ -148,9 +181,13 @@ HandleEvent(FinishAttack) 'MomBarbNoAtkDeath' pre {
         if (leadU.valid) { ClearOrders(leadU); }
         return STOP;
     }
-    if (atkArmy.owner == 0 && hitsDeath == 1 && hasWerewolf == 0) {
-        if (leadU.valid) { ClearOrders(leadU); }
-        return STOP;
+    if (atkArmy.owner == 0 && hitsDeath == 1 && hasWerewolf == 0 && deathTargetP >= 1 && deathTargetP <= 30) {
+        if (MomDeathSacrifices[deathTargetP] < 3 && GetCurrentRound() >= MomDeathPactBrokenUntil[deathTargetP]) {
+            if (Random(100) < 45) {
+                if (leadU.valid) { ClearOrders(leadU); }
+                return STOP;
+            }
+        }
     }
     return CONTINUE;
 }
@@ -164,6 +201,7 @@ HandleEvent(Battle) 'MomBarbNoBattleDeath' pre {
     int_t hasWerewolf;
     int_t hasDarkQueen;
     int_t hitsDeath;
+    int_t deathTargetP;
     int_t queenVsDeath;
     unit_t u;
     unit_t leadU;
@@ -185,17 +223,24 @@ HandleEvent(Battle) 'MomBarbNoBattleDeath' pre {
     }
 
     hitsDeath = 0;
+    deathTargetP = 0;
     queenVsDeath = 0;
     if (GetCityByLocation(defLoc, defCity)) {
         if (defCity.valid && defCity.owner >= 1 && defCity.owner <= 30) {
-            if (MomSphere[defCity.owner] == 4) { hitsDeath = 1; }
+            if (MomSphere[defCity.owner] == 4) {
+                hitsDeath = 1;
+                deathTargetP = defCity.owner;
+            }
         }
     }
     cnt = GetUnitsAtLocation(defLoc);
     for (i = 0; i < cnt; i = i + 1) {
         GetUnitFromCell(defLoc, i, u);
         if (u.valid) {
-            if (u.owner >= 1 && u.owner <= 30 && MomSphere[u.owner] == 4) { hitsDeath = 1; }
+            if (u.owner >= 1 && u.owner <= 30 && MomSphere[u.owner] == 4) {
+                hitsDeath = 1;
+                deathTargetP = u.owner;
+            }
             if (u.type == UnitDB(UNIT_DARK_QUEEN) && atkArmy.owner >= 1 && atkArmy.owner <= 30) {
                 if (MomSphere[atkArmy.owner] == 4) { queenVsDeath = 1; }
             }
@@ -210,21 +255,18 @@ HandleEvent(Battle) 'MomBarbNoBattleDeath' pre {
         if (leadU.valid) { ClearOrders(leadU); }
         return STOP;
     }
-    if (atkArmy.owner == 0 && hitsDeath == 1 && hasWerewolf == 0) {
-        if (leadU.valid) { ClearOrders(leadU); }
-        return STOP;
+    if (atkArmy.owner == 0 && hitsDeath == 1 && hasWerewolf == 0 && deathTargetP >= 1 && deathTargetP <= 30) {
+        if (MomDeathSacrifices[deathTargetP] < 3 && GetCurrentRound() >= MomDeathPactBrokenUntil[deathTargetP]) {
+            if (Random(100) < 45) {
+                if (leadU.valid) { ClearOrders(leadU); }
+                return STOP;
+            }
+        }
     }
     return CONTINUE;
 }
 
 HandleEvent(CaptureCity) 'MomBarbNoCapDeath' pre {
-    if (player[0] == 0 && city[0].valid) {
-        if (city[0].owner >= 1 && city[0].owner <= 30) {
-            if (MomSphere[city[0].owner] == 4) {
-                return STOP;
-            }
-        }
-    }
     return CONTINUE;
 }
 

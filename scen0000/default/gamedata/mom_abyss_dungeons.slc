@@ -129,6 +129,9 @@ HandleEvent(MoveUnits) 'MomAbyssDungeonEntry' post {
     unit_t torchUnit;
     unit_t dRingU;
 
+    if (!ArmyIsValid(army[0])) {
+        return CONTINUE;
+    }
     if (army[0].size <= 0) {
         return CONTINUE;
     }
