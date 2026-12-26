@@ -1,8 +1,8 @@
 WONDER_GAIAS_SHRINE {
    DefaultIcon ICON_WONDER_GAIAS_SHRINE
    Description DESCRIPTION_WONDER_GAIAS_SHRINE
-   EnableAdvance ADVANCE_NATURE_ADEPT
-   ProductionCost 3240
+   EnableAdvance ADVANCE_NATURE_LORE
+   ProductionCost 2600
    IncreaseFoodAllCities 2
    NoPollutionUnhappiness
 }
@@ -45,8 +45,8 @@ WONDER_ORACLE {
 WONDER_WALL_OF_BONE {
    DefaultIcon ICON_WONDER_WALL_OF_BONE
    Description DESCRIPTION_WONDER_WALL_OF_BONE
-   EnableAdvance ADVANCE_DEATH_ADEPT
-   ProductionCost 4500
+   EnableAdvance ADVANCE_DEATH_LORE
+   ProductionCost 2800
    ProtectFromBarbarians
    PreventConversion
 }
@@ -91,7 +91,7 @@ WONDER_MYSTIC_XS_TOWER {
    DefaultIcon ICON_WONDER_MYSTIC_XS_TOWER
    Description DESCRIPTION_WONDER_MYSTIC_XS_TOWER
    EnableAdvance ADVANCE_ASTROLOGY
-   ProductionCost 2160
+   ProductionCost 2400
    RandomAdvanceChance 10
    GlobalRadar
 }
@@ -174,8 +174,8 @@ WONDER_MESMERS_TOWER {
 WONDER_FORGE_OF_CHAOS {
    DefaultIcon ICON_WONDER_FORGE_OF_CHAOS
    Description DESCRIPTION_WONDER_FORGE_OF_CHAOS
-   EnableAdvance ADVANCE_CHAOS_WIZARD
-   ProductionCost 7900
+   EnableAdvance ADVANCE_CHAOS_LORE
+   ProductionCost 2800
    IncreaseProduction 30
    DecreaseMaintenance 25
 }
@@ -203,8 +203,8 @@ WONDER_LEAGUE_OF_WIZARDS {
 WONDER_CELESTIAL_BEACON {
    DefaultIcon ICON_WONDER_CELESTIAL_BEACON
    Description DESCRIPTION_WONDER_CELESTIAL_BEACON
-   EnableAdvance ADVANCE_LIFE_WIZARD
-   ProductionCost 7900
+   EnableAdvance ADVANCE_LIFE_LORE
+   ProductionCost 2800
    AllCitizensContent
    IncHappinessEmpire 3
 }

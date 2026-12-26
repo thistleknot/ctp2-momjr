@@ -3770,10 +3770,7 @@ int_f mod_UnitAttack(unit_t atk, unit_t dfd, int_t baseVal)
     int_t distinctTypes;
     unit_t su;
     bonus = 0;
-    // Barbarians (except Werewolves) never attack Death civ; Dark Queen & Death never fight.
-    if (atk.owner == 0 && dfd.owner >= 1 && dfd.owner <= 30) {
-        if (MomSphere[dfd.owner] == 4 && atk.type != UnitDB(UNIT_WEREWOLF)) { return 0; }
-    }
+    // Dark Queen & Death never fight (generic Barbarian pact & Lord self-will live in mom_death_pact.slc).
     if (atk.type == UnitDB(UNIT_DARK_QUEEN) && dfd.owner >= 1 && dfd.owner <= 30) {
         if (MomSphere[dfd.owner] == 4) { return 0; }
     }
@@ -3843,6 +3840,14 @@ int_f mod_UnitAttack(unit_t atk, unit_t dfd, int_t baseVal)
             }
         }
     }
+    // Silver counter vs Werewolves: non-Silver attacks deal reduced 1 damage; Silver grants +2 bonus.
+    if (dfd.type == UnitDB(UNIT_WEREWOLF)) {
+        if (atk.owner >= 1 && atk.owner <= 7 && MomPlayerHasSilver[atk.owner] == 1) {
+            bonus = bonus + 2;
+        } else {
+            return 1;
+        }
+    }
     if (baseVal > 0 && baseVal + bonus < 1) { return 1; }
     return baseVal + bonus;
 }
@@ -3852,10 +3857,7 @@ int_f mod_UnitRangedAttack(unit_t atk, unit_t dfd, int_t baseVal)
     int_t bonus;
     int_t sph;
     bonus = 0;
-    // Barbarians (except Werewolves) never attack Death civ; Dark Queen & Death never fight.
-    if (atk.owner == 0 && dfd.owner >= 1 && dfd.owner <= 30) {
-        if (MomSphere[dfd.owner] == 4 && atk.type != UnitDB(UNIT_WEREWOLF)) { return 0; }
-    }
+    // Dark Queen & Death never fight (generic Barbarian pact & Lord self-will live in mom_death_pact.slc).
     if (atk.type == UnitDB(UNIT_DARK_QUEEN) && dfd.owner >= 1 && dfd.owner <= 30) {
         if (MomSphere[dfd.owner] == 4) { return 0; }
     }
@@ -3885,6 +3887,14 @@ int_f mod_UnitRangedAttack(unit_t atk, unit_t dfd, int_t baseVal)
     if (MomAbyssNightActive == 1 && TerrainType(atk.location) == 17 && baseVal > 0) {
         if (atk.owner == 0 || (atk.owner >= 1 && atk.owner <= 5 && (MomSphere[atk.owner] == 4 || MomSphere[atk.owner] == 5))) {
             bonus = bonus + 2;
+        }
+    }
+    // Silver counter vs Werewolves: non-Silver ranged attacks deal reduced 1 damage; Silver grants +2 bonus.
+    if (dfd.type == UnitDB(UNIT_WEREWOLF)) {
+        if (atk.owner >= 1 && atk.owner <= 7 && MomPlayerHasSilver[atk.owner] == 1) {
+            bonus = bonus + 2;
+        } else {
+            return 1;
         }
     }
     if (baseVal > 0 && baseVal + bonus < 1) { return 1; }

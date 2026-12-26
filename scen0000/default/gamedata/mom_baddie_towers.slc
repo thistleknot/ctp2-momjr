@@ -217,7 +217,11 @@ HandleEvent(BeginTurn) 'MomBaddieTowerTick' post {
     player[0] = 0;
     barbUnits = player[0].units;
     player[0] = savedP;
-    if (barbUnits >= 24) {
+    int_t btCap;
+    btCap = 50;
+    if (MomAbyssStage >= 3) { btCap = 140; }
+    if (MomAbyssStage >= 4) { btCap = 220; }
+    if (barbUnits >= btCap) {
         return CONTINUE;
     }
 

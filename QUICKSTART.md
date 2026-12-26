@@ -65,14 +65,22 @@ Press **`j`** (or click the Spellbook button on the HUD) to open **MAGIC STATUS*
 ## 5. Dual Planes (`v` key) & The Abyss
 - Press **`v`** to toggle between **Arcanus** (overworld) and **Myrror / The Abyss** (`MAP_PLANES 2`).
 - **Planar Portals** link both planes; crossing consumes remaining movement for the turn.
-- **Baddie Towers & Abyss Stages:** Clearing guarded Baddie Towers yields Gold and Mana rewards. As the Abyss progresses through Stages `1 -> 3`, Portal Wardens and the **Dark Queen** awaken.
+- **Baddie Towers & Abyss Stages:** Clearing guarded Baddie Towers yields Gold and Mana rewards. As the world enters **Ages 3–7**, Abyssal horrors persist and stack without despawning:
+  - **Age 3:** **Werewolves** (cursed mortals — always hostile to Death, countered by **Silver**) and **Sirenas** (lesser blood-sucking night sirens). *Dark Omen* curses also unlock.
+  - **Age 4:** **Death Knight** rises (independent Lord self-will).
+  - **Age 5:** **Vampire Lord** awakens (independent Lord self-will).
+  - **Age 6:** **Lich** emerges (independent Lord self-will).
+  - **Age 7:** **The Dark Queen** walks Arcanus. Gather the **5 Highlander Rings** to shatter her dominion.
+- **The Dark Queen's Song & *Dark Omen* Curses (`Age 3+`):** Curses torment a champion on **Arcanus** (`8` turns before turning into a Barbarian **Werewolf**), yet fall **silent while the unit stands in the Abyss / Dead lands**. Breaking a curse permanently requires sacrificing your smallest city (`TransferCity` to her neutral court).
+- **The Mist & Creeping Blight (`Age 3+`):** Aligned Death civs cede `max(1, floor(cities * 0.05))` weakest border city per Age into the Mist (warning at `3` cities, flooring at `1` *lone wizard's tower* where tribute replaces land). A `50%` chance spawns a fleeing `Peasants` refugee (`+15` Mana). Breaking the pact wakes a **Werewolf** retaliation raider. Every city held by the Dark Queen's neutral court spreads **5% Creeping Blight (`TERRAIN_DEAD`)** per Age across adjacent land until the **Abyssal Portal is sealed**.
+- **Asymmetric Dead-Land Sustenance:** `TERRAIN_DEAD` cities yield **`+15` Gold** for Death with `Death Adept` (or any civ with Dead Supply), while unsupplied non-Death civs pay **`-10` Gold upkeep** (pressure to pipe food, abandon, or cede).
 
 ---
 
 ## 6. Asymmetrical Wizard Spheres
 - **Life, Nature, Sorcery, Chaos:** Each has access to its primary sphere plus compatible secondary schools (`3` schools total, `18` sphere advances).
 - **Death:** Locked to **Death + Chaos** (`2` schools, `12` advances) with a **Death Pact**:
-  - **Transylvanian Pact:** While the pact is active, superstitious nomadic Barbarian armies (without Werewolves) have a **25% chance to stand down at each eligible attack or battle check**. If both checks occur independently during the same attack, the combined chance is approximately **44%**. City capture remains possible. Slaying a Barbarian harvests **`+15` Mana** (*Sacrificial Tribute*, subject to the Mana cap) but triggers **"Bad Juju"**, breaking the pact for **`25` turns** (**permanently after `3` sacrifices**). The **Dark Queen** remains non-hostile.
+  - **Transylvanian Pact:** While the pact is active, superstitious nomadic Barbarian armies (without Werewolves) have a **25% chance to stand down at each eligible attack or battle check**. If both checks occur independently during the same attack, the combined chance is approximately **44%**. City capture remains possible. Slaying a Barbarian harvests **`+15` Mana** (*Sacrificial Tribute*, subject to the Mana cap) but triggers **"Bad Juju"**, breaking the pact for **`25` turns** (**permanently after `3` sacrifices**). **Werewolves** are cursed mortals (not undead) and always attack Death freely; sentient Lords (**Death Knight**, **Vampire Lord**, **Lich**) roll their own independent allegiance (`50%` pact / `50%` rival) and turn hostile after `>= 2` *Bad Juju* sacrifices. The **Dark Queen** remains non-hostile while aligned.
   - Temporary **Vampire** (`6` turns) and **Death Knight** (`5` turns) summons defect to Barbarians when their pact expires.
   - Undead units regenerate in cities/territory and earn Veteran promotions.
 
@@ -87,9 +95,10 @@ Press **`j`** (or click the Spellbook button on the HUD) to open **MAGIC STATUS*
   - **Iron Ore (`Brown Mountains`):** Grants **+1 Attack** across your armies.
   - **Mana Crystal (`Hills`):** Unlocks the **Beacon of Wisdom** (`+Mana`).
   - **Wizard's Leaf (`Forest`):** Grants **+2 HP** passive regeneration per turn to wounded mortal units.
-  - **Nightshade (`Swamp`):** Grants **+2 Attack** to **Death** and **Chaos** forces.
-  - **Alchemical Pitch (`Desert` / `Tundra` / `Tar Pits`):** Grants **+2 Ranged Attack** to siege and ranged units, and unlocks **Expedition Torches** and **Infernal Devices**.
-- **Mine Exhaustion & Vein Discovery (`Age 2+`):** Worked mines carry a small per-turn chance to **exhaust** a depleted vein—or **uncover** a brand-new strategic deposit beneath the stone.
+  - **Silver (`Brown Hills` / `Brown Mountains`):** Essential counter against **Werewolves** — grants **+2 damage** against Werewolves; non-Silver attacks deal only **`1` damage**. Age 3 guarantees at least one Silver vein emerges if no alive civ holds Silver.
+  - **Nightshade (`Wetlands`):** Grants **+2 Attack** to **Death** and **Chaos** forces.
+  - **Pitch (`Wetlands` / `Tar Pits`):** Grants **+2 Ranged Attack** to siege and ranged units, counters the *28 Days of Night* penalty, and unlocks **Expedition Torches** and **Infernal Devices**.
+- **Mine Exhaustion, Vein Discovery & Geological Upheavals (`Age 2+`):** Worked mines carry a small per-turn chance to exhaust a depleted vein or uncover a new one. Between Ages, **bounded KDE-style geological upheavals** (*Deep Mantle Upthrust*, *Cooling of Old Magma*, *Planar Ley-Line Surge*, *Subsidence & Mire Seepage*) push new veins onto empty Arcanus tiles without overwriting existing deposits (Mana Crystals are scarce in Age 1, surge `+5%` in Age 2, compound `+5%` in Age 3, then taper `+2.5%` in Age 4 and `+1.25%` in Age 5+).
 
 ---
 

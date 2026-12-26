@@ -425,7 +425,8 @@ void_f MomSpawnSphereUnit(int_t p_13, int_t unitType, int_t rung)
 // Magic power state (used by mom_magic.slc, declared here because mom_func.slc
 // loads first -- keeps declaration-before-use across the include order).
 int_t MomMagicCur[31];       // current magic power per player
-int_t MomMagicMax[31];       // max storage per player (a school sets this in M2)
+int_t MomMagicMax[31];
+int_t MomMagicBonusMax[31];       // max storage per player (a school sets this in M2)
 int_t MomMagicPerTurn[31];   // last computed per-turn generation
 // Hero Stats (v7: D&D/HoMM cross-paradigm). Increase with sphere rung.
 // Power: +N to mana generation per turn

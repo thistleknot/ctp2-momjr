@@ -384,3 +384,26 @@ Not yet written. The file ontology for this repo is not located, so every step a
 ## Out of scope in this draft
 
 Forgotten Beast tables, the Citadel objective and the three-civ coalition rule (operator: after the use cases above pass in game). Class, skill and veteran-pick systems from `skirmish-rpg` are a later design.
+
+---
+
+## v8.4.0 Addendum — Requirements, Decisions & System Use Cases (2026-12-26)
+
+### Requirements
+- **AB-REQ-20 (Age 3–7 Stacking Escalation):** Starting in Age 3, Abyssal threats emerge on a fixed ladder (`Age 3`: Werewolf + Sirena; `Age 4`: Death Knight; `Age 5`: Vampire Lord; `Age 6`: Lich; `Age 7`: Dark Queen) and **persist/stack** with no forced despawn between ages.
+- **AB-REQ-21 (Silver Counter & Guaranteed Vein):** `UNIT_WEREWOLF` takes reduced `1` damage from non-Silver attacks and `+2` bonus damage from attackers whose empire collects Silver (`TERRAIN_BROWN_HILL_GOOD_TWO`, `TERRAIN_BROWN_MOUNTAIN_GOOD_TWO`, `TERRAIN_BROWN_MOUNTAIN_GOOD_FOUR`). Age 3 guarantees at least one Silver vein spawns on an empty Brown Hill / Brown Mountain if no alive civ holds Silver.
+- **AB-REQ-22 (Sentient Lord Self-Will):** Player-`0` `UNIT_DEATH_KNIGHT`, `UNIT_VAMPIRE`, and `UNIT_LICH` roll individual allegiance on spawn (`50%` honors Transylvanian Pact, `50%` independent rival); all Lords turn hostile if Death accumulates `>= 2` *Bad Juju* sacrifices. `UNIT_WEREWOLF` (cursed mortal, not undead) always attacks Death freely.
+- **AB-REQ-23 (*Dark Omen* Curses & *The Dark Queen's Song*):** Eligible at `Age >= 3`. Active curses tick down on Arcanus (transforming the afflicted unit into a Barbarian `UNIT_WEREWOLF` at `0`), are **silenced** while the unit stands on `TERRAIN_DEAD` (`17`), and may be permanently broken by sacrificing the player's smallest city (`TransferCity` to Player `0`).
+- **AB-REQ-24 (*The Mist* Transference & Creeping Blight):** Aligned Death civs cede `max(1, floor(cities * 0.05))` weakest city per Age (`3+`) to Player `0` via `TransferCity`, terraforming the surrounding 8 land tiles to `TERRAIN_DEAD` (`17`). Warns at `<= 3` cities, floors at `1` (where tribute replaces land). `50%` chance spawns a `UNIT_PEASANTS` refugee (`+15` Mana). Breaking the pact spawns a `UNIT_WEREWOLF` retaliation raider. Every Player-`0` court city spreads `5%` Creeping Blight per Age across adjacent non-Dead land until `MomAbyssSealed == 1`.
+- **AB-REQ-25 (Asymmetric Dead-Land Sustenance):** `TERRAIN_DEAD` cities yield `+15` Gold for Death with `ADVANCE_DEATH_ADEPT` (or any civ with `MomPlayerHasDeadSupply`), and `-10` Gold upkeep for unsupplied non-Death civs.
+- **AB-REQ-26 (Bounded KDE Resource Emergence):** Between-ages geological upheavals (`mom_geology.slc`) follow bounded per-age category caps with jitter (`crystalCap`: Age `1` `0..1`, Age `2` `2..4`, Age `3` `4..6`, Age `4` `2..3`, Age `5+` `1..2`), strictly on `HasGood(loc) < 0` empty Arcanus tiles.
+
+### Key Decisions
+- **D-30 (Pure SLIC, No C++ Engine Changes):** Implemented *The Mist* and *Creeping Blight* using verified existing builtins (`TransferCity`, `Terraform`, `PlantSpecificGood`, `HasGood`, `GetPlayerAge`). True upside-down Plane 0 <-> Plane 1 terrain swapping (`MakeLocationEx`) remains deferred to an optional future C++ PR.
+- **D-31 (`UNIT_SIRENA` Tail-Append & Sprite Reuse):** `UNIT_SIRENA` (`CantBuild`) is tail-appended to `Units.txt` (record `175`, order preserved) with custom `160x120` 16-bit RGB555 art (`ICON_UNIT_SIRENA.tga`, `SPRITE_SIRENA.tga`) reusing `SPRITE_VAMPIRE` on the map to avoid `newsprite.txt`/`.SPR` churn.
+- **D-32 (IP Cleanliness & Folklore Grounding):** Renamed *Barovia Pact* -> *Transylvanian Pact* (traditional Eastern European folklore) and documented third-party inspirations (*LotR*, *GRRM*, *Dragonlance*, *Golarion*, *Domains of Dread*, *Al-Qadim*) with trademark non-affiliation disclaimers in `README.md` and `inspirations.md`.
+
+### System Use Cases (Summary)
+- **SUC-ABY-20 (Age 3–7 Escalation):** `BeginTurn` (`mom_abyss_wardens.slc`) spawns each Age's threat once while `MomAbyssSealed == 0`, preserving prior Lords.
+- **SUC-ABY-21 (Dark Omen & City-Sacrifice Cure):** `BeginTurn` (`mom_abyss_curses.slc`) ticks or silences active curses; `MomMsgDarkOmenCurse` offers `_CLOSE` (`Endure`) vs `Sacrifice City (Break Curse)`.
+- **SUC-ABY-22 (Mist Claim & Creeping Blight):** `BeginTurn` (`mom_death_pact.slc`) transfers weakest border city, blights 8-ring, optionally spawns refugee, displays `MOM_EVENT_MIST.tga` with `_CLOSE` (`Stay in Pact`) vs `Break Pact`, and spreads `5%` blight around all Player-`0` cities per Age until sealed.

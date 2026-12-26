@@ -171,6 +171,7 @@ void_f MomApplyCardEffect(int_t p, int_t cardId)
         player[0] = savedP;
     } elseif (cardId == 6) {
         // VI. The Magician (Sorcery Conjunction)
+        MomMagicBonusMax[p] = MomMagicBonusMax[p] + 25;
         MomMagicMax[p] = MomMagicMax[p] + 25;
         MomMagicCur[p] = MomMagicCur[p] + 45;
         if (MomMagicCur[p] > MomMagicMax[p]) { MomMagicCur[p] = MomMagicMax[p]; }

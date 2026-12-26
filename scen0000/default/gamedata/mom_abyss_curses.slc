@@ -15,6 +15,15 @@ int_t MomStatCurseActive[32];
 
 int_t MomCityCurseTurns[32];
 
+// Age 3+ Dark Omen Curses & "The Dark Queen's Song":
+// Curses torment heroes/lead units on Arcanus (Plane 0) and are SILENCED on Dead/Abyss
+// terrain (TerrainType == 17). Sacrificing a city breaks the curse permanently.
+int_t MomOmenCurseActive[31];
+int_t MomOmenCurseTurns[31];
+int_t MomOmenCurseSilenced[31];
+unit_t MomOmenCurseUnit[31];
+int_t MomOmenCurseTurnsDisp[31];
+
 int_f MomAbyssBlessUnit(unit_t u)
 {
     int_t i;
@@ -136,4 +145,92 @@ HandleEvent(BeginTurn) 'MomAbyssCurseTick' post {
             MomStatCurseDelta[i] = 0;
         }
     }
+
+    // Age 3+ Dark Omen Curses & "The Dark Queen's Song"
+    if (MomOmenCurseActive[p] == 1) {
+        if (!MomOmenCurseUnit[p].valid || MomOmenCurseUnit[p].owner != p) {
+            MomOmenCurseActive[p] = 0;
+            MomOmenCurseTurns[p] = 0;
+            MomOmenCurseSilenced[p] = 0;
+        } elseif (TerrainType(MomOmenCurseUnit[p].location) == 17) {
+            // The Dark Queen's Song silences the curse while in the Abyss / Dead lands!
+            MomOmenCurseSilenced[p] = 1;
+        } else {
+            MomOmenCurseSilenced[p] = 0;
+            MomOmenCurseTurns[p] = MomOmenCurseTurns[p] - 1;
+            MomOmenCurseTurnsDisp[p] = MomOmenCurseTurns[p];
+            if (MomOmenCurseTurns[p] <= 0) {
+                location_t transformLoc;
+                transformLoc = MomOmenCurseUnit[p].location;
+                MomOmenCurseActive[p] = 0;
+                MomOmenCurseTurns[p] = 0;
+                KillUnit(MomOmenCurseUnit[p]);
+                CreateUnitFull(0, UnitDB(UNIT_WEREWOLF), transformLoc, 100);
+                if (IsHumanPlayer(p)) {
+                    Message(p, 'MomMsgOmenTransformed');
+                }
+            }
+        }
+    } elseif (GetPlayerAge(p) >= 3 && IsHumanPlayer(p) && Random(100) < 2) {
+        int_t uCnt;
+        uCnt = player[0].units;
+        if (uCnt > 0) {
+            unit_t targetU;
+            GetUnitByIndex(p, Random(uCnt), targetU);
+            if (targetU.valid) {
+                if (targetU.owner == p && TerrainType(targetU.location) != 17) {
+                    if (targetU.type != UnitDB(UNIT_WEREWOLF) && targetU.type != UnitDB(UNIT_DARK_QUEEN) && targetU.type != UnitDB(UNIT_VAMPIRE) && targetU.type != UnitDB(UNIT_LICH) && targetU.type != UnitDB(UNIT_SIRENA)) {
+                        MomOmenCurseActive[p] = 1;
+                        MomOmenCurseTurns[p] = 8;
+                        MomOmenCurseSilenced[p] = 0;
+                        MomOmenCurseUnit[p] = targetU;
+                        MomOmenCurseTurnsDisp[p] = 8;
+                        Message(p, 'MomMsgDarkOmenCurse');
+                    }
+                }
+            }
+        }
+    }
+}
+
+messagebox 'MomMsgDarkOmenCurse' {
+    Text(ID_MOM_MSG_DARK_OMEN_CURSE);
+    Button(ID_MOM_MSG_BTN_ENDURE_OMEN_CLOSE) { Kill(); }
+    Button(ID_MOM_MSG_BTN_SACRIFICE_CITY) {
+        int_t sp;
+        int_t scn;
+        int_t sci;
+        int_t minPop;
+        city_t sc;
+        city_t bestC;
+        int_t hasBest;
+        sp = g.player;
+        if (sp >= 1 && sp <= 7) {
+            scn = player[0].cities;
+            hasBest = 0;
+            minPop = 999999;
+            if (scn >= 2) {
+                for (sci = 0; sci < scn; sci = sci + 1) {
+                    GetCityByIndex(sp, sci, sc);
+                    if (CityIsValid(sc) && sc.population < minPop) {
+                        minPop = sc.population;
+                        bestC = sc;
+                        hasBest = 1;
+                    }
+                }
+            }
+            if (hasBest == 1 && CityIsValid(bestC)) {
+                TransferCity(bestC, 0);
+                MomOmenCurseActive[sp] = 0;
+                MomOmenCurseTurns[sp] = 0;
+                MomOmenCurseSilenced[sp] = 0;
+            }
+        }
+        Kill();
+    }
+}
+
+messagebox 'MomMsgOmenTransformed' {
+    Text(ID_MOM_MSG_OMEN_TRANSFORMED);
+    Button(ID_BUTTON_CLOSE) { Kill(); }
 }

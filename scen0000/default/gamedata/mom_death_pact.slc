@@ -10,8 +10,34 @@ int_t MomTempUndeadOwner[16];
 int_t MomDeathSacrifices[31];
 int_t MomDeathPactBrokenUntil[31];
 
-// Sacrificial Tribute ("Bad Juju"): slaying a Barbarian grants Death +15 Mana
-// but breaks the superstitious truce for 25 turns (permanently after 3 sacrifices).
+// Sentient Abyssal Lords (Death Knight, Vampire Lord, Lich) have independent self-will
+// regarding pacts with the Death civ (0 = honors pact, 1 = rival/hostile to Death).
+unit_t MomLordUnit[16];
+int_t MomLordHostile[16];
+int_t MomLordType[16];
+int_t MomLordNextSlot;
+
+// The Mist (Dark Queen border-city transference):
+// Aligned civs lose max(1, floor(cities * 0.05)) weakest border city per Age (3+)
+// into the creeping Mist (transferred to Player 0 + blighted DEAD ring via Terraform).
+// Warns sharply at 3 cities, floors at 1 (the lone wizard's tower).
+int_t MomMistPactBroken[8];
+int_t MomMistLastAge[8];
+int_t MomMistCitiesLeftDisp;
+int_t MomBlightLastAge;
+int_t MomLastMistX;
+int_t MomLastMistY;
+int_t MomHasMistSite;
+int_t MomActiveTurnPlayer;
+
+HandleEvent(BeginTurn) 'MomDeathTrackTurnPlayer' pre {
+    MomActiveTurnPlayer = player[0];
+    return CONTINUE;
+}
+
+// Sacrificial Tribute ("Bad Juju"): slaying a Barbarian on Death's own turn
+// grants +10 Mana and breaks the superstitious truce briefly (10t; permanent at 8).
+// Defensive kills when Barbarians raid Death do NOT break the pact.
 HandleEvent(KillUnit) 'MomDeathSacrificeTribute' pre {
     unit_t victim;
     int_t killer;
@@ -22,17 +48,21 @@ HandleEvent(KillUnit) 'MomDeathSacrificeTribute' pre {
     killer = player[0];
     if (killer < 1 || killer > 7) { return CONTINUE; }
     if (MomSphere[killer] != 4) { return CONTINUE; }
+    if (MomActiveTurnPlayer != killer) { return CONTINUE; }
 
-    MomMagicCur[killer] = MomMagicCur[killer] + 15;
-    if (MomMagicMax[killer] > 0 && MomMagicCur[killer] > MomMagicMax[killer]) {
-        MomMagicCur[killer] = MomMagicMax[killer];
+    if (MomMagicMax[killer] > 0 && MomMagicCur[killer] < MomMagicMax[killer]) {
+        MomMagicCur[killer] = MomMagicCur[killer] + 10;
+        if (MomMagicCur[killer] > MomMagicMax[killer]) {
+            MomMagicCur[killer] = MomMagicMax[killer];
+        }
     }
     MomDeathSacrifices[killer] = MomDeathSacrifices[killer] + 1;
-    MomDeathPactBrokenUntil[killer] = GetCurrentRound() + 25;
+    MomDeathPactBrokenUntil[killer] = GetCurrentRound() + 10;
     return CONTINUE;
 }
 
-// Track one-time temporary Vampire (6 turns) and Death Knight (5 turns) summons for Death.
+// Track one-time temporary Vampire (6 turns) and Death Knight (5 turns) summons for Death,
+// plus individual self-will allegiance for player-0 sentient Lords (Death Knight / Vampire / Lich).
 HandleEvent(CreateUnit) 'MomTempUndeadTrack' post {
     unit_t cu;
     int_t owner;
@@ -42,6 +72,21 @@ HandleEvent(CreateUnit) 'MomTempUndeadTrack' post {
     cu = unit[0];
     if (!cu.valid) { return CONTINUE; }
     owner = cu.owner;
+    if (owner == 0) {
+        if (cu.type == UnitDB(UNIT_DEATH_KNIGHT) || cu.type == UnitDB(UNIT_VAMPIRE) || cu.type == UnitDB(UNIT_LICH)) {
+            slot = MomLordNextSlot;
+            if (slot < 0 || slot >= 16) { slot = 0; }
+            MomLordUnit[slot] = cu;
+            MomLordType[slot] = cu.type;
+            if (Random(100) < 50) {
+                MomLordHostile[slot] = 0; // willing to honor a pact with Death
+            } else {
+                MomLordHostile[slot] = 1; // independent rival; may attack Death
+            }
+            MomLordNextSlot = (slot + 1) % 16;
+        }
+        return CONTINUE;
+    }
     if (owner < 1 || owner > 7) { return CONTINUE; }
     if (MomSphere[owner] != 4) { return CONTINUE; }
 
@@ -116,16 +161,22 @@ HandleEvent(BeginTurn) 'MomTempUndeadTick' post {
     }
 }
 
-// Transylvanian Pact: superstitious nomadic Barbarians (except Werewolves) have a reduced
-// marauder chance against Death while the pact holds; Dark Queen and Death never fight.
+// Transylvanian Pact: superstitious nomadic Barbarians have a reduced marauder chance
+// against Death while the pact holds. Werewolves are cursed mortals (NOT undead) and
+// always attack Death freely. Sentient Abyssal Lords (Death Knight, Vampire Lord, Lich)
+// follow their own individual self-will (and turn hostile after >= 2 Bad Juju sacrifices).
+// Dark Queen and Death never fight.
 HandleEvent(FinishAttack) 'MomBarbNoAtkDeath' pre {
     army_t atkArmy;
     location_t defLoc;
     city_t defCity;
     int_t cnt;
     int_t i;
+    int_t li;
     int_t hasWerewolf;
     int_t hasDarkQueen;
+    int_t hasLord;
+    int_t lordPactHolds;
     int_t hitsDeath;
     int_t deathTargetP;
     int_t queenVsDeath;
@@ -138,6 +189,8 @@ HandleEvent(FinishAttack) 'MomBarbNoAtkDeath' pre {
 
     hasWerewolf = 0;
     hasDarkQueen = 0;
+    hasLord = 0;
+    lordPactHolds = 1;
     cnt = atkArmy.size;
     for (i = 0; i < cnt; i = i + 1) {
         GetUnitFromArmy(atkArmy, i, u);
@@ -145,6 +198,16 @@ HandleEvent(FinishAttack) 'MomBarbNoAtkDeath' pre {
             if (i == 0) { leadU = u; }
             if (u.type == UnitDB(UNIT_WEREWOLF)) { hasWerewolf = 1; }
             if (u.type == UnitDB(UNIT_DARK_QUEEN)) { hasDarkQueen = 1; }
+            if (atkArmy.owner == 0 && (u.type == UnitDB(UNIT_DEATH_KNIGHT) || u.type == UnitDB(UNIT_VAMPIRE) || u.type == UnitDB(UNIT_LICH))) {
+                hasLord = 1;
+                for (li = 0; li < 16; li = li + 1) {
+                    if (MomLordUnit[li].valid) {
+                        if (MomLordType[li] == u.type && MomLordUnit[li].location == u.location) {
+                            if (MomLordHostile[li] == 1) { lordPactHolds = 0; }
+                        }
+                    }
+                }
+            }
         }
     }
 
@@ -182,7 +245,14 @@ HandleEvent(FinishAttack) 'MomBarbNoAtkDeath' pre {
         return STOP;
     }
     if (atkArmy.owner == 0 && hitsDeath == 1 && hasWerewolf == 0 && deathTargetP >= 1 && deathTargetP <= 30) {
-        if (MomDeathSacrifices[deathTargetP] < 3 && GetCurrentRound() >= MomDeathPactBrokenUntil[deathTargetP]) {
+        if (hasLord == 1) {
+            if (lordPactHolds == 1 && MomDeathSacrifices[deathTargetP] < 5) {
+                if (leadU.valid) { ClearOrders(leadU); }
+                return STOP;
+            }
+            return CONTINUE;
+        }
+        if (MomDeathSacrifices[deathTargetP] < 8 && GetCurrentRound() >= MomDeathPactBrokenUntil[deathTargetP]) {
             if (Random(100) < 25) {
                 if (leadU.valid) { ClearOrders(leadU); }
                 return STOP;
@@ -198,8 +268,11 @@ HandleEvent(Battle) 'MomBarbNoBattleDeath' pre {
     city_t defCity;
     int_t cnt;
     int_t i;
+    int_t li;
     int_t hasWerewolf;
     int_t hasDarkQueen;
+    int_t hasLord;
+    int_t lordPactHolds;
     int_t hitsDeath;
     int_t deathTargetP;
     int_t queenVsDeath;
@@ -212,6 +285,8 @@ HandleEvent(Battle) 'MomBarbNoBattleDeath' pre {
 
     hasWerewolf = 0;
     hasDarkQueen = 0;
+    hasLord = 0;
+    lordPactHolds = 1;
     cnt = atkArmy.size;
     for (i = 0; i < cnt; i = i + 1) {
         GetUnitFromArmy(atkArmy, i, u);
@@ -219,6 +294,16 @@ HandleEvent(Battle) 'MomBarbNoBattleDeath' pre {
             if (i == 0) { leadU = u; }
             if (u.type == UnitDB(UNIT_WEREWOLF)) { hasWerewolf = 1; }
             if (u.type == UnitDB(UNIT_DARK_QUEEN)) { hasDarkQueen = 1; }
+            if (atkArmy.owner == 0 && (u.type == UnitDB(UNIT_DEATH_KNIGHT) || u.type == UnitDB(UNIT_VAMPIRE) || u.type == UnitDB(UNIT_LICH))) {
+                hasLord = 1;
+                for (li = 0; li < 16; li = li + 1) {
+                    if (MomLordUnit[li].valid) {
+                        if (MomLordType[li] == u.type && MomLordUnit[li].location == u.location) {
+                            if (MomLordHostile[li] == 1) { lordPactHolds = 0; }
+                        }
+                    }
+                }
+            }
         }
     }
 
@@ -256,7 +341,14 @@ HandleEvent(Battle) 'MomBarbNoBattleDeath' pre {
         return STOP;
     }
     if (atkArmy.owner == 0 && hitsDeath == 1 && hasWerewolf == 0 && deathTargetP >= 1 && deathTargetP <= 30) {
-        if (MomDeathSacrifices[deathTargetP] < 3 && GetCurrentRound() >= MomDeathPactBrokenUntil[deathTargetP]) {
+        if (hasLord == 1) {
+            if (lordPactHolds == 1 && MomDeathSacrifices[deathTargetP] < 5) {
+                if (leadU.valid) { ClearOrders(leadU); }
+                return STOP;
+            }
+            return CONTINUE;
+        }
+        if (MomDeathSacrifices[deathTargetP] < 8 && GetCurrentRound() >= MomDeathPactBrokenUntil[deathTargetP]) {
             if (Random(100) < 25) {
                 if (leadU.valid) { ClearOrders(leadU); }
                 return STOP;
@@ -268,6 +360,188 @@ HandleEvent(Battle) 'MomBarbNoBattleDeath' pre {
 
 HandleEvent(CaptureCity) 'MomBarbNoCapDeath' pre {
     return CONTINUE;
+}
+
+// The Mist: once per Age (3+), aligned Death civ cedes its weakest border city
+// into the creeping Mist (transferred to neutral court Player 0 + DEAD blight ring).
+HandleEvent(BeginTurn) 'MomMistDomainTick' post {
+    int_t p;
+    int_t pAge;
+    int_t nCities;
+    int_t claimCount;
+    int_t ci;
+    int_t di;
+    int_t minPop;
+    int_t hasBest;
+    int_t cl;
+    city_t sc;
+    city_t bestC;
+    location_t cLoc;
+    location_t nbrLoc;
+
+    p = player[0];
+    if (p < 1 || p > 7) { return CONTINUE; }
+    if (MomSphere[p] != 4) { return CONTINUE; }
+    if (MomMistPactBroken[p] == 1) { return CONTINUE; }
+
+    pAge = GetPlayerAge(p);
+    if (pAge < 3) {
+        MomMistLastAge[p] = pAge;
+        return CONTINUE;
+    }
+    if (pAge <= MomMistLastAge[p]) { return CONTINUE; }
+    MomMistLastAge[p] = pAge;
+
+    nCities = player[0].cities;
+    if (nCities <= 1) {
+        // Lone-Tower Tribute (Floor = 1): Dark Queen spares the final stronghold for tribute.
+        if (MomMagicCur[p] >= 25) {
+            MomMagicCur[p] = MomMagicCur[p] - 25;
+        } else {
+            AddGold(p, -50);
+        }
+        return CONTINUE;
+    }
+
+    claimCount = nCities / 20;
+    if (claimCount < 1) { claimCount = 1; }
+    if (nCities - claimCount < 1) { claimCount = nCities - 1; }
+
+    for (cl = 0; cl < claimCount && nCities > 1; cl = cl + 1) {
+        nCities = player[0].cities;
+        if (nCities > 1) {
+            minPop = 999999;
+            hasBest = 0;
+            for (ci = 0; ci < nCities; ci = ci + 1) {
+                GetCityByIndex(p, ci, sc);
+                if (CityIsValid(sc) && sc.population < minPop) {
+                    minPop = sc.population;
+                    bestC = sc;
+                    hasBest = 1;
+                }
+            }
+            if (hasBest == 1 && CityIsValid(bestC)) {
+                cLoc = bestC.location;
+                MomLastMistX = cLoc.x;
+                MomLastMistY = cLoc.y;
+                MomHasMistSite = 1;
+                for (di = 0; di < 8; di = di + 1) {
+                    if (GetNeighbor(cLoc, di, nbrLoc)) {
+                        if (!IsWater(nbrLoc)) {
+                            Terraform(nbrLoc, 17); // TERRAIN_DEAD creeping mist blight
+                        }
+                    }
+                }
+                TransferCity(bestC, 0);
+                // Garrison Mist Court city with 4 defenders so p0 retains it
+                if (pAge >= 5) {
+                    CreateUnitFull(0, UnitDB(UNIT_LICH), cLoc, 100);
+                    CreateUnitFull(0, UnitDB(UNIT_DRACOLICH), cLoc, 100);
+                    CreateUnitFull(0, UnitDB(UNIT_DEATH_KNIGHT), cLoc, 100);
+                    CreateUnitFull(0, UnitDB(UNIT_WRAITH), cLoc, 100);
+                } else {
+                    CreateUnitFull(0, UnitDB(UNIT_DEATH_KNIGHT), cLoc, 100);
+                    CreateUnitFull(0, UnitDB(UNIT_DEATH_KNIGHT), cLoc, 100);
+                    CreateUnitFull(0, UnitDB(UNIT_WRAITH), cLoc, 100);
+                    CreateUnitFull(0, UnitDB(UNIT_WRAITH), cLoc, 100);
+                }
+                // Mist Refugees: 50% chance a surviving Peasants group stumbles out carrying rumors.
+                if (Random(100) < 50 && GetNeighbor(cLoc, 0, nbrLoc) && !IsWater(nbrLoc)) {
+                    CreateUnitFull(p, UnitDB(UNIT_PEASANTS), nbrLoc, 60);
+                    MomMagicCur[p] = MomMagicCur[p] + 15;
+                    if (MomMagicMax[p] > 0 && MomMagicCur[p] > MomMagicMax[p]) {
+                        MomMagicCur[p] = MomMagicMax[p];
+                    }
+                }
+            }
+        }
+        nCities = player[0].cities;
+    }
+
+    MomMistCitiesLeftDisp = player[0].cities;
+    if (IsHumanPlayer(p)) {
+        if (MomMistCitiesLeftDisp <= 3) {
+            Message(p, 'MomMsgMistWarning');
+        } else {
+            Message(p, 'MomMsgMistClaim');
+        }
+    }
+}
+
+// Creeping Blight (5% per Age around Player-0 Dark Queen court cities; irreversible until
+// the Abyssal Portal is sealed via MomAbyssSealed == 1).
+HandleEvent(BeginTurn) 'MomCreepingBlightTick' post {
+    int_t curMaxAge;
+    int_t pi;
+    int_t pAge;
+    int_t savedP;
+    int_t nc;
+    int_t ci;
+    int_t di;
+    city_t bc;
+    location_t bcLoc;
+    location_t bnLoc;
+
+    if (MomAbyssSealed == 1) { return CONTINUE; }
+    curMaxAge = 0;
+    for (pi = 1; pi <= 7; pi = pi + 1) {
+        if (IsPlayerAlive(pi)) {
+            pAge = GetPlayerAge(pi);
+            if (pAge > curMaxAge) { curMaxAge = pAge; }
+        }
+    }
+    if (curMaxAge < 3 || curMaxAge <= MomBlightLastAge) { return CONTINUE; }
+    MomBlightLastAge = curMaxAge;
+
+    savedP = player[0];
+    player[0] = 0;
+    nc = player[0].cities;
+    for (ci = 0; ci < nc && ci < 24; ci = ci + 1) {
+        GetCityByIndex(0, ci, bc);
+        if (CityIsValid(bc)) {
+            bcLoc = bc.location;
+            for (di = 0; di < 8; di = di + 1) {
+                if (GetNeighbor(bcLoc, di, bnLoc)) {
+                    if (!IsWater(bnLoc) && TerrainType(bnLoc) != 17 && Random(100) < 5) {
+                        Terraform(bnLoc, 17);
+                    }
+                }
+            }
+        }
+    }
+    player[0] = savedP;
+}
+
+messagebox 'MomMsgMistClaim' {
+    Text(ID_MOM_MSG_MIST_CLAIM);
+    Button(ID_MOM_MSG_BTN_MIST_STAY_CLOSE) { Kill(); }
+    Button(ID_MOM_MSG_BTN_MIST_BREAK) {
+        location_t retLoc;
+        if (g.player >= 1 && g.player <= 7) {
+            MomMistPactBroken[g.player] = 1;
+            if (MomHasMistSite == 1) {
+                MakeLocation(retLoc, MomLastMistX, MomLastMistY);
+                CreateUnitFull(0, UnitDB(UNIT_WEREWOLF), retLoc, 100);
+            }
+        }
+        Kill();
+    }
+}
+
+messagebox 'MomMsgMistWarning' {
+    Text(ID_MOM_MSG_MIST_WARNING);
+    Button(ID_MOM_MSG_BTN_MIST_STAY_CLOSE) { Kill(); }
+    Button(ID_MOM_MSG_BTN_MIST_BREAK) {
+        location_t retLoc;
+        if (g.player >= 1 && g.player <= 7) {
+            MomMistPactBroken[g.player] = 1;
+            if (MomHasMistSite == 1) {
+                MakeLocation(retLoc, MomLastMistX, MomLastMistY);
+                CreateUnitFull(0, UnitDB(UNIT_WEREWOLF), retLoc, 100);
+            }
+        }
+        Kill();
+    }
 }
 
 messagebox 'MomMsgAbyssDarkMastery' {

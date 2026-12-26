@@ -1,0 +1,175 @@
+{
+  "label": "civ_death_r2",
+  "civ": "death",
+  "run_id": 2,
+  "turns_advanced": 50,
+  "target_turns": 50,
+  "log_bytes": 22818526,
+  "begin_turn_city_lines": 3718,
+  "magic_slic_events": 2,
+  "crashed": false,
+  "p1_defeated": false,
+  "slic_errors": 0,
+  "plane_goods": {
+    "p0": {
+      "mana": 3,
+      "crystal": 6,
+      "mithril": 1,
+      "adamant": 3
+    },
+    "p1": {
+      "mana": 55,
+      "crystal": 24,
+      "mithril": 22,
+      "adamant": 24
+    }
+  },
+  "plane_goods_ok": true,
+  "asserts_distinct": 3,
+  "asserts_total": 606,
+  "asserts_top": [
+    [
+      "c3debug.cpp@309 : Assertion (strategy.HasFlankerUnitList()) Failed in File:H:\\Games\\civctp2-test-agg\\ctp2_code\\ai\\CityMa",
+      601
+    ],
+    [
+      "c3debug.cpp@309 : Assertion (cheapindex >= 0) Failed in File:H:\\Games\\civctp2-test-agg\\ctp2_code\\gs\\gameobj\\Player.cpp, ",
+      4
+    ],
+    [
+      "c3debug.cpp@309 : Assertion (entry_pos < MAX_ENTRY - 6) Failed in File:H:\\Games\\civctp2-test-agg\\ctp2_code\\ui\\interface\\",
+      1
+    ]
+  ],
+  "unexpected_asserts": [],
+  "missing_players": [],
+  "visual_diff_px": 2669,
+  "stalled": false,
+  "exited_early": false,
+  "player_cities": {
+    "1": [
+      "Duskwall"
+    ],
+    "2": [
+      "Bogmoor",
+      "Briarpass",
+      "Deepwood",
+      "Ferndale",
+      "Glenwatch",
+      "Mossvale",
+      "Roothold",
+      "Rushwater",
+      "Stonecircle"
+    ],
+    "3": [
+      "Alzur",
+      "Arcane",
+      "Cloudspire",
+      "Myrror",
+      "Stormreach"
+    ],
+    "4": [
+      "Ashguard",
+      "Cinder",
+      "Darkstone",
+      "Flamewall",
+      "Hellrock"
+    ],
+    "5": [
+      "Eudoria",
+      "Leafwarden",
+      "Silvermere",
+      "Verdant"
+    ]
+  },
+  "player_city_turns": {
+    "1": 300,
+    "2": 1113,
+    "3": 860,
+    "4": 933,
+    "5": 512
+  },
+  "end_cities": {
+    "1": [
+      "Duskwall"
+    ],
+    "2": [
+      "Bogmoor",
+      "Briarpass",
+      "Deepwood",
+      "Ferndale",
+      "Glenwatch",
+      "Mossvale",
+      "Roothold",
+      "Rushwater",
+      "Stonecircle"
+    ],
+    "3": [
+      "Alzur",
+      "Arcane",
+      "Cloudspire",
+      "Myrror",
+      "Stormreach"
+    ],
+    "4": [
+      "Ashguard",
+      "Cinder",
+      "Darkstone",
+      "Flamewall",
+      "Hellrock"
+    ],
+    "5": [
+      "Eudoria",
+      "Leafwarden",
+      "Silvermere",
+      "Verdant"
+    ]
+  },
+  "city_snapshots": {
+    "25": {
+      "1": 1,
+      "2": 3,
+      "3": 3,
+      "4": 3,
+      "5": 1
+    },
+    "50": {
+      "1": 1,
+      "2": 9,
+      "3": 5,
+      "4": 5,
+      "5": 4
+    }
+  },
+  "unit_builds": [
+    [
+      "Peasants",
+      31
+    ],
+    [
+      "Orc",
+      11
+    ],
+    [
+      "Centaur Bowman",
+      11
+    ],
+    [
+      "Apprentice",
+      8
+    ],
+    [
+      "Crusader",
+      4
+    ],
+    [
+      "Swordsmen",
+      3
+    ],
+    [
+      "Spearmen",
+      1
+    ]
+  ],
+  "passed": true
+}

@@ -1,6 +1,17 @@
 # Inspirations — MoM Total Conversion
 
-> **Trademark & Non-Affiliation Disclaimer:** This is an unofficial, non-commercial fan mod for *Call to Power 2*. All third-party game titles, settings, mechanics, and trademarks referenced in this document (including *Master of Magic*, *Magic: The Gathering*, *Mage Knight*, *Heroes of Might and Magic*, *Dwarf Fortress*, and *Call to Power 2*) belong to their respective owners and are cited solely for creative inspiration and attribution. Regional folklore references (e.g., *Transylvanian* vampire/nomad motifs) draw on traditional Eastern European folklore rather than any proprietary tabletop setting.
+> **Trademark & Non-Affiliation Disclaimer:** This is an unofficial, non-commercial fan mod for *Call to Power 2*. All third-party game titles, settings, mechanics, and trademarks referenced in this document (including *Master of Magic*, *Magic: The Gathering*, *Mage Knight*, *Heroes of Might and Magic*, *Dwarf Fortress*, *Pathfinder / Golarion*, *A Song of Ice and Fire*, *Dragonlance*, *The Lord of the Rings*, *Domains of Dread*, *Al-Qadim*, and *Call to Power 2*) belong to their respective owners and are cited solely for creative inspiration and attribution. Regional folklore references (e.g., *Transylvanian* vampire/nomad motifs) draw on traditional Eastern European folklore rather than any proprietary tabletop setting.
+
+## Fantasy Setting & Tone Inspirations
+
+| Inspiration | What it lends to the mod |
+|---|---|
+| **The Lord of the Rings** | The 5-Ring collection quest, lone wizard's tower (*the White*) holding against encroaching shadow, Mithril/Adamantium forging, and ancient ruined relics |
+| **Dark Fantasy (GRRM)** | Costly bargains, political fragility, pragmatic compromises over clean heroism, and hard material stakes |
+| **Dragonlance** | Iconic sphere-aligned wizard orders, high-magic tragedy, and creeping apocalyptic escalation across ages |
+| **Golarion** | Distinct regional identities across biomes (frozen north, desert sands, haunted highlands, misty wetlands) and rich planar folklore |
+| **Domains of Dread** | Creeping walls of mist, isolated borderlands waking up cut off from the world, vampire lords ruling nomadic tribes (*Transylvanian Pact*), and deals with dark powers that slowly claim territory |
+| **Al-Qadim** | Desert *Tribes of Sorcery*, Buried Lamps, Mana Stones, Oasis/Dune Relic Shrines, and bound Genies (`Djinn` & `Efreet`) |
 
 ## The Color Wheel (MtG + Enneagram)
 

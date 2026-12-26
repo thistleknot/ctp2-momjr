@@ -9,6 +9,39 @@ noise is not a change.
 
 ---
 
+## [8.4.0] — 2026-12-26 — Sirena, Age 3–7 Abyssal Escalation, The Mist, Dark Queen Court, Endgame Balance & `MOM_SNAP` Telemetry
+
+**Minor.** New unit + art + SLIC mechanics + full endgame balance overhaul + compact telemetry tooling. Requires a NEW game for updated `Units.txt`, `Advance.txt`, `age.txt`, `Wonder.txt`, `UnitBuildLists.txt`, and `mom_*.slc` scripts.
+
+### Added
+
+- **`UNIT_SIRENA` & Custom Art (`Units.txt`, `uniticon.txt`, `gl_str.txt`, `ICON_UNIT_SIRENA.tga`, `SPRITE_SIRENA.tga`, `MOM_EVENT_MIST.tga`):** Tail-appended lesser blood-sucking vampire (`CantBuild`, reusing `SPRITE_VAMPIRE` map sprite) and custom `160×120` 16-bit RGB555 event/unit art (`38,418` B each).
+- **Silver Counter (`mom_turns.slc`, `mom_spellbook_cast.slc`):** Added `MomPlayerHasSilver[8]` (checking `TERRAIN_BROWN_HILL_GOOD_TWO`, `TERRAIN_BROWN_MOUNTAIN_GOOD_TWO`, `TERRAIN_BROWN_MOUNTAIN_GOOD_FOUR`) and Silver-vs-Werewolf combat rules (non-Silver deals `1` damage; Silver grants `+2`).
+- **Age 3–7 Stacking Abyssal Escalation & Sentient Lord Self-Will (`mom_abyss_wardens.slc`, `mom_death_pact.slc`):** Non-despawning escalation (`Age 3` Werewolf + Sirena + guaranteed Silver fallback; `Age 4` Death Knight; `Age 5` Vampire Lord; `Age 6` Lich; `Age 7` Dark Queen) and independent per-lord allegiance (`MomLordUnit[16]`).
+- ***Dark Omen* Curses & *The Dark Queen's Song* (`mom_abyss_curses.slc`, `scen_str.txt`):** Age 3+ curses (`8` turns on Arcanus → Werewolf) silenced on `TERRAIN_DEAD` (`17`), curable permanently by sacrificing the smallest city to Player `0`.
+- ***The Mist*, Creeping Blight & Asymmetric Dead-Land Sustenance (`mom_death_pact.slc`, `mom_turns.slc`, `mom_geology.slc`):** Aligned Death cedes weakest border city per Age (`3+`) with `4` defenders and `TERRAIN_DEAD` ring (floored at `1` Lone Tower), `5%`/Age irreversible Creeping Blight until sealed, immediate Death undead food independence (`ModifyCityFood` `+10` base / `+16` on `TERRAIN_DEAD`) + `+15g`, and bounded KDE per-age geological emergence curves.
+- **Expanded Lore & Specs (`inspirations.md`, `QUICKSTART.md`, `specs/abyss-use-cases.md`):** Added *LotR*, *GRRM*, *Dragonlance*, *Golarion*, *Domains of Dread*, and *Al-Qadim* inspirations, updated player guidance, and appended `v8.4.0` Addendum (`AB-REQ-20..26`, `D-30..32`, `SUC-ABY-20..22`).
+- **Compact Sim & Telemetry Tooling (`tools/sim/bench_turns.py`, `tools/sim/endgame_report.py`, `tools/sim/summarize_snaps.py`, `mom_telemetry.slc`):** Pairs with the Path B `MOM_SNAP` 25-turn JSONL emitter (`0.00 MB` `civ3log*.txt`, `~46 KB` per `400t` run).
+
+### Changed
+
+- **Endgame Age Pacing & Deadlock Fix (`age.txt`, `Advance.txt`, `Great_Library.txt`):** Lowered `NeedAdvances` to `0/3/3/2/1/1/1/1/1/1` (eliminating the Age 5–7 faction-gating deadlock) and rescaled `145` advance costs monotonically (`500..1200` → `9500..12000`; `87` `Great_Library.txt` `Cost:` lines synced).
+- **3-Civ Coalition Dark Queen & Warden Scaling (`mom_abyss_wardens.slc`, `mom_abyss_stage.slc`, `mom_baddie_towers.slc`, `mom_abyss_queen.slc`, `mom_summon.slc`):** Removed `UNIT_DARK_QUEEN` from Chaos's summon pool and duplicate Age-7 spawn; removed `WONDER_RUNE_OF_RULERSHIP` premature-spawn/instant-win shortcuts; raised stage-scaled `p0` cap (`24 → 50 / 140 / 220`); widened Warden land search (`<=12`) with strict `.valid` capture and `4` escorts + `+12` atk/def; added `16`-unit initial Abyssal Court + **`6`-unit 5-turn court reinforcement waves** while the Queen lives.
+- **Death Parity & Dark Regen (`UnitBuildLists.txt`, `mom_turns.slc`, `mom_death_pact.slc`):** Added Death units (`SKELETONS`, `ZOMBIES`, `WRAITH`, `BONE_GOLEM`, `LICH`, `DEMON`, `DRACOLICH`, `UNDEAD_DRAGON`); enabled real dark regen (`maxHP/12` open, `maxHP/6` in Death cities/`TERRAIN_DEAD`); added `MomActiveTurnPlayer` guard so defensive kills don't break the truce; tuned truce break `25t → 10t`, Lord-hostility `sac >= 2 → >= 5`, permanent break `sac >= 3 → >= 8`.
+- **Highlander Rings & Dynamic Mana Cap (`Wonder.txt`, `mom_func.slc`, `mom_magic.slc`, `mom_events.slc`):** Aligned all 5 Ring Wonders to `AGE_THREE` (`2400–2800` shields) and wired single-writer `MomMagicMax[p] = 200 + (rung-1)*50 + Lamp*50 + Rings*50 + MomMagicBonusMax[p]`.
+
+### Fixed
+
+- **SLIC Short-Circuit Assert (`mom_death_pact.slc`, `mom_abyss_curses.slc`):** Nested `.valid` checks before `.location` to eliminate `SlicBuiltin.cpp:210 Assertion (res) Failed` (`0` hits in `nature` `100/100` `ctp2-log.exe` verification).
+
+### Verification
+
+- **Static Gates:** `sync-check` (`ALL PASS`), `gate_mana_upkeep.py` (`0` violations), `gate_ai_magic.py` (`0` violations).
+- **3-Stage Ladder (`sweep_v840_full_s*`):** Stage 1 (`3×50t`, `15/15 PASS`), Stage 2 (`3×100t`, `15/15 PASS`, `0.75` city spread), Stage 3 `r1` (`200/200`, `0.50` city spread, `SlicBuiltin.cpp:210` fixed & verified `0` hits in `nature` `100/100` `ctp2-log.exe`).
+- **Post-Overhaul `400t` `MOM_SNAP` Sweep (`v8.4.2`, `Final-SDL`, `0.00 MB` `civ3log`):** `death` completed **`400/400` (`0.81 t/s`)** reaching **Age 7** across all 4 AI civs, **Abyss Stage 4**, **`4/4` Wardens**, **`3/3` Rings forged & held**, **`521` mana**, and idle `p1` Death `sac=0`; `chaos` reached `T350` (**Age 6, Stage 3, `3/3` Rings, `p0` `31c/350p/88u/2,495 HP`, *The Mist* live**); `sorcery` reached `T225` (*The Mist* live, `1/1` Ring, `300` mana).
+
+---
+
 ## [8.3.0] — 2026-12-26 — Summon-Only Creatures, Geological Upheavals, Shared Djinn, Transylvanian Pact & IP Disclaimers
 
 **Minor.** Gameplay + SLIC + Art + Balance + Docs. Requires a NEW game for updated `Units.txt`, `UnitBuildLists.txt`, and `mom_geology.slc` scripts.

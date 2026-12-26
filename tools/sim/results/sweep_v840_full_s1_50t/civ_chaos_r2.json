@@ -1,0 +1,206 @@
+{
+  "label": "civ_chaos_r2",
+  "civ": "chaos",
+  "run_id": 2,
+  "turns_advanced": 50,
+  "target_turns": 50,
+  "log_bytes": 23567898,
+  "begin_turn_city_lines": 5387,
+  "magic_slic_events": 2,
+  "crashed": false,
+  "p1_defeated": false,
+  "slic_errors": 0,
+  "plane_goods": {
+    "p0": {
+      "mana": 4,
+      "crystal": 3,
+      "mithril": 1,
+      "adamant": 1
+    },
+    "p1": {
+      "mana": 73,
+      "crystal": 30,
+      "mithril": 25,
+      "adamant": 17
+    }
+  },
+  "plane_goods_ok": true,
+  "asserts_distinct": 5,
+  "asserts_total": 967,
+  "asserts_top": [
+    [
+      "c3debug.cpp@309 : Assertion (strategy.HasFlankerUnitList()) Failed in File:H:\\Games\\civctp2-test-agg\\ctp2_code\\ai\\CityMa",
+      601
+    ],
+    [
+      "c3debug.cpp@309 : Assertion (insert_ok) Failed in File:H:\\Games\\civctp2-test-agg\\ctp2_code\\ai\\CityManagement\\Governor.cp",
+      306
+    ],
+    [
+      "c3debug.cpp@309 : Assertion (g_theUnitDB->Get(best_unit_type)->HasCargoData()) Failed in File:H:\\Games\\civctp2-test-agg\\",
+      55
+    ],
+    [
+      "c3debug.cpp@309 : Assertion (cheapindex >= 0) Failed in File:H:\\Games\\civctp2-test-agg\\ctp2_code\\gs\\gameobj\\Player.cpp, ",
+      4
+    ],
+    [
+      "c3debug.cpp@309 : Assertion (entry_pos < MAX_ENTRY - 6) Failed in File:H:\\Games\\civctp2-test-agg\\ctp2_code\\ui\\interface\\",
+      1
+    ]
+  ],
+  "unexpected_asserts": [],
+  "missing_players": [],
+  "visual_diff_px": 117984,
+  "stalled": false,
+  "exited_early": false,
+  "player_cities": {
+    "1": [
+      "Hellrock"
+    ],
+    "2": [
+      "Bogmoor",
+      "Briarpass",
+      "Deepwood",
+      "Ferndale",
+      "Glenwatch",
+      "Harvestmoor",
+      "Ironbark",
+      "Mossvale",
+      "Roothold",
+      "Rushwater",
+      "Stonecircle"
+    ],
+    "3": [
+      "Alzur",
+      "Arcane",
+      "Cloudspire",
+      "Crystal",
+      "Ethereal",
+      "Myrror",
+      "Stormreach",
+      "Tempest",
+      "Windspire",
+      "Yssindra"
+    ],
+    "4": [
+      "Ashbury",
+      "Bonewatch",
+      "Deathknell",
+      "Duskwall",
+      "Dustfall",
+      "Grimhold",
+      "Nighthold",
+      "Pale",
+      "Shadowmere",
+      "Soulgate",
+      "Tombgate"
+    ],
+    "5": [
+      "Eudoria",
+      "Leafwarden",
+      "Silvermere",
+      "Thornhaven",
+      "Verdant"
+    ]
+  },
+  "player_city_turns": {
+    "1": 300,
+    "2": 1561,
+    "3": 1324,
+    "4": 1310,
+    "5": 892
+  },
+  "end_cities": {
+    "1": [
+      "Hellrock"
+    ],
+    "2": [
+      "Bogmoor",
+      "Briarpass",
+      "Deepwood",
+      "Ferndale",
+      "Glenwatch",
+      "Harvestmoor",
+      "Ironbark",
+      "Mossvale",
+      "Roothold",
+      "Rushwater",
+      "Stonecircle"
+    ],
+    "3": [
+      "Alzur",
+      "Arcane",
+      "Cloudspire",
+      "Crystal",
+      "Ethereal",
+      "Myrror",
+      "Stormreach",
+      "Tempest",
+      "Windspire",
+      "Yssindra"
+    ],
+    "4": [
+      "Ashbury",
+      "Bonewatch",
+      "Deathknell",
+      "Duskwall",
+      "Dustfall",
+      "Grimhold",
+      "Nighthold",
+      "Pale",
+      "Shadowmere",
+      "Soulgate"
+    ],
+    "5": [
+      "Eudoria",
+      "Leafwarden",
+      "Silvermere",
+      "Thornhaven",
+      "Verdant"
+    ]
+  },
+  "city_snapshots": {
+    "25": {
+      "1": 1,
+      "2": 5,
+      "3": 4,
+      "4": 4,
+      "5": 3
+    },
+    "50": {
+      "1": 1,
+      "2": 11,
+      "3": 10,
+      "4": 10,
+      "5": 5
+    }
+  },
+  "unit_builds": [
+    [
+      "Peasants",
+      46
+    ],
+    [
+      "Apprentice",
+      15
+    ],
+    [
+      "Crusader",
+      6
+    ],
+    [
+      "Swordsmen",
+      4
+    ],
+    [
+      "Spearmen",
+      1
+    ],
+    [
+      "Galley",
+      1
+    ]
+  ],
+  "passed": true
+}

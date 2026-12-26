@@ -21,6 +21,7 @@ int_t MomPlayerHasPitch[8];
 int_t MomPlayerHasLeaf[8];
 int_t MomPlayerHasGold[8];
 int_t MomPlayerHasDeadSupply[8];
+int_t MomPlayerHasSilver[8];
 int_t MomAbyssNightActive;
 int_t MomPlaguePending[8];
 int_t MomFame[8];
@@ -153,6 +154,7 @@ HandleEvent(BeginTurn) 'MomSphereTurnBlessings' post {
         MomPlayerHasLeaf[p] = 0;
         MomPlayerHasGold[p] = 0;
         MomPlayerHasDeadSupply[p] = 0;
+        MomPlayerHasSilver[p] = 0;
         agoraCount = 0;
 
         nCities = player[0].cities;
@@ -183,18 +185,34 @@ HandleEvent(BeginTurn) 'MomSphereTurnBlessings' post {
                 if (CityCollectingGood(sc, ResourceDB(TERRAIN_TUNDRA_GOOD_FOUR)) > 0 || CityCollectingGood(sc, ResourceDB(TERRAIN_ARCTIC_MOUNTAIN_GOOD_THREE)) > 0 || CityCollectingGood(sc, ResourceDB(TERRAIN_FOREST_GOOD_ONE)) > 0) {
                     MomPlayerHasDeadSupply[p] = 1;
                 }
+                if (CityCollectingGood(sc, ResourceDB(TERRAIN_BROWN_HILL_GOOD_TWO)) > 0 || CityCollectingGood(sc, ResourceDB(TERRAIN_BROWN_MOUNTAIN_GOOD_TWO)) > 0 || CityCollectingGood(sc, ResourceDB(TERRAIN_BROWN_MOUNTAIN_GOOD_FOUR)) > 0) {
+                    MomPlayerHasSilver[p] = 1;
+                }
                 if (CityHasBuilding(sc, "IMPROVE_MERCHANTS_GUILD")) {
                     agoraCount = agoraCount + 1;
                 }
             }
         }
 
-        // Pass 2: Dead-Land Survival (+15g per Dead-terrain city when supplied)
-        if (MomPlayerHasDeadSupply[p] == 1) {
-            for (ci = 0; ci < nCities; ci = ci + 1) {
-                GetCityByIndex(p, ci, sc);
-                if (CityIsValid(sc) && TerrainType(sc.location) == 17) {
-                    AddGold(p, 15);
+        // Pass 2: Asymmetric Dead-Land Sustenance & Undead Food Independence
+        // Death thrives immediately on TERRAIN_DEAD (+15g, +16 food mod) and gets +10 base
+        // undead food mod in all cities; unsupplied non-Death civs pay -10g/city upkeep.
+        for (ci = 0; ci < nCities; ci = ci + 1) {
+            GetCityByIndex(p, ci, sc);
+            if (CityIsValid(sc)) {
+                if (MomSphere[p] == 4) {
+                    if (TerrainType(sc.location) == 17) {
+                        AddGold(p, 15);
+                        ModifyCityFood(sc, 16);
+                    } else {
+                        ModifyCityFood(sc, 10);
+                    }
+                } elseif (TerrainType(sc.location) == 17) {
+                    if (MomPlayerHasDeadSupply[p] == 1) {
+                        AddGold(p, 15);
+                    } else {
+                        AddGold(p, -10);
+                    }
                 }
             }
         }
@@ -331,6 +349,19 @@ HandleEvent(BeginTurn) 'MomTieredHealingAndXPTick' post {
                             if (healAmt < 1) { healAmt = 1; }
                         }
                     }
+                    HealUnit(u, healAmt);
+                } elseif (curHP > 0 && curHP < maxHP && MomSphere[p] == 4) {
+                    // Dark regen for Death armies (1/12 open land, 1/6 in Death cities or TERRAIN_DEAD)
+                    healAmt = maxHP / 12;
+                    if (healAmt < 1) { healAmt = 1; }
+                    if (TerrainType(u.location) == 17) {
+                        healAmt = maxHP / 6;
+                    } elseif (GetCityByLocation(u.location, c)) {
+                        if (CityIsValid(c) && c.owner == p) {
+                            healAmt = maxHP / 6;
+                        }
+                    }
+                    if (healAmt < 1) { healAmt = 1; }
                     HealUnit(u, healAmt);
                 }
 

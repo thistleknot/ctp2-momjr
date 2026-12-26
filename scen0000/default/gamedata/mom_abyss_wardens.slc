@@ -12,6 +12,8 @@ int_t MomWardenY[4];
 int_t MomWardensDeadCount;
 int_t MomWardenSpawnedTurn[4];
 unit_t MomWardenUnit[4];
+int_t MomAgeEscalationDone[8];
+int_t MomEscAgeDisp;
 
 HandleEvent(BeginTurn) 'MomAbyssWardenTick' post {
     int_t w;
@@ -48,6 +50,94 @@ HandleEvent(BeginTurn) 'MomAbyssWardenTick' post {
     h = GetMapHeight();
     MakeLocation(portalLoc, MomAbyssPortalX, MomAbyssPortalY);
 
+    // Stacking Age 3..7 Abyssal Escalation (NO forced despawn between ages; threats persist,
+    // stack, and roll independent Lord self-will in mom_death_pact.slc).
+    if (MomAbyssSealed == 0) {
+        int_t epi;
+        int_t epAge;
+        int_t eMaxAge;
+        int_t ehp;
+        eMaxAge = 0;
+        for (epi = 1; epi <= 7; epi = epi + 1) {
+            if (IsPlayerAlive(epi)) {
+                epAge = GetPlayerAge(epi);
+                if (epAge > eMaxAge) { eMaxAge = epAge; }
+            }
+        }
+        if (eMaxAge >= 3 && MomAgeEscalationDone[3] == 0) {
+            int_t srTry;
+            int_t srAny;
+            int_t srPlaced;
+            location_t srLoc;
+            MomAgeEscalationDone[3] = 1;
+            MomEscAgeDisp = 3;
+            CreateUnitFull(0, UnitDB(UNIT_WEREWOLF), portalLoc, 100);
+            CreateUnitFull(0, UnitDB(UNIT_SIRENA), portalLoc, 100);
+            // Silver-Tipped Rumor: guarantee at least one Silver vein exists when Werewolves awaken
+            srAny = 0;
+            for (epi = 1; epi <= 7; epi = epi + 1) {
+                if (IsPlayerAlive(epi) && MomPlayerHasSilver[epi] == 1) { srAny = 1; }
+            }
+            if (srAny == 0 && w > 0 && h > 0) {
+                srPlaced = 0;
+                for (srTry = 0; srTry < 60 && srPlaced == 0; srTry = srTry + 1) {
+                    MakeLocation(srLoc, Random(w), Random(h));
+                    if (!IsWater(srLoc) && HasGood(srLoc) < 0) {
+                        if (TerrainType(srLoc) == 18 || TerrainType(srLoc) == 19) {
+                            PlantSpecificGood(srLoc, 2); // Silver on Brown Hill / Brown Mountain
+                            srPlaced = 1;
+                        }
+                    }
+                }
+            }
+            for (ehp = 1; ehp <= 7; ehp = ehp + 1) {
+                if (IsPlayerAlive(ehp) && IsHumanPlayer(ehp)) {
+                    Message(ehp, 'MomMsgAbyssEscAge3');
+                }
+            }
+        }
+        if (eMaxAge >= 4 && MomAgeEscalationDone[4] == 0) {
+            MomAgeEscalationDone[4] = 1;
+            MomEscAgeDisp = 4;
+            CreateUnitFull(0, UnitDB(UNIT_DEATH_KNIGHT), portalLoc, 100);
+            for (ehp = 1; ehp <= 7; ehp = ehp + 1) {
+                if (IsPlayerAlive(ehp) && IsHumanPlayer(ehp)) {
+                    Message(ehp, 'MomMsgAbyssEscAge4');
+                }
+            }
+        }
+        if (eMaxAge >= 5 && MomAgeEscalationDone[5] == 0) {
+            MomAgeEscalationDone[5] = 1;
+            MomEscAgeDisp = 5;
+            CreateUnitFull(0, UnitDB(UNIT_VAMPIRE), portalLoc, 100);
+            for (ehp = 1; ehp <= 7; ehp = ehp + 1) {
+                if (IsPlayerAlive(ehp) && IsHumanPlayer(ehp)) {
+                    Message(ehp, 'MomMsgAbyssEscAge5');
+                }
+            }
+        }
+        if (eMaxAge >= 6 && MomAgeEscalationDone[6] == 0) {
+            MomAgeEscalationDone[6] = 1;
+            MomEscAgeDisp = 6;
+            CreateUnitFull(0, UnitDB(UNIT_LICH), portalLoc, 100);
+            for (ehp = 1; ehp <= 7; ehp = ehp + 1) {
+                if (IsPlayerAlive(ehp) && IsHumanPlayer(ehp)) {
+                    Message(ehp, 'MomMsgAbyssEscAge6');
+                }
+            }
+        }
+        if (eMaxAge >= 7 && MomAgeEscalationDone[7] == 0) {
+            MomAgeEscalationDone[7] = 1;
+            MomEscAgeDisp = 7;
+            // Queen spawn is owned exclusively by mom_abyss_queen.slc (no double-spawn).
+            for (ehp = 1; ehp <= 7; ehp = ehp + 1) {
+                if (IsPlayerAlive(ehp) && IsHumanPlayer(ehp)) {
+                    Message(ehp, 'MomMsgAbyssEscAge7');
+                }
+            }
+        }
+    }
+
     if (MomWardenInit == 0) {
         MomWardenInit = 1;
         MomWardenLastWaveRound = curRound - 3;
@@ -62,8 +152,8 @@ HandleEvent(BeginTurn) 'MomAbyssWardenTick' post {
 
         for (idx = 0; idx < 4; idx = idx + 1) {
             placed = 0;
-            for (ox = 0; ox <= 5 && placed == 0; ox = ox + 1) {
-                for (oy = 0; oy <= 5 && placed == 0; oy = oy + 1) {
+            for (ox = 0; ox <= 12 && placed == 0; ox = ox + 1) {
+                for (oy = 0; oy <= 12 && placed == 0; oy = oy + 1) {
                     tryX = (MomWardenX[idx] + ox) % w;
                     tryY = (MomWardenY[idx] + oy) % h;
                     MakeLocation(siteLoc, tryX, tryY);
@@ -74,29 +164,40 @@ HandleEvent(BeginTurn) 'MomAbyssWardenTick' post {
                     }
                 }
             }
-            if (placed == 0) {
+            if (placed == 1) {
                 MakeLocation(siteLoc, MomWardenX[idx], MomWardenY[idx]);
-            }
-            MomWardenAlive[idx] = 1;
-            MomWardenSpawnedTurn[idx] = curRound;
-            if (idx < 2) {
-                CreateUnitFull(0, UnitDB(UNIT_LICH), siteLoc, 100);
-            } else {
-                CreateUnitFull(0, UnitDB(UNIT_VAMPIRE), siteLoc, 100);
-            }
-            savedP = player[0];
-            player[0] = 0;
-            n = player[0].units;
-            for (i = 0; i < n; i = i + 1) {
-                GetUnitByIndex(0, i, u);
-                if (u.valid) {
-                    uLoc = u.location;
-                    if (uLoc.x == MomWardenX[idx] && uLoc.y == MomWardenY[idx]) {
-                        MomWardenUnit[idx] = u;
+                MomWardenSpawnedTurn[idx] = curRound;
+                if (idx < 2) {
+                    CreateUnitFull(0, UnitDB(UNIT_LICH), siteLoc, 100);
+                } else {
+                    CreateUnitFull(0, UnitDB(UNIT_VAMPIRE), siteLoc, 100);
+                }
+                // Spawn 4 escorts per Warden site so Wardens require real armies
+                CreateUnitFull(0, UnitDB(UNIT_DEATH_KNIGHT), siteLoc, 100);
+                CreateUnitFull(0, UnitDB(UNIT_WRAITH), siteLoc, 100);
+                CreateUnitFull(0, UnitDB(UNIT_BONE_GOLEM), siteLoc, 100);
+                CreateUnitFull(0, UnitDB(UNIT_WEREWOLF), siteLoc, 100);
+                savedP = player[0];
+                player[0] = 0;
+                n = player[0].units;
+                for (i = 0; i < n; i = i + 1) {
+                    GetUnitByIndex(0, i, u);
+                    if (u.valid) {
+                        uLoc = u.location;
+                        if (uLoc.x == MomWardenX[idx] && uLoc.y == MomWardenY[idx]) {
+                            if (u.type == UnitDB(UNIT_LICH) || u.type == UnitDB(UNIT_VAMPIRE)) {
+                                MomWardenUnit[idx] = u;
+                                ModifyUnitStat(u, 0, 12);
+                                ModifyUnitStat(u, 1, 12);
+                            }
+                        }
                     }
                 }
+                player[0] = savedP;
+                if (MomWardenUnit[idx].valid) {
+                    MomWardenAlive[idx] = 1;
+                }
             }
-            player[0] = savedP;
         }
     } else {
         // Anchor stationary wardens and update dead count from live unit handles
@@ -120,33 +221,67 @@ HandleEvent(BeginTurn) 'MomAbyssWardenTick' post {
         return CONTINUE;
     }
 
+    int_t p0Cap;
     savedP = player[0];
     player[0] = 0;
     barbUnits = player[0].units;
     player[0] = savedP;
-    if (barbUnits >= 24) {
+    p0Cap = 50;
+    if (MomAbyssStage >= 3) { p0Cap = 140; }
+    if (MomAbyssStage >= 4) { p0Cap = 220; }
+    if (barbUnits >= p0Cap) {
         return CONTINUE;
     }
 
     MomWardenLastWaveRound = curRound;
 
-    // Age 3 (MomAbyssStage >= 2): bounded mobile raider waves emerge from portal obelisk.
-    // Raider unit types are strictly disjoint from stationary guardians (UNIT_MINOTAUR_WARRIOR).
-    waveCount = 1;
-    if (MomAbyssStage >= 3) { waveCount = 2; }
-    if (MomAbyssStage >= 4) { waveCount = 3; }
+    // Age 3 (MomAbyssStage >= 2): scaled mobile raider waves emerge from portal obelisk.
+    waveCount = 4;
+    if (MomAbyssStage >= 3) { waveCount = 6; }
+    if (MomAbyssStage >= 4) { waveCount = 10; }
 
     for (k = 0; k < waveCount; k = k + 1) {
         if (MomAbyssStage == 2) {
             CreateUnitFull(0, UnitDB(UNIT_SKELETONS), portalLoc, 100);
         } elseif (MomAbyssStage == 3) {
-            if (k == 0) {
+            if (k < 3) {
                 CreateUnitFull(0, UnitDB(UNIT_WEREWOLF), portalLoc, 100);
             } else {
-                CreateUnitFull(0, UnitDB(UNIT_SKELETONS), portalLoc, 100);
+                CreateUnitFull(0, UnitDB(UNIT_SIRENA), portalLoc, 100);
             }
         } else {
-            CreateUnitFull(0, UnitDB(UNIT_DROW), portalLoc, 100);
+            if (k < 3) {
+                CreateUnitFull(0, UnitDB(UNIT_DRACOLICH), portalLoc, 100);
+            } elseif (k < 6) {
+                CreateUnitFull(0, UnitDB(UNIT_BONE_GOLEM), portalLoc, 100);
+            } else {
+                CreateUnitFull(0, UnitDB(UNIT_DROW), portalLoc, 100);
+            }
         }
     }
+}
+
+messagebox 'MomMsgAbyssEscAge3' {
+    Text(ID_MOM_MSG_ABYSS_ESC_AGE3);
+    Button(ID_BUTTON_CLOSE) { Kill(); }
+}
+
+messagebox 'MomMsgAbyssEscAge4' {
+    Text(ID_MOM_MSG_ABYSS_ESC_AGE4);
+    Button(ID_BUTTON_CLOSE) { Kill(); }
+}
+
+messagebox 'MomMsgAbyssEscAge5' {
+    Text(ID_MOM_MSG_ABYSS_ESC_AGE5);
+    Button(ID_BUTTON_CLOSE) { Kill(); }
+}
+
+messagebox 'MomMsgAbyssEscAge6' {
+    Text(ID_MOM_MSG_ABYSS_ESC_AGE6);
+    Button(ID_BUTTON_CLOSE) { Kill(); }
+}
+
+messagebox 'MomMsgAbyssEscAge7' {
+    Text(ID_MOM_MSG_ABYSS_ESC_AGE7);
+    Button(ID_BUTTON_CLOSE) { Kill(); }
 }

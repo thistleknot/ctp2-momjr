@@ -1,0 +1,132 @@
+// ===========================================================================
+// mom_telemetry.slc -- Lightweight endgame milestone telemetry for headless sims.
+// Emits PrintText(ID_MOM_MS_*) on state transitions (zero UI popups, zero C++).
+// Wire into scenario.slc + add ID_MOM_MS_* keys to scen_str.txt when ready.
+// ===========================================================================
+
+int_t MomMsMaxAgeLogged;
+int_t MomMsStageLogged;
+int_t MomMsWardensLogged;
+int_t MomMsRingsLogged;
+int_t MomMsSealedLogged;
+int_t MomMsWonLogged;
+int_t MomMsLastRound;
+int_t MomMsLastBlightCount;
+int_t MomMsLastCp;
+
+HandleEvent(BeginTurn) 'MomEndgameTelemetryTick' post {
+    int_t curRound;
+    int_t p;
+    int_t age;
+    int_t maxAge;
+    int_t r;
+    int_t rings;
+    int_t ci;
+    int_t nc;
+    int_t blightCities;
+    int_t cp;
+    city_t sc;
+
+    curRound = GetCurrentRound();
+    if (curRound == MomMsLastRound) {
+        return CONTINUE;
+    }
+    MomMsLastRound = curRound;
+
+    // 1. Max Age reached across living players (1..7)
+    maxAge = 0;
+    for (p = 1; p <= 7; p = p + 1) {
+        if (IsPlayerAlive(p)) {
+            age = GetPlayerAge(p);
+            if (age > maxAge) {
+                maxAge = age;
+            }
+        }
+    }
+    if (maxAge > MomMsMaxAgeLogged) {
+        MomMsMaxAgeLogged = maxAge;
+        if (maxAge == 2) { PrintText(ID_MOM_MS_AGE_2); }
+        elseif (maxAge == 3) { PrintText(ID_MOM_MS_AGE_3); }
+        elseif (maxAge == 4) { PrintText(ID_MOM_MS_AGE_4); }
+        elseif (maxAge == 5) { PrintText(ID_MOM_MS_AGE_5); }
+        elseif (maxAge == 6) { PrintText(ID_MOM_MS_AGE_6); }
+        elseif (maxAge >= 7) { PrintText(ID_MOM_MS_AGE_7); }
+    }
+
+    // 2. Abyss stage progression (0..3)
+    if (MomAbyssStage > MomMsStageLogged) {
+        MomMsStageLogged = MomAbyssStage;
+        if (MomAbyssStage == 1) { PrintText(ID_MOM_MS_STAGE_1); }
+        elseif (MomAbyssStage == 2) { PrintText(ID_MOM_MS_STAGE_2); }
+        elseif (MomAbyssStage >= 3) { PrintText(ID_MOM_MS_STAGE_3); }
+    }
+
+    // 3. Wardens defeated (0..4)
+    if (MomWardensDeadCount > MomMsWardensLogged) {
+        MomMsWardensLogged = MomWardensDeadCount;
+        if (MomWardensDeadCount == 1) { PrintText(ID_MOM_MS_WARDEN_1); }
+        elseif (MomWardensDeadCount == 2) { PrintText(ID_MOM_MS_WARDEN_2); }
+        elseif (MomWardensDeadCount == 3) { PrintText(ID_MOM_MS_WARDEN_3); }
+        elseif (MomWardensDeadCount >= 4) { PrintText(ID_MOM_MS_WARDEN_4); }
+    }
+
+    // 4. Rings forged (0..5)
+    rings = 0;
+    for (r = 0; r < 5; r = r + 1) {
+        if (MomRingWonderForged[r] > 0) {
+            rings = rings + 1;
+        }
+    }
+    if (rings > MomMsRingsLogged) {
+        MomMsRingsLogged = rings;
+        if (rings == 1) { PrintText(ID_MOM_MS_RING_1); }
+        elseif (rings == 2) { PrintText(ID_MOM_MS_RING_2); }
+        elseif (rings == 3) { PrintText(ID_MOM_MS_RING_3); }
+        elseif (rings == 4) { PrintText(ID_MOM_MS_RING_4); }
+        elseif (rings >= 5) { PrintText(ID_MOM_MS_RING_5); }
+    }
+
+    // 5. Portal Sealed & Victory
+    if (MomAbyssSealed == 1 && MomMsSealedLogged == 0) {
+        MomMsSealedLogged = 1;
+        PrintText(ID_MOM_MS_SEALED);
+    }
+    if (MomAbyssWon == 1 && MomMsWonLogged == 0) {
+        MomMsWonLogged = 1;
+        PrintText(ID_MOM_MS_WON);
+    }
+
+    // 6. Blighted cities & Mist claims sampled at checkpoints (50, 100, 200, 300, 400)
+    cp = 0;
+    if (curRound == 50 || curRound == 100 || curRound == 200 || curRound == 300 || curRound == 400) {
+        cp = curRound;
+    }
+    if (cp > 0 && cp != MomMsLastCp) {
+        MomMsLastCp = cp;
+        if (cp == 50) { PrintText(ID_MOM_MS_CP_50); }
+        elseif (cp == 100) { PrintText(ID_MOM_MS_CP_100); }
+        elseif (cp == 200) { PrintText(ID_MOM_MS_CP_200); }
+        elseif (cp == 300) { PrintText(ID_MOM_MS_CP_300); }
+        elseif (cp == 400) { PrintText(ID_MOM_MS_CP_400); }
+
+        blightCities = 0;
+        for (p = 0; p <= 7; p = p + 1) {
+            if (IsPlayerAlive(p)) {
+                nc = GetPlayerNumCities(p);
+                for (ci = 0; ci < nc; ci = ci + 1) {
+                    GetCityByIndex(p, ci, sc);
+                    if (CityIsValid(sc) && TerrainType(sc.location) == 17) {
+                        blightCities = blightCities + 1;
+                    }
+                }
+            }
+        }
+        if (blightCities > 0 && blightCities != MomMsLastBlightCount) {
+            MomMsLastBlightCount = blightCities;
+            PrintText(ID_MOM_MS_BLIGHT_CITY);
+        }
+        if (MomHasMistSite == 1) {
+            PrintText(ID_MOM_MS_MIST_SEEN);
+        }
+    }
+}

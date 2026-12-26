@@ -10,6 +10,7 @@ int_t MomDarkQueenAlive;
 int_t MomDarkQueenState;
 int_t MomDarkQueenSlayer;
 int_t MomQueenLastRound;
+int_t MomQueenLastWaveRound;
 // unit_t MomDarkQueenUnit declared in mom_turns.slc (ahead of mom_items.slc)
 
 HandleEvent(KillUnit) 'MomDarkQueenSlayWatch' pre {
@@ -62,8 +63,7 @@ HandleEvent(BeginTurn) 'MomAbyssQueenTick' post {
     for (p = 1; p <= 7; p = p + 1) {
         if (IsPlayerAlive(p)) {
             if (MomSphere[p] == 4) {
-                if ((MomAbyssStage >= 4 && MomAbyssPressure >= 60 && MomAbyssSealed == 0)
-                    || (MomAbyssStage >= 3 && PlayerHasWonder(p, WonderDB(WONDER_RUNE_OF_RULERSHIP)))) {
+                if (MomAbyssStage >= 4 && MomAbyssPressure >= 80 && MomAbyssSealed == 0) {
                     MomAbyssWon = 1;
                     MomDarkQueenState = 4;
                     if (IsHumanPlayer(p)) {
@@ -113,11 +113,28 @@ HandleEvent(BeginTurn) 'MomAbyssQueenTick' post {
     }
 
     if (MomDarkQueenState == 0 && nonDeathAlive == 1 && MomSphere[g.player] != 4
-        && (MomWardensDeadCount >= 4 || (MomAbyssStage >= 2 && hasRulership == 1))) {
+        && (MomWardensDeadCount >= 4 || MomAbyssStage >= 4)) {
         MomDarkQueenState = 1;
         MomDarkQueenSummoned = 1;
         MakeLocation(summonLoc, MomWardenX[3], MomWardenY[3]);
         CreateUnitFull(0, UnitDB(UNIT_DARK_QUEEN), summonLoc, 100);
+        // 16-unit Abyssal Court (3-civ coalition boss scale)
+        CreateUnitFull(0, UnitDB(UNIT_DRACOLICH), summonLoc, 100);
+        CreateUnitFull(0, UnitDB(UNIT_DRACOLICH), summonLoc, 100);
+        CreateUnitFull(0, UnitDB(UNIT_UNDEAD_DRAGON), summonLoc, 100);
+        CreateUnitFull(0, UnitDB(UNIT_UNDEAD_DRAGON), summonLoc, 100);
+        CreateUnitFull(0, UnitDB(UNIT_LICH), summonLoc, 100);
+        CreateUnitFull(0, UnitDB(UNIT_LICH), summonLoc, 100);
+        CreateUnitFull(0, UnitDB(UNIT_VAMPIRE), summonLoc, 100);
+        CreateUnitFull(0, UnitDB(UNIT_VAMPIRE), summonLoc, 100);
+        CreateUnitFull(0, UnitDB(UNIT_DEATH_KNIGHT), summonLoc, 100);
+        CreateUnitFull(0, UnitDB(UNIT_DEATH_KNIGHT), summonLoc, 100);
+        CreateUnitFull(0, UnitDB(UNIT_DEATH_KNIGHT), summonLoc, 100);
+        CreateUnitFull(0, UnitDB(UNIT_DEATH_KNIGHT), summonLoc, 100);
+        CreateUnitFull(0, UnitDB(UNIT_WEREWOLF), summonLoc, 100);
+        CreateUnitFull(0, UnitDB(UNIT_WEREWOLF), summonLoc, 100);
+        CreateUnitFull(0, UnitDB(UNIT_WEREWOLF), summonLoc, 100);
+        CreateUnitFull(0, UnitDB(UNIT_WEREWOLF), summonLoc, 100);
         if (IsHumanPlayer(g.player)) {
             Message(g.player, 'MomMsgDarkQueenSummoned');
         }
@@ -147,6 +164,26 @@ HandleEvent(BeginTurn) 'MomAbyssQueenTick' post {
         if (MomDarkQueenState == 1 && foundQueen == 1) {
             MomDarkQueenState = 2;
             MomDarkQueenAlive = 1;
+            MomQueenLastWaveRound = curRound;
+        } elseif (MomDarkQueenState == 2 && foundQueen == 1) {
+            if (MomAbyssSealed == 0 && curRound - MomQueenLastWaveRound >= 5) {
+                int_t qBarbUnits;
+                savedP = player[0];
+                player[0] = 0;
+                qBarbUnits = player[0].units;
+                player[0] = savedP;
+                if (qBarbUnits < 220 && MomDarkQueenUnit.valid) {
+                    location_t qLoc;
+                    qLoc = MomDarkQueenUnit.location;
+                    MomQueenLastWaveRound = curRound;
+                    CreateUnitFull(0, UnitDB(UNIT_DRACOLICH), qLoc, 100);
+                    CreateUnitFull(0, UnitDB(UNIT_UNDEAD_DRAGON), qLoc, 100);
+                    CreateUnitFull(0, UnitDB(UNIT_LICH), qLoc, 100);
+                    CreateUnitFull(0, UnitDB(UNIT_VAMPIRE), qLoc, 100);
+                    CreateUnitFull(0, UnitDB(UNIT_DEATH_KNIGHT), qLoc, 100);
+                    CreateUnitFull(0, UnitDB(UNIT_DEATH_KNIGHT), qLoc, 100);
+                }
+            }
         } elseif (MomDarkQueenState == 2 && foundQueen == 0) {
             MomDarkQueenAlive = 0;
             MomDarkQueenState = 3;

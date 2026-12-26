@@ -146,7 +146,11 @@ HandleEvent(BeginTurn) 'MomAbyssStageTick' post {
                             player[0] = 0;
                             barbCnt = player[0].units;
                             player[0] = p;
-                            if (barbCnt < 24 && player[0].cities > 0) {
+                            int_t stCap;
+                            stCap = 50;
+                            if (MomAbyssStage >= 3) { stCap = 140; }
+                            if (MomAbyssStage >= 4) { stCap = 220; }
+                            if (barbCnt < stCap && player[0].cities > 0) {
                                 GetCityByIndex(p, 0, capC);
                                 if (CityIsValid(capC)) {
                                     spLoc = capC.location;

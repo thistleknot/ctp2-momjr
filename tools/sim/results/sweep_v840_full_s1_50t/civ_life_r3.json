@@ -1,0 +1,166 @@
+{
+  "label": "civ_life_r3",
+  "civ": "life",
+  "run_id": 3,
+  "turns_advanced": 50,
+  "target_turns": 50,
+  "log_bytes": 23706788,
+  "begin_turn_city_lines": 3556,
+  "magic_slic_events": 2,
+  "crashed": false,
+  "p1_defeated": false,
+  "slic_errors": 0,
+  "plane_goods": {
+    "p0": {
+      "mana": 2,
+      "crystal": 0,
+      "mithril": 2,
+      "adamant": 2
+    },
+    "p1": {
+      "mana": 55,
+      "crystal": 37,
+      "mithril": 14,
+      "adamant": 16
+    }
+  },
+  "plane_goods_ok": true,
+  "asserts_distinct": 4,
+  "asserts_total": 790,
+  "asserts_top": [
+    [
+      "c3debug.cpp@309 : Assertion (strategy.HasFlankerUnitList()) Failed in File:H:\\Games\\civctp2-test-agg\\ctp2_code\\ai\\CityMa",
+      611
+    ],
+    [
+      "c3debug.cpp@309 : Assertion (insert_ok) Failed in File:H:\\Games\\civctp2-test-agg\\ctp2_code\\ai\\CityManagement\\Governor.cp",
+      176
+    ],
+    [
+      "c3debug.cpp@309 : Assertion (cheapindex >= 0) Failed in File:H:\\Games\\civctp2-test-agg\\ctp2_code\\gs\\gameobj\\Player.cpp, ",
+      2
+    ],
+    [
+      "c3debug.cpp@309 : Assertion (entry_pos < MAX_ENTRY - 6) Failed in File:H:\\Games\\civctp2-test-agg\\ctp2_code\\ui\\interface\\",
+      1
+    ]
+  ],
+  "unexpected_asserts": [],
+  "missing_players": [],
+  "visual_diff_px": 124527,
+  "stalled": false,
+  "exited_early": false,
+  "player_cities": {
+    "1": [
+      "Eudoria"
+    ],
+    "2": [
+      "Deepwood",
+      "Mossvale",
+      "Stonecircle"
+    ],
+    "3": [
+      "Alzur",
+      "Arcane",
+      "Cloudspire",
+      "Crystal",
+      "Myrror",
+      "Stormreach",
+      "Tempest",
+      "Windspire"
+    ],
+    "4": [
+      "Ashbury",
+      "Deathknell",
+      "Duskwall",
+      "Grimhold",
+      "Tombgate"
+    ],
+    "5": [
+      "Ashguard",
+      "Blazewatch",
+      "Cinder",
+      "Cinderfield",
+      "Darkstone",
+      "Flamewall",
+      "Hellrock"
+    ]
+  },
+  "player_city_turns": {
+    "1": 305,
+    "2": 606,
+    "3": 1056,
+    "4": 550,
+    "5": 1039
+  },
+  "end_cities": {
+    "1": [
+      "Eudoria"
+    ],
+    "2": [
+      "Deepwood",
+      "Mossvale",
+      "Stonecircle"
+    ],
+    "3": [
+      "Alzur",
+      "Cloudspire",
+      "Crystal",
+      "Myrror",
+      "Stormreach",
+      "Tempest",
+      "Windspire"
+    ],
+    "4": [
+      "Ashbury",
+      "Deathknell",
+      "Duskwall",
+      "Grimhold",
+      "Tombgate"
+    ],
+    "5": [
+      "Ashguard",
+      "Blazewatch",
+      "Cinder",
+      "Cinderfield",
+      "Darkstone",
+      "Flamewall",
+      "Hellrock"
+    ]
+  },
+  "city_snapshots": {
+    "25": {
+      "1": 1,
+      "2": 2,
+      "3": 3,
+      "4": 2,
+      "5": 3
+    },
+    "50": {
+      "1": 1,
+      "2": 3,
+      "3": 7,
+      "4": 4,
+      "5": 6
+    }
+  },
+  "unit_builds": [
+    [
+      "Peasants",
+      32
+    ],
+    [
+      "Orc",
+      12
+    ],
+    [
+      "Apprentice",
+      11
+    ],
+    [
+      "Spearmen",
+      1
+    ]
+  ],
+  "passed": true
+}

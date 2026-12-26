@@ -8346,3 +8346,55 @@ UNIT_WAND_DOOM_BOLTS {
    SoundVictory SOUND_VICTORY_WARRIOR
    SoundDeath SOUND_DEATH_WARRIOR
 }
+
+UNIT_SIRENA {
+   Description DESCRIPTION_UNIT_SIRENA
+   DefaultIcon ICON_UNIT_SIRENA
+   DefaultSprite SPRITE_VAMPIRE
+   Category UNIT_CATEGORY_ATTACK
+   Attack 22
+   Defense 24
+   ZBRangeAttack 0
+   Firepower 1
+   Armor 1
+   MaxHP 28
+   ShieldCost 320
+   PowerPoints 160
+   ShieldHunger 1
+   GoldHunger 0
+   FoodHunger 0
+   MaxMovePoints 200
+   VisionRange 2
+   EnableAdvance ADVANCE_DEATH_MAGIC
+   ActiveDefenseRange 0
+   LossMoveToDmgNone
+   MaxFuel 0
+   CanEntrench
+   CanExpel
+   CanPillage
+   CanPirate
+   ExertsMartialLaw
+   DeathEffectsHappy
+   SoundSelect1 SOUND_SELECT1_WARRIOR
+   SoundSelect2 SOUND_SELECT2_WARRIOR
+   SoundMove SOUND_MOVE_WARRIOR
+   SoundAcknowledge SOUND_ACKNOWLEDGE_WARRIOR
+   SoundCantMove SOUND_CANTMOVE_WARRIOR
+   SoundAttack SOUND_ATTACK_WARRIOR
+   SoundWork SOUND_WORK_WARRIOR
+   SoundVictory SOUND_VICTORY_WARRIOR
+   SoundDeath SOUND_DEATH_WARRIOR
+
+   CanAttack: Land
+   CanAttack: Mountain
+   CanSee: Standard
+   MovementType: Land
+   MovementType: Mountain
+   Size: Small
+   VisionClass: Standard
+   CanReform {
+      Sound SOUND_ID_REFORM_CITY
+      Effect SPECEFFECT_REFORMCITY
+   }
+   CantBuild
+}

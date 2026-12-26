@@ -194,6 +194,12 @@ HandleEvent(BeginTurn) 'MomMagicPoolTick' post {
         if (MomMagicMax[p] == 0) {
             MomMagicMax[p] = 200;
         }
+        int_t rungBonus;
+        rungBonus = 0;
+        if (MomSphereRung[p] > 1) {
+            rungBonus = (MomSphereRung[p] - 1) * 50;
+        }
+        MomMagicMax[p] = 200 + rungBonus + (MomHasLamp[p] * 50) + (MomRingVennCount[p] * 50) + MomMagicBonusMax[p];
         // MomSphereRung[p] starts at 0 until MomSphereRootGrant fires GrantAdvance
         // for the sphere's *_MAGIC root advance once the first city exists.
         // Hero Stats: derived from sphere rung. Each rung = +2 Power, +5 Fortitude.

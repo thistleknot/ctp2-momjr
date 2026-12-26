@@ -53,6 +53,9 @@ int_f MomGeoRunUpheaval(int_t newAge, int_t evType)
     int_t sub;
     int_t cat;
     int_t roll;
+    int_t crystalCap;
+    int_t metalCap;
+    int_t organicCap;
     location_t loc;
     city_t tmpCity;
 
@@ -62,9 +65,35 @@ int_f MomGeoRunUpheaval(int_t newAge, int_t evType)
         return 0;
     }
 
-    target = 3 + (newAge / 2) + Random(3);
-    if (target > 10) {
-        target = 10;
+    // Bounded KDE-style emergence curve per Age (with per-game random jitter):
+    //   Mana/Crystal: Age 1 scarce (0..1), Age 2 +5% surge (2..4), Age 3 +5% compounding
+    //                 peak (4..6), Age 4 +2.5% decay (2..3), Age 5+ +1.25% tail (1..2).
+    //   Metals/Silver: peaks Ages 3..4 (mantle upthrust & cooled magma).
+    //   Organics/Mire: broad plateau Ages 2..5.
+    if (newAge <= 1) {
+        crystalCap = Random(2);
+        metalCap = 1 + Random(2);
+        organicCap = 1;
+    } elseif (newAge == 2) {
+        crystalCap = 2 + Random(3);
+        metalCap = 2 + Random(2);
+        organicCap = 2 + Random(2);
+    } elseif (newAge == 3) {
+        crystalCap = 4 + Random(3);
+        metalCap = 3 + Random(3);
+        organicCap = 2 + Random(2);
+    } elseif (newAge == 4) {
+        crystalCap = 2 + Random(2);
+        metalCap = 3 + Random(2);
+        organicCap = 2 + Random(2);
+    } else {
+        crystalCap = 1 + Random(2);
+        metalCap = 2 + Random(2);
+        organicCap = 1 + Random(2);
+    }
+    target = crystalCap + metalCap + organicCap;
+    if (target > 12) {
+        target = 12;
     }
 
     placed = 0;
@@ -187,11 +216,13 @@ int_f MomGeoRunUpheaval(int_t newAge, int_t evType)
             }
 
             if (sub >= 1 && sub <= 4) {
-                PlantSpecificGood(loc, sub);
-                placed = placed + 1;
-                if (cat == 1) { metals = metals + 1; }
-                elseif (cat == 2) { crystals = crystals + 1; }
-                else { organics = organics + 1; }
+                if ((cat == 1 && metals < metalCap) || (cat == 2 && crystals < crystalCap) || (cat == 3 && organics < organicCap)) {
+                    PlantSpecificGood(loc, sub);
+                    placed = placed + 1;
+                    if (cat == 1) { metals = metals + 1; }
+                    elseif (cat == 2) { crystals = crystals + 1; }
+                    else { organics = organics + 1; }
+                }
             }
         }
     }
