@@ -1,0 +1,267 @@
+{
+  "label": "civ_life_r3",
+  "civ": "life",
+  "run_id": 3,
+  "turns_advanced": 101,
+  "target_turns": 100,
+  "log_bytes": 52779976,
+  "begin_turn_city_lines": 14837,
+  "magic_slic_events": 2,
+  "crashed": false,
+  "p1_defeated": false,
+  "slic_errors": 0,
+  "plane_goods": {
+    "p0": {
+      "mana": 0,
+      "crystal": 2,
+      "mithril": 1,
+      "adamant": 0
+    },
+    "p1": {
+      "mana": 64,
+      "crystal": 34,
+      "mithril": 24,
+      "adamant": 21
+    }
+  },
+  "plane_goods_ok": true,
+  "asserts_distinct": 4,
+  "asserts_total": 1360,
+  "asserts_top": [
+    [
+      "c3debug.cpp@309 : Assertion (strategy.HasFlankerUnitList()) Failed in File:H:\\Games\\civctp2-test-agg\\ctp2_code\\ai\\CityMa",
+      1213
+    ],
+    [
+      "c3debug.cpp@309 : Assertion (cheapindex >= 0) Failed in File:H:\\Games\\civctp2-test-agg\\ctp2_code\\gs\\gameobj\\Player.cpp, ",
+      79
+    ],
+    [
+      "c3debug.cpp@309 : Assertion (g_theUnitDB->Get(best_unit_type)->HasCargoData()) Failed in File:H:\\Games\\civctp2-test-agg\\",
+      67
+    ],
+    [
+      "c3debug.cpp@309 : Assertion (entry_pos < MAX_ENTRY - 6) Failed in File:H:\\Games\\civctp2-test-agg\\ctp2_code\\ui\\interface\\",
+      1
+    ]
+  ],
+  "unexpected_asserts": [],
+  "missing_players": [],
+  "visual_diff_px": 641,
+  "stalled": false,
+  "exited_early": false,
+  "player_cities": {
+    "0": [
+      "Burgundians",
+      "Crystal",
+      "Darkstone",
+      "Ostrogoths",
+      "Vandals",
+      "Visigoths",
+      "Yssindra"
+    ],
+    "1": [
+      "Eudoria"
+    ],
+    "2": [
+      "Bogmoor",
+      "Briarpass",
+      "Deepwood",
+      "Ferndale",
+      "Glenwatch",
+      "Harvestmoor",
+      "Ironbark",
+      "Mossvale",
+      "Roothold",
+      "Rushwater",
+      "Stonecircle"
+    ],
+    "3": [
+      "Alzur",
+      "Arcane",
+      "Arcanus",
+      "Cloudspire",
+      "Crystal",
+      "Ethereal",
+      "Glimmergate",
+      "Myrror",
+      "Stormreach",
+      "Tempest",
+      "Voidwatch",
+      "Windspire",
+      "Yssindra"
+    ],
+    "4": [
+      "Ashbury",
+      "Bonewatch",
+      "Coldveil",
+      "Deathknell",
+      "Duskwall",
+      "Dustfall",
+      "Grimhold",
+      "Nighthold",
+      "Pale",
+      "Shadowmere",
+      "Soulgate",
+      "Tombgate",
+      "Wraithport"
+    ],
+    "5": [
+      "Ashguard",
+      "Blazewatch",
+      "Cinder",
+      "Cinderfield",
+      "Darkstone",
+      "Embermoor",
+      "Flamewall",
+      "Hellrock"
+    ]
+  },
+  "player_city_turns": {
+    "0": 747,
+    "1": 606,
+    "2": 2976,
+    "3": 3842,
+    "4": 4503,
+    "5": 2163
+  },
+  "end_cities": {
+    "0": [
+      "Burgundians",
+      "Crystal",
+      "Darkstone",
+      "Ostrogoths",
+      "Vandals",
+      "Yssindra"
+    ],
+    "1": [
+      "Eudoria"
+    ],
+    "2": [
+      "Deepwood",
+      "Ferndale",
+      "Glenwatch",
+      "Harvestmoor",
+      "Ironbark",
+      "Mossvale",
+      "Roothold",
+      "Rushwater",
+      "Stonecircle"
+    ],
+    "3": [
+      "Alzur",
+      "Arcane",
+      "Arcanus",
+      "Cloudspire",
+      "Ethereal",
+      "Glimmergate",
+      "Myrror",
+      "Stormreach",
+      "Tempest",
+      "Voidwatch",
+      "Windspire"
+    ],
+    "4": [
+      "Ashbury",
+      "Deathknell",
+      "Duskwall",
+      "Dustfall",
+      "Grimhold",
+      "Nighthold",
+      "Pale",
+      "Shadowmere",
+      "Soulgate",
+      "Tombgate",
+      "Wraithport"
+    ],
+    "5": [
+      "Ashguard",
+      "Blazewatch",
+      "Cinder",
+      "Cinderfield",
+      "Darkstone",
+      "Embermoor",
+      "Flamewall",
+      "Hellrock"
+    ]
+  },
+  "city_snapshots": {
+    "25": {
+      "1": 1,
+      "2": 4,
+      "3": 3,
+      "4": 4,
+      "5": 1
+    },
+    "50": {
+      "1": 1,
+      "2": 4,
+      "3": 7,
+      "4": 8,
+      "5": 3
+    },
+    "75": {
+      "0": 2,
+      "1": 1,
+      "2": 7,
+      "3": 10,
+      "4": 11,
+      "5": 5
+    },
+    "80": {
+      "0": 2,
+      "1": 1,
+      "2": 8,
+      "3": 11,
+      "4": 11,
+      "5": 5
+    },
+    "100": {
+      "0": 4,
+      "1": 1,
+      "2": 8,
+      "3": 11,
+      "4": 11,
+      "5": 8
+    }
+  },
+  "unit_builds": [
+    [
+      "Peasants",
+      61
+    ],
+    [
+      "Zombies",
+      56
+    ],
+    [
+      "Swordsmen",
+      31
+    ],
+    [
+      "Apprentice",
+      28
+    ],
+    [
+      "Hell Hounds",
+      27
+    ],
+    [
+      "Treant",
+      22
+    ],
+    [
+      "Catapult",
+      9
+    ],
+    [
+      "Galley",
+      2
+    ],
+    [
+      "Spearmen",
+      1
+    ]
+  ],
+  "passed": true
+}

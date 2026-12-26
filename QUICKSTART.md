@@ -72,7 +72,7 @@ Press **`j`** (or click the Spellbook button on the HUD) to open **MAGIC STATUS*
 ## 6. Asymmetrical Wizard Spheres
 - **Life, Nature, Sorcery, Chaos:** Each has access to its primary sphere plus compatible secondary schools (`3` schools total, `18` sphere advances).
 - **Death:** Locked to **Death + Chaos** (`2` schools, `12` advances) with a **Death Pact**:
-  - **Barovia Pact:** Superstitious Barbarians (except Werewolves) have a **~65% chance to stand down** rather than raid Death (no invisible city-capture forcefield). Slaying a Barbarian harvests **`+15` Mana** (*Sacrificial Tribute*) but triggers **"Bad Juju"**, breaking the truce for **`25` turns** (or **permanently after `3` sacrifices**). The **Dark Queen** remains non-hostile.
+  - **Barovia Pact:** While the pact is active, superstitious Barbarian armies (without Werewolves) have a **45% chance to stand down at each eligible attack or battle check**. If both checks occur independently during the same attack, the combined chance is approximately **70%**. City capture remains possible. Slaying a Barbarian harvests **`+15` Mana** (*Sacrificial Tribute*, subject to the Mana cap) but triggers **"Bad Juju"**, breaking the pact for **`25` turns** (**permanently after `3` sacrifices**). The **Dark Queen** remains non-hostile.
   - Temporary **Vampire** (`6` turns) and **Death Knight** (`5` turns) summons defect to Barbarians when their pact expires.
   - Undead units regenerate in cities/territory and earn Veteran promotions.
 

@@ -1,0 +1,307 @@
+{
+  "label": "civ_nature_r2",
+  "civ": "nature",
+  "run_id": 2,
+  "turns_advanced": 200,
+  "target_turns": 200,
+  "log_bytes": 139077668,
+  "begin_turn_city_lines": 46171,
+  "magic_slic_events": 2,
+  "crashed": false,
+  "p1_defeated": false,
+  "slic_errors": 0,
+  "plane_goods": {
+    "p0": {
+      "mana": 1,
+      "crystal": 2,
+      "mithril": 2,
+      "adamant": 1
+    },
+    "p1": {
+      "mana": 69,
+      "crystal": 30,
+      "mithril": 27,
+      "adamant": 22
+    }
+  },
+  "plane_goods_ok": true,
+  "asserts_distinct": 6,
+  "asserts_total": 3050,
+  "asserts_top": [
+    [
+      "c3debug.cpp@309 : Assertion (strategy.HasFlankerUnitList()) Failed in File:H:\\Games\\civctp2-test-agg\\ctp2_code\\ai\\CityMa",
+      2401
+    ],
+    [
+      "c3debug.cpp@309 : Assertion (insert_ok) Failed in File:H:\\Games\\civctp2-test-agg\\ctp2_code\\ai\\CityManagement\\Governor.cp",
+      293
+    ],
+    [
+      "c3debug.cpp@309 : Assertion (g_theUnitDB->Get(best_unit_type)->HasCargoData()) Failed in File:H:\\Games\\civctp2-test-agg\\",
+      285
+    ],
+    [
+      "c3debug.cpp@309 : Assertion (cheapindex >= 0) Failed in File:H:\\Games\\civctp2-test-agg\\ctp2_code\\gs\\gameobj\\Player.cpp, ",
+      51
+    ],
+    [
+      "c3debug.cpp@309 : Assertion (nodes_opened < cutoff) Failed in File:H:\\Games\\civctp2-test-agg\\ctp2_code\\robot\\pathing\\Ast",
+      19
+    ],
+    [
+      "c3debug.cpp@309 : Assertion (entry_pos < MAX_ENTRY - 6) Failed in File:H:\\Games\\civctp2-test-agg\\ctp2_code\\ui\\interface\\",
+      1
+    ]
+  ],
+  "unexpected_asserts": [],
+  "missing_players": [],
+  "visual_diff_px": 315191,
+  "stalled": false,
+  "exited_early": false,
+  "player_cities": {
+    "0": [
+      "Glimmergate",
+      "Ostrogoths",
+      "Vandals",
+      "Visigoths"
+    ],
+    "1": [
+      "Stonecircle"
+    ],
+    "2": [
+      "Alzur",
+      "Arcane",
+      "Arcanus",
+      "Cloudspire",
+      "Crystal",
+      "Ethereal",
+      "Glimmergate",
+      "Myrror",
+      "Stormreach",
+      "Tempest",
+      "Voidwatch",
+      "Windspire",
+      "Yssindra"
+    ],
+    "3": [
+      "Ashbury",
+      "Bonewatch",
+      "Coldveil",
+      "Darkrest",
+      "Deathknell",
+      "Duskwall",
+      "Dustfall",
+      "Grimhold",
+      "Nighthold",
+      "Pale",
+      "Shadowmere",
+      "Soulgate",
+      "Tombgate",
+      "Wraithport"
+    ],
+    "4": [
+      "Ashguard",
+      "Ashhold",
+      "Blazewatch",
+      "Cinder",
+      "Cinderfield",
+      "Darkstone",
+      "Embermoor",
+      "Flamewall",
+      "Hellrock",
+      "Infernwall",
+      "Ragegate",
+      "Scorchport"
+    ],
+    "5": [
+      "Crystal",
+      "Dawn",
+      "Eudoria",
+      "Golden",
+      "Leafwarden",
+      "Lightborn",
+      "Meadowgate",
+      "Silvermere",
+      "Sunrise",
+      "Sylvan",
+      "Thornhaven",
+      "Verdant"
+    ]
+  },
+  "player_city_turns": {
+    "0": 1000,
+    "1": 1200,
+    "2": 11261,
+    "3": 11075,
+    "4": 10949,
+    "5": 10686
+  },
+  "end_cities": {
+    "0": [
+      "Glimmergate",
+      "Ostrogoths",
+      "Vandals",
+      "Visigoths"
+    ],
+    "1": [
+      "Stonecircle"
+    ],
+    "2": [
+      "Alzur",
+      "Arcane",
+      "Cloudspire",
+      "Crystal",
+      "Ethereal",
+      "Myrror",
+      "Stormreach",
+      "Tempest",
+      "Voidwatch",
+      "Windspire",
+      "Yssindra"
+    ],
+    "3": [
+      "Ashbury",
+      "Bonewatch",
+      "Darkrest",
+      "Deathknell",
+      "Duskwall",
+      "Grimhold",
+      "Nighthold",
+      "Pale",
+      "Shadowmere",
+      "Soulgate",
+      "Wraithport"
+    ],
+    "4": [
+      "Ashguard",
+      "Ashhold",
+      "Blazewatch",
+      "Cinder",
+      "Cinderfield",
+      "Darkstone",
+      "Embermoor",
+      "Flamewall",
+      "Hellrock",
+      "Infernwall",
+      "Ragegate"
+    ],
+    "5": [
+      "Crystal",
+      "Dawn",
+      "Eudoria",
+      "Golden",
+      "Leafwarden",
+      "Lightborn",
+      "Meadowgate",
+      "Silvermere",
+      "Sunrise",
+      "Sylvan",
+      "Thornhaven",
+      "Verdant"
+    ]
+  },
+  "city_snapshots": {
+    "25": {
+      "1": 1,
+      "2": 3,
+      "3": 4,
+      "4": 3,
+      "5": 3
+    },
+    "50": {
+      "1": 1,
+      "2": 7,
+      "3": 9,
+      "4": 9,
+      "5": 5
+    },
+    "75": {
+      "1": 1,
+      "2": 12,
+      "3": 11,
+      "4": 11,
+      "5": 8
+    },
+    "80": {
+      "1": 1,
+      "2": 12,
+      "3": 11,
+      "4": 11,
+      "5": 9
+    },
+    "100": {
+      "1": 1,
+      "2": 12,
+      "3": 11,
+      "4": 11,
+      "5": 12
+    },
+    "150": {
+      "0": 2,
+      "1": 1,
+      "2": 11,
+      "3": 11,
+      "4": 11,
+      "5": 12
+    },
+    "200": {
+      "0": 4,
+      "1": 1,
+      "2": 11,
+      "3": 11,
+      "4": 11,
+      "5": 12
+    }
+  },
+  "unit_builds": [
+    [
+      "Zombies",
+      145
+    ],
+    [
+      "Peasants",
+      110
+    ],
+    [
+      "Apprentice",
+      106
+    ],
+    [
+      "Crusader",
+      100
+    ],
+    [
+      "Hell Hounds",
+      63
+    ],
+    [
+      "Minotaur Warrior",
+      48
+    ],
+    [
+      "Knights",
+      46
+    ],
+    [
+      "Caravan",
+      6
+    ],
+    [
+      "Swordsmen",
+      6
+    ],
+    [
+      "Galley",
+      3
+    ],
+    [
+      "Spearmen",
+      1
+    ],
+    [
+      "Dwarf Warrior",
+      1
+    ]
+  ],
+  "passed": true
+}

@@ -147,6 +147,44 @@ NO_HOOK = False
 
 INJECT_FILE = r"H:\mom_inject.txt"
 INJECT_MSG = 0x8000 + 100          # WM_APP+100, matches k_INJECT_UITRIGGER_MSG
+INJECT_MUTEX_NAME = "Local\\MoM_UIWalk_InjectFile_Lock"
+
+
+def _send_inject(hwnd, payload: str, hold_s: float = 0.08) -> None:
+    """Serialize writes to the shared H:\\mom_inject.txt across concurrent workers.
+
+    Holds a named Windows mutex across write + PostMessage + brief drain sleep
+    so the target game's SDL_WindowsMessageHook (which only fires on queued
+    PostMessage via PeekMessageW, NOT synchronous SendMessageTimeout) finishes
+    reading H:\\mom_inject.txt before any other uiwalk/sim process overwrites it.
+    """
+    k32 = ctypes.windll.kernel32
+    k32.CreateMutexW.argtypes = [ctypes.c_void_p, ctypes.c_int, ctypes.c_wchar_p]
+    k32.CreateMutexW.restype = ctypes.c_void_p
+    k32.WaitForSingleObject.argtypes = [ctypes.c_void_p, ctypes.c_uint32]
+    k32.WaitForSingleObject.restype = ctypes.c_uint32
+    k32.ReleaseMutex.argtypes = [ctypes.c_void_p]
+    k32.ReleaseMutex.restype = ctypes.c_int
+    k32.CloseHandle.argtypes = [ctypes.c_void_p]
+    k32.CloseHandle.restype = ctypes.c_int
+
+    mutex = k32.CreateMutexW(None, 0, INJECT_MUTEX_NAME)
+    acquired = False
+    try:
+        if mutex:
+            res = k32.WaitForSingleObject(mutex, 5000)
+            # WAIT_OBJECT_0 (0) or WAIT_ABANDONED (0x80) both grant ownership
+            acquired = res in (0, 0x80)
+        with open(INJECT_FILE, "wb") as f:
+            f.write(payload.encode("utf-8"))
+        win32api.PostMessage(hwnd, INJECT_MSG, 0, 0)
+        if hold_s > 0:
+            time.sleep(hold_s)
+    finally:
+        if mutex:
+            if acquired:
+                k32.ReleaseMutex(mutex)
+            k32.CloseHandle(mutex)
 
 
 def inject_trigger(hwnd, path: str):
@@ -170,9 +208,7 @@ def inject_trigger(hwnd, path: str):
     RunUITriggers only ENQUEUES; the main loop's ProcessUITriggers drains it, so
     allow a frame or two before asserting on pixels.
     """
-    with open(INJECT_FILE, "wb") as f:
-        f.write(path.encode("utf-8"))
-    win32api.PostMessage(hwnd, INJECT_MSG, 0, 0)
+    _send_inject(hwnd, path, hold_s=0.06)
 
 
 def inject_select(hwnd, path: str, index: int):
@@ -182,9 +218,7 @@ def inject_select(hwnd, path: str, index: int):
     and aui polls GetCursorPos so PostMessage clicks never reach them (measured:
     0 of 36 grid clicks registered). Index selection avoids coordinates entirely.
     """
-    with open(INJECT_FILE, "wb") as f:
-        f.write(f"select:{path},{index}".encode("utf-8"))
-    win32api.PostMessage(hwnd, INJECT_MSG, 0, 0)
+    _send_inject(hwnd, f"select:{path},{index}", hold_s=0.15)
 
 
 def inject_press(hwnd, path: str):
@@ -197,9 +231,7 @@ def inject_press(hwnd, path: str):
     aui_Button::InjectPress() on it. Works off-screen and never touches the real
     cursor. Example path: InitPlayWindow.NewGameButton
     """
-    with open(INJECT_FILE, "wb") as f:
-        f.write(("press:" + path).encode("utf-8"))
-    win32api.PostMessage(hwnd, INJECT_MSG, 0, 0)
+    _send_inject(hwnd, "press:" + path, hold_s=0.15)
 
 
 def preflight_exe(marker: str):
@@ -919,7 +951,7 @@ class Game:
         than watched for.
         """
         RUNS.mkdir(parents=True, exist_ok=True)
-        path = RUNS / "engine_stdout.log"
+        path = RUNS / f"engine_stdout_{os.getpid()}.log"
         self._log_fh = open(path, "wb")
         return self._log_fh
 

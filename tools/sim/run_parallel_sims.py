@@ -1,4 +1,13 @@
-"""Checkpointed multi-pass headless ctp2-log.exe simulation runner using isolated UIWALK_INSTALL_ROOT trees."""
+"""Checkpointed multi-pass headless ctp2-log.exe simulation runner using isolated UIWALK_INSTALL_ROOT trees.
+
+Simulation statistics are derived from engine logs via run_sim.py: unit builds represent
+queue attempts, magic events represent matching log lines (inconclusive on live casts),
+and city-turn totals represent city-analysis observations. End-city counts use the final
+six observed turn indices, peak-city counts represent distinct city-name tokens encountered,
+and survived means at least one city-name token in the ending observation window. Treat
+these metrics as comparative indicators rather than exact concurrent ownership, completed
+production, spell-casting frequency, or human-player victory rates.
+"""
 import argparse
 import json
 import os
@@ -165,7 +174,7 @@ def aggregate_balance_summary(out_dir: Path, civs: list[str], use_run_ids: bool)
     # Cross-run AI sphere balance (mapping slot P2..P5 to actual sphere, excluding idle P1 human slot)
     ai_sphere_balance = {}
     for sphere in CIVS:
-        end_counts, peak_counts = [], []
+        end_counts, peak_counts, t100_counts, t200_counts = [], [], [], []
         for r in records:
             rciv = r.get('civ')
             if rciv not in CIVS:
@@ -175,15 +184,27 @@ def aggregate_balance_summary(out_dir: Path, civs: list[str], use_run_ids: bool)
                 ps = str(ai_slots.index(sphere) + 2)
                 end_counts.append(len(r.get('end_cities', {}).get(ps, [])))
                 peak_counts.append(len(r.get('player_cities', {}).get(ps, [])))
+                snaps = r.get('city_snapshots', {})
+                t100_val = snaps.get('100', {}).get(ps)
+                if t100_val is not None:
+                    t100_counts.append(int(t100_val))
+                t200_val = snaps.get('200', {}).get(ps)
+                if t200_val is not None:
+                    t200_counts.append(int(t200_val))
         if end_counts:
             survived = sum(1 for c in end_counts if c > 0)
-            ai_sphere_balance[sphere] = {
+            entry = {
                 'ai_games': len(end_counts),
                 'survived': survived,
                 'wiped': len(end_counts) - survived,
                 'end_cities': _stats(end_counts),
                 'peak_cities': _stats(peak_counts),
             }
+            if t100_counts:
+                entry['t100_cities'] = _stats(t100_counts)
+            if t200_counts:
+                entry['t200_cities'] = _stats(t200_counts)
+            ai_sphere_balance[sphere] = entry
 
     summary = {
         'overall': {
@@ -209,7 +230,7 @@ def aggregate_balance_summary(out_dir: Path, civs: list[str], use_run_ids: bool)
         cr = [r for r in records if r.get('civ') == civ]
         if not cr:
             continue
-        latest = max(cr, key=lambda r: int(r.get('run_id') or 0))
+        latest = max(cr, key=lambda r: (int(r.get('target_turns') or 0), int(r.get('run_id') or 0)))
         (RESULTS_DIR / f'civ_{civ}.json').write_text(json.dumps(latest, indent=2), encoding='utf-8')
         top_summary[f'civ_{civ}'] = latest
     top_summary_path.write_text(json.dumps(top_summary, indent=2), encoding='utf-8')
@@ -233,14 +254,21 @@ def aggregate_balance_summary(out_dir: Path, civs: list[str], use_run_ids: bool)
         for sphere, b in ai_sphere_balance.items():
             ec = b['end_cities']
             pk = b['peak_cities']
+            extra = ''
+            if 't100_cities' in b:
+                t1 = b['t100_cities']
+                extra += f' t100={t1["mean"]:.2f}({t1["min"]}-{t1["max"]})'
+            if 't200_cities' in b:
+                t2 = b['t200_cities']
+                extra += f' t200={t2["mean"]:.2f}({t2["min"]}-{t2["max"]})'
             print(
                 f'  {sphere:8s} games={b["ai_games"]} surv={b["survived"]}/{b["ai_games"]} wiped={b["wiped"]} '
-                f'end={ec["mean"]:.2f}({ec["min"]}-{ec["max"]}) peak={pk["mean"]:.2f}({pk["min"]}-{pk["max"]})'
+                f'end={ec["mean"]:.2f}({ec["min"]}-{ec["max"]}) peak={pk["mean"]:.2f}({pk["min"]}-{pk["max"]}){extra}'
             )
     return summary
 
 
-def _launch_task(run_id: int, civ: str, args: argparse.Namespace, out_dir: Path, use_run_ids: bool) -> dict:
+def _launch_task(run_id: int, civ: str, target_turns: int, args: argparse.Namespace, out_dir: Path, use_run_ids: bool) -> dict:
     tree = prepare_tree(civ)
     env = os.environ.copy()
     env['UIWALK_INSTALL_ROOT'] = str(tree)
@@ -249,9 +277,9 @@ def _launch_task(run_id: int, civ: str, args: argparse.Namespace, out_dir: Path,
     log_out = tree / (f'runner_r{run_id}.stdout.log' if use_run_ids else 'runner.stdout.log')
     f = open(log_out, 'w', encoding='utf-8')
     cmd = [
-        sys.executable, str(SIM_DIR / 'run_sim.py'),
+        sys.executable, '-u', str(SIM_DIR / 'run_sim.py'),
         '--civ', civ,
-        '--turns', str(args.turns),
+        '--turns', str(target_turns),
         '--max-wait', str(args.max_wait),
         '--out-dir', str(out_dir),
     ]
@@ -261,6 +289,7 @@ def _launch_task(run_id: int, civ: str, args: argparse.Namespace, out_dir: Path,
     return {
         'run_id': run_id,
         'civ': civ,
+        'target_turns': target_turns,
         'proc': p,
         'log_file': f,
         'tree': tree,
@@ -272,23 +301,30 @@ def main() -> int:
     ap = argparse.ArgumentParser(description='Checkpointed multi-pass MoM civ sim runner')
     ap.add_argument('--civs', nargs='+', default=CIVS, choices=CIVS)
     ap.add_argument('--turns', type=int, default=200)
+    ap.add_argument('--turn-schedule', nargs='+', type=int, default=None, help='Per-pass turn targets (e.g. 200 200 100); overrides --runs and --turns')
     ap.add_argument('--max-wait', type=int, default=600)
     ap.add_argument('--runs', type=int, default=1)
     ap.add_argument('--concurrency', type=int, default=2)
     ap.add_argument('--stagger', type=float, default=20.0)
+    ap.add_argument('--retries', type=int, default=2, help='Auto-requeue transient startup failures before counting as failed')
     ap.add_argument('--out-dir', type=str, default=None)
     ap.add_argument('--resume', action='store_true')
     ap.add_argument('--fail-fast', action='store_true')
     args = ap.parse_args()
 
-    out_dir = Path(args.out_dir) if args.out_dir else (RESULTS_DIR / 'sweep_200t' if args.runs > 1 else RESULTS_DIR)
+    turn_schedule = list(args.turn_schedule) if args.turn_schedule else [args.turns] * args.runs
+    num_runs = len(turn_schedule)
+    run_turns = {idx + 1: t for idx, t in enumerate(turn_schedule)}
+
+    out_dir = Path(args.out_dir) if args.out_dir else (RESULTS_DIR / 'sweep_200t' if num_runs > 1 else RESULTS_DIR)
     out_dir.mkdir(parents=True, exist_ok=True)
-    use_run_ids = args.runs > 1 or bool(args.out_dir and 'sweep' in str(out_dir).lower()) or args.resume
+    use_run_ids = num_runs > 1 or bool(args.out_dir and 'sweep' in str(out_dir).lower()) or args.resume
 
     # Build full worklist pass-by-pass, skipping passing checkpoints when --resume is set
     all_tasks = []
     skipped = 0
-    for run_id in range(1, args.runs + 1):
+    for run_id in range(1, num_runs + 1):
+        target_t = run_turns[run_id]
         for civ in args.civs:
             if use_run_ids:
                 ckpt = out_dir / f'civ_{civ}_r{run_id}.json'
@@ -296,7 +332,7 @@ def main() -> int:
                     try:
                         data = json.loads(ckpt.read_text(encoding='utf-8'))
                         if data.get('passed') is True and (
-                            int(data.get('turns_advanced', 0)) >= args.turns or bool(data.get('p1_defeated'))
+                            int(data.get('turns_advanced', 0)) >= target_t or bool(data.get('p1_defeated'))
                         ):
                             skipped += 1
                             continue
@@ -305,8 +341,8 @@ def main() -> int:
             all_tasks.append((run_id, civ))
 
     print(
-        f'Sweep plan: runs={args.runs} civs={args.civs} turns={args.turns} '
-        f'concurrency={args.concurrency} stagger={args.stagger}s '
+        f'Sweep plan: runs={num_runs} civs={args.civs} schedule={turn_schedule} '
+        f'concurrency={args.concurrency} stagger={args.stagger}s retries={args.retries} '
         f'pending={len(all_tasks)} skipped={skipped} out_dir={out_dir}',
         flush=True,
     )
@@ -316,8 +352,9 @@ def main() -> int:
     max_workers = max(1, args.concurrency)
     queue: list[tuple[int, str]] = list(all_tasks)
     active: list[dict] = []
+    attempts: dict[tuple[int, str], int] = {}
     last_launch_ts: float = 0.0
-    run_elapsed_s: list[float] = []
+    sec_per_turn_s: list[float] = []
     passes_aggregated: set[int] = set()
     fail_fast_triggered = False
 
@@ -329,33 +366,72 @@ def main() -> int:
                 continue
             item['log_file'].close()
             dt = time.monotonic() - item['started_at']
-            run_elapsed_s.append(dt)
             run_id = item['run_id']
             civ = item['civ']
+            target_t = item['target_turns']
             tree = item['tree']
             ckpt = out_dir / (f'civ_{civ}_r{run_id}.json' if use_run_ids else f'civ_{civ}.json')
             ok = False
-            if rc == 0 and ckpt.exists():
+            ckpt_data = None
+            if ckpt.exists():
                 try:
-                    ok = bool(json.loads(ckpt.read_text(encoding='utf-8')).get('passed'))
+                    ckpt_data = json.loads(ckpt.read_text(encoding='utf-8'))
+                    if rc == 0:
+                        ok = bool(ckpt_data.get('passed'))
                 except Exception:
-                    ok = False
-            if not ok:
-                rc_all = rc if rc != 0 else 1
+                    ckpt_data = None
             active.remove(item)
 
-            mean_run = statistics.mean(run_elapsed_s)
+            if ok:
+                sec_per_turn_s.append(dt / max(1, target_t))
+            else:
+                is_transient = (
+                    ckpt_data is None
+                    or (
+                        not ckpt_data.get('crashed')
+                        and int(ckpt_data.get('slic_errors', 0)) == 0
+                        and not ckpt_data.get('unexpected_asserts')
+                        and (
+                            int(ckpt_data.get('turns_advanced', 0)) < 10
+                            or ckpt_data.get('missing_players') == [1]
+                        )
+                    )
+                )
+                key = (run_id, civ)
+                used = attempts.get(key, 0)
+                if is_transient and used < max(0, args.retries) and not fail_fast_triggered:
+                    attempts[key] = used + 1
+                    queue.append(key)
+                    print(
+                        f'Retrying transient startup failure r{run_id} {civ} ({target_t}t) '
+                        f'(attempt {attempts[key]}/{args.retries}, rc={rc}, elapsed={dt:.1f}s) | '
+                        f'active={len(active)} queued={len(queue)}',
+                        flush=True,
+                    )
+                    continue
+                rc_all = rc if rc != 0 else 1
+
+            mean_spt = statistics.mean(sec_per_turn_s) if sec_per_turn_s else (dt / max(1, target_t))
             now = time.monotonic()
-            rem_active = sum(max(0.0, mean_run - (now - a['started_at'])) for a in active)
-            eta_s = (rem_active + len(queue) * mean_run) / max_workers
+            rem_active = sum(max(0.0, a['target_turns'] * mean_spt - (now - a['started_at'])) for a in active)
+            rem_queued = sum(run_turns[r] * mean_spt for r, _ in queue)
+            eta_s = (rem_active + rem_queued) / max_workers
             print(
-                f'Finished r{run_id} {civ} rc={rc} ok={ok} elapsed={dt:.1f}s | '
+                f'Finished r{run_id} {civ} ({target_t}t) rc={rc} ok={ok} elapsed={dt:.1f}s | '
                 f'active={len(active)} queued={len(queue)} (~{eta_s / 60.0:.1f} min ETA) '
                 f'log={tree / "ctp2_program" / "ctp" / "logs" / "civ3log000.txt"}',
                 flush=True,
             )
 
-            if not ok and args.fail_fast and not fail_fast_triggered:
+            is_critical_defect = bool(
+                ckpt_data
+                and (
+                    ckpt_data.get('crashed')
+                    or int(ckpt_data.get('slic_errors', 0)) > 0
+                    or bool(ckpt_data.get('unexpected_asserts'))
+                )
+            )
+            if not ok and is_critical_defect and args.fail_fast and not fail_fast_triggered:
                 fail_fast_triggered = True
                 queue.clear()
                 print(
@@ -381,11 +457,12 @@ def main() -> int:
             if qi is None:
                 break
             run_id, civ = queue.pop(qi)
-            item = _launch_task(run_id, civ, args, out_dir, use_run_ids)
+            target_t = run_turns[run_id]
+            item = _launch_task(run_id, civ, target_t, args, out_dir, use_run_ids)
             active.append(item)
             last_launch_ts = time.monotonic()
             print(
-                f'Launched r{run_id} {civ} pid={item["proc"].pid} slots={len(active)}/{max_workers} tree={item["tree"]}',
+                f'Launched r{run_id} {civ} ({target_t}t) pid={item["proc"].pid} slots={len(active)}/{max_workers} tree={item["tree"]}',
                 flush=True,
             )
 

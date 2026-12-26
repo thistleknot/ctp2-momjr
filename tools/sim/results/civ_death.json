@@ -1,40 +1,48 @@
 {
-  "label": "civ_death_r1",
+  "label": "civ_death_r2",
   "civ": "death",
-  "run_id": 1,
-  "turns_advanced": 80,
-  "target_turns": 80,
-  "log_bytes": 40919127,
-  "begin_turn_city_lines": 8545,
+  "run_id": 2,
+  "turns_advanced": 200,
+  "target_turns": 200,
+  "log_bytes": 129777920,
+  "begin_turn_city_lines": 40241,
   "magic_slic_events": 2,
   "crashed": false,
   "p1_defeated": false,
   "slic_errors": 0,
   "plane_goods": {
     "p0": {
-      "mana": 8,
-      "crystal": 2,
-      "mithril": 2,
+      "mana": 2,
+      "crystal": 1,
+      "mithril": 1,
       "adamant": 2
     },
     "p1": {
-      "mana": 51,
-      "crystal": 32,
-      "mithril": 19,
-      "adamant": 20
+      "mana": 48,
+      "crystal": 41,
+      "mithril": 26,
+      "adamant": 16
     }
   },
   "plane_goods_ok": true,
-  "asserts_distinct": 3,
-  "asserts_total": 966,
+  "asserts_distinct": 5,
+  "asserts_total": 4131,
   "asserts_top": [
     [
       "c3debug.cpp@309 : Assertion (strategy.HasFlankerUnitList()) Failed in File:H:\\Games\\civctp2-test-agg\\ctp2_code\\ai\\CityMa",
-      961
+      2412
+    ],
+    [
+      "c3debug.cpp@309 : Assertion (insert_ok) Failed in File:H:\\Games\\civctp2-test-agg\\ctp2_code\\ai\\CityManagement\\Governor.cp",
+      1685
+    ],
+    [
+      "c3debug.cpp@309 : Assertion (g_theUnitDB->Get(best_unit_type)->HasCargoData()) Failed in File:H:\\Games\\civctp2-test-agg\\",
+      27
     ],
     [
       "c3debug.cpp@309 : Assertion (cheapindex >= 0) Failed in File:H:\\Games\\civctp2-test-agg\\ctp2_code\\gs\\gameobj\\Player.cpp, ",
-      4
+      6
     ],
     [
       "c3debug.cpp@309 : Assertion (entry_pos < MAX_ENTRY - 6) Failed in File:H:\\Games\\civctp2-test-agg\\ctp2_code\\ui\\interface\\",
@@ -43,12 +51,16 @@
   ],
   "unexpected_asserts": [],
   "missing_players": [],
-  "visual_diff_px": 314948,
+  "visual_diff_px": 3263,
   "stalled": false,
   "exited_early": false,
   "player_cities": {
     "0": [
-      "Sunrise"
+      "Burgundians",
+      "Ostrogoths",
+      "Vandals",
+      "Visigoths",
+      "Yssindra"
     ],
     "1": [
       "Duskwall"
@@ -58,23 +70,34 @@
       "Briarpass",
       "Deepwood",
       "Ferndale",
+      "Glenwatch",
+      "Harvestmoor",
+      "Ironbark",
       "Mossvale",
+      "Roothold",
       "Rushwater",
-      "Stonecircle"
+      "Stonecircle",
+      "Thornwood"
     ],
     "3": [
       "Alzur",
       "Arcane",
+      "Arcanus",
       "Cloudspire",
       "Crystal",
+      "Ethereal",
+      "Glimmergate",
       "Myrror",
+      "Prismhaven",
       "Stormreach",
       "Tempest",
+      "Voidwatch",
       "Windspire",
       "Yssindra"
     ],
     "4": [
       "Ashguard",
+      "Ashhold",
       "Blazewatch",
       "Cinder",
       "Cinderfield",
@@ -82,32 +105,35 @@
       "Embermoor",
       "Flamewall",
       "Hellrock",
+      "Ragegate",
       "Scorchport"
     ],
     "5": [
       "Crystal",
       "Dawn",
       "Eudoria",
-      "Golden",
       "Leafwarden",
       "Meadowgate",
       "Silvermere",
       "Sunrise",
       "Thornhaven",
-      "Verdant"
+      "Verdant",
+      "Visigoths",
+      "Yssindra"
     ]
   },
   "player_city_turns": {
-    "0": 1,
-    "1": 480,
-    "2": 1811,
-    "3": 2021,
-    "4": 1825,
-    "5": 2407
+    "0": 1225,
+    "1": 1205,
+    "2": 9956,
+    "3": 10470,
+    "4": 10342,
+    "5": 7043
   },
   "end_cities": {
     "0": [
-      "Sunrise"
+      "Burgundians",
+      "Ostrogoths"
     ],
     "1": [
       "Duskwall"
@@ -117,100 +143,143 @@
       "Briarpass",
       "Deepwood",
       "Ferndale",
+      "Glenwatch",
+      "Harvestmoor",
       "Mossvale",
+      "Roothold",
       "Rushwater",
-      "Stonecircle"
+      "Stonecircle",
+      "Thornwood"
     ],
     "3": [
       "Alzur",
       "Arcane",
+      "Arcanus",
       "Cloudspire",
+      "Crystal",
+      "Ethereal",
       "Myrror",
+      "Prismhaven",
       "Stormreach",
       "Tempest",
-      "Windspire",
-      "Yssindra"
+      "Windspire"
     ],
     "4": [
       "Ashguard",
+      "Ashhold",
+      "Blazewatch",
       "Cinder",
       "Cinderfield",
       "Darkstone",
       "Embermoor",
       "Flamewall",
       "Hellrock",
+      "Ragegate",
       "Scorchport"
     ],
     "5": [
       "Crystal",
       "Dawn",
       "Eudoria",
-      "Golden",
       "Leafwarden",
       "Meadowgate",
       "Silvermere",
       "Sunrise",
       "Thornhaven",
-      "Verdant"
+      "Verdant",
+      "Visigoths",
+      "Yssindra"
     ]
   },
   "city_snapshots": {
     "25": {
       "1": 1,
-      "2": 3,
-      "3": 4,
+      "2": 2,
+      "3": 3,
       "4": 3,
-      "5": 4
+      "5": 1
     },
     "50": {
       "1": 1,
-      "2": 4,
+      "2": 6,
       "3": 6,
-      "4": 4,
-      "5": 5
+      "4": 5,
+      "5": 2
     },
     "75": {
       "1": 1,
-      "2": 6,
-      "3": 7,
-      "4": 7,
-      "5": 10
+      "2": 9,
+      "3": 10,
+      "4": 11,
+      "5": 4
     },
     "80": {
       "1": 1,
-      "2": 7,
-      "3": 8,
-      "4": 7,
-      "5": 10
+      "2": 9,
+      "3": 10,
+      "4": 11,
+      "5": 4
+    },
+    "100": {
+      "0": 1,
+      "1": 1,
+      "2": 10,
+      "3": 11,
+      "4": 11,
+      "5": 5
+    },
+    "150": {
+      "0": 2,
+      "1": 1,
+      "2": 11,
+      "3": 11,
+      "4": 11,
+      "5": 11
+    },
+    "200": {
+      "0": 2,
+      "1": 1,
+      "2": 11,
+      "3": 11,
+      "4": 11,
+      "5": 11
     }
   },
   "unit_builds": [
     [
-      "Peasants",
-      46
-    ],
-    [
       "Crusader",
-      23
-    ],
-    [
-      "Hell Hounds",
-      19
-    ],
-    [
-      "Apprentice",
-      16
+      84
     ],
     [
       "Treant",
-      12
+      70
+    ],
+    [
+      "Peasants",
+      66
+    ],
+    [
+      "Hell Hounds",
+      64
+    ],
+    [
+      "Swordsmen",
+      36
+    ],
+    [
+      "Apprentice",
+      19
+    ],
+    [
+      "Caravan",
+      2
     ],
     [
       "Spearmen",
       1
     ],
     [
-      "Minotaur Warrior",
+      "Dwarf Warrior",
       1
     ]
   ],

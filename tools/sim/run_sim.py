@@ -1,3 +1,16 @@
+"""Headless ctp2-log.exe simulation runner and engine-log parser.
+
+Metric definitions (comparative log indicators, not exact engine state):
+- unit_builds: logged unit queue attempts (emitted before InsertTail).
+- magic_slic_events: log lines matching MomMsgSpellbook/MomSpellCast/MomMagic/MomAbyss
+  (does not distinguish initialization messages from executed spells).
+- player_city_turns: matching MapAnalysis::BeginTurn city-analysis observations.
+- end_cities: union of city-name tokens observed across the final six logged turn indices.
+- player_cities (peak): distinct city-name tokens encountered throughout the run
+  (whitespace-delimited first token; not guaranteed simultaneous ownership).
+- city_snapshots: latest observation within three turns preceding or including each checkpoint.
+- p1_defeated: city-capture or death notification marker detected.
+"""
 import argparse
 import json
 import os
@@ -26,8 +39,45 @@ def _total_log_size() -> int:
     return sum(p.stat().st_size for p in _log_files() if p.exists())
 
 
-def _read_all_logs() -> str:
-    return ''.join(p.read_text(encoding='latin-1', errors='replace') for p in _log_files() if p.exists())
+class _LogTailScanner:
+    """Incrementally scan rotated civ3log*.txt files without re-reading the full log."""
+
+    def __init__(self) -> None:
+        self.offsets: dict[Path, int] = {}
+        self.remainders: dict[Path, str] = {}
+        self.begin_turn_count: int = 0
+        self.p1_defeated: bool = False
+
+    def poll(self) -> tuple[int, bool]:
+        for lf in _log_files():
+            if not lf.exists():
+                continue
+            off = self.offsets.get(lf, 0)
+            try:
+                size = lf.stat().st_size
+                if size <= off:
+                    continue
+                with lf.open('rb') as fh:
+                    fh.seek(off)
+                    chunk = fh.read()
+                    new_off = fh.tell()
+            except OSError:
+                continue
+            if not chunk:
+                continue
+            self.offsets[lf] = new_off
+            text = self.remainders.get(lf, '') + chunk.decode('latin-1', errors='replace')
+            lines = text.splitlines(keepends=True)
+            tail = ''
+            if lines and not lines[-1].endswith(('\n', '\r')):
+                tail = lines.pop()
+            self.remainders[lf] = tail
+            for line in lines:
+                if 'Player[1]::BeginTurn: running' in line:
+                    self.begin_turn_count += 1
+                if P1_DEFEAT_RE.search(line):
+                    self.p1_defeated = True
+        return max(0, self.begin_turn_count - 1), self.p1_defeated
 
 CIV_INDEX = {
     'life': 1,
@@ -98,11 +148,14 @@ def start_new_game_for_civ(game: uiwalk.Game, inp: uiwalk.PostInput, civ: str) -
         {'do': 'press', 'path': 'ScenarioWindow.LoadButton'},
         {'do': 'wait_stable', 'ms': 15000},
         {'do': 'press', 'path': 'SPNewGameWindow.StartButton'},
-        {'do': 'wait', 'ms': 12000},
+        {'do': 'wait', 'ms': 15000},
         {'do': 'wait_stable', 'ms': 45000},
-        # Found starting city & queue initial unit so Turn 1 has no blocking empty-queue prompt
+        # Found starting city & queue initial unit so Turn 1 has no blocking empty-queue prompt.
+        # Second idempotent 'b' guards against heavy CPU load during 5-wide launches.
         {'do': 'key', 'keys': 'b'},
-        {'do': 'wait_stable', 'ms': 8000},
+        {'do': 'wait', 'ms': 1500},
+        {'do': 'key', 'keys': 'b'},
+        {'do': 'wait_stable', 'ms': 6000},
         {'do': 'select', 'path': 'BuildEditorWindow.ItemsBox.UnitsList', 'index': 0},
         {'do': 'press', 'path': 'BuildEditorWindow.ItemsBox.AddButton'},
         {'do': 'wait', 'ms': 400},
@@ -220,6 +273,7 @@ def main():
         last_size = _total_log_size()
         turns_seen = 0
         sweep_idx = 0
+        tail_scanner = _LogTailScanner()
         while time.time() - start < max_wait_s:
             if game.proc.poll() is not None:
                 print(f'EXIT_EARLY rc={game.proc.returncode}')
@@ -236,12 +290,11 @@ def main():
             cur_size = _total_log_size()
             if cur_size != last_size:
                 last_size = cur_size
-                txt_now = _read_all_logs()
-                new_turns = max(0, txt_now.count('Player[1]::BeginTurn: running') - 1)
+                new_turns, defeated_now = tail_scanner.poll()
                 if new_turns > turns_seen:
                     turns_seen = new_turns
                     last_turn_time = time.time()
-                if civ and P1_DEFEAT_RE.search(txt_now):
+                if civ and defeated_now:
                     p1_defeated = True
                     print(f'P1_DEFEATED_STOP at turn {turns_seen}/{rnd_count} in {time.time()-start:.1f}s')
                     break
@@ -268,11 +321,11 @@ def main():
         if orig_profile is not None:
             USERPROFILE_PATH.write_text(orig_profile, encoding='latin-1')
 
-    if not _log_files():
+    log_files = _log_files()
+    if not log_files:
         print('NO_LOG_FILE')
         return 1
 
-    text = _read_all_logs()
     asserts = Counter()
     slic_errs = []
     unit_builds = Counter()
@@ -282,25 +335,48 @@ def main():
     cur_turn = 0
     end_turn_cities = defaultdict(set)
     turn_events = 0
-    for line in text.splitlines():
-        if 'Player[1]::BeginTurn: running' in line:
-            cur_turn += 1
-        if 'Assert' in line or 'ASSERT' in line:
-            m = re.search(r'([A-Za-z0-9_.]+\.cpp[@:]\s*\d+.*)', line)
-            asserts[m.group(1)[:120] if m else line.strip()[:120]] += 1
-        if any(k in line.lower() for k in ['slic error', 'not found in string', 'syntax error', 'different types', 'not a member']):
-            slic_errs.append(line.strip())
-        um = re.search(r'is buildig a unit:\s*(.+)', line)
-        if um:
-            unit_builds[um.group(1).strip()] += 1
-        m = re.search(r'MapAnalysis::BeginTurn: player (\d+) city ([^\s]+)', line)
-        if m:
-            p = int(m.group(1))
-            cname = m.group(2)
-            player_cities[p].add(cname)
-            player_city_turns[p] += 1
-            cities_by_turn[cur_turn][p].add(cname)
-            turn_events += 1
+    log_bytes = 0
+    begin_turn_total = 0
+    magic_events = 0
+    plane_goods = None
+    saw_p1_defeat = False
+    for lf in log_files:
+        if not lf.exists():
+            continue
+        with lf.open('r', encoding='latin-1', errors='replace') as fh:
+            for line in fh:
+                log_bytes += len(line)
+                if 'Player[1]::BeginTurn: running' in line:
+                    cur_turn += 1
+                    begin_turn_total += 1
+                if 'Assert' in line or 'ASSERT' in line:
+                    m = re.search(r'([A-Za-z0-9_.]+\.cpp[@:]\s*\d+.*)', line)
+                    asserts[m.group(1)[:120] if m else line.strip()[:120]] += 1
+                if any(k in line.lower() for k in ['slic error', 'not found in string', 'syntax error', 'different types', 'not a member']):
+                    slic_errs.append(line.strip())
+                if any(k in line for k in ('MomMsgSpellbook', 'MomSpellCast', 'MomMagic', 'MomAbyss')):
+                    magic_events += 1
+                if plane_goods is None:
+                    pg_m = PLANE_GOODS_RE.search(line)
+                    if pg_m:
+                        vals = [int(v) for v in pg_m.groups()]
+                        plane_goods = {
+                            'p0': {'mana': vals[0], 'crystal': vals[1], 'mithril': vals[2], 'adamant': vals[3]},
+                            'p1': {'mana': vals[4], 'crystal': vals[5], 'mithril': vals[6], 'adamant': vals[7]},
+                        }
+                if not saw_p1_defeat and (P1_DEFEAT_RE.search(line) or P1_DEAD_MARKER in line):
+                    saw_p1_defeat = True
+                um = re.search(r'is buildig a unit:\s*(.+)', line)
+                if um:
+                    unit_builds[um.group(1).strip()] += 1
+                m = re.search(r'MapAnalysis::BeginTurn: player (\d+) city ([^\s]+)', line)
+                if m:
+                    p = int(m.group(1))
+                    cname = m.group(2)
+                    player_cities[p].add(cname)
+                    player_city_turns[p] += 1
+                    cities_by_turn[cur_turn][p].add(cname)
+                    turn_events += 1
 
     city_snapshots = {}
     for cp in (25, 50, 75, 80, 100, 150, 200):
@@ -316,18 +392,10 @@ def main():
                 for p, cset in pmap.items():
                     end_turn_cities[p].update(cset)
 
-    if civ and (P1_DEFEAT_RE.search(text) or P1_DEAD_MARKER in text):
+    if civ and saw_p1_defeat:
         p1_defeated = True
 
     crashed = (LOG_DIR / 'crash.txt').exists()
-    plane_goods = None
-    pg_m = PLANE_GOODS_RE.search(text)
-    if pg_m:
-        vals = [int(v) for v in pg_m.groups()]
-        plane_goods = {
-            'p0': {'mana': vals[0], 'crystal': vals[1], 'mithril': vals[2], 'adamant': vals[3]},
-            'p1': {'mana': vals[4], 'crystal': vals[5], 'mithril': vals[6], 'adamant': vals[7]},
-        }
     plane_goods_ok = (
         bool(plane_goods)
         and plane_goods['p1']['mana'] > plane_goods['p0']['mana']
@@ -341,9 +409,8 @@ def main():
         if not any(pat in msg for pat in KNOWN_DEFERRED_ASSERTS)
     ]
 
-    turns_advanced = max(0, text.count('Player[1]::BeginTurn: running') - 1)
-    magic_events = sum(1 for ln in text.splitlines() if any(k in ln for k in ('MomMsgSpellbook', 'MomSpellCast', 'MomMagic', 'MomAbyss')))
-    print(f'LOG_BYTES={len(text)} TURNS_ADVANCED={turns_advanced} BEGIN_TURN_CITY_LINES={turn_events} MAGIC_SLIC_EVENTS={magic_events}')
+    turns_advanced = max(0, begin_turn_total - 1)
+    print(f'LOG_BYTES={log_bytes} TURNS_ADVANCED={turns_advanced} BEGIN_TURN_CITY_LINES={turn_events} MAGIC_SLIC_EVENTS={magic_events}')
     print(f'CRASHED={crashed} SLIC_ERRORS={len(slic_errs)} PLANE_GOODS_OK={plane_goods_ok}')
     if plane_goods:
         print(f'PLANE_GOODS={plane_goods}')
@@ -394,7 +461,7 @@ def main():
         'run_id': run_id,
         'turns_advanced': turns_advanced,
         'target_turns': rnd_count,
-        'log_bytes': len(text),
+        'log_bytes': log_bytes,
         'begin_turn_city_lines': turn_events,
         'magic_slic_events': magic_events,
         'crashed': crashed,
