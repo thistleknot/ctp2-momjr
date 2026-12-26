@@ -1,0 +1,400 @@
+{
+  "overall": {
+    "passed": 14,
+    "total": 15,
+    "slic_errors": 0,
+    "crashes": 0,
+    "p1_defeated": 0,
+    "unexpected_asserts": 0,
+    "plane_goods_ok": 15
+  },
+  "per_civ": {
+    "life": {
+      "runs": 3,
+      "passed": 2,
+      "slic_errors": 0,
+      "crashes": 0,
+      "unexpected_asserts": 0,
+      "plane_goods_ok": 3,
+      "turns": {
+        "mean": 50.33,
+        "min": 50,
+        "max": 51
+      },
+      "end_city_counts": {
+        "P1": {
+          "mean": 1,
+          "min": 1,
+          "max": 1
+        },
+        "P2": {
+          "mean": 8.67,
+          "min": 8,
+          "max": 9
+        },
+        "P3": {
+          "mean": 5.67,
+          "min": 3,
+          "max": 8
+        },
+        "P4": {
+          "mean": 6.67,
+          "min": 6,
+          "max": 8
+        },
+        "P5": {
+          "mean": 4,
+          "min": 3,
+          "max": 5
+        }
+      },
+      "plane_goods": {
+        "mana": {
+          "p0_mean": 4.67,
+          "p1_mean": 81.67,
+          "ratio": 17.5
+        },
+        "crystal": {
+          "p0_mean": 3.67,
+          "p1_mean": 32.33,
+          "ratio": 8.82
+        },
+        "mithril": {
+          "p0_mean": 2,
+          "p1_mean": 21,
+          "ratio": 10.5
+        },
+        "adamant": {
+          "p0_mean": 3,
+          "p1_mean": 24.67,
+          "ratio": 8.22
+        }
+      }
+    },
+    "nature": {
+      "runs": 3,
+      "passed": 3,
+      "slic_errors": 0,
+      "crashes": 0,
+      "unexpected_asserts": 0,
+      "plane_goods_ok": 3,
+      "turns": {
+        "mean": 50,
+        "min": 50,
+        "max": 50
+      },
+      "end_city_counts": {
+        "P1": {
+          "mean": 1,
+          "min": 1,
+          "max": 1
+        },
+        "P2": {
+          "mean": 7,
+          "min": 6,
+          "max": 8
+        },
+        "P3": {
+          "mean": 9.33,
+          "min": 8,
+          "max": 12
+        },
+        "P4": {
+          "mean": 6.67,
+          "min": 5,
+          "max": 9
+        },
+        "P5": {
+          "mean": 3.67,
+          "min": 3,
+          "max": 5
+        }
+      },
+      "plane_goods": {
+        "mana": {
+          "p0_mean": 3.33,
+          "p1_mean": 78.67,
+          "ratio": 23.6
+        },
+        "crystal": {
+          "p0_mean": 2,
+          "p1_mean": 30.67,
+          "ratio": 15.33
+        },
+        "mithril": {
+          "p0_mean": 0.67,
+          "p1_mean": 17.67,
+          "ratio": 26.5
+        },
+        "adamant": {
+          "p0_mean": 2.67,
+          "p1_mean": 20.67,
+          "ratio": 7.75
+        }
+      }
+    },
+    "sorcery": {
+      "runs": 3,
+      "passed": 3,
+      "slic_errors": 0,
+      "crashes": 0,
+      "unexpected_asserts": 0,
+      "plane_goods_ok": 3,
+      "turns": {
+        "mean": 50,
+        "min": 50,
+        "max": 50
+      },
+      "end_city_counts": {
+        "P1": {
+          "mean": 1,
+          "min": 1,
+          "max": 1
+        },
+        "P2": {
+          "mean": 8,
+          "min": 6,
+          "max": 10
+        },
+        "P3": {
+          "mean": 8,
+          "min": 6,
+          "max": 11
+        },
+        "P4": {
+          "mean": 7.67,
+          "min": 7,
+          "max": 9
+        },
+        "P5": {
+          "mean": 6.33,
+          "min": 5,
+          "max": 7
+        }
+      },
+      "plane_goods": {
+        "mana": {
+          "p0_mean": 3.67,
+          "p1_mean": 71.33,
+          "ratio": 19.45
+        },
+        "crystal": {
+          "p0_mean": 4,
+          "p1_mean": 37.33,
+          "ratio": 9.33
+        },
+        "mithril": {
+          "p0_mean": 1.67,
+          "p1_mean": 20.33,
+          "ratio": 12.2
+        },
+        "adamant": {
+          "p0_mean": 1,
+          "p1_mean": 17.33,
+          "ratio": 17.33
+        }
+      }
+    },
+    "death": {
+      "runs": 3,
+      "passed": 3,
+      "slic_errors": 0,
+      "crashes": 0,
+      "unexpected_asserts": 0,
+      "plane_goods_ok": 3,
+      "turns": {
+        "mean": 50.33,
+        "min": 50,
+        "max": 51
+      },
+      "end_city_counts": {
+        "P1": {
+          "mean": 1,
+          "min": 1,
+          "max": 1
+        },
+        "P2": {
+          "mean": 6.33,
+          "min": 5,
+          "max": 7
+        },
+        "P3": {
+          "mean": 6.67,
+          "min": 4,
+          "max": 8
+        },
+        "P4": {
+          "mean": 6.67,
+          "min": 5,
+          "max": 8
+        },
+        "P5": {
+          "mean": 6,
+          "min": 5,
+          "max": 8
+        }
+      },
+      "plane_goods": {
+        "mana": {
+          "p0_mean": 7.33,
+          "p1_mean": 76.33,
+          "ratio": 10.41
+        },
+        "crystal": {
+          "p0_mean": 2.33,
+          "p1_mean": 32,
+          "ratio": 13.71
+        },
+        "mithril": {
+          "p0_mean": 2.33,
+          "p1_mean": 19.67,
+          "ratio": 8.43
+        },
+        "adamant": {
+          "p0_mean": 3.33,
+          "p1_mean": 29.33,
+          "ratio": 8.8
+        }
+      }
+    },
+    "chaos": {
+      "runs": 3,
+      "passed": 3,
+      "slic_errors": 0,
+      "crashes": 0,
+      "unexpected_asserts": 0,
+      "plane_goods_ok": 3,
+      "turns": {
+        "mean": 50,
+        "min": 50,
+        "max": 50
+      },
+      "end_city_counts": {
+        "P1": {
+          "mean": 1,
+          "min": 1,
+          "max": 1
+        },
+        "P2": {
+          "mean": 8.33,
+          "min": 7,
+          "max": 10
+        },
+        "P3": {
+          "mean": 7,
+          "min": 7,
+          "max": 7
+        },
+        "P4": {
+          "mean": 8,
+          "min": 4,
+          "max": 11
+        },
+        "P5": {
+          "mean": 3.33,
+          "min": 2,
+          "max": 5
+        }
+      },
+      "plane_goods": {
+        "mana": {
+          "p0_mean": 4.67,
+          "p1_mean": 72.33,
+          "ratio": 15.5
+        },
+        "crystal": {
+          "p0_mean": 3,
+          "p1_mean": 30.33,
+          "ratio": 10.11
+        },
+        "mithril": {
+          "p0_mean": 1,
+          "p1_mean": 23.33,
+          "ratio": 23.33
+        },
+        "adamant": {
+          "p0_mean": 2.67,
+          "p1_mean": 18.33,
+          "ratio": 6.88
+        }
+      }
+    }
+  },
+  "ai_sphere_balance": {
+    "life": {
+      "ai_games": 12,
+      "survived": 12,
+      "wiped": 0,
+      "end_cities": {
+        "mean": 4.83,
+        "min": 2,
+        "max": 8
+      },
+      "peak_cities": {
+        "mean": 5.33,
+        "min": 3,
+        "max": 8
+      }
+    },
+    "nature": {
+      "ai_games": 12,
+      "survived": 12,
+      "wiped": 0,
+      "end_cities": {
+        "mean": 7.83,
+        "min": 5,
+        "max": 10
+      },
+      "peak_cities": {
+        "mean": 8.75,
+        "min": 5,
+        "max": 11
+      }
+    },
+    "sorcery": {
+      "ai_games": 12,
+      "survived": 12,
+      "wiped": 0,
+      "end_cities": {
+        "mean": 6.58,
+        "min": 3,
+        "max": 8
+      },
+      "peak_cities": {
+        "mean": 6.67,
+        "min": 3,
+        "max": 8
+      }
+    },
+    "death": {
+      "ai_games": 12,
+      "survived": 12,
+      "wiped": 0,
+      "end_cities": {
+        "mean": 8,
+        "min": 4,
+        "max": 12
+      },
+      "peak_cities": {
+        "mean": 8.42,
+        "min": 4,
+        "max": 12
+      }
+    },
+    "chaos": {
+      "ai_games": 12,
+      "survived": 12,
+      "wiped": 0,
+      "end_cities": {
+        "mean": 6.25,
+        "min": 3,
+        "max": 9
+      },
+      "peak_cities": {
+        "mean": 6.5,
+        "min": 3,
+        "max": 9
+      }
+    }
+  }
+}

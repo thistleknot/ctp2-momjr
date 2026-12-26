@@ -4,49 +4,49 @@
   "run_id": 2,
   "turns_advanced": 200,
   "target_turns": 200,
-  "log_bytes": 139077668,
-  "begin_turn_city_lines": 46171,
+  "log_bytes": 126159560,
+  "begin_turn_city_lines": 42267,
   "magic_slic_events": 2,
   "crashed": false,
   "p1_defeated": false,
   "slic_errors": 0,
   "plane_goods": {
     "p0": {
-      "mana": 1,
-      "crystal": 2,
+      "mana": 4,
+      "crystal": 5,
       "mithril": 2,
-      "adamant": 1
+      "adamant": 3
     },
     "p1": {
-      "mana": 69,
-      "crystal": 30,
-      "mithril": 27,
-      "adamant": 22
+      "mana": 77,
+      "crystal": 37,
+      "mithril": 28,
+      "adamant": 21
     }
   },
   "plane_goods_ok": true,
   "asserts_distinct": 6,
-  "asserts_total": 3050,
+  "asserts_total": 5462,
   "asserts_top": [
+    [
+      "c3debug.cpp@309 : Assertion (insert_ok) Failed in File:H:\\Games\\civctp2-test-agg\\ctp2_code\\ai\\CityManagement\\Governor.cp",
+      2820
+    ],
     [
       "c3debug.cpp@309 : Assertion (strategy.HasFlankerUnitList()) Failed in File:H:\\Games\\civctp2-test-agg\\ctp2_code\\ai\\CityMa",
       2401
     ],
     [
-      "c3debug.cpp@309 : Assertion (insert_ok) Failed in File:H:\\Games\\civctp2-test-agg\\ctp2_code\\ai\\CityManagement\\Governor.cp",
-      293
-    ],
-    [
       "c3debug.cpp@309 : Assertion (g_theUnitDB->Get(best_unit_type)->HasCargoData()) Failed in File:H:\\Games\\civctp2-test-agg\\",
-      285
-    ],
-    [
-      "c3debug.cpp@309 : Assertion (cheapindex >= 0) Failed in File:H:\\Games\\civctp2-test-agg\\ctp2_code\\gs\\gameobj\\Player.cpp, ",
-      51
+      193
     ],
     [
       "c3debug.cpp@309 : Assertion (nodes_opened < cutoff) Failed in File:H:\\Games\\civctp2-test-agg\\ctp2_code\\robot\\pathing\\Ast",
-      19
+      45
+    ],
+    [
+      "c3debug.cpp@309 : Assertion (cheapindex >= 0) Failed in File:H:\\Games\\civctp2-test-agg\\ctp2_code\\gs\\gameobj\\Player.cpp, ",
+      2
     ],
     [
       "c3debug.cpp@309 : Assertion (entry_pos < MAX_ENTRY - 6) Failed in File:H:\\Games\\civctp2-test-agg\\ctp2_code\\ui\\interface\\",
@@ -55,12 +55,15 @@
   ],
   "unexpected_asserts": [],
   "missing_players": [],
-  "visual_diff_px": 315191,
+  "visual_diff_px": 315594,
   "stalled": false,
   "exited_early": false,
   "player_cities": {
     "0": [
-      "Glimmergate",
+      "Ashguard",
+      "Burgundians",
+      "Golden",
+      "Langobards",
       "Ostrogoths",
       "Vandals",
       "Visigoths"
@@ -71,11 +74,9 @@
     "2": [
       "Alzur",
       "Arcane",
-      "Arcanus",
       "Cloudspire",
       "Crystal",
       "Ethereal",
-      "Glimmergate",
       "Myrror",
       "Stormreach",
       "Tempest",
@@ -90,7 +91,9 @@
       "Darkrest",
       "Deathknell",
       "Duskwall",
+      "Duskwall1",
       "Dustfall",
+      "Gravemoor",
       "Grimhold",
       "Nighthold",
       "Pale",
@@ -104,41 +107,48 @@
       "Ashhold",
       "Blazewatch",
       "Cinder",
+      "Cinderfall",
       "Cinderfield",
       "Darkstone",
       "Embermoor",
       "Flamewall",
       "Hellrock",
       "Infernwall",
+      "Magmawatch",
       "Ragegate",
+      "Ruingate",
       "Scorchport"
     ],
     "5": [
       "Crystal",
       "Dawn",
+      "Dawnstead",
       "Eudoria",
       "Golden",
       "Leafwarden",
       "Lightborn",
       "Meadowgate",
+      "Serenwall",
       "Silvermere",
       "Sunrise",
       "Sylvan",
       "Thornhaven",
-      "Verdant"
+      "Verdant",
+      "Voidwatch"
     ]
   },
   "player_city_turns": {
-    "0": 1000,
+    "0": 3542,
     "1": 1200,
-    "2": 11261,
-    "3": 11075,
-    "4": 10949,
-    "5": 10686
+    "2": 10750,
+    "3": 10799,
+    "4": 8287,
+    "5": 7689
   },
   "end_cities": {
     "0": [
-      "Glimmergate",
+      "Burgundians",
+      "Langobards",
       "Ostrogoths",
       "Vandals",
       "Visigoths"
@@ -161,20 +171,19 @@
     ],
     "3": [
       "Ashbury",
-      "Bonewatch",
+      "Coldveil",
       "Darkrest",
       "Deathknell",
       "Duskwall",
+      "Duskwall1",
+      "Dustfall",
       "Grimhold",
       "Nighthold",
-      "Pale",
       "Shadowmere",
-      "Soulgate",
-      "Wraithport"
+      "Soulgate"
     ],
     "4": [
       "Ashguard",
-      "Ashhold",
       "Blazewatch",
       "Cinder",
       "Cinderfield",
@@ -182,20 +191,20 @@
       "Embermoor",
       "Flamewall",
       "Hellrock",
-      "Infernwall",
-      "Ragegate"
+      "Magmawatch",
+      "Ruingate",
+      "Scorchport"
     ],
     "5": [
       "Crystal",
       "Dawn",
+      "Dawnstead",
       "Eudoria",
-      "Golden",
       "Leafwarden",
       "Lightborn",
-      "Meadowgate",
+      "Serenwall",
       "Silvermere",
       "Sunrise",
-      "Sylvan",
       "Thornhaven",
       "Verdant"
     ]
@@ -203,103 +212,94 @@
   "city_snapshots": {
     "25": {
       "1": 1,
-      "2": 3,
+      "2": 4,
       "3": 4,
-      "4": 3,
-      "5": 3
+      "4": 2,
+      "5": 1
     },
     "50": {
       "1": 1,
       "2": 7,
-      "3": 9,
-      "4": 9,
-      "5": 5
+      "3": 8,
+      "4": 4,
+      "5": 3
     },
     "75": {
+      "0": 1,
       "1": 1,
-      "2": 12,
+      "2": 11,
       "3": 11,
-      "4": 11,
-      "5": 8
+      "4": 6,
+      "5": 5
     },
     "80": {
-      "1": 1,
-      "2": 12,
-      "3": 11,
-      "4": 11,
-      "5": 9
-    },
-    "100": {
-      "1": 1,
-      "2": 12,
-      "3": 11,
-      "4": 11,
-      "5": 12
-    },
-    "150": {
       "0": 2,
       "1": 1,
       "2": 11,
       "3": 11,
-      "4": 11,
-      "5": 12
+      "4": 6,
+      "5": 5
     },
-    "200": {
+    "100": {
       "0": 4,
+      "1": 1,
+      "2": 11,
+      "3": 10,
+      "4": 8,
+      "5": 8
+    },
+    "150": {
+      "0": 5,
       "1": 1,
       "2": 11,
       "3": 11,
       "4": 11,
-      "5": 12
+      "5": 11
+    },
+    "200": {
+      "0": 5,
+      "1": 1,
+      "2": 11,
+      "3": 11,
+      "4": 11,
+      "5": 11
     }
   },
   "unit_builds": [
     [
-      "Zombies",
-      145
-    ],
-    [
-      "Peasants",
-      110
-    ],
-    [
-      "Apprentice",
-      106
+      "Orc",
+      114
     ],
     [
       "Crusader",
-      100
+      92
     ],
     [
-      "Hell Hounds",
-      63
+      "Peasants",
+      83
     ],
     [
-      "Minotaur Warrior",
-      48
-    ],
-    [
-      "Knights",
-      46
-    ],
-    [
-      "Caravan",
-      6
+      "Catapult",
+      71
     ],
     [
       "Swordsmen",
-      6
+      68
+    ],
+    [
+      "Apprentice",
+      38
     ],
     [
       "Galley",
-      3
+      2
+    ],
+    [
+      "Caravan",
+      2
     ],
     [
       "Spearmen",
-      1
-    ],
-    [
-      "Dwarf Warrior",
       1
     ]
   ],

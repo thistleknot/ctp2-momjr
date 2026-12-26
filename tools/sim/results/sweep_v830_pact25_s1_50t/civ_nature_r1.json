@@ -1,0 +1,172 @@
+{
+  "label": "civ_nature_r1",
+  "civ": "nature",
+  "run_id": 1,
+  "turns_advanced": 46,
+  "target_turns": 50,
+  "log_bytes": 20817833,
+  "begin_turn_city_lines": 3417,
+  "magic_slic_events": 2,
+  "crashed": false,
+  "p1_defeated": true,
+  "slic_errors": 0,
+  "plane_goods": {
+    "p0": {
+      "mana": 8,
+      "crystal": 4,
+      "mithril": 2,
+      "adamant": 3
+    },
+    "p1": {
+      "mana": 65,
+      "crystal": 31,
+      "mithril": 11,
+      "adamant": 19
+    }
+  },
+  "plane_goods_ok": true,
+  "asserts_distinct": 4,
+  "asserts_total": 592,
+  "asserts_top": [
+    [
+      "c3debug.cpp@309 : Assertion (strategy.HasFlankerUnitList()) Failed in File:H:\\Games\\civctp2-test-agg\\ctp2_code\\ai\\CityMa",
+      555
+    ],
+    [
+      "c3debug.cpp@309 : Assertion (insert_ok) Failed in File:H:\\Games\\civctp2-test-agg\\ctp2_code\\ai\\CityManagement\\Governor.cp",
+      35
+    ],
+    [
+      "c3debug.cpp@309 : Assertion (entry_pos < MAX_ENTRY - 6) Failed in File:H:\\Games\\civctp2-test-agg\\ctp2_code\\ui\\interface\\",
+      1
+    ],
+    [
+      "c3debug.cpp@309 : Assertion (cheapindex >= 0) Failed in File:H:\\Games\\civctp2-test-agg\\ctp2_code\\gs\\gameobj\\Player.cpp, ",
+      1
+    ]
+  ],
+  "unexpected_asserts": [],
+  "missing_players": [],
+  "visual_diff_px": 485773,
+  "stalled": false,
+  "exited_early": false,
+  "player_cities": {
+    "1": [
+      "Stonecircle"
+    ],
+    "2": [
+      "Alzur",
+      "Arcane",
+      "Cloudspire",
+      "Stormreach"
+    ],
+    "3": [
+      "Ashbury",
+      "Deathknell",
+      "Duskwall",
+      "Grimhold",
+      "Nighthold",
+      "Soulgate",
+      "Tombgate"
+    ],
+    "4": [
+      "Ashguard",
+      "Blazewatch",
+      "Cinder",
+      "Cinderfield",
+      "Darkstone",
+      "Embermoor",
+      "Flamewall",
+      "Hellrock"
+    ],
+    "5": [
+      "Eudoria",
+      "Silvermere",
+      "Verdant"
+    ]
+  },
+  "player_city_turns": {
+    "1": 277,
+    "2": 612,
+    "3": 995,
+    "4": 1046,
+    "5": 487
+  },
+  "end_cities": {
+    "1": [
+      "Stonecircle"
+    ],
+    "2": [
+      "Alzur",
+      "Arcane",
+      "Cloudspire",
+      "Stormreach"
+    ],
+    "3": [
+      "Ashbury",
+      "Deathknell",
+      "Duskwall",
+      "Grimhold",
+      "Nighthold",
+      "Soulgate",
+      "Tombgate"
+    ],
+    "4": [
+      "Ashguard",
+      "Blazewatch",
+      "Cinder",
+      "Cinderfield",
+      "Darkstone",
+      "Embermoor",
+      "Flamewall",
+      "Hellrock"
+    ],
+    "5": [
+      "Eudoria",
+      "Silvermere"
+    ]
+  },
+  "city_snapshots": {
+    "25": {
+      "1": 1,
+      "2": 2,
+      "3": 4,
+      "4": 4,
+      "5": 2
+    },
+    "50": {
+      "1": 1,
+      "2": 4,
+      "3": 7,
+      "4": 8,
+      "5": 2
+    }
+  },
+  "unit_builds": [
+    [
+      "Peasants",
+      31
+    ],
+    [
+      "Swordsmen",
+      16
+    ],
+    [
+      "Orc",
+      13
+    ],
+    [
+      "Crusader",
+      7
+    ],
+    [
+      "Apprentice",
+      6
+    ],
+    [
+      "Spearmen",
+      1
+    ]
+  ],
+  "passed": false
+}

@@ -387,8 +387,9 @@ int_f MomSummonRoll(int_t p)
             if (roll < 24) { return UnitDB(UNIT_WEREWOLF); }
             if (roll < 28) { return UnitDB(UNIT_DARK_QUEEN); }
             if (roll < 32) { return UnitDB(UNIT_EFREET); }
-            if (roll < 36) { return UnitDB(UNIT_TROLL); }
-            if (roll < 48) { return UnitDB(UNIT_DROW); }
+            if (roll < 36) { return UnitDB(UNIT_DJINN); }
+            if (roll < 40) { return UnitDB(UNIT_TROLL); }
+            if (roll < 52) { return UnitDB(UNIT_DROW); }
             if (roll < 100) { return UnitDB(UNIT_HYDRA); }
         }
         if (r == 4) {
@@ -400,7 +401,8 @@ int_f MomSummonRoll(int_t p)
             if (roll < 32) { return UnitDB(UNIT_WEREWOLF); }
             if (roll < 37) { return UnitDB(UNIT_DARK_QUEEN); }
             if (roll < 42) { return UnitDB(UNIT_EFREET); }
-            if (roll < 48) { return UnitDB(UNIT_TROLL); }
+            if (roll < 48) { return UnitDB(UNIT_DJINN); }
+            if (roll < 54) { return UnitDB(UNIT_TROLL); }
             if (roll < 100) { return UnitDB(UNIT_DROW); }
         }
         if (r == 3) {

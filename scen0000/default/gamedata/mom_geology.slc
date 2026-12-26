@@ -1,0 +1,310 @@
+//=============================================================================
+// mom_geology.slc - Between-Ages Geological & Planar Upheaval Resource Events
+//=============================================================================
+// Dwarf Fortress-style geological events that trigger between global Ages
+// (Ages 2..10, polled via GetPlayerAge(p) once per round) and push new
+// strategic and magical deposits up onto empty land tiles (plane 0, Arcanus).
+//
+// GUARANTEES:
+//   - Never removes or overwrites existing goods (strict HasGood(loc) < 0 gate).
+//   - Bounded O(1) random sampling (160 probes max per upheaval; no full-map scan).
+//   - Never plants on water, cities, or TERRAIN_DEAD (0 Resources in terrain.txt).
+//   - Uses exact 1-indexed Resources slot order verified in terrain.txt + gl_str.txt.
+//   - Call depth <= 1 (BeginTurn calls flat helper MomGeoRunUpheaval).
+//   - PURE ASCII ONLY.
+//
+// ENGINE LIMITATION (verified in World.h:149 & WrlEnv.cpp:309):
+//   MakeLocation(loc, x, y) and PlantSpecificGood(loc, 1..4) write m_map[x][y]
+//   (plane 0, Arcanus). Abyss (plane 1) tiles cannot receive goods from SLIC
+//   without a z-aware engine builtin.
+//=============================================================================
+
+int_t MomGeoInitDone;
+int_t MomGeoLastAge;
+int_t MomGeoLastRound;
+int_t MomGeoEventCount;
+
+// Display scalars interpolated into scen_str.txt MOM_MSG_GEO_* strings
+int_t MomGeoLastAgeDisp;
+int_t MomGeoLastTypeDisp;
+int_t MomGeoLastPlacedDisp;
+int_t MomGeoMetalsDisp;
+int_t MomGeoCrystalsDisp;
+int_t MomGeoOrganicDisp;
+
+//-----------------------------------------------------------------------------
+// Flat helper: sample up to 160 random Arcanus land tiles and plant themed
+// deposits matching evType (1=Quake, 2=CooledMantle, 3=LeyLine, 4=Seepage).
+// Returns total deposits planted (0..target). Never overwrites existing goods.
+//-----------------------------------------------------------------------------
+int_f MomGeoRunUpheaval(int_t newAge, int_t evType)
+{
+    int_t mapW;
+    int_t mapH;
+    int_t target;
+    int_t tries;
+    int_t placed;
+    int_t metals;
+    int_t crystals;
+    int_t organics;
+    int_t tx;
+    int_t ty;
+    int_t tType;
+    int_t sub;
+    int_t cat;
+    int_t roll;
+    location_t loc;
+    city_t tmpCity;
+
+    mapW = GetMapWidth();
+    mapH = GetMapHeight();
+    if (mapW <= 0 || mapH <= 0) {
+        return 0;
+    }
+
+    target = 3 + (newAge / 2) + Random(3);
+    if (target > 10) {
+        target = 10;
+    }
+
+    placed = 0;
+    metals = 0;
+    crystals = 0;
+    organics = 0;
+
+    for (tries = 0; tries < 160 && placed < target; tries = tries + 1) {
+        tx = Random(mapW);
+        ty = Random(mapH);
+        MakeLocation(loc, tx, ty);
+
+        if (!IsWater(loc) && !GetCityByLocation(loc, tmpCity) && HasGood(loc) < 0) {
+            tType = TerrainType(loc);
+            sub = 0;
+            cat = 0; // 1=metal/gem, 2=mana/crystal, 3=organic/reagent
+            roll = Random(100);
+
+            if (evType == 1) {
+                // Deep Mantle Upthrust / Earthquake: ores, gems, deep crystals
+                if (tType == 8) {
+                    // TERRAIN_MOUNTAIN: 1=Iron, 2=Mithril, 3=Adamantium, 4=Gold
+                    if (roll < 35) { sub = 1; cat = 1; }
+                    elseif (roll < 65) { sub = 2; cat = 1; }
+                    elseif (roll < 90) { sub = 3; cat = 1; }
+                    else { sub = 4; cat = 1; }
+                } elseif (tType == 19) {
+                    // TERRAIN_BROWN_MOUNTAIN: 1=Iron, 2=Mithril, 3=Adamantium, 4=Silver
+                    if (roll < 35) { sub = 1; cat = 1; }
+                    elseif (roll < 65) { sub = 2; cat = 1; }
+                    elseif (roll < 90) { sub = 3; cat = 1; }
+                    else { sub = 4; cat = 1; }
+                } elseif (tType == 9) {
+                    // TERRAIN_HILL: 3=Iron Ore, 4=Mana Crystal
+                    if (roll < 60) { sub = 3; cat = 1; }
+                    else { sub = 4; cat = 2; }
+                } elseif (tType == 21) {
+                    // TERRAIN_WHITE_MOUNTAIN: 1=Rubies, 2=Diamonds, 3=Coal, 4=Emeralds
+                    if (roll < 25) { sub = 1; cat = 1; }
+                    elseif (roll < 50) { sub = 2; cat = 1; }
+                    elseif (roll < 75) { sub = 3; cat = 1; }
+                    else { sub = 4; cat = 1; }
+                } elseif (tType == 20) {
+                    // TERRAIN_WHITE_HILL: 1=Sapphires, 2=Emeralds
+                    if (roll < 50) { sub = 1; cat = 1; }
+                    else { sub = 2; cat = 1; }
+                } elseif (tType == 18) {
+                    // TERRAIN_BROWN_HILL: 1=Copper, 4=Mana Stone
+                    if (roll < 55) { sub = 1; cat = 1; }
+                    else { sub = 4; cat = 2; }
+                }
+            } elseif (evType == 2) {
+                // Cooled Magma & Obsidian Vents: Adamantium, Mana Crystal, Sunstone, Pitch
+                if (tType == 8 || tType == 19) {
+                    if (roll < 20) { sub = 1; cat = 1; }
+                    elseif (roll < 55) { sub = 2; cat = 1; }
+                    else { sub = 3; cat = 1; }
+                } elseif (tType == 9) {
+                    if (roll < 70) { sub = 4; cat = 2; }
+                    else { sub = 3; cat = 1; }
+                } elseif (tType == 5) {
+                    // TERRAIN_DESERT: 1=Mana Stone, 2=Sunstone
+                    if (roll < 60) { sub = 1; cat = 2; }
+                    else { sub = 2; cat = 1; }
+                } elseif (tType == 18) {
+                    sub = 4;
+                    cat = 2;
+                } elseif (tType == 21) {
+                    if (roll < 50) { sub = 3; cat = 1; }
+                    elseif (roll < 75) { sub = 2; cat = 1; }
+                    else { sub = 1; cat = 1; }
+                } elseif (tType == 6 && organics < 2) {
+                    // TERRAIN_SWAMP: 1=Pitch (bitumen seeps near cooled vents)
+                    sub = 1;
+                    cat = 3;
+                }
+            } elseif (evType == 3) {
+                // Planar Ley-Line Surge: Mana Crystals, Mana Stones, Wild Mana, Wizard's Leaf
+                if (tType == 9) {
+                    sub = 4;
+                    cat = 2;
+                } elseif (tType == 5) {
+                    if (roll < 75) { sub = 1; cat = 2; }
+                    else { sub = 2; cat = 1; }
+                } elseif (tType == 18) {
+                    sub = 4;
+                    cat = 2;
+                } elseif (tType == 6 && organics < 2) {
+                    // TERRAIN_SWAMP: 3=Wild Mana, 4=Nightshade
+                    if (roll < 65) { sub = 3; cat = 2; }
+                    else { sub = 4; cat = 3; }
+                } elseif (tType == 0 && organics < 2) {
+                    // TERRAIN_FOREST: 3=Wizard's Leaf
+                    sub = 3;
+                    cat = 3;
+                } elseif (tType == 8 || tType == 19) {
+                    if (roll < 60) { sub = 2; cat = 1; }
+                    else { sub = 3; cat = 1; }
+                }
+            } else {
+                // Subsidence & Mire Seepage: Pitch, Nightshade, Wild Mana, exposed ores
+                if (tType == 6) {
+                    if (roll < 40) { sub = 1; cat = 3; }
+                    elseif (roll < 80) { sub = 4; cat = 3; }
+                    else { sub = 3; cat = 2; }
+                } elseif (tType == 0 && organics < 2) {
+                    sub = 3;
+                    cat = 3;
+                } elseif (tType == 9) {
+                    if (roll < 50) { sub = 4; cat = 2; }
+                    else { sub = 3; cat = 1; }
+                } elseif (tType == 5) {
+                    sub = 1;
+                    cat = 2;
+                } elseif (tType == 8 || tType == 19) {
+                    if (roll < 50) { sub = 1; cat = 1; }
+                    elseif (roll < 80) { sub = 2; cat = 1; }
+                    else { sub = 3; cat = 1; }
+                }
+            }
+
+            if (sub >= 1 && sub <= 4) {
+                PlantSpecificGood(loc, sub);
+                placed = placed + 1;
+                if (cat == 1) { metals = metals + 1; }
+                elseif (cat == 2) { crystals = crystals + 1; }
+                else { organics = organics + 1; }
+            }
+        }
+    }
+
+    MomGeoLastAgeDisp = newAge;
+    MomGeoLastTypeDisp = evType;
+    MomGeoLastPlacedDisp = placed;
+    MomGeoMetalsDisp = metals;
+    MomGeoCrystalsDisp = crystals;
+    MomGeoOrganicDisp = organics;
+
+    return placed;
+}
+
+//-----------------------------------------------------------------------------
+// Between-Ages Trigger: polls alive civs (1..7) once per round; fires a themed
+// random geological/planar upheaval (85% chance, never repeating last type)
+// whenever the world advances into a new Age (2..10).
+//-----------------------------------------------------------------------------
+HandleEvent(BeginTurn) 'MomGeologicalUpheavalTick' post {
+    int_t curRound;
+    int_t pi;
+    int_t pAge;
+    int_t maxAge;
+    int_t evType;
+    int_t placed;
+    int_t hp;
+
+    curRound = GetCurrentRound();
+    if (MomGeoInitDone == 1 && curRound == MomGeoLastRound) {
+        return CONTINUE;
+    }
+    MomGeoLastRound = curRound;
+
+    maxAge = 0;
+    for (pi = 1; pi <= 7; pi = pi + 1) {
+        if (IsPlayerAlive(pi)) {
+            pAge = GetPlayerAge(pi);
+            if (pAge > maxAge) {
+                maxAge = pAge;
+            }
+        }
+    }
+    if (maxAge <= 0) {
+        return CONTINUE;
+    }
+
+    if (MomGeoInitDone == 0) {
+        MomGeoInitDone = 1;
+        MomGeoLastAge = maxAge;
+        return CONTINUE;
+    }
+
+    if (maxAge <= MomGeoLastAge) {
+        return CONTINUE;
+    }
+
+    MomGeoLastAge = maxAge;
+    if (Random(100) >= 85) {
+        MomGeoLastAgeDisp = maxAge;
+        MomGeoLastTypeDisp = 0;
+        MomGeoLastPlacedDisp = 0;
+        PrintText(ID_MOM_MSG_GEO_LOG);
+        return CONTINUE;
+    }
+
+    evType = 1 + Random(4);
+    if (evType == MomGeoLastTypeDisp) {
+        evType = (evType % 4) + 1;
+    }
+
+    placed = MomGeoRunUpheaval(maxAge, evType);
+    if (placed > 0) {
+        MomGeoEventCount = MomGeoEventCount + 1;
+        PrintText(ID_MOM_MSG_GEO_LOG);
+        for (hp = 1; hp <= 7; hp = hp + 1) {
+            if (IsPlayerAlive(hp) && IsHumanPlayer(hp)) {
+                if (evType == 1) {
+                    Message(hp, 'MomMsgGeoQuake');
+                } elseif (evType == 2) {
+                    Message(hp, 'MomMsgGeoMantle');
+                } elseif (evType == 3) {
+                    Message(hp, 'MomMsgGeoLeyline');
+                } else {
+                    Message(hp, 'MomMsgGeoSeepage');
+                }
+            }
+        }
+    }
+
+    return CONTINUE;
+}
+
+messagebox 'MomMsgGeoQuake' {
+    Show();
+    Text(ID_MOM_MSG_GEO_QUAKE);
+    Button(ID_BUTTON_CLOSE) { Kill(); }
+}
+
+messagebox 'MomMsgGeoMantle' {
+    Show();
+    Text(ID_MOM_MSG_GEO_MANTLE);
+    Button(ID_BUTTON_CLOSE) { Kill(); }
+}
+
+messagebox 'MomMsgGeoLeyline' {
+    Show();
+    Text(ID_MOM_MSG_GEO_LEYLINE);
+    Button(ID_BUTTON_CLOSE) { Kill(); }
+}
+
+messagebox 'MomMsgGeoSeepage' {
+    Show();
+    Text(ID_MOM_MSG_GEO_SEEPAGE);
+    Button(ID_BUTTON_CLOSE) { Kill(); }
+}

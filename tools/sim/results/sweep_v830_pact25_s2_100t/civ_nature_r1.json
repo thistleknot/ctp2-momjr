@@ -1,0 +1,244 @@
+{
+  "label": "civ_nature_r1",
+  "civ": "nature",
+  "run_id": 1,
+  "turns_advanced": 100,
+  "target_turns": 100,
+  "log_bytes": 52142031,
+  "begin_turn_city_lines": 11251,
+  "magic_slic_events": 2,
+  "crashed": false,
+  "p1_defeated": false,
+  "slic_errors": 0,
+  "plane_goods": {
+    "p0": {
+      "mana": 2,
+      "crystal": 4,
+      "mithril": 1,
+      "adamant": 1
+    },
+    "p1": {
+      "mana": 58,
+      "crystal": 30,
+      "mithril": 26,
+      "adamant": 19
+    }
+  },
+  "plane_goods_ok": true,
+  "asserts_distinct": 4,
+  "asserts_total": 1418,
+  "asserts_top": [
+    [
+      "c3debug.cpp@309 : Assertion (strategy.HasFlankerUnitList()) Failed in File:H:\\Games\\civctp2-test-agg\\ctp2_code\\ai\\CityMa",
+      1201
+    ],
+    [
+      "c3debug.cpp@309 : Assertion (insert_ok) Failed in File:H:\\Games\\civctp2-test-agg\\ctp2_code\\ai\\CityManagement\\Governor.cp",
+      213
+    ],
+    [
+      "c3debug.cpp@309 : Assertion (cheapindex >= 0) Failed in File:H:\\Games\\civctp2-test-agg\\ctp2_code\\gs\\gameobj\\Player.cpp, ",
+      3
+    ],
+    [
+      "c3debug.cpp@309 : Assertion (entry_pos < MAX_ENTRY - 6) Failed in File:H:\\Games\\civctp2-test-agg\\ctp2_code\\ui\\interface\\",
+      1
+    ]
+  ],
+  "unexpected_asserts": [],
+  "missing_players": [],
+  "visual_diff_px": 129740,
+  "stalled": false,
+  "exited_early": false,
+  "player_cities": {
+    "0": [
+      "Cinder",
+      "Deathknell",
+      "Tombgate",
+      "Vandals",
+      "Vandals1"
+    ],
+    "1": [
+      "Stonecircle"
+    ],
+    "2": [
+      "Alzur",
+      "Arcane",
+      "Cloudspire",
+      "Crystal",
+      "Myrror",
+      "Stormreach",
+      "Tempest",
+      "Windspire",
+      "Yssindra"
+    ],
+    "3": [
+      "Ashbury",
+      "Bonewatch",
+      "Coldveil",
+      "Darkrest",
+      "Deathknell",
+      "Duskwall",
+      "Dustfall",
+      "Gravemoor",
+      "Grimhold",
+      "Nighthold",
+      "Pale",
+      "Shadowmere",
+      "Soulgate",
+      "Tombgate",
+      "Wraithport"
+    ],
+    "4": [
+      "Ashguard",
+      "Ashhold",
+      "Blazewatch",
+      "Cinder",
+      "Cinderfield",
+      "Darkstone",
+      "Embermoor",
+      "Flamewall",
+      "Hellrock",
+      "Ragegate",
+      "Scorchport"
+    ],
+    "5": [
+      "Blazewatch",
+      "Crystal",
+      "Dawn",
+      "Eudoria",
+      "Golden",
+      "Leafwarden",
+      "Meadowgate",
+      "Silvermere",
+      "Sunrise",
+      "Sylvan",
+      "Thornhaven",
+      "Verdant"
+    ]
+  },
+  "player_city_turns": {
+    "0": 245,
+    "1": 600,
+    "2": 3441,
+    "3": 2089,
+    "4": 2387,
+    "5": 2489
+  },
+  "end_cities": {
+    "1": [
+      "Stonecircle"
+    ],
+    "2": [
+      "Alzur",
+      "Arcane",
+      "Cloudspire",
+      "Crystal",
+      "Myrror",
+      "Stormreach",
+      "Tempest",
+      "Windspire",
+      "Yssindra"
+    ],
+    "3": [
+      "Coldveil",
+      "Darkrest",
+      "Duskwall",
+      "Gravemoor",
+      "Grimhold",
+      "Shadowmere",
+      "Tombgate"
+    ],
+    "4": [
+      "Ashguard",
+      "Ashhold",
+      "Cinder",
+      "Cinderfield",
+      "Darkstone",
+      "Embermoor",
+      "Flamewall",
+      "Hellrock",
+      "Ragegate",
+      "Scorchport"
+    ],
+    "5": [
+      "Blazewatch",
+      "Dawn",
+      "Eudoria",
+      "Golden",
+      "Leafwarden",
+      "Meadowgate",
+      "Silvermere",
+      "Sunrise",
+      "Sylvan",
+      "Thornhaven",
+      "Verdant"
+    ]
+  },
+  "city_snapshots": {
+    "25": {
+      "1": 1,
+      "2": 4,
+      "3": 4,
+      "4": 2,
+      "5": 1
+    },
+    "50": {
+      "0": 2,
+      "1": 1,
+      "2": 6,
+      "3": 3,
+      "4": 4,
+      "5": 4
+    },
+    "75": {
+      "0": 1,
+      "1": 1,
+      "2": 8,
+      "3": 4,
+      "4": 7,
+      "5": 6
+    },
+    "80": {
+      "1": 1,
+      "2": 8,
+      "3": 5,
+      "4": 7,
+      "5": 6
+    },
+    "100": {
+      "1": 1,
+      "2": 9,
+      "3": 7,
+      "4": 8,
+      "5": 11
+    }
+  },
+  "unit_builds": [
+    [
+      "Peasants",
+      64
+    ],
+    [
+      "Apprentice",
+      39
+    ],
+    [
+      "Orc",
+      28
+    ],
+    [
+      "Crusader",
+      22
+    ],
+    [
+      "Spearmen",
+      1
+    ],
+    [
+      "Swordsmen",
+      1
+    ]
+  ],
+  "passed": true
+}

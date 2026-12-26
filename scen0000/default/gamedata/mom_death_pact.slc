@@ -116,7 +116,7 @@ HandleEvent(BeginTurn) 'MomTempUndeadTick' post {
     }
 }
 
-// Barovia Pact: superstitious Barbarians (except Werewolves) have a reduced
+// Transylvanian Pact: superstitious nomadic Barbarians (except Werewolves) have a reduced
 // marauder chance against Death while the pact holds; Dark Queen and Death never fight.
 HandleEvent(FinishAttack) 'MomBarbNoAtkDeath' pre {
     army_t atkArmy;
@@ -183,7 +183,7 @@ HandleEvent(FinishAttack) 'MomBarbNoAtkDeath' pre {
     }
     if (atkArmy.owner == 0 && hitsDeath == 1 && hasWerewolf == 0 && deathTargetP >= 1 && deathTargetP <= 30) {
         if (MomDeathSacrifices[deathTargetP] < 3 && GetCurrentRound() >= MomDeathPactBrokenUntil[deathTargetP]) {
-            if (Random(100) < 45) {
+            if (Random(100) < 25) {
                 if (leadU.valid) { ClearOrders(leadU); }
                 return STOP;
             }
@@ -257,7 +257,7 @@ HandleEvent(Battle) 'MomBarbNoBattleDeath' pre {
     }
     if (atkArmy.owner == 0 && hitsDeath == 1 && hasWerewolf == 0 && deathTargetP >= 1 && deathTargetP <= 30) {
         if (MomDeathSacrifices[deathTargetP] < 3 && GetCurrentRound() >= MomDeathPactBrokenUntil[deathTargetP]) {
-            if (Random(100) < 45) {
+            if (Random(100) < 25) {
                 if (leadU.valid) { ClearOrders(leadU); }
                 return STOP;
             }

@@ -9,6 +9,33 @@ noise is not a change.
 
 ---
 
+## [8.3.0] — 2026-12-26 — Summon-Only Creatures, Geological Upheavals, Shared Djinn, Transylvanian Pact & IP Disclaimers
+
+**Minor.** Gameplay + SLIC + Art + Balance + Docs. Requires a NEW game for updated `Units.txt`, `UnitBuildLists.txt`, and `mom_geology.slc` scripts.
+
+### Added
+
+- **Between-Ages Geological Resource Upheavals (`mom_geology.slc`, `scenario.slc`, `scen_str.txt`):** On each new age (`2..10`), an `85%` chance triggers one of `4` rotating upheaval archetypes (*Deep Mantle Upthrust*, *Cooling of Old Magma*, *Planar Ley-Line Surge*, *Subsidence & Mire Seepage*) that probes up to `160` random Arcanus land tiles (`O(1)` bounded) and plants themed deposits strictly where `HasGood(loc) < 0` so existing resources never disappear or get overwritten.
+- **3-Stage Balance Ladder Verification (`sweep_v830_*`, `40` runs / `160` AI sphere-games, `concurrency=5`):**
+  - Stage 1 (`3×50t`, `25%` Pact): `14/15` pass (`r1 nature` idle P1 defeat at `T46`), `0` SLIC errors, `0` crashes, `0` unexpected asserts.
+  - Stage 2 (`3×100t`, `25%` Pact): **`15/15` pass**, `0` SLIC errors, `0` crashes, `0` unexpected asserts; `T100` cities clustered in `9.08–10.33` (`Death 9.42`).
+  - Stage 3 (`2×200t`, `25%` Pact): **`10/10` finished** (`9/10` harness ok; `1` non-fatal vanilla `Gold.cpp:180` assert on `civ_life_r2` at `200/200`), `0` SLIC errors, `0` crashes, `40/40` AI survival; `T200` spread **`0.89` cities** (`Death 10.40`, `Chaos 10.67`, `Nature 11.00`, `Life 11.20`, `Sorcery 11.29`), **`0` non-mortal summons** built in city queues, `Catapult` `5.3%`.
+- **Trademark & Non-Affiliation Disclaimers (`README.md`, `inspirations.md`):** Added explicit non-affiliation notices citing third-party titles purely as inspirations, and clarified the **5-Ring Highlander collection endgame** (no single wizard casting *Spell of Mastery*).
+
+### Changed
+
+- **29 Non-Mortal Summons Locked to `CantBuild` (`Units.txt`, `UnitBuildLists.txt`):** Locked all `29` planar/spirit, mythic/undead/construct, and low-tier summoned creatures to `CantBuild` (record order preserved at `174` records) and removed `44` entries from `UnitBuildLists.txt` (`AIR: 14→4`, `DEFENSE: 50→33`, `OFFENSE: 50→33`). All `10` mortal faction troops remain buildable.
+- **Dual-Sphere `UNIT_DJINN` Summoning (`mom_summon.slc`, `tools/gate_ai_magic.py`):** Added `UNIT_DJINN` to Chaos's Rung `4` & `5` summon pools (with explicit `shared_allow` exception in `gate_ai_magic.py`) so **both Sorcery and Chaos** can summon a Djinn.
+- **Transylvanian Pact Rename & Tuning (`mom_death_pact.slc`, `README.md`, `QUICKSTART.md`):** Renamed *Barovia Pact* → **Transylvanian Pact** (traditional Eastern European folklore) and dialed both stand-down checks from `Random(100) < 45` → `Random(100) < 25` (`~44%` combined if both fire independently).
+- **Holistic Genie / Lamp Lore (`gl_str.txt`):** Updated `DESCRIPTION_UNIT_{LAMP,DJINN,EFREET}` and `UNIT_{LAMP,DJINN,EFREET}_SUMMARY` to reflect the `+50` Mana pool, 3 minor wishes, Desert Relic Shrines, `35%` desert hut rate, Veteran desert awakening, and shared Sorcery/Chaos summoning.
+
+### Fixed
+
+- **Demon Grey Halo Cleanup (`ICON_UNIT_DEMON.tga`, `SPRITE_DEMON.tga`):** Removed `983` background studio-grey px and feathered `215` rim px (`RGB(123,123,123): 36 → 0`, `38,418` B RGB555).
+- **Lamp Spout Lip & Edge Feathering (`ICON_UNIT_LAMP.tga`, `SPRITE_LAMP.tga`):** Repaired the chip on the spout lip, filled `7` 1px edge dings, and applied 15% outer-edge smoothing across `865` rim px (`38,418` B RGB555).
+
+---
+
 ## [8.2.1] — 2026-12-26 — Wetlands 25/75 Original Blend & Mini Icon Fix
 
 **Patch.** Art fix. Save-compatible with `v8.2.0` (no SLIC, unit-stat, or AI data changes).

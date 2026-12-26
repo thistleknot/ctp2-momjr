@@ -1,5 +1,7 @@
 # Inspirations — MoM Total Conversion
 
+> **Trademark & Non-Affiliation Disclaimer:** This is an unofficial, non-commercial fan mod for *Call to Power 2*. All third-party game titles, settings, mechanics, and trademarks referenced in this document (including *Master of Magic*, *Magic: The Gathering*, *Mage Knight*, *Heroes of Might and Magic*, *Dwarf Fortress*, and *Call to Power 2*) belong to their respective owners and are cited solely for creative inspiration and attribution. Regional folklore references (e.g., *Transylvanian* vampire/nomad motifs) draw on traditional Eastern European folklore rather than any proprietary tabletop setting.
+
 ## The Color Wheel (MtG + Enneagram)
 
 The five spheres form a wheel of opposition. Each sphere has a NATURAL ENEMY
