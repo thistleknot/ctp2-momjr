@@ -9,6 +9,21 @@ noise is not a change.
 
 ---
 
+## [8.1.1] — 2026-12-26 — Barovia Pact Documentation & Final Balance Sweep Validation
+
+**Patch.** Docs + Simulation Harness + Balance Validation. Save-compatible with v8.1.0 (no SLIC/unit/AI data changes).
+
+### Added
+
+- **Final balance validation (`sweep_200t_v810`, 2×200t + 1×100t per civ, `concurrency=5`):** All `15/15` scheduled simulation runs passed the configured acceptance criteria across five spheres (`11/15` reached their scheduled turn targets and `4/15` ended after P1 defeat markers). All `60/60` AI sphere observations retained cities in the closing observation window. Recorded `0` SLIC errors, `0` crashes, `0` stalls, `0` unexpected assertions, and `15/15` plane-goods checks. Death led early expansion (T50 mean `8.00` vs `4.98` across the other four spheres), while late-game city counts converged near `10.5`–`11.0`. Catapults accounted for `1.71%` (`96/5,615`) of logged unit queue attempts. Magic-event counts (`2`/run) do not distinguish init lines from live casts and are inconclusive. Known engine AI assertions (`insert_ok` concentrated in `civ_death_r2`, `1,685/2,818`) remain deferred. *(Metrics derived from engine logs: unit builds are queue attempts, city-turn totals are city-analysis log lines, end-city counts cover the final six logged turn indices, and peak-city counts are distinct city-name tokens encountered.)*
+
+### Changed
+
+- **Barovia Death Pact documentation (`README.md`, `QUICKSTART.md`, `CHANGELOG.md`):** Reconciled stand-down probability wording to match `mom_death_pact.slc` — **45% chance per eligible attack or battle check** (~70% combined if both checks fire independently during the same attack), no city-capture forcefield, `+15` Mana *Sacrificial Tribute* (capped at Mana max), and *Bad Juju* breaking the pact for `25` turns (permanently after `3` sacrifices).
+- **Simulation & UIWalk harness documentation/upgrades (`tools/sim/run_sim.py`, `tools/sim/run_parallel_sims.py`, `tools/uiwalk/uiwalk.py`):** Documented engine-log metric definitions and caveats without altering JSON schemas or pass criteria, and included the concurrency-5 semaphore sliding-window pool, `--turn-schedule`, incremental log tailing, and named-mutex (`Local\MoM_UIWalk_InjectFile_Lock`) injection serialization.
+
+---
+
 ## [8.1.0] — 2026-12-26 — Barovia Death Pact, AI Balance Overhaul, Spellbook UI & Redesigned Scrolls/Wands
 
 **Minor.** Gameplay + Art + Balance + Docs. Requires a NEW game for updated SLIC/unit/AI data.
@@ -29,7 +44,6 @@ noise is not a change.
 ### Fixed
 
 - Activated deadlocked `MomSphereRootGrant` (`mom_magic.slc`, removing premature rung-1 seed in `MomMagicPoolTick`), fixed `tileutils_EncodeTile16` heap corruption (`tileutils.cpp`), added SLIC event-handle guards across 6 `.slc` files, fixed `TERRAIN_HILL` Mana Crystal slot `4` and `BROWN_MOUNTAIN` Mithril/Adamantium SLIC checks, upgraded `run_parallel_sims.py` to a semaphore sliding-window pool, and fixed BGR→RGB screenshot saving + resize shape guard in `run_sim.py`.
-- **Final balance validation (`sweep_200t_v810`, 2×200t + 1×100t per civ, `concurrency=5`):** All `15/15` scheduled simulation runs passed the configured acceptance criteria across five spheres (`11/15` reached their scheduled turn targets and `4/15` ended after P1 defeat markers). All `60/60` AI sphere observations retained cities in the closing observation window. Recorded `0` SLIC errors, `0` crashes, `0` stalls, `0` unexpected assertions, and `15/15` plane-goods checks. Death led early expansion (T50 mean `8.00` vs `4.98` across the other four spheres), while late-game city counts converged near `10.5`–`11.0`. Catapults accounted for `1.71%` (`96/5,615`) of logged unit queue attempts. Magic-event counts (`2`/run) do not distinguish init lines from live casts and are inconclusive. Known engine AI assertions (`insert_ok` concentrated in `civ_death_r2`, `1,685/2,818`) remain deferred. *(Metrics derived from engine logs: unit builds are queue attempts, city-turn totals are city-analysis log lines, end-city counts cover the final six logged turn indices, and peak-city counts are distinct city-name tokens encountered.)*
 
 ---
 
