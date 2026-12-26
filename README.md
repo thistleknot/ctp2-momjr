@@ -1,6 +1,6 @@
 # ctp2-momjr — Master of Magic Total Conversion for Call to Power 2
 
-**v8.2.0** — A Call to Power 2 (Apolyton Edition) total conversion of the classic **Master of Magic** (`MoMJR`), featuring 5 arcane spheres, 138 spells, 44 named Heroes & Wizards (`35` summonable Heroes + `9` Sphere Wizards), Dual Maps (Arcanus & Myrror/Abyss), 15 illustrated Tarot & Overlord cards, 3-choice Underdark Dungeons, universal Potions, Sphere Scrolls & Wands, 5 Wonder-forged Combinatorial Highlander Rings, and 100% custom-generated fantasy art.
+**v8.2.1** — A Call to Power 2 (Apolyton Edition) total conversion of the classic **Master of Magic** (`MoMJR`), featuring 5 arcane spheres, 138 spells, 44 named Heroes & Wizards (`35` summonable Heroes + `9` Sphere Wizards), Dual Maps (Arcanus & Myrror/Abyss), 15 illustrated Tarot & Overlord cards, 3-choice Underdark Dungeons, universal Potions, Sphere Scrolls & Wands, 5 Wonder-forged Combinatorial Highlander Rings, and 100% custom-generated fantasy art.
 
 > **New Players:** Read the **[Quickstart & Player's Guide](QUICKSTART.md)** for installation (`mom.zip`), Apolyton Edition engine requirements, UI orientation (`j` Spellbook, `v` Dual Maps, City Build Queue, Great Library), and a full Age 1–5+ campaign walkthrough.
 

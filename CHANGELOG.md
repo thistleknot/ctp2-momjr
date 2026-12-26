@@ -9,6 +9,17 @@ noise is not a change.
 
 ---
 
+## [8.2.1] — 2026-12-26 — Wetlands 25/75 Original Blend & Mini Icon Fix
+
+**Patch.** Art fix. Save-compatible with `v8.2.0` (no SLIC, unit-stat, or AI data changes).
+
+### Fixed
+
+- **Wetlands (`TERRAIN_SWAMP`, `btype=6`) blend ratio (`gtset555.til`, `gtset565.til`):** Corrected the Wetlands admixture from `75% mod / 25% original` to **`25% mod / 75% original`** across all `13` variants (`17,280` px per file, re-blended cleanly from pre-blend `51a63eb`), restoring the bright green-and-blue marsh water look.
+- **Wetlands mini terrain icon (`UPNI06.tga`):** Updated the `40×30` 16-bit RGB555 icon (`2,418` B) to match the `25% mod / 75% original` Wetlands tile (replacing the dark tar-pit icon). Regenerated `docs/img/sheets/{arcanus_tileset,terrain}.png`.
+
+---
+
 ## [8.2.0] — 2026-12-26 — Pitch Resource Art, Wetlands Rename, 75/25 Terrain Overlays & Unit Halo Cleanup
 
 **Minor.** Art + Strings + Docs. Save-compatible with `v8.1.x` (no SLIC, unit-stat, or AI data changes).
