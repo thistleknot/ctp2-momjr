@@ -124,8 +124,8 @@ HandleEvent(BeginTurn) 'MomAbyssStageTick' post {
                     if (MomPlayerHasHierophantWard[p] == 0 && MomRingFateCD[p] == 0) {
                         for (fSlot = 0; fSlot < 5 && fateWarded == 0; fSlot = fSlot + 1) {
                             if (MomRingWonderForged[fSlot] == 1 && MomRingSuffixId[fSlot] == 4) {
-                                fRingU = MomRingOriginUnit[fSlot];
-                                if (fRingU.valid) {
+                                if (MomRingOriginUnit[fSlot].valid) {
+                                    fRingU = MomRingOriginUnit[fSlot];
                                     if (fRingU.owner == p) { fateWarded = 1; }
                                 }
                             }

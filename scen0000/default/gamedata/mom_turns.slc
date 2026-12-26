@@ -64,6 +64,11 @@ int_t MomRingInspEffPowDisp;
 int_t MomRingInspStatDisp;
 int_t MomRingInspPrefixDisp;
 int_t MomRingInspOwnerDisp;
+int_t MomWondersBuilt[8];
+int_t MomRingCurveId[5];
+int_t MomRingBudget[5];
+int_t MomRingInspCurveDisp;
+int_t MomRingInspBudgetDisp;
 unit_t MomDarkQueenUnit;
 
 HandleEvent(BeginTurn) 'MomSphereTurnBlessings' post {
@@ -106,16 +111,20 @@ HandleEvent(BeginTurn) 'MomSphereTurnBlessings' post {
     }
 
     // Expire The Chariot 3-turn movement/morale buff cleanly
-    if (p >= 1 && p <= 7 && MomChariotTurns[p] > 0) {
-        MomChariotTurns[p] = MomChariotTurns[p] - 1;
-        if (MomChariotTurns[p] == 0) {
-            for (chSlot = 0; chSlot < 4; chSlot = chSlot + 1) {
-                chIdx = p * 4 + chSlot;
-                chU = MomChariotUnits[chIdx];
-                if (chU.valid && MomChariotAtkApplied[chIdx] == 1) {
-                    ModifyUnitStat(chU, 3, -100);
+    if (p >= 1 && p <= 7) {
+        if (MomChariotTurns[p] > 0) {
+            MomChariotTurns[p] = MomChariotTurns[p] - 1;
+            if (MomChariotTurns[p] == 0) {
+                for (chSlot = 0; chSlot < 4; chSlot = chSlot + 1) {
+                    chIdx = p * 4 + chSlot;
+                    if (MomChariotAtkApplied[chIdx] == 1) {
+                        if (MomChariotUnits[chIdx].valid) {
+                            chU = MomChariotUnits[chIdx];
+                            ModifyUnitStat(chU, 3, -100);
+                        }
+                        MomChariotAtkApplied[chIdx] = 0;
+                    }
                 }
-                MomChariotAtkApplied[chIdx] = 0;
             }
         }
     }
@@ -124,8 +133,8 @@ HandleEvent(BeginTurn) 'MomSphereTurnBlessings' post {
     if (p >= 1 && p <= 7) {
         for (pbIdx = 0; pbIdx < 32; pbIdx = pbIdx + 1) {
             if (MomPotBuffActive[pbIdx] == 1 && MomPotBuffOwner[pbIdx] == p) {
-                pbU = MomPotBuffUnit[pbIdx];
-                if (pbU.valid) {
+                if (MomPotBuffUnit[pbIdx].valid) {
+                    pbU = MomPotBuffUnit[pbIdx];
                     ModifyUnitStat(pbU, MomPotBuffStat[pbIdx], -MomPotBuffDelta[pbIdx]);
                 }
                 MomPotBuffActive[pbIdx] = 0;
@@ -153,10 +162,10 @@ HandleEvent(BeginTurn) 'MomSphereTurnBlessings' post {
                 if (CityCollectingGood(sc, ResourceDB(TERRAIN_BROWN_MOUNTAIN_GOOD_ONE)) > 0 || CityCollectingGood(sc, ResourceDB(TERRAIN_BROWN_MOUNTAIN_GOOD_THREE)) > 0) {
                     MomPlayerHasIron[p] = 1;
                 }
-                if (CityCollectingGood(sc, ResourceDB(TERRAIN_BROWN_HILL_GOOD_ONE)) > 0 || CityHasBuilding(sc, "IMPROVE_XPOWER_PLANT")) {
+                if (CityCollectingGood(sc, ResourceDB(TERRAIN_MOUNTAIN_GOOD_TWO)) > 0 || CityCollectingGood(sc, ResourceDB(TERRAIN_BROWN_MOUNTAIN_GOOD_TWO)) > 0 || CityCollectingGood(sc, ResourceDB(TERRAIN_BROWN_HILL_GOOD_ONE)) > 0 || CityHasBuilding(sc, "IMPROVE_XPOWER_PLANT")) {
                     MomPlayerHasMithril[p] = 1;
                 }
-                if (CityCollectingGood(sc, ResourceDB(TERRAIN_MOUNTAIN_GOOD_THREE)) > 0 || CityHasBuilding(sc, "IMPROVE_MECHANICIANS_GUILD")) {
+                if (CityCollectingGood(sc, ResourceDB(TERRAIN_MOUNTAIN_GOOD_THREE)) > 0 || CityCollectingGood(sc, ResourceDB(TERRAIN_BROWN_MOUNTAIN_GOOD_THREE)) > 0 || CityHasBuilding(sc, "IMPROVE_MECHANICIANS_GUILD")) {
                     MomPlayerHasAdamant[p] = 1;
                 }
                 if (CityCollectingGood(sc, ResourceDB(TERRAIN_SWAMP_GOOD_FOUR)) > 0) {

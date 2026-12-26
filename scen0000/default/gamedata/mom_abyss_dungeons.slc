@@ -95,8 +95,8 @@ HandleEvent(BeginTurn) 'MomAbyssDungeonInit' post {
                     hasDelver = 0;
                     for (dSlot = 0; dSlot < 5 && hasDelver == 0; dSlot = dSlot + 1) {
                         if (MomRingWonderForged[dSlot] == 1 && MomRingSuffixId[dSlot] == 3) {
-                            dRingU = MomRingOriginUnit[dSlot];
-                            if (dRingU.valid) {
+                            if (MomRingOriginUnit[dSlot].valid) {
+                                dRingU = MomRingOriginUnit[dSlot];
                                 if (dRingU.owner == p) { hasDelver = 1; }
                             }
                         }
@@ -140,8 +140,8 @@ HandleEvent(MoveUnits) 'MomAbyssDungeonEntry' post {
     hasDelver = 0;
     for (dSlot = 0; dSlot < 5 && hasDelver == 0; dSlot = dSlot + 1) {
         if (MomRingWonderForged[dSlot] == 1 && MomRingSuffixId[dSlot] == 3) {
-            dRingU = MomRingOriginUnit[dSlot];
-            if (dRingU.valid) {
+            if (MomRingOriginUnit[dSlot].valid) {
+                dRingU = MomRingOriginUnit[dSlot];
                 if (dRingU.owner == p) { hasDelver = 1; }
             }
         }
@@ -200,20 +200,22 @@ alertbox 'MomDungeonEncounter' {
         int_t dIdxFight;
         location_t dLocFight;
         dIdxFight = MomPendDungeonIdx;
-        if (dIdxFight >= 0 && dIdxFight < 4 && MomDungeonActive[dIdxFight] == 1) {
-            MomDungeonActive[dIdxFight] = 2;
-            MomDungeonEntrant[dIdxFight] = g.player;
-            if (MomPendDungeonHasTorch == 1) {
-                MomDungeonTorchBonus[dIdxFight] = 1;
-                if (MomPendDungeonDelver == 0 && MomPendDungeonTorchUnit.valid) {
-                    KillUnit(MomPendDungeonTorchUnit);
+        if (dIdxFight >= 0 && dIdxFight < 4) {
+            if (MomDungeonActive[dIdxFight] == 1) {
+                MomDungeonActive[dIdxFight] = 2;
+                MomDungeonEntrant[dIdxFight] = g.player;
+                if (MomPendDungeonHasTorch == 1) {
+                    MomDungeonTorchBonus[dIdxFight] = 1;
+                    if (MomPendDungeonDelver == 0 && MomPendDungeonTorchUnit.valid) {
+                        KillUnit(MomPendDungeonTorchUnit);
+                    }
                 }
-            }
-            MakeLocation(dLocFight, MomDungeonX[dIdxFight], MomDungeonY[dIdxFight]);
-            if (MomAbyssStage >= 2) {
-                CreateUnitFull(0, UnitDB(UNIT_WRAITH), dLocFight, 100);
-            } else {
-                CreateUnitFull(0, UnitDB(UNIT_SKELETONS), dLocFight, 100);
+                MakeLocation(dLocFight, MomDungeonX[dIdxFight], MomDungeonY[dIdxFight]);
+                if (MomAbyssStage >= 2) {
+                    CreateUnitFull(0, UnitDB(UNIT_WRAITH), dLocFight, 100);
+                } else {
+                    CreateUnitFull(0, UnitDB(UNIT_SKELETONS), dLocFight, 100);
+                }
             }
         }
         Kill();
@@ -225,40 +227,42 @@ alertbox 'MomDungeonEncounter' {
         int_t trapRoll;
         location_t dLocSearch;
         dIdxSearch = MomPendDungeonIdx;
-        if (dIdxSearch >= 0 && dIdxSearch < 4 && MomDungeonActive[dIdxSearch] == 1) {
-            MakeLocation(dLocSearch, MomDungeonX[dIdxSearch], MomDungeonY[dIdxSearch]);
-            if (MomPendDungeonHasTorch == 1 && (MomPendDungeonDelver == 1 || MomPendDungeonTorchUnit.valid)) {
-                if (MomPendDungeonDelver == 0 && MomPendDungeonTorchUnit.valid) {
-                    KillUnit(MomPendDungeonTorchUnit);
-                }
-                sGold = 100 + MomAbyssStage * 60;
-                AddGold(g.player, sGold);
-                MomMagicCur[g.player] = MomMagicCur[g.player] + 20;
-                if (MomMagicCur[g.player] > MomMagicMax[g.player]) { MomMagicCur[g.player] = MomMagicMax[g.player]; }
-                MomDrawCardForPlayer(g.player);
-                trapRoll = Random(100);
-                if (trapRoll < 25) {
-                    MomDungeonActive[dIdxSearch] = 2;
-                    MomDungeonEntrant[dIdxSearch] = g.player;
-                    CreateUnitFull(0, UnitDB(UNIT_SKELETONS), dLocSearch, 100);
-                    Message(g.player, 'MomMsgDungeonSearchTrap');
-                } else {
-                    MomDungeonActive[dIdxSearch] = 0;
-                    Message(g.player, 'MomMsgDungeonSearchOk');
-                }
-            } else {
-                trapRoll = Random(100);
-                if (trapRoll < 50) {
-                    MomDungeonActive[dIdxSearch] = 2;
-                    MomDungeonEntrant[dIdxSearch] = g.player;
-                    CreateUnitFull(0, UnitDB(UNIT_SKELETONS), dLocSearch, 100);
-                    Message(g.player, 'MomMsgDungeonSearchTrap');
-                } else {
-                    MomDungeonActive[dIdxSearch] = 0;
-                    sGold = 80 + MomAbyssStage * 50;
+        if (dIdxSearch >= 0 && dIdxSearch < 4) {
+            if (MomDungeonActive[dIdxSearch] == 1) {
+                MakeLocation(dLocSearch, MomDungeonX[dIdxSearch], MomDungeonY[dIdxSearch]);
+                if (MomPendDungeonHasTorch == 1 && (MomPendDungeonDelver == 1 || MomPendDungeonTorchUnit.valid)) {
+                    if (MomPendDungeonDelver == 0 && MomPendDungeonTorchUnit.valid) {
+                        KillUnit(MomPendDungeonTorchUnit);
+                    }
+                    sGold = 100 + MomAbyssStage * 60;
                     AddGold(g.player, sGold);
+                    MomMagicCur[g.player] = MomMagicCur[g.player] + 20;
+                    if (MomMagicCur[g.player] > MomMagicMax[g.player]) { MomMagicCur[g.player] = MomMagicMax[g.player]; }
                     MomDrawCardForPlayer(g.player);
-                    Message(g.player, 'MomMsgDungeonSearchOk');
+                    trapRoll = Random(100);
+                    if (trapRoll < 25) {
+                        MomDungeonActive[dIdxSearch] = 2;
+                        MomDungeonEntrant[dIdxSearch] = g.player;
+                        CreateUnitFull(0, UnitDB(UNIT_SKELETONS), dLocSearch, 100);
+                        Message(g.player, 'MomMsgDungeonSearchTrap');
+                    } else {
+                        MomDungeonActive[dIdxSearch] = 0;
+                        Message(g.player, 'MomMsgDungeonSearchOk');
+                    }
+                } else {
+                    trapRoll = Random(100);
+                    if (trapRoll < 50) {
+                        MomDungeonActive[dIdxSearch] = 2;
+                        MomDungeonEntrant[dIdxSearch] = g.player;
+                        CreateUnitFull(0, UnitDB(UNIT_SKELETONS), dLocSearch, 100);
+                        Message(g.player, 'MomMsgDungeonSearchTrap');
+                    } else {
+                        MomDungeonActive[dIdxSearch] = 0;
+                        sGold = 80 + MomAbyssStage * 50;
+                        AddGold(g.player, sGold);
+                        MomDrawCardForPlayer(g.player);
+                        Message(g.player, 'MomMsgDungeonSearchOk');
+                    }
                 }
             }
         }
@@ -269,14 +273,16 @@ alertbox 'MomDungeonEncounter' {
         int_t dIdxBypass;
         int_t bGold;
         dIdxBypass = MomPendDungeonIdx;
-        if (dIdxBypass >= 0 && dIdxBypass < 4 && MomDungeonActive[dIdxBypass] == 1) {
-            MomDungeonActive[dIdxBypass] = 0;
-            bGold = 40 + MomAbyssStage * 20;
-            AddGold(g.player, bGold);
-            MomFame[g.player] = MomFame[g.player] + 1;
-            MomAbyssPressure = MomAbyssPressure - 5;
-            if (MomAbyssPressure < 0) { MomAbyssPressure = 0; }
-            Message(g.player, 'MomMsgDungeonBypassed');
+        if (dIdxBypass >= 0 && dIdxBypass < 4) {
+            if (MomDungeonActive[dIdxBypass] == 1) {
+                MomDungeonActive[dIdxBypass] = 0;
+                bGold = 40 + MomAbyssStage * 20;
+                AddGold(g.player, bGold);
+                MomFame[g.player] = MomFame[g.player] + 1;
+                MomAbyssPressure = MomAbyssPressure - 5;
+                if (MomAbyssPressure < 0) { MomAbyssPressure = 0; }
+                Message(g.player, 'MomMsgDungeonBypassed');
+            }
         }
         Kill();
     }

@@ -55,6 +55,11 @@ int_f MomRecalcMagicPerTurn(int_t mp_1)
                 if (CityHasBuilding(tmpCity, "IMPROVE_COLOSSEUM")) { gen = gen + 3; }
             }
 
+            // Desert Mana Stones & Hill Mana Crystals grant +6 bonus Mana/turn on top of the +5 Mana Node yield.
+            if (CityCollectingGood(tmpCity, ResourceDB(TERRAIN_DESERT_GOOD_ONE)) > 0) { gen = gen + 6; }
+            if (CityCollectingGood(tmpCity, ResourceDB(TERRAIN_BROWN_HILL_GOOD_FOUR)) > 0) { gen = gen + 6; }
+            if (CityCollectingGood(tmpCity, ResourceDB(TERRAIN_HILL_GOOD_THREE)) > 0) { gen = gen + 6; }
+
             // M4 mana nodes: good-bearing tiles in the city inner radius (center + 8 neighbors).
             cloc = tmpCity.location;
             if (HasGood(cloc) >= 0) {

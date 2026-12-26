@@ -1,33 +1,29 @@
 {
   "label": "civ_life",
   "civ": "life",
-  "turns_advanced": 200,
-  "target_turns": 200,
-  "log_bytes": 95942119,
-  "begin_turn_city_lines": 10342,
+  "turns_advanced": 31,
+  "target_turns": 30,
+  "log_bytes": 13090398,
+  "begin_turn_city_lines": 1372,
   "magic_slic_events": 0,
   "slic_errors": 0,
-  "asserts_distinct": 4,
-  "asserts_total": 3952,
+  "asserts_distinct": 3,
+  "asserts_total": 443,
   "asserts_top": [
     [
       "c3debug.cpp@309 : Assertion (strategy.HasFlankerUnitList()) Failed in File:H:\\Games\\civctp2-test-agg\\ctp2_code\\ai\\CityMa",
-      2401
-    ],
-    [
-      "c3debug.cpp@309 : Assertion (insert_ok) Failed in File:H:\\Games\\civctp2-test-agg\\ctp2_code\\ai\\CityManagement\\Governor.cp",
-      1396
+      373
     ],
     [
       "c3debug.cpp@309 : Assertion (cheapindex >= 0) Failed in File:H:\\Games\\civctp2-test-agg\\ctp2_code\\gs\\gameobj\\Player.cpp, ",
-      154
+      69
     ],
     [
       "c3debug.cpp@309 : Assertion (entry_pos < MAX_ENTRY - 6) Failed in File:H:\\Games\\civctp2-test-agg\\ctp2_code\\ui\\interface\\",
       1
     ]
   ],
-  "visual_diff_px": 121623,
+  "visual_diff_px": 100261,
   "stalled": false,
   "exited_early": false,
   "player_cities": {
@@ -52,11 +48,11 @@
     ]
   },
   "player_city_turns": {
-    "1": 1200,
-    "2": 2314,
-    "3": 2354,
-    "4": 2256,
-    "5": 2218
+    "1": 186,
+    "2": 322,
+    "3": 308,
+    "4": 276,
+    "5": 280
   },
   "end_cities": {
     "1": [

@@ -342,8 +342,8 @@ HandleEvent(BeginTurn) 'MomEventsAndCardsTick' post {
         hasFateRing = 0;
         for (fSlot = 0; fSlot < 5 && hasFateRing == 0; fSlot = fSlot + 1) {
             if (MomRingWonderForged[fSlot] == 1 && MomRingSuffixId[fSlot] == 4) {
-                fRingU = MomRingOriginUnit[fSlot];
-                if (fRingU.valid) {
+                if (MomRingOriginUnit[fSlot].valid) {
+                    fRingU = MomRingOriginUnit[fSlot];
                     if (fRingU.owner == p) { hasFateRing = 1; }
                 }
             }
@@ -768,6 +768,7 @@ HandleEvent(BeginTurn) 'MomEnchantDiplomacyAndVolcanoTick' post {
     int_t ay;
     int_t ad;
     int_t aSeeded;
+    int_t dSeeded;
     int_t aType;
     int_t nType;
     int_t hasMtn;
@@ -823,8 +824,9 @@ HandleEvent(BeginTurn) 'MomEnchantDiplomacyAndVolcanoTick' post {
             MomAdjacencySeeded = 1;
             PrintText(ID_MOM_MSG_RESOURCE_DISCOVERED);
             aSeeded = 0;
-            for (ax = 2; ax < GetMapWidth() && aSeeded < 24; ax = ax + 4) {
-                for (ay = 2; ay < GetMapHeight() && aSeeded < 24; ay = ay + 4) {
+            dSeeded = 0;
+            for (ax = 2; ax < GetMapWidth() && (aSeeded < 24 || dSeeded < 10); ax = ax + 4) {
+                for (ay = 2; ay < GetMapHeight() && (aSeeded < 24 || dSeeded < 10); ay = ay + 4) {
                     MakeLocation(aLoc, ax, ay);
                     if (!IsWater(aLoc) && !GetCityByLocation(aLoc, aCity)) {
                         aType = TerrainType(aLoc);
@@ -838,26 +840,40 @@ HandleEvent(BeginTurn) 'MomEnchantDiplomacyAndVolcanoTick' post {
                                 nType = TerrainType(nLoc);
                                 if (nType == 8) { hasMtn = 1; }
                                 if (nType == 0) { hasFor = 1; }
-                                if (nType == 5) { hasDes = 1; }
+                                if (nType == 5 || nType == 18 || nType == 26) { hasDes = 1; }
                                 if (nType == 4 || nType == 1) { hasGrass = 1; }
                                 if (nType == 17) { hasDead = 1; }
                             }
                         }
-                        if (aType == 6 && hasDead == 1) {
-                            PlantSpecificGood(aLoc, 4);
-                            aSeeded = aSeeded + 1;
-                        } elseif (aType == 6 && (hasGrass == 1 || hasDes == 1)) {
-                            PlantSpecificGood(aLoc, 1);
-                            aSeeded = aSeeded + 1;
-                        } elseif (aType == 9 && hasMtn == 1 && hasFor == 1) {
-                            PlantSpecificGood(aLoc, 4);
-                            aSeeded = aSeeded + 1;
-                        } elseif (aType == 18 && hasMtn == 1) {
-                            PlantSpecificGood(aLoc, 1);
-                            aSeeded = aSeeded + 1;
-                        } elseif (aType == 0 && hasGrass == 1) {
-                            PlantSpecificGood(aLoc, 3);
-                            aSeeded = aSeeded + 1;
+                        if (dSeeded < 10 && HasGood(aLoc) < 0) {
+                            if (aType == 5) {
+                                PlantSpecificGood(aLoc, 1);
+                                dSeeded = dSeeded + 1;
+                            } elseif (aType == 18) {
+                                PlantSpecificGood(aLoc, 4);
+                                dSeeded = dSeeded + 1;
+                            } elseif (aType == 9 && hasDes == 1) {
+                                PlantSpecificGood(aLoc, 4);
+                                dSeeded = dSeeded + 1;
+                            }
+                        }
+                        if (aSeeded < 24) {
+                            if (aType == 6 && hasDead == 1) {
+                                PlantSpecificGood(aLoc, 4);
+                                aSeeded = aSeeded + 1;
+                            } elseif (aType == 6 && (hasGrass == 1 || hasDes == 1)) {
+                                PlantSpecificGood(aLoc, 1);
+                                aSeeded = aSeeded + 1;
+                            } elseif (aType == 9 && hasMtn == 1 && hasFor == 1) {
+                                PlantSpecificGood(aLoc, 4);
+                                aSeeded = aSeeded + 1;
+                            } elseif (aType == 18 && hasMtn == 1) {
+                                PlantSpecificGood(aLoc, 1);
+                                aSeeded = aSeeded + 1;
+                            } elseif (aType == 0 && hasGrass == 1) {
+                                PlantSpecificGood(aLoc, 3);
+                                aSeeded = aSeeded + 1;
+                            }
                         }
                     }
                 }
@@ -939,6 +955,10 @@ HandleEvent(CreateUnit) 'MomWeaponGradeForge' post {
     int_t hasMithril;
     int_t fSlot;
     int_t hasForgeRing;
+    int_t gDir;
+    int_t gNearDesert;
+    int_t gTerr;
+    location_t gNbr;
     unit_t fRingU;
 
     cu = unit[0];
@@ -958,10 +978,10 @@ HandleEvent(CreateUnit) 'MomWeaponGradeForge' post {
                         hasAdamant = 0;
                         hasMithril = 0;
                         hasForgeRing = 0;
-                        if (CityCollectingGood(fc, ResourceDB(TERRAIN_MOUNTAIN_GOOD_THREE)) > 0) {
+                        if (CityCollectingGood(fc, ResourceDB(TERRAIN_MOUNTAIN_GOOD_THREE)) > 0 || CityCollectingGood(fc, ResourceDB(TERRAIN_BROWN_MOUNTAIN_GOOD_THREE)) > 0) {
                             hasAdamant = 1;
                         }
-                        if (CityCollectingGood(fc, ResourceDB(TERRAIN_BROWN_HILL_GOOD_ONE)) > 0) {
+                        if (CityCollectingGood(fc, ResourceDB(TERRAIN_MOUNTAIN_GOOD_TWO)) > 0 || CityCollectingGood(fc, ResourceDB(TERRAIN_BROWN_MOUNTAIN_GOOD_TWO)) > 0 || CityCollectingGood(fc, ResourceDB(TERRAIN_BROWN_HILL_GOOD_ONE)) > 0) {
                             hasMithril = 1;
                         }
                         if (CityHasBuilding(fc, "IMPROVE_XPOWER_PLANT")) {
@@ -970,8 +990,8 @@ HandleEvent(CreateUnit) 'MomWeaponGradeForge' post {
                         // Mythic Suffix 6 ('of the Forge'): units trained in Forge Ring's city start Veteran
                         for (fSlot = 0; fSlot < 5 && hasForgeRing == 0; fSlot = fSlot + 1) {
                             if (MomRingWonderForged[fSlot] == 1 && MomRingSuffixId[fSlot] == 6) {
-                                fRingU = MomRingOriginUnit[fSlot];
-                                if (fRingU.valid) {
+                                if (MomRingOriginUnit[fSlot].valid) {
+                                    fRingU = MomRingOriginUnit[fSlot];
                                     if (fRingU.owner == p && fRingU.location == fc.location) {
                                         hasForgeRing = 1;
                                     }
@@ -981,6 +1001,21 @@ HandleEvent(CreateUnit) 'MomWeaponGradeForge' post {
                         // Sphere Dwarves + Mithril/Adamantium/Forge Ring Veteran promotion
                         if (cu.type == UnitDB(UNIT_DWARF_RUNESMITH) || cu.type == UnitDB(UNIT_DARK_DWARF_RUNESMITH)) {
                             SetVeteran(cu);
+                        }
+                        // Desert-bound Genies (Efreet / Djinn) awaken Veteran near Sand Dunes, Desert Hills, or Oases
+                        if (cu.type == UnitDB(UNIT_EFREET) || cu.type == UnitDB(UNIT_DJINN)) {
+                            gNearDesert = 0;
+                            gTerr = TerrainType(fc.location);
+                            if (gTerr == 5 || gTerr == 18 || gTerr == 26) { gNearDesert = 1; }
+                            for (gDir = 0; gDir < 8 && gNearDesert == 0; gDir = gDir + 1) {
+                                if (GetNeighbor(fc.location, gDir, gNbr)) {
+                                    gTerr = TerrainType(gNbr);
+                                    if (gTerr == 5 || gTerr == 18 || gTerr == 26) { gNearDesert = 1; }
+                                }
+                            }
+                            if (gNearDesert == 1) {
+                                SetVeteran(cu);
+                            }
                         }
                         if (hasAdamant == 1 || hasMithril == 1 || hasForgeRing == 1) {
                             SetVeteran(cu);

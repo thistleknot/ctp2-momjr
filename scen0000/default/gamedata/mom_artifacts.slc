@@ -77,12 +77,14 @@ HandleEvent(BeginTurn) 'MomArtifactScan' post {
         n = player[0].units;
         for (i = 0; i < n; i = i + 1) {
             GetUnitByIndex(p, i, u);
-            t = u.type;
-            if (t == UnitDB(UNIT_LAMP)) {
-                held = 1;
-            }
-            if (t == UnitDB(UNIT_EFREET)) {
-                efreets = efreets + 1;
+            if (u.valid) {
+                t = u.type;
+                if (t == UnitDB(UNIT_LAMP)) {
+                    held = 1;
+                }
+                if (t == UnitDB(UNIT_EFREET) || t == UnitDB(UNIT_DJINN)) {
+                    efreets = efreets + 1;
+                }
             }
         }
 
@@ -171,7 +173,7 @@ HandleEvent(BeginTurn) 'MomArtifactScan' post {
             n = player[0].units;
             for (i = 0; i < n; i = i + 1) {
                 GetUnitByIndex(p, i, u);
-                if (u.type == UnitDB(UNIT_LAMP)) {
+                if (u.valid && u.type == UnitDB(UNIT_LAMP)) {
                     if (targetHP <= 0) {
                         KillUnit(u);
                     } else {
@@ -186,23 +188,274 @@ HandleEvent(BeginTurn) 'MomArtifactScan' post {
     }
 }
 
-// Rare Goody Hut Lamp discovery (~5% when a hut yields a unit and the player
-// does not already hold a Lamp).
+// Goody Hut Lamp discovery: 35% near Sand Dunes/Desert Hills/Oasis, 2% elsewhere
+// (only when the player does not already hold a Lamp).
 HandleEvent(CreateUnit) 'MomHutLampChance' post {
     int_t p;
     int_t why;
+    int_t hTerr;
+    int_t hDir;
+    int_t hNearDesert;
+    int_t hGive;
+    location_t hNbr;
     p = player[0];
     why = value[1];
     if (why == 9 && p >= 1 && p <= 5) {
-        if (MomHasLamp[p] == 0 && Random(20) == 0) {
-            CreateUnit(p, UnitDB(UNIT_LAMP), location[0], 0);
-            MomHasLamp[p] = 1;
-            MomLampWishes[p] = 3;
-            MomMagicMax[p] = 250;
-            if (IsHumanPlayer(p)) {
-                MomLampWishesDisp = 3;
-                MomLampBaneDisp = 4;
-                Message(p, 'MomMsgLampFound');
+        if (MomHasLamp[p] == 0) {
+            hNearDesert = 0;
+            hTerr = TerrainType(location[0]);
+            if (hTerr == 5 || hTerr == 18 || hTerr == 26) { hNearDesert = 1; }
+            for (hDir = 0; hDir < 8 && hNearDesert == 0; hDir = hDir + 1) {
+                if (GetNeighbor(location[0], hDir, hNbr)) {
+                    hTerr = TerrainType(hNbr);
+                    if (hTerr == 5 || hTerr == 18 || hTerr == 26) { hNearDesert = 1; }
+                }
+            }
+            hGive = 0;
+            if (hNearDesert == 1) {
+                if (Random(100) < 35) { hGive = 1; }
+            } elseif (Random(50) == 0) {
+                hGive = 1;
+            }
+            if (hGive == 1) {
+                CreateUnit(p, UnitDB(UNIT_LAMP), location[0], 0);
+                MomHasLamp[p] = 1;
+                MomLampWishes[p] = 3;
+                MomMagicMax[p] = 250;
+                if (IsHumanPlayer(p)) {
+                    MomLampWishesDisp = 3;
+                    MomLampBaneDisp = 4;
+                    Message(p, 'MomMsgLampFound');
+                }
+            }
+        }
+    }
+}
+
+// ---------------------------------------------------------------------------
+// DESERT RELIC SITES & AMBIENT DISCOVERIES (Lamps, Genies, Mana Stones).
+// Gives otherwise low-yield Sand Dunes (5), Desert Hills (18), and Oases (26)
+// unique arcane treasure and summoning rewards.
+// ---------------------------------------------------------------------------
+HandleEvent(BeginTurn) 'MomDesertRelicSeed' post {
+    int_t p;
+    int_t w;
+    int_t h;
+    int_t idx;
+    int_t rx;
+    int_t ry;
+    int_t tType;
+    int_t placed;
+    int_t j;
+    int_t ok;
+    int_t attempt;
+    location_t tryLoc;
+    location_t otherLoc;
+
+    p = player[0];
+    if (p != 1 || MomDesertRelicInit == 1) {
+        return CONTINUE;
+    }
+    w = GetMapWidth();
+    h = GetMapHeight();
+    if (w <= 0 || h <= 0) {
+        return CONTINUE;
+    }
+    MomDesertRelicInit = 1;
+    placed = 0;
+    for (attempt = 0; attempt < 240 && placed < 4; attempt = attempt + 1) {
+        rx = Random(w);
+        ry = Random(h);
+        MakeLocation(tryLoc, rx, ry);
+        tType = TerrainType(tryLoc);
+        if (tType == 5 || tType == 18 || tType == 26) {
+            ok = 1;
+            for (j = 0; j < placed && ok == 1; j = j + 1) {
+                MakeLocation(otherLoc, MomDesertSiteX[j], MomDesertSiteY[j]);
+                if (Distance(tryLoc, otherLoc) < 5) {
+                    ok = 0;
+                }
+            }
+            if (ok == 1) {
+                MomDesertSiteX[placed] = rx;
+                MomDesertSiteY[placed] = ry;
+                MomDesertSiteActive[placed] = 1;
+                if (placed == 1) {
+                    MomDesertSiteKind[placed] = 1;
+                } elseif (placed == 3) {
+                    MomDesertSiteKind[placed] = 2;
+                } else {
+                    MomDesertSiteKind[placed] = 0;
+                }
+                placed = placed + 1;
+            }
+        }
+    }
+    // Deterministic coarse fallback sweep if random probes found fewer than 4 sites.
+    if (placed < 4) {
+        for (rx = 2; rx < w && placed < 4; rx = rx + 3) {
+            for (ry = 2; ry < h && placed < 4; ry = ry + 3) {
+                MakeLocation(tryLoc, rx, ry);
+                tType = TerrainType(tryLoc);
+                if (tType == 5 || tType == 18 || tType == 26) {
+                    ok = 1;
+                    for (j = 0; j < placed && ok == 1; j = j + 1) {
+                        MakeLocation(otherLoc, MomDesertSiteX[j], MomDesertSiteY[j]);
+                        if (Distance(tryLoc, otherLoc) < 5) {
+                            ok = 0;
+                        }
+                    }
+                    if (ok == 1) {
+                        MomDesertSiteX[placed] = rx;
+                        MomDesertSiteY[placed] = ry;
+                        MomDesertSiteActive[placed] = 1;
+                        if (placed == 1) {
+                            MomDesertSiteKind[placed] = 1;
+                        } elseif (placed == 3) {
+                            MomDesertSiteKind[placed] = 2;
+                        } else {
+                            MomDesertSiteKind[placed] = 0;
+                        }
+                        placed = placed + 1;
+                    }
+                }
+            }
+        }
+    }
+    for (idx = placed; idx < 4; idx = idx + 1) {
+        MomDesertSiteActive[idx] = 0;
+    }
+}
+
+HandleEvent(MoveUnits) 'MomDesertExplore' post {
+    int_t p;
+    int_t idx;
+    int_t hitSite;
+    int_t nearDesert;
+    int_t locTerr;
+    int_t nTerr;
+    int_t d;
+    int_t dRoll;
+    int_t curRound;
+    location_t loc;
+    location_t nLoc;
+
+    if (army[0].size <= 0) {
+        return CONTINUE;
+    }
+    p = army[0].owner;
+    if (p < 1 || p > 5) {
+        return CONTINUE;
+    }
+    loc = location[1];
+    hitSite = 0;
+
+    // 1. Check the 4 seeded Desert Relic Sites.
+    for (idx = 0; idx < 4; idx = idx + 1) {
+        if (MomDesertSiteActive[idx] == 1) {
+            if (loc.x == MomDesertSiteX[idx] && loc.y == MomDesertSiteY[idx]) {
+                hitSite = 1;
+                if (IsHumanPlayer(p) && p == g.player) {
+                    MomPendDesertSite = idx;
+                    Message(p, 'MomMsgDesertShrine');
+                } else {
+                    MomDesertSiteActive[idx] = 0;
+                    if (MomHasLamp[p] == 0) {
+                        CreateUnit(p, UnitDB(UNIT_LAMP), loc, 0);
+                        MomHasLamp[p] = 1;
+                        MomLampWishes[p] = 3;
+                        MomMagicMax[p] = 250;
+                    } else {
+                        locTerr = TerrainType(loc);
+                        if (locTerr == 5 && HasGood(loc) < 0) {
+                            PlantSpecificGood(loc, 1);
+                        } elseif (locTerr == 18 && HasGood(loc) < 0) {
+                            PlantSpecificGood(loc, 4);
+                        }
+                        if (MomMagicMax[p] > 0) {
+                            MomMagicCur[p] = MomMagicCur[p] + 30;
+                            if (MomMagicCur[p] > MomMagicMax[p]) { MomMagicCur[p] = MomMagicMax[p]; }
+                        }
+                    }
+                }
+            }
+        }
+    }
+    if (hitSite == 1) {
+        return CONTINUE;
+    }
+
+    // 2. Ambient discovery near Sand Dunes (5), Desert Hills (18), or Oasis (26).
+    nearDesert = 0;
+    locTerr = TerrainType(loc);
+    if (locTerr == 5 || locTerr == 18 || locTerr == 26) {
+        nearDesert = 1;
+    }
+    for (d = 0; d < 8 && nearDesert == 0; d = d + 1) {
+        if (GetNeighbor(loc, d, nLoc)) {
+            nTerr = TerrainType(nLoc);
+            if (nTerr == 5 || nTerr == 18 || nTerr == 26) {
+                nearDesert = 1;
+            }
+        }
+    }
+    if (nearDesert == 1) {
+        curRound = GetCurrentRound();
+        if (curRound - MomDesertFindTurn[p] >= 12 && Random(100) < 4) {
+            MomDesertFindTurn[p] = curRound;
+            dRoll = Random(100);
+            if (dRoll < 40) {
+                if (locTerr == 5 && HasGood(loc) < 0) {
+                    PlantSpecificGood(loc, 1);
+                } elseif (locTerr == 18 && HasGood(loc) < 0) {
+                    PlantSpecificGood(loc, 4);
+                }
+                if (MomMagicMax[p] == 0) { MomMagicMax[p] = 200; }
+                MomMagicCur[p] = MomMagicCur[p] + 20;
+                if (MomMagicCur[p] > MomMagicMax[p]) { MomMagicCur[p] = MomMagicMax[p]; }
+                if (IsHumanPlayer(p)) {
+                    Message(p, 'MomMsgDesertManaStone');
+                }
+            } elseif (dRoll < 75) {
+                if (MomHasLamp[p] == 0) {
+                    CreateUnit(p, UnitDB(UNIT_LAMP), loc, 0);
+                    MomHasLamp[p] = 1;
+                    MomLampWishes[p] = 3;
+                    MomMagicMax[p] = 250;
+                    if (IsHumanPlayer(p)) {
+                        MomLampWishesDisp = 3;
+                        MomLampBaneDisp = 4;
+                        Message(p, 'MomMsgLampFound');
+                    }
+                } else {
+                    AddGold(p, 100);
+                    if (MomMagicMax[p] == 0) { MomMagicMax[p] = 200; }
+                    MomMagicCur[p] = MomMagicCur[p] + 35;
+                    if (MomMagicCur[p] > MomMagicMax[p]) { MomMagicCur[p] = MomMagicMax[p]; }
+                    if (IsHumanPlayer(p)) {
+                        Message(p, 'MomMsgDesertManaStone');
+                    }
+                }
+            } else {
+                if (GetPlayerAge(p) >= 2 && MomDesertGenieFound[p] == 0) {
+                    MomDesertGenieFound[p] = 1;
+                    if (MomSphere[p] == 4 || MomSphere[p] == 5) {
+                        CreateUnit(p, UnitDB(UNIT_EFREET), loc, 0);
+                    } else {
+                        CreateUnit(p, UnitDB(UNIT_DJINN), loc, 0);
+                    }
+                    if (IsHumanPlayer(p)) {
+                        Message(p, 'MomMsgDesertGenie');
+                    }
+                } else {
+                    AddGold(p, 100);
+                    if (MomMagicMax[p] == 0) { MomMagicMax[p] = 200; }
+                    MomMagicCur[p] = MomMagicCur[p] + 30;
+                    if (MomMagicCur[p] > MomMagicMax[p]) { MomMagicCur[p] = MomMagicMax[p]; }
+                    if (IsHumanPlayer(p)) {
+                        Message(p, 'MomMsgDesertManaStone');
+                    }
+                }
             }
         }
     }
@@ -294,7 +547,7 @@ alertbox 'MomMsgWishes' {
             wg_n = player[0].units;
             for (wg_i = 0; wg_i < wg_n; wg_i = wg_i + 1) {
                 GetUnitByIndex(g.player, wg_i, wg_u);
-                if (wg_u.type == UnitDB(UNIT_LAMP)) {
+                if (wg_u.valid && wg_u.type == UnitDB(UNIT_LAMP)) {
                     if (MomLampWishes[g.player] <= 0) {
                         KillUnit(wg_u);
                     } else {
@@ -331,7 +584,7 @@ alertbox 'MomMsgWishes' {
             wp_n = player[0].units;
             for (wp_i = 0; wp_i < wp_n; wp_i = wp_i + 1) {
                 GetUnitByIndex(g.player, wp_i, wp_u);
-                if (wp_u.type == UnitDB(UNIT_LAMP)) {
+                if (wp_u.valid && wp_u.type == UnitDB(UNIT_LAMP)) {
                     if (MomLampWishes[g.player] <= 0) {
                         KillUnit(wp_u);
                     } else {
@@ -371,7 +624,7 @@ alertbox 'MomMsgWishes' {
             ws_n = player[0].units;
             for (ws_i = 0; ws_i < ws_n; ws_i = ws_i + 1) {
                 GetUnitByIndex(g.player, ws_i, ws_u);
-                if (ws_u.type == UnitDB(UNIT_LAMP)) {
+                if (ws_u.valid && ws_u.type == UnitDB(UNIT_LAMP)) {
                     if (MomLampWishes[g.player] <= 0) {
                         KillUnit(ws_u);
                     } else {
@@ -426,5 +679,106 @@ messagebox 'MomMsgLampFound' {
 
 messagebox 'MomMsgLampLost' {
     Text(ID_MOM_MSG_LAMP_LOST);
+    Button(ID_BUTTON_CLOSE) { Kill(); }
+}
+
+alertbox 'MomMsgDesertShrine' {
+    Show();
+    VerticalButtons();
+    UniformButtonWidth();
+    Text(ID_MOM_MSG_DESERT_SHRINE);
+
+    Button(ID_BUTTON_CLOSE) {
+        Kill();
+    }
+
+    Button(ID_MOM_MSG_BTN_DESERT_LAMP) {
+        int_t dsIdxL;
+        location_t dsLocL;
+        Kill();
+        dsIdxL = MomPendDesertSite;
+        if (dsIdxL >= 0 && dsIdxL < 4) {
+            if (MomDesertSiteActive[dsIdxL] == 1) {
+                MomDesertSiteActive[dsIdxL] = 0;
+                MakeLocation(dsLocL, MomDesertSiteX[dsIdxL], MomDesertSiteY[dsIdxL]);
+                if (MomHasLamp[g.player] == 0) {
+                    CreateUnit(g.player, UnitDB(UNIT_LAMP), dsLocL, 0);
+                    MomHasLamp[g.player] = 1;
+                    MomLampWishes[g.player] = 3;
+                    MomMagicMax[g.player] = 250;
+                    MomLampWishesDisp = 3;
+                    MomLampBaneDisp = 4;
+                    Message(g.player, 'MomMsgLampFound');
+                } else {
+                    AddGold(g.player, 100);
+                    if (MomMagicMax[g.player] == 0) { MomMagicMax[g.player] = 200; }
+                    MomMagicCur[g.player] = MomMagicCur[g.player] + 35;
+                    if (MomMagicCur[g.player] > MomMagicMax[g.player]) { MomMagicCur[g.player] = MomMagicMax[g.player]; }
+                    Message(g.player, 'MomMsgDesertManaStone');
+                }
+            }
+        }
+    }
+
+    Button(ID_MOM_MSG_BTN_DESERT_GENIE) {
+        int_t dsIdxG;
+        location_t dsLocG;
+        Kill();
+        dsIdxG = MomPendDesertSite;
+        if (dsIdxG >= 0 && dsIdxG < 4) {
+            if (MomDesertSiteActive[dsIdxG] == 1) {
+                MomDesertSiteActive[dsIdxG] = 0;
+                MakeLocation(dsLocG, MomDesertSiteX[dsIdxG], MomDesertSiteY[dsIdxG]);
+                if (GetPlayerAge(g.player) >= 2 && MomMagicCur[g.player] >= 40) {
+                    MomMagicCur[g.player] = MomMagicCur[g.player] - 40;
+                    if (MomSphere[g.player] == 4 || MomSphere[g.player] == 5) {
+                        CreateUnit(g.player, UnitDB(UNIT_EFREET), dsLocG, 0);
+                    } else {
+                        CreateUnit(g.player, UnitDB(UNIT_DJINN), dsLocG, 0);
+                    }
+                    Message(g.player, 'MomMsgDesertGenie');
+                } else {
+                    AddGold(g.player, 100);
+                    if (MomMagicMax[g.player] == 0) { MomMagicMax[g.player] = 200; }
+                    MomMagicCur[g.player] = MomMagicCur[g.player] + 35;
+                    if (MomMagicCur[g.player] > MomMagicMax[g.player]) { MomMagicCur[g.player] = MomMagicMax[g.player]; }
+                    Message(g.player, 'MomMsgDesertManaStone');
+                }
+            }
+        }
+    }
+
+    Button(ID_MOM_MSG_BTN_DESERT_STONE) {
+        int_t dsIdxS;
+        int_t dsTerrS;
+        location_t dsLocS;
+        Kill();
+        dsIdxS = MomPendDesertSite;
+        if (dsIdxS >= 0 && dsIdxS < 4) {
+            if (MomDesertSiteActive[dsIdxS] == 1) {
+                MomDesertSiteActive[dsIdxS] = 0;
+                MakeLocation(dsLocS, MomDesertSiteX[dsIdxS], MomDesertSiteY[dsIdxS]);
+                dsTerrS = TerrainType(dsLocS);
+                if (dsTerrS == 5 && HasGood(dsLocS) < 0) {
+                    PlantSpecificGood(dsLocS, 1);
+                } elseif (dsTerrS == 18 && HasGood(dsLocS) < 0) {
+                    PlantSpecificGood(dsLocS, 4);
+                }
+                if (MomMagicMax[g.player] == 0) { MomMagicMax[g.player] = 200; }
+                MomMagicCur[g.player] = MomMagicCur[g.player] + 30;
+                if (MomMagicCur[g.player] > MomMagicMax[g.player]) { MomMagicCur[g.player] = MomMagicMax[g.player]; }
+                Message(g.player, 'MomMsgDesertManaStone');
+            }
+        }
+    }
+}
+
+messagebox 'MomMsgDesertManaStone' {
+    Text(ID_MOM_MSG_DESERT_MANA_STONE);
+    Button(ID_BUTTON_CLOSE) { Kill(); }
+}
+
+messagebox 'MomMsgDesertGenie' {
+    Text(ID_MOM_MSG_DESERT_GENIE);
     Button(ID_BUTTON_CLOSE) { Kill(); }
 }

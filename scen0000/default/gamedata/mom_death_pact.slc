@@ -62,12 +62,12 @@ HandleEvent(BeginTurn) 'MomTempUndeadTick' post {
     for (s = 0; s < 2; s = s + 1) {
         slot = (p - 1) * 2 + s;
         if (MomTempUndeadExpRound[slot] > 0) {
-            u = MomTempUndeadUnit[slot];
-            if (!u.valid) {
+            if (!MomTempUndeadUnit[slot].valid) {
                 MomTempUndeadExpRound[slot] = 0;
                 MomTempUndeadType[slot] = 0;
                 MomTempUndeadOwner[slot] = 0;
             } elseif (curRound >= MomTempUndeadExpRound[slot]) {
+                u = MomTempUndeadUnit[slot];
                 loc = u.location;
                 uType = MomTempUndeadType[slot];
                 MomTempUndeadExpRound[slot] = 0;

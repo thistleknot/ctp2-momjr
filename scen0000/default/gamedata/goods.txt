@@ -42,15 +42,15 @@ TERRAIN_ARCTIC_MOUNTAIN_GOOD_FOUR {
    Icon ICON_GOOD_ARCTIC_MOUNTAIN_FOUR
 }
 
-# Glass #4
+# Mana Stone #4 (desert mana stone)
 TERRAIN_DESERT_GOOD_ONE {
-   SpriteID 11
-   Sound SOUND_ID_GLASS
-   Gold 5
-   Food 10
+   SpriteID 41
+   Sound SOUND_ID_URANIUM
+   Gold 10
+   Food 5
    Production 10
-   Probability 0.25
-   Icon ICON_GOOD_DESERT_ONE
+   Probability 0.30
+   Icon ICON_GOOD_HILL_THREE
 }
 
 # Sunstone #5 (desert trade gem)
@@ -71,7 +71,7 @@ TERRAIN_DESERT_GOOD_THREE {
    Gold 5
    Food 10
    Production 5
-   Probability 0.25
+   Probability 0.22
    Icon ICON_GOOD_DESERT_THREE
 }
 
@@ -82,7 +82,7 @@ TERRAIN_DESERT_GOOD_FOUR {
    Gold 5
    Food 10
    Production 0
-   Probability 0.25
+   Probability 0.23
    Icon ICON_GOOD_DESERT_FOUR
 }
 
@@ -556,19 +556,19 @@ TERRAIN_BROWN_HILL_GOOD_THREE {
    Gold 5
    Food 10
    Production 0
-   Probability 0.25
+   Probability 0.20
    Icon ICON_GOOD_DESERT_FOUR
 }
 
-# Camels
+# Mana Stone (desert hills mana stone)
 TERRAIN_BROWN_HILL_GOOD_FOUR {
-   SpriteID 39
-   Sound SOUND_ID_CAMELS
-   Gold 5
-   Food 10
-   Production 0
-   Probability 0.25
-   Icon ICON_GOOD_DESERT_FOUR
+   SpriteID 41
+   Sound SOUND_ID_URANIUM
+   Gold 10
+   Food 0
+   Production 10
+   Probability 0.30
+   Icon ICON_GOOD_HILL_THREE
 }
 
 

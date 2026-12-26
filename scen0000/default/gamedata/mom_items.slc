@@ -33,6 +33,10 @@ HandleEvent(BeginTurn) 'MomItemChargeClamp' post {
     int_t rOwn;
     int_t bitVal;
     int_t ageLag;
+    int_t ageStep;
+    int_t curveW;
+    int_t liveBudget;
+    int_t livePow;
     int_t vMask;
     int_t vPairs;
     int_t fCnt;
@@ -60,12 +64,12 @@ HandleEvent(BeginTurn) 'MomItemChargeClamp' post {
         }
         // Revert persistent +100 Move if Ring was destroyed or changed owner.
         if (MomRingMoveApplied[k] == 1) {
-            u = MomRingOriginUnit[k];
-            h = MomRingCarrierHero[k];
             moveWanted = 0;
-            if (!u.valid || !h.valid) {
+            if (!MomRingOriginUnit[k].valid || !MomRingCarrierHero[k].valid) {
                 moveWanted = 1;
             } else {
+                u = MomRingOriginUnit[k];
+                h = MomRingCarrierHero[k];
                 if (u.owner != h.owner) { moveWanted = 1; }
             }
             if (moveWanted == 1) {
@@ -90,8 +94,8 @@ HandleEvent(BeginTurn) 'MomItemChargeClamp' post {
         }
         for (rSlot = 0; rSlot < 5; rSlot = rSlot + 1) {
             if (MomRingWonderForged[rSlot] == 1) {
-                rU = MomRingOriginUnit[rSlot];
-                if (rU.valid) {
+                if (MomRingOriginUnit[rSlot].valid) {
+                    rU = MomRingOriginUnit[rSlot];
                     rOwn = rU.owner;
                     if (rOwn >= 1 && rOwn <= 7) {
                         bitVal = 1;
@@ -109,20 +113,39 @@ HandleEvent(BeginTurn) 'MomItemChargeClamp' post {
         }
         for (rSlot = 0; rSlot < 5; rSlot = rSlot + 1) {
             if (MomRingWonderForged[rSlot] == 1) {
-                rP = MomRingForgePower[rSlot];
-                if (rP < 1) { rP = 1; }
-                rOwn = 0;
-                rU = MomRingOriginUnit[rSlot];
-                if (rU.valid) { rOwn = rU.owner; }
-                if (rOwn >= 1 && rOwn <= 7 && MomRingVennCount[rOwn] >= 3) {
-                    MomRingEffPower[rSlot] = rP;
-                } else {
-                    ageLag = wAge - MomRingForgeAge[rSlot];
-                    if (ageLag < 0) { ageLag = 0; }
-                    MomRingEffPower[rSlot] = rP - (ageLag / 2);
-                    if (MomRingEffPower[rSlot] < 1) { MomRingEffPower[rSlot] = 1; }
+                ageStep = wAge - MomRingForgeAge[rSlot];
+                if (ageStep < 0) { ageStep = 0; }
+                if (ageStep > 2) { ageStep = 2; }
+                curveW = 2;
+                if (MomRingCurveId[rSlot] == 1) {
+                    if (ageStep == 0) { curveW = 2; }
+                    elseif (ageStep == 1) { curveW = 3; }
+                    else { curveW = 1; }
+                } elseif (MomRingCurveId[rSlot] == 2) {
+                    if (ageStep == 0) { curveW = 3; }
+                    elseif (ageStep == 1) { curveW = 2; }
+                    else { curveW = 1; }
+                } elseif (MomRingCurveId[rSlot] == 3) {
+                    if (ageStep == 0) { curveW = 1; }
+                    elseif (ageStep == 1) { curveW = 2; }
+                    else { curveW = 3; }
                 }
-                MomRingOriginTier[rSlot] = MomRingEffPower[rSlot];
+                rOwn = 0;
+                if (MomRingOriginUnit[rSlot].valid) {
+                    rU = MomRingOriginUnit[rSlot];
+                    rOwn = rU.owner;
+                }
+                if (rOwn >= 1 && rOwn <= 7 && MomRingVennCount[rOwn] >= 3) {
+                    curveW = 3;
+                }
+                livePow = curveW;
+                if (MomRingBudget[rSlot] >= 8 && livePow < 3) {
+                    livePow = livePow + 1;
+                }
+                if (livePow < 1) { livePow = 1; }
+                if (livePow > 3) { livePow = 3; }
+                MomRingEffPower[rSlot] = livePow;
+                MomRingOriginTier[rSlot] = livePow;
             }
         }
         if (p >= 1 && p <= 7) {
@@ -140,24 +163,46 @@ HandleEvent(BeginTurn) 'MomItemChargeClamp' post {
             if (((vMask / 2) % 2) == 1 && ((vMask / 4) % 2) == 1) {
                 MomMagicCur[p] = MomMagicCur[p] + 6;
             }
-            // Passive Sphere Prefixes & Mythic Suffixes per owned Ring:
-            //   Nature Prefix 3 (Fertile Aura): +15 Gold/t
-            //   Sorcery Prefix 2 (Astral Conduit): +4 Mana/t
-            //   Mythic Suffix 2 (of the Arcanist): +6 Mana/t
+            // Passive Sphere Prefixes & Mythic Suffixes per owned Ring (scaled by Box-Cox live budget):
+            //   Nature Prefix 3 (Fertile Aura): +(6 + 2*liveBudget) Gold/t
+            //   Sorcery Prefix 2 (Astral Conduit): +(2 + liveBudget/3) Mana/t
+            //   Mythic Suffix 2 (of the Arcanist): +(3 + liveBudget/2) Mana/t
             //   Mythic Suffix 5 (of the Sovereign): +5 Regard aura/t
             for (rSlot = 0; rSlot < 5; rSlot = rSlot + 1) {
                 if (MomRingWonderForged[rSlot] == 1) {
-                    rU = MomRingOriginUnit[rSlot];
-                    if (rU.valid) {
+                    if (MomRingOriginUnit[rSlot].valid) {
+                        rU = MomRingOriginUnit[rSlot];
                         if (rU.owner == p) {
+                            ageStep = wAge - MomRingForgeAge[rSlot];
+                            if (ageStep < 0) { ageStep = 0; }
+                            if (ageStep > 2) { ageStep = 2; }
+                            curveW = 2;
+                            if (MomRingCurveId[rSlot] == 1) {
+                                if (ageStep == 0) { curveW = 2; }
+                                elseif (ageStep == 1) { curveW = 3; }
+                                else { curveW = 1; }
+                            } elseif (MomRingCurveId[rSlot] == 2) {
+                                if (ageStep == 0) { curveW = 3; }
+                                elseif (ageStep == 1) { curveW = 2; }
+                                else { curveW = 1; }
+                            } elseif (MomRingCurveId[rSlot] == 3) {
+                                if (ageStep == 0) { curveW = 1; }
+                                elseif (ageStep == 1) { curveW = 2; }
+                                else { curveW = 3; }
+                            }
+                            if (MomRingVennCount[p] >= 3) { curveW = 3; }
+                            rP = MomRingBudget[rSlot];
+                            if (rP < 4) { rP = 4; }
+                            liveBudget = (rP * curveW) / 2;
+                            if (liveBudget < 2) { liveBudget = 2; }
                             if (MomRingOriginSphere[rSlot] == 2 && MomRingPrefixId[rSlot] == 3) {
-                                AddGold(p, 15);
+                                AddGold(p, 6 + liveBudget * 2);
                             }
                             if (MomRingOriginSphere[rSlot] == 3 && MomRingPrefixId[rSlot] == 2) {
-                                MomMagicCur[p] = MomMagicCur[p] + 4;
+                                MomMagicCur[p] = MomMagicCur[p] + (2 + (liveBudget / 3));
                             }
                             if (MomRingSuffixId[rSlot] == 2) {
-                                MomMagicCur[p] = MomMagicCur[p] + 6;
+                                MomMagicCur[p] = MomMagicCur[p] + (3 + (liveBudget / 2));
                             }
                             if (MomRingSuffixId[rSlot] == 5 && p >= 1 && p <= 5) {
                                 ChangeGlobalRegard(p, 5, ID_MOM_MSG_AURA_MAJESTY_REASON, 1);
@@ -174,8 +219,8 @@ HandleEvent(BeginTurn) 'MomItemChargeClamp' post {
                 for (rSlot = 0; rSlot < 5; rSlot = rSlot + 1) {
                     if (MomRingWonderForged[rSlot] == 1) {
                         fCnt = fCnt + 1;
-                        rU = MomRingOriginUnit[rSlot];
-                        if (rU.valid) {
+                        if (MomRingOriginUnit[rSlot].valid) {
+                            rU = MomRingOriginUnit[rSlot];
                             if (rU.owner == p) {
                                 hCnt = hCnt + 1;
                                 pSum = pSum + MomRingEffPower[rSlot];
@@ -216,13 +261,13 @@ HandleEvent(BeginTurn) 'MomItemChargeClamp' post {
         // Auto-bind unbound Highlander Rings to co-located Heroes (up to 5 Rings on one Highlander Hero).
         for (k = 0; k < 5; k = k + 1) {
             if (MomRingWonderForged[k] == 1) {
-                u = MomRingOriginUnit[k];
-                if (u.valid) {
+                if (MomRingOriginUnit[k].valid) {
+                    u = MomRingOriginUnit[k];
                     if (u.owner == p && u.type == UnitDB(UNIT_RING_MIGHT)) {
                         heroTaken = 0;
                         if (MomRingCarrierSet[k] == 1) {
-                            h = MomRingCarrierHero[k];
-                            if (h.valid) {
+                            if (MomRingCarrierHero[k].valid) {
+                                h = MomRingCarrierHero[k];
                                 if (h.owner == p && h.location == u.location) {
                                     heroTaken = 1;
                                 }
@@ -257,7 +302,9 @@ HandleEvent(BeginTurn) 'MomItemChargeClamp' post {
                                             // Stat 4 (Stride), Nature Prefix 1 (Wildstride), or Nature+Sorcery Venn (bits 1 & 2)
                                             if (MomRingStatId[k] == 4) { moveWanted = 1; }
                                             if (MomRingOriginSphere[k] == 2 && MomRingPrefixId[k] == 1) { moveWanted = 1; }
-                                            if (p >= 1 && p <= 7 && (((MomRingVennMask[p] / 2) % 2) == 1) && (((MomRingVennMask[p] / 4) % 2) == 1)) { moveWanted = 1; }
+                                            if (p >= 1 && p <= 7) {
+                                                if ((((MomRingVennMask[p] / 2) % 2) == 1) && (((MomRingVennMask[p] / 4) % 2) == 1)) { moveWanted = 1; }
+                                            }
                                             if (moveWanted == 1 && MomRingMoveApplied[k] == 0) {
                                                 ModifyUnitStat(h, 3, 100);
                                                 MomRingMoveApplied[k] = 1;
@@ -276,7 +323,19 @@ HandleEvent(BeginTurn) 'MomItemChargeClamp' post {
     }
 }
 
-// Wonder-Forged 5 Highlander Rings (1 per Sphere, Age/Mana Power Scaling, Unique Combinatorial Affixes)
+// Track total Wonders built per player so Highlander Rings scale via relative Box-Cox budget.
+HandleEvent(CreateWonder) 'MomCountAnyWonder' post {
+    city_t cwCity;
+    int_t cwPlayer;
+    cwCity = city[0];
+    if (!CityIsValid(cwCity)) { return CONTINUE; }
+    cwPlayer = cwCity.owner;
+    if (cwPlayer >= 1 && cwPlayer <= 7) {
+        MomWondersBuilt[cwPlayer] = MomWondersBuilt[cwPlayer] + 1;
+    }
+}
+
+// Wonder-Forged 5 Highlander Rings (1 per Sphere, 3 iso-budget Age Curves, Box-Cox relative budget)
 HandleEvent(CreateWonder) 'MomRingWonderForge' post {
     int_t wId;
     int_t wPlayer;
@@ -289,6 +348,17 @@ HandleEvent(CreateWonder) 'MomRingWonderForge' post {
     int_t pRoll;
     int_t mRoll;
     int_t mTry;
+    int_t cRoll;
+    int_t cTry;
+    int_t cUsed;
+    int_t worldWonders;
+    int_t worldAgeSum;
+    int_t aliveCnt;
+    int_t avgAgeX10;
+    int_t relAge;
+    int_t rawScore;
+    int_t fBudget;
+    int_t curveW;
     int_t fCnt;
     int_t si;
     int_t bitVal;
@@ -307,15 +377,78 @@ HandleEvent(CreateWonder) 'MomRingWonderForge' post {
     elseif (wId == WonderDB(WONDER_MYSTIC_XS_TOWER)) { slot = 2; sph = 3; }
     elseif (wId == WonderDB(WONDER_WALL_OF_BONE)) { slot = 3; sph = 4; }
     elseif (wId == WonderDB(WONDER_FORGE_OF_CHAOS)) { slot = 4; sph = 5; }
-    if (slot < 0 || MomRingWonderForged[slot] == 1) { return CONTINUE; }
+    if (slot < 0) { return CONTINUE; }
+    if (MomRingWonderForged[slot] == 1) { return CONTINUE; }
 
     fAge = GetPlayerAge(wPlayer);
     if (fAge < 1) { fAge = 1; }
     fMana = MomMagicCur[wPlayer];
-    fPow = 1;
-    if (fAge >= 3 || fMana >= 110) { fPow = fPow + 1; }
-    if (fAge >= 5 || fMana >= 175) { fPow = fPow + 1; }
+
+    // Relative nominal score -> integer Box-Cox (lambda=0.25 concave) bracket ladder into [4..9]
+    worldWonders = 0;
+    worldAgeSum = 0;
+    aliveCnt = 0;
+    for (si = 1; si <= 7; si = si + 1) {
+        worldWonders = worldWonders + MomWondersBuilt[si];
+        if (IsPlayerAlive(si)) {
+            aliveCnt = aliveCnt + 1;
+            if (GetPlayerAge(si) >= 1) {
+                worldAgeSum = worldAgeSum + GetPlayerAge(si);
+            } else {
+                worldAgeSum = worldAgeSum + 1;
+            }
+        }
+    }
+    if (worldWonders < 1) { worldWonders = 1; }
+    if (aliveCnt < 1) { aliveCnt = 1; }
+    avgAgeX10 = (worldAgeSum * 10) / aliveCnt;
+    if (avgAgeX10 < 10) { avgAgeX10 = 10; }
+    relAge = (fAge * 100) / avgAgeX10;
+    rawScore = (worldWonders * 20) + (MomWondersBuilt[wPlayer] * 25) + (fAge * 30) + (relAge * 8) + (fMana / 4);
+
+    if (rawScore < 90) { fBudget = 4; }
+    elseif (rawScore < 140) { fBudget = 5; }
+    elseif (rawScore < 210) { fBudget = 6; }
+    elseif (rawScore < 300) { fBudget = 7; }
+    elseif (rawScore < 420) { fBudget = 8; }
+    else { fBudget = 9; }
+
+    fCnt = 0;
+    for (si = 0; si < 5; si = si + 1) {
+        if (MomRingWonderForged[si] == 1) { fCnt = fCnt + 1; }
+    }
+
+    // 3 iso-budget Age Curves (each sums to 6 across 1st/2nd/3rd eligible Ages):
+    //   1: Mid-Peak     [2, 3, 1]
+    //   2: Front-Loaded [3, 2, 1]
+    //   3: Late-Scaler  [1, 2, 3]
+    cRoll = Random(3) + 1;
+    if (fCnt < 3) {
+        for (cTry = 0; cTry < 3; cTry = cTry + 1) {
+            cUsed = 0;
+            for (si = 0; si < 5; si = si + 1) {
+                if (MomRingWonderForged[si] == 1 && MomRingCurveId[si] == cRoll) {
+                    cUsed = 1;
+                }
+            }
+            if (cUsed == 0) {
+                cTry = 3;
+            } else {
+                cRoll = (cRoll % 3) + 1;
+            }
+        }
+    }
+
+    if (cRoll == 1) { curveW = 2; }
+    elseif (cRoll == 2) { curveW = 3; }
+    else { curveW = 1; }
+    fPow = curveW;
+    if (fBudget >= 8 && fPow < 3) { fPow = fPow + 1; }
+    if (fPow < 1) { fPow = 1; }
     if (fPow > 3) { fPow = 3; }
+
+    CreateUnitFull(wPlayer, UnitDB(UNIT_RING_MIGHT), wCity.location, 100, 0, wCity, forgedRing);
+    if (!forgedRing.valid) { return CONTINUE; }
 
     sRoll = Random(5) + 1;
     pRoll = Random(3) + 1;
@@ -330,6 +463,8 @@ HandleEvent(CreateWonder) 'MomRingWonderForge' post {
     MomRingMythicUsed[mRoll - 1] = 1;
 
     MomRingWonderForged[slot] = 1;
+    MomRingCurveId[slot] = cRoll;
+    MomRingBudget[slot] = fBudget;
     MomRingForgeAge[slot] = fAge;
     MomRingForgeMana[slot] = fMana;
     MomRingForgePower[slot] = fPow;
@@ -338,21 +473,18 @@ HandleEvent(CreateWonder) 'MomRingWonderForge' post {
     MomRingPrefixId[slot] = pRoll;
     MomRingSuffixId[slot] = mRoll;
 
-    CreateUnitFull(wPlayer, UnitDB(UNIT_RING_MIGHT), wCity.location, 100, 0, wCity, forgedRing);
-    if (forgedRing.valid) {
-        MomRingOriginUnit[slot] = forgedRing;
-        MomRingOriginSphere[slot] = sph;
-        MomRingOriginTier[slot] = fPow;
-        MomRingCarrierSet[slot] = 0;
-        bitVal = 1;
-        if (slot == 1) { bitVal = 2; }
-        elseif (slot == 2) { bitVal = 4; }
-        elseif (slot == 3) { bitVal = 8; }
-        elseif (slot == 4) { bitVal = 16; }
-        if (((MomRingVennMask[wPlayer] / bitVal) % 2) == 0) {
-            MomRingVennMask[wPlayer] = MomRingVennMask[wPlayer] + bitVal;
-            MomRingVennCount[wPlayer] = MomRingVennCount[wPlayer] + 1;
-        }
+    MomRingOriginUnit[slot] = forgedRing;
+    MomRingOriginSphere[slot] = sph;
+    MomRingOriginTier[slot] = fPow;
+    MomRingCarrierSet[slot] = 0;
+    bitVal = 1;
+    if (slot == 1) { bitVal = 2; }
+    elseif (slot == 2) { bitVal = 4; }
+    elseif (slot == 3) { bitVal = 8; }
+    elseif (slot == 4) { bitVal = 16; }
+    if (((MomRingVennMask[wPlayer] / bitVal) % 2) == 0) {
+        MomRingVennMask[wPlayer] = MomRingVennMask[wPlayer] + bitVal;
+        MomRingVennCount[wPlayer] = MomRingVennCount[wPlayer] + 1;
     }
 
     fCnt = 0;
@@ -629,8 +761,8 @@ HandleEvent(StartCombat) 'MomItemCombatEngage' pre {
                             if (MomRingOriginUnit[oi] == u) {
                                 heroTaken = 1;
                                 if (MomRingCarrierSet[oi] == 1) {
-                                    h = MomRingCarrierHero[oi];
-                                    if (h.valid) {
+                                    if (MomRingCarrierHero[oi].valid) {
+                                        h = MomRingCarrierHero[oi];
                                         if (h.owner == rOwner && h.location == u.location) {
                                             heroTaken = 0;
                                         }
@@ -650,8 +782,8 @@ HandleEvent(StartCombat) 'MomItemCombatEngage' pre {
                                     }
                                 }
                                 if (MomRingCarrierSet[oi] == 1) {
-                                    h = MomRingCarrierHero[oi];
-                                    if (h.valid) {
+                                    if (MomRingCarrierHero[oi].valid) {
+                                        h = MomRingCarrierHero[oi];
                                         if (h.owner == rOwner && h.location == u.location && MomIsHero(h) == 1) {
                                             rSph = MomRingOriginSphere[oi];
                                             rTr = MomRingEffPower[oi];
@@ -774,8 +906,8 @@ HandleEvent(StartCombat) 'MomItemCombatEngage' pre {
                             if (MomRingOriginUnit[oi] == u) {
                                 heroTaken = 1;
                                 if (MomRingCarrierSet[oi] == 1) {
-                                    h = MomRingCarrierHero[oi];
-                                    if (h.valid) {
+                                    if (MomRingCarrierHero[oi].valid) {
+                                        h = MomRingCarrierHero[oi];
                                         if (h.owner == rOwner && h.location == defLoc) {
                                             heroTaken = 0;
                                         }
@@ -795,8 +927,8 @@ HandleEvent(StartCombat) 'MomItemCombatEngage' pre {
                                     }
                                 }
                                 if (MomRingCarrierSet[oi] == 1) {
-                                    h = MomRingCarrierHero[oi];
-                                    if (h.valid) {
+                                    if (MomRingCarrierHero[oi].valid) {
+                                        h = MomRingCarrierHero[oi];
                                         if (h.owner == rOwner && h.location == defLoc && MomIsHero(h) == 1) {
                                             rSph = MomRingOriginSphere[oi];
                                             rTr = MomRingEffPower[oi];
@@ -913,8 +1045,12 @@ HandleEvent(StartCombat) 'MomItemCombatEngage' pre {
             if (u.valid && target.valid && GetUnitHP(target) > 0) {
                 if (MomIsScrollUnit(u.type) == 1) {
                     DamageUnit(target, MomScrollDamage(u.type));
-                    if (atkSorcerySlot >= 0 && MomRingScrollSaveUsed[atkSorcerySlot] < atkScrollSaveCap) {
-                        MomRingScrollSaveUsed[atkSorcerySlot] = MomRingScrollSaveUsed[atkSorcerySlot] + 1;
+                    if (atkSorcerySlot >= 0) {
+                        if (MomRingScrollSaveUsed[atkSorcerySlot] < atkScrollSaveCap) {
+                            MomRingScrollSaveUsed[atkSorcerySlot] = MomRingScrollSaveUsed[atkSorcerySlot] + 1;
+                        } else {
+                            KillUnit(u);
+                        }
                     } else {
                         KillUnit(u);
                     }
@@ -943,8 +1079,12 @@ HandleEvent(StartCombat) 'MomItemCombatEngage' pre {
             if (u.valid && target.valid && GetUnitHP(target) > 0) {
                 if (MomIsScrollUnit(u.type) == 1) {
                     DamageUnit(target, MomScrollDamage(u.type));
-                    if (defSorcerySlot >= 0 && MomRingScrollSaveUsed[defSorcerySlot] < defScrollSaveCap) {
-                        MomRingScrollSaveUsed[defSorcerySlot] = MomRingScrollSaveUsed[defSorcerySlot] + 1;
+                    if (defSorcerySlot >= 0) {
+                        if (MomRingScrollSaveUsed[defSorcerySlot] < defScrollSaveCap) {
+                            MomRingScrollSaveUsed[defSorcerySlot] = MomRingScrollSaveUsed[defSorcerySlot] + 1;
+                        } else {
+                            KillUnit(u);
+                        }
                     } else {
                         KillUnit(u);
                     }
@@ -976,8 +1116,8 @@ HandleEvent(RunCombat) 'MomItemCombatHeal' post {
     // Life Ring Prefix 1 (Sanctuary): 1/combat Emergency Heal Save (+5 HP when 0 < HP && HP*4 <= MaxHP).
     for (k = 0; k < 5; k = k + 1) {
         if (MomRingActiveSlot[k] == 1 && MomRingOriginSphere[k] == 1 && MomRingPrefixId[k] == 1 && MomRingSaveUsed[k] == 0) {
-            h = MomRingBuffHero[k];
-            if (h.valid) {
+            if (MomRingBuffHero[k].valid) {
+                h = MomRingBuffHero[k];
                 if (GetUnitHP(h) > 0 && (GetUnitHP(h) * 4) <= GetUnitMaxHP(h)) {
                     HealUnit(h, 5);
                     MomRingSaveUsed[k] = 1;
@@ -1225,8 +1365,8 @@ HandleEvent(BattleAftermath) 'MomRingCombatClear' post {
                     }
                     for (oi = 0; oi < 5; oi = oi + 1) {
                         if (MomRingWonderForged[oi] == 1) {
-                            rU = MomRingOriginUnit[oi];
-                            if (rU.valid) {
+                            if (MomRingOriginUnit[oi].valid) {
+                                rU = MomRingOriginUnit[oi];
                                 rOwn = rU.owner;
                                 if (rOwn >= 1 && rOwn <= 7) {
                                     bitVal = 1;
@@ -1310,11 +1450,15 @@ alertbox 'MomMsgRingCodex' {
             MomRingInspSphereDisp = ri_found + 1;
             MomRingInspForgeAgeDisp = MomRingForgeAge[ri_found];
             MomRingInspEffPowDisp = MomRingEffPower[ri_found];
+            MomRingInspCurveDisp = MomRingCurveId[ri_found];
+            MomRingInspBudgetDisp = MomRingBudget[ri_found];
             MomRingInspStatDisp = MomRingStatId[ri_found];
             MomRingInspPrefixDisp = MomRingPrefixId[ri_found];
             MomRingInspOwnerDisp = 0;
-            ri_u = MomRingOriginUnit[ri_found];
-            if (ri_u.valid) { MomRingInspOwnerDisp = ri_u.owner; }
+            if (MomRingOriginUnit[ri_found].valid) {
+                ri_u = MomRingOriginUnit[ri_found];
+                MomRingInspOwnerDisp = ri_u.owner;
+            }
             ri_sfx = MomRingSuffixId[ri_found];
             if (ri_sfx == 1) { Message(g.player, 'MomRingView_1'); }
             elseif (ri_sfx == 2) { Message(g.player, 'MomRingView_2'); }

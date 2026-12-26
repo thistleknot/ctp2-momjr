@@ -3,12 +3,12 @@
   "civ": "nature",
   "turns_advanced": 200,
   "target_turns": 200,
-  "log_bytes": 98448737,
-  "begin_turn_city_lines": 10312,
+  "log_bytes": 104924034,
+  "begin_turn_city_lines": 21062,
   "magic_slic_events": 0,
   "slic_errors": 0,
   "asserts_distinct": 5,
-  "asserts_total": 4178,
+  "asserts_total": 4680,
   "asserts_top": [
     [
       "c3debug.cpp@309 : Assertion (strategy.HasFlankerUnitList()) Failed in File:H:\\Games\\civctp2-test-agg\\ctp2_code\\ai\\CityMa",
@@ -16,55 +16,77 @@
     ],
     [
       "c3debug.cpp@309 : Assertion (insert_ok) Failed in File:H:\\Games\\civctp2-test-agg\\ctp2_code\\ai\\CityManagement\\Governor.cp",
-      1536
-    ],
-    [
-      "c3debug.cpp@309 : Assertion (g_theUnitDB->Get(best_unit_type)->HasCargoData()) Failed in File:H:\\Games\\civctp2-test-agg\\",
-      151
+      2238
     ],
     [
       "c3debug.cpp@309 : Assertion (cheapindex >= 0) Failed in File:H:\\Games\\civctp2-test-agg\\ctp2_code\\gs\\gameobj\\Player.cpp, ",
-      89
+      39
     ],
     [
       "c3debug.cpp@309 : Assertion (entry_pos < MAX_ENTRY - 6) Failed in File:H:\\Games\\civctp2-test-agg\\ctp2_code\\ui\\interface\\",
       1
+    ],
+    [
+      "c3debug.cpp@309 : Assertion (GetStage() == DIP_WIZ_STAGE_VIEW_PROPOSAL) Failed in File:H:\\Games\\civctp2-test-agg\\ctp2_co",
+      1
     ]
   ],
-  "visual_diff_px": 123374,
+  "visual_diff_px": 338511,
   "stalled": false,
   "exited_early": false,
   "player_cities": {
-    "0": [
-      "Darkstone"
-    ],
     "1": [
       "Stonecircle"
     ],
     "2": [
       "Alzur",
-      "Cloudspire"
+      "Arcane",
+      "Cloudspire",
+      "Crystal",
+      "Ethereal",
+      "Glimmergate",
+      "Myrror",
+      "Stormreach",
+      "Tempest",
+      "Voidwatch",
+      "Windspire",
+      "Yssindra"
     ],
     "3": [
+      "Ashbury",
+      "Bonewatch",
+      "Coldveil",
+      "Darkrest",
+      "Deathknell",
       "Duskwall",
-      "Grimhold"
+      "Dustfall",
+      "Gravemoor",
+      "Grimhold",
+      "Nighthold",
+      "Pale",
+      "Shadowmere",
+      "Soulgate",
+      "Tombgate",
+      "Wraithport"
     ],
     "4": [
       "Darkstone",
       "Hellrock"
     ],
     "5": [
+      "Ashbury",
       "Eudoria",
-      "Silvermere"
+      "Shadowmere",
+      "Silvermere",
+      "Soulgate"
     ]
   },
   "player_city_turns": {
-    "0": 80,
     "1": 1200,
-    "2": 2272,
-    "3": 2234,
-    "4": 2254,
-    "5": 2272
+    "2": 6395,
+    "3": 7397,
+    "4": 2238,
+    "5": 3832
   },
   "end_cities": {
     "1": [
@@ -72,19 +94,40 @@
     ],
     "2": [
       "Alzur",
-      "Cloudspire"
+      "Arcane",
+      "Cloudspire",
+      "Crystal",
+      "Ethereal",
+      "Glimmergate",
+      "Myrror",
+      "Stormreach",
+      "Tempest",
+      "Windspire",
+      "Yssindra"
     ],
     "3": [
+      "Bonewatch",
+      "Coldveil",
+      "Darkrest",
+      "Deathknell",
       "Duskwall",
-      "Grimhold"
+      "Gravemoor",
+      "Grimhold",
+      "Nighthold",
+      "Pale",
+      "Tombgate",
+      "Wraithport"
     ],
     "4": [
       "Darkstone",
       "Hellrock"
     ],
     "5": [
+      "Ashbury",
       "Eudoria",
-      "Silvermere"
+      "Shadowmere",
+      "Silvermere",
+      "Soulgate"
     ]
   },
   "passed": true

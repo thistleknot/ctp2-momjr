@@ -1,37 +1,29 @@
 {
   "label": "civ_chaos",
   "civ": "chaos",
-  "turns_advanced": 201,
-  "target_turns": 200,
-  "log_bytes": 102068057,
-  "begin_turn_city_lines": 10414,
+  "turns_advanced": 30,
+  "target_turns": 30,
+  "log_bytes": 12832043,
+  "begin_turn_city_lines": 1306,
   "magic_slic_events": 0,
   "slic_errors": 0,
-  "asserts_distinct": 5,
-  "asserts_total": 4303,
+  "asserts_distinct": 3,
+  "asserts_total": 465,
   "asserts_top": [
     [
       "c3debug.cpp@309 : Assertion (strategy.HasFlankerUnitList()) Failed in File:H:\\Games\\civctp2-test-agg\\ctp2_code\\ai\\CityMa",
-      2413
-    ],
-    [
-      "c3debug.cpp@309 : Assertion (insert_ok) Failed in File:H:\\Games\\civctp2-test-agg\\ctp2_code\\ai\\CityManagement\\Governor.cp",
-      1377
-    ],
-    [
-      "c3debug.cpp@309 : Assertion (g_theUnitDB->Get(best_unit_type)->HasCargoData()) Failed in File:H:\\Games\\civctp2-test-agg\\",
-      433
+      361
     ],
     [
       "c3debug.cpp@309 : Assertion (cheapindex >= 0) Failed in File:H:\\Games\\civctp2-test-agg\\ctp2_code\\gs\\gameobj\\Player.cpp, ",
-      79
+      103
     ],
     [
       "c3debug.cpp@309 : Assertion (entry_pos < MAX_ENTRY - 6) Failed in File:H:\\Games\\civctp2-test-agg\\ctp2_code\\ui\\interface\\",
       1
     ]
   ],
-  "visual_diff_px": 122510,
+  "visual_diff_px": 100383,
   "stalled": false,
   "exited_early": false,
   "player_cities": {
@@ -51,17 +43,16 @@
       "Grimhold"
     ],
     "5": [
-      "Duskwall",
       "Eudoria",
       "Silvermere"
     ]
   },
   "player_city_turns": {
-    "1": 1206,
-    "2": 2386,
-    "3": 2252,
-    "4": 2254,
-    "5": 2316
+    "1": 180,
+    "2": 226,
+    "3": 302,
+    "4": 312,
+    "5": 286
   },
   "end_cities": {
     "1": [
@@ -76,10 +67,10 @@
       "Cloudspire"
     ],
     "4": [
+      "Duskwall",
       "Grimhold"
     ],
     "5": [
-      "Duskwall",
       "Eudoria",
       "Silvermere"
     ]

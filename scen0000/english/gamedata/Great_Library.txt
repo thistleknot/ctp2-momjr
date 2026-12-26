@@ -5953,23 +5953,24 @@ Work hours have an effect on overall <L:DATABASE_CONCEPTS,CONCEPT_HAPPINESS>Happ
 +5 <L:DATABASE_CONCEPTS,CONCEPT_COMMERCE>Commerce<e>
 [END]
 [TERRAIN_DESERT_GOOD_ONE_GAMEPLAY]
-<c:245,240,225><h:0,0,0>The sands of the <L:DATABASE_TERRAIN,TERRAIN_DESERT>Desert<e> provide the raw material from which glass is made.  Glass is valued as a decorative, as well as functional, material.
+<c:245,240,225><h:0,0,0>Arcane Mana Stones lie half-buried beneath the <L:DATABASE_TERRAIN,TERRAIN_DESERT>Sand Dunes<e>. When collected by a city, a Mana Stone yields +6 bonus Mana per turn on top of the +5 Mana Node income, rewarding realms that claim the harsh desert.
 [END]
 [TERRAIN_DESERT_GOOD_ONE_HISTORICAL]
-<c:245,240,225><h:0,0,0>Glass is made by melting sand, which is mostly silica, together with soda or potash and lime. The earliest known glass objects, mostly beads, were made in Mesopotamia around 2500 BC, and glass vessels followed about a thousand years later in Mesopotamia and Egypt. Glassblowing was invented on the Syrian coast in the 1st century BC, and the Romans soon made glass cheap enough for everyday tableware and even windows. In the Middle Ages Venice became the center of European glassmaking, moving its furnaces to the island of Murano in 1291 and guarding its craftsmen's secrets jealously. Today glass is everywhere, from windows and bottles to lenses, optical fibers and computer screens.
+<c:245,240,225><h:0,0,0>Fused by ancient heat and wandering djinni storms, crystalline Mana Stones store ambient ley energy within desolate sand seas. Nomads and mages alike seek these outcrops - and the Buried Lamps and Genies said to guard them - to offset the barren soil of the dunes.
 [END]
 [TERRAIN_DESERT_GOOD_ONE_PREREQ]
 <c:245,240,225><h:0,0,0>Location:
 
-<L:DATABASE_TERRAIN,TERRAIN_DESERT>Desert<e>
+<L:DATABASE_TERRAIN,TERRAIN_DESERT>Sand Dunes<e>
 [END]
 [TERRAIN_DESERT_GOOD_ONE_STATISTICS]
-<c:245,240,225><h:0,0,0>+10 <L:DATABASE_CONCEPTS,CONCEPT_FOOD>Food<e>
+<c:245,240,225><h:0,0,0>+5 <L:DATABASE_CONCEPTS,CONCEPT_FOOD>Food<e>
 +10 <L:DATABASE_CONCEPTS,CONCEPT_PRODUCTION>Production<e>
-+5 <L:DATABASE_CONCEPTS,CONCEPT_COMMERCE>Commerce<e>
++10 <L:DATABASE_CONCEPTS,CONCEPT_COMMERCE>Commerce<e>
++6 Bonus Mana/turn (city-collected)
 [END]
 [TERRAIN_DESERT_GOOD_TWO_GAMEPLAY]
-<c:245,240,225><h:0,0,0>A rare find, this "black gold" is sought after as fuel.  It is found in the <L:DATABASE_TERRAIN,TERRAIN_DESERT>Desert<e>.  Oil is also drilled from the <L:DATABASE_TERRAIN,TERRAIN_TUNDRA>Tundra<e>, with different yields; see Oil (Tundra).
+<c:245,240,225><h:0,0,0>A rare find, this "black gold" is sought after as fuel.  It is found in the <L:DATABASE_TERRAIN,TERRAIN_DESERT>Sand Dunes<e>.  Oil is also drilled from the <L:DATABASE_TERRAIN,TERRAIN_TUNDRA>Tundra<e>, with different yields; see Oil (Tundra).
 [END]
 [TERRAIN_DESERT_GOOD_TWO_HISTORICAL]
 <c:245,240,225><h:0,0,0>The most important resource of the 20th century, oil and its by-products have had many uses throughout history. Oil-burning lamps are believed to have been used by the Sumerians as early as 3000 BC. Petroleum, meanwhile, was used almost exclusively as a medicine until the 19th century when its use as a clean and cheap lighting source was revealed. A decade after the 1849 gold rush, an oil boom in Pennsylvania sent prospectors east. Prospecting for oil in the  middle-eastern countries began shortly thereafter.
@@ -5977,7 +5978,7 @@ Work hours have an effect on overall <L:DATABASE_CONCEPTS,CONCEPT_HAPPINESS>Happ
 [TERRAIN_DESERT_GOOD_TWO_PREREQ]
 <c:245,240,225><h:0,0,0>Location:
 
-<L:DATABASE_TERRAIN,TERRAIN_DESERT>Desert<e>
+<L:DATABASE_TERRAIN,TERRAIN_DESERT>Sand Dunes<e>
 [END]
 [TERRAIN_DESERT_GOOD_TWO_STATISTICS]
 <c:245,240,225><h:0,0,0>+15 <L:DATABASE_CONCEPTS,CONCEPT_PRODUCTION>Production<e>
@@ -6014,7 +6015,7 @@ Work hours have an effect on overall <L:DATABASE_CONCEPTS,CONCEPT_HAPPINESS>Happ
 +5 <L:DATABASE_CONCEPTS,CONCEPT_COMMERCE>Commerce<e>
 [END]
 [TERRAIN_GRASSLAND_GOOD_ONE_GAMEPLAY]
-<c:245,240,225><h:0,0,0>Cotton is planted in <L:DATABASE_TERRAIN,TERRAIN_GRASSLAND>Grassland<e> areas.  Once picked, it is woven into one of the most common and versatile fabrics available.
+<c:245,240,225><h:0,0,0>Cotton is planted in <L:DATABASE_TERRAIN,TERRAIN_GRASSLAND>Prairie<e> areas.  Once picked, it is woven into one of the most common and versatile fabrics available.
 [END]
 [TERRAIN_GRASSLAND_GOOD_ONE_HISTORICAL]
 <c:245,240,225><h:0,0,0>Cotton is tropical in origin but is now cultivated worldwide. It has been spun, woven, and dyed since prehistoric times. Cotton is planted annually by seed. Diseases and insect pests are numerous. For example, the boll weevil is responsible for enormous crop losses, particularly of the highly susceptible, silky-fibered sea-island cotton, which was the leading type of cotton before the onset of this pest. Cotton is separated from its seeds by a cotton gin. Manufacture of cotton into cloth, textiles, and yard goods involves carding, combing, and spinning. Cotton is a source of cellulose products, fertilizer, fuel, plastic reinforcing, automobile tire cord, pressed paper, cardboard, and cottonseed oil (used in cooking, cosmetics, soaps, candles, detergents, paints, oilcloth, artificial leather, etc.), which is pressed from the seeds. Used in Egypt, China, and India in ancient times, cotton has long played a significant role in world industry. Britain's need for imported cotton dictated much of its sea-domination policy as an imperial nation, and in the U.S., cotton was one of the economic issues behind the Civil War.
@@ -6022,14 +6023,14 @@ Work hours have an effect on overall <L:DATABASE_CONCEPTS,CONCEPT_HAPPINESS>Happ
 [TERRAIN_GRASSLAND_GOOD_ONE_PREREQ]
 <c:245,240,225><h:0,0,0>Location:
 
-<L:DATABASE_TERRAIN,TERRAIN_GRASSLAND>Grassland<e>
+<L:DATABASE_TERRAIN,TERRAIN_GRASSLAND>Prairie<e>
 [END]
 [TERRAIN_GRASSLAND_GOOD_ONE_STATISTICS]
 <c:245,240,225><h:0,0,0>+10 <L:DATABASE_CONCEPTS,CONCEPT_PRODUCTION>Production<e>
 +5 <L:DATABASE_CONCEPTS,CONCEPT_COMMERCE>Commerce<e>
 [END]
 [TERRAIN_GRASSLAND_GOOD_TWO_GAMEPLAY]
-<c:245,240,225><h:0,0,0><L:DATABASE_TERRAIN,TERRAIN_GRASSLAND>Grasslands<e> are ideal for growing the broad-leafed plant known as tobacco.  This rare plant is dried and rolled into cigars and cigarettes, and even chewed.  It has narcotic effects, and demand is high around the world.
+<c:245,240,225><h:0,0,0><L:DATABASE_TERRAIN,TERRAIN_GRASSLAND>Prairies<e> are ideal for growing the broad-leafed plant known as tobacco.  This rare plant is dried and rolled into cigars and cigarettes, and even chewed.  It has narcotic effects, and demand is high around the world.
 [END]
 [TERRAIN_GRASSLAND_GOOD_TWO_HISTORICAL]
 <c:245,240,225><h:0,0,0>The first European smoker of tobacco was Luis de Torres, a Spanish explorer of Cuba. The sight of smoke coming from his mouth was enough for the Spanish Inquisition to jail de Torres for seven years. When he was released, the craze for cigar smoking had taken over. Within a hundred years, tobacco smoking was prescribed as a cure for thirty-six diseases, including toothache, bad breath, and cancer.  As an economic force, tobacco was even more important. Throughout the 17th and 18th centuries tobacco was the monetary standard in the American colonies, lasting twice as long as the gold standard.
@@ -6037,7 +6038,7 @@ Work hours have an effect on overall <L:DATABASE_CONCEPTS,CONCEPT_HAPPINESS>Happ
 [TERRAIN_GRASSLAND_GOOD_TWO_PREREQ]
 <c:245,240,225><h:0,0,0>Location:
 
-<L:DATABASE_TERRAIN,TERRAIN_GRASSLAND>Grassland<e>
+<L:DATABASE_TERRAIN,TERRAIN_GRASSLAND>Prairie<e>
 [END]
 [TERRAIN_GRASSLAND_GOOD_TWO_STATISTICS]
 <c:245,240,225><h:0,0,0>+10 <L:DATABASE_CONCEPTS,CONCEPT_COMMERCE>Commerce<e>
@@ -6293,15 +6294,15 @@ Work hours have an effect on overall <L:DATABASE_CONCEPTS,CONCEPT_HAPPINESS>Happ
 <c:245,240,225><h:0,0,0>Cut Off!
 [END]
 [TERRAIN_DESERT_GOOD_THREE_GAMEPLAY]
-<c:245,240,225><h:0,0,0>Date is the name for a palm tree (Phoenix dactylifera) and for its edible fruit. Dates grow in the oasis of the <L:DATABASE_TERRAIN,TERRAIN_DESERT>Deserts<e>.
+<c:245,240,225><h:0,0,0>Date is the name for a palm tree (Phoenix dactylifera) and for its edible fruit. Dates grow in the oasis of the <L:DATABASE_TERRAIN,TERRAIN_DESERT>Sand Dunes<e>.
 [END]
 [TERRAIN_DESERT_GOOD_THREE_HISTORICAL]
-<c:245,240,225><h:0,0,0>Dates are probably native to Arabia and North Africa and long a major food source in <L:DATABASE_TERRAIN,TERRAIN_DESERT>Desert<e> and tropical regions. The sweet, nutritious fruits grow in heavy clusters; a tree may produce up to 200 pounds (90 kilograms) annually. Sugar and a fermented drink are made from the sap of the tree, and the seeds are sometimes used as a coffee substitute. The wood of the trunk is used in construction, and mats and baskets are woven from the leaves.
+<c:245,240,225><h:0,0,0>Dates are probably native to Arabia and North Africa and long a major food source in <L:DATABASE_TERRAIN,TERRAIN_DESERT>Sand Dunes<e> and tropical regions. The sweet, nutritious fruits grow in heavy clusters; a tree may produce up to 200 pounds (90 kilograms) annually. Sugar and a fermented drink are made from the sap of the tree, and the seeds are sometimes used as a coffee substitute. The wood of the trunk is used in construction, and mats and baskets are woven from the leaves.
 [END]
 [TERRAIN_DESERT_GOOD_THREE_PREREQ]
 <c:245,240,225><h:0,0,0>Location:
 
-<L:DATABASE_TERRAIN,TERRAIN_DESERT>Desert<e>
+<L:DATABASE_TERRAIN,TERRAIN_DESERT>Sand Dunes<e>
 [END]
 [TERRAIN_DESERT_GOOD_THREE_STATISTICS]
 <c:245,240,225><h:0,0,0>+10 <L:DATABASE_CONCEPTS,CONCEPT_FOOD>Food<e>
@@ -6309,7 +6310,7 @@ Work hours have an effect on overall <L:DATABASE_CONCEPTS,CONCEPT_HAPPINESS>Happ
 +5 <L:DATABASE_CONCEPTS,CONCEPT_COMMERCE>Commerce<e>
 [END]
 [TERRAIN_DESERT_GOOD_FOUR_GAMEPLAY]
-<c:245,240,225><h:0,0,0>Camels live in the <L:DATABASE_TERRAIN,TERRAIN_DESERT>Desert<e> and on <L:DATABASE_TERRAIN,TERRAIN_BROWN_HILL>Sand Dunes<e>.  Able to go for days without water, they carry people and goods across country no other animal can cross, and provide milk, meat, wool and hides.
+<c:245,240,225><h:0,0,0>Camels live in the <L:DATABASE_TERRAIN,TERRAIN_DESERT>Sand Dunes<e> and on <L:DATABASE_TERRAIN,TERRAIN_BROWN_HILL>Desert Hills<e>.  Able to go for days without water, they carry people and goods across country no other animal can cross, and provide milk, meat, wool and hides.
 [END]
 [TERRAIN_DESERT_GOOD_FOUR_HISTORICAL]
 <c:245,240,225><h:0,0,0>The two-humped Bactrian camel was domesticated in Central Asia several thousand years ago, and the one-humped dromedary in Arabia by about 1000 BC. A camel can carry 150 kilograms or more over long distances and lose a quarter of its body weight in water without harm, drinking it back within minutes when it reaches a well. Caravans of hundreds or thousands of camels carried the incense trade of Arabia, the silk and spices of the Silk Road and, from the early centuries AD, the gold and salt of the trans-Saharan trade. Desert peoples such as the Bedouin and the Tuareg still depend on the camel for transport, milk, meat and wool.
@@ -6317,8 +6318,8 @@ Work hours have an effect on overall <L:DATABASE_CONCEPTS,CONCEPT_HAPPINESS>Happ
 [TERRAIN_DESERT_GOOD_FOUR_PREREQ]
 <c:245,240,225><h:0,0,0>Location:
 
-<L:DATABASE_TERRAIN,TERRAIN_DESERT>Desert<e>
-<L:DATABASE_TERRAIN,TERRAIN_BROWN_HILL>Sand Dunes<e>
+<L:DATABASE_TERRAIN,TERRAIN_DESERT>Sand Dunes<e>
+<L:DATABASE_TERRAIN,TERRAIN_BROWN_HILL>Desert Hills<e>
 [END]
 [TERRAIN_DESERT_GOOD_FOUR_STATISTICS]
 <c:245,240,225><h:0,0,0>+10 <L:DATABASE_CONCEPTS,CONCEPT_FOOD>Food<e>
@@ -6355,7 +6356,7 @@ Work hours have an effect on overall <L:DATABASE_CONCEPTS,CONCEPT_HAPPINESS>Happ
 +5 <L:DATABASE_CONCEPTS,CONCEPT_COMMERCE>Commerce<e>
 [END]
 [TERRAIN_GRASSLAND_GOOD_THREE_GAMEPLAY]
-<c:245,240,225><h:0,0,0>Potatoes grow in <L:DATABASE_TERRAIN,TERRAIN_GRASSLAND>Grassland<e>.  The tubers are easy to grow, keep well through the winter and yield more <L:DATABASE_CONCEPTS,CONCEPT_FOOD>Food<e> per acre than almost any grain, making them a staple that can feed a large population.
+<c:245,240,225><h:0,0,0>Potatoes grow in <L:DATABASE_TERRAIN,TERRAIN_GRASSLAND>Prairie<e>.  The tubers are easy to grow, keep well through the winter and yield more <L:DATABASE_CONCEPTS,CONCEPT_FOOD>Food<e> per acre than almost any grain, making them a staple that can feed a large population.
 [END]
 [TERRAIN_GRASSLAND_GOOD_THREE_HISTORICAL]
 <c:245,240,225><h:0,0,0>The potato was first domesticated in the Andes of southern Peru and Bolivia between 7,000 and 10,000 years ago, and the Inca grew hundreds of varieties, freeze-drying them into chuño that could be stored for years. Spanish explorers brought the potato to Europe in the second half of the 16th century. It was at first met with suspicion, but by the 18th century it was spreading across the continent as a cheap and reliable food: Frederick the Great ordered Prussian peasants to plant it, and in France Antoine-Augustin Parmentier promoted it after surviving on potatoes as a prisoner of war. Ireland came to depend on the potato almost entirely, and when a blight destroyed the crop from 1845 to 1849 about a million people died and another million emigrated.
@@ -6363,14 +6364,14 @@ Work hours have an effect on overall <L:DATABASE_CONCEPTS,CONCEPT_HAPPINESS>Happ
 [TERRAIN_GRASSLAND_GOOD_THREE_PREREQ]
 <c:245,240,225><h:0,0,0>Location:
 
-<L:DATABASE_TERRAIN,TERRAIN_GRASSLAND>Grassland<e>
+<L:DATABASE_TERRAIN,TERRAIN_GRASSLAND>Prairie<e>
 [END]
 [TERRAIN_GRASSLAND_GOOD_THREE_STATISTICS]
 <c:245,240,225><h:0,0,0>+15 <L:DATABASE_CONCEPTS,CONCEPT_FOOD>Food<e>
 +5 <L:DATABASE_CONCEPTS,CONCEPT_COMMERCE>Commerce<e>
 [END]
 [TERRAIN_GRASSLAND_GOOD_FOUR_GAMEPLAY]
-<c:245,240,225><h:0,0,0>Poppies grow in the <L:DATABASE_TERRAIN,TERRAIN_GRASSLAND>Grasslands<e>, where people harvest the plant to make medicinal drugs.
+<c:245,240,225><h:0,0,0>Poppies grow in the <L:DATABASE_TERRAIN,TERRAIN_GRASSLAND>Prairies<e>, where people harvest the plant to make medicinal drugs.
 [END]
 [TERRAIN_GRASSLAND_GOOD_FOUR_HISTORICAL]
 <c:245,240,225><h:0,0,0>There are many kinds of poppies, but one has become most infamous: papaver sominferum, also known as the opium poppy. The Chinese, who developed the unripened seed as a pain reliever in the 15th century, passed the first law against the smoking of opium in 1729. Nonetheless, the poppy fields in British India provided a profitable export to China, prompting the Opium Wars of 1839 to 1842. The wars ended with England in possession of Hong Kong and special trade privileges. By the 1990s, heroin, a drug produced from the opium poppy, was a $10 billion per year business in the U.S. alone.
@@ -6378,7 +6379,7 @@ Work hours have an effect on overall <L:DATABASE_CONCEPTS,CONCEPT_HAPPINESS>Happ
 [TERRAIN_GRASSLAND_GOOD_FOUR_PREREQ]
 <c:245,240,225><h:0,0,0>Location:
 
-<L:DATABASE_TERRAIN,TERRAIN_GRASSLAND>Grassland<e>
+<L:DATABASE_TERRAIN,TERRAIN_GRASSLAND>Prairie<e>
 [END]
 [TERRAIN_GRASSLAND_GOOD_FOUR_STATISTICS]
 <c:245,240,225><h:0,0,0>+15 <L:DATABASE_CONCEPTS,CONCEPT_COMMERCE>Commerce<e>
@@ -6614,7 +6615,7 @@ Work hours have an effect on overall <L:DATABASE_CONCEPTS,CONCEPT_HAPPINESS>Happ
 +1 <L:DATABASE_CONCEPTS,CONCEPT_COMMERCE>Commerce<e>
 [END]
 [TERRAIN_BROWN_HILL_GOOD_ONE_GAMEPLAY]
-<c:245,240,225><h:0,0,0>Copper is a metal that is found on <L:DATABASE_TERRAIN,TERRAIN_BROWN_HILL>Sand Dunes<e>.
+<c:245,240,225><h:0,0,0>Copper is a metal that is found on <L:DATABASE_TERRAIN,TERRAIN_BROWN_HILL>Desert Hills<e>.
 [END]
 [TERRAIN_BROWN_HILL_GOOD_ONE_HISTORICAL]
 <c:245,240,225><h:0,0,0>Copper (Cu) is a metallic element known to humans since the Bronze Age. This reddish-brown, malleable, ductile metal is a very good conductor of heat and electricity. It has low chemical reactivity. In moist air it forms a patina, which is a protective, greenish surface film. The primary commercial uses of copper are in electrical apparatus and wire, roofing, utensils, coins, metalwork, plumbing, and condensing coils. Copper alloys include brass and bronze. Copper compounds are used as insecticides, fungicides, and paint pigments. They are also used in electroplating. Copper is an essential nutrient for normal human metabolism and hemoglobin synthesis in blood.
@@ -6622,7 +6623,7 @@ Work hours have an effect on overall <L:DATABASE_CONCEPTS,CONCEPT_HAPPINESS>Happ
 [TERRAIN_BROWN_HILL_GOOD_ONE_PREREQ]
 <c:245,240,225><h:0,0,0>Location:
 
-<L:DATABASE_TERRAIN,TERRAIN_BROWN_HILL>Sand Dunes<e>
+<L:DATABASE_TERRAIN,TERRAIN_BROWN_HILL>Desert Hills<e>
 [END]
 [TERRAIN_BROWN_HILL_GOOD_ONE_STATISTICS]
 <c:245,240,225><h:0,0,0>+15 <L:DATABASE_CONCEPTS,CONCEPT_PRODUCTION>Production<e>
@@ -6720,7 +6721,7 @@ Work hours have an effect on overall <L:DATABASE_CONCEPTS,CONCEPT_HAPPINESS>Happ
 +5 <L:DATABASE_CONCEPTS,CONCEPT_COMMERCE>Commerce<e>
 [END]
 [TERRAIN_BROWN_MOUNTAIN_GOOD_TWO_GAMEPLAY]
-<c:245,240,225><h:0,0,0>Silver is a precious metal that is found on <L:DATABASE_TERRAIN,TERRAIN_BROWN_MOUNTAIN>Desert Mountains<e> and <L:DATABASE_TERRAIN,TERRAIN_BROWN_HILL>Sand Dunes<e>.
+<c:245,240,225><h:0,0,0>Silver is a precious metal that is found on <L:DATABASE_TERRAIN,TERRAIN_BROWN_MOUNTAIN>Desert Mountains<e> and <L:DATABASE_TERRAIN,TERRAIN_BROWN_HILL>Desert Hills<e>.
 [END]
 [TERRAIN_BROWN_MOUNTAIN_GOOD_TWO_HISTORICAL]
 <c:245,240,225><h:0,0,0>Silver (Ag) is a metallic element, one of the first metals used by humans. Pure silver is nearly white, lustrous, soft, very ductile, malleable, and an excellent conductor of heat and electricity. It is used in mirrors, coins, utensils, antiseptics, jewelry, and for electrolytic plating of tableware. Silver nitrate is its most important compound. Silver reacts with hydrogen sulfide in air to form silver sulfide (tarnish). Photographic emulsions contain silver halides, which are sensitive to light. Silver alloys are used in dentistry and electrical contacts. Sterling silver contains 92.5 percent silver and 7.5 percent copper. Silver is obtained from the ores argentite, cerarygrite, pyrargyrite, stephanite, and proustite.
@@ -6729,7 +6730,7 @@ Work hours have an effect on overall <L:DATABASE_CONCEPTS,CONCEPT_HAPPINESS>Happ
 <c:245,240,225><h:0,0,0>Location:
 
 <L:DATABASE_TERRAIN,TERRAIN_BROWN_MOUNTAIN>Desert Mountain<e>
-<L:DATABASE_TERRAIN,TERRAIN_BROWN_HILL>Sand Dunes<e>
+<L:DATABASE_TERRAIN,TERRAIN_BROWN_HILL>Desert Hills<e>
 [END]
 [TERRAIN_BROWN_MOUNTAIN_GOOD_TWO_STATISTICS]
 <c:245,240,225><h:0,0,0>+10 <L:DATABASE_CONCEPTS,CONCEPT_COMMERCE>Commerce<e>
@@ -7331,7 +7332,7 @@ Pearls (Beach)
 Defense: +0%
 [END]
 [TERRAIN_BROWN_HILL_GAMEPLAY]
-<c:245,240,225><h:0,0,0>A Sand Dunes tile produces no food, 10 production and 5 gold per turn. Costs 2 movement to cross. Defenders here gain 50%.
+<c:245,240,225><h:0,0,0>A Desert Hills tile produces no food, 10 production and 5 gold per turn. Costs 2 movement to cross. Defenders here gain 50%.
 [END]
 [TERRAIN_BROWN_HILL_PREREQ]
 <c:245,240,225><h:0,0,0>Food: 0
@@ -7432,7 +7433,7 @@ Tuna
 Defense: +0%
 [END]
 [TERRAIN_DESERT_GAMEPLAY]
-<c:245,240,225><h:0,0,0>A Desert tile produces no food, no production and 5 gold per turn. Costs 2 movement to cross.
+<c:245,240,225><h:0,0,0>A Sand Dunes tile produces no food, no production and 5 gold per turn, and costs 2 movement to cross. Though sparse in conventional harvests, Sand Dunes and Desert Hills hold Mana Stones (+6 bonus Mana/turn), Buried Lamps, and desert-bound Genies (Djinn and Efreet).
 [END]
 [TERRAIN_DESERT_PREREQ]
 <c:245,240,225><h:0,0,0>Food: 0
@@ -7440,8 +7441,8 @@ Production: 0
 Commerce: 5
 
 Goods:
-Glass
-Oil (Desert)
+Mana Stone
+Sunstone
 Dates
 Camels
 [END]
@@ -7484,7 +7485,7 @@ Walrus
 Defense: +0%
 [END]
 [TERRAIN_GRASSLAND_GAMEPLAY]
-<c:245,240,225><h:0,0,0>A Grassland tile produces 15 food, 5 production and 5 gold per turn. Costs 1 movement to cross.
+<c:245,240,225><h:0,0,0>A Prairie tile produces 15 food, 5 production and 5 gold per turn. Costs 1 movement to cross.
 [END]
 [TERRAIN_GRASSLAND_PREREQ]
 <c:245,240,225><h:0,0,0>Food: 15
