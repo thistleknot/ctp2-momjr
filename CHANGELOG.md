@@ -9,6 +9,29 @@ noise is not a change.
 
 ---
 
+## [8.1.0] — 2026-12-26 — Barovia Death Pact, AI Balance Overhaul, Spellbook UI & Redesigned Scrolls/Wands
+
+**Minor.** Gameplay + Art + Balance + Docs. Requires a NEW game for updated SLIC/unit/AI data.
+
+### Added
+
+- **Desert Rewards:** Mana Stones (`+6` Mana/turn bonus), 4 Desert Relic Shrines, Buried Lamps, ambient desert finds (`12`-turn cooldown), `35%` desert goody-hut Lamp chance, and Desert Genies (`Djinn` + `Efreet` drops).
+- **Plane 1 (Abyss) Strategic Resource Enrichment (`wldgen.cpp`):** Guarantees Abyss spawns strictly more Mana Stones (`>= p0 + 12`), Mithril Ore (`>= p0 + 6`), and Adamantium (`>= p0 + 6`) than Arcanus.
+- **Barovia Death Pact (`mom_death_pact.slc`):** Superstitious Barbarians (except Werewolves) have a ~65% chance to stand down rather than raid Death (no invisible city-capture forcefield). Slaying a Barbarian harvests **`+15` Mana** (*Sacrificial Tribute*) but triggers **"Bad Juju"**, breaking the truce for `25` turns (or permanently after `3` sacrifices). The Dark Queen remains non-hostile.
+- **Spellbook UI Strings & Fresh Screenshots:** Added missing `STATUSBAR_SHORTCUTPAD_SPELLBOOK_BUTTON` and `TOOLTIP_SHORTCUTPAD_SPELLBOOK_BUTTON` strings (`tips_str.txt`), corrected README/QUICKSTART counts (`138` spells, `44` Heroes & Wizards, `15` Tarot & Overlord cards, Scrolls cap `5`), and added 4 true-color `v8.1.0` gameplay/Spellbook screenshots (`arcanus_gameplay_v8.png`, `magic_status_v8.png`, `spellbook_casting_v8.png`, `summon_creature_v8.png`).
+
+### Changed
+
+- **Redesigned 25 Sphere Scrolls & 15 Sphere Wands:** 4×-supersampled icons with consistent sphere colors (Gold/Emerald/Cyan-Blue/Violet/Crimson-Red); Scrolls carry glowing spell-effect symbols on parchment and Wands feature ornate dark-wood shafts topped with sphere-colored faceted crystal gems shaped to each spell effect (`38,418` B RGB555).
+- **Unit & Terrain Art Polish:** Restored 4-legged dappled-grey `Centaur Bowman` from intact ancestor `bak-20260927-173131` (floor shadow/white specks removed), despeckled 12 unit icons (`Djinn`, `Lamp`, `Apprentice`, `Griffin`, `Salamander`, `Jafar`, `Minion`, `Drow`, `Arch Mage`, `Mage`, `War Mage`, `Warlock`), and shipped 75/25 terrain overlays (`Plains`, `Grassland`, `Desert`, `SPECIAL2`).
+- **AI Expansion & Unit Build Rebalance:** Unlocked `UNIT_PEASANTS` on Turn 1, reordered `AdvanceLists.txt`, removed `UNIT_CATAPULT` from `UNIT_BUILD_LIST_OFFENSE`, adjusted `STRATEGY_DEFAULT` to `0.30 / 0.50 / 0.20` (Offense/Defense/Ranged), and tuned early Death unit stats (`Units.txt`).
+
+### Fixed
+
+- Activated deadlocked `MomSphereRootGrant` (`mom_magic.slc`, removing premature rung-1 seed in `MomMagicPoolTick`), fixed `tileutils_EncodeTile16` heap corruption (`tileutils.cpp`), added SLIC event-handle guards across 6 `.slc` files, fixed `TERRAIN_HILL` Mana Crystal slot `4` and `BROWN_MOUNTAIN` Mithril/Adamantium SLIC checks, upgraded `run_parallel_sims.py` to a semaphore sliding-window pool, and fixed BGR→RGB screenshot saving + resize shape guard in `run_sim.py`.
+
+---
+
 ## [8.0.0] — 2026-12-25 — Item Ecosystem Overhaul & Combinatorial Highlander Rings
 
 **Major.** Gameplay + UI + Art. Requires a NEW game: saves cache compiled SLIC and unit DB entries.
