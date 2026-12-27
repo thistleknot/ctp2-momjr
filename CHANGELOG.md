@@ -9,6 +9,32 @@ noise is not a change.
 
 ---
 
+## [8.6.0] — 2026-12-26 — 138 Spell & 36 Event Artworks, Summon Confirm Modals, Unit Fixes & Coalition/Regen Systems
+
+**Minor.** Major art drop + summon confirmation UX + Regenerate/Banish & Coalition gameplay; save-compatible with `v8.4.0`–`v8.5.0`.
+
+### Added
+
+- **138 Custom Spell Artworks (`MOM_SPELL_000.tga`–`MOM_SPELL_137.tga`, `160×120`, 16-bit RGB555 `desc=0x0`, `38,418` B each):** Generated locally via Klein (`klein_flux3_mom_blend.api.json`) across all 5 spheres (`31` Life, `32` Nature, `26` Sorcery, `23` Death, `26` Chaos) and wired via `<g:...>` tags in `scen_str.txt` spell-confirmation descriptions. Hand-crafted re-rolls replaced 4 flagged images (*Altar of Battle*, *Gaia's Blessing*, *Flying Fortress*, *Wraith Form*).
+- **36 New Random Event Artworks (`37` total `MOM_EVENT_*.tga`, `160×120`, 16-bit RGB555 `desc=0x0`, `38,418` B each):** Covered Abyssal Obelisk progression, Pact events, Age 3–7 escalations, Dark Queen, Dark Omen Curse / Transformation, Coalition announcements, Major Wish, Astrology Reaction, City Plunder, Night/Dawn, Resource Discovery/Exhaustion, and Bank Run; wired via `<g:...>` tags in `scen_str.txt`. Re-rolled 7 Mist-bled images as pure text-to-image Klein.
+- **Summon Description & Artwork Confirmation (`mom_summon.slc`, `scen_str.txt`, `tools/wire_summon_confirm.py`):** Rewired `94` summon buttons across all sphere rung pages to open `20` `MomSummonConfirm_UNIT_*` modals showing unit name, sphere, `ATK | DEF | MOV`, flavor blurb, and `<g:ICON_UNIT_*.tga>` before spending Mana (`ID_MOM_SUMMON_BTN_CANCEL_CLOSE` declared first for tail-drop safety).
+- **Regenerate / Banish & 3-Civ Coalition Systems (`mom_death_pact.slc`, `scen_str.txt`):**
+  - Trolls (Fire: Pitch/Chaos), Werewolves (Silver), and Vampires/Sirenas (Sunlight/Sacred Flame: Life/Pitch) reform at 50% HP after 4 turns when slain without their bane.
+  - `MomCoalitionTick`: 3-civ Dark Ascendancy vs Dawn Coalition stacked-odds buff/pressure trigger with transition-only player notifications.
+- **Tooling:** Added `tools/gen_spell_event_art.py`, `tools/wire_summon_confirm.py`, `tools/sim/surrogate_sim.py`, and turbo headless flags in `tools/sim/bench_turns.py`.
+
+### Changed
+
+- **Beginner `TIME_SCALE` (`DiffDB.txt`):** Adjusted to `7/5/4/3` (`0/150/350/600`) to match Difficulty 2's ~850–960t calendar runway.
+
+### Fixed
+
+- **`ICON_UNIT_PEASANTS.tga` & `SPRITE_PEASANTS.tga`:** Removed studio-grey halo fringe (`195`/`259` px removed, `43`/`38` px feathered) while preserving the full steel axe head/poll.
+- **`ICON_UNIT_DARK_DWARF_WARRIOR.tga` & `SPRITE_DARK_DWARF_WARRIOR.tga`:** Matched Bahgtru's low diagonal forward-right battle-axe stance via Klein while preserving armor, helm, beard, shield, and pure `#000000` background.
+- **`docs/img/sheets/tile_improvements.png`:** Masked `0x7C1F` magenta chroma-key cleanly in `tools/dimension_sheets.py` (`e9e2449`).
+
+---
+
 ## [8.5.0] — 2026-12-26 — Wave 1 Sirena-Style Unit Recast & Style-Tier Ledger
 
 **Minor.** Art upgrade + Excel style-evolution ledger; save-compatible with `v8.4.0`–`v8.4.3`.
