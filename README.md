@@ -6,6 +6,11 @@
 
 ![Arcanus gameplay with radial Spellbook button, verdant Grassland/Plains overlays, rivers, and fantasy units](docs/img/arcanus_gameplay_v8.png)
 
+### Live Gameplay Examples (`v8.4.1`)
+| Arcanus Empire View (Mana Crystal & Radial Spellbook) | Magic Status Hub (`j` key — Live Mana & Artifacts) | Coastal Floating Island, Wetlands & Relics |
+|---|---|---|
+| ![Arcanus Empire View with Sorcery cities, Mana Crystal, and standalone Spellbook button](docs/img/gameplay_arcanus_spellbook_hud.jpg) | ![Magic Status Hub showing Mana 200/200, Net 34/t, Rung 1/5, Scrolls 1/5](docs/img/gameplay_magic_status_hub.jpg) | ![Floating island, wetlands, wildlife, relic shrine, and armies on Arcanus](docs/img/gameplay_floating_island.jpg) |
+
 ### UI & Spellbook Previews
 | Magic Status Hub (`j` key or radial Spellbook icon) | Spellbook (`Cast a Working` — Rarity Picker) | Sphere Summoning (`Summon Creature`) |
 |---|---|---|
@@ -44,7 +49,7 @@ Every icon and tileset shown to players is compiled from `Scenarios/mom/scen0000
 
 | Part | Shown to players | Mod's own art | Stock game art | Missing | Hidden (not drawn) |
 |---|---:|---:|---:|---:|---:|
-| Units | 172 | 172 | 0 | 0 | 2 |
+| Units | 173 | 173 | 0 | 0 | 2 |
 | Advances | 85 | 85 | 0 | 0 | 60 |
 | Buildings | 21 | 21 | 0 | 0 | 0 |
 | Wonders | 23 | 23 | 0 | 0 | 0 |
@@ -55,7 +60,7 @@ Every icon and tileset shown to players is compiled from `Scenarios/mom/scen0000
 | Abyss tileset | 26 | 26 | 0 | 0 | 0 |
 
 ### Units
-![All 172 unit icons](docs/img/sheets/units.png)
+![All 173 unit icons](docs/img/sheets/units.png)
 
 ### Advances
 ![All 85 advance icons](docs/img/sheets/advances.png)
