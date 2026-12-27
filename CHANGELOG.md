@@ -9,6 +9,18 @@ noise is not a change.
 
 ---
 
+## [8.4.3] — 2026-12-26 — Dark Queen Wing Polygon & Dark Dwarf Warrior Axe Fix
+
+**Patch.** Art fixes only; save-compatible with `v8.4.0`–`v8.4.2`.
+
+### Fixed
+
+- **`ICON_UNIT_DARK_QUEEN.tga` & `SPRITE_DARK_QUEEN.tga`:** Removed flat off-black `RGB(16, 16, 16)` polygon under her left wing (`987` px / `1,262` px) via BFS from `#000000` background while preserving her purple dress (`RGB(24, 16, 32)`) and red wings (`160×120`, 16-bit RGB555 `desc=0x0`, `38,418` B each).
+- **`ICON_UNIT_DARK_DWARF_WARRIOR.tga` & `SPRITE_DARK_DWARF_WARRIOR.tga`:** Repositioned battle axe blade to face forward-right (matching his gaze and spiked shield) with identical armor/beard/lighting and a pure `#000000` background (`160×120`, 16-bit RGB555 `desc=0x0`, `38,418` B each).
+- Regenerated `docs/img/sheets/units.png` (`173/173`, `0` stock/placeholder/missing).
+
+---
+
 ## [8.4.2] — 2026-12-26 — Storm Drake Grey-Halo Cleanup
 
 **Patch.** Art fix only; save-compatible with `v8.4.0`/`v8.4.1`.
