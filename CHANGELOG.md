@@ -9,6 +9,17 @@ noise is not a change.
 
 ---
 
+## [8.4.2] — 2026-12-26 — Storm Drake Grey-Halo Cleanup
+
+**Patch.** Art fix only; save-compatible with `v8.4.0`/`v8.4.1`.
+
+### Fixed
+
+- **`ICON_UNIT_STORM_DRAKE.tga` & `SPRITE_STORM_DRAKE.tga`:** Removed studio-grey rim speckles (`82` px / `243` px via strict rim-only pass `sat <= 14, lum 70–155, >= 2` black neighbors) and applied `35%` low-saturation outer-edge feathering (`891` px / `585` px), preserving all white-blue wing/horn/chest highlights (`160×120`, 16-bit RGB555 `desc=0x0`, `38,418` B each).
+- Regenerated `docs/img/sheets/units.png` (`173/173`, `0` stock/placeholder/missing).
+
+---
+
 ## [8.4.1] — 2026-12-26 — Tile-Improvement Icon Transparency Fix (`UPTI*.tga`)
 
 **Patch.** Art fix only; save-compatible with `v8.4.0`.
