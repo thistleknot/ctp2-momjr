@@ -9,6 +9,17 @@ noise is not a change.
 
 ---
 
+## [8.4.1] — 2026-12-26 — Tile-Improvement Icon Transparency Fix (`UPTI*.tga`)
+
+**Patch.** Art fix only; save-compatible with `v8.4.0`.
+
+### Fixed
+
+- **11 MoM `UPTI*.tga` Tile-Improvement Icons (`UPTI01`, `UPTI02`, `UPTI04`, `UPTI05`, `UPTI07`, `UPTI08`, `UPTI10`, `UPTI12`, `UPTI13`, `UPTI28`, `UPTI29`):** Converted outer dark/black box backgrounds to stock CTP2's **`0x7C1F` magenta chroma-key** and set TGA descriptor **`desc=0x01`** (`40×30`, 16-bit, bit 15 = `0`) via border flood-fill, eliminating black boxes behind Farm and sibling tile-improvement buttons while preserving interior shading. Refined slate-blue backgrounds on `UPTI04`/`UPTI07` and dark-shadow preservation on `UPTI28`/`UPTI29`.
+- Regenerated `docs/img/sheets/tile_improvements.png` (`23/23`, `0` stock/placeholder/missing).
+
+---
+
 ## [8.4.0] — 2026-12-26 — Sirena, Age 3–7 Abyssal Escalation, The Mist, Dark Queen Court, Endgame Balance & `MOM_SNAP` Telemetry
 
 **Minor.** New unit + art + SLIC mechanics + full endgame balance overhaul + compact telemetry tooling. Requires a NEW game for updated `Units.txt`, `Advance.txt`, `age.txt`, `Wonder.txt`, `UnitBuildLists.txt`, and `mom_*.slc` scripts.
