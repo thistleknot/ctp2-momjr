@@ -9,6 +9,16 @@ noise is not a change.
 
 ---
 
+## [8.6.1] — 2026-12-27 — Unique Tribe Portrait Filenames (Fix Vanilla Flag Cache Collision)
+
+**Patch.** Pure-scenario fix; save-compatible with `v8.4.0`–`v8.6.0`.
+
+### Fixed
+
+- **Empire Picker Tribe Portraits (`civ_str.txt`, `mom_*-diploflag.tga`):** Copied all 5 existing tribe portraits verbatim to unique `mom_life-diploflag.tga`, `mom_nature-diploflag.tga`, `mom_sorcery-diploflag.tga` (Jafar), `mom_death-diploflag.tga`, and `mom_chaos-diploflag.tga` filenames and updated `*_DIPLOMAT_FLAG` in `civ_str.txt` so vanilla CTP2's bare-filename `s_flagThumbnails` cache (`bb1e6c01c`) can never display a stock flag (e.g., Saudi Arabia for Tribes of Sorcery) over a MoM portrait. Originals kept in place for backwards compatibility.
+
+---
+
 ## [8.6.0] — 2026-12-26 — 138 Spell & 36 Event Artworks, Summon Confirm Modals, Unit Fixes & Coalition/Regen Systems
 
 **Minor.** Major art drop + summon confirmation UX + Regenerate/Banish & Coalition gameplay; save-compatible with `v8.4.0`–`v8.5.0`.
