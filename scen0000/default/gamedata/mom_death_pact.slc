@@ -554,7 +554,302 @@ messagebox 'MomMsgAlreadySummoned' {
     Button(ID_BUTTON_CLOSE) { Kill(); }
 }
 
+// ===========================================================================
+// Regenerate / Banish ("MTG Return to Hand") for Trolls, Werewolves,
+// Vampires & Sirenas. Without their thematic bane (existing cross-utility
+// goods/spheres), hitting 0 HP banishes them to reform wounded after 4 turns.
+//   - Trolls:             Fire (Pitch / Chaos sphere)
+//   - Werewolves:         Silver (MomPlayerHasSilver)
+//   - Vampires / Sirenas: Sunlight / Sacred Flame (Life sphere / Pitch)
+// ===========================================================================
+int_t MomBanishType[16];
+int_t MomBanishOwner[16];
+int_t MomBanishRound[16];
+int_t MomBanishNextSlot;
+
+HandleEvent(KillUnit) 'MomRegenBanishWatch' pre {
+    unit_t victim;
+    int_t vType;
+    int_t vOwner;
+    int_t atkP;
+    int_t isRegen;
+    int_t hasBane;
+    int_t slot;
+
+    victim = unit[0];
+    if (!victim.valid) { return CONTINUE; }
+    vType = victim.type;
+    vOwner = victim.owner;
+    if (vOwner < 0 || vOwner > 7) { return CONTINUE; }
+
+    isRegen = 0;
+    hasBane = 0;
+    atkP = MomActiveTurnPlayer;
+
+    if (vType == UnitDB(UNIT_TROLL)) {
+        isRegen = 1;
+        if (atkP >= 1 && atkP <= 7) {
+            if (MomPlayerHasPitch[atkP] == 1 || MomSphere[atkP] == 5) {
+                hasBane = 1;
+            }
+        }
+    } elseif (vType == UnitDB(UNIT_WEREWOLF)) {
+        isRegen = 1;
+        if (atkP >= 1 && atkP <= 7) {
+            if (MomPlayerHasSilver[atkP] == 1) {
+                hasBane = 1;
+            }
+        }
+    } elseif (vType == UnitDB(UNIT_VAMPIRE) || vType == UnitDB(UNIT_SIRENA)) {
+        isRegen = 1;
+        if (atkP >= 1 && atkP <= 7) {
+            if (MomSphere[atkP] == 1 || MomPlayerHasPitch[atkP] == 1) {
+                hasBane = 1;
+            }
+        }
+    }
+
+    if (isRegen == 1 && hasBane == 0) {
+        slot = MomBanishNextSlot % 16;
+        MomBanishNextSlot = (MomBanishNextSlot + 1) % 16;
+        MomBanishType[slot] = vType;
+        MomBanishOwner[slot] = vOwner;
+        MomBanishRound[slot] = GetCurrentRound() + 4;
+    }
+    return CONTINUE;
+}
+
+HandleEvent(BeginTurn) 'MomRegenReformTick' post {
+    int_t curRound;
+    int_t p;
+    int_t slot;
+    int_t rOwner;
+    int_t rType;
+    int_t placed;
+    city_t capC;
+    location_t rLoc;
+
+    p = player[0];
+    if (p < 0 || p > 7) { return CONTINUE; }
+    curRound = GetCurrentRound();
+
+    for (slot = 0; slot < 16; slot = slot + 1) {
+        if (MomBanishRound[slot] > 0 && MomBanishOwner[slot] == p) {
+            if (curRound >= MomBanishRound[slot]) {
+                rType = MomBanishType[slot];
+                rOwner = MomBanishOwner[slot];
+                MomBanishRound[slot] = 0;
+                MomBanishType[slot] = 0;
+                placed = 0;
+                if (rOwner == 0 && MomAbyssPortalInit == 1) {
+                    MakeLocation(rLoc, MomAbyssPortalX, MomAbyssPortalY);
+                    placed = 1;
+                } elseif (rOwner >= 1 && player[0].cities > 0) {
+                    GetCityByIndex(rOwner, 0, capC);
+                    if (CityIsValid(capC)) {
+                        rLoc = capC.location;
+                        placed = 1;
+                    }
+                }
+                if (placed == 1) {
+                    CreateUnitFull(rOwner, rType, rLoc, 50);
+                }
+            }
+        }
+    }
+}
+
 messagebox 'MomMsgUndeadDefected' {
     Text(ID_MOM_MSG_UNDEAD_DEFECTED);
+    Button(ID_BUTTON_CLOSE) { Kill(); }
+}
+
+// ===========================================================================
+// 3-Civ Coalition Alignment & Stacked-Odds Trigger (Dark Ascendancy vs
+// Dawn Coalition). Dynamic alignment evaluated across living sphere civs
+// (players 1..7); Sorcery acts as the neutral swing voter after Pass 1.
+// ===========================================================================
+int_t MomDarkPactCount;
+int_t MomLightCoalitionCount;
+int_t MomCoalitionState;      // 0=COLD_WAR, 1=DARK_ASCENDANCY, 2=DAWN_COALITION
+int_t MomCoalitionLastRound;
+int_t MomCoalitionAlign[8];   // 0=neutral, 1=dark, 2=light
+int_t MomCoalitionMsgState;   // last state shown to the human player
+
+HandleEvent(BeginTurn) 'MomCoalitionTick' post {
+    int_t p;
+    int_t k;
+    int_t sph;
+    int_t isDark;
+    int_t baseDark;
+    int_t baseLight;
+    int_t newState;
+    int_t curRound;
+    int_t surgeDue;
+
+    p = player[0];
+    if (p < 1) { return CONTINUE; }
+    if (p > 7) { return CONTINUE; }
+
+    MomDarkPactCount = 0;
+    MomLightCoalitionCount = 0;
+    for (k = 1; k <= 7; k = k + 1) {
+        MomCoalitionAlign[k] = 0;
+    }
+
+    // Pass 1: count non-Sorcery living sphere players (Life, Nature, Death, Chaos).
+    for (k = 1; k <= 7; k = k + 1) {
+        if (IsPlayerAlive(k)) {
+            sph = MomSphere[k];
+            if (sph == 4) {
+                // Death: Dark while Mist pact holds, Light if broken.
+                if (MomMistPactBroken[k] == 0) {
+                    MomCoalitionAlign[k] = 1;
+                    MomDarkPactCount = MomDarkPactCount + 1;
+                } else {
+                    MomCoalitionAlign[k] = 2;
+                    MomLightCoalitionCount = MomLightCoalitionCount + 1;
+                }
+            } elseif (sph == 1) {
+                // Life: Light.
+                MomCoalitionAlign[k] = 2;
+                MomLightCoalitionCount = MomLightCoalitionCount + 1;
+            } elseif (sph == 2) {
+                // Nature: Light while the Abyss remains unsealed.
+                if (MomAbyssSealed == 0) {
+                    MomCoalitionAlign[k] = 2;
+                    MomLightCoalitionCount = MomLightCoalitionCount + 1;
+                }
+            } elseif (sph == 5) {
+                // Chaos: Dark while MomAbyssStage >= 2 or holding 0 Rings.
+                isDark = 0;
+                if (MomAbyssStage >= 2) {
+                    isDark = 1;
+                } elseif (MomRingVennCount[k] == 0) {
+                    isDark = 1;
+                }
+                if (isDark == 1) {
+                    MomCoalitionAlign[k] = 1;
+                    MomDarkPactCount = MomDarkPactCount + 1;
+                }
+            }
+        }
+    }
+
+    // Pass 2: Sorcery true neutral swing voter resolves against Pass-1 tallies.
+    baseDark = MomDarkPactCount;
+    baseLight = MomLightCoalitionCount;
+    for (k = 1; k <= 7; k = k + 1) {
+        if (IsPlayerAlive(k)) {
+            if (MomSphere[k] == 3) {
+                if (baseDark > baseLight) {
+                    MomCoalitionAlign[k] = 1;
+                    MomDarkPactCount = MomDarkPactCount + 1;
+                } elseif (baseLight > baseDark) {
+                    MomCoalitionAlign[k] = 2;
+                    MomLightCoalitionCount = MomLightCoalitionCount + 1;
+                } elseif (MomAbyssStage >= 3) {
+                    if (MomRingVennCount[k] == 0) {
+                        MomCoalitionAlign[k] = 1;
+                        MomDarkPactCount = MomDarkPactCount + 1;
+                    } elseif (MomRingVennCount[k] >= 1) {
+                        MomCoalitionAlign[k] = 2;
+                        MomLightCoalitionCount = MomLightCoalitionCount + 1;
+                    }
+                } elseif (MomRingVennCount[k] >= 1) {
+                    MomCoalitionAlign[k] = 2;
+                    MomLightCoalitionCount = MomLightCoalitionCount + 1;
+                }
+            }
+        }
+    }
+
+    newState = 0;
+    if (MomAbyssStage >= 2) {
+        if (MomDarkPactCount >= 3) {
+            if (MomDarkPactCount > MomLightCoalitionCount) {
+                newState = 1;
+            }
+        }
+        if (MomLightCoalitionCount >= 3) {
+            if (MomLightCoalitionCount > MomDarkPactCount) {
+                newState = 2;
+            }
+        }
+    }
+    MomCoalitionState = newState;
+
+    if (newState == 0) {
+        MomCoalitionMsgState = 0;
+        return CONTINUE;
+    }
+
+    curRound = GetCurrentRound();
+    surgeDue = 0;
+    if (MomCoalitionLastRound == 0) {
+        surgeDue = 1;
+    } elseif (curRound - MomCoalitionLastRound >= 10) {
+        surgeDue = 1;
+    }
+
+    if (surgeDue == 1) {
+        MomCoalitionLastRound = curRound;
+        for (k = 1; k <= 7; k = k + 1) {
+            if (IsPlayerAlive(k)) {
+                if (MomSphere[k] >= 1) {
+                    if (MomSphere[k] <= 5) {
+                        if (newState == 1) {
+                            if (MomCoalitionAlign[k] == 1) {
+                                if (MomMagicMax[k] > 0) {
+                                    if (MomMagicCur[k] < MomMagicMax[k]) {
+                                        MomMagicCur[k] = MomMagicCur[k] + 10;
+                                        if (MomMagicCur[k] > MomMagicMax[k]) {
+                                            MomMagicCur[k] = MomMagicMax[k];
+                                        }
+                                    }
+                                }
+                            } else {
+                                AddGold(k, -10);
+                            }
+                        } elseif (newState == 2) {
+                            if (MomCoalitionAlign[k] == 2) {
+                                if (MomMagicMax[k] > 0) {
+                                    if (MomMagicCur[k] < MomMagicMax[k]) {
+                                        MomMagicCur[k] = MomMagicCur[k] + 10;
+                                        if (MomMagicCur[k] > MomMagicMax[k]) {
+                                            MomMagicCur[k] = MomMagicMax[k];
+                                        }
+                                    }
+                                }
+                                AddGold(k, 10);
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    // Human-only transition notification (never inside a loop).
+    if (IsHumanPlayer(p)) {
+        if (MomCoalitionMsgState != newState) {
+            MomCoalitionMsgState = newState;
+            if (newState == 1) {
+                Message(p, 'MomMsgCoalitionDark');
+            } elseif (newState == 2) {
+                Message(p, 'MomMsgCoalitionDawn');
+            }
+        }
+    }
+    return CONTINUE;
+}
+
+messagebox 'MomMsgCoalitionDark' {
+    Text(ID_MOM_MSG_COALITION_DARK);
+    Button(ID_BUTTON_CLOSE) { Kill(); }
+}
+
+messagebox 'MomMsgCoalitionDawn' {
+    Text(ID_MOM_MSG_COALITION_DAWN);
     Button(ID_BUTTON_CLOSE) { Kill(); }
 }

@@ -540,7 +540,7 @@ alertbox 'MomSummonPick_life_1' {
         if (MomSummonPrep[player[0]] > 0) {
             Message(player[0], 'MomSummonBusy');
         } elseif (MomMagicCur[player[0]] >= ((45 + 30 * 1) * MomSummonCivPct[player[0]]) / 100) {
-            MomSummonChoice[player[0]] = UnitDB(UNIT_GUARDIAN_SPIRIT);
+            Message(player[0], 'MomSummonConfirm_UNIT_GUARDIAN_SPIRIT');
         } else {
             Message(player[0], 'MomSummonNoMana');
         }
@@ -550,7 +550,7 @@ alertbox 'MomSummonPick_life_1' {
         if (MomSummonPrep[player[0]] > 0) {
             Message(player[0], 'MomSummonBusy');
         } elseif (MomMagicCur[player[0]] >= ((45 + 30 * 1) * MomSummonCivPct[player[0]]) / 100) {
-            MomSummonChoice[player[0]] = UnitDB(UNIT_CRUSADER);
+            Message(player[0], 'MomSummonConfirm_UNIT_CRUSADER');
         } else {
             Message(player[0], 'MomSummonNoMana');
         }
@@ -560,7 +560,7 @@ alertbox 'MomSummonPick_life_1' {
         if (MomSummonPrep[player[0]] > 0) {
             Message(player[0], 'MomSummonBusy');
         } elseif (MomMagicCur[player[0]] >= ((45 + 30 * 1) * MomSummonCivPct[player[0]]) / 100) {
-            MomSummonChoice[player[0]] = UnitDB(UNIT_PRIEST);
+            Message(player[0], 'MomSummonConfirm_UNIT_PRIEST');
         } else {
             Message(player[0], 'MomSummonNoMana');
         }
@@ -579,7 +579,7 @@ alertbox 'MomSummonPick_life_2' {
         if (MomSummonPrep[player[0]] > 0) {
             Message(player[0], 'MomSummonBusy');
         } elseif (MomMagicCur[player[0]] >= ((45 + 30 * 2) * MomSummonCivPct[player[0]]) / 100) {
-            MomSummonChoice[player[0]] = UnitDB(UNIT_TEMPLAR);
+            Message(player[0], 'MomSummonConfirm_UNIT_TEMPLAR');
         } else {
             Message(player[0], 'MomSummonNoMana');
         }
@@ -589,7 +589,7 @@ alertbox 'MomSummonPick_life_2' {
         if (MomSummonPrep[player[0]] > 0) {
             Message(player[0], 'MomSummonBusy');
         } elseif (MomMagicCur[player[0]] >= ((45 + 30 * 1) * MomSummonCivPct[player[0]]) / 100) {
-            MomSummonChoice[player[0]] = UnitDB(UNIT_GUARDIAN_SPIRIT);
+            Message(player[0], 'MomSummonConfirm_UNIT_GUARDIAN_SPIRIT');
         } else {
             Message(player[0], 'MomSummonNoMana');
         }
@@ -599,7 +599,7 @@ alertbox 'MomSummonPick_life_2' {
         if (MomSummonPrep[player[0]] > 0) {
             Message(player[0], 'MomSummonBusy');
         } elseif (MomMagicCur[player[0]] >= ((45 + 30 * 1) * MomSummonCivPct[player[0]]) / 100) {
-            MomSummonChoice[player[0]] = UnitDB(UNIT_CRUSADER);
+            Message(player[0], 'MomSummonConfirm_UNIT_CRUSADER');
         } else {
             Message(player[0], 'MomSummonNoMana');
         }
@@ -609,7 +609,7 @@ alertbox 'MomSummonPick_life_2' {
         if (MomSummonPrep[player[0]] > 0) {
             Message(player[0], 'MomSummonBusy');
         } elseif (MomMagicCur[player[0]] >= ((45 + 30 * 1) * MomSummonCivPct[player[0]]) / 100) {
-            MomSummonChoice[player[0]] = UnitDB(UNIT_PRIEST);
+            Message(player[0], 'MomSummonConfirm_UNIT_PRIEST');
         } else {
             Message(player[0], 'MomSummonNoMana');
         }
@@ -628,7 +628,7 @@ alertbox 'MomSummonPick_life_3' {
         if (MomSummonPrep[player[0]] > 0) {
             Message(player[0], 'MomSummonBusy');
         } elseif (MomMagicCur[player[0]] >= ((45 + 30 * 2) * MomSummonCivPct[player[0]]) / 100) {
-            MomSummonChoice[player[0]] = UnitDB(UNIT_TEMPLAR);
+            Message(player[0], 'MomSummonConfirm_UNIT_TEMPLAR');
         } else {
             Message(player[0], 'MomSummonNoMana');
         }
@@ -638,7 +638,7 @@ alertbox 'MomSummonPick_life_3' {
         if (MomSummonPrep[player[0]] > 0) {
             Message(player[0], 'MomSummonBusy');
         } elseif (MomMagicCur[player[0]] >= ((45 + 30 * 1) * MomSummonCivPct[player[0]]) / 100) {
-            MomSummonChoice[player[0]] = UnitDB(UNIT_GUARDIAN_SPIRIT);
+            Message(player[0], 'MomSummonConfirm_UNIT_GUARDIAN_SPIRIT');
         } else {
             Message(player[0], 'MomSummonNoMana');
         }
@@ -648,7 +648,7 @@ alertbox 'MomSummonPick_life_3' {
         if (MomSummonPrep[player[0]] > 0) {
             Message(player[0], 'MomSummonBusy');
         } elseif (MomMagicCur[player[0]] >= ((45 + 30 * 1) * MomSummonCivPct[player[0]]) / 100) {
-            MomSummonChoice[player[0]] = UnitDB(UNIT_CRUSADER);
+            Message(player[0], 'MomSummonConfirm_UNIT_CRUSADER');
         } else {
             Message(player[0], 'MomSummonNoMana');
         }
@@ -658,7 +658,7 @@ alertbox 'MomSummonPick_life_3' {
         if (MomSummonPrep[player[0]] > 0) {
             Message(player[0], 'MomSummonBusy');
         } elseif (MomMagicCur[player[0]] >= ((45 + 30 * 1) * MomSummonCivPct[player[0]]) / 100) {
-            MomSummonChoice[player[0]] = UnitDB(UNIT_PRIEST);
+            Message(player[0], 'MomSummonConfirm_UNIT_PRIEST');
         } else {
             Message(player[0], 'MomSummonNoMana');
         }
@@ -677,7 +677,7 @@ alertbox 'MomSummonPick_life_4' {
         if (MomSummonPrep[player[0]] > 0) {
             Message(player[0], 'MomSummonBusy');
         } elseif (MomMagicCur[player[0]] >= ((45 + 30 * 2) * MomSummonCivPct[player[0]]) / 100) {
-            MomSummonChoice[player[0]] = UnitDB(UNIT_TEMPLAR);
+            Message(player[0], 'MomSummonConfirm_UNIT_TEMPLAR');
         } else {
             Message(player[0], 'MomSummonNoMana');
         }
@@ -687,7 +687,7 @@ alertbox 'MomSummonPick_life_4' {
         if (MomSummonPrep[player[0]] > 0) {
             Message(player[0], 'MomSummonBusy');
         } elseif (MomMagicCur[player[0]] >= ((45 + 30 * 1) * MomSummonCivPct[player[0]]) / 100) {
-            MomSummonChoice[player[0]] = UnitDB(UNIT_GUARDIAN_SPIRIT);
+            Message(player[0], 'MomSummonConfirm_UNIT_GUARDIAN_SPIRIT');
         } else {
             Message(player[0], 'MomSummonNoMana');
         }
@@ -697,7 +697,7 @@ alertbox 'MomSummonPick_life_4' {
         if (MomSummonPrep[player[0]] > 0) {
             Message(player[0], 'MomSummonBusy');
         } elseif (MomMagicCur[player[0]] >= ((45 + 30 * 1) * MomSummonCivPct[player[0]]) / 100) {
-            MomSummonChoice[player[0]] = UnitDB(UNIT_CRUSADER);
+            Message(player[0], 'MomSummonConfirm_UNIT_CRUSADER');
         } else {
             Message(player[0], 'MomSummonNoMana');
         }
@@ -707,7 +707,7 @@ alertbox 'MomSummonPick_life_4' {
         if (MomSummonPrep[player[0]] > 0) {
             Message(player[0], 'MomSummonBusy');
         } elseif (MomMagicCur[player[0]] >= ((45 + 30 * 1) * MomSummonCivPct[player[0]]) / 100) {
-            MomSummonChoice[player[0]] = UnitDB(UNIT_PRIEST);
+            Message(player[0], 'MomSummonConfirm_UNIT_PRIEST');
         } else {
             Message(player[0], 'MomSummonNoMana');
         }
@@ -726,7 +726,7 @@ alertbox 'MomSummonPick_life_5' {
         if (MomSummonPrep[player[0]] > 0) {
             Message(player[0], 'MomSummonBusy');
         } elseif (MomMagicCur[player[0]] >= ((45 + 30 * 2) * MomSummonCivPct[player[0]]) / 100) {
-            MomSummonChoice[player[0]] = UnitDB(UNIT_TEMPLAR);
+            Message(player[0], 'MomSummonConfirm_UNIT_TEMPLAR');
         } else {
             Message(player[0], 'MomSummonNoMana');
         }
@@ -736,7 +736,7 @@ alertbox 'MomSummonPick_life_5' {
         if (MomSummonPrep[player[0]] > 0) {
             Message(player[0], 'MomSummonBusy');
         } elseif (MomMagicCur[player[0]] >= ((45 + 30 * 1) * MomSummonCivPct[player[0]]) / 100) {
-            MomSummonChoice[player[0]] = UnitDB(UNIT_GUARDIAN_SPIRIT);
+            Message(player[0], 'MomSummonConfirm_UNIT_GUARDIAN_SPIRIT');
         } else {
             Message(player[0], 'MomSummonNoMana');
         }
@@ -746,7 +746,7 @@ alertbox 'MomSummonPick_life_5' {
         if (MomSummonPrep[player[0]] > 0) {
             Message(player[0], 'MomSummonBusy');
         } elseif (MomMagicCur[player[0]] >= ((45 + 30 * 1) * MomSummonCivPct[player[0]]) / 100) {
-            MomSummonChoice[player[0]] = UnitDB(UNIT_CRUSADER);
+            Message(player[0], 'MomSummonConfirm_UNIT_CRUSADER');
         } else {
             Message(player[0], 'MomSummonNoMana');
         }
@@ -756,7 +756,7 @@ alertbox 'MomSummonPick_life_5' {
         if (MomSummonPrep[player[0]] > 0) {
             Message(player[0], 'MomSummonBusy');
         } elseif (MomMagicCur[player[0]] >= ((45 + 30 * 1) * MomSummonCivPct[player[0]]) / 100) {
-            MomSummonChoice[player[0]] = UnitDB(UNIT_PRIEST);
+            Message(player[0], 'MomSummonConfirm_UNIT_PRIEST');
         } else {
             Message(player[0], 'MomSummonNoMana');
         }
@@ -775,7 +775,7 @@ alertbox 'MomSummonPick_nature_1' {
         if (MomSummonPrep[player[0]] > 0) {
             Message(player[0], 'MomSummonBusy');
         } elseif (MomMagicCur[player[0]] >= ((45 + 30 * 1) * MomSummonCivPct[player[0]]) / 100) {
-            MomSummonChoice[player[0]] = UnitDB(UNIT_WARBEARS);
+            Message(player[0], 'MomSummonConfirm_UNIT_WARBEARS');
         } else {
             Message(player[0], 'MomSummonNoMana');
         }
@@ -785,7 +785,7 @@ alertbox 'MomSummonPick_nature_1' {
         if (MomSummonPrep[player[0]] > 0) {
             Message(player[0], 'MomSummonBusy');
         } elseif (MomMagicCur[player[0]] >= ((45 + 30 * 1) * MomSummonCivPct[player[0]]) / 100) {
-            MomSummonChoice[player[0]] = UnitDB(UNIT_TREANT);
+            Message(player[0], 'MomSummonConfirm_UNIT_TREANT');
         } else {
             Message(player[0], 'MomSummonNoMana');
         }
@@ -795,7 +795,7 @@ alertbox 'MomSummonPick_nature_1' {
         if (MomSummonPrep[player[0]] > 0) {
             Message(player[0], 'MomSummonBusy');
         } elseif (MomMagicCur[player[0]] >= ((45 + 30 * 1) * MomSummonCivPct[player[0]]) / 100) {
-            MomSummonChoice[player[0]] = UnitDB(UNIT_SPRITES);
+            Message(player[0], 'MomSummonConfirm_UNIT_SPRITES');
         } else {
             Message(player[0], 'MomSummonNoMana');
         }
@@ -814,7 +814,7 @@ alertbox 'MomSummonPick_nature_2' {
         if (MomSummonPrep[player[0]] > 0) {
             Message(player[0], 'MomSummonBusy');
         } elseif (MomMagicCur[player[0]] >= ((45 + 30 * 2) * MomSummonCivPct[player[0]]) / 100) {
-            MomSummonChoice[player[0]] = UnitDB(UNIT_COCKATRICE);
+            Message(player[0], 'MomSummonConfirm_UNIT_COCKATRICE');
         } else {
             Message(player[0], 'MomSummonNoMana');
         }
@@ -824,7 +824,7 @@ alertbox 'MomSummonPick_nature_2' {
         if (MomSummonPrep[player[0]] > 0) {
             Message(player[0], 'MomSummonBusy');
         } elseif (MomMagicCur[player[0]] >= ((45 + 30 * 1) * MomSummonCivPct[player[0]]) / 100) {
-            MomSummonChoice[player[0]] = UnitDB(UNIT_WARBEARS);
+            Message(player[0], 'MomSummonConfirm_UNIT_WARBEARS');
         } else {
             Message(player[0], 'MomSummonNoMana');
         }
@@ -834,7 +834,7 @@ alertbox 'MomSummonPick_nature_2' {
         if (MomSummonPrep[player[0]] > 0) {
             Message(player[0], 'MomSummonBusy');
         } elseif (MomMagicCur[player[0]] >= ((45 + 30 * 1) * MomSummonCivPct[player[0]]) / 100) {
-            MomSummonChoice[player[0]] = UnitDB(UNIT_TREANT);
+            Message(player[0], 'MomSummonConfirm_UNIT_TREANT');
         } else {
             Message(player[0], 'MomSummonNoMana');
         }
@@ -844,7 +844,7 @@ alertbox 'MomSummonPick_nature_2' {
         if (MomSummonPrep[player[0]] > 0) {
             Message(player[0], 'MomSummonBusy');
         } elseif (MomMagicCur[player[0]] >= ((45 + 30 * 1) * MomSummonCivPct[player[0]]) / 100) {
-            MomSummonChoice[player[0]] = UnitDB(UNIT_SPRITES);
+            Message(player[0], 'MomSummonConfirm_UNIT_SPRITES');
         } else {
             Message(player[0], 'MomSummonNoMana');
         }
@@ -863,7 +863,7 @@ alertbox 'MomSummonPick_nature_3' {
         if (MomSummonPrep[player[0]] > 0) {
             Message(player[0], 'MomSummonBusy');
         } elseif (MomMagicCur[player[0]] >= ((45 + 30 * 2) * MomSummonCivPct[player[0]]) / 100) {
-            MomSummonChoice[player[0]] = UnitDB(UNIT_COCKATRICE);
+            Message(player[0], 'MomSummonConfirm_UNIT_COCKATRICE');
         } else {
             Message(player[0], 'MomSummonNoMana');
         }
@@ -873,7 +873,7 @@ alertbox 'MomSummonPick_nature_3' {
         if (MomSummonPrep[player[0]] > 0) {
             Message(player[0], 'MomSummonBusy');
         } elseif (MomMagicCur[player[0]] >= ((45 + 30 * 1) * MomSummonCivPct[player[0]]) / 100) {
-            MomSummonChoice[player[0]] = UnitDB(UNIT_WARBEARS);
+            Message(player[0], 'MomSummonConfirm_UNIT_WARBEARS');
         } else {
             Message(player[0], 'MomSummonNoMana');
         }
@@ -883,7 +883,7 @@ alertbox 'MomSummonPick_nature_3' {
         if (MomSummonPrep[player[0]] > 0) {
             Message(player[0], 'MomSummonBusy');
         } elseif (MomMagicCur[player[0]] >= ((45 + 30 * 1) * MomSummonCivPct[player[0]]) / 100) {
-            MomSummonChoice[player[0]] = UnitDB(UNIT_TREANT);
+            Message(player[0], 'MomSummonConfirm_UNIT_TREANT');
         } else {
             Message(player[0], 'MomSummonNoMana');
         }
@@ -893,7 +893,7 @@ alertbox 'MomSummonPick_nature_3' {
         if (MomSummonPrep[player[0]] > 0) {
             Message(player[0], 'MomSummonBusy');
         } elseif (MomMagicCur[player[0]] >= ((45 + 30 * 1) * MomSummonCivPct[player[0]]) / 100) {
-            MomSummonChoice[player[0]] = UnitDB(UNIT_SPRITES);
+            Message(player[0], 'MomSummonConfirm_UNIT_SPRITES');
         } else {
             Message(player[0], 'MomSummonNoMana');
         }
@@ -912,7 +912,7 @@ alertbox 'MomSummonPick_nature_4' {
         if (MomSummonPrep[player[0]] > 0) {
             Message(player[0], 'MomSummonBusy');
         } elseif (MomMagicCur[player[0]] >= ((45 + 30 * 2) * MomSummonCivPct[player[0]]) / 100) {
-            MomSummonChoice[player[0]] = UnitDB(UNIT_COCKATRICE);
+            Message(player[0], 'MomSummonConfirm_UNIT_COCKATRICE');
         } else {
             Message(player[0], 'MomSummonNoMana');
         }
@@ -922,7 +922,7 @@ alertbox 'MomSummonPick_nature_4' {
         if (MomSummonPrep[player[0]] > 0) {
             Message(player[0], 'MomSummonBusy');
         } elseif (MomMagicCur[player[0]] >= ((45 + 30 * 1) * MomSummonCivPct[player[0]]) / 100) {
-            MomSummonChoice[player[0]] = UnitDB(UNIT_WARBEARS);
+            Message(player[0], 'MomSummonConfirm_UNIT_WARBEARS');
         } else {
             Message(player[0], 'MomSummonNoMana');
         }
@@ -932,7 +932,7 @@ alertbox 'MomSummonPick_nature_4' {
         if (MomSummonPrep[player[0]] > 0) {
             Message(player[0], 'MomSummonBusy');
         } elseif (MomMagicCur[player[0]] >= ((45 + 30 * 1) * MomSummonCivPct[player[0]]) / 100) {
-            MomSummonChoice[player[0]] = UnitDB(UNIT_TREANT);
+            Message(player[0], 'MomSummonConfirm_UNIT_TREANT');
         } else {
             Message(player[0], 'MomSummonNoMana');
         }
@@ -942,7 +942,7 @@ alertbox 'MomSummonPick_nature_4' {
         if (MomSummonPrep[player[0]] > 0) {
             Message(player[0], 'MomSummonBusy');
         } elseif (MomMagicCur[player[0]] >= ((45 + 30 * 1) * MomSummonCivPct[player[0]]) / 100) {
-            MomSummonChoice[player[0]] = UnitDB(UNIT_SPRITES);
+            Message(player[0], 'MomSummonConfirm_UNIT_SPRITES');
         } else {
             Message(player[0], 'MomSummonNoMana');
         }
@@ -961,7 +961,7 @@ alertbox 'MomSummonPick_nature_5' {
         if (MomSummonPrep[player[0]] > 0) {
             Message(player[0], 'MomSummonBusy');
         } elseif (MomMagicCur[player[0]] >= ((45 + 30 * 2) * MomSummonCivPct[player[0]]) / 100) {
-            MomSummonChoice[player[0]] = UnitDB(UNIT_COCKATRICE);
+            Message(player[0], 'MomSummonConfirm_UNIT_COCKATRICE');
         } else {
             Message(player[0], 'MomSummonNoMana');
         }
@@ -971,7 +971,7 @@ alertbox 'MomSummonPick_nature_5' {
         if (MomSummonPrep[player[0]] > 0) {
             Message(player[0], 'MomSummonBusy');
         } elseif (MomMagicCur[player[0]] >= ((45 + 30 * 1) * MomSummonCivPct[player[0]]) / 100) {
-            MomSummonChoice[player[0]] = UnitDB(UNIT_WARBEARS);
+            Message(player[0], 'MomSummonConfirm_UNIT_WARBEARS');
         } else {
             Message(player[0], 'MomSummonNoMana');
         }
@@ -981,7 +981,7 @@ alertbox 'MomSummonPick_nature_5' {
         if (MomSummonPrep[player[0]] > 0) {
             Message(player[0], 'MomSummonBusy');
         } elseif (MomMagicCur[player[0]] >= ((45 + 30 * 1) * MomSummonCivPct[player[0]]) / 100) {
-            MomSummonChoice[player[0]] = UnitDB(UNIT_TREANT);
+            Message(player[0], 'MomSummonConfirm_UNIT_TREANT');
         } else {
             Message(player[0], 'MomSummonNoMana');
         }
@@ -991,7 +991,7 @@ alertbox 'MomSummonPick_nature_5' {
         if (MomSummonPrep[player[0]] > 0) {
             Message(player[0], 'MomSummonBusy');
         } elseif (MomMagicCur[player[0]] >= ((45 + 30 * 1) * MomSummonCivPct[player[0]]) / 100) {
-            MomSummonChoice[player[0]] = UnitDB(UNIT_SPRITES);
+            Message(player[0], 'MomSummonConfirm_UNIT_SPRITES');
         } else {
             Message(player[0], 'MomSummonNoMana');
         }
@@ -1010,7 +1010,7 @@ alertbox 'MomSummonPick_sorcery_1' {
         if (MomSummonPrep[player[0]] > 0) {
             Message(player[0], 'MomSummonBusy');
         } elseif (MomMagicCur[player[0]] >= ((45 + 30 * 1) * MomSummonCivPct[player[0]]) / 100) {
-            MomSummonChoice[player[0]] = UnitDB(UNIT_PHANTOM_WARRIORS);
+            Message(player[0], 'MomSummonConfirm_UNIT_PHANTOM_WARRIORS');
         } else {
             Message(player[0], 'MomSummonNoMana');
         }
@@ -1020,7 +1020,7 @@ alertbox 'MomSummonPick_sorcery_1' {
         if (MomSummonPrep[player[0]] > 0) {
             Message(player[0], 'MomSummonBusy');
         } elseif (MomMagicCur[player[0]] >= ((45 + 30 * 1) * MomSummonCivPct[player[0]]) / 100) {
-            MomSummonChoice[player[0]] = UnitDB(UNIT_FLOATING_ISLAND);
+            Message(player[0], 'MomSummonConfirm_UNIT_FLOATING_ISLAND');
         } else {
             Message(player[0], 'MomSummonNoMana');
         }
@@ -1030,7 +1030,7 @@ alertbox 'MomSummonPick_sorcery_1' {
         if (MomSummonPrep[player[0]] > 0) {
             Message(player[0], 'MomSummonBusy');
         } elseif (MomMagicCur[player[0]] >= ((45 + 30 * 1) * MomSummonCivPct[player[0]]) / 100) {
-            MomSummonChoice[player[0]] = UnitDB(UNIT_APPRENTICE);
+            Message(player[0], 'MomSummonConfirm_UNIT_APPRENTICE');
         } else {
             Message(player[0], 'MomSummonNoMana');
         }
@@ -1049,7 +1049,7 @@ alertbox 'MomSummonPick_sorcery_2' {
         if (MomSummonPrep[player[0]] > 0) {
             Message(player[0], 'MomSummonBusy');
         } elseif (MomMagicCur[player[0]] >= ((45 + 30 * 2) * MomSummonCivPct[player[0]]) / 100) {
-            MomSummonChoice[player[0]] = UnitDB(UNIT_AIR_ELEMENTAL);
+            Message(player[0], 'MomSummonConfirm_UNIT_AIR_ELEMENTAL');
         } else {
             Message(player[0], 'MomSummonNoMana');
         }
@@ -1059,7 +1059,7 @@ alertbox 'MomSummonPick_sorcery_2' {
         if (MomSummonPrep[player[0]] > 0) {
             Message(player[0], 'MomSummonBusy');
         } elseif (MomMagicCur[player[0]] >= ((45 + 30 * 1) * MomSummonCivPct[player[0]]) / 100) {
-            MomSummonChoice[player[0]] = UnitDB(UNIT_PHANTOM_WARRIORS);
+            Message(player[0], 'MomSummonConfirm_UNIT_PHANTOM_WARRIORS');
         } else {
             Message(player[0], 'MomSummonNoMana');
         }
@@ -1069,7 +1069,7 @@ alertbox 'MomSummonPick_sorcery_2' {
         if (MomSummonPrep[player[0]] > 0) {
             Message(player[0], 'MomSummonBusy');
         } elseif (MomMagicCur[player[0]] >= ((45 + 30 * 1) * MomSummonCivPct[player[0]]) / 100) {
-            MomSummonChoice[player[0]] = UnitDB(UNIT_FLOATING_ISLAND);
+            Message(player[0], 'MomSummonConfirm_UNIT_FLOATING_ISLAND');
         } else {
             Message(player[0], 'MomSummonNoMana');
         }
@@ -1079,7 +1079,7 @@ alertbox 'MomSummonPick_sorcery_2' {
         if (MomSummonPrep[player[0]] > 0) {
             Message(player[0], 'MomSummonBusy');
         } elseif (MomMagicCur[player[0]] >= ((45 + 30 * 1) * MomSummonCivPct[player[0]]) / 100) {
-            MomSummonChoice[player[0]] = UnitDB(UNIT_APPRENTICE);
+            Message(player[0], 'MomSummonConfirm_UNIT_APPRENTICE');
         } else {
             Message(player[0], 'MomSummonNoMana');
         }
@@ -1098,7 +1098,7 @@ alertbox 'MomSummonPick_sorcery_3' {
         if (MomSummonPrep[player[0]] > 0) {
             Message(player[0], 'MomSummonBusy');
         } elseif (MomMagicCur[player[0]] >= ((45 + 30 * 2) * MomSummonCivPct[player[0]]) / 100) {
-            MomSummonChoice[player[0]] = UnitDB(UNIT_AIR_ELEMENTAL);
+            Message(player[0], 'MomSummonConfirm_UNIT_AIR_ELEMENTAL');
         } else {
             Message(player[0], 'MomSummonNoMana');
         }
@@ -1108,7 +1108,7 @@ alertbox 'MomSummonPick_sorcery_3' {
         if (MomSummonPrep[player[0]] > 0) {
             Message(player[0], 'MomSummonBusy');
         } elseif (MomMagicCur[player[0]] >= ((45 + 30 * 1) * MomSummonCivPct[player[0]]) / 100) {
-            MomSummonChoice[player[0]] = UnitDB(UNIT_PHANTOM_WARRIORS);
+            Message(player[0], 'MomSummonConfirm_UNIT_PHANTOM_WARRIORS');
         } else {
             Message(player[0], 'MomSummonNoMana');
         }
@@ -1118,7 +1118,7 @@ alertbox 'MomSummonPick_sorcery_3' {
         if (MomSummonPrep[player[0]] > 0) {
             Message(player[0], 'MomSummonBusy');
         } elseif (MomMagicCur[player[0]] >= ((45 + 30 * 1) * MomSummonCivPct[player[0]]) / 100) {
-            MomSummonChoice[player[0]] = UnitDB(UNIT_FLOATING_ISLAND);
+            Message(player[0], 'MomSummonConfirm_UNIT_FLOATING_ISLAND');
         } else {
             Message(player[0], 'MomSummonNoMana');
         }
@@ -1128,7 +1128,7 @@ alertbox 'MomSummonPick_sorcery_3' {
         if (MomSummonPrep[player[0]] > 0) {
             Message(player[0], 'MomSummonBusy');
         } elseif (MomMagicCur[player[0]] >= ((45 + 30 * 1) * MomSummonCivPct[player[0]]) / 100) {
-            MomSummonChoice[player[0]] = UnitDB(UNIT_APPRENTICE);
+            Message(player[0], 'MomSummonConfirm_UNIT_APPRENTICE');
         } else {
             Message(player[0], 'MomSummonNoMana');
         }
@@ -1147,7 +1147,7 @@ alertbox 'MomSummonPick_sorcery_4' {
         if (MomSummonPrep[player[0]] > 0) {
             Message(player[0], 'MomSummonBusy');
         } elseif (MomMagicCur[player[0]] >= ((45 + 30 * 2) * MomSummonCivPct[player[0]]) / 100) {
-            MomSummonChoice[player[0]] = UnitDB(UNIT_AIR_ELEMENTAL);
+            Message(player[0], 'MomSummonConfirm_UNIT_AIR_ELEMENTAL');
         } else {
             Message(player[0], 'MomSummonNoMana');
         }
@@ -1157,7 +1157,7 @@ alertbox 'MomSummonPick_sorcery_4' {
         if (MomSummonPrep[player[0]] > 0) {
             Message(player[0], 'MomSummonBusy');
         } elseif (MomMagicCur[player[0]] >= ((45 + 30 * 1) * MomSummonCivPct[player[0]]) / 100) {
-            MomSummonChoice[player[0]] = UnitDB(UNIT_PHANTOM_WARRIORS);
+            Message(player[0], 'MomSummonConfirm_UNIT_PHANTOM_WARRIORS');
         } else {
             Message(player[0], 'MomSummonNoMana');
         }
@@ -1167,7 +1167,7 @@ alertbox 'MomSummonPick_sorcery_4' {
         if (MomSummonPrep[player[0]] > 0) {
             Message(player[0], 'MomSummonBusy');
         } elseif (MomMagicCur[player[0]] >= ((45 + 30 * 1) * MomSummonCivPct[player[0]]) / 100) {
-            MomSummonChoice[player[0]] = UnitDB(UNIT_FLOATING_ISLAND);
+            Message(player[0], 'MomSummonConfirm_UNIT_FLOATING_ISLAND');
         } else {
             Message(player[0], 'MomSummonNoMana');
         }
@@ -1177,7 +1177,7 @@ alertbox 'MomSummonPick_sorcery_4' {
         if (MomSummonPrep[player[0]] > 0) {
             Message(player[0], 'MomSummonBusy');
         } elseif (MomMagicCur[player[0]] >= ((45 + 30 * 1) * MomSummonCivPct[player[0]]) / 100) {
-            MomSummonChoice[player[0]] = UnitDB(UNIT_APPRENTICE);
+            Message(player[0], 'MomSummonConfirm_UNIT_APPRENTICE');
         } else {
             Message(player[0], 'MomSummonNoMana');
         }
@@ -1196,7 +1196,7 @@ alertbox 'MomSummonPick_sorcery_5' {
         if (MomSummonPrep[player[0]] > 0) {
             Message(player[0], 'MomSummonBusy');
         } elseif (MomMagicCur[player[0]] >= ((45 + 30 * 2) * MomSummonCivPct[player[0]]) / 100) {
-            MomSummonChoice[player[0]] = UnitDB(UNIT_AIR_ELEMENTAL);
+            Message(player[0], 'MomSummonConfirm_UNIT_AIR_ELEMENTAL');
         } else {
             Message(player[0], 'MomSummonNoMana');
         }
@@ -1206,7 +1206,7 @@ alertbox 'MomSummonPick_sorcery_5' {
         if (MomSummonPrep[player[0]] > 0) {
             Message(player[0], 'MomSummonBusy');
         } elseif (MomMagicCur[player[0]] >= ((45 + 30 * 1) * MomSummonCivPct[player[0]]) / 100) {
-            MomSummonChoice[player[0]] = UnitDB(UNIT_PHANTOM_WARRIORS);
+            Message(player[0], 'MomSummonConfirm_UNIT_PHANTOM_WARRIORS');
         } else {
             Message(player[0], 'MomSummonNoMana');
         }
@@ -1216,7 +1216,7 @@ alertbox 'MomSummonPick_sorcery_5' {
         if (MomSummonPrep[player[0]] > 0) {
             Message(player[0], 'MomSummonBusy');
         } elseif (MomMagicCur[player[0]] >= ((45 + 30 * 1) * MomSummonCivPct[player[0]]) / 100) {
-            MomSummonChoice[player[0]] = UnitDB(UNIT_FLOATING_ISLAND);
+            Message(player[0], 'MomSummonConfirm_UNIT_FLOATING_ISLAND');
         } else {
             Message(player[0], 'MomSummonNoMana');
         }
@@ -1226,7 +1226,7 @@ alertbox 'MomSummonPick_sorcery_5' {
         if (MomSummonPrep[player[0]] > 0) {
             Message(player[0], 'MomSummonBusy');
         } elseif (MomMagicCur[player[0]] >= ((45 + 30 * 1) * MomSummonCivPct[player[0]]) / 100) {
-            MomSummonChoice[player[0]] = UnitDB(UNIT_APPRENTICE);
+            Message(player[0], 'MomSummonConfirm_UNIT_APPRENTICE');
         } else {
             Message(player[0], 'MomSummonNoMana');
         }
@@ -1245,7 +1245,7 @@ alertbox 'MomSummonPick_death_1' {
         if (MomSummonPrep[player[0]] > 0) {
             Message(player[0], 'MomSummonBusy');
         } elseif (MomMagicCur[player[0]] >= ((45 + 30 * 1) * MomSummonCivPct[player[0]]) / 100) {
-            MomSummonChoice[player[0]] = UnitDB(UNIT_ZOMBIES);
+            Message(player[0], 'MomSummonConfirm_UNIT_ZOMBIES');
         } else {
             Message(player[0], 'MomSummonNoMana');
         }
@@ -1255,7 +1255,7 @@ alertbox 'MomSummonPick_death_1' {
         if (MomSummonPrep[player[0]] > 0) {
             Message(player[0], 'MomSummonBusy');
         } elseif (MomMagicCur[player[0]] >= ((45 + 30 * 1) * MomSummonCivPct[player[0]]) / 100) {
-            MomSummonChoice[player[0]] = UnitDB(UNIT_SKELETONS);
+            Message(player[0], 'MomSummonConfirm_UNIT_SKELETONS');
         } else {
             Message(player[0], 'MomSummonNoMana');
         }
@@ -1274,7 +1274,7 @@ alertbox 'MomSummonPick_death_2' {
         if (MomSummonPrep[player[0]] > 0) {
             Message(player[0], 'MomSummonBusy');
         } elseif (MomMagicCur[player[0]] >= ((45 + 30 * 2) * MomSummonCivPct[player[0]]) / 100) {
-            MomSummonChoice[player[0]] = UnitDB(UNIT_WRAITH);
+            Message(player[0], 'MomSummonConfirm_UNIT_WRAITH');
         } else {
             Message(player[0], 'MomSummonNoMana');
         }
@@ -1284,7 +1284,7 @@ alertbox 'MomSummonPick_death_2' {
         if (MomSummonPrep[player[0]] > 0) {
             Message(player[0], 'MomSummonBusy');
         } elseif (MomMagicCur[player[0]] >= ((45 + 30 * 2) * MomSummonCivPct[player[0]]) / 100) {
-            MomSummonChoice[player[0]] = UnitDB(UNIT_VAMPIRE);
+            Message(player[0], 'MomSummonConfirm_UNIT_VAMPIRE');
         } else {
             Message(player[0], 'MomSummonNoMana');
         }
@@ -1294,7 +1294,7 @@ alertbox 'MomSummonPick_death_2' {
         if (MomSummonPrep[player[0]] > 0) {
             Message(player[0], 'MomSummonBusy');
         } elseif (MomMagicCur[player[0]] >= ((45 + 30 * 1) * MomSummonCivPct[player[0]]) / 100) {
-            MomSummonChoice[player[0]] = UnitDB(UNIT_ZOMBIES);
+            Message(player[0], 'MomSummonConfirm_UNIT_ZOMBIES');
         } else {
             Message(player[0], 'MomSummonNoMana');
         }
@@ -1304,7 +1304,7 @@ alertbox 'MomSummonPick_death_2' {
         if (MomSummonPrep[player[0]] > 0) {
             Message(player[0], 'MomSummonBusy');
         } elseif (MomMagicCur[player[0]] >= ((45 + 30 * 1) * MomSummonCivPct[player[0]]) / 100) {
-            MomSummonChoice[player[0]] = UnitDB(UNIT_SKELETONS);
+            Message(player[0], 'MomSummonConfirm_UNIT_SKELETONS');
         } else {
             Message(player[0], 'MomSummonNoMana');
         }
@@ -1323,7 +1323,7 @@ alertbox 'MomSummonPick_death_3' {
         if (MomSummonPrep[player[0]] > 0) {
             Message(player[0], 'MomSummonBusy');
         } elseif (MomMagicCur[player[0]] >= ((45 + 30 * 2) * MomSummonCivPct[player[0]]) / 100) {
-            MomSummonChoice[player[0]] = UnitDB(UNIT_WRAITH);
+            Message(player[0], 'MomSummonConfirm_UNIT_WRAITH');
         } else {
             Message(player[0], 'MomSummonNoMana');
         }
@@ -1333,7 +1333,7 @@ alertbox 'MomSummonPick_death_3' {
         if (MomSummonPrep[player[0]] > 0) {
             Message(player[0], 'MomSummonBusy');
         } elseif (MomMagicCur[player[0]] >= ((45 + 30 * 2) * MomSummonCivPct[player[0]]) / 100) {
-            MomSummonChoice[player[0]] = UnitDB(UNIT_VAMPIRE);
+            Message(player[0], 'MomSummonConfirm_UNIT_VAMPIRE');
         } else {
             Message(player[0], 'MomSummonNoMana');
         }
@@ -1343,7 +1343,7 @@ alertbox 'MomSummonPick_death_3' {
         if (MomSummonPrep[player[0]] > 0) {
             Message(player[0], 'MomSummonBusy');
         } elseif (MomMagicCur[player[0]] >= ((45 + 30 * 1) * MomSummonCivPct[player[0]]) / 100) {
-            MomSummonChoice[player[0]] = UnitDB(UNIT_ZOMBIES);
+            Message(player[0], 'MomSummonConfirm_UNIT_ZOMBIES');
         } else {
             Message(player[0], 'MomSummonNoMana');
         }
@@ -1353,7 +1353,7 @@ alertbox 'MomSummonPick_death_3' {
         if (MomSummonPrep[player[0]] > 0) {
             Message(player[0], 'MomSummonBusy');
         } elseif (MomMagicCur[player[0]] >= ((45 + 30 * 1) * MomSummonCivPct[player[0]]) / 100) {
-            MomSummonChoice[player[0]] = UnitDB(UNIT_SKELETONS);
+            Message(player[0], 'MomSummonConfirm_UNIT_SKELETONS');
         } else {
             Message(player[0], 'MomSummonNoMana');
         }
@@ -1372,7 +1372,7 @@ alertbox 'MomSummonPick_death_4' {
         if (MomSummonPrep[player[0]] > 0) {
             Message(player[0], 'MomSummonBusy');
         } elseif (MomMagicCur[player[0]] >= ((45 + 30 * 2) * MomSummonCivPct[player[0]]) / 100) {
-            MomSummonChoice[player[0]] = UnitDB(UNIT_WRAITH);
+            Message(player[0], 'MomSummonConfirm_UNIT_WRAITH');
         } else {
             Message(player[0], 'MomSummonNoMana');
         }
@@ -1382,7 +1382,7 @@ alertbox 'MomSummonPick_death_4' {
         if (MomSummonPrep[player[0]] > 0) {
             Message(player[0], 'MomSummonBusy');
         } elseif (MomMagicCur[player[0]] >= ((45 + 30 * 2) * MomSummonCivPct[player[0]]) / 100) {
-            MomSummonChoice[player[0]] = UnitDB(UNIT_VAMPIRE);
+            Message(player[0], 'MomSummonConfirm_UNIT_VAMPIRE');
         } else {
             Message(player[0], 'MomSummonNoMana');
         }
@@ -1392,7 +1392,7 @@ alertbox 'MomSummonPick_death_4' {
         if (MomSummonPrep[player[0]] > 0) {
             Message(player[0], 'MomSummonBusy');
         } elseif (MomMagicCur[player[0]] >= ((45 + 30 * 1) * MomSummonCivPct[player[0]]) / 100) {
-            MomSummonChoice[player[0]] = UnitDB(UNIT_ZOMBIES);
+            Message(player[0], 'MomSummonConfirm_UNIT_ZOMBIES');
         } else {
             Message(player[0], 'MomSummonNoMana');
         }
@@ -1402,7 +1402,7 @@ alertbox 'MomSummonPick_death_4' {
         if (MomSummonPrep[player[0]] > 0) {
             Message(player[0], 'MomSummonBusy');
         } elseif (MomMagicCur[player[0]] >= ((45 + 30 * 1) * MomSummonCivPct[player[0]]) / 100) {
-            MomSummonChoice[player[0]] = UnitDB(UNIT_SKELETONS);
+            Message(player[0], 'MomSummonConfirm_UNIT_SKELETONS');
         } else {
             Message(player[0], 'MomSummonNoMana');
         }
@@ -1421,7 +1421,7 @@ alertbox 'MomSummonPick_death_5' {
         if (MomSummonPrep[player[0]] > 0) {
             Message(player[0], 'MomSummonBusy');
         } elseif (MomMagicCur[player[0]] >= ((45 + 30 * 2) * MomSummonCivPct[player[0]]) / 100) {
-            MomSummonChoice[player[0]] = UnitDB(UNIT_WRAITH);
+            Message(player[0], 'MomSummonConfirm_UNIT_WRAITH');
         } else {
             Message(player[0], 'MomSummonNoMana');
         }
@@ -1431,7 +1431,7 @@ alertbox 'MomSummonPick_death_5' {
         if (MomSummonPrep[player[0]] > 0) {
             Message(player[0], 'MomSummonBusy');
         } elseif (MomMagicCur[player[0]] >= ((45 + 30 * 2) * MomSummonCivPct[player[0]]) / 100) {
-            MomSummonChoice[player[0]] = UnitDB(UNIT_VAMPIRE);
+            Message(player[0], 'MomSummonConfirm_UNIT_VAMPIRE');
         } else {
             Message(player[0], 'MomSummonNoMana');
         }
@@ -1441,7 +1441,7 @@ alertbox 'MomSummonPick_death_5' {
         if (MomSummonPrep[player[0]] > 0) {
             Message(player[0], 'MomSummonBusy');
         } elseif (MomMagicCur[player[0]] >= ((45 + 30 * 1) * MomSummonCivPct[player[0]]) / 100) {
-            MomSummonChoice[player[0]] = UnitDB(UNIT_ZOMBIES);
+            Message(player[0], 'MomSummonConfirm_UNIT_ZOMBIES');
         } else {
             Message(player[0], 'MomSummonNoMana');
         }
@@ -1451,7 +1451,7 @@ alertbox 'MomSummonPick_death_5' {
         if (MomSummonPrep[player[0]] > 0) {
             Message(player[0], 'MomSummonBusy');
         } elseif (MomMagicCur[player[0]] >= ((45 + 30 * 1) * MomSummonCivPct[player[0]]) / 100) {
-            MomSummonChoice[player[0]] = UnitDB(UNIT_SKELETONS);
+            Message(player[0], 'MomSummonConfirm_UNIT_SKELETONS');
         } else {
             Message(player[0], 'MomSummonNoMana');
         }
@@ -1470,7 +1470,7 @@ alertbox 'MomSummonPick_chaos_1' {
         if (MomSummonPrep[player[0]] > 0) {
             Message(player[0], 'MomSummonBusy');
         } elseif (MomMagicCur[player[0]] >= ((45 + 30 * 1) * MomSummonCivPct[player[0]]) / 100) {
-            MomSummonChoice[player[0]] = UnitDB(UNIT_ORC);
+            Message(player[0], 'MomSummonConfirm_UNIT_ORC');
         } else {
             Message(player[0], 'MomSummonNoMana');
         }
@@ -1480,7 +1480,7 @@ alertbox 'MomSummonPick_chaos_1' {
         if (MomSummonPrep[player[0]] > 0) {
             Message(player[0], 'MomSummonBusy');
         } elseif (MomMagicCur[player[0]] >= ((45 + 30 * 1) * MomSummonCivPct[player[0]]) / 100) {
-            MomSummonChoice[player[0]] = UnitDB(UNIT_HELL_HOUNDS);
+            Message(player[0], 'MomSummonConfirm_UNIT_HELL_HOUNDS');
         } else {
             Message(player[0], 'MomSummonNoMana');
         }
@@ -1490,7 +1490,7 @@ alertbox 'MomSummonPick_chaos_1' {
         if (MomSummonPrep[player[0]] > 0) {
             Message(player[0], 'MomSummonBusy');
         } elseif (MomMagicCur[player[0]] >= ((45 + 30 * 1) * MomSummonCivPct[player[0]]) / 100) {
-            MomSummonChoice[player[0]] = UnitDB(UNIT_GOBLIN);
+            Message(player[0], 'MomSummonConfirm_UNIT_GOBLIN');
         } else {
             Message(player[0], 'MomSummonNoMana');
         }
@@ -1509,7 +1509,7 @@ alertbox 'MomSummonPick_chaos_2' {
         if (MomSummonPrep[player[0]] > 0) {
             Message(player[0], 'MomSummonBusy');
         } elseif (MomMagicCur[player[0]] >= ((45 + 30 * 2) * MomSummonCivPct[player[0]]) / 100) {
-            MomSummonChoice[player[0]] = UnitDB(UNIT_GARGOYLE);
+            Message(player[0], 'MomSummonConfirm_UNIT_GARGOYLE');
         } else {
             Message(player[0], 'MomSummonNoMana');
         }
@@ -1519,7 +1519,7 @@ alertbox 'MomSummonPick_chaos_2' {
         if (MomSummonPrep[player[0]] > 0) {
             Message(player[0], 'MomSummonBusy');
         } elseif (MomMagicCur[player[0]] >= ((45 + 30 * 1) * MomSummonCivPct[player[0]]) / 100) {
-            MomSummonChoice[player[0]] = UnitDB(UNIT_ORC);
+            Message(player[0], 'MomSummonConfirm_UNIT_ORC');
         } else {
             Message(player[0], 'MomSummonNoMana');
         }
@@ -1529,7 +1529,7 @@ alertbox 'MomSummonPick_chaos_2' {
         if (MomSummonPrep[player[0]] > 0) {
             Message(player[0], 'MomSummonBusy');
         } elseif (MomMagicCur[player[0]] >= ((45 + 30 * 1) * MomSummonCivPct[player[0]]) / 100) {
-            MomSummonChoice[player[0]] = UnitDB(UNIT_HELL_HOUNDS);
+            Message(player[0], 'MomSummonConfirm_UNIT_HELL_HOUNDS');
         } else {
             Message(player[0], 'MomSummonNoMana');
         }
@@ -1539,7 +1539,7 @@ alertbox 'MomSummonPick_chaos_2' {
         if (MomSummonPrep[player[0]] > 0) {
             Message(player[0], 'MomSummonBusy');
         } elseif (MomMagicCur[player[0]] >= ((45 + 30 * 1) * MomSummonCivPct[player[0]]) / 100) {
-            MomSummonChoice[player[0]] = UnitDB(UNIT_GOBLIN);
+            Message(player[0], 'MomSummonConfirm_UNIT_GOBLIN');
         } else {
             Message(player[0], 'MomSummonNoMana');
         }
@@ -1558,7 +1558,7 @@ alertbox 'MomSummonPick_chaos_3' {
         if (MomSummonPrep[player[0]] > 0) {
             Message(player[0], 'MomSummonBusy');
         } elseif (MomMagicCur[player[0]] >= ((45 + 30 * 2) * MomSummonCivPct[player[0]]) / 100) {
-            MomSummonChoice[player[0]] = UnitDB(UNIT_GARGOYLE);
+            Message(player[0], 'MomSummonConfirm_UNIT_GARGOYLE');
         } else {
             Message(player[0], 'MomSummonNoMana');
         }
@@ -1568,7 +1568,7 @@ alertbox 'MomSummonPick_chaos_3' {
         if (MomSummonPrep[player[0]] > 0) {
             Message(player[0], 'MomSummonBusy');
         } elseif (MomMagicCur[player[0]] >= ((45 + 30 * 1) * MomSummonCivPct[player[0]]) / 100) {
-            MomSummonChoice[player[0]] = UnitDB(UNIT_ORC);
+            Message(player[0], 'MomSummonConfirm_UNIT_ORC');
         } else {
             Message(player[0], 'MomSummonNoMana');
         }
@@ -1578,7 +1578,7 @@ alertbox 'MomSummonPick_chaos_3' {
         if (MomSummonPrep[player[0]] > 0) {
             Message(player[0], 'MomSummonBusy');
         } elseif (MomMagicCur[player[0]] >= ((45 + 30 * 1) * MomSummonCivPct[player[0]]) / 100) {
-            MomSummonChoice[player[0]] = UnitDB(UNIT_HELL_HOUNDS);
+            Message(player[0], 'MomSummonConfirm_UNIT_HELL_HOUNDS');
         } else {
             Message(player[0], 'MomSummonNoMana');
         }
@@ -1588,7 +1588,7 @@ alertbox 'MomSummonPick_chaos_3' {
         if (MomSummonPrep[player[0]] > 0) {
             Message(player[0], 'MomSummonBusy');
         } elseif (MomMagicCur[player[0]] >= ((45 + 30 * 1) * MomSummonCivPct[player[0]]) / 100) {
-            MomSummonChoice[player[0]] = UnitDB(UNIT_GOBLIN);
+            Message(player[0], 'MomSummonConfirm_UNIT_GOBLIN');
         } else {
             Message(player[0], 'MomSummonNoMana');
         }
@@ -1607,7 +1607,7 @@ alertbox 'MomSummonPick_chaos_4' {
         if (MomSummonPrep[player[0]] > 0) {
             Message(player[0], 'MomSummonBusy');
         } elseif (MomMagicCur[player[0]] >= ((45 + 30 * 2) * MomSummonCivPct[player[0]]) / 100) {
-            MomSummonChoice[player[0]] = UnitDB(UNIT_GARGOYLE);
+            Message(player[0], 'MomSummonConfirm_UNIT_GARGOYLE');
         } else {
             Message(player[0], 'MomSummonNoMana');
         }
@@ -1617,7 +1617,7 @@ alertbox 'MomSummonPick_chaos_4' {
         if (MomSummonPrep[player[0]] > 0) {
             Message(player[0], 'MomSummonBusy');
         } elseif (MomMagicCur[player[0]] >= ((45 + 30 * 1) * MomSummonCivPct[player[0]]) / 100) {
-            MomSummonChoice[player[0]] = UnitDB(UNIT_ORC);
+            Message(player[0], 'MomSummonConfirm_UNIT_ORC');
         } else {
             Message(player[0], 'MomSummonNoMana');
         }
@@ -1627,7 +1627,7 @@ alertbox 'MomSummonPick_chaos_4' {
         if (MomSummonPrep[player[0]] > 0) {
             Message(player[0], 'MomSummonBusy');
         } elseif (MomMagicCur[player[0]] >= ((45 + 30 * 1) * MomSummonCivPct[player[0]]) / 100) {
-            MomSummonChoice[player[0]] = UnitDB(UNIT_HELL_HOUNDS);
+            Message(player[0], 'MomSummonConfirm_UNIT_HELL_HOUNDS');
         } else {
             Message(player[0], 'MomSummonNoMana');
         }
@@ -1637,7 +1637,7 @@ alertbox 'MomSummonPick_chaos_4' {
         if (MomSummonPrep[player[0]] > 0) {
             Message(player[0], 'MomSummonBusy');
         } elseif (MomMagicCur[player[0]] >= ((45 + 30 * 1) * MomSummonCivPct[player[0]]) / 100) {
-            MomSummonChoice[player[0]] = UnitDB(UNIT_GOBLIN);
+            Message(player[0], 'MomSummonConfirm_UNIT_GOBLIN');
         } else {
             Message(player[0], 'MomSummonNoMana');
         }
@@ -1656,7 +1656,7 @@ alertbox 'MomSummonPick_chaos_5' {
         if (MomSummonPrep[player[0]] > 0) {
             Message(player[0], 'MomSummonBusy');
         } elseif (MomMagicCur[player[0]] >= ((45 + 30 * 2) * MomSummonCivPct[player[0]]) / 100) {
-            MomSummonChoice[player[0]] = UnitDB(UNIT_GARGOYLE);
+            Message(player[0], 'MomSummonConfirm_UNIT_GARGOYLE');
         } else {
             Message(player[0], 'MomSummonNoMana');
         }
@@ -1666,7 +1666,7 @@ alertbox 'MomSummonPick_chaos_5' {
         if (MomSummonPrep[player[0]] > 0) {
             Message(player[0], 'MomSummonBusy');
         } elseif (MomMagicCur[player[0]] >= ((45 + 30 * 1) * MomSummonCivPct[player[0]]) / 100) {
-            MomSummonChoice[player[0]] = UnitDB(UNIT_ORC);
+            Message(player[0], 'MomSummonConfirm_UNIT_ORC');
         } else {
             Message(player[0], 'MomSummonNoMana');
         }
@@ -1676,7 +1676,7 @@ alertbox 'MomSummonPick_chaos_5' {
         if (MomSummonPrep[player[0]] > 0) {
             Message(player[0], 'MomSummonBusy');
         } elseif (MomMagicCur[player[0]] >= ((45 + 30 * 1) * MomSummonCivPct[player[0]]) / 100) {
-            MomSummonChoice[player[0]] = UnitDB(UNIT_HELL_HOUNDS);
+            Message(player[0], 'MomSummonConfirm_UNIT_HELL_HOUNDS');
         } else {
             Message(player[0], 'MomSummonNoMana');
         }
@@ -1686,7 +1686,7 @@ alertbox 'MomSummonPick_chaos_5' {
         if (MomSummonPrep[player[0]] > 0) {
             Message(player[0], 'MomSummonBusy');
         } elseif (MomMagicCur[player[0]] >= ((45 + 30 * 1) * MomSummonCivPct[player[0]]) / 100) {
-            MomSummonChoice[player[0]] = UnitDB(UNIT_GOBLIN);
+            Message(player[0], 'MomSummonConfirm_UNIT_GOBLIN');
         } else {
             Message(player[0], 'MomSummonNoMana');
         }
@@ -1694,3 +1694,244 @@ alertbox 'MomSummonPick_chaos_5' {
     }
 }
 
+// ===== SUMMON DESCRIPTION & ARTWORK CONFIRMATION =====
+
+alertbox 'MomSummonConfirm_UNIT_AIR_ELEMENTAL' {
+    Show();
+    Text(ID_MOM_SUMMON_CONF_UNIT_AIR_ELEMENTAL);
+    Button(ID_MOM_SUMMON_BTN_CANCEL_CLOSE) {
+        Kill();
+    }
+    Button(ID_MOM_SUMMON_BTN_CONFIRM) {
+        MomSummonChoice[player[0]] = UnitDB(UNIT_AIR_ELEMENTAL);
+        Kill();
+    }
+}
+
+alertbox 'MomSummonConfirm_UNIT_APPRENTICE' {
+    Show();
+    Text(ID_MOM_SUMMON_CONF_UNIT_APPRENTICE);
+    Button(ID_MOM_SUMMON_BTN_CANCEL_CLOSE) {
+        Kill();
+    }
+    Button(ID_MOM_SUMMON_BTN_CONFIRM) {
+        MomSummonChoice[player[0]] = UnitDB(UNIT_APPRENTICE);
+        Kill();
+    }
+}
+
+alertbox 'MomSummonConfirm_UNIT_COCKATRICE' {
+    Show();
+    Text(ID_MOM_SUMMON_CONF_UNIT_COCKATRICE);
+    Button(ID_MOM_SUMMON_BTN_CANCEL_CLOSE) {
+        Kill();
+    }
+    Button(ID_MOM_SUMMON_BTN_CONFIRM) {
+        MomSummonChoice[player[0]] = UnitDB(UNIT_COCKATRICE);
+        Kill();
+    }
+}
+
+alertbox 'MomSummonConfirm_UNIT_CRUSADER' {
+    Show();
+    Text(ID_MOM_SUMMON_CONF_UNIT_CRUSADER);
+    Button(ID_MOM_SUMMON_BTN_CANCEL_CLOSE) {
+        Kill();
+    }
+    Button(ID_MOM_SUMMON_BTN_CONFIRM) {
+        MomSummonChoice[player[0]] = UnitDB(UNIT_CRUSADER);
+        Kill();
+    }
+}
+
+alertbox 'MomSummonConfirm_UNIT_FLOATING_ISLAND' {
+    Show();
+    Text(ID_MOM_SUMMON_CONF_UNIT_FLOATING_ISLAND);
+    Button(ID_MOM_SUMMON_BTN_CANCEL_CLOSE) {
+        Kill();
+    }
+    Button(ID_MOM_SUMMON_BTN_CONFIRM) {
+        MomSummonChoice[player[0]] = UnitDB(UNIT_FLOATING_ISLAND);
+        Kill();
+    }
+}
+
+alertbox 'MomSummonConfirm_UNIT_GARGOYLE' {
+    Show();
+    Text(ID_MOM_SUMMON_CONF_UNIT_GARGOYLE);
+    Button(ID_MOM_SUMMON_BTN_CANCEL_CLOSE) {
+        Kill();
+    }
+    Button(ID_MOM_SUMMON_BTN_CONFIRM) {
+        MomSummonChoice[player[0]] = UnitDB(UNIT_GARGOYLE);
+        Kill();
+    }
+}
+
+alertbox 'MomSummonConfirm_UNIT_GOBLIN' {
+    Show();
+    Text(ID_MOM_SUMMON_CONF_UNIT_GOBLIN);
+    Button(ID_MOM_SUMMON_BTN_CANCEL_CLOSE) {
+        Kill();
+    }
+    Button(ID_MOM_SUMMON_BTN_CONFIRM) {
+        MomSummonChoice[player[0]] = UnitDB(UNIT_GOBLIN);
+        Kill();
+    }
+}
+
+alertbox 'MomSummonConfirm_UNIT_GUARDIAN_SPIRIT' {
+    Show();
+    Text(ID_MOM_SUMMON_CONF_UNIT_GUARDIAN_SPIRIT);
+    Button(ID_MOM_SUMMON_BTN_CANCEL_CLOSE) {
+        Kill();
+    }
+    Button(ID_MOM_SUMMON_BTN_CONFIRM) {
+        MomSummonChoice[player[0]] = UnitDB(UNIT_GUARDIAN_SPIRIT);
+        Kill();
+    }
+}
+
+alertbox 'MomSummonConfirm_UNIT_HELL_HOUNDS' {
+    Show();
+    Text(ID_MOM_SUMMON_CONF_UNIT_HELL_HOUNDS);
+    Button(ID_MOM_SUMMON_BTN_CANCEL_CLOSE) {
+        Kill();
+    }
+    Button(ID_MOM_SUMMON_BTN_CONFIRM) {
+        MomSummonChoice[player[0]] = UnitDB(UNIT_HELL_HOUNDS);
+        Kill();
+    }
+}
+
+alertbox 'MomSummonConfirm_UNIT_ORC' {
+    Show();
+    Text(ID_MOM_SUMMON_CONF_UNIT_ORC);
+    Button(ID_MOM_SUMMON_BTN_CANCEL_CLOSE) {
+        Kill();
+    }
+    Button(ID_MOM_SUMMON_BTN_CONFIRM) {
+        MomSummonChoice[player[0]] = UnitDB(UNIT_ORC);
+        Kill();
+    }
+}
+
+alertbox 'MomSummonConfirm_UNIT_PHANTOM_WARRIORS' {
+    Show();
+    Text(ID_MOM_SUMMON_CONF_UNIT_PHANTOM_WARRIORS);
+    Button(ID_MOM_SUMMON_BTN_CANCEL_CLOSE) {
+        Kill();
+    }
+    Button(ID_MOM_SUMMON_BTN_CONFIRM) {
+        MomSummonChoice[player[0]] = UnitDB(UNIT_PHANTOM_WARRIORS);
+        Kill();
+    }
+}
+
+alertbox 'MomSummonConfirm_UNIT_PRIEST' {
+    Show();
+    Text(ID_MOM_SUMMON_CONF_UNIT_PRIEST);
+    Button(ID_MOM_SUMMON_BTN_CANCEL_CLOSE) {
+        Kill();
+    }
+    Button(ID_MOM_SUMMON_BTN_CONFIRM) {
+        MomSummonChoice[player[0]] = UnitDB(UNIT_PRIEST);
+        Kill();
+    }
+}
+
+alertbox 'MomSummonConfirm_UNIT_SKELETONS' {
+    Show();
+    Text(ID_MOM_SUMMON_CONF_UNIT_SKELETONS);
+    Button(ID_MOM_SUMMON_BTN_CANCEL_CLOSE) {
+        Kill();
+    }
+    Button(ID_MOM_SUMMON_BTN_CONFIRM) {
+        MomSummonChoice[player[0]] = UnitDB(UNIT_SKELETONS);
+        Kill();
+    }
+}
+
+alertbox 'MomSummonConfirm_UNIT_SPRITES' {
+    Show();
+    Text(ID_MOM_SUMMON_CONF_UNIT_SPRITES);
+    Button(ID_MOM_SUMMON_BTN_CANCEL_CLOSE) {
+        Kill();
+    }
+    Button(ID_MOM_SUMMON_BTN_CONFIRM) {
+        MomSummonChoice[player[0]] = UnitDB(UNIT_SPRITES);
+        Kill();
+    }
+}
+
+alertbox 'MomSummonConfirm_UNIT_TEMPLAR' {
+    Show();
+    Text(ID_MOM_SUMMON_CONF_UNIT_TEMPLAR);
+    Button(ID_MOM_SUMMON_BTN_CANCEL_CLOSE) {
+        Kill();
+    }
+    Button(ID_MOM_SUMMON_BTN_CONFIRM) {
+        MomSummonChoice[player[0]] = UnitDB(UNIT_TEMPLAR);
+        Kill();
+    }
+}
+
+alertbox 'MomSummonConfirm_UNIT_TREANT' {
+    Show();
+    Text(ID_MOM_SUMMON_CONF_UNIT_TREANT);
+    Button(ID_MOM_SUMMON_BTN_CANCEL_CLOSE) {
+        Kill();
+    }
+    Button(ID_MOM_SUMMON_BTN_CONFIRM) {
+        MomSummonChoice[player[0]] = UnitDB(UNIT_TREANT);
+        Kill();
+    }
+}
+
+alertbox 'MomSummonConfirm_UNIT_VAMPIRE' {
+    Show();
+    Text(ID_MOM_SUMMON_CONF_UNIT_VAMPIRE);
+    Button(ID_MOM_SUMMON_BTN_CANCEL_CLOSE) {
+        Kill();
+    }
+    Button(ID_MOM_SUMMON_BTN_CONFIRM) {
+        MomSummonChoice[player[0]] = UnitDB(UNIT_VAMPIRE);
+        Kill();
+    }
+}
+
+alertbox 'MomSummonConfirm_UNIT_WARBEARS' {
+    Show();
+    Text(ID_MOM_SUMMON_CONF_UNIT_WARBEARS);
+    Button(ID_MOM_SUMMON_BTN_CANCEL_CLOSE) {
+        Kill();
+    }
+    Button(ID_MOM_SUMMON_BTN_CONFIRM) {
+        MomSummonChoice[player[0]] = UnitDB(UNIT_WARBEARS);
+        Kill();
+    }
+}
+
+alertbox 'MomSummonConfirm_UNIT_WRAITH' {
+    Show();
+    Text(ID_MOM_SUMMON_CONF_UNIT_WRAITH);
+    Button(ID_MOM_SUMMON_BTN_CANCEL_CLOSE) {
+        Kill();
+    }
+    Button(ID_MOM_SUMMON_BTN_CONFIRM) {
+        MomSummonChoice[player[0]] = UnitDB(UNIT_WRAITH);
+        Kill();
+    }
+}
+
+alertbox 'MomSummonConfirm_UNIT_ZOMBIES' {
+    Show();
+    Text(ID_MOM_SUMMON_CONF_UNIT_ZOMBIES);
+    Button(ID_MOM_SUMMON_BTN_CANCEL_CLOSE) {
+        Kill();
+    }
+    Button(ID_MOM_SUMMON_BTN_CONFIRM) {
+        MomSummonChoice[player[0]] = UnitDB(UNIT_ZOMBIES);
+        Kill();
+    }
+}

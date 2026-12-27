@@ -29,6 +29,22 @@ def _patch_profile_bench(civ_idx: int, slic_events: bool) -> str | None:
         "Difficulty": "2",
         "CivIndex": str(civ_idx),
         "DebugSlicEvents": "Yes" if slic_events else "No",
+        "AutoSave": "No",
+        "WaterAnim": "No",
+        "UnitAnim": "No",
+        "GoodAnim": "No",
+        "TradeAnim": "No",
+        "LibraryAnim": "No",
+        "EnemyMoves": "No",
+        "AutoCenter": "No",
+        "ShowZoomedCombat": "No",
+        "ZoomedCombatAlways": "No",
+        "AutoOpenCityWindow": "No",
+        "EndTurnSound": "No",
+        "EndTurnWithEmptyBuildQueues": "Yes",
+        "UnitSpeed": "10",
+        "BattleSpeed": "10",
+        "MoveHoldTime": "0",
     }
     lines = []
     seen = set()
@@ -55,11 +71,15 @@ def main() -> int:
     ap.add_argument("--no-slic-events", action="store_true")
     ap.add_argument("--snap-file", type=str, default="", help="Enable MOM_SNAP JSONL emitter path")
     ap.add_argument("--snap-interval", type=int, default=25, help="MOM_SNAP_INTERVAL (turns)")
+    ap.add_argument("--fast-ai-slice", action="store_true", help="Temporarily set Const.txt AI_MAX/TOTAL_TIME_SLICE to 50/500ms for stress tests")
+    ap.add_argument("--headless", action="store_true", help="Set MOM_HEADLESS=1 to skip tiledmap/background draw")
     ap.add_argument("--max-wait", type=int, default=180)
     args = ap.parse_args()
 
     os.environ["UIWALK_EXE"] = args.exe
     os.environ["UIWALK_ALLOW_SIZE_MISMATCH"] = "1"
+    if args.headless:
+        os.environ["MOM_HEADLESS"] = "1"
     snap_path = Path(args.snap_file) if args.snap_file else None
     if snap_path:
         if snap_path.exists():
@@ -74,6 +94,14 @@ def main() -> int:
             pass
 
     orig = _patch_profile_bench(run_sim.CIV_INDEX[args.civ], not args.no_slic_events)
+    const_path = ROOT / "Scenarios" / "mom" / "scen0000" / "default" / "gamedata" / "Const.txt"
+    orig_const = None
+    if args.fast_ai_slice and const_path.exists():
+        import re
+        orig_const = const_path.read_text(encoding="latin-1")
+        patched = re.sub(r"(AI_MAX_TIME_SLICE\s+)\d+", r"\g<1>50", orig_const)
+        patched = re.sub(r"(AI_TOTAL_TIME_SLICE\s+)\d+", r"\g<1>500", patched)
+        const_path.write_text(patched, encoding="latin-1")
     game = uiwalk.Game()
     t0 = time.monotonic()
     turns_seen = 0
@@ -143,6 +171,8 @@ def main() -> int:
             game.proc.terminate()
         if orig is not None:
             run_sim.USERPROFILE_PATH.write_text(orig, encoding="latin-1")
+        if orig_const is not None:
+            const_path.write_text(orig_const, encoding="latin-1")
     return 0
 
 
