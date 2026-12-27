@@ -9,6 +9,22 @@ noise is not a change.
 
 ---
 
+## [8.5.0] — 2026-12-26 — Wave 1 Sirena-Style Unit Recast & Style-Tier Ledger
+
+**Minor.** Art upgrade + Excel style-evolution ledger; save-compatible with `v8.4.0`–`v8.4.3`.
+
+### Added
+
+- **Excel Style-Evolution Ledger (`mom_dimension_inventory.xlsx` → `units`):** Added `style_tier`, `style_score`, `style_anchor`, `style_pass`, and `style_sha` scoring units objectively against **`UNIT_SIRENA` (`Tier S` master anchor)** (`border_clean`, `grey_halo_px`, Laplacian edge detail, saturation restraint).
+
+### Changed
+
+- **Wave 1 Sirena-Style Recast (`9` worst-scoring units, `ICON_UNIT_*.tga` + `SPRITE_*.tga`, `160×120`, 16-bit RGB555 `desc=0x0`, `38,418` B each):** Recast `APPRENTICE`, `MINION`, `STEAM_CANNON`, `HELL_HOUNDS`, `WYVERN`, `AIRSHIP`, `WARLOCK`, `INFERNAL_DEVICE`, and `WAR_MAGE` using `UNIT_SIRENA` as master style anchor and each unit's own PNG as geometry/identity reference.
+  - Objective tier shift: `A: 16 | B: 18 | C: 50` → **`A: 17 | B: 24 | C: 43`** (`+7` graduated out of `Tier C`).
+  - Regenerated `docs/img/sheets/units.png` (`173/173`, `0` stock/placeholder/missing).
+
+---
+
 ## [8.4.3] — 2026-12-26 — Dark Queen Wing Polygon & Dark Dwarf Warrior Axe Fix
 
 **Patch.** Art fixes only; save-compatible with `v8.4.0`–`v8.4.2`.
