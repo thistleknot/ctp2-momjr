@@ -13,6 +13,50 @@ int_t MomLootCount;
 int_t MomLootAttacker;
 int_t MomLootDefender;
 location_t MomLootLoc;
+unit_t MomLethalSavedUnit[12];
+int_t MomLethalSavedActive[12];
+
+// Unified magic-item vessel predicate (non-combat gear, never lead/target/heal).
+// Engine limits:
+//   - CTP2Combat.cpp:208,444-447,564 already assigns Attack=0/Defense=0/Ranged=0
+//     units to UNIT_TYPE_NONCOMBAT (k_NONCOMBAT_COL) and skips them in MoveRowForward.
+//   - CellUnitList::GetTopVisibleUnitOfMoveType (cellunitlist.cpp:384-455) picks the
+//     own-stack UI lead icon by highest remaining movement points (items have 400 MP);
+//     SlicEngine.cpp exposes no builtin to reorder ArmyData::m_array[] or override
+//     GetTopVisibleUnit, and draining item MP would slow the entire stack. Changing
+//     UI lead-slot ordering requires a C++ change in GetTopVisibleUnitOfMoveType.
+int_f MomIsMagicItemUnit(int_t uType)
+{
+    if (uType == UnitDB(UNIT_RING_MIGHT)
+        || uType == UnitDB(UNIT_LAMP)
+        || uType == UnitDB(UNIT_POTION_TORCH)
+        || uType == UnitDB(UNIT_POTION_GREEK_FIRE)
+        || MomIsPotionUnit(uType) == 1
+        || MomIsScrollUnit(uType) == 1
+        || MomIsWandUnit(uType) == 1) {
+        return 1;
+    }
+    return 0;
+}
+
+int_f MomRecordLethalSave(unit_t savedU)
+{
+    int_t s;
+    if (!savedU.valid) { return 0; }
+    for (s = 0; s < 12; s = s + 1) {
+        if (MomLethalSavedActive[s] == 1 && MomLethalSavedUnit[s] == savedU) {
+            return 1;
+        }
+    }
+    for (s = 0; s < 12; s = s + 1) {
+        if (MomLethalSavedActive[s] == 0) {
+            MomLethalSavedUnit[s] = savedU;
+            MomLethalSavedActive[s] = 1;
+            return 1;
+        }
+    }
+    return 0;
+}
 
 // Snap multi-charge Wand/Ring HP down to a multiple of 10 on BeginTurn so city/tile
 // healing never restores spent charges, revert stale combat/move buffs, and auto-bind
@@ -23,6 +67,8 @@ HandleEvent(BeginTurn) 'MomItemChargeClamp' post {
     int_t j;
     int_t k;
     int_t n;
+    int_t vOwner;
+    int_t vType;
     int_t curHP;
     int_t rem;
     int_t moveWanted;
@@ -49,6 +95,7 @@ HandleEvent(BeginTurn) 'MomItemChargeClamp' post {
 
     // Revert any lingering per-combat Ring buffs if BattleAftermath was skipped.
     for (k = 0; k < 16; k = k + 1) {
+        if (k < 12) { MomLethalSavedActive[k] = 0; }
         if (MomRingActiveSlot[k] == 1) {
             if (MomRingBuffHero[k].valid) {
                 if (MomRingBuffAtk[k] > 0) { ModifyUnitStat(MomRingBuffHero[k], 0, -MomRingBuffAtk[k]); }
@@ -513,6 +560,8 @@ HandleEvent(CreateUnit) 'MomItemBuildCharge' post {
     int_t cnt;
     int_t i;
     int_t merged;
+    int_t vOwner;
+    int_t vType;
     int_t curHP;
     int_t overCap;
     int_t rAge;
@@ -674,6 +723,11 @@ HandleEvent(StartCombat) 'MomItemCombatEngage' pre {
     int_t eOwner;
     int_t foundDefTarget;
     int_t foundAtkTarget;
+    int_t livingDefCombat;
+    int_t livingAtkCombat;
+    int_t tHP;
+    int_t salvoDmg;
+    int_t salvoFired;
     city_t defCity;
     unit_t u;
     unit_t h;
@@ -682,6 +736,9 @@ HandleEvent(StartCombat) 'MomItemCombatEngage' pre {
     unit_t atkLead;
     unit_t eu;
 
+    for (k = 0; k < 12; k = k + 1) {
+        MomLethalSavedActive[k] = 0;
+    }
     for (k = 0; k < 16; k = k + 1) {
         if (MomRingActiveSlot[k] == 1 && MomRingBuffHero[k].valid) {
             if (MomRingBuffAtk[k] > 0) { ModifyUnitStat(MomRingBuffHero[k], 0, -MomRingBuffAtk[k]); }
@@ -716,7 +773,7 @@ HandleEvent(StartCombat) 'MomItemCombatEngage' pre {
         GetUnitFromArmy(atkArmy, i, u);
         if (u.valid) {
             if (MomIsSpellcaster(u) == 1) { atkHasCaster = 1; }
-            if (foundAtkTarget == 0 && GetUnitHP(u) > 0) {
+            if (foundAtkTarget == 0 && MomIsMagicItemUnit(u.type) == 0 && GetUnitHP(u) > 0) {
                 atkLead = u;
                 foundAtkTarget = 1;
                 eOwner = u.owner;
@@ -734,7 +791,7 @@ HandleEvent(StartCombat) 'MomItemCombatEngage' pre {
         GetUnitFromCell(defLoc, j, u);
         if (u.valid) {
             if (MomIsSpellcaster(u) == 1) { defHasCaster = 1; }
-            if (foundDefTarget == 0 && GetUnitHP(u) > 0) {
+            if (foundDefTarget == 0 && MomIsMagicItemUnit(u.type) == 0 && GetUnitHP(u) > 0) {
                 defLead = u;
                 foundDefTarget = 1;
                 eOwner = u.owner;
@@ -817,7 +874,7 @@ HandleEvent(StartCombat) 'MomItemCombatEngage' pre {
                                                 for (j = 0; j < dCount && spHit < 2; j = j + 1) {
                                                     GetUnitFromCell(defLoc, j, eu);
                                                     if (eu.valid) {
-                                                        if (GetUnitHP(eu) > 0) {
+                                                        if (MomIsMagicItemUnit(eu.type) == 0 && GetUnitHP(eu) > 0) {
                                                             DamageUnit(eu, 10);
                                                             spHit = spHit + 1;
                                                         }
@@ -960,7 +1017,7 @@ HandleEvent(StartCombat) 'MomItemCombatEngage' pre {
                                                 for (i = 0; i < aCount && spHit < 2; i = i + 1) {
                                                     GetUnitFromArmy(atkArmy, i, eu);
                                                     if (eu.valid) {
-                                                        if (GetUnitHP(eu) > 0) {
+                                                        if (MomIsMagicItemUnit(eu.type) == 0 && GetUnitHP(eu) > 0) {
                                                             DamageUnit(eu, 10);
                                                             spHit = spHit + 1;
                                                         }
@@ -1031,94 +1088,199 @@ HandleEvent(StartCombat) 'MomItemCombatEngage' pre {
         }
     }
 
-    // Attacker offensive Scrolls (any unit, 1-shot unless Sorcery Spellweave / Life+Sorcery Venn saves) & Wands (Casters only).
+    // Attacker opening salvo: offensive Scrolls (any combat stack, 1-shot unless Sorcery Spellweave saves),
+    // Potion of Acid, Expedition Torches (1 charge each), and Wands (Casters only).
+    // Targets only living non-item combat units; clamps the last defender combat unit to 1 HP so
+    // CTP2Combat::CTP2Combat does not hit Assert(!IsDone()) or strand RunCombat at isDoneAtStart.
     aCount = atkArmy.size;
     dCount = GetUnitsAtLocation(defLoc);
+    livingDefCombat = 0;
     foundTarget = 0;
-    for (j = 0; j < dCount && foundTarget == 0; j = j + 1) {
-        GetUnitFromCell(defLoc, j, target);
-        if (target.valid && GetUnitHP(target) > 0) { foundTarget = 1; }
+    for (j = 0; j < dCount; j = j + 1) {
+        GetUnitFromCell(defLoc, j, eu);
+        if (eu.valid && MomIsMagicItemUnit(eu.type) == 0 && GetUnitHP(eu) > 0) {
+            livingDefCombat = livingDefCombat + 1;
+            if (foundTarget == 0) {
+                target = eu;
+                foundTarget = 1;
+            }
+        }
     }
-    if (foundTarget == 1) {
+    if (foundAtkTarget == 1 && foundTarget == 1) {
         for (i = aCount - 1; i >= 0; i = i - 1) {
-            GetUnitFromArmy(atkArmy, i, u);
-            if (u.valid && target.valid && GetUnitHP(target) > 0) {
-                if (MomIsScrollUnit(u.type) == 1) {
-                    DamageUnit(target, MomScrollDamage(u.type));
-                    if (atkSorcerySlot >= 0) {
-                        if (MomRingScrollSaveUsed[atkSorcerySlot] < atkScrollSaveCap) {
-                            MomRingScrollSaveUsed[atkSorcerySlot] = MomRingScrollSaveUsed[atkSorcerySlot] + 1;
-                        } else {
-                            KillUnit(u);
+            if (foundTarget == 1 && (!target.valid || GetUnitHP(target) <= 0)) {
+                livingDefCombat = 0;
+                foundTarget = 0;
+                for (j = 0; j < dCount; j = j + 1) {
+                    GetUnitFromCell(defLoc, j, eu);
+                    if (eu.valid && MomIsMagicItemUnit(eu.type) == 0 && GetUnitHP(eu) > 0) {
+                        livingDefCombat = livingDefCombat + 1;
+                        if (foundTarget == 0) {
+                            target = eu;
+                            foundTarget = 1;
                         }
-                    } else {
-                        KillUnit(u);
                     }
-                } elseif (u.type == UnitDB(UNIT_POTION_POISON)) {
-                    DamageUnit(target, 15);
-                    KillUnit(u);
-                } elseif (MomIsWandUnit(u.type) == 1 && atkHasCaster == 1) {
-                    DamageUnit(target, MomWandDamage(u.type));
-                    if (GetUnitHP(u) <= 10) { KillUnit(u); } else { DamageUnit(u, 10); }
+                }
+            }
+            GetUnitFromArmy(atkArmy, i, u);
+            if (u.valid && foundTarget == 1 && target.valid && livingDefCombat > 0) {
+                tHP = GetUnitHP(target);
+                if (tHP > 0 && !(livingDefCombat == 1 && tHP <= 1)) {
+                    salvoDmg = 0;
+                    salvoFired = 0;
+                    if (MomIsScrollUnit(u.type) == 1) {
+                        salvoDmg = MomScrollDamage(u.type);
+                        salvoFired = 1;
+                    } elseif (u.type == UnitDB(UNIT_POTION_POISON)) {
+                        salvoDmg = 15;
+                        salvoFired = 2;
+                    } elseif (u.type == UnitDB(UNIT_POTION_TORCH)) {
+                        salvoDmg = 10;
+                        salvoFired = 2;
+                    } elseif (MomIsWandUnit(u.type) == 1 && atkHasCaster == 1) {
+                        salvoDmg = MomWandDamage(u.type);
+                        salvoFired = 2;
+                    }
+                    if (salvoFired > 0) {
+                        if (livingDefCombat == 1 && salvoDmg >= tHP) {
+                            salvoDmg = tHP - 1;
+                        }
+                        if (salvoDmg > 0) {
+                            DamageUnit(target, salvoDmg);
+                            if (salvoFired == 1) {
+                                if (atkSorcerySlot >= 0) {
+                                    if (MomRingScrollSaveUsed[atkSorcerySlot] < atkScrollSaveCap) {
+                                        MomRingScrollSaveUsed[atkSorcerySlot] = MomRingScrollSaveUsed[atkSorcerySlot] + 1;
+                                    } else {
+                                        KillUnit(u);
+                                    }
+                                } else {
+                                    KillUnit(u);
+                                }
+                            } else {
+                                if (GetUnitHP(u) <= 10) { KillUnit(u); } else { DamageUnit(u, 10); }
+                            }
+                        }
+                    }
                 }
             }
         }
     }
 
-    // Defender offensive Scrolls & Wands.
+    // Defender opening salvo (symmetric to attacker; behind-the-lines items are never armed).
     aCount = atkArmy.size;
     dCount = GetUnitsAtLocation(defLoc);
+    livingAtkCombat = 0;
     foundTarget = 0;
-    for (i = 0; i < aCount && foundTarget == 0; i = i + 1) {
-        GetUnitFromArmy(atkArmy, i, target);
-        if (target.valid && GetUnitHP(target) > 0) { foundTarget = 1; }
+    for (i = 0; i < aCount; i = i + 1) {
+        GetUnitFromArmy(atkArmy, i, eu);
+        if (eu.valid && MomIsMagicItemUnit(eu.type) == 0 && GetUnitHP(eu) > 0) {
+            livingAtkCombat = livingAtkCombat + 1;
+            if (foundTarget == 0) {
+                target = eu;
+                foundTarget = 1;
+            }
+        }
     }
-    if (foundTarget == 1) {
+    if (foundDefTarget == 1 && foundTarget == 1) {
         for (j = dCount - 1; j >= 0; j = j - 1) {
-            GetUnitFromCell(defLoc, j, u);
-            if (u.valid && target.valid && GetUnitHP(target) > 0) {
-                if (MomIsScrollUnit(u.type) == 1) {
-                    DamageUnit(target, MomScrollDamage(u.type));
-                    if (defSorcerySlot >= 0) {
-                        if (MomRingScrollSaveUsed[defSorcerySlot] < defScrollSaveCap) {
-                            MomRingScrollSaveUsed[defSorcerySlot] = MomRingScrollSaveUsed[defSorcerySlot] + 1;
-                        } else {
-                            KillUnit(u);
+            if (foundTarget == 1 && (!target.valid || GetUnitHP(target) <= 0)) {
+                livingAtkCombat = 0;
+                foundTarget = 0;
+                for (i = 0; i < aCount; i = i + 1) {
+                    GetUnitFromArmy(atkArmy, i, eu);
+                    if (eu.valid && MomIsMagicItemUnit(eu.type) == 0 && GetUnitHP(eu) > 0) {
+                        livingAtkCombat = livingAtkCombat + 1;
+                        if (foundTarget == 0) {
+                            target = eu;
+                            foundTarget = 1;
                         }
-                    } else {
-                        KillUnit(u);
                     }
-                } elseif (u.type == UnitDB(UNIT_POTION_POISON)) {
-                    DamageUnit(target, 15);
-                    KillUnit(u);
-                } elseif (MomIsWandUnit(u.type) == 1 && defHasCaster == 1) {
-                    DamageUnit(target, MomWandDamage(u.type));
-                    if (GetUnitHP(u) <= 10) { KillUnit(u); } else { DamageUnit(u, 10); }
+                }
+            }
+            GetUnitFromCell(defLoc, j, u);
+            if (u.valid && foundTarget == 1 && target.valid && livingAtkCombat > 0) {
+                tHP = GetUnitHP(target);
+                if (tHP > 0 && !(livingAtkCombat == 1 && tHP <= 1)) {
+                    salvoDmg = 0;
+                    salvoFired = 0;
+                    if (MomIsScrollUnit(u.type) == 1) {
+                        salvoDmg = MomScrollDamage(u.type);
+                        salvoFired = 1;
+                    } elseif (u.type == UnitDB(UNIT_POTION_POISON)) {
+                        salvoDmg = 15;
+                        salvoFired = 2;
+                    } elseif (u.type == UnitDB(UNIT_POTION_TORCH)) {
+                        salvoDmg = 10;
+                        salvoFired = 2;
+                    } elseif (MomIsWandUnit(u.type) == 1 && defHasCaster == 1) {
+                        salvoDmg = MomWandDamage(u.type);
+                        salvoFired = 2;
+                    }
+                    if (salvoFired > 0) {
+                        if (livingAtkCombat == 1 && salvoDmg >= tHP) {
+                            salvoDmg = tHP - 1;
+                        }
+                        if (salvoDmg > 0) {
+                            DamageUnit(target, salvoDmg);
+                            if (salvoFired == 1) {
+                                if (defSorcerySlot >= 0) {
+                                    if (MomRingScrollSaveUsed[defSorcerySlot] < defScrollSaveCap) {
+                                        MomRingScrollSaveUsed[defSorcerySlot] = MomRingScrollSaveUsed[defSorcerySlot] + 1;
+                                    } else {
+                                        KillUnit(u);
+                                    }
+                                } else {
+                                    KillUnit(u);
+                                }
+                            } else {
+                                if (GetUnitHP(u) <= 10) { KillUnit(u); } else { DamageUnit(u, 10); }
+                            }
+                        }
+                    }
                 }
             }
         }
     }
 }
 
-// Reactive Healing Potion (<50% HP) + Life Ring Tier 3+ Emergency Save (1/combat, <=25% HP).
+// Reactive save: Potion of Healing (<50% HP or lethal hit), reactive Iron Skin ward
+// (<50% HP, takes effect for follow-up fights this turn since CTP2Combat caches defense),
+// and Life Ring Prefix 1 (Sanctuary, <=25% HP or lethal hit, 1/combat).
+// Only inspects/heals non-item combat units so Wand/Lamp charges are never restored.
 HandleEvent(RunCombat) 'MomItemCombatHeal' post {
     army_t atkArmy;
     location_t defLoc;
     int_t i;
+    int_t j;
     int_t k;
     int_t n;
     int_t needsHeal;
+    int_t needsWard;
     int_t hasPotion;
+    int_t hasIronSkin;
+    int_t vOwner;
+    int_t vType;
+    int_t curHP;
+    int_t healAmt;
+    int_t pbSlot;
+    int_t stackOwner;
     unit_t u;
     unit_t pot;
+    unit_t ironPot;
     unit_t h;
 
-    // Life Ring Prefix 1 (Sanctuary): 1/combat Emergency Heal Save (+5 HP when 0 < HP && HP*4 <= MaxHP).
+    // Life Ring Prefix 1 (Sanctuary): 1/combat Emergency Heal Save (<=25% HP or lethal hit).
     for (k = 0; k < 5; k = k + 1) {
         if (MomRingActiveSlot[k] == 1 && MomRingOriginSphere[k] == 1 && MomRingPrefixId[k] == 1 && MomRingSaveUsed[k] == 0) {
             if (MomRingBuffHero[k].valid) {
                 h = MomRingBuffHero[k];
-                if (GetUnitHP(h) > 0 && (GetUnitHP(h) * 4) <= GetUnitMaxHP(h)) {
+                curHP = GetUnitHP(h);
+                if (curHP <= 0) {
+                    HealUnit(h, 5 - curHP);
+                    MomRecordLethalSave(h);
+                    MomRingSaveUsed[k] = 1;
+                } elseif ((curHP * 4) <= GetUnitMaxHP(h)) {
                     HealUnit(h, 5);
                     MomRingSaveUsed[k] = 1;
                 }
@@ -1129,54 +1291,228 @@ HandleEvent(RunCombat) 'MomItemCombatHeal' post {
     defLoc = location[0];
     if (ArmyIsValid(army[0])) {
         atkArmy = army[0];
+        stackOwner = atkArmy.owner;
         n = atkArmy.size;
         needsHeal = 0;
+        needsWard = 0;
         hasPotion = 0;
+        hasIronSkin = 0;
         for (i = 0; i < n; i = i + 1) {
             GetUnitFromArmy(atkArmy, i, u);
-            if (u.valid) {
-                if (u.type == UnitDB(UNIT_POTION_HEALING)) {
+            if (u.valid && u.owner == stackOwner) {
+                if (u.type == UnitDB(UNIT_POTION_HEALING) && GetUnitHP(u) >= 10) {
                     hasPotion = 1;
                     pot = u;
-                } elseif (GetUnitHP(u) > 0 && (GetUnitHP(u) * 2) < GetUnitMaxHP(u)) {
-                    needsHeal = 1;
+                } elseif (u.type == UnitDB(UNIT_POTION_IRON_SKIN) && GetUnitHP(u) >= 10) {
+                    hasIronSkin = 1;
+                    ironPot = u;
+                } elseif (MomIsMagicItemUnit(u.type) == 0) {
+                    curHP = GetUnitHP(u);
+                    if (curHP <= 0) {
+                        needsHeal = 1;
+                    } elseif ((curHP * 2) < GetUnitMaxHP(u)) {
+                        needsHeal = 1;
+                        needsWard = 1;
+                    }
                 }
             }
         }
         if (hasPotion == 1 && needsHeal == 1) {
             for (i = 0; i < n; i = i + 1) {
                 GetUnitFromArmy(atkArmy, i, u);
-                if (u.valid && u.type != UnitDB(UNIT_POTION_HEALING) && GetUnitHP(u) > 0) {
-                    HealUnit(u, 15);
+                if (u.valid && u.owner == stackOwner && MomIsMagicItemUnit(u.type) == 0) {
+                    curHP = GetUnitHP(u);
+                    if (curHP <= 0) {
+                        healAmt = 15 - curHP;
+                        HealUnit(u, healAmt);
+                        MomRecordLethalSave(u);
+                    } else {
+                        HealUnit(u, 15);
+                    }
                 }
             }
-            KillUnit(pot);
+            if (GetUnitHP(pot) <= 10) { KillUnit(pot); } else { DamageUnit(pot, 10); }
+        } elseif (hasIronSkin == 1 && needsWard == 1) {
+            for (i = 0; i < n; i = i + 1) {
+                GetUnitFromArmy(atkArmy, i, u);
+                if (u.valid && u.owner == stackOwner && MomIsMagicItemUnit(u.type) == 0 && GetUnitHP(u) > 0) {
+                    pbSlot = -1;
+                    for (j = 0; j < 32 && pbSlot < 0; j = j + 1) {
+                        if (MomPotBuffActive[j] == 0) { pbSlot = j; }
+                    }
+                    if (pbSlot >= 0) {
+                        ModifyUnitStat(u, 1, 2);
+                        MomPotBuffUnit[pbSlot] = u;
+                        MomPotBuffStat[pbSlot] = 1;
+                        MomPotBuffDelta[pbSlot] = 2;
+                        MomPotBuffOwner[pbSlot] = stackOwner;
+                        MomPotBuffActive[pbSlot] = 1;
+                    }
+                }
+            }
+            if (GetUnitHP(ironPot) <= 10) { KillUnit(ironPot); } else { DamageUnit(ironPot, 10); }
         }
     }
 
     n = GetUnitsAtLocation(defLoc);
+    stackOwner = -1;
     needsHeal = 0;
+    needsWard = 0;
     hasPotion = 0;
+    hasIronSkin = 0;
     for (i = 0; i < n; i = i + 1) {
         GetUnitFromCell(defLoc, i, u);
         if (u.valid) {
-            if (u.type == UnitDB(UNIT_POTION_HEALING)) {
-                hasPotion = 1;
-                pot = u;
-            } elseif (GetUnitHP(u) > 0 && (GetUnitHP(u) * 2) < GetUnitMaxHP(u)) {
-                needsHeal = 1;
+            if (stackOwner < 0) { stackOwner = u.owner; }
+            if (u.owner == stackOwner) {
+                if (u.type == UnitDB(UNIT_POTION_HEALING) && GetUnitHP(u) >= 10) {
+                    hasPotion = 1;
+                    pot = u;
+                } elseif (u.type == UnitDB(UNIT_POTION_IRON_SKIN) && GetUnitHP(u) >= 10) {
+                    hasIronSkin = 1;
+                    ironPot = u;
+                } elseif (MomIsMagicItemUnit(u.type) == 0) {
+                    curHP = GetUnitHP(u);
+                    if (curHP <= 0) {
+                        needsHeal = 1;
+                    } elseif ((curHP * 2) < GetUnitMaxHP(u)) {
+                        needsHeal = 1;
+                        needsWard = 1;
+                    }
+                }
             }
         }
     }
     if (hasPotion == 1 && needsHeal == 1) {
         for (i = 0; i < n; i = i + 1) {
             GetUnitFromCell(defLoc, i, u);
-            if (u.valid && u.type != UnitDB(UNIT_POTION_HEALING) && GetUnitHP(u) > 0) {
-                HealUnit(u, 15);
+            if (u.valid && u.owner == stackOwner && MomIsMagicItemUnit(u.type) == 0) {
+                curHP = GetUnitHP(u);
+                if (curHP <= 0) {
+                    healAmt = 15 - curHP;
+                    HealUnit(u, healAmt);
+                    MomRecordLethalSave(u);
+                } else {
+                    HealUnit(u, 15);
+                }
             }
         }
-        KillUnit(pot);
+        if (GetUnitHP(pot) <= 10) { KillUnit(pot); } else { DamageUnit(pot, 10); }
+    } elseif (hasIronSkin == 1 && needsWard == 1) {
+        for (i = 0; i < n; i = i + 1) {
+            GetUnitFromCell(defLoc, i, u);
+            if (u.valid && u.owner == stackOwner && MomIsMagicItemUnit(u.type) == 0 && GetUnitHP(u) > 0) {
+                pbSlot = -1;
+                for (j = 0; j < 32 && pbSlot < 0; j = j + 1) {
+                    if (MomPotBuffActive[j] == 0) { pbSlot = j; }
+                }
+                if (pbSlot >= 0) {
+                    ModifyUnitStat(u, 1, 2);
+                    MomPotBuffUnit[pbSlot] = u;
+                    MomPotBuffStat[pbSlot] = 1;
+                    MomPotBuffDelta[pbSlot] = 2;
+                    MomPotBuffOwner[pbSlot] = stackOwner;
+                    MomPotBuffActive[pbSlot] = 1;
+                }
+            }
+        }
+        if (GetUnitHP(ironPot) <= 10) { KillUnit(ironPot); } else { DamageUnit(ironPot, 10); }
     }
+}
+
+// Cancel deferred CTP2Combat::KillUnits() death for units rescued by a reactive item
+// in RunCombat, reactively consume a co-located Potion of Healing on lethal
+// combat/bombard hits (causes 2, 13, 21, 22, 28), and trigger the one-time
+// Inversion of Coup de Grace (Resurrection / Recall Scroll escape) for a civ's
+// unique hero: drops to 1 HP, marks scarred=1, weakens frontline stats into an
+// advisor role, and teleports back to home capital. 2nd lethal hit = permanent death.
+HandleEvent(KillUnit) 'MomItemLethalSave' pre {
+    unit_t victim;
+    unit_t u;
+    unit_t pot;
+    location_t vLoc;
+    city_t homeCity;
+    int_t k;
+    int_t n;
+    int_t i;
+    int_t cause;
+    int_t vOwner;
+    int_t vType;
+    int_t curHP;
+    int_t healAmt;
+    int_t hasPotion;
+    int_t penAtk;
+    int_t penDef;
+    int_t savedP;
+
+    victim = unit[0];
+    if (!victim.valid) { return CONTINUE; }
+    cause = value[0];
+
+    for (k = 0; k < 12; k = k + 1) {
+        if (MomLethalSavedActive[k] == 1 && MomLethalSavedUnit[k] == victim) {
+            MomLethalSavedActive[k] = 0;
+            curHP = GetUnitHP(victim);
+            if (curHP <= 0) {
+                HealUnit(victim, 15 - curHP);
+            }
+            return STOP;
+        }
+    }
+
+    if (cause == 2 || cause == 13 || cause == 21 || cause == 22 || cause == 28) {
+        vOwner = victim.owner;
+        if (vOwner < 0 || vOwner > 7) { return CONTINUE; }
+        vType = victim.type;
+        if (MomIsMagicItemUnit(vType) == 1) { return CONTINUE; }
+        vLoc = victim.location;
+        n = GetUnitsAtLocation(vLoc);
+        hasPotion = 0;
+        for (i = 0; i < n && hasPotion == 0; i = i + 1) {
+            GetUnitFromCell(vLoc, i, u);
+            if (u.valid && u.owner == victim.owner && u.type == UnitDB(UNIT_POTION_HEALING) && GetUnitHP(u) >= 10) {
+                hasPotion = 1;
+                pot = u;
+            }
+        }
+        if (hasPotion == 1) {
+            if (GetUnitHP(pot) <= 10) { KillUnit(pot); } else { DamageUnit(pot, 10); }
+            curHP = GetUnitHP(victim);
+            healAmt = 15;
+            if (curHP < 0) { healAmt = 15 - curHP; }
+            HealUnit(victim, healAmt);
+            return STOP;
+        }
+        if (vOwner >= 1 && vOwner <= 7
+            && MomIsHero(victim) == 1
+            && vType != UnitDB(UNIT_VAMPIRE)
+            && vType != UnitDB(UNIT_LICH)
+            && vType != UnitDB(UNIT_DEATH_KNIGHT)
+            && MomHeroScarred[vOwner] == 0) {
+            MomHeroScarred[vOwner] = 1;
+            curHP = GetUnitHP(victim);
+            if (curHP > 1) {
+                DamageUnit(victim, curHP - 1);
+            } elseif (curHP < 1) {
+                HealUnit(victim, 1 - curHP);
+            }
+            penAtk = GetUnitOffense(victim) / 2;
+            penDef = GetUnitDefense(victim) / 2;
+            if (penAtk > 0) { ModifyUnitStat(victim, 0, -penAtk); }
+            if (penDef > 0) { ModifyUnitStat(victim, 1, -penDef); }
+            savedP = player[0];
+            player[0] = vOwner;
+            if (player[0].cities > 0) {
+                GetCityByIndex(vOwner, 0, homeCity);
+                if (CityIsValid(homeCity)) {
+                    TeleportUnit(victim, homeCity.location);
+                }
+            }
+            player[0] = savedP;
+            return STOP;
+        }
+    }
+    return CONTINUE;
 }
 
 HandleEvent(BattleAftermath) 'MomRingCombatClear' post {
@@ -1225,10 +1561,10 @@ HandleEvent(BattleAftermath) 'MomRingCombatClear' post {
                         }
                     }
                 }
-                // Mythic Suffix 1 (of the Phoenix): revive fallen Hero at capital (50% HP, 1/10t)
+                // Mythic Suffix 1 (of the Phoenix): revive fallen Hero once only (no full resurrection after scarred=1)
                 if (MomRingSuffixId[k] == 1 && !MomRingBuffHero[k].valid && MomRingBuffHeroType[k] > 0) {
                     if (rOwn >= 1 && rOwn <= 7) {
-                        if (IsPlayerAlive(rOwn) && MomRingPhoenixCD[rOwn] == 0) {
+                        if (IsPlayerAlive(rOwn) && MomRingPhoenixCD[rOwn] == 0 && MomHeroScarred[rOwn] == 0) {
                             savedP = player[0];
                             player[0] = rOwn;
                             if (player[0].cities > 0) {

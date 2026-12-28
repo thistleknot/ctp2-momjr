@@ -17,6 +17,7 @@ UIWALK_DIR = ROOT / "Scenarios" / "mom" / "tools" / "uiwalk"
 sys.path.insert(0, str(UIWALK_DIR))
 import uiwalk  # noqa: E402
 import run_sim  # noqa: E402
+import human_driver  # noqa: E402
 
 
 def _patch_profile_bench(civ_idx: int, slic_events: bool) -> str | None:
@@ -73,6 +74,9 @@ def main() -> int:
     ap.add_argument("--snap-interval", type=int, default=25, help="MOM_SNAP_INTERVAL (turns)")
     ap.add_argument("--fast-ai-slice", action="store_true", help="Temporarily set Const.txt AI_MAX/TOTAL_TIME_SLICE to 50/500ms for stress tests")
     ap.add_argument("--headless", action="store_true", help="Set MOM_HEADLESS=1 to skip tiledmap/background draw")
+    ap.add_argument("--driver", choices=["none", "heuristic", "jev"], default="heuristic", help="Drive human slot p1 via heuristic rules or JEV ranking")
+    ap.add_argument("--jev-weights", type=str, default="", help="Optional JSON weights file for --driver jev")
+    ap.add_argument("--advisor", choices=["none", "openrouter"], default="none", help="Optional rare junction advisor")
     ap.add_argument("--max-wait", type=int, default=180)
     args = ap.parse_args()
 
@@ -122,16 +126,31 @@ def main() -> int:
             "press:BuildEditorWindow.NormalModeButtons.CloseButton",
         )
         sweep_idx = 0
+        last_sweep_t = t_turns
+        last_enter_t = t_turns
+        human_defeated = False
+        driver = human_driver.HumanDriver(
+            mode=args.driver,
+            hwnd=hwnd,
+            inp=inp,
+            inject_fn=uiwalk.inject_trigger,
+            weights_path=Path(args.jev_weights) if args.jev_weights else None,
+            advisor=args.advisor,
+        )
         while time.monotonic() - t_turns < args.max_wait:
+            now = time.monotonic()
             if game.proc.poll() is not None:
-                print(f"EXIT_EARLY rc={game.proc.returncode}")
+                print(f"EXIT_EARLY rc={game.proc.returncode}", flush=True)
                 break
-            if time.monotonic() - last_turn_t > 2.5:
+            # Rate-limit modal sweep (1 Hz) and enter (0.2 Hz): spamming at
+            # 1/poll_sleep Hz floods the message queue during multi-turn snap gaps.
+            if now - last_turn_t > 2.5 and now - last_sweep_t >= 1.0:
                 uiwalk.inject_trigger(hwnd, modal_sweep[sweep_idx % len(modal_sweep)])
                 sweep_idx += 1
-                time.sleep(0.05)
-            if time.monotonic() - last_turn_t > 8.0:
+                last_sweep_t = now
+            if now - last_turn_t > 8.0 and now - last_enter_t >= 5.0:
                 inp.hotkey(["enter"])
+                last_enter_t = now
             uiwalk.inject_trigger(hwnd, "press:ControlPanelWindow.ControlPanel.TurnButton")
             time.sleep(args.poll_sleep)
             new_turns = turns_seen
@@ -141,8 +160,12 @@ def main() -> int:
                     for ln in snap_path.read_text(encoding="utf-8", errors="replace").splitlines():
                         if ln.startswith("{"):
                             obj = json.loads(ln)
-                            if obj.get("p") == 1 and int(obj.get("t", 0)) > new_turns:
-                                new_turns = int(obj["t"])
+                            t_val = int(obj.get("t", 0))
+                            if obj.get("p") == 1:
+                                if t_val > new_turns:
+                                    new_turns = t_val
+                                if t_val >= 2 and int(obj.get("cities", 1)) == 0:
+                                    human_defeated = True
                 except Exception:
                     pass
             else:
@@ -150,13 +173,18 @@ def main() -> int:
             if new_turns > turns_seen:
                 turns_seen = new_turns
                 last_turn_t = time.monotonic()
+                act = driver.step(turns_seen, snap_path)
+                print(f"  [progress] t={turns_seen}/{args.turns} elapsed={last_turn_t - t_turns:.1f}s act={act}", flush=True)
+            if human_defeated:
+                print(f"HUMAN_DEFEATED at turn {turns_seen} (observer p1 lost last city -> Game Over)", flush=True)
+                break
             if turns_seen >= args.turns:
                 break
             stall_limit = max(300.0, args.snap_interval * 12.0)
             if time.monotonic() - last_turn_t > stall_limit:
-                print(f"STALLED at turn {turns_seen}")
+                print(f"STALLED at turn {turns_seen}", flush=True)
                 break
-        elapsed = time.monotonic() - t_turns
+        elapsed = (last_turn_t if human_defeated else time.monotonic()) - t_turns
         total_bytes = run_sim._total_log_size()
         tps = turns_seen / max(0.001, elapsed)
         kb_pt = (total_bytes / 1024) / max(1, turns_seen)

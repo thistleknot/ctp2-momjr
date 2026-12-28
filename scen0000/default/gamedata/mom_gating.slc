@@ -435,3 +435,64 @@ int_f mod_CanCityBuildWonder(city_t theCity, int_t theWonder)
     }
     return 1;
 }
+
+// Hard founding city caps per civ (govern.txt TooManyCitiesThreshold is only a happiness penalty).
+// P0 Barbarians are capped at 6 (prevents runaway capture/tech-theft snowball); Death at 8;
+// other player civs at 13.
+HandleEvent(CreateCity) 'MomHardCityCap' pre {
+    int_t p;
+    int_t savedP;
+    int_t cityCap;
+    int_t curCities;
+
+    p = player[0];
+    if (p < 0 || p > 7) { return CONTINUE; }
+    cityCap = 13;
+    if (p == 0) {
+        cityCap = 6;
+    } elseif (MomSphere[p] == 4) {
+        cityCap = 8;
+    }
+    savedP = player[0];
+    player[0] = p;
+    curCities = player[0].cities;
+    player[0] = savedP;
+    if (curCities >= cityCap) { return STOP; }
+    return CONTINUE;
+}
+
+// Enforce the same hard city caps on conquest (P0=6, Death=8, other sphere civs=13) without
+// stranding armies on uncapturable cities or handing targets back to P0. Note that
+// MomMistDomainTick uses TransferCity(bestC, 0), which bypasses CaptureCity, so Dark Queen
+// Mist court transfers are unaffected. Post-capture, ResetCityOwner has already incremented cities.
+// Use AddPops(capCity, 0 - capPop) rather than KillCity(): Slic_AddPops clamps removals to
+// pop - 1 and queues GEV_KillPop at tail, pairing with the 1 GEV_KillPop queued immediately
+// behind GEV_CaptureCity by ArmyData.cpp:9416 (Const.txt:306 CAPTURE_KILL_POP_CHANCE 1.0) so
+// population reaches 0 cleanly and triggers GEV_KillCity without Assert(POP_WORKER >= 0).
+HandleEvent(CaptureCity) 'MomHardCityCapCapture' post {
+    int_t p;
+    int_t cityCap;
+    int_t curCities;
+    int_t capPop;
+    city_t capCity;
+
+    p = player[0];
+    if (p < 0 || p > 7) { return CONTINUE; }
+    capCity = city[0];
+    if (!CityIsValid(capCity)) { return CONTINUE; }
+    if (capCity.owner != p) { return CONTINUE; }
+    cityCap = 13;
+    if (p == 0) {
+        cityCap = 6;
+    } elseif (MomSphere[p] == 4) {
+        cityCap = 8;
+    }
+    curCities = player[0].cities;
+    if (curCities > cityCap) {
+        capPop = capCity.population;
+        if (capPop > 0) {
+            AddPops(capCity, 0 - capPop);
+        }
+    }
+    return CONTINUE;
+}

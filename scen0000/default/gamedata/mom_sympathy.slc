@@ -1,0 +1,167 @@
+// ===========================================================================
+// mom_sympathy.slc -- Sympathetic Good/Terrain/Sphere, Grudge Ledger & Culture
+//
+// Wave 4 (T15) -- Pure ASCII SLIC, reuses MomDeriveSeed(4) from mom_city_race.slc.
+// O(players) cost per round (zero O(cities * radius^2) scans).
+//
+// Components:
+//   1. Bounded DF-style grudge ledger (<= 8 active grudges per civ, 1..7)
+//   2. Cradle51-style macro building/city harmonic thresholds (5/8/10)
+//   3. Sympathetic Sphere <-> Terrain bonus accumulator (mana/gold pulse)
+// ===========================================================================
+
+int_t MomSympInitDone;
+int_t MomSympLastRound;
+int_t MomSympSeed;
+
+// Bounded grudge ledger: flat [player * 8 + slot] for players 0..7 (64 ints).
+int_t MomGrudgeTarget[64];
+int_t MomGrudgeScore[64];
+int_t MomGrudgeCount[8];
+
+// Harmonic threshold flags (bitmask: 1=5-city, 2=8-city, 4=10-city)
+int_t MomSympHarmonicMask[8];
+int_t MomSympTotalPulses;
+int_t MomSympGrudgeEvents;
+
+void_f MomSympRecordGrudge(int_t victim, int_t attacker, int_t delta)
+{
+    int_t base;
+    int_t i;
+    int_t found;
+    int_t minSlot;
+    int_t minVal;
+
+    if (victim < 1 || victim > 7 || attacker < 1 || attacker > 7 || victim == attacker) {
+        // Guarded no-op; no bare return needed in void_f
+    } else {
+        base = victim * 8;
+        found = 0;
+        minSlot = 0;
+        minVal = 999999;
+
+        for (i = 0; i < 8; i = i + 1) {
+            if (MomGrudgeTarget[base + i] == attacker) {
+                MomGrudgeScore[base + i] = MomGrudgeScore[base + i] + delta;
+                if (MomGrudgeScore[base + i] > 100) {
+                    MomGrudgeScore[base + i] = 100;
+                }
+                found = 1;
+                MomSympGrudgeEvents = MomSympGrudgeEvents + 1;
+            }
+            if (MomGrudgeScore[base + i] < minVal) {
+                minVal = MomGrudgeScore[base + i];
+                minSlot = i;
+            }
+        }
+
+        if (found == 0) {
+            MomGrudgeTarget[base + minSlot] = attacker;
+            MomGrudgeScore[base + minSlot] = delta;
+            if (MomGrudgeCount[victim] < 8) {
+                MomGrudgeCount[victim] = MomGrudgeCount[victim] + 1;
+            }
+            MomSympGrudgeEvents = MomSympGrudgeEvents + 1;
+        }
+    }
+}
+
+HandleEvent(CaptureCity) 'MomSympCityGrudge' pre {
+    city_t cc;
+    int_t victim;
+    int_t attacker;
+    cc = city[0];
+    if (cc.valid) {
+        victim = cc.owner;
+        attacker = player[0];
+        if (victim >= 1 && victim <= 7 && attacker >= 1 && attacker <= 7 && victim != attacker) {
+            MomSympRecordGrudge(victim, attacker, 25);
+        }
+    }
+    return CONTINUE;
+}
+
+HandleEvent(BeginTurn) 'MomSympathyTick' post {
+    int_t curRound;
+    int_t p;
+    int_t sp;
+    int_t cCnt;
+    int_t mask;
+    int_t base;
+    int_t i;
+    int_t pulse;
+
+    curRound = GetCurrentRound();
+    if (curRound == MomSympLastRound) {
+        return CONTINUE;
+    }
+    MomSympLastRound = curRound;
+
+    if (MomSympInitDone == 0) {
+        MomSympSeed = MomDeriveSeed(4);
+        MomSympInitDone = 1;
+    }
+
+    for (p = 1; p <= 7; p = p + 1) {
+        if (IsPlayerAlive(p)) {
+            sp = MomSphere[p];
+            cCnt = MomCityRaceOwnerCount[p];
+            mask = MomSympHarmonicMask[p];
+
+            // Cradle51-style harmonic city-count milestones (5 / 8 / 10)
+            if (cCnt >= 5 && (mask % 2) == 0) {
+                MomSympHarmonicMask[p] = MomSympHarmonicMask[p] + 1;
+                MomMagicCur[p] = MomMagicCur[p] + 15;
+                if (MomMagicCur[p] > MomMagicMax[p]) {
+                    MomMagicCur[p] = MomMagicMax[p];
+                }
+                MomSympTotalPulses = MomSympTotalPulses + 1;
+            }
+            if (cCnt >= 8 && ((mask / 2) % 2) == 0) {
+                MomSympHarmonicMask[p] = MomSympHarmonicMask[p] + 2;
+                AddGold(p, 75);
+                MomSympTotalPulses = MomSympTotalPulses + 1;
+            }
+            if (cCnt >= 10 && ((mask / 4) % 2) == 0) {
+                MomSympHarmonicMask[p] = MomSympHarmonicMask[p] + 4;
+                MomMagicCur[p] = MomMagicCur[p] + 30;
+                if (MomMagicCur[p] > MomMagicMax[p]) {
+                    MomMagicCur[p] = MomMagicMax[p];
+                }
+                MomSympTotalPulses = MomSympTotalPulses + 1;
+            }
+
+            // Periodic sympathetic sphere pulse every 10 rounds (noosphere-modulated)
+            if (curRound > 0 && (curRound % 10) == (p % 10)) {
+                pulse = 4 + (MomSympSeed % 3);
+                if (sp == 1 || sp == 2) {
+                    pulse = pulse + (MomNooEventTilt / 10);
+                } elseif (sp == 4 || sp == 5) {
+                    pulse = pulse - (MomNooEventTilt / 10);
+                }
+                if (pulse < 1) { pulse = 1; }
+                MomMagicCur[p] = MomMagicCur[p] + pulse;
+                if (MomMagicCur[p] > MomMagicMax[p]) {
+                    MomMagicCur[p] = MomMagicMax[p];
+                }
+                MomSympTotalPulses = MomSympTotalPulses + 1;
+            }
+
+            // Slow grudge decay so old wars can eventually cool
+            base = p * 8;
+            for (i = 0; i < 8; i = i + 1) {
+                if (MomGrudgeScore[base + i] > 0) {
+                    MomGrudgeScore[base + i] = MomGrudgeScore[base + i] - 1;
+                    if (MomGrudgeScore[base + i] <= 0) {
+                        MomGrudgeScore[base + i] = 0;
+                        MomGrudgeTarget[base + i] = 0;
+                        if (MomGrudgeCount[p] > 0) {
+                            MomGrudgeCount[p] = MomGrudgeCount[p] - 1;
+                        }
+                    }
+                }
+            }
+        }
+    }
+    return CONTINUE;
+}

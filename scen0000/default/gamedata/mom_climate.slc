@@ -1,0 +1,135 @@
+// ===========================================================================
+// mom_climate.slc -- Macro Climate Epochs, Two-Stage Thaw & Abyss Regen Tether
+//
+// Wave 4 (T21) -- Pure ASCII SLIC, bounded O(bounded_ring) cost.
+//
+// Features:
+//   1. MomClimateAnomaly (-100..+100): Mini Ice Age / Drought cooling pressure
+//      driven by Abyss Stage, Dark Queen state, and Portal seal status.
+//   2. Bounded reversible blight ring (32 slots: x, y, origTerrain) updated
+//      at 2-4 tiles/turn max (zero O(world) scans).
+//   3. Two-Stage Thaw:
+//        - Queen slain + Portal OPEN  -> blight PLATEAUS (no expansion, no thaw)
+//        - Portal SEALED              -> slow reversible Thaw (2 tiles/turn)
+//                                        + MomNooThawSurge Luminance boost.
+//   4. Abyss Regen Tether: while MomAbyssSealed == 0, regenerating undead
+//      (Lich, Vampire, Werewolf, Troll) on Dead/Abyss terrain (17) heal rapidly.
+//      Closing the Portal severs the tether immediately.
+// ===========================================================================
+
+int_t MomClimateAnomaly;
+int_t MomClimateLastRound;
+int_t MomClimateThawNotified;
+
+// Bounded blight restore ring (max 32 tiles)
+int_t MomBlightX[32];
+int_t MomBlightY[32];
+int_t MomBlightOrig[32];
+int_t MomBlightCount;
+int_t MomStarvationScale;
+
+HandleEvent(BeginTurn) 'MomClimateEpochTick' post {
+    int_t curRound;
+    int_t targetAnomaly;
+    int_t step;
+    int_t p;
+    int_t uCnt;
+    int_t ui;
+    int_t tType;
+    int_t restoreBudget;
+    int_t idx;
+    int_t savedP;
+    unit_t u;
+    location_t loc;
+
+    curRound = GetCurrentRound();
+    if (curRound == MomClimateLastRound) {
+        return CONTINUE;
+    }
+    MomClimateLastRound = curRound;
+
+    // Target climate anomaly from Abyss/Queen/Portal causal clock
+    targetAnomaly = 0;
+    if (MomAbyssSealed == 1) {
+        targetAnomaly = 0;
+    } elseif (MomDarkQueenState == 3) {
+        // Plateau: hold current anomaly level until the Portal is sealed
+        targetAnomaly = MomClimateAnomaly;
+    } elseif (MomDarkQueenState == 2) {
+        targetAnomaly = -60;
+    } elseif (MomAbyssStage >= 4) {
+        targetAnomaly = -45;
+    } elseif (MomAbyssStage == 3) {
+        targetAnomaly = -25;
+    } elseif (MomAbyssStage == 2) {
+        targetAnomaly = -10;
+    }
+
+    if (MomClimateAnomaly < targetAnomaly) {
+        step = targetAnomaly - MomClimateAnomaly;
+        if (step > 3) { step = 3; }
+        MomClimateAnomaly = MomClimateAnomaly + step;
+    } elseif (MomClimateAnomaly > targetAnomaly) {
+        step = MomClimateAnomaly - targetAnomaly;
+        if (step > 3) { step = 3; }
+        MomClimateAnomaly = MomClimateAnomaly - step;
+    }
+
+    // Normalized Starvation telos scale (0..100)
+    if (MomClimateAnomaly < 0) {
+        MomStarvationScale = 0 - MomClimateAnomaly;
+        if (MomStarvationScale > 100) {
+            MomStarvationScale = 100;
+        }
+    } else {
+        MomStarvationScale = 0;
+    }
+
+    // Two-Stage Thaw: restore 2 tiles/turn ONLY once the Abyss Portal is sealed
+    if (MomAbyssSealed == 1) {
+        if (MomClimateThawNotified == 0) {
+            MomClimateThawNotified = 1;
+            MomNooThawSurge = 40;
+        }
+        for (restoreBudget = 0; restoreBudget < 2; restoreBudget = restoreBudget + 1) {
+            if (MomBlightCount > 0) {
+                idx = MomBlightCount - 1;
+                MakeLocation(loc, MomBlightX[idx], MomBlightY[idx]);
+                Terraform(loc, MomBlightOrig[idx]);
+                MomBlightCount = MomBlightCount - 1;
+            }
+        }
+    } else {
+        MomClimateThawNotified = 0;
+    }
+
+    // Abyss Regen Tether: regenerating undead heal in Abyss while Portal is open
+    if (MomAbyssSealed == 0 && MomAbyssStage >= 1) {
+        savedP = player[0];
+        for (p = 0; p <= 7; p = p + 1) {
+            if (p == 0 || IsPlayerAlive(p)) {
+                player[0] = p;
+                uCnt = player[0].units;
+                // Bound scan to avoid O(large army) spikes
+                if (uCnt > 32) { uCnt = 32; }
+                for (ui = 0; ui < uCnt; ui = ui + 1) {
+                    GetUnitByIndex(p, ui, u);
+                    if (u.valid) {
+                        if (u.type == UnitDB(UNIT_LICH)
+                            || u.type == UnitDB(UNIT_VAMPIRE)
+                            || u.type == UnitDB(UNIT_WEREWOLF)
+                            || u.type == UnitDB(UNIT_TROLL)) {
+                            tType = TerrainType(u.location);
+                            if (tType == 17) {
+                                HealUnit(u, 100);
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        player[0] = savedP;
+    }
+
+    return CONTINUE;
+}

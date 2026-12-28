@@ -1,0 +1,258 @@
+// ===========================================================================
+// mom_city_race.slc -- Single-Master-Seed helper + Civ <-> Alignment <-> Race
+//
+// Wave 2 (T6) -- Pure ASCII SLIC, zero DB churn (Advance/buildings untouched).
+//
+// Single-Master-Seed Contract:
+//   - MomMasterSeed is initialized ONCE per campaign (persisted in .c2g save).
+//   - Every downstream subsystem derives its deterministic child seed via
+//     MomDeriveSeed(subTag):
+//       1 = city_race
+//       2 = noosphere
+//       3 = synchronicity
+//       4 = sympathy
+//       5 = catalyst_graph
+//       6 = hero_backstories
+//
+// Alignment as Bridge Foil (STRICTLY between Civ/Sphere and Race):
+//   - Spheres: Life(1)=+1, Nature(2)=0, Sorcery(3)=0, Death(4)=-1, Chaos(5)=-1
+//   - Races:   Elven(1)=+1, Dwarven(2)=+1, Human(3)=0,
+//              Drow(4)=-1, Orc(5)=-1, Goblin(6)=-1, Undead(7)=-1
+//   - Human is the malleable "carpe diem" wanderlust glue (delta <= 1 for all).
+//   - Death does NOT force 100% undead: living vassals remain allowed.
+// ===========================================================================
+
+int_t MomMasterSeed;
+int_t MomCityRaceInitDone;
+int_t MomCityRaceLastRound;
+
+// Parallel compact city heritage arrays (max 256 cities; zero schema change)
+int_t MomCityRaceX[256];
+int_t MomCityRaceY[256];
+int_t MomCityRaceVal[256];
+int_t MomCityHumanFlag[256];
+int_t MomCityRaceCount;
+int_t MomCityRaceOwnerCount[32];
+
+// Summary counters exposed for balance/telemetry auditing
+int_t MomRaceTotalElven;
+int_t MomRaceTotalDwarven;
+int_t MomRaceTotalHuman;
+int_t MomRaceTotalDrow;
+int_t MomRaceTotalOrc;
+int_t MomRaceTotalGoblin;
+int_t MomRaceTotalUndead;
+
+int_f MomDeriveSeed(int_t subTag)
+{
+    int_t s;
+    int_t a;
+    if (MomMasterSeed == 0) {
+        MomMasterSeed = 1337 + Random(99991);
+    }
+    // Overflow-safe 32-bit signed mixing (never exceeds ~1.0e9).
+    s = MomMasterSeed;
+    if (s < 0) { s = 0 - s; }
+    s = (s % 65521) + (subTag * 7919) + 1;
+    a = (s % 30011) * 16807 + ((s / 30011) * 48271) + (subTag * 1013);
+    if (a < 0) { a = 0 - a; }
+    return (a % 1000003) + 1;
+}
+
+int_f MomSphereAlign(int_t sphere)
+{
+    if (sphere == 1) { return 1; }
+    if (sphere == 2) { return 0; }
+    if (sphere == 3) { return 0; }
+    if (sphere == 4) { return -1; }
+    if (sphere == 5) { return -1; }
+    return 0;
+}
+
+int_f MomRaceAlign(int_t race)
+{
+    if (race == 1) { return 1; }
+    if (race == 2) { return 1; }
+    if (race == 3) { return 0; }
+    if (race == 4) { return -1; }
+    if (race == 5) { return -1; }
+    if (race == 6) { return -1; }
+    if (race == 7) { return -1; }
+    return 0;
+}
+
+int_f MomCityRaceAllows(int_t pSphere, int_t race)
+{
+    int_t d;
+    if (race == 3) { return 1; }
+    d = MomSphereAlign(pSphere) - MomRaceAlign(race);
+    if (d < 0) { d = 0 - d; }
+    if (d <= 1) { return 1; }
+    return 0;
+}
+
+void_f MomRaceBumpCounter(int_t race)
+{
+    if (race == 1) { MomRaceTotalElven = MomRaceTotalElven + 1; }
+    elseif (race == 2) { MomRaceTotalDwarven = MomRaceTotalDwarven + 1; }
+    elseif (race == 3) { MomRaceTotalHuman = MomRaceTotalHuman + 1; }
+    elseif (race == 4) { MomRaceTotalDrow = MomRaceTotalDrow + 1; }
+    elseif (race == 5) { MomRaceTotalOrc = MomRaceTotalOrc + 1; }
+    elseif (race == 6) { MomRaceTotalGoblin = MomRaceTotalGoblin + 1; }
+    elseif (race == 7) { MomRaceTotalUndead = MomRaceTotalUndead + 1; }
+}
+
+int_f MomCityRaceFindSlot(int_t cx, int_t cy)
+{
+    int_t i;
+    for (i = 0; i < MomCityRaceCount; i = i + 1) {
+        if (MomCityRaceX[i] == cx && MomCityRaceY[i] == cy) {
+            return i;
+        }
+    }
+    return -1;
+}
+
+int_f MomPickFoundingRace(int_t pSphere, int_t tType, int_t roll, int_t isCap)
+{
+    // Weighted demographic admixtures per sphere (derived from MomDeriveSeed(1), roll % 100):
+    //   Life (1):    50% Elven (1), 33% Human (3), 17% Dwarven (2)
+    //   Nature (2):  45% Elven/Fae (1), 35% Human (3), 20% Dwarven (2)
+    //   Sorcery (3): 50% Human (3), 30% Elven (1), 20% Dwarven (2)
+    //   Death (4):   40% Undead (7), 25% Drow (4), 20% Human (3), 15% Orc (5)
+    //   Chaos (5):   50% Dwarven (2), 25% Goblin (6), 15% Orc (5), 10% Human (3)
+    if (isCap == 1) {
+        if (pSphere == 1) { return 1; }
+        if (pSphere == 2) { return 1; }
+        if (pSphere == 3) { return 3; }
+        if (pSphere == 4) { return 7; }
+        if (pSphere == 5) { return 2; }
+        return 3;
+    }
+    if (pSphere == 1) {
+        if ((roll % 100) < 50) { return 1; }
+        if ((roll % 100) < 83) { return 3; }
+        return 2;
+    }
+    if (pSphere == 2) {
+        if ((roll % 100) < 45) { return 1; }
+        if ((roll % 100) < 80) { return 3; }
+        return 2;
+    }
+    if (pSphere == 3) {
+        if ((roll % 100) < 50) { return 3; }
+        if ((roll % 100) < 80) { return 1; }
+        return 2;
+    }
+    if (pSphere == 4) {
+        if ((roll % 100) < 40) { return 7; }
+        if ((roll % 100) < 65) { return 4; }
+        if ((roll % 100) < 85) { return 3; }
+        return 5;
+    }
+    if (pSphere == 5) {
+        if ((roll % 100) < 50) { return 2; }
+        if ((roll % 100) < 75) { return 6; }
+        if ((roll % 100) < 90) { return 5; }
+        return 3;
+    }
+    // Biome-inflected frontier cities + Human glue probability
+    if ((roll % 10) < 3) { return 3; }
+    // FOREST (22) or JUNGLE (7) -> Elven (Light/Neutral) or Drow (Shadow foil)
+    if (tType == 22 || tType == 7) {
+        if (MomSphereAlign(pSphere) < 0) { return 4; }
+        return 1;
+    }
+    // MOUNTAIN (8,19,21) or HILL (9,18,20) -> Dwarven (Light/Neutral) or Orc (Shadow)
+    if (tType == 8 || tType == 9 || tType == 18 || tType == 19 || tType == 20 || tType == 21) {
+        if (MomSphereAlign(pSphere) < 0) { return 5; }
+        return 2;
+    }
+    // SWAMP (6) or DEAD (17) -> Goblin / Undead (Shadow) or Human frontier (Light)
+    if (tType == 6 || tType == 17) {
+        if (pSphere == 4 && (roll % 2) == 0) { return 7; }
+        if (MomSphereAlign(pSphere) < 0) { return 6; }
+        return 3;
+    }
+    // Open plains / grassland / desert -> Human glue or sphere harmonic
+    if (MomSphereAlign(pSphere) < 0 && (roll % 3) == 0) { return 5; }
+    return 3;
+}
+
+HandleEvent(BeginTurn) 'MomCityRaceInitTick' post {
+    int_t curRound;
+    curRound = GetCurrentRound();
+    if (MomMasterSeed == 0) {
+        MomMasterSeed = 1337 + Random(99991);
+    }
+    if (MomCityRaceInitDone == 0) {
+        MomCityRaceInitDone = 1;
+        MomCityRaceLastRound = curRound;
+    }
+    return CONTINUE;
+}
+
+HandleEvent(CreateCity) 'MomCityRaceFound' post {
+    city_t nc;
+    location_t loc;
+    int_t owner;
+    int_t pSphere;
+    int_t tType;
+    int_t rSeed;
+    int_t roll;
+    int_t isCap;
+    int_t race;
+    int_t humanFlag;
+    int_t slot;
+
+    nc = city[0];
+    if (!nc.valid) { return CONTINUE; }
+    owner = nc.owner;
+    if (owner < 1 || owner > 30) { return CONTINUE; }
+    loc = nc.location;
+    slot = MomCityRaceFindSlot(loc.x, loc.y);
+    if (slot >= 0) { return CONTINUE; }
+    if (MomCityRaceCount >= 256) { return CONTINUE; }
+
+    pSphere = MomSphere[owner];
+    tType = TerrainType(loc);
+    rSeed = MomDeriveSeed(1);
+    roll = rSeed + (loc.x * 37) + (loc.y * 73) + (owner * 19) + MomCityRaceCount;
+    if (roll < 0) { roll = 0 - roll; }
+
+    isCap = 0;
+    if (MomCityRaceOwnerCount[owner] == 0) { isCap = 1; }
+    MomCityRaceOwnerCount[owner] = MomCityRaceOwnerCount[owner] + 1;
+    race = MomPickFoundingRace(pSphere, tType, roll, isCap);
+
+    // Sparse Human wanderlust presence almost everywhere except rare isolated capitals/outskirts
+    humanFlag = 1;
+    if (isCap == 1 && (race == 1 || race == 2 || race == 4 || race == 7) && (roll % 3) == 0) {
+        humanFlag = 0;
+    }
+    if (race == 3) { humanFlag = 1; }
+
+    MomCityRaceX[MomCityRaceCount] = loc.x;
+    MomCityRaceY[MomCityRaceCount] = loc.y;
+    MomCityRaceVal[MomCityRaceCount] = race;
+    MomCityHumanFlag[MomCityRaceCount] = humanFlag;
+    MomCityRaceCount = MomCityRaceCount + 1;
+    MomRaceBumpCounter(race);
+    return CONTINUE;
+}
+
+HandleEvent(CaptureCity) 'MomCityRaceCapture' pre {
+    city_t cc;
+    location_t loc;
+    int_t slot;
+    cc = city[0];
+    if (!cc.valid) { return CONTINUE; }
+    loc = cc.location;
+    // Preserve heritage on conquest: zero race erasure (enables Stage-2 conversion/admixture).
+    slot = MomCityRaceFindSlot(loc.x, loc.y);
+    if (slot >= 0 && cc.population >= 6) {
+        // Large conquered cities ("elven Tenochtitlan" effect) always draw curious Humans.
+        MomCityHumanFlag[slot] = 1;
+    }
+    return CONTINUE;
+}

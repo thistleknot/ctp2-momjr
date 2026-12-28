@@ -9,6 +9,38 @@ noise is not a change.
 
 ---
 
+## [9.0.0] — 2026-12-28 — Complete Biome Tileset, Aegean/Mediterranean Map Generator v3.0, Native Terrain Transitions, Core SLIC Systems & Sim Harness
+
+**Major.** Complete unique land biome tileset overhaul, Aegean/Mediterranean `v3.0` causal world generator, native transition/beach/`hdata` restoration, 9 new SLIC modules, P0/Death balance fixes, and upgraded sim harness (`Final-SDL` `MOM_SNAP_FILE` fast polling + 10 verified P1 actuators).
+
+### Added
+
+- **Complete Unique Land Biome Tileset (`gtset555.til` → `gtset565.til`, `3,309,444 B`, `clones=0`):** Curated unique variants baked across every land biome (`PLAINS 13/13`, `TUNDRA 9/9`, `GLACIER 5/5`, `GRASSLAND 14/14`, `DESERT 5/5`, `SWAMP 12/12`, `JUNGLE 9/9`, `MOUNTAIN 15/15`, `HILL 13/13`, `BROWN_HILL 5/5`, `BROWN_MOUNTAIN 6/6`, `FOREST 13/13`), plus `WATER_SHALLOW` replacements (`WS_01/03/05/06/08`).
+- **New Gameplay & World SLIC Modules (`scen0000/default/gamedata/`):**
+  - `mom_heroes.slc` — 1 unique demi-god hero per civ cap (`MomCivHeroClaimed[]`) + passive `+5 Mana/turn` advisor tick when scarred; one-time `MomItemLethalSave` recall escape in `mom_items.slc` (1 HP, scarred, `-50%` atk/def, teleport to capital; 2nd lethal hit = permanent death).
+  - `mom_city_gods.slc` — 8 Tolkien-style inactive patron-god city archetypes seeded deterministically by `MomDeriveSeed(9)`.
+  - `mom_catalysts.slc` — 4 sibling `0..100` telos catalysts (`Schism`, `Arcane Exhaustion`, `Total War`, `Ascension`).
+  - `mom_city_race.slc`, `mom_climate.slc`, `mom_coalition.slc`, `mom_noosphere.slc`, `mom_sympathy.slc`, `mom_synchronicity.slc`.
+- **Scenario-Local Map UI Layout (`custommap.ldl`):** Matching `default` and `english` copies + `32` keys in `scen_str.txt` to eliminate stale base-game shadow crashes (C++ slider bindings pending).
+- **Map Spec, Contract & Visual Anchors:** `docs/map-contract-uc.md` (`UC-MAP-001` checklist + hard gates `G1–G6` + DSPy reward `R`, baseline seed **`42017`**), `docs/img/ref_mediterranean_archipelago.jpg`, and `docs/img/ref_mediterranean_annotated.png`.
+- **Sim & Bridge Tooling (`tools/sim/`):** `sensenova_ctp2_bridge.py` + `SENSENOVA_SETUP.md` (offline bridge & `--p1-backend sensenova` wiring; cascaded `ambiguous` margin hook); 10 verified UI-grounded P1 actuators in `human_driver.py` (`queue_defender`, `queue_unit_alt`, `queue_settler`, `rush_buy`, `settle_city`, `auto_explore`, `fortify_guard`, `disperse_stack`, `cast_magic_menu`, `end_turn`).
+
+### Changed (Engine Binary `civctp2-test-agg`, `v3.0` trio)
+
+- **Aegean / Mediterranean Map Generator (`wldgen.cpp`, `arch == 5`):** Canonical template (`MOM_MAP_CANONICAL=1` / `MOM_MAP_SEED=42017`, `oceanEdge=0`, `mirrorU=false`, `warpAmp=0.055f`) featuring open **upper-left NW sea**, open **upper-right Black Sea**, protected **Bosphorus strait** (`bsDist < 0.032f`), enclosed **Alpine lake**, **slim Italy boot** separated cleanly from Greece by **Ionian/Otranto mouth**, **Peloponnese** connected to **Boeotia/Attica** via an exact **`2×2` diagonal Corinth isthmus saddle** (`dx=-8..0`, walkable + sailable diagonally), **Corsica/Sardinia/Sicily/Crete/Cyclades/Rhodes**, and **North Africa / Egypt** hints; 1-pass isometric 4-neighbor coastline smoother; `TERRAIN_WATER_KELP` kept `>= 2` tiles offshore; preserves warm ochre `TERRAIN_BROWN_HILL` so `Mana Stone` spawns on both Plane 0 and Plane 1.
+- **Tileset Engine (`tiledmap.cpp`, `tileset.cpp`, `greatlibrary.cpp`, `astar.cpp`, `NationalManagementDialog.cpp`):** Excluded `TERRAIN_WATER_BEACH` (`13`) from `GetVariantPool()` / `SelectWangVariant()` (`tiledmap.cpp:1451`) so stock `m_transforms` orientation stays intact; C++14 Wang-tile edge matcher & anti-clumping for interior biomes; alphabetical Great Library search sort; A* `0.95f` heuristic scale + `4×` reopen floor; safe return when `NationalManagementDialog` tab listboxes are transiently hidden.
+
+### Fixed
+
+- **Restored `45` stock `WATER`/`WATER_BEACH` `m_transitions` byte-exact** from `ctp2_data`.
+- **Restored stock spatial texture variance across all `176` land `m_transitions` pairs** (`std = 3.1–4.0 → 10.0–35.5`) and **all `14` same-biome `*99` buffer tiles** (calm `0.45×` stock delta — eliminates flat gutters & crunchy hay across all biomes).
+- **Unmasked `MOUNTAIN` (`8`), `BROWN_HILL` (`18`), and `BROWN_MOUNTAIN` (`19`) native `< 4` bottom transition feathering** (`12,396` opaque `hdata` pixels cleared; `4px` checkerboard skirt on `BROWN_MOUNTAIN 19`).
+- **`Mana Stone = 0` regression fixed:** verified live in `v3.0` Wave 1 (`plane_ok = 5/5`, `p1` mana `12–25`).
+- **Death & P0 balance (`mom_gating.slc`, `mom_death_pact.slc`):** P0 capped at `6` cities (`Death=8`, others `13`); Transylvanian Pact stand-down restored to `45%` (`~70%` combined). AI survival jumped to **`20/20` (`0` wiped)** in `v3.0` Wave 1 (`slic_err=0`, `crashes=0`).
+- **Sim Harness (`run_sim.py`, `run_parallel_sims.py`, `human_driver.py`):** fixed `P1_DEAD_MARKER` (`Num=0`), tightened `P1_DEFEAT_RE`, added `_p1_eliminated_from_snap` + `_max_turn_from_snap` fallback, closed early-death `SIM_PASS` loophole, removed `DipWizard.ViewButtons.RejectButton` & trailing `esc`, lowered `--headless` poll sleep `0.8s → 0.08s`, forwarded `--exe`/`--headless`/`--p1-backend`/`--snap-file`/`--jev-weights`/`--snap-interval`, hardened `CityStatusWin` wait (`0.15s → 0.60s`).
+
+---
+
 ## [8.6.1] — 2026-12-27 — Unique Tribe Portrait Filenames (Fix Vanilla Flag Cache Collision)
 
 **Patch.** Pure-scenario fix; save-compatible with `v8.4.0`–`v8.6.0`.

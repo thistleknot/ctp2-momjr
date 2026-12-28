@@ -1,0 +1,414 @@
+// ===========================================================================
+// mom_catalysts.slc -- Seeded Solar-Trajectory Catalyst Lens, Macro Traits,
+//                      and 4 Sibling 0..100 Telos Catalysts
+//
+// Wave 4 (T16) + Telos-First sibling catalysts -- Pure ASCII SLIC.
+// Reuses MomDeriveSeed(5) & MomDeriveSeed(6). Shared catalyst globals live in
+// mom_func.slc so mom_magic.slc can clamp MomSpellHandRarity before load.
+// Macro scope guard:
+//   - DiffDB remains completely untouched (factor is applied purely in SLIC).
+//   - 1 opening trajectory branch (MomCatBranch: 1=Dawn, 2=Eclipse, 3=Equinox)
+//   - 3 Sims-macro hero/leader traits per civ (zero per-unit needs ticks)
+//   - Civ Enneagram growth/stress poles driven by Noosphere + Abyss stage
+//   - 4 Sibling 0..100 Telos Catalysts (5th = MomStarvationScale in mom_climate.slc):
+//       1. Schism/Madness    (noosphere saturation, streaks, flips, grudges)
+//       2. Arcane Exhaustion (mana depletion, upkeep load, Overlord/ward strain)
+//       3. Total War         (hegemon/Abyss panic, Dark Queen, coalition tempo)
+//       4. Ascension         (Age culture, Artifact Rings, Wonders, harmonics)
+//   - Single-writer ownership: does not touch ModifyCityFood or MomCoalCohesion.
+// ===========================================================================
+
+int_t MomCatInitDone;
+int_t MomCatLastRound;
+int_t MomCatSeed;
+int_t MomHeroSeed;
+int_t MomCatBranch;
+
+// Per-civ macro traits (players 1..7)
+//   MomHeroTrait: 1=Scholar, 2=Marshal, 3=Steward
+int_t MomHeroTrait[8];
+//   MomCatFactor: 80..120 scaled multiplier (100 = baseline)
+int_t MomCatFactor[8];
+//   MomEnneaPole: -1=Stress, 0=Balanced, +1=Growth
+int_t MomEnneaPole[8];
+int_t MomCatPulseCount;
+
+HandleEvent(BeginTurn) 'MomCatalystTick' post {
+    int_t curRound;
+    int_t p;
+    int_t sp;
+    int_t fac;
+    int_t pole;
+    int_t bonus;
+    int_t tot;
+    int_t maxPole;
+    int_t domPct;
+    int_t sat;
+    int_t flipTerm;
+    int_t schTarget;
+    int_t step;
+    int_t twTarget;
+    int_t shdTerm;
+    int_t pressTerm;
+    int_t aliveCnt;
+    int_t exSum;
+    int_t maxAsc;
+    int_t schCiv;
+    int_t exTarget;
+    int_t exCur;
+    int_t maxMana;
+    int_t fillPct;
+    int_t sumLoad;
+    int_t base;
+    int_t s;
+    int_t pTerm;
+    int_t wardTerm;
+    int_t twCiv;
+    int_t asc;
+    int_t wScore;
+    int_t hMask;
+    int_t rScore;
+    int_t syncBonus;
+    int_t aMask;
+
+    curRound = GetCurrentRound();
+    if (curRound == MomCatLastRound) {
+        return CONTINUE;
+    }
+    MomCatLastRound = curRound;
+
+    if (MomCatInitDone == 0) {
+        MomCatSeed = MomDeriveSeed(5);
+        MomHeroSeed = MomDeriveSeed(6);
+        // 1 opening trajectory branch from master seed
+        MomCatBranch = 1 + (MomCatSeed % 3);
+        for (p = 1; p <= 7; p = p + 1) {
+            MomHeroTrait[p] = 1 + ((MomHeroSeed + (p * 17)) % 3);
+            MomCatFactor[p] = 100;
+            MomEnneaPole[p] = 0;
+        }
+        MomCatInitDone = 1;
+    }
+
+    // -----------------------------------------------------------------------
+    // World-level Schism/Madness target (0..100) from Noosphere saturation
+    // -----------------------------------------------------------------------
+    tot = MomNooLuminance + MomNooShadow + MomNooGnosis;
+    if (tot < 1) { tot = 1; }
+    maxPole = MomNooLuminance;
+    if (MomNooShadow > maxPole) { maxPole = MomNooShadow; }
+    if (MomNooGnosis > maxPole) { maxPole = MomNooGnosis; }
+    domPct = (maxPole * 100) / tot;
+    sat = 0;
+    if (domPct > 50) {
+        sat = (domPct - 50) * 2;
+    }
+    flipTerm = MomNooFlipCount * 6;
+    if (flipTerm > 18) { flipTerm = 18; }
+    schTarget = sat + (MomNooDominantStreak * 4) + flipTerm;
+    if (MomAbyssSealed == 1) {
+        schTarget = schTarget - 25;
+    }
+    if (schTarget < 0) { schTarget = 0; }
+    if (schTarget > 100) { schTarget = 100; }
+
+    if (MomSchismScale < schTarget) {
+        step = schTarget - MomSchismScale;
+        if (step > 4) { step = 4; }
+        MomSchismScale = MomSchismScale + step;
+    } elseif (MomSchismScale > schTarget) {
+        step = MomSchismScale - schTarget;
+        if (step > 4) { step = 4; }
+        MomSchismScale = MomSchismScale - step;
+    }
+
+    // -----------------------------------------------------------------------
+    // World-level Total War target (0..100) from Abyss/hegemon panic
+    // -----------------------------------------------------------------------
+    shdTerm = (MomNooShadow * 20) / tot;
+    pressTerm = MomAbyssPressure / 4;
+    if (pressTerm > 20) { pressTerm = 20; }
+    if (MomAbyssSealed == 0) {
+        twTarget = (MomAbyssStage * 15) + pressTerm + shdTerm;
+        if (MomDarkQueenState == 2) {
+            twTarget = twTarget + 20;
+        }
+        if (MomCoalActive == 1) {
+            twTarget = twTarget + 15;
+        }
+    } else {
+        twTarget = shdTerm - 40;
+    }
+    if (twTarget < 0) { twTarget = 0; }
+    if (twTarget > 100) { twTarget = 100; }
+
+    if (MomTotalWarScale < twTarget) {
+        step = twTarget - MomTotalWarScale;
+        if (step > 4) { step = 4; }
+        MomTotalWarScale = MomTotalWarScale + step;
+    } elseif (MomTotalWarScale > twTarget) {
+        step = MomTotalWarScale - twTarget;
+        if (step > 4) { step = 4; }
+        MomTotalWarScale = MomTotalWarScale - step;
+    }
+
+    aliveCnt = 0;
+    exSum = 0;
+    maxAsc = 0;
+
+    for (p = 1; p <= 7; p = p + 1) {
+        if (IsPlayerAlive(p)) {
+            sp = MomSphere[p];
+            fac = 100;
+
+            // Opening solar branch lens
+            if (MomCatBranch == 1 && (sp == 1 || sp == 2)) {
+                fac = fac + 8;
+            } elseif (MomCatBranch == 2 && (sp == 4 || sp == 5)) {
+                fac = fac + 8;
+            } elseif (MomCatBranch == 3 && sp == 3) {
+                fac = fac + 8;
+            }
+
+            // Trait affinity shift
+            if (MomHeroTrait[p] == 1 && sp == 3) {
+                fac = fac + 4;
+            } elseif (MomHeroTrait[p] == 2 && (sp == 4 || sp == 5)) {
+                fac = fac + 4;
+            } elseif (MomHeroTrait[p] == 3 && (sp == 1 || sp == 2)) {
+                fac = fac + 4;
+            }
+
+            // Enneagram stress/growth pole from Abyss stage + Noosphere tilt
+            pole = 0;
+            if (MomAbyssSealed == 1 || MomNooEventTilt >= 12) {
+                pole = 1;
+                fac = fac + 5;
+            } elseif (MomAbyssStage >= 3 && (sp == 1 || sp == 2 || sp == 3)) {
+                pole = -1;
+                fac = fac - 6;
+            }
+
+            // 1. Schism/Madness per-civ (0..100)
+            schCiv = (MomSchismScale * 7) / 10 + (MomGrudgeCount[p] * 4);
+            if (pole < 0) {
+                schCiv = schCiv + 10;
+            } elseif (pole > 0) {
+                schCiv = schCiv - 10;
+            }
+            if (schCiv < 0) { schCiv = 0; }
+            if (schCiv > 100) { schCiv = 100; }
+            MomSchismCiv[p] = schCiv;
+            if (schCiv >= 75) {
+                fac = fac - 4;
+            }
+
+            // 2. Arcane Exhaustion per-civ (0..100); read by mom_magic.slc clamp
+            exTarget = 0;
+            if (curRound >= 1 && MomMagicMax[p] > 0) {
+                maxMana = MomMagicMax[p];
+                fillPct = (MomMagicCur[p] * 100) / maxMana;
+                if (fillPct < 15) {
+                    exTarget = exTarget + 35;
+                } elseif (fillPct < 35) {
+                    exTarget = exTarget + 22;
+                } elseif (fillPct < 55) {
+                    exTarget = exTarget + 10;
+                }
+                if (MomMagicPerTurn[p] < 0) {
+                    exTarget = exTarget + 25;
+                } elseif (MomMagicPerTurn[p] < 5) {
+                    exTarget = exTarget + 12;
+                }
+            }
+            sumLoad = 0;
+            if (p >= 1 && p <= 5) {
+                base = (p - 1) * 32;
+                for (s = 0; s < 32; s = s + 1) {
+                    if (MomSummonRung[base + s] > 0) {
+                        sumLoad = sumLoad + (MomSummonRung[base + s] * 2);
+                    }
+                }
+                if (sumLoad > 30) { sumLoad = 30; }
+            }
+            exTarget = exTarget + sumLoad;
+            if (MomAbyssSealed == 0) {
+                pTerm = MomAbyssPressure / 3;
+                if (pTerm > 24) { pTerm = 24; }
+                wardTerm = MomAbyssStage * 4;
+                if (MomRingFateCD[p] > 0) {
+                    wardTerm = wardTerm + 12;
+                }
+                if (MomPlayerHasHierophantWard[p] == 0 && MomAbyssStage >= 2) {
+                    wardTerm = wardTerm + 6;
+                }
+                exTarget = exTarget + pTerm + wardTerm;
+            } else {
+                exTarget = exTarget - 20;
+            }
+            if (exTarget < 0) { exTarget = 0; }
+            if (exTarget > 100) { exTarget = 100; }
+
+            exCur = MomArcaneExhaustCiv[p];
+            if (exCur < exTarget) {
+                step = exTarget - exCur;
+                if (step > 6) { step = 6; }
+                exCur = exCur + step;
+            } elseif (exCur > exTarget) {
+                step = exCur - exTarget;
+                if (step > 6) { step = 6; }
+                exCur = exCur - step;
+            }
+            MomArcaneExhaustCiv[p] = exCur;
+            if (exCur >= 75) {
+                fac = fac - 4;
+            }
+
+            // 3. Total War per-civ (0..100)
+            twCiv = MomTotalWarScale + (MomGrudgeCount[p] * 4);
+            if (MomHeroTrait[p] == 2) {
+                twCiv = twCiv + 10;
+            } elseif (MomHeroTrait[p] == 3) {
+                twCiv = twCiv - 5;
+            }
+            if (twCiv < 0) { twCiv = 0; }
+            if (twCiv > 100) { twCiv = 100; }
+            MomTotalWarCiv[p] = twCiv;
+            if (MomTotalWarScale >= 60 && MomHeroTrait[p] == 2) {
+                fac = fac + 4;
+            }
+
+            // 4. Ascension per-civ (0..100): culture Age + Rings + Wonders + harmonics
+            asc = GetPlayerAge(p) * 5;
+            if (asc > 35) { asc = 35; }
+            asc = asc + (MomRingVennCount[p] * 10);
+            wScore = MomWondersBuilt[p] * 4;
+            if (wScore > 16) { wScore = 16; }
+            asc = asc + wScore;
+            hMask = MomSympHarmonicMask[p];
+            if ((hMask % 2) == 1) { asc = asc + 4; }
+            if (((hMask / 2) % 2) == 1) { asc = asc + 4; }
+            if (((hMask / 4) % 2) == 1) { asc = asc + 4; }
+            rScore = MomSphereRung[p] * 3;
+            if (rScore > 15) { rScore = 15; }
+            asc = asc + rScore;
+            if (MomAbyssSealed == 1) {
+                asc = asc + 10;
+                if (MomAbyssSealCaster == p) {
+                    asc = asc + 5;
+                }
+            }
+            syncBonus = MomSyncCriticals;
+            if (syncBonus > 6) { syncBonus = 6; }
+            asc = asc + syncBonus;
+            if (asc < 0) { asc = 0; }
+            if (asc > 100) { asc = 100; }
+            MomAscensionCiv[p] = asc;
+            if (asc >= 50) {
+                fac = fac + 5;
+            }
+            if (asc > maxAsc) {
+                maxAsc = asc;
+            }
+
+            if (sp > 0) {
+                aliveCnt = aliveCnt + 1;
+                exSum = exSum + exCur;
+            }
+
+            if (fac < 80) { fac = 80; }
+            if (fac > 120) { fac = 120; }
+
+            MomEnneaPole[p] = pole;
+            MomCatFactor[p] = fac;
+
+            // Apply subtle macro income delta every 12 turns
+            if (curRound > 0 && (curRound % 12) == (p % 12)) {
+                bonus = (fac - 100) / 2;
+                if (bonus > 0) {
+                    if (MomHeroTrait[p] == 3) {
+                        AddGold(p, bonus * 3);
+                    } elseif (exCur >= 75) {
+                        MomArcaneExhaustEvents = MomArcaneExhaustEvents + 1;
+                    } else {
+                        MomMagicCur[p] = MomMagicCur[p] + bonus;
+                        if (MomMagicMax[p] > 0 && MomMagicCur[p] > MomMagicMax[p]) {
+                            MomMagicCur[p] = MomMagicMax[p];
+                        }
+                    }
+                    MomCatPulseCount = MomCatPulseCount + 1;
+                }
+            }
+
+            // Schism/Madness soft strain pulse (NOSCHISM safe: no city/unit loss)
+            if (curRound > 0 && (curRound % 10) == (p % 10) && schCiv >= 75) {
+                MomMagicCur[p] = MomMagicCur[p] - 5;
+                if (MomMagicCur[p] < 0) {
+                    MomMagicCur[p] = 0;
+                }
+                MomSchismEvents = MomSchismEvents + 1;
+            }
+
+            // Total War mobilization pulse
+            if (curRound > 0 && (curRound % 12) == (p % 12) && twCiv >= 65) {
+                if (sp == 4 || sp == 5) {
+                    MomMagicCur[p] = MomMagicCur[p] + 5;
+                    if (MomMagicMax[p] > 0 && MomMagicCur[p] > MomMagicMax[p]) {
+                        MomMagicCur[p] = MomMagicMax[p];
+                    }
+                } else {
+                    AddGold(p, 15);
+                }
+                MomTotalWarEvents = MomTotalWarEvents + 1;
+            }
+
+            // Ascension one-time threshold boons (25 / 50 / 75 / 100)
+            aMask = MomAscensionMask[p];
+            if (asc >= 25 && (aMask % 2) == 0) {
+                MomAscensionMask[p] = MomAscensionMask[p] + 1;
+                AddGold(p, 25);
+                MomMagicCur[p] = MomMagicCur[p] + 10;
+                if (MomMagicMax[p] > 0 && MomMagicCur[p] > MomMagicMax[p]) {
+                    MomMagicCur[p] = MomMagicMax[p];
+                }
+                MomAscensionEvents = MomAscensionEvents + 1;
+            }
+            if (asc >= 50 && ((aMask / 2) % 2) == 0) {
+                MomAscensionMask[p] = MomAscensionMask[p] + 2;
+                AddGold(p, 50);
+                MomMagicCur[p] = MomMagicCur[p] + 20;
+                if (MomMagicMax[p] > 0 && MomMagicCur[p] > MomMagicMax[p]) {
+                    MomMagicCur[p] = MomMagicMax[p];
+                }
+                MomAscensionEvents = MomAscensionEvents + 1;
+            }
+            if (asc >= 75 && ((aMask / 4) % 2) == 0) {
+                MomAscensionMask[p] = MomAscensionMask[p] + 4;
+                AddGold(p, 75);
+                MomMagicCur[p] = MomMagicCur[p] + 30;
+                if (MomMagicMax[p] > 0 && MomMagicCur[p] > MomMagicMax[p]) {
+                    MomMagicCur[p] = MomMagicMax[p];
+                }
+                MomAscensionEvents = MomAscensionEvents + 1;
+            }
+            if (asc >= 100 && ((aMask / 8) % 2) == 0) {
+                MomAscensionMask[p] = MomAscensionMask[p] + 8;
+                AddGold(p, 120);
+                MomMagicCur[p] = MomMagicCur[p] + 50;
+                if (MomMagicMax[p] > 0 && MomMagicCur[p] > MomMagicMax[p]) {
+                    MomMagicCur[p] = MomMagicMax[p];
+                }
+                MomAscensionEvents = MomAscensionEvents + 1;
+            }
+        }
+    }
+
+    if (aliveCnt > 0) {
+        MomArcaneExhaustScale = exSum / aliveCnt;
+    } else {
+        MomArcaneExhaustScale = 0;
+    }
+    MomAscensionScale = maxAsc;
+
+    return CONTINUE;
+}

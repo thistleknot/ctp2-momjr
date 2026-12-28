@@ -142,6 +142,7 @@ HandleEvent(BeginTurn) 'MomAbyssStageTick' post {
                         }
                     } else {
                         if (ovCard == 1) {
+                            if (MomSphere[p] != 4) {
                             savedP = player[0];
                             player[0] = 0;
                             barbCnt = player[0].units;
@@ -174,6 +175,7 @@ HandleEvent(BeginTurn) 'MomAbyssStageTick' post {
                             }
                             player[0] = savedP;
                             if (IsHumanPlayer(p) && p == g.player) { Message(p, 'MomOverlordWandering'); }
+                            }
                         } elseif (ovCard == 2) {
                             if (MomSphere[p] != 4) {
                                 savedP = player[0];

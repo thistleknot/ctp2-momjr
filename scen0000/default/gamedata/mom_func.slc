@@ -441,6 +441,23 @@ int_t MomEnchantStack[135];  // stack count per spell, 0 = not yet cast
 // tier they can access THAT TURN ONLY. Common is always available.
 // 0 = no draw yet, 1 = uncommon, 2 = rare, 3 = very rare
 int_t MomSpellHandRarity[31];
+// Sibling 0..100 Telos Catalyst scales (written in mom_catalysts.slc;
+// MomArcaneExhaustCiv is read in mom_magic.slc to clamp MomSpellHandRarity).
+// Declared here because mom_func.slc loads before mom_magic.slc.
+// The 5th sibling, MomStarvationScale, lives in mom_climate.slc.
+int_t MomSchismScale;
+int_t MomSchismCiv[31];
+int_t MomSchismEvents;
+int_t MomArcaneExhaustScale;
+int_t MomArcaneExhaustCiv[31];
+int_t MomArcaneExhaustEvents;
+int_t MomTotalWarScale;
+int_t MomTotalWarCiv[31];
+int_t MomTotalWarEvents;
+int_t MomAscensionScale;
+int_t MomAscensionCiv[31];
+int_t MomAscensionMask[31];
+int_t MomAscensionEvents;
 int_t MomMagicCurDisp;       // plain display scalars for the popup: {scalar} is base-verified
 int_t MomMagicMaxDisp;       // (AlexanderTheGreat {cityScore}); array-indexed {Arr[Idx]} is
 int_t MomMagicGenDisp;       // unsupported and silently drops the whole message

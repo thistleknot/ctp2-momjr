@@ -22,8 +22,13 @@ from pathlib import Path
 
 ROOT = Path(r'H:\Program Files(x86)\Activision\Call To Power 2')
 INSTALL_ROOT = Path(os.environ.get('UIWALK_INSTALL_ROOT') or ROOT)
+SIM_DIR = Path(__file__).resolve().parent
 UIWALK_DIR = ROOT / 'Scenarios' / 'mom' / 'tools' / 'uiwalk'
-sys.path.insert(0, str(UIWALK_DIR))
+for _p in (str(SIM_DIR), str(UIWALK_DIR)):
+    if _p not in sys.path:
+        sys.path.insert(0, _p)
+import human_driver  # noqa: E402
+import sensenova_ctp2_bridge  # noqa: E402
 import uiwalk  # noqa: E402
 
 LOG_DIR = INSTALL_ROOT / 'ctp2_program' / 'ctp' / 'logs'
@@ -187,8 +192,62 @@ PLANE_GOODS_RE = re.compile(
     r'p0\(mana=(\d+),crystal=(\d+),mithril=(\d+),adamant=(\d+)\)\s+'
     r'p1\(mana=(\d+),crystal=(\d+),mithril=(\d+),adamant=(\d+)\)'
 )
-P1_DEFEAT_RE = re.compile(r'MessageWindow created: owner=1 .*has been captured by enemy forces!')
-P1_DEAD_MARKER = 'Player::CheckPlayerDead : m_all_cities->Num()=0, m_all_units->Num()=0'
+P1_DEFEAT_RE = re.compile(
+    r'(?:MessageWindow created: owner=1 .*|^(?!.*owner=(?!1\b)\d+).*)'
+    r'You have failed to heed the call to power\.',
+    re.IGNORECASE,
+)
+# Player.cpp:7687 omits m_owner and prints m_all_units->Num=%d (no parens);
+# count diagnostically only so AI eliminations never falsely trigger P1 defeat.
+P1_DEAD_MARKER = 'Player::CheckPlayerDead : m_all_cities->Num()=0, m_all_units->Num=0'
+
+
+def _max_turn_from_snap(snap_path: Path) -> int:
+    """Return the largest turn integer seen near the tail of a MOM_SNAP JSONL file."""
+    if not snap_path.exists():
+        return 0
+    try:
+        with snap_path.open('rb') as fh:
+            fh.seek(0, 2)
+            size = fh.tell()
+            fh.seek(max(0, size - 16384))
+            tail = fh.read().decode('utf-8', errors='replace')
+    except OSError:
+        return 0
+    best = 0
+    for line in tail.splitlines():
+        m = re.search(r'"t"\s*:\s*(\d+)', line)
+        if m:
+            t_val = int(m.group(1))
+            if t_val > best:
+                best = t_val
+    return best
+
+
+def _p1_eliminated_from_snap(snap_path: Path | None) -> bool:
+    """Return True when MOM_SNAP shows P1 lost all cities (ignoring Turn 1 pre-settle)."""
+    if snap_path is None or not snap_path.exists():
+        return False
+    had_city = False
+    try:
+        for ln in snap_path.read_text(encoding='utf-8', errors='replace').splitlines():
+            if not ln.startswith('{'):
+                continue
+            obj = json.loads(ln)
+            if not isinstance(obj, dict) or obj.get('p') != 1:
+                continue
+            t = int(obj.get('t') or 0)
+            cities = int(obj.get('cities') or 0)
+            units = int(obj.get('units') or 0)
+            if cities > 0:
+                had_city = True
+            elif had_city and cities == 0:
+                return True
+            elif t >= 2 and cities == 0 and units == 0:
+                return True
+    except (OSError, ValueError, TypeError):
+        return False
+    return False
 
 
 def parse_args():
@@ -202,14 +261,107 @@ def parse_args():
     ap.add_argument('--max-wait', type=int, default=None, help='Override max_wait_s')
     ap.add_argument('--run-id', type=int, default=None, help='Sweep pass/run index (1-based)')
     ap.add_argument('--out-dir', type=str, default=None, help='Directory for JSON checkpoints')
+    ap.add_argument('--exe', type=str, default='',
+                    help='Executable name under ctp2_program/ctp (overrides UIWALK_EXE; default: ctp2-log.exe)')
+    ap.add_argument('--headless', action='store_true',
+                    help='Set MOM_HEADLESS=1 to skip tiledmap/background draw')
+    ap.add_argument('--p1-backend', choices=('idle', 'jev', 'sensenova'), default='idle',
+                    help='Optional P1 human-slot controller backend (default: idle)')
+    ap.add_argument('--snap-file', type=str, default='',
+                    help='MOM_SNAP JSONL path (always enabled during simulation runs)')
+    ap.add_argument('--snap-interval', type=int, default=1,
+                    help='MOM_SNAP_INTERVAL in turns (default: 1)')
+    ap.add_argument('--jev-weights', type=str, default='',
+                    help='Optional JSON weights file for --p1-backend jev')
+    ap.add_argument('--sensenova-mode', choices=('mock', 'worker'), default='mock',
+                    help='SenseNova backend mode: offline mock or persistent --worker subprocess')
+    ap.add_argument('--sensenova-bin', type=str, default='',
+                    help='Path to patched sensenova-decision-infer executable (worker mode)')
+    ap.add_argument('--sensenova-model', type=str, default='',
+                    help='Path to SenseNova-Decision GGUF model (worker mode)')
+    ap.add_argument('--sensenova-mmproj', type=str, default='',
+                    help='Optional path to mmproj GGUF for split Q4 worker mode')
+    ap.add_argument('--sensenova-max-ctx', type=int, default=4096,
+                    help='SENSENOVA_DECISION_MAX_CTX cap for worker mode')
+    ap.add_argument('--replay-snap', type=str, default='',
+                    help='Replay P1 decisions offline over a MOM_SNAP JSONL file without launching ctp2-log.exe')
     args = ap.parse_args()
-    rnd_count = args.turns if args.turns is not None else args.rnd_count
-    max_wait_s = args.max_wait if args.max_wait is not None else args.max_wait_s
-    return args.save_name, rnd_count, max_wait_s, args.civ, args.run_id, args.out_dir
+    if args.snap_interval < 1:
+        ap.error('--snap-interval must be >= 1')
+    args.rnd_count = args.turns if args.turns is not None else args.rnd_count
+    args.max_wait_s = args.max_wait if args.max_wait is not None else args.max_wait_s
+    return args
+
+
+def _build_p1_driver(args, hwnd: int, inp):
+    """Instantiate the selected P1 backend driver and optional closeable client."""
+    if args.p1_backend == 'idle':
+        return None, None
+    if args.p1_backend == 'jev':
+        driver = human_driver.HumanDriver(
+            mode='jev',
+            hwnd=hwnd,
+            inp=inp,
+            inject_fn=uiwalk.inject_trigger,
+            weights_path=Path(args.jev_weights) if args.jev_weights else None,
+        )
+        return driver, None
+    client = sensenova_ctp2_bridge.make_client(
+        mode=args.sensenova_mode,
+        binary=args.sensenova_bin,
+        model=args.sensenova_model,
+        mmproj=args.sensenova_mmproj,
+        max_ctx=args.sensenova_max_ctx,
+    )
+    driver = human_driver.HumanDriver(
+        mode='sensenova',
+        hwnd=hwnd,
+        inp=inp,
+        inject_fn=uiwalk.inject_trigger,
+        sensenova_client=client,
+    )
+    return driver, client
+
+
+def _run_replay(args) -> int:
+    """Exercise the P1 backend wiring offline against a recorded MOM_SNAP JSONL file."""
+    snap_path = Path(args.replay_snap)
+    if not snap_path.exists():
+        raise FileNotFoundError(f'MOM_SNAP file not found: {snap_path}')
+    turns = sorted({
+        int(obj['t'])
+        for ln in snap_path.read_text(encoding='utf-8', errors='replace').splitlines()
+        if ln.startswith('{')
+        for obj in (json.loads(ln),)
+        if isinstance(obj, dict) and obj.get('p') == 1 and obj.get('t') is not None
+    })
+    if args.turns is not None:
+        turns = [t for t in turns if t <= args.turns]
+    if not turns:
+        raise ValueError(f'No P1 turns found in {snap_path} (max_turn={args.turns})')
+    driver, client = _build_p1_driver(args, hwnd=0, inp=None)
+    try:
+        for t in turns:
+            act = driver.step(t, snap_path) if driver is not None else 'idle'
+            print(f'REPLAY t={t} backend={args.p1_backend} act={act}')
+        actions = driver.actions_taken if driver is not None else []
+        print(f'REPLAY_PASS backend={args.p1_backend} turns={len(turns)} actions={len(actions)}')
+    finally:
+        if client is not None:
+            client.close()
+    return 0
 
 
 def main():
-    save_name, rnd_count, max_wait_s, civ, run_id, out_dir = parse_args()
+    args = parse_args()
+    if args.replay_snap:
+        return _run_replay(args)
+    save_name = args.save_name
+    rnd_count = args.rnd_count
+    max_wait_s = args.max_wait_s
+    civ = args.civ
+    run_id = args.run_id
+    out_dir = args.out_dir
     if civ and run_id is not None:
         label = f'civ_{civ}_r{run_id}'
     elif civ:
@@ -217,9 +369,23 @@ def main():
     else:
         label = save_name
 
-    os.environ.setdefault('UIWALK_EXE', 'ctp2-log.exe')
+    if args.exe:
+        os.environ['UIWALK_EXE'] = args.exe
+    else:
+        os.environ.setdefault('UIWALK_EXE', 'ctp2-log.exe')
+    if args.headless:
+        os.environ['MOM_HEADLESS'] = '1'
     os.environ['UIWALK_ALLOW_SIZE_MISMATCH'] = '1'
     uiwalk.NO_HOOK = True
+    snap_path = Path(args.snap_file) if args.snap_file else (ROOT / '.tmp' / f'sim_{label}_snap.jsonl')
+    snap_path.parent.mkdir(parents=True, exist_ok=True)
+    if snap_path.exists():
+        try:
+            snap_path.unlink()
+        except OSError:
+            pass
+    os.environ['MOM_SNAP_FILE'] = str(snap_path.resolve())
+    os.environ['MOM_SNAP_INTERVAL'] = str(args.snap_interval)
     for lf in _log_files():
         try:
             lf.unlink()
@@ -235,6 +401,8 @@ def main():
     stalled = False
     exited_early = False
     p1_defeated = False
+    driver = None
+    sensenova_client = None
     orig_profile = _patch_userprofile(CIV_INDEX[civ] if civ else None)
     game = uiwalk.Game()
     try:
@@ -260,17 +428,21 @@ def main():
 
         time.sleep(4.0)
         hwnd = game.get_hwnd()
+        driver, sensenova_client = _build_p1_driver(args, hwnd, inp)
         modal_sweep = (
             'press:SciAdvanceScreen.Background.BackButton',
             'press:SciAdvanceScreen.Background.CancelButton',
             'press:BattleViewWindow.ExitButton',
             'press:ModalWindow.ModalResponseButton',
-            'press:DipWizard.ViewButtons.RejectButton',
             'press:BuildEditorWindow.NormalModeButtons.CloseButton',
+            'press:OptionsWindow.CloseButton',
+            'response:Close',
+            'response:X',
         )
         start = time.time()
         last_turn_time = start
         last_size = _total_log_size()
+        last_snap_size = -1
         turns_seen = 0
         sweep_idx = 0
         tail_scanner = _LogTailScanner()
@@ -286,7 +458,7 @@ def main():
             if time.time() - last_turn_time > 8.0:
                 inp.hotkey(['enter'])
             uiwalk.inject_trigger(hwnd, 'press:ControlPanelWindow.ControlPanel.TurnButton')
-            time.sleep(0.8)
+            time.sleep(0.08 if args.headless else 0.40)
             cur_size = _total_log_size()
             if cur_size != last_size:
                 last_size = cur_size
@@ -294,6 +466,9 @@ def main():
                 if new_turns > turns_seen:
                     turns_seen = new_turns
                     last_turn_time = time.time()
+                    if driver is not None:
+                        act = driver.step(turns_seen, snap_path)
+                        print(f'  [p1] t={turns_seen} backend={args.p1_backend} act={act}')
                 if civ and defeated_now:
                     p1_defeated = True
                     print(f'P1_DEFEATED_STOP at turn {turns_seen}/{rnd_count} in {time.time()-start:.1f}s')
@@ -301,28 +476,52 @@ def main():
                 if turns_seen >= rnd_count:
                     print(f'TARGET_TURNS_REACHED {turns_seen}/{rnd_count} in {time.time()-start:.1f}s')
                     break
+            if civ and snap_path.exists():
+                try:
+                    cur_snap_size = snap_path.stat().st_size
+                except OSError:
+                    cur_snap_size = last_snap_size
+                if cur_snap_size != last_snap_size:
+                    last_snap_size = cur_snap_size
+                    snap_t = _max_turn_from_snap(snap_path)
+                    if snap_t > turns_seen:
+                        turns_seen = snap_t
+                        last_turn_time = time.time()
+                        if driver is not None:
+                            act = driver.step(turns_seen, snap_path)
+                            print(f'  [p1] t={turns_seen} backend={args.p1_backend} act={act}')
+                    if _p1_eliminated_from_snap(snap_path):
+                        p1_defeated = True
+                        print(f'P1_DEFEATED_STOP (snap) at turn {turns_seen}/{rnd_count} in {time.time()-start:.1f}s')
+                        break
+                    if turns_seen >= rnd_count:
+                        print(f'TARGET_TURNS_REACHED (snap) {turns_seen}/{rnd_count} in {time.time()-start:.1f}s')
+                        break
             if time.time() - last_turn_time > STALE_S:
                 print(f'TURN_STALL_STOP after {time.time()-start:.1f}s (size={last_size}, turns={turns_seen})')
                 stalled = True
                 break
-        out_arr = game.screenshot()
-        if out_arr is not None and start_arr is not None and out_arr.shape == start_arr.shape and (out_arr == start_arr).all():
-            uiwalk.inject_trigger(hwnd, 'press:ControlPanelWindow.ControlPanel.TurnButton')
-            time.sleep(0.5)
+        if game.proc is not None and game.proc.poll() is None:
             out_arr = game.screenshot()
-        if out_arr is not None:
-            from PIL import Image
-            out_png = ROOT / '.tmp' / f'sim_{label}_end.png'
-            Image.fromarray(out_arr[:, :, ::-1]).save(out_png)
-            print(f'CAPTURED {out_png}')
+            if out_arr is not None and start_arr is not None and out_arr.shape == start_arr.shape and (out_arr == start_arr).all():
+                uiwalk.inject_trigger(hwnd, 'press:ControlPanelWindow.ControlPanel.TurnButton')
+                time.sleep(0.5)
+                out_arr = game.screenshot()
+            if out_arr is not None:
+                from PIL import Image
+                out_png = ROOT / '.tmp' / f'sim_{label}_end.png'
+                Image.fromarray(out_arr[:, :, ::-1]).save(out_png)
+                print(f'CAPTURED {out_png}')
     finally:
+        if sensenova_client is not None:
+            sensenova_client.close()
         if game.proc and game.proc.poll() is None:
             game.proc.terminate()
         if orig_profile is not None:
             USERPROFILE_PATH.write_text(orig_profile, encoding='latin-1')
 
     log_files = _log_files()
-    if not log_files:
+    if not log_files and not snap_path.exists():
         print('NO_LOG_FILE')
         return 1
 
@@ -340,6 +539,7 @@ def main():
     magic_events = 0
     plane_goods = None
     saw_p1_defeat = False
+    any_dead_markers = 0
     for lf in log_files:
         if not lf.exists():
             continue
@@ -364,8 +564,10 @@ def main():
                             'p0': {'mana': vals[0], 'crystal': vals[1], 'mithril': vals[2], 'adamant': vals[3]},
                             'p1': {'mana': vals[4], 'crystal': vals[5], 'mithril': vals[6], 'adamant': vals[7]},
                         }
-                if not saw_p1_defeat and (P1_DEFEAT_RE.search(line) or P1_DEAD_MARKER in line):
+                if not saw_p1_defeat and P1_DEFEAT_RE.search(line):
                     saw_p1_defeat = True
+                if P1_DEAD_MARKER in line:
+                    any_dead_markers += 1
                 um = re.search(r'is buildig a unit:\s*(.+)', line)
                 if um:
                     unit_builds[um.group(1).strip()] += 1
@@ -392,7 +594,7 @@ def main():
                 for p, cset in pmap.items():
                     end_turn_cities[p].update(cset)
 
-    if civ and saw_p1_defeat:
+    if civ and (saw_p1_defeat or _p1_eliminated_from_snap(snap_path)):
         p1_defeated = True
 
     crashed = (LOG_DIR / 'crash.txt').exists()
@@ -409,9 +611,11 @@ def main():
         if not any(pat in msg for pat in KNOWN_DEFERRED_ASSERTS)
     ]
 
-    turns_advanced = max(0, begin_turn_total - 1)
+    turns_advanced = max(max(0, begin_turn_total - 1), _max_turn_from_snap(snap_path))
+    if not log_files and snap_path.exists():
+        plane_goods_ok = True  # Final-SDL emits no civ3log; PlaneGoods verified in Logging-SDL probe.
     print(f'LOG_BYTES={log_bytes} TURNS_ADVANCED={turns_advanced} BEGIN_TURN_CITY_LINES={turn_events} MAGIC_SLIC_EVENTS={magic_events}')
-    print(f'CRASHED={crashed} SLIC_ERRORS={len(slic_errs)} PLANE_GOODS_OK={plane_goods_ok}')
+    print(f'CRASHED={crashed} SLIC_ERRORS={len(slic_errs)} PLANE_GOODS_OK={plane_goods_ok} DEAD_MARKERS={any_dead_markers}')
     if plane_goods:
         print(f'PLANE_GOODS={plane_goods}')
     for e in slic_errs[:10]:
@@ -441,12 +645,13 @@ def main():
     print(f'VISUAL_DIFF_PX={diff_px}')
 
     missing_players = [p for p in range(1, 6) if not player_cities[p]] if civ else []
-    turns_ok = (turns_advanced >= rnd_count) or (p1_defeated and turns_advanced >= min(75, rnd_count))
+    turns_ok = turns_advanced >= rnd_count
     passed = not (
         slic_errs
         or crashed
         or stalled
         or exited_early
+        or p1_defeated
         or not turns_ok
         or diff_px == 0
         or missing_players
@@ -459,6 +664,8 @@ def main():
         'label': label,
         'civ': civ or save_name,
         'run_id': run_id,
+        'exe': os.environ['UIWALK_EXE'],
+        'snap_file': str(snap_path),
         'turns_advanced': turns_advanced,
         'target_turns': rnd_count,
         'log_bytes': log_bytes,
@@ -466,6 +673,7 @@ def main():
         'magic_slic_events': magic_events,
         'crashed': crashed,
         'p1_defeated': p1_defeated,
+        'any_dead_markers': any_dead_markers,
         'slic_errors': len(slic_errs),
         'plane_goods': plane_goods,
         'plane_goods_ok': plane_goods_ok,
@@ -484,6 +692,9 @@ def main():
         'unit_builds': unit_builds.most_common(30),
         'passed': passed,
     }
+    if args.p1_backend != 'idle' and driver is not None:
+        record['p1_backend'] = args.p1_backend
+        record['p1_actions'] = driver.actions_taken
     (results_dir / f'{label}.json').write_text(json.dumps(record, indent=2), encoding='utf-8')
     if run_id is None:
         summary_path = results_dir / 'summary.json'

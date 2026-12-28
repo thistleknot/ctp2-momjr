@@ -1,0 +1,98 @@
+// ===========================================================================
+// mom_synchronicity.slc -- Jungian Acausal Echo Ring Buffer (5-event window)
+//
+// Wave 3 (T11) -- Pure ASCII SLIC, reuses MomDeriveSeed(3) from mom_city_race.slc.
+//
+// Event archetype tags:
+//   1 = WAR       2 = DEATH     3 = GROWTH
+//   4 = ARCANA    5 = PORTENT   6 = TRIUMPH   7 = CALAMITY
+//
+// Detects meaningful repetition inside a 5-event rolling window:
+//   - 2 matching tags -> MomSyncOmens + 1
+//   - 3 matching tags -> MomSyncCriticals + 1 (Critical Resonance!)
+// ===========================================================================
+
+int_t MomSyncRingTag[5];
+int_t MomSyncRingRound[5];
+int_t MomSyncHead;
+int_t MomSyncOmens;
+int_t MomSyncCriticals;
+int_t MomSyncLastTag;
+int_t MomSyncKillCounter;
+int_t MomSyncKillProcessed;
+int_t MomSyncLastEchoRound;
+int_t MomSyncSeedCache;
+int_t MomSyncRollState;
+int_t MomSyncBonusCount;
+
+void_f MomSyncRecordEvent(int_t tag)
+{
+    int_t curRound;
+    int_t i;
+    int_t matches;
+    int_t win;
+
+    if (tag >= 1 && tag <= 7) {
+        curRound = GetCurrentRound();
+        MomSyncRingTag[MomSyncHead] = tag;
+        MomSyncRingRound[MomSyncHead] = curRound;
+        MomSyncHead = (MomSyncHead + 1) % 5;
+        MomSyncLastTag = tag;
+
+        matches = 0;
+        for (i = 0; i < 5; i = i + 1) {
+            if (MomSyncRingTag[i] == tag) {
+                win = curRound - MomSyncRingRound[i];
+                if (win >= 0 && win <= 5) {
+                    matches = matches + 1;
+                }
+            }
+        }
+
+        if (matches == 2) {
+            MomSyncOmens = MomSyncOmens + 1;
+            MomSyncLastEchoRound = curRound;
+        } elseif (matches >= 3) {
+            MomSyncCriticals = MomSyncCriticals + 1;
+            MomSyncLastEchoRound = curRound;
+            MomSyncBonusCount = MomSyncBonusCount + 1;
+            // Live Critical Resonance echo: +10 mana pulse to current player (capped at MomMagicMax)
+            if (g.player >= 1 && g.player <= 7) {
+                MomMagicCur[g.player] = MomMagicCur[g.player] + 10;
+                if (MomMagicCur[g.player] > MomMagicMax[g.player]) {
+                    MomMagicCur[g.player] = MomMagicMax[g.player];
+                }
+            }
+        }
+    }
+}
+
+HandleEvent(CreateCity) 'MomSyncCityGrowth' post {
+    MomSyncRecordEvent(3);
+    return CONTINUE;
+}
+
+HandleEvent(CaptureCity) 'MomSyncCityWar' post {
+    MomSyncRecordEvent(1);
+    return CONTINUE;
+}
+
+HandleEvent(KillUnit) 'MomSyncUnitDeath' pre {
+    MomSyncKillCounter = MomSyncKillCounter + 1;
+    return CONTINUE;
+}
+
+HandleEvent(BeginTurn) 'MomSyncSeedInit' post {
+    if (MomSyncSeedCache == 0) {
+        MomSyncSeedCache = MomDeriveSeed(3);
+        MomSyncRollState = (MomSyncSeedCache % 997) + 1;
+    }
+    if (MomSyncKillCounter > MomSyncKillProcessed) {
+        MomSyncKillProcessed = MomSyncKillCounter;
+        MomSyncRollState = ((MomSyncRollState * 109) + 89 + MomSyncKillCounter) % 997;
+        if ((MomSyncRollState % 4) == 0) {
+            MomSyncRecordEvent(2);
+        }
+    }
+    return CONTINUE;
+}

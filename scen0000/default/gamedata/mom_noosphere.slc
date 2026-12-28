@@ -1,0 +1,104 @@
+// ===========================================================================
+// mom_noosphere.slc -- Collective Psychic Field & Enantiodromia
+//
+// Wave 3 (T10) -- Pure ASCII SLIC, reuses MomDeriveSeed(2) from mom_city_race.slc.
+//
+// Tracks global alignment pressure summed across all alive civs each round:
+//   - MomNooLuminance : Life + Nature + peaceful civs + shrines
+//   - MomNooShadow    : Death + Chaos + active wars + Abyss pressure
+//   - MomNooGnosis    : Sorcery + active research age
+// Enantiodromia (Jungian reversal): if Luminance or Shadow dominates >75% for
+// 10+ consecutive turns, records a polarity flip omen (MomNooFlipCount).
+// ===========================================================================
+
+int_t MomNooLuminance;
+int_t MomNooShadow;
+int_t MomNooGnosis;
+int_t MomNooDominantPole;
+int_t MomNooDominantStreak;
+int_t MomNooFlipCount;
+int_t MomNooLastFlipRound;
+int_t MomNooLastRound;
+int_t MomNooEventTilt;
+
+HandleEvent(BeginTurn) 'MomNoosphereTick' post {
+    int_t curRound;
+    int_t p;
+    int_t sp;
+    int_t lum;
+    int_t shd;
+    int_t gno;
+    int_t tot;
+    int_t pole;
+    int_t seed;
+
+    curRound = GetCurrentRound();
+    if (curRound == MomNooLastRound) { return CONTINUE; }
+    MomNooLastRound = curRound;
+
+    seed = MomDeriveSeed(2);
+    lum = 10 + (seed % 5);
+    shd = 10 + ((seed / 7) % 5);
+    gno = 10 + ((seed / 13) % 5);
+
+    for (p = 1; p <= 7; p = p + 1) {
+        if (IsPlayerAlive(p)) {
+            sp = MomSphere[p];
+            if (sp == 1) { lum = lum + 18 + (MomCityRaceOwnerCount[p] * 2); }
+            elseif (sp == 2) { lum = lum + 12 + MomCityRaceOwnerCount[p]; gno = gno + 6; }
+            elseif (sp == 3) { gno = gno + 18 + (GetPlayerAge(p) * 3); }
+            elseif (sp == 4) { shd = shd + 20 + (MomCityRaceOwnerCount[p] * 2); }
+            elseif (sp == 5) { shd = shd + 16 + (MomCityRaceOwnerCount[p] * 2); }
+        }
+    }
+
+    // Abyss escalation amplifies global Shadow pressure
+    shd = shd + (MomAbyssStage * 12);
+
+    // Thaw Luminance surge hook (set when Abyss Portal is sealed / Queen defeated)
+    if (MomNooThawSurge > 0) {
+        lum = lum + MomNooThawSurge;
+        if (MomNooThawSurge > 2) {
+            MomNooThawSurge = MomNooThawSurge - 2;
+        } else {
+            MomNooThawSurge = 0;
+        }
+    }
+
+    MomNooLuminance = lum;
+    MomNooShadow = shd;
+    MomNooGnosis = gno;
+
+    tot = lum + shd + gno;
+    if (tot < 1) { tot = 1; }
+    // Normalized signed event-weight tilt (-25..+25) for downstream event/catalyst weighting
+    MomNooEventTilt = ((lum - shd) * 25) / tot;
+    pole = 0;
+    if ((lum * 100) / tot >= 75) { pole = 1; }
+    elseif ((shd * 100) / tot >= 75) { pole = -1; }
+
+    if (pole != 0 && pole == MomNooDominantPole) {
+        MomNooDominantStreak = MomNooDominantStreak + 1;
+        if (MomNooDominantStreak >= 10) {
+            MomNooFlipCount = MomNooFlipCount + 1;
+            MomNooLastFlipRound = curRound;
+            MomNooDominantStreak = 0;
+            // Enantiodromia shadow reversal: grant a small counter-pole mana pulse to alive civs.
+            for (p = 1; p <= 7; p = p + 1) {
+                if (IsPlayerAlive(p)) {
+                    sp = MomSphere[p];
+                    if ((pole == 1 && (sp == 4 || sp == 5)) || (pole == -1 && (sp == 1 || sp == 2))) {
+                        MomMagicCur[p] = MomMagicCur[p] + 15;
+                        if (MomMagicCur[p] > MomMagicMax[p]) {
+                            MomMagicCur[p] = MomMagicMax[p];
+                        }
+                    }
+                }
+            }
+        }
+    } else {
+        MomNooDominantPole = pole;
+        MomNooDominantStreak = 0;
+    }
+    return CONTINUE;
+}

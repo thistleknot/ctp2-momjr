@@ -1,0 +1,122 @@
+// ===========================================================================
+// mom_heroes.slc -- 1 unique demi-god hero per civ + scarred advisor tick.
+//
+// Included immediately after mom_abyss_heroes.slc in scenario.slc so
+// MomSummonHeroUnit is already defined and
+// MomCivHeroClaimed[] / MomHeroScarred[] (declared in mom_spellbook_cast.slc
+// as plain int_t arrays) are already visible.
+//
+// Design rule (docs/decisions.md, 2026-12-28):
+//   - Each civ (player 1..7) may claim at most 1 unique named hero.
+//   - No repeatable full resurrection: MomItemLethalSave (mom_items.slc)
+//     performs a one-time Inversion of Coup de Grace recall escape on the
+//     first lethal hit (1 HP, scarred=1, half frontline atk/def, teleport
+//     to capital). Second lethal hit is permanent death.
+//   - Vampire, Lich, and Death Knight are buildable troops (not unique
+//     heroes) even though MomIsHero() includes them for Ring binding.
+//   - Pure ASCII only; no unit_t[] / city_t[] global arrays.
+// ===========================================================================
+
+// Awaken each sphere's unique champion once on its matching ladder advance.
+// Calls MomSummonHeroUnit directly (depth 1) instead of MomSummonSchoolHero
+// (depth 2) to stay inside the single-level SLIC call budget.
+// For Life (sphere 1), ADVANCE_LIFE_WIZARD is rung 4 so a player who casts
+// Incarnation (UNIT_HERO_TORIN_THE_CHOSEN) at rung 3 claims Torin first.
+HandleEvent(GrantAdvance) 'MomUniqueHeroAwaken' post {
+    int_t p;
+    int_t adv;
+    int_t sph;
+    int_t heroDB;
+    int_t summoned;
+    city_t capCity;
+
+    p = player[0];
+    adv = value[0];
+    if (p >= 1 && p <= 7 && adv != 0 && MomCivHeroClaimed[p] == 0) {
+        sph = MomSphere[p];
+        heroDB = 0;
+        if (sph == 1 && adv == AdvanceDB(ADVANCE_LIFE_WIZARD)) {
+            heroDB = UnitDB(UNIT_HERO_ROLAND_THE_PALADIN);
+        } elseif (sph == 2 && adv == AdvanceDB(ADVANCE_NATURE_MAGE)) {
+            heroDB = UnitDB(UNIT_HERO_MARCUS_THE_RANGER);
+        } elseif (sph == 3 && adv == AdvanceDB(ADVANCE_SORCERY_ADEPT)) {
+            heroDB = UnitDB(UNIT_HERO_ZALDRON_THE_SAGE);
+        } elseif (sph == 4 && adv == AdvanceDB(ADVANCE_DEATH_WIZARD)) {
+            heroDB = UnitDB(UNIT_HERO_RAVASHACK_THE_NECROMANCER);
+        } elseif (sph == 5 && adv == AdvanceDB(ADVANCE_CHAOS_ADEPT)) {
+            heroDB = UnitDB(UNIT_HERO_BAHGTRU_THE_ORC_WARRIOR);
+        }
+
+        if (heroDB != 0 && player[0].cities > 0) {
+            GetCityByIndex(p, 0, capCity);
+            if (CityIsValid(capCity)) {
+                summoned = MomSummonHeroUnit(p, heroDB, capCity.location);
+                if (summoned == 1) {
+                    MomCivHeroClaimed[p] = 1;
+                }
+            }
+        }
+    }
+}
+
+// Enforce the 1-unique-hero-per-civ cap across all CreateUnit paths.
+// Direct KillUnit (cause 0) bypasses MomItemLethalSave so duplicates vanish.
+HandleEvent(CreateUnit) 'MomUniqueHeroCap' post {
+    unit_t cu;
+    int_t sp;
+    int_t uType;
+
+    cu = unit[0];
+    if (!cu.valid) { return CONTINUE; }
+    sp = cu.owner;
+    if (sp < 1 || sp > 7) { return CONTINUE; }
+    uType = cu.type;
+    if (uType == UnitDB(UNIT_VAMPIRE)
+        || uType == UnitDB(UNIT_LICH)
+        || uType == UnitDB(UNIT_DEATH_KNIGHT)) {
+        return CONTINUE;
+    }
+    if (MomIsHero(cu) == 1) {
+        if (MomCivHeroClaimed[sp] == 1) {
+            KillUnit(cu);
+        } else {
+            MomCivHeroClaimed[sp] = 1;
+        }
+    }
+    return CONTINUE;
+}
+
+// Passive advisor presence: while a scarred hero (MomHeroScarred[p] == 1)
+// survives after withdrawing to the capital, grant +5 Mana/turn. Stops
+// immediately once the hero suffers permanent death on the 2nd lethal hit.
+HandleEvent(BeginTurn) 'MomHeroAdvisorTick' post {
+    int_t p;
+    int_t n;
+    int_t i;
+    int_t alive;
+    int_t uType;
+    unit_t u;
+
+    p = player[0];
+    if (p >= 1 && p <= 7 && MomHeroScarred[p] == 1) {
+        alive = 0;
+        n = player[0].units;
+        for (i = 0; i < n && alive == 0; i = i + 1) {
+            GetUnitByIndex(p, i, u);
+            if (u.valid && u.owner == p && MomIsHero(u) == 1) {
+                uType = u.type;
+                if (uType != UnitDB(UNIT_VAMPIRE)
+                    && uType != UnitDB(UNIT_LICH)
+                    && uType != UnitDB(UNIT_DEATH_KNIGHT)) {
+                    alive = 1;
+                }
+            }
+        }
+        if (alive == 1) {
+            MomMagicCur[p] = MomMagicCur[p] + 5;
+            if (MomMagicMax[p] > 0 && MomMagicCur[p] > MomMagicMax[p]) {
+                MomMagicCur[p] = MomMagicMax[p];
+            }
+        }
+    }
+}

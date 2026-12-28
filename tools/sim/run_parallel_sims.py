@@ -185,12 +185,10 @@ def aggregate_balance_summary(out_dir: Path, civs: list[str], use_run_ids: bool)
                 end_counts.append(len(r.get('end_cities', {}).get(ps, [])))
                 peak_counts.append(len(r.get('player_cities', {}).get(ps, [])))
                 snaps = r.get('city_snapshots', {})
-                t100_val = snaps.get('100', {}).get(ps)
-                if t100_val is not None:
-                    t100_counts.append(int(t100_val))
-                t200_val = snaps.get('200', {}).get(ps)
-                if t200_val is not None:
-                    t200_counts.append(int(t200_val))
+                if '100' in snaps:
+                    t100_counts.append(int(snaps['100'].get(ps, 0)))
+                if '200' in snaps:
+                    t200_counts.append(int(snaps['200'].get(ps, 0)))
         if end_counts:
             survived = sum(1 for c in end_counts if c > 0)
             entry = {
@@ -268,12 +266,22 @@ def aggregate_balance_summary(out_dir: Path, civs: list[str], use_run_ids: bool)
     return summary
 
 
-def _launch_task(run_id: int, civ: str, target_turns: int, args: argparse.Namespace, out_dir: Path, use_run_ids: bool) -> dict:
+def _launch_task(
+    run_id: int,
+    civ: str,
+    target_turns: int,
+    args: argparse.Namespace,
+    out_dir: Path,
+    use_run_ids: bool,
+    multi_task: bool,
+) -> dict:
     tree = prepare_tree(civ)
     env = os.environ.copy()
     env['UIWALK_INSTALL_ROOT'] = str(tree)
-    env['UIWALK_EXE'] = 'ctp2-log.exe'
+    env['UIWALK_EXE'] = args.exe
     env['UIWALK_ALLOW_SIZE_MISMATCH'] = '1'
+    if args.headless:
+        env['MOM_HEADLESS'] = '1'
     log_out = tree / (f'runner_r{run_id}.stdout.log' if use_run_ids else 'runner.stdout.log')
     f = open(log_out, 'w', encoding='utf-8')
     cmd = [
@@ -282,7 +290,20 @@ def _launch_task(run_id: int, civ: str, target_turns: int, args: argparse.Namesp
         '--turns', str(target_turns),
         '--max-wait', str(args.max_wait),
         '--out-dir', str(out_dir),
+        '--exe', args.exe,
+        '--p1-backend', args.p1_backend,
+        '--snap-interval', str(args.snap_interval),
     ]
+    if args.headless:
+        cmd += ['--headless']
+    if args.snap_file:
+        sp = Path(args.snap_file)
+        if multi_task:
+            suffix_tag = f'{civ}_r{run_id}' if use_run_ids else civ
+            sp = sp.with_name(f'{sp.stem}_{suffix_tag}{sp.suffix}')
+        cmd += ['--snap-file', str(sp)]
+    if args.jev_weights:
+        cmd += ['--jev-weights', args.jev_weights]
     if use_run_ids:
         cmd += ['--run-id', str(run_id)]
     p = subprocess.Popen(cmd, cwd=str(ROOT), env=env, stdout=f, stderr=subprocess.STDOUT)
@@ -308,9 +329,23 @@ def main() -> int:
     ap.add_argument('--stagger', type=float, default=20.0)
     ap.add_argument('--retries', type=int, default=2, help='Auto-requeue transient startup failures before counting as failed')
     ap.add_argument('--out-dir', type=str, default=None)
+    ap.add_argument('--exe', type=str, default='ctp2-log.exe',
+                    help='Executable name under ctp2_program/ctp (default: ctp2-log.exe)')
+    ap.add_argument('--headless', action='store_true',
+                    help='Forward --headless (MOM_HEADLESS=1) to run_sim.py')
+    ap.add_argument('--p1-backend', choices=('idle', 'jev', 'sensenova'), default='idle',
+                    help='Forward --p1-backend to run_sim.py')
+    ap.add_argument('--snap-file', type=str, default='',
+                    help='Forward --snap-file to run_sim.py (suffixed per civ/run for multi-task sweeps)')
+    ap.add_argument('--jev-weights', type=str, default='',
+                    help='Forward --jev-weights to run_sim.py')
+    ap.add_argument('--snap-interval', type=int, default=1,
+                    help='Forward --snap-interval (turns) to run_sim.py')
     ap.add_argument('--resume', action='store_true')
     ap.add_argument('--fail-fast', action='store_true')
     args = ap.parse_args()
+    if args.snap_interval < 1:
+        ap.error('--snap-interval must be >= 1')
 
     turn_schedule = list(args.turn_schedule) if args.turn_schedule else [args.turns] * args.runs
     num_runs = len(turn_schedule)
@@ -351,6 +386,7 @@ def main() -> int:
     t_sweep = time.time()
     max_workers = max(1, args.concurrency)
     queue: list[tuple[int, str]] = list(all_tasks)
+    multi_task = len(all_tasks) > 1
     active: list[dict] = []
     attempts: dict[tuple[int, str], int] = {}
     last_launch_ts: float = 0.0
@@ -458,7 +494,7 @@ def main() -> int:
                 break
             run_id, civ = queue.pop(qi)
             target_t = run_turns[run_id]
-            item = _launch_task(run_id, civ, target_t, args, out_dir, use_run_ids)
+            item = _launch_task(run_id, civ, target_t, args, out_dir, use_run_ids, multi_task)
             active.append(item)
             last_launch_ts = time.monotonic()
             print(

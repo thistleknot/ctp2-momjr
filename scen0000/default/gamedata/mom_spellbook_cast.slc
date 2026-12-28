@@ -32,6 +32,10 @@ int_t MomCastPlayer;
 int_t MomCastSummonType;
 int_t MomCastSummonCost;
 int_t MomCastSummonRung;
+// Unique hero state (1 per civ, one-time recall escape); declared here so
+// mom_spellbook_cast.slc (65), mom_items.slc (84), and mom_heroes.slc (96) share them.
+int_t MomCivHeroClaimed[31];
+int_t MomHeroScarred[31];
 // Owner-scoped Holy Arms state; SLIC integer arrays are serialized with saves.
 int_t MomHolyArmsActive[31];
 // Owner-scoped Charm of Life state; unit HP modifiers are stored in UnitData.
@@ -458,11 +462,11 @@ int_f MomCastSpell(int_t p, int_t spellId)
             Message(p, 'MomSpellUnavailable');
         }
     } elseif (spellId == 16) {
-        // Incarnation (summon) - cost 75
-        if (MomMagicCur[p] >= 75 && player[0].cities > 0) {
+        // Incarnation (summon unique demi-god hero Torin the Chosen, 1/civ) - cost 75
+        if (MomMagicCur[p] >= 75 && player[0].cities > 0 && MomCivHeroClaimed[p] == 0) {
             GetCityByIndex(p, 0, tmpCity);
             if (CityIsValid(tmpCity)) {
-                MomCastSummonType = UnitDB(UNIT_ARCHANGEL);
+                MomCastSummonType = UnitDB(UNIT_HERO_TORIN_THE_CHOSEN);
                 MomCastSummonCost = 75;
             } else {
                 Message(p, 'MomSpellUnavailable');

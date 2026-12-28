@@ -1,0 +1,156 @@
+// ===========================================================================
+// mom_coalition.slc -- 3-Civ Anti-Abyss Coalition, Cohesion & Start Mode
+//
+// Wave 4 (T22) -- Pure ASCII SLIC, reuses MomDeriveSeed(8) from mom_city_race.slc.
+//
+// Features:
+//   1. Generalized AOM_FrenzyFear coalition when Abyss Stage >= 3 or Dark Queen
+//      is active (tracks non-Death living civs standing against the Abyss).
+//   2. NOSCHISM-style cohesion guard (prevents coalition fragmentation surges).
+//   3. MomStartMode (0 = 1 Settler + 2 Guards [default], 1 = auto-founded capital
+//      + 2 Guards + 1 Settler) to prevent idle Turn 1..30 P1 defeats.
+//   4. Asymmetric Death city-tempo tracking (Death relies on power/undead rather
+//      than runaway settler sprawl).
+// ===========================================================================
+
+int_t MomCoalInitDone;
+int_t MomCoalLastRound;
+int_t MomCoalSeed;
+int_t MomCoalActive;
+int_t MomCoalMemberCount;
+int_t MomCoalMembers[8];
+int_t MomCoalCohesion;
+int_t MomCoalFormedRound;
+
+// Start-mode flag: 0 = Settler + 2 Guards, 1 = auto-founded capital + 2 Guards
+int_t MomStartMode;
+int_t MomStartSpawnDone;
+
+HandleEvent(BeginTurn) 'MomAbyssCoalitionTick' post {
+    int_t curRound;
+    int_t p;
+    int_t sp;
+    int_t count;
+    int_t savedP;
+    int_t uCnt;
+    int_t cCnt;
+    int_t ui;
+    unit_t u;
+    city_t c;
+    location_t sLoc;
+    location_t tryLoc;
+    int_t d;
+    int_t placed;
+    int_t threat;
+
+    curRound = GetCurrentRound();
+
+    // One-time Turn 0/1 starting posture guard for P1 (defensive guards at spawn)
+    if (MomStartSpawnDone == 0 && curRound <= 1) {
+        MomStartSpawnDone = 1;
+        if (IsPlayerAlive(1)) {
+            savedP = player[0];
+            player[0] = 1;
+            cCnt = player[0].cities;
+            uCnt = player[0].units;
+            placed = 0;
+            if (cCnt > 0) {
+                GetCityByIndex(1, 0, c);
+                if (CityIsValid(c)) {
+                    sLoc = c.location;
+                    placed = 1;
+                }
+            } elseif (uCnt > 0) {
+                GetUnitByIndex(1, 0, u);
+                if (u.valid) {
+                    sLoc = u.location;
+                    placed = 1;
+                }
+            }
+            if (placed == 1) {
+                if (MomStartMode == 1 && cCnt == 0) {
+                    CreateCity(1, sLoc);
+                }
+                // Ensure starting position has at least 2 defensive guard units
+                if (uCnt < 3) {
+                    for (d = 0; d < 2; d = d + 1) {
+                        if (GetNeighbor(sLoc, d, tryLoc) && !IsWater(tryLoc)) {
+                            CreateUnitFull(1, UnitDB(UNIT_SPEARMEN), tryLoc, 100);
+                        } else {
+                            CreateUnitFull(1, UnitDB(UNIT_SPEARMEN), sLoc, 100);
+                        }
+                    }
+                }
+            }
+            player[0] = savedP;
+        }
+    }
+
+    if (curRound == MomCoalLastRound) {
+        return CONTINUE;
+    }
+    MomCoalLastRound = curRound;
+
+    if (MomCoalInitDone == 0) {
+        MomCoalSeed = MomDeriveSeed(8);
+        MomCoalCohesion = 75 + (MomCoalSeed % 16);
+        MomCoalInitDone = 1;
+    }
+
+    // Generalized AOM_FrenzyFear threat trigger (Abyss Stage >= 3 or Queen active)
+    threat = 0;
+    if (MomAbyssSealed == 0 && (MomAbyssStage >= 3 || MomDarkQueenState == 2)) {
+        threat = 1;
+    }
+
+    if (threat == 1) {
+        count = 0;
+        for (p = 1; p <= 7; p = p + 1) {
+            MomCoalMembers[p] = 0;
+            if (IsPlayerAlive(p)) {
+                sp = MomSphere[p];
+                if (sp != 4 && sp != 5) {
+                    MomCoalMembers[p] = 1;
+                    count = count + 1;
+                }
+            }
+        }
+        MomCoalMemberCount = count;
+        if (count >= 2 && MomCoalActive == 0) {
+            MomCoalActive = 1;
+            MomCoalFormedRound = curRound;
+            MomCoalCohesion = 85;
+        }
+        // NOSCHISM cohesion maintenance + coalition war-chest drip
+        if (MomCoalActive == 1) {
+            if (MomCoalCohesion < 60) {
+                MomCoalCohesion = 60;
+            }
+            if (curRound > 0 && (curRound % 8) == 0) {
+                for (p = 1; p <= 7; p = p + 1) {
+                    if (MomCoalMembers[p] == 1 && IsPlayerAlive(p)) {
+                        MomMagicCur[p] = MomMagicCur[p] + 10;
+                        if (MomMagicCur[p] > MomMagicMax[p]) {
+                            MomMagicCur[p] = MomMagicMax[p];
+                        }
+                    }
+                }
+            }
+        }
+    } elseif (MomAbyssSealed == 1 && MomCoalActive == 1) {
+        MomCoalActive = 0;
+        MomCoalCohesion = 100;
+    }
+
+    // Asymmetric Death discipline: mild gold drain when Death exceeds 6 cities
+    // (Death focuses on undead/abyss power rather than wide settler empires).
+    for (p = 1; p <= 7; p = p + 1) {
+        if (IsPlayerAlive(p) && MomSphere[p] == 4) {
+            if (MomCityRaceOwnerCount[p] > 6) {
+                AddGold(p, -((MomCityRaceOwnerCount[p] - 6) * 4));
+            }
+        }
+    }
+
+    return CONTINUE;
+}

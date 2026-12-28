@@ -11,6 +11,7 @@ int_t MomDarkQueenState;
 int_t MomDarkQueenSlayer;
 int_t MomQueenLastRound;
 int_t MomQueenLastWaveRound;
+int_t MomNooThawSurge;
 // unit_t MomDarkQueenUnit declared in mom_turns.slc (ahead of mom_items.slc)
 
 HandleEvent(KillUnit) 'MomDarkQueenSlayWatch' pre {
@@ -194,15 +195,20 @@ HandleEvent(BeginTurn) 'MomAbyssQueenTick' post {
     }
 
     if (MomDarkQueenState == 3) {
-        MomDarkQueenState = 4;
-        MomAbyssWon = 1;
-        if (MomDarkQueenSlayer < 1 || MomDarkQueenSlayer > 7) {
-            MomDarkQueenSlayer = 1;
+        // Two-Stage Thaw (T21): slaying the Dark Queen PLATEAUS the blight.
+        // Only once the Abyss Portal is also sealed does the victory close & Thaw surge fire.
+        if (MomAbyssSealed == 1) {
+            MomDarkQueenState = 4;
+            MomAbyssWon = 1;
+            MomNooThawSurge = 40;
+            if (MomDarkQueenSlayer < 1 || MomDarkQueenSlayer > 7) {
+                MomDarkQueenSlayer = 1;
+            }
+            if (IsHumanPlayer(MomDarkQueenSlayer)) {
+                Message(MomDarkQueenSlayer, 'MomMsgAbyssVictory');
+            }
+            GameOver(MomDarkQueenSlayer, 1);
         }
-        if (IsHumanPlayer(MomDarkQueenSlayer)) {
-            Message(MomDarkQueenSlayer, 'MomMsgAbyssVictory');
-        }
-        GameOver(MomDarkQueenSlayer, 1);
     }
 }
 

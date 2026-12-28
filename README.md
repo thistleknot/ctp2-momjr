@@ -1,12 +1,12 @@
 # ctp2-momjr — Master of Magic Total Conversion for Call to Power 2
 
-**v8.6.1** — A fan-made Call to Power 2 (Apolyton Edition) fantasy total conversion inspired by classic **Master of Magic** (`MoMJR`), featuring 5 arcane spheres, 138 illustrated spells, 37 illustrated random events, 44 named Heroes & Wizards (`35` summonable Heroes + `9` Sphere Wizards), Dual Maps (Arcanus & Myrror/Abyss), 15 illustrated Tarot & Overlord cards, 3-choice Underdark Dungeons, universal Potions, Sphere Scrolls & Wands, a **5-Ring Highlander collection endgame** (no single wizard casting *Spell of Mastery*), between-ages geological resource upheavals, and 100% custom-generated fantasy art.
+**v9.0.0** — A fan-made Call to Power 2 (Apolyton Edition) fantasy total conversion inspired by classic **Master of Magic** (`MoMJR`), featuring 5 arcane spheres, 138 illustrated spells, 37 illustrated random events, 44 named Heroes & Wizards (`35` summonable Heroes + `9` Sphere Wizards), Dual Maps (Arcanus & Myrror/Abyss), 15 illustrated Tarot & Overlord cards, 3-choice Underdark Dungeons, universal Potions, Sphere Scrolls & Wands, a **5-Ring Highlander collection endgame** (no single wizard casting *Spell of Mastery*), between-ages geological resource upheavals, complete unique biome tilesets (`gtset555/565.til`, `clones=0`), Aegean/Mediterranean world generation (`v3.0`, canonical seed `42017`), and 100% custom-generated fantasy art.
 
 > **New Players:** Read the **[Quickstart & Player's Guide](QUICKSTART.md)** for installation (`mom.zip`), Apolyton Edition engine requirements, UI orientation (`j` Spellbook, `v` Dual Maps, City Build Queue, Great Library), and a full Age 1–5+ campaign walkthrough.
 
 ![Arcanus gameplay with radial Spellbook button, verdant Grassland/Plains overlays, rivers, and fantasy units](docs/img/arcanus_gameplay_v8.png)
 
-### Live Gameplay Examples (`v8.6.1`)
+### Live Gameplay Examples (`v9.0.0`)
 | Arcanus Empire View (Mana Crystal & Radial Spellbook) | Magic Status Hub (`j` key — Live Mana & Artifacts) | Coastal Floating Island, Wetlands & Relics |
 |---|---|---|
 | ![Arcanus Empire View with Sorcery cities, Mana Crystal, and standalone Spellbook button](docs/img/gameplay_arcanus_spellbook_hud.jpg) | ![Magic Status Hub showing Mana 200/200, Net 34/t, Rung 1/5, Scrolls 1/5](docs/img/gameplay_magic_status_hub.jpg) | ![Floating island, wetlands, wildlife, relic shrine, and armies on Arcanus](docs/img/gameplay_floating_island.jpg) |

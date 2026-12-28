@@ -1,0 +1,411 @@
+// ===========================================================================
+// mom_city_gods.slc -- City-State Themes & Patron City Gods
+//
+// Pure ASCII SLIC, deterministic child seed via MomDeriveSeed(9).
+// Uses plain int_t[256] parallel arrays ONLY (never unit_t / city_t arrays)
+// for save/load safety, mirroring mom_city_race.slc.
+//
+// Single-writer contract & Tolkien-style inactive-god invariant:
+//   - Gods are inactive, distant sources (like Tolkien): zero direct map
+//     interventions, god-cast spells, or divine combat actions. Only cities
+//     carry themes and manifest their theme's blessings (plus rare 1/civ
+//     avatars/demi-gods in mom_heroes.slc).
+//   - Grants periodic gold/mana devotion tributes only (never overwrites
+//     ModifyCityFood, leaving MomCityCurseTurns as the single food-mod writer).
+//   - Preserves a city's patron god across conquest (CaptureCity updates owner).
+//   - Strict depth-1 user-function calls from handlers (builtins only inside
+//     helpers, avoiding the documented 2-level 0xC0000005 SLIC hazard).
+//
+// 8 Patron God Archetypes (MomCityGodId[slot]):
+//   1 = Solara   (Dawn-Hearth: Life / Plains / Temple, Cathedral)
+//   2 = Sylva    (Green-Mother: Nature / Forest-Jungle / Granary, Primal Source)
+//   3 = Aetheron (Vault-Eye: Sorcery / Glacier-Tundra / Library, Beacon)
+//   4 = Morvath  (Pale Gatekeeper: Death / Dead-Swamp / Barracks, Mechanicians)
+//   5 = Ignar    (Forge-Crowned: Chaos / Mountain-Desert / Colosseum, Power Plant)
+//   6 = Thalassa (Tide-Binder: Coastal / Harbor, Port)
+//   7 = Khazad   (Deep-Anvil: Hill-Mountain / City Walls, Courthouse)
+//   8 = Vespera  (Crossroads-Muse: Frontier / Merchants Guild, University)
+// ===========================================================================
+
+int_t MomCityGodInitDone;
+int_t MomCityGodSeed;
+int_t MomCityGodLastRound;
+int_t MomCityGodCount;
+
+// Parallel compact city-god arrays (max 256 cities; zero unit_t/city_t handles)
+int_t MomCityGodX[256];
+int_t MomCityGodY[256];
+int_t MomCityGodOwner[256];
+int_t MomCityGodId[256];
+int_t MomCityGodTier[256];
+
+// Telemetry & per-civ patron summaries (players 1..7)
+int_t MomCityGodTotals[9];
+int_t MomCityGodPatron[8];
+int_t MomCityGodBlessings[8];
+int_t MomCityGodBestTier[8];
+int_t MomCityGodBonusPulses;
+int_t MomCityGodShrineUps;
+
+int_f MomCityGodFindSlot(int_t cx, int_t cy)
+{
+    int_t i;
+    for (i = 0; i < MomCityGodCount; i = i + 1) {
+        if (MomCityGodX[i] == cx && MomCityGodY[i] == cy) {
+            return i;
+        }
+    }
+    return -1;
+}
+
+int_f MomCityGodPickId(int_t seed, int_t pSphere, int_t tType, int_t isCoastal, int_t cx, int_t cy, int_t owner)
+{
+    int_t roll;
+    int_t pct;
+
+    roll = seed + (cx * 41) + (cy * 83) + (owner * 29) + MomCityGodCount;
+    if (roll < 0) { roll = 0 - roll; }
+    pct = roll % 100;
+
+    // Coastal cities strongly favor Thalassa (Tide-Binder)
+    if (isCoastal == 1 && pct < 45) {
+        return 6;
+    }
+    // Terrain-biome pantheon resonance (verified terrain.txt indices)
+    if ((tType == 0 || tType == 7) && pct < 55) {
+        return 2;
+    }
+    if ((tType == 3 || tType == 2 || tType == 25) && pct < 55) {
+        return 3;
+    }
+    if ((tType == 17 || tType == 6) && pct < 55) {
+        return 4;
+    }
+    if ((tType == 8 || tType == 19 || tType == 21) && pct < 50) {
+        if ((roll % 2) == 0) { return 7; }
+        return 5;
+    }
+    if ((tType == 9 || tType == 18 || tType == 20) && pct < 45) {
+        return 7;
+    }
+    if (tType == 5 && pct < 45) {
+        return 5;
+    }
+    if ((tType == 1 || tType == 4 || tType == 24) && pct < 45) {
+        return 1;
+    }
+
+    // Sphere alignment fallback (60..79 bucket)
+    if (pct < 75) {
+        if (pSphere == 1) { return 1; }
+        if (pSphere == 2) { return 2; }
+        if (pSphere == 3) { return 3; }
+        if (pSphere == 4) { return 4; }
+        if (pSphere == 5) { return 5; }
+    }
+
+    // Syncretic crossroads / full-pantheon diversity (1..8)
+    if (pct < 85) {
+        return 8;
+    }
+    return 1 + (roll % 8);
+}
+
+int_f MomCityGodMatchesShrine(int_t godId, int_t bType)
+{
+    if (godId == 1 && (bType == BuildingDB(IMPROVE_TEMPLE) || bType == BuildingDB(IMPROVE_CATHEDRAL))) {
+        return 1;
+    }
+    if (godId == 2 && (bType == BuildingDB(IMPROVE_GRANARY) || bType == BuildingDB(IMPROVE_PRIMAL_SOURCE))) {
+        return 1;
+    }
+    if (godId == 3 && (bType == BuildingDB(IMPROVE_LIBRARY) || bType == BuildingDB(IMPROVE_BEACON_OF_WISDOM))) {
+        return 1;
+    }
+    if (godId == 4 && (bType == BuildingDB(IMPROVE_BARRACKS) || bType == BuildingDB(IMPROVE_MECHANICIANS_GUILD))) {
+        return 1;
+    }
+    if (godId == 5 && (bType == BuildingDB(IMPROVE_COLOSSEUM) || bType == BuildingDB(IMPROVE_XPOWER_PLANT))) {
+        return 1;
+    }
+    if (godId == 6 && (bType == BuildingDB(IMPROVE_HARBOR) || bType == BuildingDB(IMPROVE_PORT))) {
+        return 1;
+    }
+    if (godId == 7 && (bType == BuildingDB(IMPROVE_CITY_WALLS) || bType == BuildingDB(IMPROVE_COURTHOUSE))) {
+        return 1;
+    }
+    if (godId == 8 && (bType == BuildingDB(IMPROVE_MERCHANTS_GUILD) || bType == BuildingDB(IMPROVE_UNIVERSITY))) {
+        return 1;
+    }
+    return 0;
+}
+
+HandleEvent(CreateCity) 'MomCityGodFound' post {
+    city_t nc;
+    location_t loc;
+    location_t nloc;
+    int_t owner;
+    int_t slot;
+    int_t tType;
+    int_t isCoastal;
+    int_t d;
+    int_t godId;
+
+    nc = city[0];
+    if (!nc.valid) { return CONTINUE; }
+    owner = nc.owner;
+    if (owner < 1 || owner > 7) { return CONTINUE; }
+    loc = nc.location;
+    slot = MomCityGodFindSlot(loc.x, loc.y);
+    if (slot >= 0) {
+        MomCityGodOwner[slot] = owner;
+        return CONTINUE;
+    }
+    if (MomCityGodCount >= 256) { return CONTINUE; }
+
+    if (MomCityGodSeed == 0) {
+        MomCityGodSeed = MomDeriveSeed(9);
+        MomCityGodInitDone = 1;
+    }
+
+    tType = TerrainType(loc);
+    isCoastal = 0;
+    for (d = 0; d < 8; d = d + 1) {
+        if (isCoastal == 0) {
+            if (GetNeighbor(loc, d, nloc)) {
+                if (IsWater(nloc)) {
+                    isCoastal = 1;
+                }
+            }
+        }
+    }
+
+    godId = MomCityGodPickId(MomCityGodSeed, MomSphere[owner], tType, isCoastal, loc.x, loc.y, owner);
+    MomCityGodX[MomCityGodCount] = loc.x;
+    MomCityGodY[MomCityGodCount] = loc.y;
+    MomCityGodOwner[MomCityGodCount] = owner;
+    MomCityGodId[MomCityGodCount] = godId;
+    MomCityGodTier[MomCityGodCount] = 1;
+    MomCityGodCount = MomCityGodCount + 1;
+    MomCityGodTotals[godId] = MomCityGodTotals[godId] + 1;
+    if (MomCityGodPatron[owner] == 0) {
+        MomCityGodPatron[owner] = godId;
+    }
+    return CONTINUE;
+}
+
+HandleEvent(CaptureCity) 'MomCityGodCapture' post {
+    city_t cc;
+    location_t loc;
+    location_t nloc;
+    int_t owner;
+    int_t slot;
+    int_t tType;
+    int_t isCoastal;
+    int_t d;
+    int_t godId;
+
+    cc = city[0];
+    if (!cc.valid) { return CONTINUE; }
+    owner = cc.owner;
+    if (owner < 1 || owner > 7) { return CONTINUE; }
+    loc = cc.location;
+    slot = MomCityGodFindSlot(loc.x, loc.y);
+    if (slot >= 0) {
+        // Preserve the city's patron god across conquest; update owner only.
+        MomCityGodOwner[slot] = owner;
+        return CONTINUE;
+    }
+    if (MomCityGodCount >= 256) { return CONTINUE; }
+
+    if (MomCityGodSeed == 0) {
+        MomCityGodSeed = MomDeriveSeed(9);
+        MomCityGodInitDone = 1;
+    }
+    tType = TerrainType(loc);
+    isCoastal = 0;
+    for (d = 0; d < 8; d = d + 1) {
+        if (isCoastal == 0) {
+            if (GetNeighbor(loc, d, nloc)) {
+                if (IsWater(nloc)) {
+                    isCoastal = 1;
+                }
+            }
+        }
+    }
+    godId = MomCityGodPickId(MomCityGodSeed, MomSphere[owner], tType, isCoastal, loc.x, loc.y, owner);
+    MomCityGodX[MomCityGodCount] = loc.x;
+    MomCityGodY[MomCityGodCount] = loc.y;
+    MomCityGodOwner[MomCityGodCount] = owner;
+    MomCityGodId[MomCityGodCount] = godId;
+    MomCityGodTier[MomCityGodCount] = 1;
+    MomCityGodCount = MomCityGodCount + 1;
+    MomCityGodTotals[godId] = MomCityGodTotals[godId] + 1;
+    return CONTINUE;
+}
+
+HandleEvent(CreateBuilding) 'MomCityGodShrine' post {
+    city_t bc;
+    location_t loc;
+    int_t owner;
+    int_t slot;
+    int_t godId;
+
+    bc = city[0];
+    if (!bc.valid) { return CONTINUE; }
+    owner = bc.owner;
+    if (owner < 1 || owner > 7) { return CONTINUE; }
+    loc = bc.location;
+    slot = MomCityGodFindSlot(loc.x, loc.y);
+    if (slot < 0) { return CONTINUE; }
+
+    godId = MomCityGodId[slot];
+    if (MomCityGodMatchesShrine(godId, value[0]) == 1) {
+        if (MomCityGodTier[slot] < 3) {
+            MomCityGodTier[slot] = MomCityGodTier[slot] + 1;
+            MomCityGodShrineUps = MomCityGodShrineUps + 1;
+            AddGold(owner, 25);
+            MomMagicCur[owner] = MomMagicCur[owner] + 10;
+            if (MomMagicMax[owner] > 0 && MomMagicCur[owner] > MomMagicMax[owner]) {
+                MomMagicCur[owner] = MomMagicMax[owner];
+            }
+        }
+    }
+    return CONTINUE;
+}
+
+HandleEvent(BeginTurn) 'MomCityGodTick' post {
+    int_t curRound;
+    int_t p;
+    int_t savedP;
+    int_t cCnt;
+    int_t ci;
+    int_t i;
+    int_t owner;
+    int_t godId;
+    int_t tier;
+    int_t goldB;
+    int_t manaB;
+    int_t slot;
+    int_t tType;
+    int_t isCoastal;
+    int_t d;
+    city_t sc;
+    location_t loc;
+    location_t nloc;
+
+    curRound = GetCurrentRound();
+    if (curRound == MomCityGodLastRound) {
+        return CONTINUE;
+    }
+    MomCityGodLastRound = curRound;
+
+    if (MomCityGodInitDone == 0 || MomCityGodSeed == 0) {
+        MomCityGodSeed = MomDeriveSeed(9);
+        MomCityGodInitDone = 1;
+    }
+
+    // Backfill any pre-existing cities on Turn <= 1 and every 10 rounds
+    if (curRound <= 1 || (curRound % 10) == 0) {
+        savedP = player[0];
+        for (p = 1; p <= 7; p = p + 1) {
+            if (IsPlayerAlive(p)) {
+                player[0] = p;
+                cCnt = player[0].cities;
+                for (ci = 0; ci < cCnt; ci = ci + 1) {
+                    GetCityByIndex(p, ci, sc);
+                    if (CityIsValid(sc)) {
+                        loc = sc.location;
+                        slot = MomCityGodFindSlot(loc.x, loc.y);
+                        if (slot >= 0) {
+                            MomCityGodOwner[slot] = p;
+                        } elseif (MomCityGodCount < 256) {
+                            tType = TerrainType(loc);
+                            isCoastal = 0;
+                            for (d = 0; d < 8; d = d + 1) {
+                                if (isCoastal == 0) {
+                                    if (GetNeighbor(loc, d, nloc)) {
+                                        if (IsWater(nloc)) {
+                                            isCoastal = 1;
+                                        }
+                                    }
+                                }
+                            }
+                            godId = MomCityGodPickId(MomCityGodSeed, MomSphere[p], tType, isCoastal, loc.x, loc.y, p);
+                            MomCityGodX[MomCityGodCount] = loc.x;
+                            MomCityGodY[MomCityGodCount] = loc.y;
+                            MomCityGodOwner[MomCityGodCount] = p;
+                            MomCityGodId[MomCityGodCount] = godId;
+                            MomCityGodTier[MomCityGodCount] = 1;
+                            MomCityGodCount = MomCityGodCount + 1;
+                            MomCityGodTotals[godId] = MomCityGodTotals[godId] + 1;
+                        }
+                    }
+                }
+            }
+        }
+        player[0] = savedP;
+    }
+
+    for (p = 1; p <= 7; p = p + 1) {
+        MomCityGodBlessings[p] = 0;
+        MomCityGodPatron[p] = 0;
+        MomCityGodBestTier[p] = 0;
+    }
+
+    // O(MomCityGodCount) patron summary + staggered 8-turn devotion pulses
+    for (i = 0; i < MomCityGodCount; i = i + 1) {
+        owner = MomCityGodOwner[i];
+        if (owner >= 1 && owner <= 7 && IsPlayerAlive(owner)) {
+            godId = MomCityGodId[i];
+            tier = MomCityGodTier[i];
+            if (tier < 1) { tier = 1; }
+            MomCityGodBlessings[owner] = MomCityGodBlessings[owner] + tier;
+            if (tier > MomCityGodBestTier[owner]) {
+                MomCityGodBestTier[owner] = tier;
+                MomCityGodPatron[owner] = godId;
+            }
+
+            if (curRound > 0 && (curRound % 8) == (i % 8)) {
+                goldB = 0;
+                manaB = 0;
+                if (godId == 1) {
+                    goldB = 6 * tier;
+                    manaB = 2 * tier;
+                } elseif (godId == 2) {
+                    goldB = 4 * tier;
+                    manaB = 2 * tier;
+                } elseif (godId == 3) {
+                    manaB = 5 * tier;
+                } elseif (godId == 4) {
+                    goldB = 3 * tier;
+                    manaB = 4 * tier;
+                } elseif (godId == 5) {
+                    goldB = 8 * tier;
+                    manaB = 2 * tier;
+                } elseif (godId == 6) {
+                    goldB = 9 * tier;
+                } elseif (godId == 7) {
+                    goldB = 5 * tier;
+                    manaB = 3 * tier;
+                } else {
+                    goldB = 4 * tier;
+                    manaB = 4 * tier;
+                }
+
+                if (goldB > 0) {
+                    AddGold(owner, goldB);
+                }
+                if (manaB > 0) {
+                    MomMagicCur[owner] = MomMagicCur[owner] + manaB;
+                    if (MomMagicMax[owner] > 0 && MomMagicCur[owner] > MomMagicMax[owner]) {
+                        MomMagicCur[owner] = MomMagicMax[owner];
+                    }
+                }
+                MomCityGodBonusPulses = MomCityGodBonusPulses + 1;
+            }
+        }
+    }
+
+    return CONTINUE;
+}

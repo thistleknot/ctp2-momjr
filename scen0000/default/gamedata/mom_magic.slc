@@ -216,6 +216,11 @@ HandleEvent(BeginTurn) 'MomMagicPoolTick' post {
         } elseif (MomSphereRung[p] >= 2) {
             MomSpellHandRarity[p] = 1;
         }
+        if (MomArcaneExhaustCiv[p] >= 80 && MomSpellHandRarity[p] > 1) {
+            MomSpellHandRarity[p] = 1;
+        } elseif (MomArcaneExhaustCiv[p] >= 55 && MomSpellHandRarity[p] > 2) {
+            MomSpellHandRarity[p] = 2;
+        }
 
         MomMagicPerTurn[p] = MomRecalcMagicPerTurn(p);
         // Hero Power bonus: adds directly to mana income and HUD display

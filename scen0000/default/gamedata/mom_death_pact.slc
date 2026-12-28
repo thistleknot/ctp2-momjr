@@ -161,10 +161,11 @@ HandleEvent(BeginTurn) 'MomTempUndeadTick' post {
     }
 }
 
-// Transylvanian Pact: superstitious nomadic Barbarians have a reduced marauder chance
+// Transylvanian Pact: superstitious nomadic Barbarians have a 45% stand-down chance per
+// check (~70% combined when FinishAttack and Battle both fire, matching v8.1.0/105e5c1)
 // against Death while the pact holds. Werewolves are cursed mortals (NOT undead) and
 // always attack Death freely. Sentient Abyssal Lords (Death Knight, Vampire Lord, Lich)
-// follow their own individual self-will (and turn hostile after >= 2 Bad Juju sacrifices).
+// follow their own individual self-will (and turn hostile after >= 5 Bad Juju sacrifices).
 // Dark Queen and Death never fight.
 HandleEvent(FinishAttack) 'MomBarbNoAtkDeath' pre {
     army_t atkArmy;
@@ -253,7 +254,7 @@ HandleEvent(FinishAttack) 'MomBarbNoAtkDeath' pre {
             return CONTINUE;
         }
         if (MomDeathSacrifices[deathTargetP] < 8 && GetCurrentRound() >= MomDeathPactBrokenUntil[deathTargetP]) {
-            if (Random(100) < 25) {
+            if (Random(100) < 45) {
                 if (leadU.valid) { ClearOrders(leadU); }
                 return STOP;
             }
@@ -349,7 +350,7 @@ HandleEvent(Battle) 'MomBarbNoBattleDeath' pre {
             return CONTINUE;
         }
         if (MomDeathSacrifices[deathTargetP] < 8 && GetCurrentRound() >= MomDeathPactBrokenUntil[deathTargetP]) {
-            if (Random(100) < 25) {
+            if (Random(100) < 45) {
                 if (leadU.valid) { ClearOrders(leadU); }
                 return STOP;
             }
@@ -358,6 +359,10 @@ HandleEvent(Battle) 'MomBarbNoBattleDeath' pre {
     return CONTINUE;
 }
 
+// Intentional no-op: returning STOP in CaptureCity pre leaves the attacking P0 army
+// standing on the city tile with 0 movement points (ArmyData.cpp:9359-9474) while
+// GEV_KillPop still fires. Pact protection belongs in FinishAttack/Battle pre (above),
+// and runaway P0 city growth is capped in mom_gating.slc (MomHardCityCap / Capture = 6).
 HandleEvent(CaptureCity) 'MomBarbNoCapDeath' pre {
     return CONTINUE;
 }

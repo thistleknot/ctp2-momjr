@@ -1,0 +1,936 @@
+
+template CUSTOMMAP_LABEL_LEFT:CTP2_STANDARD_FONT {
+
+	string	pattern	"uptg20e.tga"
+
+	int 	xpix		17 #10
+
+	int	widthpix	80
+
+	int	heightpix	20
+}
+
+template CUSTOMMAP_LABEL_RIGHT:CTP2_STANDARD_FONT {
+
+	string	pattern	"uptg20e.tga"
+
+	string	xanchor "right"
+
+	int 	xpix		20
+
+	int	widthpix	80
+
+	int	heightpix	20
+}
+
+GAMEPLAY_CHECKBOX_CUSTOMMAP:CTP2_STANDARD_FONT {
+
+	string	image0	"upbt11u0.tga"
+	string	image1	"upbt11u1.tga"
+	string	disabledimage0	"upbt11x0.tga"
+	string	disabledimage1	"upbt11x1.tga"
+
+
+	int	widthpix	230
+	string	imageblttype	"stretch"
+	int	heightpix	24
+}
+
+template CUSTOMMAP_CHECKBOX_SMALL:GAMEPLAY_CHECKBOX_CUSTOMMAP {
+
+	int	widthpix	205
+	int	heightpix	24
+}
+
+CustomMapWindow {
+
+	string	pattern	"uptg20e.tga"
+
+#	int 	xpix		506
+
+#	int 	ypix		130
+
+	string	xanchor		"center"
+
+	string	yanchor		"center"
+
+	int	widthpix	450
+
+	# Kept at stock 336px so the current un-rebuilt ctp2.exe displays the 6 bound
+	# sliders + RandomCustomMap cleanly (and fits 800x600). When custommapscreen.cpp
+	# binds the T25 controls below, switch to a 2-column layout (e.g. widthpix 780,
+	# heightpix 400, stock sliders left-anchored) to stay inside 800x600.
+	int	heightpix	336
+
+	Name:CTP_GREY_TITLE_FONT  {
+
+		string	parent	"c3_PopupTitle"
+
+		string xanchor "center"
+
+		string yanchor "top"
+
+		int widthpct 50
+
+		int heightpix 20
+
+		int	ypix	20
+
+		string	text	"str_ldl_Map"
+#		string	pattern	"error.tga"
+
+	}
+
+	BackButton:CTP2_STANDARD_FONT {
+
+		int	xpix	370
+
+		int	ypix	275
+
+		int	widthpix	40
+
+		int	heightpix	20
+
+		string	text	"str_ldl_BACK"
+	}
+
+	AcceptButton:CTP2_STANDARD_FONT {
+
+		int	xpix	182
+
+		int	ypix	364
+
+		int	widthpix	95
+
+		int	heightpix	57
+
+		string	imagebltflag	"chromakey"
+
+		string	image0		"error.tga"
+
+	}
+
+	CancelButton:CTP2_STANDARD_FONT  {
+
+		int	xpix	443
+
+		int	ypix	364
+
+		int	widthpix	95
+
+		int	heightpix	57
+
+		string	imagebltflag	"chromakey"
+
+		string	image0		"error.tga"
+
+	}
+
+	WetDrySlider {
+
+		string xanchor "center"
+
+		int ypix		40
+
+		int widthpix	250
+
+		int heightpix	40
+
+		int	maxxval		10
+
+		int	maxyval		0
+
+		int	pagexval	1
+
+		int	pageyval	1
+
+		int xval		5
+
+#		string	pattern	"error.tga"
+		string	pattern	"uptg20e.tga"
+
+		string	type	"slider"
+
+		string	orientation	"horizontal"
+
+		bool	rigidthumb	TRUE
+
+		bool	quantizedrag	TRUE
+
+		int		minthumbsize	9
+
+		int	ticks	1
+
+		thumb {
+
+			int	widthpix	9
+
+			int heightpix	40
+
+			string	image0	"upba2513.tga"
+
+			string	imagebltflag	"chromakey"
+
+		}
+
+	}
+
+	Wet:CUSTOMMAP_LABEL_LEFT {
+
+		int ypix	50
+
+		string text	 "str_ldl_Wet"
+	}
+
+	Dry:CUSTOMMAP_LABEL_RIGHT {
+
+		int ypix	50
+
+		string text	 "str_ldl_Dry"
+	}
+
+	WarmColdSlider {
+
+		string xanchor "center"
+
+		int ypix		80
+
+		int widthpix	250
+
+		int heightpix	40
+
+		int	maxxval		10
+
+		int	maxyval		0
+
+		int	pagexval	1
+
+		int	pageyval	1
+
+		int xval		5
+
+		string	pattern	"uptg20e.tga"
+
+		string	type	"slider"
+
+		string	orientation	"horizontal"
+
+		bool	rigidthumb	TRUE
+
+		bool	quantizedrag	TRUE
+
+		int		minthumbsize	9
+
+		int	ticks	1
+
+		thumb {
+
+			int	widthpix	9
+
+			int heightpix	40
+
+			string	image0	"upba2513.tga"
+
+			string	imagebltflag	"chromakey"
+
+		}
+
+	}
+
+	Warm:CUSTOMMAP_LABEL_LEFT {
+
+		int ypix	90
+
+		string text	 "str_ldl_Warm"
+	}
+
+	Cold:CUSTOMMAP_LABEL_RIGHT {
+
+		int ypix	90
+
+		string text	 "str_ldl_Cold"
+	}
+
+	OceanLandSlider {
+
+		string xanchor "center"
+
+		int ypix		120
+
+		int widthpix	250
+
+		int heightpix	40
+
+		int	maxxval		10
+
+		int	maxyval		0
+
+		int	pagexval	1
+
+		int	pageyval	1
+
+		int xval		5
+
+		string	pattern	"uptg20e.tga"
+
+		string	type	"slider"
+
+		string	orientation	"horizontal"
+
+		bool	rigidthumb	TRUE
+
+		bool	quantizedrag	TRUE
+
+		int		minthumbsize	9
+
+		int	ticks	1
+
+		thumb {
+
+			int	widthpix	9
+
+			int heightpix	40
+
+			string	image0	"upba2513.tga"
+
+			string	imagebltflag	"chromakey"
+
+		}
+
+	}
+
+	Ocean:CUSTOMMAP_LABEL_LEFT {
+
+		int ypix	130
+
+		string text	 "str_ldl_Ocean"
+	}
+
+	Land:CUSTOMMAP_LABEL_RIGHT {
+
+		int ypix	130
+
+		string text	 "str_ldl_Land"
+	}
+
+	IslandContinentSlider {
+
+		string xanchor "center"
+
+		int ypix		160
+
+		int widthpix	250
+
+		int heightpix	40
+
+		int	maxxval		10
+
+		int	maxyval		0
+
+		int	pagexval	1
+
+		int	pageyval	1
+
+		int xval		5
+
+		string	pattern	"uptg20e.tga"
+
+		string	type	"slider"
+
+		string	orientation	"horizontal"
+
+		bool	rigidthumb	TRUE
+
+		bool	quantizedrag	TRUE
+
+		int		minthumbsize	9
+
+		int	ticks	1
+
+		thumb {
+
+			int	widthpix	9
+
+			int heightpix	40
+
+			string	image0	"upba2513.tga"
+
+			string	imagebltflag	"chromakey"
+
+		}
+
+	}
+
+	Island:CUSTOMMAP_LABEL_LEFT {
+
+		int ypix	170
+
+		string text	 "str_ldl_Island"
+	}
+
+	Continent:CUSTOMMAP_LABEL_RIGHT {
+
+		int ypix	170
+
+		string text	 "str_ldl_Continent"
+	}
+
+	HomoDiverseSlider {
+
+		string xanchor "center"
+
+		int ypix		200
+
+		int widthpix	250
+
+		int heightpix	40
+
+		int	maxxval		10
+
+		int	maxyval		0
+
+		int	pagexval	1
+
+		int	pageyval	1
+
+		int xval		5
+
+		string	pattern	"uptg20e.tga"
+
+		string	type	"slider"
+
+		string	orientation	"horizontal"
+
+		bool	rigidthumb	TRUE
+
+		bool	quantizedrag	TRUE
+
+		int		minthumbsize	9
+
+		int	ticks	1
+
+		thumb {
+
+			int	widthpix	9
+
+			int heightpix	40
+
+			string	image0	"upba2513.tga"
+
+			string	imagebltflag	"chromakey"
+
+		}
+
+	}
+
+	Homo:CUSTOMMAP_LABEL_LEFT {
+
+		int ypix	210
+
+		string text	 "str_ldl_Homogeneous"
+	}
+
+	Diverse:CUSTOMMAP_LABEL_RIGHT {
+
+		int ypix	210
+
+		string text	 "str_ldl_Diverse"
+	}
+
+	GoodCountSlider {
+
+		string xanchor "center"
+
+		int ypix		240
+
+		int widthpix	250
+
+		int heightpix	40
+
+		int	maxxval		10
+
+		int	maxyval		0
+
+		int	pagexval	1
+
+		int	pageyval	1
+
+		int xval		5
+
+		string	pattern	"uptg20e.tga"
+
+		string	type	"slider"
+
+		string	orientation	"horizontal"
+
+		bool	rigidthumb	TRUE
+
+		bool	quantizedrag	TRUE
+
+		int		minthumbsize	9
+
+		int	ticks	1
+
+		thumb {
+
+			int	widthpix	9
+
+			int heightpix	40
+
+			string	image0	"upba2513.tga"
+
+			string	imagebltflag	"chromakey"
+
+		}
+
+	}
+
+	Poor:CUSTOMMAP_LABEL_LEFT {
+
+		int ypix	250
+
+		string text	 "str_ldl_Few_Goods"
+	}
+
+	Rich:CUSTOMMAP_LABEL_RIGHT {
+
+		int ypix	250
+
+		string text	 "str_ldl_Many_Goods"
+	}
+
+	RandomCustomMap:GAMEPLAY_CHECKBOX_CUSTOMMAP {
+
+		int	xpix		110
+		int	ypix		295
+
+		int	widthpix	230
+
+		stringtable {
+			string	string0	"str_tbl_ldl_RandomCustomMap_Off"
+			string	string1	"str_tbl_ldl_RandomCustomMap_On"
+		}
+	}
+
+	# ------------------------------------------------------------------
+	# T25: DF-style macro-generation sliders & causal layer checkboxes.
+	# Parsed cleanly by ldl.y; ignored by SetupHeirarchyFromRoot until
+	# custommapscreen.cpp + ProfileDB + wldgen.cpp bind them via spNew_*.
+	# Current wldgen.cpp env hooks only: MOM_MAP_ARCHETYPE (0..5, def 5)
+	# and MOM_CHOKEPOINTS (0..10, def 7 -> 0.7f).
+	# ------------------------------------------------------------------
+
+	MapArchetypeSlider {
+
+		string xanchor "center"
+
+		int ypix		340
+
+		int widthpix	250
+
+		int heightpix	40
+
+		int	maxxval		5
+
+		int	maxyval		0
+
+		int	pagexval	1
+
+		int	pageyval	1
+
+		int xval		5
+
+		string	pattern	"uptg20e.tga"
+
+		string	type	"slider"
+
+		string	orientation	"horizontal"
+
+		bool	rigidthumb	TRUE
+
+		bool	quantizedrag	TRUE
+
+		int		minthumbsize	9
+
+		int	ticks	1
+
+		thumb {
+
+			int	widthpix	9
+
+			int heightpix	40
+
+			string	image0	"upba2513.tga"
+
+			string	imagebltflag	"chromakey"
+
+		}
+
+	}
+
+	MapArchetypeMin:CUSTOMMAP_LABEL_LEFT {
+
+		int ypix	350
+
+		string text	 "str_ldl_Archetype_Classic"
+	}
+
+	MapArchetypeMax:CUSTOMMAP_LABEL_RIGHT {
+
+		int ypix	350
+
+		string text	 "str_ldl_Archetype_Fictional"
+	}
+
+	MapArchetypeStrings {
+		string	string0	"str_tbl_ldl_MapArchetype_0"
+		string	string1	"str_tbl_ldl_MapArchetype_1"
+		string	string2	"str_tbl_ldl_MapArchetype_2"
+		string	string3	"str_tbl_ldl_MapArchetype_3"
+		string	string4	"str_tbl_ldl_MapArchetype_4"
+		string	string5	"str_tbl_ldl_MapArchetype_5"
+	}
+
+	OceanEdgeSlider {
+
+		string xanchor "center"
+
+		int ypix		380
+
+		int widthpix	250
+
+		int heightpix	40
+
+		int	maxxval		100
+
+		int	maxyval		0
+
+		int	pagexval	5
+
+		int	pageyval	1
+
+		int xval		75
+
+		string	pattern	"uptg20e.tga"
+
+		string	type	"slider"
+
+		string	orientation	"horizontal"
+
+		bool	rigidthumb	TRUE
+
+		bool	quantizedrag	TRUE
+
+		int		minthumbsize	9
+
+		int	ticks	5
+
+		thumb {
+
+			int	widthpix	9
+
+			int heightpix	40
+
+			string	image0	"upba2513.tga"
+
+			string	imagebltflag	"chromakey"
+
+		}
+
+	}
+
+	OceanEdgeMin:CUSTOMMAP_LABEL_LEFT {
+
+		int ypix	390
+
+		string text	 "str_ldl_OceanEdge_Low"
+	}
+
+	OceanEdgeMax:CUSTOMMAP_LABEL_RIGHT {
+
+		int ypix	390
+
+		string text	 "str_ldl_OceanEdge_High"
+	}
+
+	InlandSeasSlider {
+
+		string xanchor "center"
+
+		int ypix		420
+
+		int widthpix	250
+
+		int heightpix	40
+
+		int	maxxval		3
+
+		int	maxyval		0
+
+		int	pagexval	1
+
+		int	pageyval	1
+
+		int xval		2
+
+		string	pattern	"uptg20e.tga"
+
+		string	type	"slider"
+
+		string	orientation	"horizontal"
+
+		bool	rigidthumb	TRUE
+
+		bool	quantizedrag	TRUE
+
+		int		minthumbsize	9
+
+		int	ticks	1
+
+		thumb {
+
+			int	widthpix	9
+
+			int heightpix	40
+
+			string	image0	"upba2513.tga"
+
+			string	imagebltflag	"chromakey"
+
+		}
+
+	}
+
+	InlandSeasMin:CUSTOMMAP_LABEL_LEFT {
+
+		int ypix	430
+
+		string text	 "str_ldl_InlandSeas_Low"
+	}
+
+	InlandSeasMax:CUSTOMMAP_LABEL_RIGHT {
+
+		int ypix	430
+
+		string text	 "str_ldl_InlandSeas_High"
+	}
+
+	ArchipelagosSlider {
+
+		string xanchor "center"
+
+		int ypix		460
+
+		int widthpix	250
+
+		int heightpix	40
+
+		int	maxxval		10
+
+		int	maxyval		0
+
+		int	pagexval	1
+
+		int	pageyval	1
+
+		int xval		5
+
+		string	pattern	"uptg20e.tga"
+
+		string	type	"slider"
+
+		string	orientation	"horizontal"
+
+		bool	rigidthumb	TRUE
+
+		bool	quantizedrag	TRUE
+
+		int		minthumbsize	9
+
+		int	ticks	1
+
+		thumb {
+
+			int	widthpix	9
+
+			int heightpix	40
+
+			string	image0	"upba2513.tga"
+
+			string	imagebltflag	"chromakey"
+
+		}
+
+	}
+
+	ArchipelagosMin:CUSTOMMAP_LABEL_LEFT {
+
+		int ypix	470
+
+		string text	 "str_ldl_Archipelagos_Low"
+	}
+
+	ArchipelagosMax:CUSTOMMAP_LABEL_RIGHT {
+
+		int ypix	470
+
+		string text	 "str_ldl_Archipelagos_High"
+	}
+
+	ChokepointsSlider {
+
+		string xanchor "center"
+
+		int ypix		500
+
+		int widthpix	250
+
+		int heightpix	40
+
+		int	maxxval		10
+
+		int	maxyval		0
+
+		int	pagexval	1
+
+		int	pageyval	1
+
+		int xval		7
+
+		string	pattern	"uptg20e.tga"
+
+		string	type	"slider"
+
+		string	orientation	"horizontal"
+
+		bool	rigidthumb	TRUE
+
+		bool	quantizedrag	TRUE
+
+		int		minthumbsize	9
+
+		int	ticks	1
+
+		thumb {
+
+			int	widthpix	9
+
+			int heightpix	40
+
+			string	image0	"upba2513.tga"
+
+			string	imagebltflag	"chromakey"
+
+		}
+
+	}
+
+	ChokepointsMin:CUSTOMMAP_LABEL_LEFT {
+
+		int ypix	510
+
+		string text	 "str_ldl_Chokepoints_Low"
+	}
+
+	ChokepointsMax:CUSTOMMAP_LABEL_RIGHT {
+
+		int ypix	510
+
+		string text	 "str_ldl_Chokepoints_High"
+	}
+
+	CausalTectonics:CUSTOMMAP_CHECKBOX_SMALL {
+
+		int	xpix		17
+		int	ypix		548
+
+		stringtable {
+			string	string0	"str_tbl_ldl_CausalTectonics_Off"
+			string	string1	"str_tbl_ldl_CausalTectonics_On"
+		}
+	}
+
+	CausalChokepoints:CUSTOMMAP_CHECKBOX_SMALL {
+
+		int	xpix		228
+		int	ypix		548
+
+		stringtable {
+			string	string0	"str_tbl_ldl_CausalChokepoints_Off"
+			string	string1	"str_tbl_ldl_CausalChokepoints_On"
+		}
+	}
+
+	CausalClimate:CUSTOMMAP_CHECKBOX_SMALL {
+
+		int	xpix		17
+		int	ypix		576
+
+		stringtable {
+			string	string0	"str_tbl_ldl_CausalClimate_Off"
+			string	string1	"str_tbl_ldl_CausalClimate_On"
+		}
+	}
+
+	CausalRivers:CUSTOMMAP_CHECKBOX_SMALL {
+
+		int	xpix		228
+		int	ypix		576
+
+		stringtable {
+			string	string0	"str_tbl_ldl_CausalRivers_Off"
+			string	string1	"str_tbl_ldl_CausalRivers_On"
+		}
+	}
+
+	CausalFairStarts:CUSTOMMAP_CHECKBOX_SMALL {
+
+		int	xpix		17
+		int	ypix		604
+
+		stringtable {
+			string	string0	"str_tbl_ldl_CausalFairStarts_Off"
+			string	string1	"str_tbl_ldl_CausalFairStarts_On"
+		}
+	}
+
+	CausalAdmixture:CUSTOMMAP_CHECKBOX_SMALL {
+
+		int	xpix		228
+		int	ypix		604
+
+		stringtable {
+			string	string0	"str_tbl_ldl_CausalAdmixture_Off"
+			string	string1	"str_tbl_ldl_CausalAdmixture_On"
+		}
+	}
+
+	CausalLandmarks:CUSTOMMAP_CHECKBOX_SMALL {
+
+		int	xpix		17
+		int	ypix		632
+
+		stringtable {
+			string	string0	"str_tbl_ldl_CausalLandmarks_Off"
+			string	string1	"str_tbl_ldl_CausalLandmarks_On"
+		}
+	}
+
+	MomStartMode:CUSTOMMAP_CHECKBOX_SMALL {
+
+		int	xpix		228
+		int	ypix		632
+
+		stringtable {
+			string	string0	"str_tbl_ldl_MomStartMode_Off"
+			string	string1	"str_tbl_ldl_MomStartMode_On"
+		}
+	}
+
+	CloseButtonStrings {
+		string	string0	"str_ldl_CLOSE"
+		string	string1	"str_ldl_LAUNCH"
+	}
+}
+
+$
