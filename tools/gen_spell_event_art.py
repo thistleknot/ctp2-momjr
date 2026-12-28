@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Checkpointed ComfyUI generator for MoM random-event & spell card artwork (160x120 RGB555 TGA).
+"""Checkpointed ComfyUI generator for MoM card artwork (RGB555 TGA: 160x120 spells, 80x60 events, 72x54 spellbook hubs).
 
 Uses the golden Klein workflow (klein_flux3_mom_blend.api.json) on 192.168.3.17:8188
 under gpu_schedule.py single-flight p5200 burst lease.
@@ -106,15 +106,16 @@ def export_style_anchor_png(dest: Path) -> Path:
     return dest
 
 
-def save_rgb555_tga(src_png: Path, dest_tga: Path) -> None:
-    im = Image.open(src_png).convert("RGB").resize((160, 120), Image.LANCZOS)
+def save_rgb555_tga(src_png: Path, dest_tga: Path, size: tuple[int, int] = (160, 120)) -> None:
+    w, h = size
+    im = Image.open(src_png).convert("RGB").resize((w, h), Image.LANCZOS)
     im_bot = im.transpose(Image.FLIP_TOP_BOTTOM)
-    header = struct.pack("<BBBHHBHHHHBB", 0, 0, 2, 0, 0, 0, 0, 0, 160, 120, 16, 0)
+    header = struct.pack("<BBBHHBHHHHBB", 0, 0, 2, 0, 0, 0, 0, 0, w, h, 16, 0)
     data = bytearray(header)
     for r, g, b in im_bot.getdata():
         v = ((r * 31 // 255) << 10) | ((g * 31 // 255) << 5) | (b * 31 // 255)
         data += struct.pack("<H", v & 0x7FFF)
-    assert len(data) == 38418
+    assert len(data) == 18 + w * h * 2
     dest_tga.write_bytes(data)
 
 
@@ -331,7 +332,13 @@ def main() -> None:
             seed = 1000 + (sum(ord(c) for c in tga) % 90000)
             use_anchor = None if args.no_anchor else (anchor_remote if sphere == "Event" else None)
             elapsed = run_one(use_anchor, wf_template, tga, prompt, seed, tmp_png)
-            save_rgb555_tga(tmp_png, PIC_DIR / tga)
+            if tga.startswith("MOM_SLIC_HUB_") or sphere == "Hub":
+                tga_size = (72, 54)
+            elif sphere == "Event":
+                tga_size = (80, 60)
+            else:
+                tga_size = (160, 120)
+            save_rgb555_tga(tmp_png, PIC_DIR / tga, size=tga_size)
             wired_map[key] = tga
             done_times.append(elapsed)
             avg = sum(done_times) / len(done_times)
