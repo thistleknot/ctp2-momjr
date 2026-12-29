@@ -33,7 +33,21 @@ import uiwalk  # noqa: E402
 
 LOG_DIR = INSTALL_ROOT / 'ctp2_program' / 'ctp' / 'logs'
 LOG_FILE = LOG_DIR / 'civ3log000.txt'
-STALE_S = 90
+SNAP_CHECKPOINTS = (25, 50, 75, 80, 100, 150, 200, 400, 800)
+MIN_STALL_S = 180.0
+_DEFEAT_GLYPH_ROWS = (
+    '########.....#########.##########.#########.......##.....###########',
+    '..##....##.....#.....#...##.........#.....#.......##.....#...##....#',
+    '..##.....##....#.....#...##........##.....#......#.#.........##....#',
+    '..##......#....#...#.....##...#....##...#..........##........##.....',
+    '..##......##...#...#.....##..##....##...#.......#..##........##.....',
+    '..##......#....##.##.....##..##....###.##.......#...#........##.....',
+    '..##......#....#...#.....##...#....##...#......##..###.......##.....',
+    '..##......#....#.........##........##..........#....##.......##.....',
+    '..##.....##....#.........##........##......#..#......#.......##.....',
+    '..##....##.....#.........##........##.....##..#......##......##.....',
+    '.###.###.....#########.#####......#########.###.....####....#####...',
+)
 
 
 def _log_files():
@@ -103,6 +117,13 @@ def _patch_userprofile(civ_idx: int | None) -> str | None:
         'NumPlayers': '6',
         'Difficulty': '2',
         'DebugSlicEvents': 'Yes',
+        'EndTurnWithEmptyBuildQueues': 'Yes',
+        'AutoOpenCityWindow': 'No',
+        'ShowZoomedCombat': 'No',
+        'ZoomedCombatAlways': 'No',
+        'EnemyMoves': 'No',
+        'AutoCenter': 'No',
+        'AutoSave': 'No',
     }
     if civ_idx is not None:
         updates['CivIndex'] = str(civ_idx)
@@ -247,6 +268,109 @@ def _p1_eliminated_from_snap(snap_path: Path | None) -> bool:
                 return True
     except (OSError, ValueError, TypeError):
         return False
+    return False
+
+
+def _summarize_snap_cities(
+    snap_path: Path | None,
+    checkpoints: tuple[int, ...] = SNAP_CHECKPOINTS,
+) -> tuple[dict[str, int], dict[str, int], dict[str, dict[str, int]]]:
+    """Summarize end, peak, and checkpoint city counts per player from MOM_SNAP JSONL."""
+    if snap_path is None or not snap_path.exists():
+        return {}, {}, {}
+    by_turn: dict[int, dict[int, int]] = defaultdict(dict)
+    try:
+        for ln in snap_path.read_text(encoding='utf-8', errors='replace').splitlines():
+            if not ln.startswith('{'):
+                continue
+            try:
+                obj = json.loads(ln)
+            except ValueError:
+                continue
+            if not isinstance(obj, dict):
+                continue
+            raw_t = obj.get('t')
+            raw_p = obj.get('p')
+            if raw_t is None or raw_p is None:
+                continue
+            try:
+                t_val = int(raw_t)
+                p_val = int(raw_p)
+                c_val = int(obj.get('cities') or 0)
+            except (ValueError, TypeError):
+                continue
+            if t_val >= 0 and p_val >= 0:
+                by_turn[t_val][p_val] = c_val
+    except OSError:
+        return {}, {}, {}
+    if not by_turn:
+        return {}, {}, {}
+
+    peak_by_player: dict[int, int] = {}
+    end_by_player: dict[int, tuple[int, int]] = {}
+    for t_val in sorted(by_turn):
+        for p_val, c_val in by_turn[t_val].items():
+            if p_val not in peak_by_player or c_val > peak_by_player[p_val]:
+                peak_by_player[p_val] = c_val
+            end_by_player[p_val] = (t_val, c_val)
+
+    end_city_counts = {str(p): end_by_player[p][1] for p in sorted(end_by_player)}
+    peak_city_counts = {str(p): peak_by_player[p] for p in sorted(peak_by_player)}
+    city_snapshots: dict[str, dict[str, int]] = {}
+    for cp in checkpoints:
+        cand = [t for t in by_turn if cp - 3 <= t <= cp]
+        if cand:
+            snap_t = max(cand)
+            city_snapshots[str(cp)] = {str(p): c for p, c in sorted(by_turn[snap_t].items())}
+    return end_city_counts, peak_city_counts, city_snapshots
+
+
+def _is_defeat_screen(frame, *, bgr: bool = False) -> bool:
+    """Return True when a captured frame shows the centered VictoryWindow DEFEAT panel."""
+    if frame is None or getattr(frame, 'ndim', 0) != 3 or frame.shape[2] < 3:
+        return False
+    import numpy as np
+
+    rgb = frame[:, :, [2, 1, 0]] if bgr else frame[:, :, :3]
+    h, w = rgb.shape[:2]
+    if h < 380 or w < 560:
+        return False
+    cx, cy = w // 2, h // 2
+    pbox = rgb[max(0, cy - 100):min(h, cy + 120), max(0, cx - 180):min(w, cx + 180)]
+    r = pbox[:, :, 0].astype(np.int16)
+    g = pbox[:, :, 1].astype(np.int16)
+    b = pbox[:, :, 2].astype(np.int16)
+    parch = float(np.mean((r > 180) & (g > 165) & (b > 135) & ((r - b) >= 15) & ((r - b) <= 65)))
+    if parch < 0.50:
+        return False
+
+    gh = len(_DEFEAT_GLYPH_ROWS)
+    gw = len(_DEFEAT_GLYPH_ROWS[0])
+    glyph = np.array([[ch == '#' for ch in row] for row in _DEFEAT_GLYPH_ROWS], dtype=bool)
+    y0 = max(0, cy - 220)
+    y1 = min(h, cy - 120 + gh)
+    x0 = max(0, cx - gw // 2 - 4)
+    x1 = min(w, cx + gw // 2 + 4)
+    if (y1 - y0) < gh or (x1 - x0) < gw:
+        return False
+
+    band = rgb[y0:y1, x0:x1]
+    lum = band.mean(axis=2)
+    sat = band.max(axis=2).astype(np.int16) - band.min(axis=2).astype(np.int16)
+    dark = lum < 130
+    marble = (lum > 140) & (sat < 25)
+    for ry in range(y1 - y0 - gh + 1):
+        marble_frac = float(np.mean(marble[ry:ry + gh, :]))
+        if marble_frac < 0.55:
+            continue
+        for rx in range(x1 - x0 - gw + 1):
+            win = dark[ry:ry + gh, rx:rx + gw]
+            inter = int(np.count_nonzero(win & glyph))
+            if inter == 0:
+                continue
+            union = int(np.count_nonzero(win | glyph))
+            if (inter / union) >= 0.75:
+                return True
     return False
 
 
@@ -434,31 +558,44 @@ def main():
             'press:SciAdvanceScreen.Background.CancelButton',
             'press:BattleViewWindow.ExitButton',
             'press:ModalWindow.ModalResponseButton',
+            'press:DipWizard.ViewButtons.RejectButton',
             'press:BuildEditorWindow.NormalModeButtons.CloseButton',
             'press:OptionsWindow.CloseButton',
             'response:Close',
             'response:X',
         )
+        stall_limit = max(MIN_STALL_S, float(args.snap_interval) * 12.0)
         start = time.time()
         last_turn_time = start
+        last_sweep_t = start
+        last_enter_t = start
+        last_defeat_check_t = start
         last_size = _total_log_size()
         last_snap_size = -1
         turns_seen = 0
         sweep_idx = 0
         tail_scanner = _LogTailScanner()
         while time.time() - start < max_wait_s:
+            now = time.time()
             if game.proc.poll() is not None:
                 print(f'EXIT_EARLY rc={game.proc.returncode}')
                 exited_early = True
                 break
-            if time.time() - last_turn_time > 3.0:
+            if now - last_turn_time > 3.0 and now - last_sweep_t >= 1.0:
                 uiwalk.inject_trigger(hwnd, modal_sweep[sweep_idx % len(modal_sweep)])
                 sweep_idx += 1
-                time.sleep(0.08)
-            if time.time() - last_turn_time > 8.0:
+                last_sweep_t = now
+            if now - last_turn_time > 8.0 and now - last_enter_t >= 5.0:
                 inp.hotkey(['enter'])
+                last_enter_t = now
+            if civ and now - last_turn_time > 30.0 and now - last_defeat_check_t >= 15.0:
+                last_defeat_check_t = now
+                if _is_defeat_screen(game.screenshot(), bgr=True):
+                    p1_defeated = True
+                    print(f'P1_DEFEATED_STOP (defeat-ui) at turn {turns_seen}/{rnd_count} in {now-start:.1f}s')
+                    break
             uiwalk.inject_trigger(hwnd, 'press:ControlPanelWindow.ControlPanel.TurnButton')
-            time.sleep(0.08 if args.headless else 0.40)
+            time.sleep(0.25 if args.headless else 0.40)
             cur_size = _total_log_size()
             if cur_size != last_size:
                 last_size = cur_size
@@ -497,8 +634,11 @@ def main():
                     if turns_seen >= rnd_count:
                         print(f'TARGET_TURNS_REACHED (snap) {turns_seen}/{rnd_count} in {time.time()-start:.1f}s')
                         break
-            if time.time() - last_turn_time > STALE_S:
-                print(f'TURN_STALL_STOP after {time.time()-start:.1f}s (size={last_size}, turns={turns_seen})')
+            if time.time() - last_turn_time > stall_limit:
+                print(
+                    f'TURN_STALL_STOP after {time.time()-start:.1f}s '
+                    f'(limit={stall_limit:.0f}s, size={last_size}, turns={turns_seen})'
+                )
                 stalled = True
                 break
         if game.proc is not None and game.proc.poll() is None:
@@ -581,18 +721,25 @@ def main():
                     turn_events += 1
 
     city_snapshots = {}
-    for cp in (25, 50, 75, 80, 100, 150, 200):
-        cand = [t for t in cities_by_turn if cp - 3 <= t <= cp]
-        if cand:
-            snap_t = max(cand)
-            city_snapshots[str(cp)] = {str(p): len(cset) for p, cset in sorted(cities_by_turn[snap_t].items())}
+    end_city_counts = {}
+    peak_city_counts = {}
+    if log_bytes == 0 and snap_path.exists():
+        end_city_counts, peak_city_counts, city_snapshots = _summarize_snap_cities(snap_path)
+    else:
+        for cp in SNAP_CHECKPOINTS:
+            cand = [t for t in cities_by_turn if cp - 3 <= t <= cp]
+            if cand:
+                snap_t = max(cand)
+                city_snapshots[str(cp)] = {str(p): len(cset) for p, cset in sorted(cities_by_turn[snap_t].items())}
 
-    if cities_by_turn:
-        last_turn = max(cities_by_turn.keys())
-        for t, pmap in cities_by_turn.items():
-            if t >= max(1, last_turn - 5):
-                for p, cset in pmap.items():
-                    end_turn_cities[p].update(cset)
+        if cities_by_turn:
+            last_turn = max(cities_by_turn.keys())
+            for t, pmap in cities_by_turn.items():
+                if t >= max(1, last_turn - 5):
+                    for p, cset in pmap.items():
+                        end_turn_cities[p].update(cset)
+        end_city_counts = {str(p): len(end_turn_cities[p]) for p in sorted(end_turn_cities)}
+        peak_city_counts = {str(p): len(player_cities[p]) for p in sorted(player_cities)}
 
     if civ and (saw_p1_defeat or _p1_eliminated_from_snap(snap_path)):
         p1_defeated = True
@@ -612,7 +759,7 @@ def main():
     ]
 
     turns_advanced = max(max(0, begin_turn_total - 1), _max_turn_from_snap(snap_path))
-    if not log_files and snap_path.exists():
+    if log_bytes == 0 and snap_path.exists():
         plane_goods_ok = True  # Final-SDL emits no civ3log; PlaneGoods verified in Logging-SDL probe.
     print(f'LOG_BYTES={log_bytes} TURNS_ADVANCED={turns_advanced} BEGIN_TURN_CITY_LINES={turn_events} MAGIC_SLIC_EVENTS={magic_events}')
     print(f'CRASHED={crashed} SLIC_ERRORS={len(slic_errs)} PLANE_GOODS_OK={plane_goods_ok} DEAD_MARKERS={any_dead_markers}')
@@ -628,8 +775,12 @@ def main():
         for a, cnt in unexpected_asserts[:10]:
             print(f'  [{cnt}x] {a}')
     print('PLAYER_CITIES_OBSERVED:')
-    for p in sorted(player_cities):
-        print(f'  Player {p}: {len(player_cities[p])} cities -> {sorted(player_cities[p])}')
+    if log_bytes == 0 and peak_city_counts:
+        for p_str in sorted(peak_city_counts, key=int):
+            print(f'  Player {p_str}: end={end_city_counts.get(p_str, 0)} peak={peak_city_counts[p_str]} cities (snap)')
+    else:
+        for p in sorted(player_cities):
+            print(f'  Player {p}: {len(player_cities[p])} cities -> {sorted(player_cities[p])}')
     print('UNIT_BUILDS_TOP15:')
     for uname, cnt in unit_builds.most_common(15):
         print(f'  {uname}: {cnt}')
@@ -644,7 +795,13 @@ def main():
             diff_px = int(np.count_nonzero(np.any(a != b, axis=2)))
     print(f'VISUAL_DIFF_PX={diff_px}')
 
-    missing_players = [p for p in range(1, 6) if not player_cities[p]] if civ else []
+    if civ:
+        if log_bytes == 0:
+            missing_players = [p for p in range(1, 6) if peak_city_counts.get(str(p), 0) <= 0]
+        else:
+            missing_players = [p for p in range(1, 6) if not player_cities.get(p)]
+    else:
+        missing_players = []
     turns_ok = turns_advanced >= rnd_count
     passed = not (
         slic_errs
@@ -688,6 +845,8 @@ def main():
         'player_cities': {str(p): sorted(player_cities[p]) for p in sorted(player_cities)},
         'player_city_turns': {str(p): player_city_turns[p] for p in sorted(player_city_turns)},
         'end_cities': {str(p): sorted(end_turn_cities[p]) for p in sorted(end_turn_cities)},
+        'end_city_counts': end_city_counts,
+        'peak_city_counts': peak_city_counts,
         'city_snapshots': city_snapshots,
         'unit_builds': unit_builds.most_common(30),
         'passed': passed,

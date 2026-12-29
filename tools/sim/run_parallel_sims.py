@@ -112,6 +112,13 @@ def _stats(vals: list[float]) -> dict:
     }
 
 
+def _city_count(r: dict, count_key: str, list_key: str, p_str: str) -> int:
+    counts = r.get(count_key)
+    if isinstance(counts, dict) and p_str in counts and counts[p_str] is not None:
+        return int(counts[p_str])
+    return len(r.get(list_key, {}).get(p_str, []))
+
+
 def aggregate_balance_summary(out_dir: Path, civs: list[str], use_run_ids: bool) -> dict:
     records = []
     if use_run_ids:
@@ -139,7 +146,7 @@ def aggregate_balance_summary(out_dir: Path, civs: list[str], use_run_ids: bool)
         turns_list = [int(r.get('turns_advanced', 0)) for r in cr]
         emp_cities = {}
         for p_idx in ('1', '2', '3', '4', '5'):
-            counts = [len(r.get('end_cities', {}).get(p_idx, [])) for r in cr]
+            counts = [_city_count(r, 'end_city_counts', 'end_cities', p_idx) for r in cr]
             emp_cities[f'P{p_idx}'] = _stats(counts)
 
         pg_ratios = {}
@@ -172,9 +179,11 @@ def aggregate_balance_summary(out_dir: Path, civs: list[str], use_run_ids: bool)
         }
 
     # Cross-run AI sphere balance (mapping slot P2..P5 to actual sphere, excluding idle P1 human slot)
+    checkpoints = (100, 200, 400, 800)
     ai_sphere_balance = {}
     for sphere in CIVS:
-        end_counts, peak_counts, t100_counts, t200_counts = [], [], [], []
+        end_counts, peak_counts = [], []
+        cp_counts = {cp: [] for cp in checkpoints}
         for r in records:
             rciv = r.get('civ')
             if rciv not in CIVS:
@@ -182,13 +191,13 @@ def aggregate_balance_summary(out_dir: Path, civs: list[str], use_run_ids: bool)
             ai_slots = [c for c in AI_SLOT_ORDER if c != rciv]
             if sphere in ai_slots:
                 ps = str(ai_slots.index(sphere) + 2)
-                end_counts.append(len(r.get('end_cities', {}).get(ps, [])))
-                peak_counts.append(len(r.get('player_cities', {}).get(ps, [])))
+                end_counts.append(_city_count(r, 'end_city_counts', 'end_cities', ps))
+                peak_counts.append(_city_count(r, 'peak_city_counts', 'player_cities', ps))
                 snaps = r.get('city_snapshots', {})
-                if '100' in snaps:
-                    t100_counts.append(int(snaps['100'].get(ps, 0)))
-                if '200' in snaps:
-                    t200_counts.append(int(snaps['200'].get(ps, 0)))
+                for cp in checkpoints:
+                    cp_key = str(cp)
+                    if cp_key in snaps:
+                        cp_counts[cp].append(int(snaps[cp_key].get(ps, 0)))
         if end_counts:
             survived = sum(1 for c in end_counts if c > 0)
             entry = {
@@ -198,10 +207,9 @@ def aggregate_balance_summary(out_dir: Path, civs: list[str], use_run_ids: bool)
                 'end_cities': _stats(end_counts),
                 'peak_cities': _stats(peak_counts),
             }
-            if t100_counts:
-                entry['t100_cities'] = _stats(t100_counts)
-            if t200_counts:
-                entry['t200_cities'] = _stats(t200_counts)
+            for cp in checkpoints:
+                if cp_counts[cp]:
+                    entry[f't{cp}_cities'] = _stats(cp_counts[cp])
             ai_sphere_balance[sphere] = entry
 
     summary = {
@@ -253,12 +261,11 @@ def aggregate_balance_summary(out_dir: Path, civs: list[str], use_run_ids: bool)
             ec = b['end_cities']
             pk = b['peak_cities']
             extra = ''
-            if 't100_cities' in b:
-                t1 = b['t100_cities']
-                extra += f' t100={t1["mean"]:.2f}({t1["min"]}-{t1["max"]})'
-            if 't200_cities' in b:
-                t2 = b['t200_cities']
-                extra += f' t200={t2["mean"]:.2f}({t2["min"]}-{t2["max"]})'
+            for cp in checkpoints:
+                ck = f't{cp}_cities'
+                if ck in b:
+                    st = b[ck]
+                    extra += f' t{cp}={st["mean"]:.2f}({st["min"]}-{st["max"]})'
             print(
                 f'  {sphere:8s} games={b["ai_games"]} surv={b["survived"]}/{b["ai_games"]} wiped={b["wiped"]} '
                 f'end={ec["mean"]:.2f}({ec["min"]}-{ec["max"]}) peak={pk["mean"]:.2f}({pk["min"]}-{pk["max"]}){extra}'
@@ -418,9 +425,18 @@ def main() -> int:
                     ckpt_data = None
             active.remove(item)
 
-            if ok:
-                sec_per_turn_s.append(dt / max(1, target_t))
-            else:
+            turns_adv = int((ckpt_data or {}).get('turns_advanced', 0) or 0)
+            completed_run = bool(
+                ckpt_data
+                and not ckpt_data.get('crashed')
+                and not ckpt_data.get('stalled')
+                and not ckpt_data.get('exited_early')
+                and turns_adv > 0
+                and (ok or turns_adv >= target_t or (bool(ckpt_data.get('p1_defeated')) and turns_adv >= min(10, target_t)))
+            )
+            if completed_run:
+                sec_per_turn_s.append(dt / max(1, turns_adv))
+            if not ok:
                 is_transient = (
                     ckpt_data is None
                     or (

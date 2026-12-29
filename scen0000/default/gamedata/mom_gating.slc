@@ -437,7 +437,7 @@ int_f mod_CanCityBuildWonder(city_t theCity, int_t theWonder)
 }
 
 // Hard founding city caps per civ (govern.txt TooManyCitiesThreshold is only a happiness penalty).
-// P0 Barbarians are capped at 6 (prevents runaway capture/tech-theft snowball); Death at 8;
+// P0 Barbarians are capped at 6 (prevents runaway capture/tech-theft snowball); Death at 10;
 // other player civs at 13.
 HandleEvent(CreateCity) 'MomHardCityCap' pre {
     int_t p;
@@ -451,7 +451,7 @@ HandleEvent(CreateCity) 'MomHardCityCap' pre {
     if (p == 0) {
         cityCap = 6;
     } elseif (MomSphere[p] == 4) {
-        cityCap = 8;
+        cityCap = 10;
     }
     savedP = player[0];
     player[0] = p;
@@ -485,7 +485,7 @@ HandleEvent(CaptureCity) 'MomHardCityCapCapture' post {
     if (p == 0) {
         cityCap = 6;
     } elseif (MomSphere[p] == 4) {
-        cityCap = 8;
+        cityCap = 10;
     }
     curCities = player[0].cities;
     if (curCities > cityCap) {

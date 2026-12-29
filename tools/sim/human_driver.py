@@ -319,11 +319,16 @@ class HumanDriver:
         time.sleep(0.06)
         return True
 
-    def _disperse_stack(self, units: int = 8) -> bool:
-        """Move/explore up to 4 units off a crowded tile using 'n', digits 1-9, and 'i'."""
+    def _disperse_stack(self, units: int = 8, cities: int = 1, p0_u: int = 0) -> bool:
+        """Move/explore surplus units off a crowded tile, keeping a 4-unit capital garrison."""
         if self.inp is None or units < 1:
             return False
-        steps = min(4, units)
+        if cities == 1:
+            if p0_u > 0 or units <= 4:
+                return False
+            steps = min(2, units - 4)
+        else:
+            steps = min(4, units)
         for idx in range(steps):
             self.inp.hotkey(["n"])
             time.sleep(0.05)
@@ -399,6 +404,7 @@ class HumanDriver:
         units: int = 1,
         mana: int = 0,
         city_index: int = 0,
+        p0_u: int = 0,
     ) -> dict[str, Callable[[], bool | None]]:
         return {
             "queue_defender": lambda: self._queue_unit(0, cities, city_index),
@@ -406,7 +412,7 @@ class HumanDriver:
             "queue_settler": lambda: self._queue_settler(cities, city_index),
             "settle_city": lambda: self._settle_city(units, cities),
             "auto_explore": lambda: self._auto_explore(units),
-            "disperse_stack": lambda: self._disperse_stack(units),
+            "disperse_stack": lambda: self._disperse_stack(units, cities, p0_u),
             "rush_buy": lambda: self._rush_buy(cities, city_index),
             "cast_magic_menu": lambda: self._cast_magic_menu(mana, cities, units),
             "fortify_guard": self._fortify_and_guard,
@@ -556,7 +562,7 @@ class HumanDriver:
             "fortify_guard": (fortify_score, f"{self.telos} ratio={threat_ratio:.1f}"),
             "end_turn": (w["end_turn_bias"], f"{self.telos} throughput"),
         }
-        executors = self._action_executors(c, u, mana, city_idx)
+        executors = self._action_executors(c, u, mana, city_idx, p0_u)
         legal_names = legal_action_names(p1 if p1 else {"cities": c, "units": u, "gold": gold, "mana": mana})
         actions = [
             Action(name, scores_and_reasons[name][0], scores_and_reasons[name][1], executors[name])
@@ -589,6 +595,7 @@ class HumanDriver:
         assert self.sensenova_client is not None
         decision = self.sensenova_client(bundle)
         p1 = bundle["p1"]
+        p0_u = _as_int(bundle.get("p0", {}), "units", 0)
         legal = sensenova_ctp2_bridge.legal_actions_for_p1(p1)
         chosen_name = decision["action"]
         if chosen_name not in legal:
@@ -597,7 +604,7 @@ class HumanDriver:
         cities = _as_int(p1, "cities", 0)
         units = _as_int(p1, "units", 0)
         mana = _as_int(p1, "mana", 0)
-        executors = self._action_executors(cities, units, mana, self._city_index_for_turn(turn, cities))
+        executors = self._action_executors(cities, units, mana, self._city_index_for_turn(turn, cities), p0_u)
         dispatched = True
         if chosen_name != "end_turn":
             res = executors[chosen_name]()
