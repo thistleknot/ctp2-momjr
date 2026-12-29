@@ -485,11 +485,19 @@ alertbox 'MagicMenu' {
 				elseif (MomSphereRung[g.player] >= 2) { Message(g.player, 'MomSummonPick_nature_2'); }
 				else { Message(g.player, 'MomSummonPick_nature_1'); }
 			} elseif (MomSphere[g.player] == 3) {
-				if (MomSphereRung[g.player] >= 5) { Message(g.player, 'MomSummonPick_sorcery_5'); }
-				elseif (MomSphereRung[g.player] >= 4) { Message(g.player, 'MomSummonPick_sorcery_4'); }
-				elseif (MomSphereRung[g.player] >= 3) { Message(g.player, 'MomSummonPick_sorcery_3'); }
-				elseif (MomSphereRung[g.player] >= 2) { Message(g.player, 'MomSummonPick_sorcery_2'); }
-				else { Message(g.player, 'MomSummonPick_sorcery_1'); }
+				if (GetPlayerAge(g.player) < 3) {
+					if (MomSphereRung[g.player] >= 5) { Message(g.player, 'MomSummonPick_sorcery_e5'); }
+					elseif (MomSphereRung[g.player] >= 4) { Message(g.player, 'MomSummonPick_sorcery_e4'); }
+					elseif (MomSphereRung[g.player] >= 3) { Message(g.player, 'MomSummonPick_sorcery_e3'); }
+					elseif (MomSphereRung[g.player] >= 2) { Message(g.player, 'MomSummonPick_sorcery_e2'); }
+					else { Message(g.player, 'MomSummonPick_sorcery_e1'); }
+				} else {
+					if (MomSphereRung[g.player] >= 5) { Message(g.player, 'MomSummonPick_sorcery_5'); }
+					elseif (MomSphereRung[g.player] >= 4) { Message(g.player, 'MomSummonPick_sorcery_4'); }
+					elseif (MomSphereRung[g.player] >= 3) { Message(g.player, 'MomSummonPick_sorcery_3'); }
+					elseif (MomSphereRung[g.player] >= 2) { Message(g.player, 'MomSummonPick_sorcery_2'); }
+					else { Message(g.player, 'MomSummonPick_sorcery_1'); }
+				}
 			} elseif (MomSphere[g.player] == 4) {
 				if (MomSphereRung[g.player] >= 5) { Message(g.player, 'MomSummonPick_death_5'); }
 				elseif (MomSphereRung[g.player] >= 4) { Message(g.player, 'MomSummonPick_death_4'); }

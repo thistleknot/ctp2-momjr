@@ -1775,6 +1775,177 @@ messagebox 'MomSummonFloatingIslandLocked' {
     Text(ID_MOM_SUMMON_FLOATING_ISLAND_LOCKED);
 }
 
+// Age 1-2 Sorcery Summon menus — hide Floating Island completely until Age 3+.
+alertbox 'MomSummonPick_sorcery_e1' {
+    Show();
+    Text(ID_MOM_SUMMON_PAGE_SORCERY_E1);
+    Button(ID_MOM_SPELL_CLOSE) { Kill(); }
+    Button(ID_MOM_SPELL_BTN_2) {
+        if (MomSummonPrep[player[0]] > 0) {
+            Message(player[0], 'MomSummonBusy');
+        } elseif (MomMagicCur[player[0]] >= ((45 + 30 * 1) * MomSummonCivPct[player[0]]) / 100) {
+            Message(player[0], 'MomSummonConfirm_UNIT_PHANTOM_WARRIORS');
+        } else {
+            Message(player[0], 'MomSummonNoMana');
+        }
+        Kill();
+    }
+    Button(ID_MOM_SPELL_BTN_1) {
+        if (MomSummonPrep[player[0]] > 0) {
+            Message(player[0], 'MomSummonBusy');
+        } elseif (MomMagicCur[player[0]] >= ((45 + 30 * 1) * MomSummonCivPct[player[0]]) / 100) {
+            Message(player[0], 'MomSummonConfirm_UNIT_APPRENTICE');
+        } else {
+            Message(player[0], 'MomSummonNoMana');
+        }
+        Kill();
+    }
+}
+
+alertbox 'MomSummonPick_sorcery_e2' {
+    Show();
+    Text(ID_MOM_SUMMON_PAGE_SORCERY_E2);
+    Button(ID_MOM_SPELL_CLOSE) { Kill(); }
+    Button(ID_MOM_SPELL_BTN_3) {
+        if (MomSummonPrep[player[0]] > 0) {
+            Message(player[0], 'MomSummonBusy');
+        } elseif (MomMagicCur[player[0]] >= ((45 + 30 * 2) * MomSummonCivPct[player[0]]) / 100) {
+            Message(player[0], 'MomSummonConfirm_UNIT_AIR_ELEMENTAL');
+        } else {
+            Message(player[0], 'MomSummonNoMana');
+        }
+        Kill();
+    }
+    Button(ID_MOM_SPELL_BTN_2) {
+        if (MomSummonPrep[player[0]] > 0) {
+            Message(player[0], 'MomSummonBusy');
+        } elseif (MomMagicCur[player[0]] >= ((45 + 30 * 1) * MomSummonCivPct[player[0]]) / 100) {
+            Message(player[0], 'MomSummonConfirm_UNIT_PHANTOM_WARRIORS');
+        } else {
+            Message(player[0], 'MomSummonNoMana');
+        }
+        Kill();
+    }
+    Button(ID_MOM_SPELL_BTN_1) {
+        if (MomSummonPrep[player[0]] > 0) {
+            Message(player[0], 'MomSummonBusy');
+        } elseif (MomMagicCur[player[0]] >= ((45 + 30 * 1) * MomSummonCivPct[player[0]]) / 100) {
+            Message(player[0], 'MomSummonConfirm_UNIT_APPRENTICE');
+        } else {
+            Message(player[0], 'MomSummonNoMana');
+        }
+        Kill();
+    }
+}
+
+alertbox 'MomSummonPick_sorcery_e3' {
+    Show();
+    Text(ID_MOM_SUMMON_PAGE_SORCERY_E3);
+    Button(ID_MOM_SPELL_CLOSE) { Kill(); }
+    Button(ID_MOM_SPELL_BTN_3) {
+        if (MomSummonPrep[player[0]] > 0) {
+            Message(player[0], 'MomSummonBusy');
+        } elseif (MomMagicCur[player[0]] >= ((45 + 30 * 2) * MomSummonCivPct[player[0]]) / 100) {
+            Message(player[0], 'MomSummonConfirm_UNIT_AIR_ELEMENTAL');
+        } else {
+            Message(player[0], 'MomSummonNoMana');
+        }
+        Kill();
+    }
+    Button(ID_MOM_SPELL_BTN_2) {
+        if (MomSummonPrep[player[0]] > 0) {
+            Message(player[0], 'MomSummonBusy');
+        } elseif (MomMagicCur[player[0]] >= ((45 + 30 * 1) * MomSummonCivPct[player[0]]) / 100) {
+            Message(player[0], 'MomSummonConfirm_UNIT_PHANTOM_WARRIORS');
+        } else {
+            Message(player[0], 'MomSummonNoMana');
+        }
+        Kill();
+    }
+    Button(ID_MOM_SPELL_BTN_1) {
+        if (MomSummonPrep[player[0]] > 0) {
+            Message(player[0], 'MomSummonBusy');
+        } elseif (MomMagicCur[player[0]] >= ((45 + 30 * 1) * MomSummonCivPct[player[0]]) / 100) {
+            Message(player[0], 'MomSummonConfirm_UNIT_APPRENTICE');
+        } else {
+            Message(player[0], 'MomSummonNoMana');
+        }
+        Kill();
+    }
+}
+
+alertbox 'MomSummonPick_sorcery_e4' {
+    Show();
+    Text(ID_MOM_SUMMON_PAGE_SORCERY_E4);
+    Button(ID_MOM_SPELL_CLOSE) { Kill(); }
+    Button(ID_MOM_SPELL_BTN_3) {
+        if (MomSummonPrep[player[0]] > 0) {
+            Message(player[0], 'MomSummonBusy');
+        } elseif (MomMagicCur[player[0]] >= ((45 + 30 * 2) * MomSummonCivPct[player[0]]) / 100) {
+            Message(player[0], 'MomSummonConfirm_UNIT_AIR_ELEMENTAL');
+        } else {
+            Message(player[0], 'MomSummonNoMana');
+        }
+        Kill();
+    }
+    Button(ID_MOM_SPELL_BTN_2) {
+        if (MomSummonPrep[player[0]] > 0) {
+            Message(player[0], 'MomSummonBusy');
+        } elseif (MomMagicCur[player[0]] >= ((45 + 30 * 1) * MomSummonCivPct[player[0]]) / 100) {
+            Message(player[0], 'MomSummonConfirm_UNIT_PHANTOM_WARRIORS');
+        } else {
+            Message(player[0], 'MomSummonNoMana');
+        }
+        Kill();
+    }
+    Button(ID_MOM_SPELL_BTN_1) {
+        if (MomSummonPrep[player[0]] > 0) {
+            Message(player[0], 'MomSummonBusy');
+        } elseif (MomMagicCur[player[0]] >= ((45 + 30 * 1) * MomSummonCivPct[player[0]]) / 100) {
+            Message(player[0], 'MomSummonConfirm_UNIT_APPRENTICE');
+        } else {
+            Message(player[0], 'MomSummonNoMana');
+        }
+        Kill();
+    }
+}
+
+alertbox 'MomSummonPick_sorcery_e5' {
+    Show();
+    Text(ID_MOM_SUMMON_PAGE_SORCERY_E5);
+    Button(ID_MOM_SPELL_CLOSE) { Kill(); }
+    Button(ID_MOM_SPELL_BTN_3) {
+        if (MomSummonPrep[player[0]] > 0) {
+            Message(player[0], 'MomSummonBusy');
+        } elseif (MomMagicCur[player[0]] >= ((45 + 30 * 2) * MomSummonCivPct[player[0]]) / 100) {
+            Message(player[0], 'MomSummonConfirm_UNIT_AIR_ELEMENTAL');
+        } else {
+            Message(player[0], 'MomSummonNoMana');
+        }
+        Kill();
+    }
+    Button(ID_MOM_SPELL_BTN_2) {
+        if (MomSummonPrep[player[0]] > 0) {
+            Message(player[0], 'MomSummonBusy');
+        } elseif (MomMagicCur[player[0]] >= ((45 + 30 * 1) * MomSummonCivPct[player[0]]) / 100) {
+            Message(player[0], 'MomSummonConfirm_UNIT_PHANTOM_WARRIORS');
+        } else {
+            Message(player[0], 'MomSummonNoMana');
+        }
+        Kill();
+    }
+    Button(ID_MOM_SPELL_BTN_1) {
+        if (MomSummonPrep[player[0]] > 0) {
+            Message(player[0], 'MomSummonBusy');
+        } elseif (MomMagicCur[player[0]] >= ((45 + 30 * 1) * MomSummonCivPct[player[0]]) / 100) {
+            Message(player[0], 'MomSummonConfirm_UNIT_APPRENTICE');
+        } else {
+            Message(player[0], 'MomSummonNoMana');
+        }
+        Kill();
+    }
+}
+
 alertbox 'MomSummonConfirm_UNIT_GARGOYLE' {
     Show();
     Text(ID_MOM_SUMMON_CONF_UNIT_GARGOYLE);
