@@ -1019,6 +1019,8 @@ alertbox 'MomSummonPick_sorcery_1' {
     Button(ID_MOM_SPELL_BTN_2) {
         if (MomSummonPrep[player[0]] > 0) {
             Message(player[0], 'MomSummonBusy');
+        } elseif (GetPlayerAge(player[0]) < 3) {
+            Message(player[0], 'MomSummonFloatingIslandLocked');
         } elseif (MomMagicCur[player[0]] >= ((45 + 30 * 1) * MomSummonCivPct[player[0]]) / 100) {
             Message(player[0], 'MomSummonConfirm_UNIT_FLOATING_ISLAND');
         } else {
@@ -1068,6 +1070,8 @@ alertbox 'MomSummonPick_sorcery_2' {
     Button(ID_MOM_SPELL_BTN_2) {
         if (MomSummonPrep[player[0]] > 0) {
             Message(player[0], 'MomSummonBusy');
+        } elseif (GetPlayerAge(player[0]) < 3) {
+            Message(player[0], 'MomSummonFloatingIslandLocked');
         } elseif (MomMagicCur[player[0]] >= ((45 + 30 * 1) * MomSummonCivPct[player[0]]) / 100) {
             Message(player[0], 'MomSummonConfirm_UNIT_FLOATING_ISLAND');
         } else {
@@ -1117,6 +1121,8 @@ alertbox 'MomSummonPick_sorcery_3' {
     Button(ID_MOM_SPELL_BTN_2) {
         if (MomSummonPrep[player[0]] > 0) {
             Message(player[0], 'MomSummonBusy');
+        } elseif (GetPlayerAge(player[0]) < 3) {
+            Message(player[0], 'MomSummonFloatingIslandLocked');
         } elseif (MomMagicCur[player[0]] >= ((45 + 30 * 1) * MomSummonCivPct[player[0]]) / 100) {
             Message(player[0], 'MomSummonConfirm_UNIT_FLOATING_ISLAND');
         } else {
@@ -1166,6 +1172,8 @@ alertbox 'MomSummonPick_sorcery_4' {
     Button(ID_MOM_SPELL_BTN_2) {
         if (MomSummonPrep[player[0]] > 0) {
             Message(player[0], 'MomSummonBusy');
+        } elseif (GetPlayerAge(player[0]) < 3) {
+            Message(player[0], 'MomSummonFloatingIslandLocked');
         } elseif (MomMagicCur[player[0]] >= ((45 + 30 * 1) * MomSummonCivPct[player[0]]) / 100) {
             Message(player[0], 'MomSummonConfirm_UNIT_FLOATING_ISLAND');
         } else {
@@ -1215,6 +1223,8 @@ alertbox 'MomSummonPick_sorcery_5' {
     Button(ID_MOM_SPELL_BTN_2) {
         if (MomSummonPrep[player[0]] > 0) {
             Message(player[0], 'MomSummonBusy');
+        } elseif (GetPlayerAge(player[0]) < 3) {
+            Message(player[0], 'MomSummonFloatingIslandLocked');
         } elseif (MomMagicCur[player[0]] >= ((45 + 30 * 1) * MomSummonCivPct[player[0]]) / 100) {
             Message(player[0], 'MomSummonConfirm_UNIT_FLOATING_ISLAND');
         } else {
@@ -1751,9 +1761,18 @@ alertbox 'MomSummonConfirm_UNIT_FLOATING_ISLAND' {
         Kill();
     }
     Button(ID_MOM_SUMMON_BTN_CONFIRM) {
-        MomSummonChoice[player[0]] = UnitDB(UNIT_FLOATING_ISLAND);
+        if (GetPlayerAge(player[0]) < 3) {
+            Message(player[0], 'MomSummonFloatingIslandLocked');
+        } else {
+            MomSummonChoice[player[0]] = UnitDB(UNIT_FLOATING_ISLAND);
+        }
         Kill();
     }
+}
+
+messagebox 'MomSummonFloatingIslandLocked' {
+    Show();
+    Text(ID_MOM_SUMMON_FLOATING_ISLAND_LOCKED);
 }
 
 alertbox 'MomSummonConfirm_UNIT_GARGOYLE' {

@@ -21,6 +21,28 @@
 
 ---
 
+## Reference-Grounding Matrix (Visual Cohesion Plan)
+
+**Never render a cut-scene keyframe or MiniMax H3 clip from text alone.** Ground every shot via Klein `ReferenceLatent` (`[style of image 2]`, subject geometry from `image 1`) using **locked in-game MoMJR assets** already on disk so every movie matches the exact live sprites, towers, Tarot deck, and Dark Queen:
+
+| Shot Group | Primary Subject Anchor (`image 1`) | Style / Palette Anchor (`image 2`) | Continuity Lock |
+|---|---|---|---|
+| **Age 1 — The First Deal** | `MOM_TAROT_BACK.tga` + `MOM_TAROT_WHEEL.tga` (PNG copy) | `docs/img/arcanus_gameplay_v8.png` | Exact Rider-Waite card backs & Aegean parchment map |
+| **Age 2 — Omen of Bronze** | `ICON_MOM_TOWER_0.tga` / Mediterranean citadel | `docs/img/sheets/arcanus_tileset.png` | Coastal limestone citadel + black volcanic obelisk |
+| **Age 3 — Night Falls on the Deck** | `.tmp/t20_batch/inputs/floating_island_input_512.png` | `MOM_TAROT_MOON.tga` | Exact Floating Citadel silhouette & waterfall under eclipse |
+| **Age 4 — The Rift Opens** | `ICON_MOM_TOWER_2.tga` (Abyssal portal tower) | `docs/img/sheets/abyss_tileset.png` | Exact Abyss dead-earth/rift palette & basalt arch |
+| **Age 5 — Whisper of Shades** | `ICON_UNIT_SHADE.tga` + `ICON_MOM_TOWER_1.tga` | `docs/img/sheets/abyss_tileset.png` | Exact ghostly Shade silhouette & obsidian cavern |
+| **Age 6 — The Crimson Vigil** | `ICON_MOM_TOWER_3.tga` + `MOM_TAROT_TOWER.tga` | `MOM_TAROT_DEATH.tga` | Exact blood-moon fortress & scorched waning deck |
+| **Age 7 — The Last Card** | `.tmp/t20_batch/inputs/dark_queen_input_512.png` | `MOM_TAROT_WORLD.tga` | Exact Dark Queen wings/crown behind single burning card |
+| **Phase 2 — 5 Ring Wonders** | `ICON_UNIT_RING_MIGHT.tga` (ring silhouette) | Matching Sphere Wonder `ICON_WONDER_*.tga` + `docs/img/sheets/wonders.png` | Shared forged-ring DNA tinted per sphere (`Life/Nature/Sorcery/Death/Chaos`) |
+| **Phase 2 — Landmarks (Portal / Queen)** | `dark_queen_input_512.png` + `ICON_MOM_TOWER_3.tga` | `docs/img/sheets/abyss_tileset.png` | Identical Dark Queen & Portal geometry across Ages 4, 7, and Endings |
+| **Phase 3a/3b — Heroes (5+10)** | Unit's own locked `512×512` master (`.tmp/t20_batch/inputs*/*_512.png`) | `docs/img/sheets/units.png` / matching sphere Age keyframe | Exact face, armor, weapon, and mount from the unit portrait |
+| **Phase 4 — Victory / Defeat** | `dark_queen_input_512.png` + `floating_island_input_512.png` | Age 1 (Victory dawn) / Age 7 (Defeat night) keyframes | Bookend continuity (`Age 1` dawn ↔ `Age 7` night) |
+
+**First-batch grounding rule:** Once the 12 ungrounded draft keyframes (`.tmp/cutscenes/keyframes_12_sheet.png`) finish for silhouette/composition check, **re-render every keeper using the exact Reference-Grounding Matrix above** before dispatching any `~20 min` MiniMax H3 clip.
+
+---
+
 ## Execution Checklist (Per Phase)
 
 1. **Keyframe first:** Generate `480×288` (or `5:3` source) keyframe via Klein-9B / Z-Image-Turbo and visually inspect before spending 20 min on video.

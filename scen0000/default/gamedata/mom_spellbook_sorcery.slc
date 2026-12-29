@@ -382,7 +382,9 @@ alertbox 'MomSpellConfirm_63' {
         LibraryConcept(ConceptDB(CONCEPT_SPELL_FLOATING_ISLAND));
     }
     Button(ID_MOM_SPELL_BTN_1) {
-        if (MomMagicCur[player[0]] >= 10) {
+        if (GetPlayerAge(player[0]) < 3) {
+            Message(player[0], 'MomSummonFloatingIslandLocked');
+        } elseif (MomMagicCur[player[0]] >= 10) {
             MomCastSpell(player[0], 63);
             if (MomCastSummonType != 0) {
                 MomCastSummonRung = MomSummonRungOf(MomCastSummonType);

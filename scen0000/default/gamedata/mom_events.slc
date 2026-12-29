@@ -1776,7 +1776,14 @@ HandleEvent(BeginTurn) 'MomEventsAndCardsTick' post {
                                 if (MomMagicCur[pi] < 0) { MomMagicCur[pi] = 0; }
                                 if (MomMagicCur[pi] > MomMagicMax[pi]) { MomMagicCur[pi] = MomMagicMax[pi]; }
                                 if (IsHumanPlayer(pi)) {
-                                    Message(pi, 'MomMsgWorldEventGlobal');
+                                    if (ev == 1) { Message(pi, 'MomMsgOmen1GoodMoon'); }
+                                    elseif (ev == 2) { Message(pi, 'MomMsgOmen2Disjunction'); }
+                                    elseif (ev == 3) { Message(pi, 'MomMsgOmen3ConjChaos'); }
+                                    elseif (ev == 4) { Message(pi, 'MomMsgOmen4ConjNature'); }
+                                    elseif (ev == 5) { Message(pi, 'MomMsgOmen5ConjSorcery'); }
+                                    elseif (ev == 6) { Message(pi, 'MomMsgOmen6BadMoon'); }
+                                    elseif (ev == 7) { Message(pi, 'MomMsgOmen7ManaShort'); }
+                                    else { Message(pi, 'MomMsgWorldEventGlobal'); }
                                 }
                             }
                         }
@@ -1815,7 +1822,12 @@ HandleEvent(BeginTurn) 'MomEventsAndCardsTick' post {
                                 AddGold(targetP, 100);
                             }
                             if (IsHumanPlayer(targetP)) {
-                                Message(targetP, 'MomMsgWorldEventLocal');
+                                if (ev == 8) { Message(targetP, 'MomMsgEvent8Pirates'); }
+                                elseif (ev == 9) { Message(targetP, 'MomMsgEvent9Plague'); }
+                                elseif (ev == 10) { Message(targetP, 'MomMsgEvent10Meteor'); }
+                                elseif (ev == 11) { Message(targetP, 'MomMsgEvent11Quake'); }
+                                elseif (ev == 12) { Message(targetP, 'MomMsgEvent12NewMine'); }
+                                else { Message(targetP, 'MomMsgWorldEventLocal'); }
                             }
                         }
                     }
@@ -2080,6 +2092,19 @@ messagebox 'MomMsgWorldEventLocal' {
     Show();
     Text(ID_MOM_MSG_WORLD_EVENT_LOCAL);
 }
+
+messagebox 'MomMsgOmen1GoodMoon' { Show(); Text(ID_MOM_MSG_OMEN_1_GOOD_MOON); }
+messagebox 'MomMsgOmen2Disjunction' { Show(); Text(ID_MOM_MSG_OMEN_2_DISJUNCTION); }
+messagebox 'MomMsgOmen3ConjChaos' { Show(); Text(ID_MOM_MSG_OMEN_3_CONJ_CHAOS); }
+messagebox 'MomMsgOmen4ConjNature' { Show(); Text(ID_MOM_MSG_OMEN_4_CONJ_NATURE); }
+messagebox 'MomMsgOmen5ConjSorcery' { Show(); Text(ID_MOM_MSG_OMEN_5_CONJ_SORCERY); }
+messagebox 'MomMsgOmen6BadMoon' { Show(); Text(ID_MOM_MSG_OMEN_6_BAD_MOON); }
+messagebox 'MomMsgOmen7ManaShort' { Show(); Text(ID_MOM_MSG_OMEN_7_MANA_SHORT); }
+messagebox 'MomMsgEvent8Pirates' { Show(); Text(ID_MOM_MSG_EVENT_8_PIRATES); }
+messagebox 'MomMsgEvent9Plague' { Show(); Text(ID_MOM_MSG_EVENT_9_PLAGUE); }
+messagebox 'MomMsgEvent10Meteor' { Show(); Text(ID_MOM_MSG_EVENT_10_METEOR); }
+messagebox 'MomMsgEvent11Quake' { Show(); Text(ID_MOM_MSG_EVENT_11_QUAKE); }
+messagebox 'MomMsgEvent12NewMine' { Show(); Text(ID_MOM_MSG_EVENT_12_NEW_MINE); }
 
 messagebox 'MomMsgAstrologyReaction' {
     Show();
