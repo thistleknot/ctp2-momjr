@@ -24,54 +24,24 @@ int_t MomTrialStartDef;
 int_t MomTrialAtkOwner;
 int_t MomTrialDefOwner;
 
-// Awaken each sphere's unique champion once on its matching ladder advance.
-// Calls MomSummonHeroUnit directly (depth 1) instead of MomSummonSchoolHero
-// (depth 2) to stay inside the single-level SLIC call budget.
-// For Life (sphere 1), ADVANCE_LIFE_WIZARD is rung 4 so a player who casts
-// Incarnation (UNIT_HERO_TORIN_THE_CHOSEN) at rung 3 claims Torin first.
-HandleEvent(GrantAdvance) 'MomUniqueHeroAwaken' post {
-    int_t p;
-    int_t adv;
-    int_t sph;
-    int_t heroDB;
-    int_t summoned;
-    city_t capCity;
+// Unique hero genesis rule (2026-12-29):
+//   - No free tech-unlock heroes (GrantAdvance awakening removed).
+//   - Heroes arise only from Trial by Fire when defending (you were attacked)
+//     and at least one real combat unit survives. The hero spawns alongside
+//     the intact surviving unit (original unit is NOT deleted).
+//   - Living unique hero cap is 5 per civ (matching the 66/33/17/8/4/0 curve).
 
-    p = player[0];
-    adv = value[0];
-    if (p >= 1 && p <= 7 && adv != 0 && MomCivHeroClaimed[p] == 0) {
-        sph = MomSphere[p];
-        heroDB = 0;
-        if (sph == 1 && adv == AdvanceDB(ADVANCE_LIFE_WIZARD)) {
-            heroDB = UnitDB(UNIT_HERO_ROLAND_THE_PALADIN);
-        } elseif (sph == 2 && adv == AdvanceDB(ADVANCE_NATURE_MAGE)) {
-            heroDB = UnitDB(UNIT_HERO_MARCUS_THE_RANGER);
-        } elseif (sph == 3 && adv == AdvanceDB(ADVANCE_SORCERY_ADEPT)) {
-            heroDB = UnitDB(UNIT_HERO_ZALDRON_THE_SAGE);
-        } elseif (sph == 4 && adv == AdvanceDB(ADVANCE_DEATH_WIZARD)) {
-            heroDB = UnitDB(UNIT_HERO_RAVASHACK_THE_NECROMANCER);
-        } elseif (sph == 5 && adv == AdvanceDB(ADVANCE_CHAOS_ADEPT)) {
-            heroDB = UnitDB(UNIT_HERO_BAHGTRU_THE_ORC_WARRIOR);
-        }
-
-        if (heroDB != 0 && player[0].cities > 0) {
-            GetCityByIndex(p, 0, capCity);
-            if (CityIsValid(capCity)) {
-                summoned = MomSummonHeroUnit(p, heroDB, capCity.location);
-                if (summoned == 1) {
-                    MomCivHeroClaimed[p] = 1;
-                }
-            }
-        }
-    }
-}
-
-// Enforce the 1-unique-hero-per-civ cap across all CreateUnit paths.
-// Direct KillUnit (cause 0) bypasses MomItemLethalSave so duplicates vanish.
+// Enforce the 5-living-unique-hero-per-civ cap across all CreateUnit paths.
+// Direct KillUnit (cause 0) bypasses MomItemLethalSave so overflow vanishes.
 HandleEvent(CreateUnit) 'MomUniqueHeroCap' post {
     unit_t cu;
+    unit_t scanU;
     int_t sp;
     int_t uType;
+    int_t st;
+    int_t i;
+    int_t n;
+    int_t alive;
 
     cu = unit[0];
     if (!cu.valid) { return CONTINUE; }
@@ -84,10 +54,24 @@ HandleEvent(CreateUnit) 'MomUniqueHeroCap' post {
         return CONTINUE;
     }
     if (MomIsHero(cu) == 1) {
-        if (MomCivHeroClaimed[sp] == 1) {
-            KillUnit(cu);
-        } else {
-            MomCivHeroClaimed[sp] = 1;
+        MomCivHeroClaimed[sp] = 1;
+        if (player[0] == sp) {
+            alive = 0;
+            n = player[0].units;
+            for (i = 0; i < n; i = i + 1) {
+                GetUnitByIndex(sp, i, scanU);
+                if (scanU.valid && scanU.owner == sp && MomIsHero(scanU) == 1) {
+                    st = scanU.type;
+                    if (st != UnitDB(UNIT_VAMPIRE)
+                        && st != UnitDB(UNIT_LICH)
+                        && st != UnitDB(UNIT_DEATH_KNIGHT)) {
+                        alive = alive + 1;
+                    }
+                }
+            }
+            if (alive > 5) {
+                KillUnit(cu);
+            }
         }
     }
     return CONTINUE;
@@ -263,7 +247,7 @@ HandleEvent(BattleAftermath) 'MomTrialByFire' post {
         }
     }
 
-    // Determine clear victor (one side wiped out, the other has survivors).
+    // Determine clear victor — Trial by Fire requires defending (being attacked).
     vicOwner = 0;
     vicSide = 0;
     if (atkAlive == 0 && defAlive > 0) {
@@ -272,12 +256,6 @@ HandleEvent(BattleAftermath) 'MomTrialByFire' post {
         vicStart = MomTrialStartDef;
         vicSurv = defAlive;
         enemyStart = MomTrialStartAtk;
-    } elseif (defAlive == 0 && atkAlive > 0) {
-        vicOwner = MomTrialAtkOwner;
-        vicSide = 1;
-        vicStart = MomTrialStartAtk;
-        vicSurv = atkAlive;
-        enemyStart = MomTrialStartDef;
     } else {
         return CONTINUE;
     }
@@ -436,8 +414,10 @@ HandleEvent(BattleAftermath) 'MomTrialByFire' post {
     }
 
     // 2. Average city happiness bonus (+5% per point above 72, clamped 0..20).
+    // Use PlayerCityCount(vicOwner) instead of player[0].cities to avoid out-of-bounds
+    // when reassigning player[0] inside BattleAftermath.
     hapSum = 0;
-    cCnt = player[0].cities;
+    cCnt = PlayerCityCount(vicOwner);
     for (i = 0; i < cCnt; i = i + 1) {
         GetCityByIndex(vicOwner, i, scanCity);
         if (CityIsValid(scanCity)) {
@@ -576,9 +556,7 @@ HandleEvent(BattleAftermath) 'MomTrialByFire' post {
                 DamageUnit(newHero, wearDmg);
             }
         }
-        if (promoUnit.valid && promoUnit != newHero) {
-            KillUnit(promoUnit);
-        }
+        // Hero arises alongside the intact surviving combat unit (no deletion).
         PrintText(ID_MOM_MSG_TRIAL_BY_FIRE);
         if (IsHumanPlayer(vicOwner) && vicOwner == g.player) {
             Message(vicOwner, 'MomMsgTrialByFire');
