@@ -1,6 +1,6 @@
 # Masters of Magic Junior (`MoMJR`) — Call to Power 2 Total Conversion
 
-**Masters of Magic Junior (`MoMJR`) `v9.1.0`** is an unofficial fan-made fantasy total conversion for *Call to Power 2: Apolyton Edition*, inspired by classic *Master of Magic*. Found cities across two linked worlds (**Arcanus** and the **Abyss / Hades**), pick one of five wizard spheres, research magic, and summon creatures and heroes. Balance Mana income against summon upkeep as Ages darken into Eternal Night, and gather all five Wonder-forged Highlander Rings (or slay the Dark Queen and seal the Abyssal Portal) to win — there is no solo *Spell of Mastery* victory.
+**Masters of Magic Junior (`MoMJR`) `v9.2.0`** is an unofficial fan-made fantasy total conversion for *Call to Power 2: Apolyton Edition*, inspired by classic *Master of Magic*. Found cities across two linked worlds (**Arcanus** and the **Abyss / Hades**), pick one of five wizard spheres, research magic, and summon creatures and heroes. Balance Mana income against summon upkeep as Ages darken into Eternal Night, and gather all five Wonder-forged Highlander Rings (or slay the Dark Queen and seal the Abyssal Portal) to win — there is no solo *Spell of Mastery* victory.
 
 [Quickstart](QUICKSTART.md) · [Installation](#installation) · [Key Features](#key-features) · [Cut Scenes & Fate Roadmap](docs/cut_scenes.md) · [Art & Spritesheets](#art--spritesheets) · [Changelog](CHANGELOG.md)
 
@@ -14,7 +14,7 @@
 1. **Base game:** Install an owned copy of *Call to Power 2* (original retail/digital edition).
 2. **Community patch:** Install *Call to Power 2: Apolyton Edition* ([civctp2/civctp2](https://github.com/civctp2/civctp2)) over the base game.
 3. **Custom engine *(pending)*:** Back up `ctp2_program/ctp/ctp2.exe`, then replace it with the MoM-compatible engine binary once publicly released.
-4. **Scenario pack:** Download **`mom.zip`** from the [**`v9.1.0` GitHub Release**](https://github.com/thistleknot/ctp2-momjr/releases/tag/v9.1.0) and extract it into your CTP2 `Scenarios/` directory so `Scenarios/mom/packlist.txt` and `Scenarios/mom/scen0000/scenario.txt` exist.
+4. **Scenario pack:** Download **`mom.zip`** from the [**`v9.2.0` GitHub Release**](https://github.com/thistleknot/ctp2-momjr/releases/tag/v9.2.0) and extract it into your CTP2 `Scenarios/` directory so `Scenarios/mom/packlist.txt` and `Scenarios/mom/scen0000/scenario.txt` exist.
 5. **Launch:** Run `ctp2.exe` → **New Game** → **Scenario** → **The Masters of Magic Mod** → **Masters of Magic for CTP2**. Pick a wizard sphere, found your first city, and press **`j`** to confirm **MAGIC STATUS** opens.
 
 **Uninstall:** Restore your backed-up `ctp2.exe` into `ctp2_program/ctp/` and delete `Scenarios/mom/`.
@@ -25,15 +25,15 @@
 
 | Build | Tarot Fate Deck | Cut Scenes | Notes |
 |---|---|---|---|
-| [**`v9.1.0` release zip**](https://github.com/thistleknot/ctp2-momjr/releases/tag/v9.1.0) | 10 Major Arcana | `MOM_RUNE_OF_RULERSHIP.avi` Wonder proof | Latest tagged release (`v9.1.0` notes in [Changelog](CHANGELOG.md)). |
-| **`main` branch (HEAD)** | **78-card deck** (22 Major + 56 Minor, per-civ) | `MOM_RUNE_OF_RULERSHIP.avi` wired (`uniticon.txt:438`) | Ahead of the `v9.1.0` release zip; adds 16 Rider-Waite card visuals & updated docs. |
-| **Planned `v9.2`–`v10` ([`docs/cut_scenes.md`](docs/cut_scenes.md))** | Global decaying `5→3→2→1→1→1→1` deck + Abyssal Omen Pool | 7 Age stills + Age video clips (pending engine `PlayMovie`) | Design spec only — not yet implemented in SLIC. |
+| [**`v9.2.0` release zip**](https://github.com/thistleknot/ctp2-momjr/releases/tag/v9.2.0) | **78-card deck** (`MomTarotOrder[78]` + `MomOmenPool[78]` DM rule) | `MOM_RUNE_OF_RULERSHIP.avi` Wonder proof | Full 3D animated unit kit (88/88 non-city non-item units), 173/173 RGB555 icons, Hero Trial-by-Fire, GL overhaul. |
+| [**`v9.1.0` release zip**](https://github.com/thistleknot/ctp2-momjr/releases/tag/v9.1.0) | 10 Major Arcana | `MOM_RUNE_OF_RULERSHIP.avi` Wonder proof | Previous tagged release ([Changelog](CHANGELOG.md)). |
+| **Planned `v9.3`–`v10` ([`docs/cut_scenes.md`](docs/cut_scenes.md))** | 3-tier Resonance Spectrum + LWB spreads | 7 Age stills + Age video clips (pending engine `PlayMovie`) | Design spec only — not yet implemented in SLIC. |
 
 ---
 
 ![Arcanus gameplay with radial Spellbook button, verdant Prairie/Plains overlays, rivers, and fantasy units](docs/img/arcanus_gameplay_v8.png)
 
-### Live Gameplay Examples (`v9.1.0`)
+### Live Gameplay Examples (`v9.2.0`)
 | Arcanus Empire View (Mana Crystal & Radial Spellbook) | Magic Status Hub (`j` key — Live Mana & Artifacts) | Coastal Floating Island, Wetlands & Relics |
 |---|---|---|
 | ![Arcanus Empire View with Sorcery cities, Mana Crystal, and standalone Spellbook button](docs/img/gameplay_arcanus_spellbook_hud.jpg) | ![Magic Status Hub showing Mana 200/200, Net 34/t, Rung 1/5, Scrolls 1/5](docs/img/gameplay_magic_status_hub.jpg) | ![Floating island, wetlands, wildlife, relic shrine, and armies on Arcanus](docs/img/gameplay_floating_island.jpg) |

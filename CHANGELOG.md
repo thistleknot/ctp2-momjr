@@ -9,6 +9,29 @@ noise is not a change.
 
 ---
 
+## [9.2.0] — 2026-12-29 — Full 3D Animated Unit Kit, 173/173 RGB555 Icons, 78-Card Tarot Omen Pool, Hero Trial-by-Fire & Great Library Overhaul
+
+**Minor.** Completes the full directional + animated 3D unit sprite roster (`88/88` non-city non-item units via TripoSplat + StableFast3D PBR + `rigid_hover` Flying Citadel), replaces all unit portraits (`173/173` mod-owned 16-bit RGB555 `ICON_UNIT_*.tga`), wires the 78-card Tarot Fate Deck with the `2`-Omen vs. `1`-Deck DM turn rule, adds the Hero Genesis "Trial by Fire" formula, gates Floating Island & Scrolls, enforces AI/item/ring/synchronicity parity, and overhauls the Great Library.
+
+### Added
+- **Full 3D Animated Unit Roster (`GU*.SPR`, `42` full + `42` mini = `84` slots per sprite):** TripoSplat approved set, `Floating Island` (`GU188.SPR`, `rigid_hover` Dragonlance citadel), `40` native Klein-9B `512×512` → StableFast3D PBR units (including gleaming `iron_golem` `GU128.SPR`), `4` held non-human TripoSplat units (`air_elemental`, `behemoth`, `demon`, `storm_giant`), and TripoSplat pass-2 replacements (`sprites` `GU189.SPR`, `treant` `GU156.SPR`, `pegasus` `GU133.SPR`).
+- **86 New Unit Portraits (`ICON_UNIT_*.tga`):** `160×120` uncompressed 16-bit RGB555 (`bpp=16, desc=0x00, bit15=0`); `docs/img/sheets/units.png` refreshed (`173/173` mod art, `0` stock, `0` missing).
+- **78-Card Tarot Fate Deck & Abyssal Omen Pool (`mom_events.slc`, `mom_func.slc`):** `MomTarotOrder[78]` + `MomOmenPool[78]` circular queue + `MomDmPlayOmenPool()` (`2`-Omen vs. `1`-Deck DM turn rule) and 16 Rider-Waite card visuals.
+- **Hero Genesis "Trial by Fire" (`mom_heroes.slc`):** Field-or-city combat promotion decoupled from Barracks with scarcity curve (`66/33/17/8/4/0`), Age modifier (`1-2:0, 3-4:+10, 5-7:-10`), happiness bonus (`+5%`/pt above `72`, cap `+20%`), casualty-ratio weighting, strict real-combat filter, and one-time D&D birth rolls (`3d6` / `3d6+2` / `4d6-drop-lowest+2`, cap `18`).
+- **Docs & Playbooks:** `docs/cut_scenes.md`, `docs/playbooks/cut-scenes.md`, `docs/playbooks/power-tier-gating-v9.3.md`, `MOM_RUNE_OF_RULERSHIP.avi` Wonder movie proof (`uniticon.txt:438`), polished `README.md` & `QUICKSTART.md`, and utility-multiplier thesis in `inspirations.md`.
+
+### Changed
+- **Earned-Option Gates:** `Floating Island` gated to Age ≥ 3 (`mom_summon.slc`, `mom_spellbook_cast.slc:1355`). Scrolls split into 10 basic (`IMPROVE_LIBRARY`) and 15 powerful (`IMPROVE_UNIVERSITY`).
+- **Great Library P0/P1/P2 Overhaul (`Great_Library.txt`, `gl_str.txt`, `concept.txt`):** 5-sphere spellbook index (`138/138` spells), 12 blank pages fixed, synced `85/85` advances / `5/23` wonders / `158` unit stats / `130` prereqs, rewrote 28 goods & 25 sci-fi concepts & 126 stubs, and added 6 headline Concept pages.
+- **AI/Item/Ring/Synchronicity Parity:** AI casts `MomCastFlameStrike`/`MomCastDemonStrike`, bounded AI item supply, AI Lamp wishes, safe `BattleAftermath` Ring capture, gated Shatter, targeted vessels consume before damage.
+
+### Fixed
+- **8 non-short-circuiting `&& ... MomTarotReversed[x - 1]` array-bounds bugs** in `mom_events.slc` (lines `279, 374, 816, 1005, 1061, 1135, 1170, 1257`).
+- Hoisted `MomMasterSeed` and `MomAbyssSealed` to `mom_func.slc:18-20`.
+- Fixed bare `return;` in `void_f`, `MomAbyssNightSuppress` persistence, and Pentacles `<=100g`.
+
+---
+
 ## [9.1.0] — 2026-12-28 — Ravenloft Plane Swap, Hades Shades & Abyss Mirror, Sicily/Aegean Map v4.7, Spellcaster Scroll Gating & Life Blessing Bias
 
 **Minor.** True cross-plane Ravenloft swaps (`SwapTileRegionPlanes`), mirrored Abyss/Hades with roaming Shades & Death/Dark-Queen divination, volcanic rift vents, triangular Sicily across the Strait of Messina, spellcaster-only scroll gating, Life blessing bias, Bank Run `Gold.cpp:180` clamp, and a full `3×800×5` (`15/15`, `60/60` AI survived) balance pass on canonical seed `42017`.
