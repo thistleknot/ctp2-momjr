@@ -9,6 +9,36 @@ noise is not a change.
 
 ---
 
+## [9.1.0] — 2026-12-28 — Ravenloft Plane Swap, Hades Shades & Abyss Mirror, Sicily/Aegean Map v4.7, Spellcaster Scroll Gating & Life Blessing Bias
+
+**Minor.** True cross-plane Ravenloft swaps (`SwapTileRegionPlanes`), mirrored Abyss/Hades with roaming Shades & Death/Dark-Queen divination, volcanic rift vents, triangular Sicily across the Strait of Messina, spellcaster-only scroll gating, Life blessing bias, Bank Run `Gold.cpp:180` clamp, and a full `3×800×5` (`15/15`, `60/60` AI survived) balance pass on canonical seed `42017`.
+
+### Added
+- **Hades Shades & Dark Queen / Death Divination (`mom_abyss_dungeons.slc`, `mom_func.slc`, `ICON_UNIT_SHADE.tga`):** Roaming player-`0` Shade stacks (`UNIT_PHANTOM_WARRIORS` stand-in until `UNIT_SHADE` T20 sprite) spawn near Abyss dungeon sites every 12 rounds (up to 6 active). Death (`MomSphere == 4`) and Dark-aligned complicit civs (`MomCoalitionAlign == 1`) moving a `MomIsSpellcaster` unit onto a Shade commune for `+15` mana and `+35` gold once per round.
+- **Defringed HoMM2 Ghost placeholder icon (`ICON_UNIT_SHADE.tga`):** `160×120` uncompressed 16-bit RGB555 (`38,418 B`).
+- **Monetary Policy Playbook (`docs/playbooks/monetary-policy-v9.2.md`):** Deferred `v9.2.0` design (`Gold Standard` / `Fiat (Stable)` / `Debase Coinage`, inflation drift, bank-run scaling, AI heuristic, and verified SLIC constraints).
+- **Aegean Reference Image (`docs/img/ref_aegean_features_annotated.png`) & `docs/map-contract-uc.md` updates.**
+
+### Changed
+- **Spellcaster-only scroll gating (`mom_items.slc`):** Opening-salvo scroll checks (attacker & defender) and active scroll buttons (`ID_MOM_MSG_BTN_SCR_FB`, `ID_MOM_MSG_BTN_SCR_LT`) now require `MomIsSpellcaster` (matching wands: 8 base casters + 13 spellcaster-motif heroes).
+- **Life blessing bias (`mom_spellbook_cast.slc`):** `Bless` (`+3 → +4` vs. Death/Chaos), `Lionheart` (`+3 → +4` atk & def), and `Righteousness` (`+5 → +6` vs. Death/Chaos).
+- **Shared declaration hygiene (`mom_func.slc`, `mom_death_pact.slc`):** Hoisted `int_t MomCoalitionAlign[8];` into `mom_func.slc` before `mom_abyss_dungeons.slc` (fixes Gate 29 include-order check).
+- **Sim harness (`tools/sim/run_sim.py`):** Updated `PLANE_GOODS_RE` to accept `[DualMaps] Mirrored Plane 0 -> Plane 1 (...)`.
+
+### Fixed
+- **Bank Run treasury clamp (`mom_turns.slc:226`):** Clamped negative `AddGold(p, -brPen)` debit with `PlayerGold(p)` to prevent `Gold.cpp:180` underflow asserts.
+
+### Engine Aggregate Notes (`civctp2-test-agg` `v4.7`, not inside `mom.zip`)
+- **Sicily + Strait of Messina (`wldgen.cpp`):** Triangular Sicily hugging Italy's toe (`Messina (0.316, 0.710)`, `Trapani (0.196, 0.728)`, `Syracuse (0.300, 0.788)`) across a 1–2 tile Strait of Messina.
+- **Abyss Mirroring & Magma Rift Vents (`wldgen.cpp`):** `World::GeneratePlane(1)` now mirrors Plane 0's exact coastlines/rivers onto abyssal variants (`TERRAIN_DEAD`, `TERRAIN_BROWN_HILL`, `TERRAIN_BROWN_MOUNTAIN`, `TERRAIN_WATER_TRENCH`, `TERRAIN_WATER_RIFT`) plus ~3% deterministic `TERRAIN_WATER_VOLCANO` rift vents.
+- **Upstream Draft PRs opened:** [#549](https://github.com/civctp2/civctp2/pull/549) (linear terrain gradient & river alpha-blend) and [#550](https://github.com/civctp2/civctp2/pull/550) (`RoundPercentReduction`/`RoundGold` SLIC arg index & float division fix).
+
+### Balance Verification (`v4.7`, `3×800×5`, seed `42017`)
+- `15/15` games complete (`44m17s`), **`slic_err=0` | `crashes=0` | `unexp_asserts=0` | `plane_ok=15/15` | `wiped=0` (`60/60` AI survived, `100%`)**.
+- AI sphere end/peak cities: Life `9.25 / 10.33`, Nature `8.92 / 10.42`, Sorcery `11.17 / 11.17`, Death `6.58 / 8.08` *(cap `10`)*, Chaos `8.33 / 9.42`.
+
+---
+
 ## [9.0.0] — 2026-12-28 — Complete Biome Tileset, Aegean/Mediterranean Map Generator v3.0, Native Terrain Transitions, Core SLIC Systems & Sim Harness
 
 **Major.** Complete unique land biome tileset overhaul, Aegean/Mediterranean `v3.0` causal world generator, native transition/beach/`hdata` restoration, 9 new SLIC modules, P0/Death balance fixes, and upgraded sim harness (`Final-SDL` `MOM_SNAP_FILE` fast polling + 10 verified P1 actuators).

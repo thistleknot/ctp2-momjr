@@ -5,6 +5,7 @@ Keep `arch == 5` anchored to the iconic **Aegean / Mediterranean** layout (with 
 
 ## Canonical Reference
 - Visual reference: `Scenarios\mom\docs\img\ref_mediterranean_archipelago.jpg`
+- Annotated Aegean micro-features: `Scenarios\mom\docs\img\ref_aegean_features_annotated.png`
 - Verified live baseline (`v2.6`, `MOM_MAP_SEED=42017`): `Scenarios\mom\tools\uiwalk\runs\20261228-091952\03_03_v21_revealed_maxzoom.png`
 
 ## Mandatory Post-Generation Invariants (Pass = All Checked)
@@ -17,12 +18,16 @@ Keep `arch == 5` anchored to the iconic **Aegean / Mediterranean** layout (with 
 
 ### 2. Peninsulas & Chokepoints
 - [ ] **Italy-boot diagonal peninsula** (`SW/SE` orientation) separated from Greece by a continuous **Adriatic** sea lane.
-- [ ] **Peloponnese** hanging off a **narrow land isthmus** (`1–3` tiles wide, flanked by Gulf of Corinth & Saronic Gulf).
+- [ ] **Peloponnese** hanging off a **narrow land isthmus** (`1–3` tiles wide, flanked by Gulf of Corinth & Saronic Gulf), with **southern multi-fingered prongs**.
+- [ ] **Chalkidiki 3-finger peninsula** (northern Aegean).
+- [ ] **Gulf of Corinth / bay + Peloponnese–Boeotia narrow strait** separating the northern Peloponnese coast from Boeotia.
+- [ ] **Attica / Athens peninsula + Euboea + Saronic Gulf bay** (central-right Aegean).
+- [ ] **Dardanelles / Gallipoli peninsula + Sea of Marmara + Bosphorus strait** linking the northern Aegean to the Black Sea (`>= 2` water tiles wide along navigable channel).
 
 ### 3. 3-Tier Island Hierarchy
-- [ ] **Tier 3:** 1 elongated offshore barrier island (**Crete**, bottom-right, `>= 30` tiles).
-- [ ] **Tier 2:** `>= 3` mid-sized resource islands (**Sicily**, **Sardinia**, **Corsica**, `8–25+` tiles).
-- [ ] **Tier 1:** `>= 8` small archipelago islets (**Cyclades** + **Rhodes** inside the Aegean, `1–6` tiles).
+- [ ] **Tier 3:** 1 elongated offshore barrier island (**Crete**, bottom, `>= 30` tiles).
+- [ ] **Tier 2:** `>= 3` mid-sized resource islands (**Sicily**, **Sardinia**, **Corsica**, plus eastern Aegean **Lesbos** / **Chios-Samos** / **Rhodes**, `8–25+` tiles).
+- [ ] **Tier 1:** `>= 8` small archipelago islets (**Cyclades**, **Ionian** west coast pair, northern Aegean **Thassos/Lemnos/Imbros**, and **Karpathos/Kasos** stepping-stone chain between Crete & Rhodes, `1–6` tiles).
 
 ### 4. Quotas & Playability
 - [ ] Total land ratio in **`55%–65%`** (`48%` mainland + `~10%` protected islands).

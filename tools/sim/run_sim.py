@@ -209,7 +209,7 @@ KNOWN_DEFERRED_ASSERTS = (
     'WorldDistance.cpp',
 )
 PLANE_GOODS_RE = re.compile(
-    r'\[DualMaps\]\s*PlaneGoods\s+'
+    r'\[DualMaps\]\s*(?:PlaneGoods|Mirrored\s+Plane\s+0\s*->\s*Plane\s+\d+\s*\([^)]+\))\s+'
     r'p0\(mana=(\d+),crystal=(\d+),mithril=(\d+),adamant=(\d+)\)\s+'
     r'p1\(mana=(\d+),crystal=(\d+),mithril=(\d+),adamant=(\d+)\)'
 )

@@ -3794,7 +3794,7 @@ int_f mod_UnitAttack(unit_t atk, unit_t dfd, int_t baseVal)
     if (UnitHasUserFlag(atk, 21) == 1) { bonus = bonus + 2; }  // Flame Blade
     if (UnitHasUserFlag(atk, 22) == 1) { bonus = bonus + 1; }  // Eldritch Weapon
     if (UnitHasUserFlag(atk, 24) == 1) { bonus = bonus + 1; }  // Holy Weapon
-    if (UnitHasUserFlag(atk, 27) == 1) { bonus = bonus + 3; }  // Lionheart
+    if (UnitHasUserFlag(atk, 27) == 1) { bonus = bonus + 4; }  // Lionheart (Life blessing bias)
     if (UnitHasUserFlag(atk, 28) == 1) { bonus = bonus + 1; }  // Giant Strength
     if (holyArms == 1) { bonus = bonus + 1; }  // Holy Arms bounded Holy Weapon proxy
     if (UnitHasUserFlag(dfd, 1) == 1 && UnitHasUserFlag(atk, 20) != 1 && baseVal + bonus > 0) { bonus = bonus - 1; }  // Invisibility
@@ -3874,7 +3874,7 @@ int_f mod_UnitRangedAttack(unit_t atk, unit_t dfd, int_t baseVal)
     if (UnitHasUserFlag(dfd, 3) == 1) { return 0; }  // Wraith Form Weapon Immunity
     if (UnitHasUserFlag(atk, 5) == 1) { bonus = bonus + 1; }  // Black Channels
     if (UnitHasUserFlag(atk, 21) == 1) { bonus = bonus + 2; }  // Flame Blade
-    if (UnitHasUserFlag(atk, 27) == 1) { bonus = bonus + 3; }  // Lionheart
+    if (UnitHasUserFlag(atk, 27) == 1) { bonus = bonus + 4; }  // Lionheart (Life blessing bias)
     if (UnitHasUserFlag(dfd, 1) == 1 && UnitHasUserFlag(atk, 20) != 1 && baseVal + bonus > 0) { bonus = bonus - 1; }  // Invisibility
     // Death Abyss/Arcanus combat scaling (long haul on top, stronger in Abyss/Dead)
     if (atk.owner >= 1 && atk.owner <= 30) {
@@ -3930,18 +3930,18 @@ int_f mod_UnitDefense(unit_t dfd, unit_t atk, int_t baseVal)
     if (UnitHasUserFlag(dfd, 12) == 1) { bonus = bonus + 1; }  // Stone Skin
     if (UnitHasUserFlag(dfd, 13) == 1) { bonus = bonus + 5; }  // Iron Skin
     if (sph == 4) {
-        if (UnitHasUserFlag(dfd, 26) == 1) { bonus = bonus + 3; }  // Bless
+        if (UnitHasUserFlag(dfd, 26) == 1) { bonus = bonus + 4; }  // Bless (Life blessing bias)
     }
     if (sph == 5) {
-        if (UnitHasUserFlag(dfd, 26) == 1) { bonus = bonus + 3; }  // Bless
+        if (UnitHasUserFlag(dfd, 26) == 1) { bonus = bonus + 4; }  // Bless (Life blessing bias)
     }
-    if (UnitHasUserFlag(dfd, 27) == 1) { bonus = bonus + 3; }  // Lionheart
+    if (UnitHasUserFlag(dfd, 27) == 1) { bonus = bonus + 4; }  // Lionheart (Life blessing bias)
     if (UnitHasUserFlag(dfd, 30) == 1) { bonus = bonus + 2; }  // Holy Armor
     if (sph == 4) {
-        if (UnitHasUserFlag(dfd, 31) == 1) { bonus = bonus + 5; }  // Righteousness
+        if (UnitHasUserFlag(dfd, 31) == 1) { bonus = bonus + 6; }  // Righteousness (Life blessing bias)
     }
     if (sph == 5) {
-        if (UnitHasUserFlag(dfd, 31) == 1) { bonus = bonus + 5; }  // Righteousness
+        if (UnitHasUserFlag(dfd, 31) == 1) { bonus = bonus + 6; }  // Righteousness (Life blessing bias)
     }
     if (UnitHasUserFlag(dfd, 32) == 1) { bonus = bonus + 5; }  // Invulnerability
     // Death Abyss/Arcanus combat scaling (long haul on top, stronger in Abyss/Dead)

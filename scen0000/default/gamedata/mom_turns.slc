@@ -224,7 +224,10 @@ HandleEvent(BeginTurn) 'MomSphereTurnBlessings' post {
                 if (MomPlayerHasBankShield[p] == 1) {
                     MomPlayerHasBankShield[p] = 0;
                 } else {
-                    AddGold(p, -60);
+                    int_t brPen;
+                    brPen = PlayerGold(p);
+                    if (brPen > 60) { brPen = 60; }
+                    if (brPen > 0) { AddGold(p, -brPen); }
                     if (IsHumanPlayer(p)) {
                         Message(p, 'MomMsgBankRun');
                     }

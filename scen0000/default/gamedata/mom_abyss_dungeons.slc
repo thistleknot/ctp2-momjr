@@ -10,6 +10,8 @@ int_t MomDungeonEntrant[4];
 int_t MomDungeonX[4];
 int_t MomDungeonY[4];
 int_t MomDungeonTorchBonus[4];
+int_t MomShadeLastSpawnRound;
+int_t MomShadeDivinedRound[8];
 int_t MomPendDungeonIdx;
 int_t MomPendDungeonHasTorch;
 int_t MomPendDungeonDelver;
@@ -59,6 +61,31 @@ HandleEvent(BeginTurn) 'MomAbyssDungeonInit' post {
             MomDungeonEntrant[idx] = 0;
         }
         return CONTINUE;
+    }
+
+    // Roaming Hades Shade stacks (placeholder UNIT_PHANTOM_WARRIORS until UNIT_SHADE T20 sprite)
+    // Spawn near active Abyss/Hades dungeon sites every 12 rounds up to 6 active Shades.
+    if (curRound >= MomShadeLastSpawnRound + 12) {
+        int_t shadeCount;
+        int_t sxIdx;
+        location_t sLoc;
+        MomShadeLastSpawnRound = curRound;
+        shadeCount = 0;
+        savedP = player[0];
+        player[0] = 0;
+        n = player[0].units;
+        for (i = 0; i < n; i = i + 1) {
+            GetUnitByIndex(0, i, u);
+            if (u.valid && u.type == UnitDB(UNIT_PHANTOM_WARRIORS)) {
+                shadeCount = shadeCount + 1;
+            }
+        }
+        player[0] = savedP;
+        if (shadeCount < 6) {
+            sxIdx = Random(4);
+            MakeLocation(sLoc, MomDungeonX[sxIdx], MomDungeonY[sxIdx]);
+            CreateUnitFull(0, UnitDB(UNIT_PHANTOM_WARRIORS), sLoc, 100);
+        }
     }
 
     for (idx = 0; idx < 4; idx = idx + 1) {
@@ -140,6 +167,31 @@ HandleEvent(MoveUnits) 'MomAbyssDungeonEntry' post {
         return CONTINUE;
     }
     loc = location[1];
+    // Dark Queen / Death Shade Divination: Death sphere or Dark-aligned complicit civs
+    // moving a spellcaster onto a Hades Shade commune with it for mana/gold (once per round).
+    if ((MomSphere[p] == 4 || MomCoalitionAlign[p] == 1) && MomShadeDivinedRound[p] != GetCurrentRound()) {
+        int_t divHasCaster;
+        int_t divHasShade;
+        int_t dCnt;
+        int_t di;
+        unit_t du;
+        divHasCaster = 0;
+        divHasShade = 0;
+        dCnt = GetUnitsAtLocation(loc);
+        for (di = 0; di < dCnt; di = di + 1) {
+            GetUnitFromCell(loc, di, du);
+            if (du.valid) {
+                if (du.owner == p && MomIsSpellcaster(du) == 1) { divHasCaster = 1; }
+                if (du.owner == 0 && du.type == UnitDB(UNIT_PHANTOM_WARRIORS)) { divHasShade = 1; }
+            }
+        }
+        if (divHasCaster == 1 && divHasShade == 1) {
+            MomShadeDivinedRound[p] = GetCurrentRound();
+            MomMagicCur[p] = MomMagicCur[p] + 15;
+            if (MomMagicCur[p] > MomMagicMax[p]) { MomMagicCur[p] = MomMagicMax[p]; }
+            AddGold(p, 35);
+        }
+    }
     hasDelver = 0;
     for (dSlot = 0; dSlot < 5 && hasDelver == 0; dSlot = dSlot + 1) {
         if (MomRingWonderForged[dSlot] == 1 && MomRingSuffixId[dSlot] == 3) {

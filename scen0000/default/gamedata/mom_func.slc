@@ -15,6 +15,7 @@
 
 // Seat -> sphere, 1..5, 0 == not a MoM tribe. Written only by MomSphereIdentify.
 int_t MomSphere[31];
+int_t MomCoalitionAlign[8];   // 0=neutral, 1=dark, 2=light (shared by mom_abyss_dungeons & mom_death_pact)
 
 // ---------------------------------------------------------------------------
 // SPHERE IDENTITY COMES FROM THE CIVILISATION, NOT THE SEAT (2026-08-04).

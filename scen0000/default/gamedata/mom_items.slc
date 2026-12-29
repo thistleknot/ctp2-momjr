@@ -1128,7 +1128,7 @@ HandleEvent(StartCombat) 'MomItemCombatEngage' pre {
                 if (tHP > 0 && !(livingDefCombat == 1 && tHP <= 1)) {
                     salvoDmg = 0;
                     salvoFired = 0;
-                    if (MomIsScrollUnit(u.type) == 1) {
+                    if (MomIsScrollUnit(u.type) == 1 && atkHasCaster == 1) {
                         salvoDmg = MomScrollDamage(u.type);
                         salvoFired = 1;
                     } elseif (u.type == UnitDB(UNIT_POTION_POISON)) {
@@ -1204,7 +1204,7 @@ HandleEvent(StartCombat) 'MomItemCombatEngage' pre {
                 if (tHP > 0 && !(livingAtkCombat == 1 && tHP <= 1)) {
                     salvoDmg = 0;
                     salvoFired = 0;
-                    if (MomIsScrollUnit(u.type) == 1) {
+                    if (MomIsScrollUnit(u.type) == 1 && defHasCaster == 1) {
                         salvoDmg = MomScrollDamage(u.type);
                         salvoFired = 1;
                     } elseif (u.type == UnitDB(UNIT_POTION_POISON)) {
@@ -2143,16 +2143,28 @@ alertbox 'MomMsgScrollsWands' {
 
     Button(ID_MOM_MSG_BTN_SCR_FB) {
         int_t sf_i;
+        int_t sf_j;
         int_t sf_n;
         int_t sf_found;
+        int_t sf_caster;
         unit_t sf_u;
+        unit_t sf_ally;
         Kill();
         sf_found = 0;
         player[0] = g.player;
         sf_n = player[0].units;
         for (sf_i = 0; sf_i < sf_n && sf_found == 0; sf_i = sf_i + 1) {
             GetUnitByIndex(g.player, sf_i, sf_u);
-            if (sf_u.valid && sf_u.type == UnitDB(UNIT_SCROLL_FIREBALL)) { sf_found = 1; }
+            if (sf_u.valid && sf_u.type == UnitDB(UNIT_SCROLL_FIREBALL)) {
+                sf_caster = 0;
+                for (sf_j = 0; sf_j < sf_n && sf_caster == 0; sf_j = sf_j + 1) {
+                    GetUnitByIndex(g.player, sf_j, sf_ally);
+                    if (sf_ally.valid && sf_ally.location == sf_u.location && MomIsSpellcaster(sf_ally) == 1) {
+                        sf_caster = 1;
+                    }
+                }
+                if (sf_caster == 1) { sf_found = 1; }
+            }
         }
         if (sf_found == 0) {
             Message(g.player, 'MomMsgItemNone');
@@ -2163,16 +2175,28 @@ alertbox 'MomMsgScrollsWands' {
 
     Button(ID_MOM_MSG_BTN_SCR_LT) {
         int_t sb_i;
+        int_t sb_j;
         int_t sb_n;
         int_t sb_found;
+        int_t sb_caster;
         unit_t sb_u;
+        unit_t sb_ally;
         Kill();
         sb_found = 0;
         player[0] = g.player;
         sb_n = player[0].units;
         for (sb_i = 0; sb_i < sb_n && sb_found == 0; sb_i = sb_i + 1) {
             GetUnitByIndex(g.player, sb_i, sb_u);
-            if (sb_u.valid && sb_u.type == UnitDB(UNIT_SCROLL_LIGHTNING)) { sb_found = 1; }
+            if (sb_u.valid && sb_u.type == UnitDB(UNIT_SCROLL_LIGHTNING)) {
+                sb_caster = 0;
+                for (sb_j = 0; sb_j < sb_n && sb_caster == 0; sb_j = sb_j + 1) {
+                    GetUnitByIndex(g.player, sb_j, sb_ally);
+                    if (sb_ally.valid && sb_ally.location == sb_u.location && MomIsSpellcaster(sb_ally) == 1) {
+                        sb_caster = 1;
+                    }
+                }
+                if (sb_caster == 1) { sb_found = 1; }
+            }
         }
         if (sb_found == 0) {
             Message(g.player, 'MomMsgItemNone');

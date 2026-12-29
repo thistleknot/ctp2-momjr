@@ -29,7 +29,7 @@ int_t MomLastMistX;
 int_t MomLastMistY;
 int_t MomHasMistSite;
 int_t MomActiveTurnPlayer;
-int_t MomCoalitionAlign[8];   // 0=neutral, 1=dark, 2=light (forward-declared for MomMistDomainTick)
+// MomCoalitionAlign[8] declared in mom_func.slc (shared across Abyss & Death Pact)
 
 HandleEvent(BeginTurn) 'MomDeathTrackTurnPlayer' pre {
     MomActiveTurnPlayer = player[0];
