@@ -41,6 +41,8 @@
 // MomSphereRung) and AFTER mom_func.slc (MomSpawnSphereUnit, MomMagic* globals).
 //=============================================================================
 
+int_t MomAiItemCD[8];
+
 HandleEvent(BeginTurn) 'MomAiMagicTick' post {
     int_t p;
     int_t pick;
@@ -48,7 +50,20 @@ HandleEvent(BeginTurn) 'MomAiMagicTick' post {
     int_t roll;
     int_t atWar;
     int_t i;
+    int_t uCnt;
+    int_t casterFound;
+    int_t itemType;
+    int_t itemMana;
+    int_t itemGold;
+    int_t itemKind;
+    int_t itemRoll;
+    int_t itemHP;
+    int_t sph;
+    int_t goldCur;
     city_t tmpCity;
+    unit_t scanU;
+    unit_t spawnedItem;
+    location_t casterLoc;
 
     p = player[0];
 
@@ -56,6 +71,9 @@ HandleEvent(BeginTurn) 'MomAiMagicTick' post {
     // deliberate and already handled by the button path, and doubling it here
     // would drain a human pool without a click.
     if (p >= 1 && p <= 5 && !IsHumanPlayer(p) && player[0].cities > 0) {
+        if (MomAiItemCD[p] > 0) {
+            MomAiItemCD[p] = MomAiItemCD[p] - 1;
+        }
         // War state via AtWarWith(a, b) -- the predicate the whole mod corpus
         // uses (147 call sites across H:\games\ctp2). There is NO `.isAtWar`
         // player property: the only properties any mod reads are units, cities,
@@ -181,6 +199,113 @@ HandleEvent(BeginTurn) 'MomAiMagicTick' post {
             // If it COULD feed one, it saves instead.
             MomMagicCur[p] = MomMagicCur[p] - 50;
             AddGold(p, 50 + Random(100));
+        }
+
+        // Bounded AI item supply: at most 1 item per 6-turn cooldown placed on a
+        // valid spellcaster tile. Respects sphere, tech prereqs, global caps,
+        // and debits mana + gold explicitly because CreateUnitFull bypasses
+        // MomItemBuildCharge.
+        if (MomAiItemCD[p] == 0 && MomMagicPerTurn[p] >= 0) {
+            casterFound = 0;
+            uCnt = player[0].units;
+            for (i = 0; i < uCnt && casterFound == 0; i = i + 1) {
+                GetUnitByIndex(p, i, scanU);
+                if (scanU.valid) {
+                    if (MomIsSpellcaster(scanU) == 1) {
+                        casterLoc = scanU.location;
+                        casterFound = 1;
+                    }
+                }
+            }
+            if (casterFound == 1) {
+                GetCityByIndex(player[0], 0, tmpCity);
+                if (CityIsValid(tmpCity)) {
+                    sph = MomSphere[p];
+                    goldCur = PlayerGold(p);
+                    itemType = 0;
+                    itemMana = 0;
+                    itemGold = 0;
+                    itemKind = 0;
+
+                    // Priority: Wand (cap 2) -> Scroll (cap 5) -> Potion (cap 5),
+                    // keeping mana reserves so item supply does not starve summons.
+                    if (MomCountPlayerWands(p) < 2 && MomMagicCur[p] >= 80 && goldCur >= 130) {
+                        if (sph == 1 && HasAdvance(p, AdvanceDB(ADVANCE_LIFE_MAGIC))) {
+                            itemType = UnitDB(UNIT_WAND_STAR_FIRES);
+                        } elseif (sph == 2 && HasAdvance(p, AdvanceDB(ADVANCE_NATURE_MAGIC))) {
+                            itemType = UnitDB(UNIT_WAND_ICE_BOLTS);
+                        } elseif (sph == 3 && HasAdvance(p, AdvanceDB(ADVANCE_SORCERY))) {
+                            itemType = UnitDB(UNIT_WAND_PSIONIC_BLAST);
+                        } elseif (sph == 4 && HasAdvance(p, AdvanceDB(ADVANCE_DEATH_MAGIC))) {
+                            itemType = UnitDB(UNIT_WAND_WEAKNESS);
+                        } elseif (sph == 5 && HasAdvance(p, AdvanceDB(ADVANCE_CHAOS_MAGIC))) {
+                            itemType = UnitDB(UNIT_WAND_FIREBALLS);
+                        }
+                        if (itemType != 0) {
+                            itemMana = 35;
+                            itemGold = 130;
+                            itemKind = 3;
+                        }
+                    }
+                    if (itemType == 0 && MomCountPlayerScrolls(p) < 5 && MomMagicCur[p] >= 60 && goldCur >= 85 && CityHasBuilding(tmpCity, "IMPROVE_LIBRARY")) {
+                        if (sph == 1 && HasAdvance(p, AdvanceDB(ADVANCE_LIFE_MAGIC))) {
+                            itemType = UnitDB(UNIT_SCROLL_STAR_FIRES);
+                        } elseif (sph == 2 && HasAdvance(p, AdvanceDB(ADVANCE_NATURE_MAGIC))) {
+                            itemType = UnitDB(UNIT_SCROLL_WEB);
+                        } elseif (sph == 3 && HasAdvance(p, AdvanceDB(ADVANCE_SORCERY))) {
+                            itemType = UnitDB(UNIT_SCROLL_CONFUSION);
+                        } elseif (sph == 4 && HasAdvance(p, AdvanceDB(ADVANCE_DEATH_MAGIC))) {
+                            itemType = UnitDB(UNIT_SCROLL_WEAKNESS);
+                        } elseif (sph == 5 && HasAdvance(p, AdvanceDB(ADVANCE_CHAOS_MAGIC))) {
+                            itemType = UnitDB(UNIT_SCROLL_FIRE_BOLT);
+                        }
+                        if (itemType != 0) {
+                            itemMana = 25;
+                            itemGold = 85;
+                            itemKind = 2;
+                        }
+                    }
+                    if (itemType == 0 && MomCountPlayerPotions(p) < 5 && MomMagicCur[p] >= 35 && goldCur >= 60) {
+                        itemRoll = Random(4);
+                        if (atWar == 1 && HasAdvance(p, AdvanceDB(ADVANCE_ALCHEMY))) {
+                            if (itemRoll == 0) {
+                                itemType = UnitDB(UNIT_POTION_STRENGTH);
+                            } elseif (itemRoll == 1) {
+                                itemType = UnitDB(UNIT_POTION_SPEED);
+                            } elseif (itemRoll == 2) {
+                                itemType = UnitDB(UNIT_POTION_MANA_SURGE);
+                            } else {
+                                itemType = UnitDB(UNIT_POTION_POISON);
+                            }
+                        } elseif (HasAdvance(p, AdvanceDB(ADVANCE_POTTERY))) {
+                            itemType = UnitDB(UNIT_POTION_HEALING);
+                        }
+                        if (itemType != 0) {
+                            itemMana = 10;
+                            itemGold = 60;
+                            itemKind = 1;
+                        }
+                    }
+
+                    if (itemType != 0) {
+                        CreateUnitFull(p, itemType, casterLoc, 100, 0, tmpCity, spawnedItem);
+                        if (spawnedItem.valid) {
+                            if (itemKind == 3) {
+                                itemHP = GetUnitHP(spawnedItem);
+                                if (itemHP > 10) {
+                                    DamageUnit(spawnedItem, itemHP - 10);
+                                }
+                            }
+                            MomMagicCur[p] = MomMagicCur[p] - itemMana;
+                            if (MomMagicCur[p] < 0) {
+                                MomMagicCur[p] = 0;
+                            }
+                            AddGold(p, -itemGold);
+                            MomAiItemCD[p] = 6;
+                        }
+                    }
+                }
+            }
         }
     }
 }

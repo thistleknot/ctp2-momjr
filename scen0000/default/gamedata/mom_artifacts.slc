@@ -67,6 +67,9 @@ HandleEvent(BeginTurn) 'MomArtifactScan' post {
     int_t efreets;
     int_t targetHP;
     int_t curHP;
+    int_t aiAtWar;
+    int_t aiJ;
+    int_t aiWished;
     unit_t u;
     city_t homeCity;
 
@@ -163,6 +166,42 @@ HandleEvent(BeginTurn) 'MomArtifactScan' post {
             MomLampBaneDisp = 0;
             if (held == 1) {
                 MomLampBaneDisp = 4;
+            }
+        }
+
+        // AI Lamp wish parity: spend at most 1 wish per turn under mana, gold,
+        // or war pressure instead of paying 4 mana/t forever without wishing.
+        if (held == 1 && !IsHumanPlayer(p) && MomLampWishes[p] > 0) {
+            aiWished = 0;
+            if (MomMagicMax[p] > 0 && MomMagicCur[p] * 4 < MomMagicMax[p]) {
+                MomMagicCur[p] = MomMagicMax[p];
+                aiWished = 1;
+            } elseif (PlayerGold(p) < 100) {
+                AddGold(p, 500);
+                aiWished = 1;
+            } elseif (MomSummonPrep[p] == 0) {
+                aiAtWar = 0;
+                for (aiJ = 1; aiJ <= 5; aiJ = aiJ + 1) {
+                    if (aiJ != p && AtWarWith(p, aiJ)) {
+                        aiAtWar = 1;
+                    }
+                }
+                if (aiAtWar == 1) {
+                    MomSummonPending[p] = UnitDB(UNIT_EFREET);
+                    MomSummonPendRung[p] = 1;
+                    MomSummonPrep[p] = 1;
+                    aiWished = 1;
+                }
+            }
+            if (aiWished == 1) {
+                MomLampWishes[p] = MomLampWishes[p] - 1;
+                if (MomLampWishes[p] <= 0) {
+                    MomHasLamp[p] = 0;
+                    MomMagicMax[p] = 200;
+                    if (MomMagicCur[p] > 200) {
+                        MomMagicCur[p] = 200;
+                    }
+                }
             }
         }
 

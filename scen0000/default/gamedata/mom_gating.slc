@@ -253,6 +253,27 @@ int_f mod_CanCityBuildUnit(city_t theCity, int_t theUnit)
         if (MomVesselSphere(theUnit) != cSphere) { return 0; }
         if (MomMagicCur[cOwner] < 25) { return 0; }
         if (MomCountPlayerScrolls(cOwner) >= 5) { return 0; }
+        // Tier 2 (powerful *_LORE / *_ADEPT scrolls, cost >= 90) require University;
+        // Tier 1 (basic root-magic scrolls, cost = 85) require Library.
+        if (theUnit == UnitDB(UNIT_SCROLL_HEROISM)
+            || theUnit == UnitDB(UNIT_SCROLL_DISPEL_EVIL)
+            || theUnit == UnitDB(UNIT_SCROLL_LIONHEART)
+            || theUnit == UnitDB(UNIT_SCROLL_ICE_BOLT)
+            || theUnit == UnitDB(UNIT_SCROLL_CRACKS_CALL)
+            || theUnit == UnitDB(UNIT_SCROLL_PETRIFY)
+            || theUnit == UnitDB(UNIT_SCROLL_LIGHTNING)
+            || theUnit == UnitDB(UNIT_SCROLL_PSIONIC_BLAST)
+            || theUnit == UnitDB(UNIT_SCROLL_BANISH)
+            || theUnit == UnitDB(UNIT_SCROLL_BLACK_SLEEP)
+            || theUnit == UnitDB(UNIT_SCROLL_LIFE_DRAIN)
+            || theUnit == UnitDB(UNIT_SCROLL_BERSERK)
+            || theUnit == UnitDB(UNIT_SCROLL_FIREBALL)
+            || theUnit == UnitDB(UNIT_SCROLL_FLAME_BLADE)
+            || theUnit == UnitDB(UNIT_SCROLL_WARP_LIGHTNING)) {
+            if (!CityHasBuilding(theCity, "IMPROVE_UNIVERSITY")) { return 0; }
+        } else {
+            if (!CityHasBuilding(theCity, "IMPROVE_LIBRARY")) { return 0; }
+        }
     }
     if (MomIsWandUnit(theUnit) == 1) {
         if (MomVesselSphere(theUnit) != cSphere) { return 0; }

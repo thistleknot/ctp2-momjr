@@ -1352,8 +1352,8 @@ int_f MomCastSpell(int_t p, int_t spellId)
             Message(MomCastPlayer, 'MomEnchDone');
         }
     } elseif (spellId == 63) {
-        // Floating Island (summon) - cost 10
-        if (MomMagicCur[p] >= 10 && player[0].cities > 0) {
+        // Floating Island (summon) - cost 10, Age >= 3
+        if (MomMagicCur[p] >= 10 && player[0].cities > 0 && GetPlayerAge(p) >= 3) {
             GetCityByIndex(p, 0, tmpCity);
             if (CityIsValid(tmpCity)) {
                 MomCastSummonType = UnitDB(UNIT_FLOATING_ISLAND);

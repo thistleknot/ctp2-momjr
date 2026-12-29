@@ -25,7 +25,7 @@ int_t MomSyncSeedCache;
 int_t MomSyncRollState;
 int_t MomSyncBonusCount;
 
-void_f MomSyncRecordEvent(int_t tag)
+void_f MomSyncRecordEvent(int_t tag, int_t trigP)
 {
     int_t curRound;
     int_t i;
@@ -56,11 +56,11 @@ void_f MomSyncRecordEvent(int_t tag)
             MomSyncCriticals = MomSyncCriticals + 1;
             MomSyncLastEchoRound = curRound;
             MomSyncBonusCount = MomSyncBonusCount + 1;
-            // Live Critical Resonance echo: +10 mana pulse to current player (capped at MomMagicMax)
-            if (g.player >= 1 && g.player <= 7) {
-                MomMagicCur[g.player] = MomMagicCur[g.player] + 10;
-                if (MomMagicCur[g.player] > MomMagicMax[g.player]) {
-                    MomMagicCur[g.player] = MomMagicMax[g.player];
+            // Live Critical Resonance echo: +10 mana pulse to triggering civ (capped at MomMagicMax)
+            if (trigP >= 1 && trigP <= 7) {
+                MomMagicCur[trigP] = MomMagicCur[trigP] + 10;
+                if (MomMagicMax[trigP] > 0 && MomMagicCur[trigP] > MomMagicMax[trigP]) {
+                    MomMagicCur[trigP] = MomMagicMax[trigP];
                 }
             }
         }
@@ -68,12 +68,12 @@ void_f MomSyncRecordEvent(int_t tag)
 }
 
 HandleEvent(CreateCity) 'MomSyncCityGrowth' post {
-    MomSyncRecordEvent(3);
+    MomSyncRecordEvent(3, player[0]);
     return CONTINUE;
 }
 
 HandleEvent(CaptureCity) 'MomSyncCityWar' post {
-    MomSyncRecordEvent(1);
+    MomSyncRecordEvent(1, player[0]);
     return CONTINUE;
 }
 
@@ -91,7 +91,7 @@ HandleEvent(BeginTurn) 'MomSyncSeedInit' post {
         MomSyncKillProcessed = MomSyncKillCounter;
         MomSyncRollState = ((MomSyncRollState * 109) + 89 + MomSyncKillCounter) % 997;
         if ((MomSyncRollState % 4) == 0) {
-            MomSyncRecordEvent(2);
+            MomSyncRecordEvent(2, player[0]);
         }
     }
     return CONTINUE;

@@ -1,15 +1,15 @@
 //=============================================================================
-// mom_events.slc - MoM Random Events + Simulated Fate / Astrology Card Deck
+// mom_events.slc - MoM Random Events + Global 78-Card Tarot Fate Deck (v9.2.0)
 //=============================================================================
 // Harvested from H:\mom-matching-decomp\src\wizards\game\EVENTS.C and adapted
-// with a shuffled per-civ Fate / Astrology Card deck (draw at start + each Age,
-// play once per Age from MagicMenu -> Fate Cards, and automatic Astrology
-// reactions when matching World Events strike).
+// with a global pre-seated 78-card Fate Deck (5 civs x 7 Ages, without
+// replacement, Public Abyss Decrees, Upright/Reversed polarity, and automatic
+// Astrology / King event-blocking reactions when World Events strike).
 //
 // RULES:
 //   - PURE ASCII ONLY.
 //   - Alertboxes have at most 5 buttons, with Button(ID_BUTTON_CLOSE) FIRST.
-//   - Button bodies use at most 1 level of user function call (flat!).
+//   - Button bodies and HandleEvent helpers stay flat (0 nested user calls!).
 //   - Never use player[p] (array size is 1); use player[0] or player-index APIs.
 //=============================================================================
 
@@ -18,104 +18,714 @@ int_t MomLastEventId;
 int_t MomLastEventDisp;
 int_t MomEventTurnDisp;
 
-// Per-player 78-card Tarot state (players 0..7; active civs 1..5)
-// Hand slots: p * 5 + slot (0..4), 0 = empty, 1..78 = Tarot ID
+// Global pre-seated 78-card Tarot Fate Deck (active civs 1..5, Ages 1..7)
+//   MomTarotOrder[0..14]  : private Majors, seat (p-1)*3 + n (n=0..2)
+//   MomTarotOrder[15..21] : 7 Public Abyss Decrees, index 15 + (age-1)
+//   MomTarotOrder[22..76] : private Minors, seat 22 + (p-1)*11 + n (n=0..10)
+//   MomTarotOrder[77]     : final Age-7 Minor (Dark Queen's final assault)
+// Card IDs (1..78):
 //   1..22  : Major Arcana
-//   23..36 : Wands (rank 1..14, Chaos/tempo/combat)
-//   37..50 : Cups (rank 1..14, Life/Nature/heal/regard)
-//   51..64 : Swords (rank 1..14, Sorcery/Death/mana/intel)
-//   65..78 : Pentacles (rank 1..14, Economy/PW/bank shield)
+//   23..36 : Wands (rank 1..14, War/tempo)
+//   37..50 : Cups (rank 1..14, Life/heal/regard)
+//   51..64 : Swords (rank 1..14, Magic/mana)
+//   65..78 : Pentacles (rank 1..14, Wealth/gold/bank shield)
+int_t MomTarotOrder[78];
+int_t MomTarotReversed[78];
+int_t MomTarotDealt[8];
+int_t MomTarotSeed;
+int_t MomTarotInitDone;
+int_t MomDecreeAge;
+int_t MomDecreeActive;
+int_t MomDecreeCardId;
+int_t MomDecreeRev;
+int_t MomTarotFinalMinor;
+int_t MomAbyssOmenCount;
+int_t MomOmenPool[78];
+int_t MomOmenHead;
+int_t MomOmenTail;
+int_t MomDmLastAge;
+int_t MomDmLastRound;
+int_t MomDmActionCount;
+int_t MomDmLastCard1;
+int_t MomDmLastCard2;
+// MomDmLastMode: 0=none, 1=Providence (1 unseen deck card), 2=Karma (2 Omen Pool cards)
+int_t MomDmLastMode;
 int_t MomCardHand[40];
-int_t MomCardUsed[624];
-int_t MomCardDiscardLeft[8];
 int_t MomCardLastAge[8];
-int_t MomCardPlayedAge[8];
 int_t MomCardInitDone[8];
 int_t MomCardInspectSlot[8];
+int_t MomCardAiLastRound[8];
+int_t MomCardQueenTurns[8];
+int_t MomCardQueenSuit[8];
+int_t MomCardQueenRev[8];
 int_t MomCardMinorSuitDisp;
 int_t MomCardMinorRankDisp;
-int_t MomCardDiscardDisp;
+int_t MomCardRevDisp;
 
-// Display scalars for MomFateCardsMenu / MomFateCardsMenu2
+// Display scalars for MomFateCardsMenu / MomFateCardsMenu2 / Card views
 int_t MomCardSlot1Disp;
 int_t MomCardSlot2Disp;
 int_t MomCardSlot3Disp;
 int_t MomCardSlot4Disp;
 int_t MomCardSlot5Disp;
-int_t MomCardCanPlayDisp;
+int_t MomCardRev1Disp;
+int_t MomCardRev2Disp;
+int_t MomCardRev3Disp;
+int_t MomCardRev4Disp;
+int_t MomCardRev5Disp;
 int_t MomCardAgeDisp;
+int_t MomDeckLeftDisp;
+int_t MomAbyssOmenDisp;
+int_t MomDecreeAgeDisp;
+int_t MomDecreeCardDisp;
+int_t MomDecreeRevDisp;
+int_t MomDecreeActiveDisp;
+int_t MomNextDecreePeekDisp;
+int_t MomTarotFinalDisp;
 int_t MomLastCardPlayedDisp;
-int_t MomCardTmpAge;
 int_t MomCardTmpId;
 
 //-----------------------------------------------------------------------------
-// Helpers (0 nested user-function calls so Button/HandleEvent stay within budget)
+// Helpers (0 nested user-function calls so Button/HandleEvent stay flat)
 //-----------------------------------------------------------------------------
 
+void_f MomTarotInitDeck()
+{
+    int_t s;
+    int_t hi;
+    int_t lo;
+    int_t t;
+    int_t i;
+    int_t j;
+    int_t tmp;
+
+    if (MomTarotInitDone == 0) {
+
+    if (MomMasterSeed == 0) {
+        MomMasterSeed = 1337 + Random(99991);
+    }
+    // Derive Tarot child seed (subTag 7, unused by other modules), overflow-safe
+    s = MomMasterSeed;
+    if (s < 0) { s = 0 - s; }
+    s = (s % 65521) + 55434;
+    s = (s % 30011) * 16807 + ((s / 30011) * 48271) + 7091;
+    if (s <= 0) { s = 1337; }
+
+    // Seed Majors (1..22) into indices 0..21 and Fisher-Yates shuffle
+    for (i = 0; i < 22; i = i + 1) {
+        MomTarotOrder[i] = i + 1;
+    }
+    for (i = 21; i > 0; i = i - 1) {
+        hi = s / 127773;
+        lo = s % 127773;
+        t = 16807 * lo - 2836 * hi;
+        if (t <= 0) { t = t + 2147483647; }
+        s = t;
+        j = s % (i + 1);
+        tmp = MomTarotOrder[i];
+        MomTarotOrder[i] = MomTarotOrder[j];
+        MomTarotOrder[j] = tmp;
+    }
+
+    // Seed Minors (23..78) into indices 22..77 and Fisher-Yates shuffle
+    for (i = 0; i < 56; i = i + 1) {
+        MomTarotOrder[22 + i] = 23 + i;
+    }
+    for (i = 55; i > 0; i = i - 1) {
+        hi = s / 127773;
+        lo = s % 127773;
+        t = 16807 * lo - 2836 * hi;
+        if (t <= 0) { t = t + 2147483647; }
+        s = t;
+        j = s % (i + 1);
+        tmp = MomTarotOrder[22 + i];
+        MomTarotOrder[22 + i] = MomTarotOrder[22 + j];
+        MomTarotOrder[22 + j] = tmp;
+    }
+
+    for (i = 0; i < 78; i = i + 1) {
+        MomTarotReversed[i] = 0;
+        MomOmenPool[i] = 0;
+    }
+    for (i = 0; i < 40; i = i + 1) {
+        MomCardHand[i] = 0;
+    }
+    for (i = 0; i < 8; i = i + 1) {
+        MomTarotDealt[i] = 0;
+        MomCardQueenTurns[i] = 0;
+        MomCardQueenSuit[i] = 0;
+        MomCardQueenRev[i] = 0;
+        MomCardAiLastRound[i] = 0;
+    }
+
+    MomTarotSeed = s;
+    MomDecreeAge = 0;
+    MomDecreeActive = 0;
+    MomDecreeCardId = 0;
+    MomDecreeRev = 0;
+    MomTarotFinalMinor = 0;
+    MomAbyssOmenCount = 0;
+    MomOmenHead = 0;
+    MomOmenTail = 0;
+    MomDmLastAge = 0;
+    MomDmLastRound = 0;
+    MomDmActionCount = 0;
+    MomDmLastCard1 = 0;
+    MomDmLastCard2 = 0;
+    MomDmLastMode = 0;
+    MomTarotInitDone = 1;
+    }
+}
+
+int_f MomAgeDrawQuota(int_t age)
+{
+    if (age == 1) { return 5; }
+    if (age == 2) { return 3; }
+    if (age == 3) { return 2; }
+    if (age >= 4 && age <= 7) { return 1; }
+    return 0;
+}
+
+// Pulls player p's next pre-seated card (Majors at draws 0, 10, 13).
+// If hand is full (5/5), the card burns permanently to the Abyssal Omen Pool.
 int_f MomDrawCardForPlayer(int_t p)
 {
+    int_t d;
+    int_t orderIdx;
+    int_t drawn;
     int_t slot;
     int_t emptySlot;
-    int_t tries;
-    int_t cand;
-    int_t usedCount;
-    int_t ci;
-    int_t drawn;
+    int_t curAge;
+    int_t revOdds;
+    int_t s;
+    int_t hi;
+    int_t lo;
+    int_t t;
 
-    if (p < 1 || p > 7) { return 0; }
+    if (p < 1 || p > 5) { return 0; }
+    if (MomTarotInitDone == 0) { return 0; }
+    d = MomTarotDealt[p];
+    if (d >= 14) { return 0; }
+
+    if (d == 0) {
+        orderIdx = (p - 1) * 3 + 0;
+    } elseif (d >= 1 && d <= 9) {
+        orderIdx = 22 + (p - 1) * 11 + (d - 1);
+    } elseif (d == 10) {
+        orderIdx = (p - 1) * 3 + 1;
+    } elseif (d == 11) {
+        orderIdx = 22 + (p - 1) * 11 + 9;
+    } elseif (d == 12) {
+        orderIdx = 22 + (p - 1) * 11 + 10;
+    } else {
+        orderIdx = (p - 1) * 3 + 2;
+    }
+
+    MomTarotDealt[p] = d + 1;
+    drawn = MomTarotOrder[orderIdx];
+    if (drawn < 1 || drawn > 78) { return 0; }
+
+    // Roll Upright/Reversed polarity once at deal (15%..45%, +20% during Abyss Night)
+    // GetPlayerAge(p) is 1-based (slicfunc.cpp:8833 returns AgeDB::GetAge(), 0 if dead)
+    curAge = GetPlayerAge(p);
+    if (curAge < 1) { curAge = 1; }
+    if (curAge > 7) { curAge = 7; }
+    revOdds = 15 + 5 * (curAge - 1);
+    if (MomAbyssNightActive == 1) { revOdds = revOdds + 20; }
+
+    s = MomTarotSeed;
+    if (s <= 0) { s = 1337; }
+    hi = s / 127773;
+    lo = s % 127773;
+    t = 16807 * lo - 2836 * hi;
+    if (t <= 0) { t = t + 2147483647; }
+    MomTarotSeed = t;
+
+    if ((t % 100) < revOdds) {
+        MomTarotReversed[drawn - 1] = 1;
+    } else {
+        MomTarotReversed[drawn - 1] = 0;
+    }
+
     emptySlot = -1;
     for (slot = 0; slot < 5; slot = slot + 1) {
         if (emptySlot == -1 && MomCardHand[p * 5 + slot] == 0) {
             emptySlot = slot;
         }
     }
-    if (emptySlot == -1) { return 0; }
-
-    usedCount = 0;
-    for (ci = 0; ci < 78; ci = ci + 1) {
-        if (MomCardUsed[p * 78 + ci] > 0) {
-            usedCount = usedCount + 1;
+    if (emptySlot == -1) {
+        // Hand cap 5: overflow burns permanently to Abyssal Omen Pool queue
+        if (MomAbyssOmenCount < 78) {
+            MomOmenPool[MomOmenTail] = drawn;
+            MomOmenTail = (MomOmenTail + 1) % 78;
+            MomAbyssOmenCount = MomAbyssOmenCount + 1;
         }
-    }
-    if (usedCount >= 78) {
-        for (ci = 0; ci < 78; ci = ci + 1) {
-            MomCardUsed[p * 78 + ci] = 0;
-        }
+        return 0;
     }
 
-    drawn = 0;
-    for (tries = 0; tries < 48; tries = tries + 1) {
-        if (drawn == 0) {
-            cand = 1 + Random(78);
-            if (MomCardUsed[p * 78 + (cand - 1)] == 0) {
-                MomCardUsed[p * 78 + (cand - 1)] = 1;
-                MomCardHand[p * 5 + emptySlot] = cand;
-                drawn = cand;
+    MomCardHand[p * 5 + emptySlot] = drawn;
+    return drawn;
+}
+
+// Redirect for dungeons/towers: cleanses 1 Reversed card in hand instead of extra draws.
+int_f MomCleanseReversedCard(int_t p)
+{
+    int_t slot;
+    int_t c;
+
+    if (p < 1 || p > 5) { return 0; }
+    for (slot = 0; slot < 5; slot = slot + 1) {
+        c = MomCardHand[p * 5 + slot];
+        if (c >= 1 && c <= 78) {
+            if (MomTarotReversed[c - 1] == 1) {
+                MomTarotReversed[c - 1] = 0;
+                return c;
             }
         }
     }
-    if (drawn == 0) {
-        cand = 1 + Random(78);
-        MomCardUsed[p * 78 + (cand - 1)] = 1;
-        MomCardHand[p * 5 + emptySlot] = cand;
-        drawn = cand;
+    return 0;
+}
+
+// Public Abyss Decree revealed when the first civ reaches decAge (1..7).
+void_f MomTriggerAbyssDecree(int_t decAge)
+{
+    int_t cardId;
+    int_t isRev;
+    int_t revOdds;
+    int_t s;
+    int_t hi;
+    int_t lo;
+    int_t t;
+    int_t pi;
+    int_t savedP;
+    int_t numU;
+    int_t uIdx;
+    int_t curHP;
+    int_t maxHP;
+    int_t slot;
+    int_t hc;
+    int_t cleansed;
+    int_t fSuit;
+    int_t fRank;
+    int_t fMult;
+    int_t gCur;
+    int_t debit;
+    int_t dmg;
+    unit_t u;
+
+    if (MomTarotInitDone == 1 && decAge >= 1 && decAge <= 7 && decAge > MomDecreeAge) {
+    cardId = MomTarotOrder[15 + (decAge - 1)];
+    if (cardId >= 1 && cardId <= 22) {
+
+    // Reversed odds: 20% + 10% * (Age - 1) = 20%..80%, +20% during Abyss Night
+    revOdds = 20 + 10 * (decAge - 1);
+    if (MomAbyssNightActive == 1) { revOdds = revOdds + 20; }
+
+    s = MomTarotSeed;
+    if (s <= 0) { s = 1337; }
+    hi = s / 127773;
+    lo = s % 127773;
+    t = 16807 * lo - 2836 * hi;
+    if (t <= 0) { t = t + 2147483647; }
+    s = t;
+
+    isRev = 0;
+    if ((s % 100) < revOdds) { isRev = 1; }
+    MomTarotReversed[cardId - 1] = isRev;
+    MomDecreeAge = decAge;
+    MomDecreeActive = 1;
+    MomDecreeCardId = cardId;
+    MomDecreeRev = isRev;
+
+    if (cardId == 21) {
+        // The Sun: suppresses Night (Upright) or lengthens Night (Reversed)
+        if (isRev == 0) {
+            MomAbyssNightActive = 0;
+            MomAbyssNightSuppress = 10;
+        } else {
+            MomAbyssNightActive = 1;
+            MomAbyssNightSuppress = -10;
+        }
+    } elseif (cardId == 9) {
+        // Justice: global regard shift
+        for (pi = 1; pi <= 5; pi = pi + 1) {
+            if (IsPlayerAlive(pi)) {
+                if (isRev == 0) {
+                    ChangeGlobalRegard(pi, 60, ID_MOM_MSG_CARD_ENVOY_REGARD, 3);
+                } else {
+                    ChangeGlobalRegard(pi, -60, ID_MOM_MSG_ENCHANT_REGARD, 3);
+                }
+            }
+        }
+    } elseif (cardId == 18) {
+        // The World: accelerates or slows the Abyss sealing clock
+        if (isRev == 0) {
+            MomAbyssPressure = MomAbyssPressure - 6;
+            if (MomAbyssPressure < 0) { MomAbyssPressure = 0; }
+        } else {
+            MomAbyssPressure = MomAbyssPressure + 8;
+        }
+    } elseif (cardId == 3 || cardId == 14) {
+        // Hierophant / Temperance: cleanse 1 Reversed card or strip Hierophant wards
+        for (pi = 1; pi <= 5; pi = pi + 1) {
+            if (IsPlayerAlive(pi)) {
+                if (isRev == 0) {
+                    cleansed = 0;
+                    for (slot = 0; slot < 5 && cleansed == 0; slot = slot + 1) {
+                        hc = MomCardHand[pi * 5 + slot];
+                        if (hc >= 1 && hc <= 78) {
+                            if (MomTarotReversed[hc - 1] == 1) {
+                                MomTarotReversed[hc - 1] = 0;
+                                cleansed = 1;
+                            }
+                        }
+                    }
+                } else {
+                    MomPlayerHasHierophantWard[pi] = 0;
+                }
+            }
+        }
+    } elseif (cardId == 15 || cardId == 16) {
+        // Devil / Tower: global mana drain (Reversed also strips bank shields)
+        for (pi = 1; pi <= 5; pi = pi + 1) {
+            if (IsPlayerAlive(pi)) {
+                if (isRev == 0) {
+                    MomMagicCur[pi] = MomMagicCur[pi] - 15;
+                } else {
+                    MomMagicCur[pi] = MomMagicCur[pi] - 25;
+                    MomPlayerHasBankShield[pi] = 0;
+                }
+                if (MomMagicCur[pi] < 0) { MomMagicCur[pi] = 0; }
+            }
+        }
+    } elseif (cardId == 1 || cardId == 5 || cardId == 20) {
+        // Star / Empress / Lovers: global relief (Reversed raises Abyss Pressure)
+        for (pi = 1; pi <= 5; pi = pi + 1) {
+            if (IsPlayerAlive(pi)) {
+                if (isRev == 0) {
+                    AddGold(pi, 30);
+                    savedP = player[0];
+                    player[0] = pi;
+                    numU = player[0].units;
+                    for (uIdx = 0; uIdx < numU; uIdx = uIdx + 1) {
+                        GetUnitByIndex(pi, uIdx, u);
+                        if (u.valid) {
+                            curHP = GetUnitHP(u);
+                            maxHP = GetUnitMaxHP(u);
+                            if (curHP > 0 && curHP < maxHP) {
+                                HealUnit(u, 10);
+                            }
+                        }
+                    }
+                    player[0] = savedP;
+                } else {
+                    AddGold(pi, 40);
+                }
+            }
+        }
+        if (isRev == 1) {
+            MomAbyssPressure = MomAbyssPressure + 4;
+        }
+    } elseif (cardId == 2 || cardId == 6 || cardId == 22) {
+        // Moon / Magician / High Priestess: mana tide (Reversed forces 5 turns of Night)
+        for (pi = 1; pi <= 5; pi = pi + 1) {
+            if (IsPlayerAlive(pi)) {
+                if (isRev == 0) {
+                    MomMagicCur[pi] = MomMagicCur[pi] + 20;
+                } else {
+                    MomMagicCur[pi] = MomMagicCur[pi] + 25;
+                }
+                if (MomMagicCur[pi] > MomMagicMax[pi]) { MomMagicCur[pi] = MomMagicMax[pi]; }
+            }
+        }
+        if (isRev == 1) {
+            MomAbyssNightActive = 1;
+            if (MomAbyssNightSuppress > -5) { MomAbyssNightSuppress = -5; }
+        }
+    } else {
+        // Remaining Majors (4, 7, 8, 10, 11, 12, 13, 17, 19): Abyss calm vs strain
+        if (isRev == 0) {
+            MomAbyssPressure = MomAbyssPressure - 4;
+            if (MomAbyssPressure < 0) { MomAbyssPressure = 0; }
+            for (pi = 1; pi <= 5; pi = pi + 1) {
+                if (IsPlayerAlive(pi)) {
+                    MomMagicCur[pi] = MomMagicCur[pi] + 20;
+                    if (MomMagicCur[pi] > MomMagicMax[pi]) { MomMagicCur[pi] = MomMagicMax[pi]; }
+                }
+            }
+        } else {
+            MomAbyssPressure = MomAbyssPressure + 5;
+            for (pi = 1; pi <= 5; pi = pi + 1) {
+                if (IsPlayerAlive(pi)) {
+                    MomMagicCur[pi] = MomMagicCur[pi] - 15;
+                    if (MomMagicCur[pi] < 0) { MomMagicCur[pi] = 0; }
+                }
+            }
+        }
     }
-    return drawn;
+
+    // Age 7 reveals the final Minor (order[77]): suit = domain, rank = assault strength
+    if (decAge == 7 && MomTarotFinalMinor == 0) {
+        MomTarotFinalMinor = MomTarotOrder[77];
+        if (MomTarotFinalMinor >= 23 && MomTarotFinalMinor <= 78) {
+            hi = s / 127773;
+            lo = s % 127773;
+            t = 16807 * lo - 2836 * hi;
+            if (t <= 0) { t = t + 2147483647; }
+            s = t;
+            revOdds = 80;
+            if (MomAbyssNightActive == 1) { revOdds = 100; }
+            fMult = 1;
+            if ((s % 100) < revOdds) {
+                MomTarotReversed[MomTarotFinalMinor - 1] = 1;
+                fMult = 2;
+            } else {
+                MomTarotReversed[MomTarotFinalMinor - 1] = 0;
+            }
+            fSuit = ((MomTarotFinalMinor - 23) / 14) + 1;
+            fRank = ((MomTarotFinalMinor - 23) % 14) + 1;
+            for (pi = 1; pi <= 5; pi = pi + 1) {
+                if (IsPlayerAlive(pi)) {
+                    if (fSuit == 1) {
+                        savedP = player[0];
+                        player[0] = pi;
+                        numU = player[0].units;
+                        for (uIdx = 0; uIdx < numU; uIdx = uIdx + 1) {
+                            GetUnitByIndex(pi, uIdx, u);
+                            if (u.valid) {
+                                curHP = GetUnitHP(u);
+                                if (curHP > 1) {
+                                    dmg = fRank * fMult;
+                                    if (dmg >= curHP) { dmg = curHP - 1; }
+                                    DamageUnit(u, dmg);
+                                }
+                            }
+                        }
+                        player[0] = savedP;
+                    } elseif (fSuit == 2) {
+                        ChangeGlobalRegard(pi, -(fRank * 5 * fMult), ID_MOM_MSG_ENCHANT_REGARD, 3);
+                    } elseif (fSuit == 3) {
+                        MomMagicCur[pi] = MomMagicCur[pi] - (fRank * 4 * fMult);
+                        if (MomMagicCur[pi] < 0) { MomMagicCur[pi] = 0; }
+                    } else {
+                        debit = fRank * 5 * fMult;
+                        gCur = PlayerGold(pi);
+                        if (debit > gCur) { debit = gCur; }
+                        if (debit > 0) { AddGold(pi, -debit); }
+                    }
+                }
+            }
+        }
+    }
+
+    MomTarotSeed = s;
+    }
+    }
+}
+
+// Deterministic DM Karma turn: plays 2 seen unchosen/burned cards from MomOmenPool
+// as Reversed world-affecting effects (bounded & non-lethal for 60/60 survival).
+void_f MomDmPlayOmenPool()
+{
+    int_t k;
+    int_t cardId;
+    int_t suit;
+    int_t rank;
+    int_t eff;
+    int_t pi;
+    int_t savedP;
+    int_t numU;
+    int_t uIdx;
+    int_t hitCnt;
+    int_t curHP;
+    int_t dmg;
+    int_t uType;
+    int_t gCur;
+    int_t debit;
+    unit_t u;
+
+    if (MomAbyssOmenCount >= 2) {
+        MomDmLastCard1 = 0;
+        MomDmLastCard2 = 0;
+        for (k = 0; k < 2; k = k + 1) {
+            if (MomAbyssOmenCount > 0) {
+                cardId = MomOmenPool[MomOmenHead];
+                MomOmenPool[MomOmenHead] = 0;
+                MomOmenHead = (MomOmenHead + 1) % 78;
+                MomAbyssOmenCount = MomAbyssOmenCount - 1;
+                if (k == 0) { MomDmLastCard1 = cardId; } else { MomDmLastCard2 = cardId; }
+
+                if (cardId >= 1 && cardId <= 78) {
+                    MomTarotReversed[cardId - 1] = 1;
+                    if (cardId <= 22) {
+                        if (cardId == 2 || cardId == 21) {
+                            // Moon / Sun (Rev): brief Abyss Night (3t) + gentle pressure
+                            if (MomAbyssSealed == 0) {
+                                MomAbyssNightActive = 1;
+                                if (MomAbyssNightSuppress > -3) { MomAbyssNightSuppress = -3; }
+                                MomAbyssPressure = MomAbyssPressure + 3;
+                            }
+                        } elseif (cardId == 9) {
+                            // Justice (Rev): global regard friction
+                            for (pi = 1; pi <= 5; pi = pi + 1) {
+                                if (IsPlayerAlive(pi)) {
+                                    ChangeGlobalRegard(pi, -25, ID_MOM_MSG_ENCHANT_REGARD, 2);
+                                }
+                            }
+                        } elseif (cardId == 15 || cardId == 16) {
+                            // Devil / Tower (Rev): bounded global mana drain + pressure
+                            for (pi = 1; pi <= 5; pi = pi + 1) {
+                                if (IsPlayerAlive(pi)) {
+                                    MomMagicCur[pi] = MomMagicCur[pi] - 10;
+                                    if (MomMagicCur[pi] < 0) { MomMagicCur[pi] = 0; }
+                                }
+                            }
+                            if (MomAbyssSealed == 0) {
+                                MomAbyssPressure = MomAbyssPressure + 3;
+                            }
+                        } elseif (cardId == 3 || cardId == 14) {
+                            // Hierophant / Temperance (Rev): strip Hierophant wards + pressure
+                            for (pi = 1; pi <= 5; pi = pi + 1) {
+                                if (IsPlayerAlive(pi)) {
+                                    MomPlayerHasHierophantWard[pi] = 0;
+                                }
+                            }
+                            if (MomAbyssSealed == 0) {
+                                MomAbyssPressure = MomAbyssPressure + 2;
+                            }
+                        } else {
+                            // Remaining Majors (Rev): bounded mana drain + pressure
+                            for (pi = 1; pi <= 5; pi = pi + 1) {
+                                if (IsPlayerAlive(pi)) {
+                                    MomMagicCur[pi] = MomMagicCur[pi] - 8;
+                                    if (MomMagicCur[pi] < 0) { MomMagicCur[pi] = 0; }
+                                }
+                            }
+                            if (MomAbyssSealed == 0) {
+                                MomAbyssPressure = MomAbyssPressure + 4;
+                            }
+                        }
+                    } else {
+                        // Minor Arcana (Rev): scaled 1..5 by rank
+                        suit = ((cardId - 23) / 14) + 1;
+                        rank = ((cardId - 23) % 14) + 1;
+                        eff = (rank + 2) / 3;
+                        if (suit == 1) {
+                            // Wands (Rev): non-lethal skirmish graze (max 2 units/civ, HP floor 2)
+                            if (MomAbyssSealed == 0) {
+                                MomAbyssPressure = MomAbyssPressure + 1;
+                            }
+                            for (pi = 1; pi <= 5; pi = pi + 1) {
+                                if (IsPlayerAlive(pi)) {
+                                    savedP = player[0];
+                                    player[0] = pi;
+                                    numU = player[0].units;
+                                    hitCnt = 0;
+                                    for (uIdx = 0; uIdx < numU && hitCnt < 2; uIdx = uIdx + 1) {
+                                        GetUnitByIndex(pi, uIdx, u);
+                                        if (u.valid) {
+                                            uType = u.type;
+                                            if (uType != UnitDB(UNIT_RING_MIGHT) && uType != UnitDB(UNIT_WAND_FIREBALLS) && uType != UnitDB(UNIT_POTION_HEALING) && uType != UnitDB(UNIT_SCROLL_FIREBALL) && uType != UnitDB(UNIT_SCROLL_LIGHTNING) && uType != UnitDB(UNIT_POTION_TORCH)) {
+                                                curHP = GetUnitHP(u);
+                                                if (curHP > 4) {
+                                                    dmg = eff;
+                                                    if (dmg >= curHP - 1) { dmg = curHP - 2; }
+                                                    DamageUnit(u, dmg);
+                                                    hitCnt = hitCnt + 1;
+                                                }
+                                            }
+                                        }
+                                    }
+                                    player[0] = savedP;
+                                }
+                            }
+                        } elseif (suit == 2) {
+                            // Cups (Rev): global regard friction (-6..-30)
+                            for (pi = 1; pi <= 5; pi = pi + 1) {
+                                if (IsPlayerAlive(pi)) {
+                                    ChangeGlobalRegard(pi, -(eff * 6), ID_MOM_MSG_ENCHANT_REGARD, 1);
+                                }
+                            }
+                        } elseif (suit == 3) {
+                            // Swords (Rev): global mana drain (-3..-15, floor 0) + mild pressure
+                            for (pi = 1; pi <= 5; pi = pi + 1) {
+                                if (IsPlayerAlive(pi)) {
+                                    MomMagicCur[pi] = MomMagicCur[pi] - (eff * 3);
+                                    if (MomMagicCur[pi] < 0) { MomMagicCur[pi] = 0; }
+                                }
+                            }
+                            if (MomAbyssSealed == 0) {
+                                MomAbyssPressure = MomAbyssPressure + 1;
+                            }
+                        } else {
+                            // Pentacles (Rev): clamped global gold levy (5..25g) + mild pressure
+                            for (pi = 1; pi <= 5; pi = pi + 1) {
+                                if (IsPlayerAlive(pi)) {
+                                    debit = eff * 5;
+                                    gCur = PlayerGold(pi);
+                                    if (debit > gCur) { debit = gCur; }
+                                    if (debit > 0) { AddGold(pi, -debit); }
+                                }
+                            }
+                            if (MomAbyssSealed == 0) {
+                                MomAbyssPressure = MomAbyssPressure + 1;
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        MomDmActionCount = MomDmActionCount + 1;
+        MomDmLastMode = 2;
+    }
 }
 
 void_f MomSyncCardDisp(int_t p)
 {
     int_t curAge;
-    if (p >= 1 && p <= 7) {
+    int_t pi;
+    int_t dealtSum;
+    int_t finalUsed;
+    int_t c1;
+    int_t c2;
+    int_t c3;
+    int_t c4;
+    int_t c5;
+
+    if (p >= 1 && p <= 5) {
         curAge = GetPlayerAge(p);
-        MomCardSlot1Disp = MomCardHand[p * 5 + 0];
-        MomCardSlot2Disp = MomCardHand[p * 5 + 1];
-        MomCardSlot3Disp = MomCardHand[p * 5 + 2];
-        MomCardSlot4Disp = MomCardHand[p * 5 + 3];
-        MomCardSlot5Disp = MomCardHand[p * 5 + 4];
-        MomCardAgeDisp = curAge + 1;
-        MomCardDiscardDisp = MomCardDiscardLeft[p];
-        MomCardCanPlayDisp = 1;
+        if (curAge < 1) { curAge = 1; }
+        if (curAge > 7) { curAge = 7; }
+        c1 = MomCardHand[p * 5 + 0];
+        c2 = MomCardHand[p * 5 + 1];
+        c3 = MomCardHand[p * 5 + 2];
+        c4 = MomCardHand[p * 5 + 3];
+        c5 = MomCardHand[p * 5 + 4];
+        MomCardSlot1Disp = c1;
+        MomCardSlot2Disp = c2;
+        MomCardSlot3Disp = c3;
+        MomCardSlot4Disp = c4;
+        MomCardSlot5Disp = c5;
+        if (c1 >= 1 && c1 <= 78) { MomCardRev1Disp = MomTarotReversed[c1 - 1]; } else { MomCardRev1Disp = 0; }
+        if (c2 >= 1 && c2 <= 78) { MomCardRev2Disp = MomTarotReversed[c2 - 1]; } else { MomCardRev2Disp = 0; }
+        if (c3 >= 1 && c3 <= 78) { MomCardRev3Disp = MomTarotReversed[c3 - 1]; } else { MomCardRev3Disp = 0; }
+        if (c4 >= 1 && c4 <= 78) { MomCardRev4Disp = MomTarotReversed[c4 - 1]; } else { MomCardRev4Disp = 0; }
+        if (c5 >= 1 && c5 <= 78) { MomCardRev5Disp = MomTarotReversed[c5 - 1]; } else { MomCardRev5Disp = 0; }
+        MomCardAgeDisp = curAge;
+        dealtSum = 0;
+        for (pi = 1; pi <= 5; pi = pi + 1) {
+            dealtSum = dealtSum + MomTarotDealt[pi];
+        }
+        finalUsed = 0;
+        if (MomTarotFinalMinor > 0) { finalUsed = 1; }
+        MomDeckLeftDisp = 78 - dealtSum - MomDecreeAge - finalUsed;
+        if (MomDeckLeftDisp < 0) { MomDeckLeftDisp = 0; }
+        MomAbyssOmenDisp = MomAbyssOmenCount;
+        MomDecreeAgeDisp = MomDecreeAge;
+        MomDecreeCardDisp = MomDecreeCardId;
+        MomDecreeRevDisp = MomDecreeRev;
+        MomDecreeActiveDisp = MomDecreeActive;
+        MomTarotFinalDisp = MomTarotFinalMinor;
         MomLastEventDisp = MomLastEventId;
         MomEventTurnDisp = MomEventLastRound;
     }
@@ -123,6 +733,7 @@ void_f MomSyncCardDisp(int_t p)
 
 void_f MomApplyCardEffect(int_t p, int_t cardId)
 {
+    int_t isRev;
     int_t uIdx;
     int_t numU;
     int_t curHP;
@@ -132,36 +743,114 @@ void_f MomApplyCardEffect(int_t p, int_t cardId)
     int_t chCnt;
     int_t chIdx;
     int_t uType;
+    int_t suit;
     int_t rank;
+    int_t effRank;
+    int_t goldGain;
+    int_t gCur;
+    int_t debit;
+    int_t dmg;
+    int_t rival;
+    int_t bestScore;
+    int_t rScore;
+    int_t slot;
+    int_t hc;
+    int_t cleansed;
+    int_t vetCnt;
+    int_t cCount;
+    int_t ci;
+    int_t minPop;
+    int_t hasBest;
     city_t capC;
+    city_t sc;
+    city_t bestC;
     unit_t u;
 
-    if (p >= 1 && p <= 7 && cardId >= 1 && cardId <= 78) {
+    if (p >= 1 && p <= 5 && cardId >= 1 && cardId <= 78) {
+
+    isRev = MomTarotReversed[cardId - 1];
+    MomLastCardPlayedDisp = cardId;
+    MomCardRevDisp = isRev;
+    MomCardMinorSuitDisp = 0;
+    MomCardMinorRankDisp = 0;
+
+    // Pick strongest living rival (used by Emperor, Devil, Tower)
+    rival = 0;
+    bestScore = -1;
+    for (pi = 1; pi <= 5; pi = pi + 1) {
+        if (pi != p && IsPlayerAlive(pi)) {
+            rScore = MomMagicCur[pi] + PlayerGold(pi);
+            if (rScore > bestScore) {
+                bestScore = rScore;
+                rival = pi;
+            }
+        }
+    }
 
     if (cardId == 1) {
-        // I. The Star (also shields next Agora Bank Run)
-        AddGold(p, 120);
+        // I. The Star: +120g + Bank Shield (Reversed: +150g + Pressure +6)
+        if (isRev == 0) {
+            AddGold(p, 120);
+        } else {
+            AddGold(p, 150);
+            MomAbyssPressure = MomAbyssPressure + 6;
+        }
         MomPlayerHasBankShield[p] = 1;
     } elseif (cardId == 2) {
-        // II. The Moon (also clears Abyss Night for current cycle)
-        MomMagicCur[p] = MomMagicCur[p] + 40;
-        if (MomMagicCur[p] > MomMagicMax[p]) { MomMagicCur[p] = MomMagicMax[p]; }
-        MomAbyssNightActive = 0;
+        // II. The Moon: +40 Mana, clears Night 4t, Bank Shield (Reversed: +60 Mana, forces Night 4t)
         MomPlayerHasBankShield[p] = 1;
+        if (isRev == 0) {
+            MomMagicCur[p] = MomMagicCur[p] + 40;
+            MomAbyssNightActive = 0;
+            if (MomAbyssNightSuppress < 4) { MomAbyssNightSuppress = 4; }
+        } else {
+            MomMagicCur[p] = MomMagicCur[p] + 60;
+            MomAbyssNightActive = 1;
+            if (MomAbyssNightSuppress > -4) { MomAbyssNightSuppress = -4; }
+        }
     } elseif (cardId == 3) {
-        // III. The Hierophant (shields next Dark Queen Overlord card)
-        MomMagicCur[p] = MomMagicCur[p] + 25;
-        if (MomMagicCur[p] > MomMagicMax[p]) { MomMagicCur[p] = MomMagicMax[p]; }
+        // III. The Hierophant: ward + cleanse 1 Reversed (Reversed: +45 Mana, -40 regard, +5 Pressure)
         MomPlayerHasHierophantWard[p] = 1;
-        ChangeGlobalRegard(p, 50, ID_MOM_MSG_CARD_WARD_REGARD, 3);
+        if (isRev == 0) {
+            MomMagicCur[p] = MomMagicCur[p] + 25;
+            ChangeGlobalRegard(p, 50, ID_MOM_MSG_CARD_WARD_REGARD, 3);
+            cleansed = 0;
+            for (slot = 0; slot < 5 && cleansed == 0; slot = slot + 1) {
+                hc = MomCardHand[p * 5 + slot];
+                if (hc >= 1 && hc <= 78) {
+                    if (MomTarotReversed[hc - 1] == 1) {
+                        MomTarotReversed[hc - 1] = 0;
+                        cleansed = 1;
+                    }
+                }
+            }
+        } else {
+            MomMagicCur[p] = MomMagicCur[p] + 45;
+            ChangeGlobalRegard(p, -40, ID_MOM_MSG_ENCHANT_REGARD, 3);
+            MomAbyssPressure = MomAbyssPressure + 5;
+        }
     } elseif (cardId == 4) {
-        // IV. The Emperor (Chaos Conjunction)
-        MomMagicCur[p] = MomMagicCur[p] + 45;
-        if (MomMagicCur[p] > MomMagicMax[p]) { MomMagicCur[p] = MomMagicMax[p]; }
+        // IV. The Emperor: strips strongest rival's Bank Shield + Mana
+        if (rival > 0) { MomPlayerHasBankShield[rival] = 0; }
+        if (isRev == 0) {
+            MomMagicCur[p] = MomMagicCur[p] + 45;
+            MomAbyssPressure = MomAbyssPressure - 2;
+            if (MomAbyssPressure < 0) { MomAbyssPressure = 0; }
+        } else {
+            MomMagicCur[p] = MomMagicCur[p] + 65;
+            MomAbyssPressure = MomAbyssPressure + 6;
+        }
     } elseif (cardId == 5) {
-        // V. The Empress (Nature Conjunction: heal wounded units)
-        MomMagicCur[p] = MomMagicCur[p] + 45;
-        if (MomMagicCur[p] > MomMagicMax[p]) { MomMagicCur[p] = MomMagicMax[p]; }
+        // V. The Empress: mana + heal wounded (Reversed: stronger, clamped -40g)
+        if (isRev == 0) {
+            MomMagicCur[p] = MomMagicCur[p] + 45;
+        } else {
+            MomMagicCur[p] = MomMagicCur[p] + 65;
+            debit = 40;
+            gCur = PlayerGold(p);
+            if (debit > gCur) { debit = gCur; }
+            if (debit > 0) { AddGold(p, -debit); }
+        }
         savedP = player[0];
         player[0] = p;
         numU = player[0].units;
@@ -171,23 +860,35 @@ void_f MomApplyCardEffect(int_t p, int_t cardId)
                 curHP = GetUnitHP(u);
                 maxHP = GetUnitMaxHP(u);
                 if (curHP > 0 && curHP < maxHP) {
-                    HealUnit(u, 25);
+                    if (isRev == 0) { HealUnit(u, 25); } else { HealUnit(u, 35); }
                 }
             }
         }
         player[0] = savedP;
     } elseif (cardId == 6) {
-        // VI. The Magician (Sorcery Conjunction)
-        MomMagicBonusMax[p] = MomMagicBonusMax[p] + 25;
-        MomMagicMax[p] = MomMagicMax[p] + 25;
-        MomMagicCur[p] = MomMagicCur[p] + 45;
-        if (MomMagicCur[p] > MomMagicMax[p]) { MomMagicCur[p] = MomMagicMax[p]; }
+        // VI. The Magician: permanent max mana growth (Reversed: stronger, +6 Pressure)
+        if (isRev == 0) {
+            MomMagicBonusMax[p] = MomMagicBonusMax[p] + 25;
+            MomMagicMax[p] = MomMagicMax[p] + 25;
+            MomMagicCur[p] = MomMagicCur[p] + 45;
+        } else {
+            MomMagicBonusMax[p] = MomMagicBonusMax[p] + 35;
+            MomMagicMax[p] = MomMagicMax[p] + 35;
+            MomMagicCur[p] = MomMagicCur[p] + 65;
+            MomAbyssPressure = MomAbyssPressure + 6;
+        }
     } elseif (cardId == 7) {
-        // VII. The Hermit (Torchbearer: grants Expedition Torch + Gold + Mana + clears Night)
-        AddGold(p, 50);
-        MomMagicCur[p] = MomMagicCur[p] + 20;
-        if (MomMagicCur[p] > MomMagicMax[p]) { MomMagicCur[p] = MomMagicMax[p]; }
-        MomAbyssNightActive = 0;
+        // VII. The Hermit: Expedition Torch + clears Night 4t (Reversed: +80g/+35m, +5 Pressure)
+        if (isRev == 0) {
+            AddGold(p, 50);
+            MomMagicCur[p] = MomMagicCur[p] + 20;
+            MomAbyssNightActive = 0;
+            if (MomAbyssNightSuppress < 4) { MomAbyssNightSuppress = 4; }
+        } else {
+            AddGold(p, 80);
+            MomMagicCur[p] = MomMagicCur[p] + 35;
+            MomAbyssPressure = MomAbyssPressure + 5;
+        }
         savedP = player[0];
         player[0] = p;
         if (player[0].cities > 0 && UnitCount(p, UnitDB(UNIT_POTION_TORCH)) < 5) {
@@ -198,8 +899,8 @@ void_f MomApplyCardEffect(int_t p, int_t cardId)
         }
         player[0] = savedP;
     } elseif (cardId == 8) {
-        // VIII. The Chariot (Heroic Surge: +60 Gold, +100 Move for 3 turns on up to 4 combat units)
-        AddGold(p, 60);
+        // VIII. The Chariot: +100 Move 3t on up to 4 combat units (Reversed: +90g, units graze 10 HP)
+        if (isRev == 0) { AddGold(p, 60); } else { AddGold(p, 90); }
         MomChariotTurns[p] = 3;
         savedP = player[0];
         player[0] = p;
@@ -211,10 +912,18 @@ void_f MomApplyCardEffect(int_t p, int_t cardId)
                 uType = u.type;
                 if (uType != UnitDB(UNIT_RING_MIGHT) && uType != UnitDB(UNIT_WAND_FIREBALLS) && uType != UnitDB(UNIT_POTION_HEALING) && uType != UnitDB(UNIT_SCROLL_FIREBALL) && uType != UnitDB(UNIT_SCROLL_LIGHTNING) && uType != UnitDB(UNIT_POTION_TORCH)) {
                     chIdx = p * 4 + chCnt;
-                    MomChariotUnits[chIdx] = u;
                     if (MomChariotAtkApplied[chIdx] == 0) {
+                        MomChariotUnits[chIdx] = u;
                         ModifyUnitStat(u, 3, 100);
                         MomChariotAtkApplied[chIdx] = 1;
+                    }
+                    if (isRev == 1) {
+                        curHP = GetUnitHP(u);
+                        if (curHP > 1) {
+                            dmg = 10;
+                            if (dmg >= curHP) { dmg = curHP - 1; }
+                            DamageUnit(u, dmg);
+                        }
                     }
                     chCnt = chCnt + 1;
                 }
@@ -222,147 +931,462 @@ void_f MomApplyCardEffect(int_t p, int_t cardId)
         }
         player[0] = savedP;
     } elseif (cardId == 9) {
-        // IX. Justice (Diplomatic Envoy)
-        ChangeGlobalRegard(p, 150, ID_MOM_MSG_CARD_ENVOY_REGARD, 5);
+        // IX. Justice: diplomatic envoy + lifts forced Night (Reversed: +200 regard, clamped -50g)
+        if (isRev == 0) {
+            ChangeGlobalRegard(p, 150, ID_MOM_MSG_CARD_ENVOY_REGARD, 5);
+            if (MomAbyssNightSuppress < 0) { MomAbyssNightSuppress = 0; }
+        } else {
+            ChangeGlobalRegard(p, 200, ID_MOM_MSG_CARD_ENVOY_REGARD, 5);
+            debit = 50;
+            gCur = PlayerGold(p);
+            if (debit > gCur) { debit = gCur; }
+            if (debit > 0) { AddGold(p, -debit); }
+        }
     } elseif (cardId == 10) {
-        // X. Wheel of Fortune (World Omen resonance + rival mana drain)
-        for (pi = 1; pi < 6; pi = pi + 1) {
+        // X. Wheel of Fortune: rival mana drain + World Omen resonance
+        for (pi = 1; pi <= 5; pi = pi + 1) {
             if (pi != p) {
-                MomMagicCur[pi] = MomMagicCur[pi] - 30;
+                if (isRev == 0) {
+                    MomMagicCur[pi] = MomMagicCur[pi] - 30;
+                } else {
+                    MomMagicCur[pi] = MomMagicCur[pi] - 45;
+                }
                 if (MomMagicCur[pi] < 0) { MomMagicCur[pi] = 0; }
                 MomNatureAwarenessActive[pi] = 0;
             }
         }
-        MomMagicCur[p] = MomMagicCur[p] + 20;
-        if (MomLastEventId > 0) {
-            MomMagicCur[p] = MomMagicCur[p] + 15;
-            AddGold(p, 30);
-            MomAbyssPressure = MomAbyssPressure - 5;
-            if (MomAbyssPressure < 0) { MomAbyssPressure = 0; }
-        }
-        if (MomMagicCur[p] > MomMagicMax[p]) { MomMagicCur[p] = MomMagicMax[p]; }
-    } elseif (cardId >= 11 && cardId <= 22) {
-        // Major Arcana XI..XXII (compact high-impact effects)
-        if (cardId == 11) {
-            // XI. Strength
-            AddGold(p, 90);
-            MomMagicCur[p] = MomMagicCur[p] + 30;
-        } elseif (cardId == 12) {
-            // XII. The Hanged Man (sacrifice gold for deep mana)
-            AddGold(p, 40);
-            MomMagicCur[p] = MomMagicCur[p] + 60;
-        } elseif (cardId == 13) {
-            // XIII. Death (Abyss resonance / wealth)
-            AddGold(p, 80);
-            MomMagicCur[p] = MomMagicCur[p] + 35;
-        } elseif (cardId == 14) {
-            // XIV. Temperance (heal + shield)
-            MomPlayerHasBankShield[p] = 1;
-            savedP = player[0];
-            player[0] = p;
-            numU = player[0].units;
-            for (uIdx = 0; uIdx < numU; uIdx = uIdx + 1) {
-                GetUnitByIndex(p, uIdx, u);
-                if (u.valid && GetUnitHP(u) > 0 && GetUnitHP(u) < GetUnitMaxHP(u)) {
-                    HealUnit(u, 20);
-                }
+        if (isRev == 0) {
+            MomMagicCur[p] = MomMagicCur[p] + 20;
+            if (MomLastEventId > 0) {
+                MomMagicCur[p] = MomMagicCur[p] + 15;
+                AddGold(p, 30);
+                MomAbyssPressure = MomAbyssPressure - 5;
+                if (MomAbyssPressure < 0) { MomAbyssPressure = 0; }
             }
-            player[0] = savedP;
-        } elseif (cardId == 15) {
-            // XV. The Devil (risky gold windfall)
-            AddGold(p, 150);
-            MomAbyssPressure = MomAbyssPressure + 3;
-        } elseif (cardId == 16) {
-            // XVI. The Tower (shockwave mana + rival drain)
-            MomMagicCur[p] = MomMagicCur[p] + 50;
-            for (pi = 1; pi < 6; pi = pi + 1) {
-                if (pi != p) {
-                    MomMagicCur[pi] = MomMagicCur[pi] - 15;
-                    if (MomMagicCur[pi] < 0) { MomMagicCur[pi] = 0; }
-                }
-            }
-        } elseif (cardId == 17) {
-            // XVII. Judgement (clear Night + calm Abyss)
-            MomAbyssNightActive = 0;
-            MomAbyssPressure = MomAbyssPressure - 8;
-            if (MomAbyssPressure < 0) { MomAbyssPressure = 0; }
-            ChangeGlobalRegard(p, 80, ID_MOM_MSG_CARD_ENVOY_REGARD, 3);
-        } elseif (cardId == 18) {
-            // XVIII. The World (grand blessing)
-            AddGold(p, 100);
-            MomMagicCur[p] = MomMagicCur[p] + 50;
-            MomPlayerHasHierophantWard[p] = 1;
-        } elseif (cardId == 19) {
-            // XIX. The Fool (unexpected boon)
-            AddGold(p, 60 + Random(80));
-            MomMagicCur[p] = MomMagicCur[p] + 20 + Random(30);
-        } elseif (cardId == 20) {
-            // XX. The Lovers (diplomatic harmony)
-            ChangeGlobalRegard(p, 120, ID_MOM_MSG_CARD_ENVOY_REGARD, 4);
-            AddGold(p, 60);
-        } elseif (cardId == 21) {
-            // XXI. The Sun (radiance + clear Night)
-            MomAbyssNightActive = 0;
-            AddGold(p, 110);
-            MomMagicCur[p] = MomMagicCur[p] + 40;
         } else {
-            // XXII. The High Priestess (max mana growth)
-            MomMagicBonusMax[p] = MomMagicBonusMax[p] + 15;
-            MomMagicMax[p] = MomMagicMax[p] + 15;
-            MomMagicCur[p] = MomMagicCur[p] + 45;
+            MomMagicCur[p] = MomMagicCur[p] + 40;
+            MomAbyssPressure = MomAbyssPressure + 6;
         }
-        if (MomMagicCur[p] > MomMagicMax[p]) { MomMagicCur[p] = MomMagicMax[p]; }
-    } elseif (cardId >= 23 && cardId <= 36) {
-        // Minor Arcana: Wands (rank 1..14, Chaos/tempo/combat)
-        rank = cardId - 22;
-        MomCardMinorSuitDisp = 1;
-        MomCardMinorRankDisp = rank;
-        AddGold(p, rank * 5);
-        MomMagicCur[p] = MomMagicCur[p] + (rank * 3);
-        if (MomMagicCur[p] > MomMagicMax[p]) { MomMagicCur[p] = MomMagicMax[p]; }
-        if (rank >= 10) {
-            MomAbyssPressure = MomAbyssPressure - 2;
-            if (MomAbyssPressure < 0) { MomAbyssPressure = 0; }
+    } elseif (cardId == 11) {
+        // XI. Strength: promote combat units to Veteran (Reversed: 3 units, graze 10 HP)
+        if (isRev == 0) { MomMagicCur[p] = MomMagicCur[p] + 30; } else { MomMagicCur[p] = MomMagicCur[p] + 45; }
+        savedP = player[0];
+        player[0] = p;
+        numU = player[0].units;
+        vetCnt = 0;
+        for (uIdx = 0; uIdx < numU && vetCnt < (2 + isRev); uIdx = uIdx + 1) {
+            GetUnitByIndex(p, uIdx, u);
+            if (u.valid) {
+                uType = u.type;
+                if (uType != UnitDB(UNIT_RING_MIGHT) && uType != UnitDB(UNIT_WAND_FIREBALLS) && uType != UnitDB(UNIT_POTION_HEALING) && uType != UnitDB(UNIT_SCROLL_FIREBALL) && uType != UnitDB(UNIT_SCROLL_LIGHTNING) && uType != UnitDB(UNIT_POTION_TORCH)) {
+                    SetVeteran(u);
+                    if (isRev == 1) {
+                        curHP = GetUnitHP(u);
+                        if (curHP > 1) {
+                            dmg = 10;
+                            if (dmg >= curHP) { dmg = curHP - 1; }
+                            DamageUnit(u, dmg);
+                        }
+                    }
+                    vetCnt = vetCnt + 1;
+                }
+            }
         }
-    } elseif (cardId >= 37 && cardId <= 50) {
-        // Minor Arcana: Cups (rank 1..14, Life/Nature/heal/regard)
-        rank = cardId - 36;
-        MomCardMinorSuitDisp = 2;
-        MomCardMinorRankDisp = rank;
+        player[0] = savedP;
+    } elseif (cardId == 12) {
+        // XII. The Hanged Man: trade gold for deep mana + cleanse Reversed card(s)
+        if (isRev == 0) {
+            debit = 30;
+            MomMagicCur[p] = MomMagicCur[p] + 60;
+            for (slot = 0; slot < 5; slot = slot + 1) {
+                hc = MomCardHand[p * 5 + slot];
+                if (hc >= 1 && hc <= 78) { MomTarotReversed[hc - 1] = 0; }
+            }
+        } else {
+            debit = 60;
+            MomMagicCur[p] = MomMagicCur[p] + 90;
+            cleansed = 0;
+            for (slot = 0; slot < 5 && cleansed == 0; slot = slot + 1) {
+                hc = MomCardHand[p * 5 + slot];
+                if (hc >= 1 && hc <= 78) {
+                    if (MomTarotReversed[hc - 1] == 1) {
+                        MomTarotReversed[hc - 1] = 0;
+                        cleansed = 1;
+                    }
+                }
+            }
+        }
+        gCur = PlayerGold(p);
+        if (debit > gCur) { debit = gCur; }
+        if (debit > 0) { AddGold(p, -debit); }
+    } elseif (cardId == 13) {
+        // XIII. Death: trade 1 pop from smallest city (pop >= 3) for undead
+        savedP = player[0];
+        player[0] = p;
+        cCount = player[0].cities;
+        hasBest = 0;
+        minPop = 999999;
+        for (ci = 0; ci < cCount; ci = ci + 1) {
+            GetCityByIndex(p, ci, sc);
+            if (CityIsValid(sc) && sc.population >= 3 && sc.population < minPop) {
+                minPop = sc.population;
+                bestC = sc;
+                hasBest = 1;
+            }
+        }
+        if (hasBest == 1 && CityIsValid(bestC)) {
+            Event:KillPop(bestC);
+            if (isRev == 1 || MomAbyssPressure >= 15) {
+                CreateUnitFull(p, UnitDB(UNIT_WRAITH), bestC.location, 100);
+                CreateUnitFull(p, UnitDB(UNIT_WRAITH), bestC.location, 100);
+            } else {
+                CreateUnitFull(p, UnitDB(UNIT_SKELETONS), bestC.location, 100);
+                CreateUnitFull(p, UnitDB(UNIT_SKELETONS), bestC.location, 100);
+            }
+        } elseif (cCount > 0) {
+            GetCityByIndex(p, 0, capC);
+            if (CityIsValid(capC)) {
+                CreateUnitFull(p, UnitDB(UNIT_SKELETONS), capC.location, 100);
+            }
+            debit = 20;
+            gCur = PlayerGold(p);
+            if (debit > gCur) { debit = gCur; }
+            if (debit > 0) { AddGold(p, -debit); }
+        }
+        player[0] = savedP;
+        if (isRev == 0) {
+            MomMagicCur[p] = MomMagicCur[p] + 35;
+        } else {
+            MomMagicCur[p] = MomMagicCur[p] + 50;
+            MomAbyssPressure = MomAbyssPressure + 8;
+            ChangeGlobalRegard(p, -30, ID_MOM_MSG_ENCHANT_REGARD, 3);
+        }
+    } elseif (cardId == 14) {
+        // XIV. Temperance: cleanse 1 Reversed + heal + Bank Shield (Reversed: stronger heal, clamped -35g)
+        cleansed = 0;
+        for (slot = 0; slot < 5 && cleansed == 0; slot = slot + 1) {
+            hc = MomCardHand[p * 5 + slot];
+            if (hc >= 1 && hc <= 78) {
+                if (MomTarotReversed[hc - 1] == 1) {
+                    MomTarotReversed[hc - 1] = 0;
+                    cleansed = 1;
+                }
+            }
+        }
+        if (isRev == 0) {
+            MomPlayerHasBankShield[p] = 1;
+        } else {
+            debit = 35;
+            gCur = PlayerGold(p);
+            if (debit > gCur) { debit = gCur; }
+            if (debit > 0) { AddGold(p, -debit); }
+        }
         savedP = player[0];
         player[0] = p;
         numU = player[0].units;
         for (uIdx = 0; uIdx < numU; uIdx = uIdx + 1) {
             GetUnitByIndex(p, uIdx, u);
             if (u.valid && GetUnitHP(u) > 0 && GetUnitHP(u) < GetUnitMaxHP(u)) {
-                HealUnit(u, 4 + rank * 2);
+                if (isRev == 0) { HealUnit(u, 20); } else { HealUnit(u, 35); }
             }
         }
         player[0] = savedP;
-        ChangeGlobalRegard(p, rank * 8, ID_MOM_MSG_CARD_ENVOY_REGARD, 2);
-    } elseif (cardId >= 51 && cardId <= 64) {
-        // Minor Arcana: Swords (rank 1..14, Sorcery/Death/mana/intel)
-        rank = cardId - 50;
-        MomCardMinorSuitDisp = 3;
+    } elseif (cardId == 15) {
+        // XV. The Devil: bargain gold + strip rival Hierophant ward
+        if (rival > 0) { MomPlayerHasHierophantWard[rival] = 0; }
+        if (isRev == 0) {
+            AddGold(p, 150);
+            MomAbyssPressure = MomAbyssPressure + 5;
+        } else {
+            AddGold(p, 210);
+            MomAbyssPressure = MomAbyssPressure + 10;
+            ChangeGlobalRegard(p, -50, ID_MOM_MSG_ENCHANT_REGARD, 3);
+            for (pi = 1; pi <= 5; pi = pi + 1) {
+                if (pi != p) {
+                    MomMagicCur[pi] = MomMagicCur[pi] - 25;
+                    if (MomMagicCur[pi] < 0) { MomMagicCur[pi] = 0; }
+                }
+            }
+        }
+    } elseif (cardId == 16) {
+        // XVI. The Tower: strip rival wards + mana drain
+        MomMagicCur[p] = MomMagicCur[p] + 35;
+        if (isRev == 0) {
+            if (rival > 0) {
+                MomPlayerHasHierophantWard[rival] = 0;
+                MomPlayerHasBankShield[rival] = 0;
+            }
+            for (pi = 1; pi <= 5; pi = pi + 1) {
+                if (pi != p) {
+                    MomMagicCur[pi] = MomMagicCur[pi] - 30;
+                    if (MomMagicCur[pi] < 0) { MomMagicCur[pi] = 0; }
+                }
+            }
+        } else {
+            MomPlayerHasBankShield[p] = 0;
+            MomAbyssPressure = MomAbyssPressure + 8;
+            for (pi = 1; pi <= 5; pi = pi + 1) {
+                if (pi != p) {
+                    MomPlayerHasHierophantWard[pi] = 0;
+                    MomPlayerHasBankShield[pi] = 0;
+                    MomMagicCur[pi] = MomMagicCur[pi] - 45;
+                    if (MomMagicCur[pi] < 0) { MomMagicCur[pi] = 0; }
+                }
+            }
+        }
+    } elseif (cardId == 17) {
+        // XVII. Judgement: cancels current Public Abyss Decree + clears Night 5t
+        MomDecreeActive = 0;
+        MomAbyssNightActive = 0;
+        if (MomAbyssNightSuppress < 5) { MomAbyssNightSuppress = 5; }
+        cleansed = 0;
+        for (slot = 0; slot < 5 && cleansed == 0; slot = slot + 1) {
+            hc = MomCardHand[p * 5 + slot];
+            if (hc >= 1 && hc <= 78) {
+                if (MomTarotReversed[hc - 1] == 1) {
+                    MomTarotReversed[hc - 1] = 0;
+                    cleansed = 1;
+                }
+            }
+        }
+        if (isRev == 0) {
+            MomAbyssPressure = MomAbyssPressure - 8;
+            ChangeGlobalRegard(p, 80, ID_MOM_MSG_CARD_ENVOY_REGARD, 3);
+        } else {
+            MomAbyssPressure = MomAbyssPressure - 12;
+            debit = 60;
+            gCur = PlayerGold(p);
+            if (debit > gCur) { debit = gCur; }
+            if (debit > 0) { AddGold(p, -debit); }
+            ChangeGlobalRegard(p, -20, ID_MOM_MSG_ENCHANT_REGARD, 3);
+        }
+        if (MomAbyssPressure < 0) { MomAbyssPressure = 0; }
+    } elseif (cardId == 18) {
+        // XVIII. The World: grand dual wards + shifts Abyss Pressure (sealing pace)
+        MomPlayerHasHierophantWard[p] = 1;
+        MomPlayerHasBankShield[p] = 1;
+        if (isRev == 0) {
+            AddGold(p, 100);
+            MomAbyssPressure = MomAbyssPressure - 10;
+            if (MomAbyssPressure < 0) { MomAbyssPressure = 0; }
+        } else {
+            AddGold(p, 150);
+            MomAbyssPressure = MomAbyssPressure + 10;
+        }
+    } elseif (cardId == 19) {
+        // XIX. The Fool: resets Fate Ring cooldown + cleanses 1 Reversed + mana
+        MomRingFateCD[p] = 0;
+        cleansed = 0;
+        for (slot = 0; slot < 5 && cleansed == 0; slot = slot + 1) {
+            hc = MomCardHand[p * 5 + slot];
+            if (hc >= 1 && hc <= 78) {
+                if (MomTarotReversed[hc - 1] == 1) {
+                    MomTarotReversed[hc - 1] = 0;
+                    cleansed = 1;
+                }
+            }
+        }
+        if (isRev == 0) {
+            MomMagicCur[p] = MomMagicCur[p] + 30;
+        } else {
+            MomMagicCur[p] = MomMagicCur[p] + 55;
+            MomAbyssPressure = MomAbyssPressure + 5;
+        }
+    } elseif (cardId == 20) {
+        // XX. The Lovers: regard + Bank Shield + clears Night 3t (Reversed: clamped -45g)
+        MomPlayerHasBankShield[p] = 1;
+        if (isRev == 0) {
+            ChangeGlobalRegard(p, 120, ID_MOM_MSG_CARD_ENVOY_REGARD, 4);
+            if (MomAbyssNightActive == 1) {
+                MomAbyssNightActive = 0;
+                if (MomAbyssNightSuppress < 3) { MomAbyssNightSuppress = 3; }
+            }
+        } else {
+            ChangeGlobalRegard(p, 160, ID_MOM_MSG_CARD_ENVOY_REGARD, 4);
+            debit = 45;
+            gCur = PlayerGold(p);
+            if (debit > gCur) { debit = gCur; }
+            if (debit > 0) { AddGold(p, -debit); }
+        }
+    } elseif (cardId == 21) {
+        // XXI. The Sun: suppresses Night 6t + heal wounded (Reversed: 3t, +70m, +7 Pressure)
+        MomAbyssNightActive = 0;
+        if (isRev == 0) {
+            if (MomAbyssNightSuppress < 6) { MomAbyssNightSuppress = 6; }
+            MomMagicCur[p] = MomMagicCur[p] + 40;
+            savedP = player[0];
+            player[0] = p;
+            numU = player[0].units;
+            for (uIdx = 0; uIdx < numU; uIdx = uIdx + 1) {
+                GetUnitByIndex(p, uIdx, u);
+                if (u.valid && GetUnitHP(u) > 0 && GetUnitHP(u) < GetUnitMaxHP(u)) {
+                    HealUnit(u, 15);
+                }
+            }
+            player[0] = savedP;
+        } else {
+            if (MomAbyssNightSuppress < 3) { MomAbyssNightSuppress = 3; }
+            MomMagicCur[p] = MomMagicCur[p] + 70;
+            MomAbyssPressure = MomAbyssPressure + 7;
+        }
+    } elseif (cardId == 22) {
+        // XXII. The High Priestess: max mana growth + peek next Decree
+        if (MomDecreeAge >= 0 && MomDecreeAge < 7) {
+            MomNextDecreePeekDisp = MomTarotOrder[15 + MomDecreeAge];
+        } else {
+            MomNextDecreePeekDisp = 0;
+        }
+        if (isRev == 0) {
+            MomMagicBonusMax[p] = MomMagicBonusMax[p] + 20;
+            MomMagicMax[p] = MomMagicMax[p] + 20;
+            MomMagicCur[p] = MomMagicCur[p] + 45;
+        } else {
+            MomMagicBonusMax[p] = MomMagicBonusMax[p] + 30;
+            MomMagicMax[p] = MomMagicMax[p] + 30;
+            MomMagicCur[p] = MomMagicCur[p] + 65;
+            debit = 50;
+            gCur = PlayerGold(p);
+            if (debit > gCur) { debit = gCur; }
+            if (debit > 0) { AddGold(p, -debit); }
+        }
+    } else {
+        // Minor Arcana (23..78): 4 suits x 14 ranks (Ace, 2..10, Page, Knight, Queen, King)
+        suit = ((cardId - 23) / 14) + 1;
+        rank = ((cardId - 23) % 14) + 1;
+        MomCardMinorSuitDisp = suit;
         MomCardMinorRankDisp = rank;
-        MomMagicCur[p] = MomMagicCur[p] + (rank * 5);
-        if (MomMagicCur[p] > MomMagicMax[p]) { MomMagicCur[p] = MomMagicMax[p]; }
-        if (rank >= 10) { MomAbyssNightActive = 0; }
-    } elseif (cardId >= 65 && cardId <= 78) {
-        // Minor Arcana: Pentacles (rank 1..14, Economy/PW/bank shield)
-        rank = cardId - 64;
-        MomCardMinorSuitDisp = 4;
-        MomCardMinorRankDisp = rank;
-        AddGold(p, rank * 12);
-        if (rank >= 10) { MomPlayerHasBankShield[p] = 1; }
+
+        if (rank == 13) {
+            // Queen: pays rank 3 per turn for 5 turns
+            MomCardQueenTurns[p] = 5;
+            MomCardQueenSuit[p] = suit;
+            MomCardQueenRev[p] = isRev;
+        } else {
+            effRank = rank;
+            if (rank == 1) {
+                // Ace: cleanses 1 Reversed card, then pays as rank 5
+                cleansed = 0;
+                for (slot = 0; slot < 5 && cleansed == 0; slot = slot + 1) {
+                    hc = MomCardHand[p * 5 + slot];
+                    if (hc >= 1 && hc <= 78) {
+                        if (MomTarotReversed[hc - 1] == 1) {
+                            MomTarotReversed[hc - 1] = 0;
+                            cleansed = 1;
+                        }
+                    }
+                }
+                effRank = 5;
+            } elseif (rank == 11) {
+                // Page: reveals next Abyss Decree, then pays as rank 5
+                if (MomDecreeAge >= 0 && MomDecreeAge < 7) {
+                    MomNextDecreePeekDisp = MomTarotOrder[15 + MomDecreeAge];
+                } else {
+                    MomNextDecreePeekDisp = 0;
+                }
+                effRank = 5;
+            } elseif (rank == 12 || rank == 14) {
+                // Knight & played King: pay as rank 10 (never above Star's 120g)
+                effRank = 10;
+            }
+
+            if (suit == 1) {
+                // Wands (War): 3t Move surge + Mana (Reversed: more Mana, units lose 8 HP floor 1)
+                if (isRev == 0) {
+                    MomMagicCur[p] = MomMagicCur[p] + (effRank * 3);
+                } else {
+                    MomMagicCur[p] = MomMagicCur[p] + (effRank * 5);
+                }
+                MomChariotTurns[p] = 3;
+                savedP = player[0];
+                player[0] = p;
+                numU = player[0].units;
+                chCnt = 0;
+                for (uIdx = 0; uIdx < numU && chCnt < 4; uIdx = uIdx + 1) {
+                    GetUnitByIndex(p, uIdx, u);
+                    if (u.valid) {
+                        uType = u.type;
+                        if (uType != UnitDB(UNIT_RING_MIGHT) && uType != UnitDB(UNIT_WAND_FIREBALLS) && uType != UnitDB(UNIT_POTION_HEALING) && uType != UnitDB(UNIT_SCROLL_FIREBALL) && uType != UnitDB(UNIT_SCROLL_LIGHTNING) && uType != UnitDB(UNIT_POTION_TORCH)) {
+                            chIdx = p * 4 + chCnt;
+                            if (MomChariotAtkApplied[chIdx] == 0) {
+                                MomChariotUnits[chIdx] = u;
+                                ModifyUnitStat(u, 3, 100);
+                                MomChariotAtkApplied[chIdx] = 1;
+                            }
+                            if (isRev == 1) {
+                                curHP = GetUnitHP(u);
+                                if (curHP > 1) {
+                                    dmg = 8;
+                                    if (dmg >= curHP) { dmg = curHP - 1; }
+                                    DamageUnit(u, dmg);
+                                }
+                            }
+                            chCnt = chCnt + 1;
+                        }
+                    }
+                }
+                player[0] = savedP;
+            } elseif (suit == 2) {
+                // Cups (Life): heal + regard (Reversed: stronger heal, lose regard)
+                savedP = player[0];
+                player[0] = p;
+                numU = player[0].units;
+                for (uIdx = 0; uIdx < numU; uIdx = uIdx + 1) {
+                    GetUnitByIndex(p, uIdx, u);
+                    if (u.valid && GetUnitHP(u) > 0 && GetUnitHP(u) < GetUnitMaxHP(u)) {
+                        if (isRev == 0) {
+                            HealUnit(u, 4 + effRank * 2);
+                        } else {
+                            HealUnit(u, 8 + effRank * 3);
+                        }
+                    }
+                }
+                player[0] = savedP;
+                if (isRev == 0) {
+                    ChangeGlobalRegard(p, effRank * 8, ID_MOM_MSG_CARD_ENVOY_REGARD, 2);
+                } else {
+                    ChangeGlobalRegard(p, -(effRank * 6), ID_MOM_MSG_ENCHANT_REGARD, 2);
+                }
+            } elseif (suit == 3) {
+                // Swords (Magic): 5*rank Mana (Reversed: 8*rank Mana, clamped gold cost)
+                if (isRev == 0) {
+                    MomMagicCur[p] = MomMagicCur[p] + (effRank * 5);
+                    if (effRank >= 10) {
+                        MomAbyssNightActive = 0;
+                        if (MomAbyssNightSuppress < 2) { MomAbyssNightSuppress = 2; }
+                    }
+                } else {
+                    MomMagicCur[p] = MomMagicCur[p] + (effRank * 8);
+                    debit = effRank * 5;
+                    gCur = PlayerGold(p);
+                    if (debit > gCur) { debit = gCur; }
+                    if (debit > 0) { AddGold(p, -debit); }
+                }
+            } else {
+                // Pentacles (Wealth): 10*rank gold (max 100g < Star 120g; Reversed: max 110g + Pressure +3)
+                if (isRev == 0) {
+                    goldGain = effRank * 10;
+                    if (goldGain > 100) { goldGain = 100; }
+                    AddGold(p, goldGain);
+                } else {
+                    goldGain = effRank * 11;
+                    if (goldGain > 110) { goldGain = 110; }
+                    AddGold(p, goldGain);
+                    MomAbyssPressure = MomAbyssPressure + 3;
+                }
+                if (effRank >= 10) { MomPlayerHasBankShield[p] = 1; }
+            }
+        }
     }
+
+    if (MomMagicCur[p] > MomMagicMax[p]) { MomMagicCur[p] = MomMagicMax[p]; }
+    if (MomMagicCur[p] < 0) { MomMagicCur[p] = 0; }
     MomMagicCurDisp = MomMagicCur[p];
     MomMagicMaxDisp = MomMagicMax[p];
     }
 }
 
 //-----------------------------------------------------------------------------
-// Astrology Reaction Check: returns 1 if player p held & consumed a reacting card
+// Astrology Reaction & King Event-Block Check
 //-----------------------------------------------------------------------------
 int_f MomTriggerAstrologyReaction(int_t p, int_t evId)
 {
@@ -384,39 +1408,49 @@ int_f MomTriggerAstrologyReaction(int_t p, int_t evId)
             if (evId == 4 && c == 5) { matchSlot = slot; matchCard = c; }
             if (evId == 5 && c == 6) { matchSlot = slot; matchCard = c; }
             if (evId == 7 && c == 10) { matchSlot = slot; matchCard = c; }
-            if (evId == 8 && (c == 1 || c == 9)) { matchSlot = slot; matchCard = c; }
-            if (evId == 9 && c == 7) { matchSlot = slot; matchCard = c; }
+            if (evId == 8 && (c == 1 || c == 9 || c == 78)) { matchSlot = slot; matchCard = c; }
+            if (evId == 9 && (c == 7 || c == 50)) { matchSlot = slot; matchCard = c; }
             if (evId == 12 && (c == 1 || c == 8)) { matchSlot = slot; matchCard = c; }
+            if ((evId == 10 || evId == 11) && c == 36) { matchSlot = slot; matchCard = c; }
+            if ((evId == 2 || evId == 6 || evId == 7) && c == 64) { matchSlot = slot; matchCard = c; }
         }
     }
 
     if (matchSlot == -1) { return 0; }
 
-    // Consume reacting card and grant Astrology synergy reward
     MomCardHand[p * 5 + matchSlot] = 0;
-    if (evId == 1) {
-        // Good Moon + Good Moon card -> +80 mana
+    if (matchCard >= 1 && matchCard <= 78 && MomAbyssOmenCount < 78) {
+        MomOmenPool[MomOmenTail] = matchCard;
+        MomOmenTail = (MomOmenTail + 1) % 78;
+        MomAbyssOmenCount = MomAbyssOmenCount + 1;
+    }
+    if (matchCard == 36) {
+        // King of Wands blocks Meteor / Earthquake
+        MomMagicCur[p] = MomMagicCur[p] + 25;
+    } elseif (matchCard == 50) {
+        // King of Cups blocks Plague
+        AddGold(p, 40);
+    } elseif (matchCard == 64) {
+        // King of Swords blocks Disjunction / Bad Moon / Mana Short
+        MomMagicCur[p] = MomMagicCur[p] + 35;
+    } elseif (matchCard == 78) {
+        // King of Pentacles blocks Pirates
+        AddGold(p, 60);
+    } elseif (evId == 1) {
         MomMagicCur[p] = MomMagicCur[p] + 80;
     } elseif (evId == 6) {
-        // Bad Moon negated by Good Moon card -> +30 mana
         MomMagicCur[p] = MomMagicCur[p] + 30;
     } elseif (evId == 2 || evId == 10 || evId == 11) {
-        // Astral Ward shields Meteor / Earthquake -> +25 mana
         MomMagicCur[p] = MomMagicCur[p] + 25;
     } elseif (evId == 3 || evId == 4 || evId == 5) {
-        // Matching Conjunction -> +90 mana
         MomMagicCur[p] = MomMagicCur[p] + 90;
     } elseif (evId == 7) {
-        // Mana Short negated by Disjunction -> +50 mana siphon
         MomMagicCur[p] = MomMagicCur[p] + 50;
     } elseif (evId == 8) {
-        // Pirates thwarted by Star of Fortune / Envoy -> +100 gold
         AddGold(p, 100);
     } elseif (evId == 9) {
-        // Plague immunized by Population Boom -> +50 gold
         AddGold(p, 50);
     } elseif (evId == 12) {
-        // Depletion negated by New Vein / Star of Fortune -> +120 gold
         AddGold(p, 120);
     }
     if (MomMagicCur[p] > MomMagicMax[p]) { MomMagicCur[p] = MomMagicMax[p]; }
@@ -424,7 +1458,7 @@ int_f MomTriggerAstrologyReaction(int_t p, int_t evId)
 }
 
 //-----------------------------------------------------------------------------
-// Turn Handler: Card Draws, AI Card Play, and World Random Events
+// Turn Handler: Pre-Seated Draws, Decrees, Queen Ticks, AI Pacing, World Events
 //-----------------------------------------------------------------------------
 HandleEvent(BeginTurn) 'MomEventsAndCardsTick' post {
     int_t p;
@@ -440,84 +1474,227 @@ HandleEvent(BeginTurn) 'MomEventsAndCardsTick' post {
     int_t numU;
     int_t uIdx;
     int_t curHP;
+    int_t maxHP;
     int_t fSlot;
     int_t hasFateRing;
+    int_t prevLastAge;
+    int_t aIter;
+    int_t aQuota;
+    int_t qIdx;
+    int_t decreeFired;
+    int_t dmPeriodicFired;
+    int_t gCur;
+    int_t debit;
+    int_t savedP;
+    int_t qSuit;
+    int_t qRev;
+    int_t aiHandCnt;
+    int_t aiPickSlot;
+    int_t aiPickScore;
+    int_t aiCandScore;
+    int_t aiAtWar;
+    int_t aiHasWounded;
+    int_t aiSuit;
+    int_t aiRank;
+    int_t aiIsRev;
     unit_t u;
     unit_t fRingU;
 
     p = player[0];
     if (p >= 1 && p <= 5) {
+    // GetPlayerAge(p) is 1-based (slicfunc.cpp:8833 returns AgeDB::GetAge(), 0 if dead);
+    // Age.txt has 10 ages, so clamp dealing after Age 7.
     curAge = GetPlayerAge(p);
+    if (curAge < 1) { curAge = 1; }
+    if (curAge > 7) { curAge = 7; }
     curRound = GetCurrentRound();
 
-    // 1. Opening draft: draw N = 5 cards, discard 2, keep 3 in hand (AI auto-discards 2 lowest Minor Arcana).
-    // +1 redraw per new Age (hand cap 5); Mythic Suffix 4 ('of Fate') grants +1 extra draw on Age advance.
+    if (MomTarotInitDone == 0) {
+        MomTarotInitDeck();
+    }
+
+    // 1. Pre-seated schedule (no opening discard-2 trap):
+    //    Age 1: 1M+4m (5), Age 2: 3m, Age 3: 2m, Age 4: 1M, Age 5: 1m, Age 6: 1m, Age 7: 1M
     if (MomCardInitDone[p] == 0) {
-        int_t ds;
-        int_t dCount;
-        int_t dc;
-        int_t dropSlot;
-        int_t dropVal;
         MomCardInitDone[p] = 1;
-        MomCardLastAge[p] = curAge;
-        MomCardPlayedAge[p] = 0;
-        MomDrawCardForPlayer(p);
-        MomDrawCardForPlayer(p);
-        MomDrawCardForPlayer(p);
-        MomDrawCardForPlayer(p);
-        MomDrawCardForPlayer(p);
-        if (IsHumanPlayer(p) == 0) {
-            for (dCount = 0; dCount < 2; dCount = dCount + 1) {
-                dropSlot = 0;
-                dropVal = 999;
-                for (ds = 0; ds < 5; ds = ds + 1) {
-                    dc = MomCardHand[p * 5 + ds];
-                    if (dc > 22 && dc < dropVal) {
-                        dropVal = dc;
-                        dropSlot = ds;
+        MomCardLastAge[p] = 0;
+    }
+    if (curAge > MomCardLastAge[p]) {
+        prevLastAge = MomCardLastAge[p];
+        decreeFired = 0;
+        for (aIter = prevLastAge + 1; aIter <= curAge && aIter <= 7; aIter = aIter + 1) {
+            if (aIter == 1 && MomDecreeAge == 0) {
+                MomTriggerAbyssDecree(1);
+                if (MomDmLastAge < 1) { MomDmLastAge = 1; }
+            }
+            aQuota = MomAgeDrawQuota(aIter);
+            for (qIdx = 0; qIdx < aQuota; qIdx = qIdx + 1) {
+                MomDrawCardForPlayer(p);
+            }
+            // Deterministic DM turn at each world Age transition (age >= 2):
+            //   >= 2 seen cards in Omen Pool -> Karma (play 2 Reversed from pool)
+            //   < 2 seen cards               -> Providence (pull 1 unseen Decree slot)
+            if (aIter >= 2 && aIter > MomDmLastAge) {
+                MomDmLastAge = aIter;
+                MomDmLastRound = curRound;
+                if (MomAbyssOmenCount >= 2) {
+                    MomDmPlayOmenPool();
+                } elseif (MomDecreeAge < 7) {
+                    MomTriggerAbyssDecree(MomDecreeAge + 1);
+                    MomDmActionCount = MomDmActionCount + 1;
+                    MomDmLastMode = 1;
+                    MomDmLastCard1 = MomDecreeCardId;
+                    MomDmLastCard2 = 0;
+                    MomDecreeAgeDisp = MomDecreeAge;
+                    MomDecreeCardDisp = MomDecreeCardId;
+                    MomDecreeRevDisp = MomDecreeRev;
+                    MomTarotFinalDisp = MomTarotFinalMinor;
+                    PrintText(ID_MOM_MSG_TAROT_DECREE);
+                    decreeFired = 1;
+                }
+            }
+        }
+        // Fate Ring suffix 4 pulls player's own next scheduled seat card early
+        if (prevLastAge >= 1 && curAge <= 7) {
+            hasFateRing = 0;
+            for (fSlot = 0; fSlot < 5 && hasFateRing == 0; fSlot = fSlot + 1) {
+                if (MomRingWonderForged[fSlot] == 1 && MomRingSuffixId[fSlot] == 4) {
+                    if (MomRingOriginUnit[fSlot].valid) {
+                        fRingU = MomRingOriginUnit[fSlot];
+                        if (fRingU.owner == p) { hasFateRing = 1; }
                     }
                 }
-                dc = MomCardHand[p * 5 + dropSlot];
-                if (dc >= 1 && dc <= 78) {
-                    MomCardUsed[p * 78 + (dc - 1)] = 0;
-                }
-                MomCardHand[p * 5 + dropSlot] = 0;
             }
-            MomCardDiscardLeft[p] = 0;
-        } else {
-            MomCardDiscardLeft[p] = 2;
+            if (hasFateRing == 1) {
+                MomDrawCardForPlayer(p);
+            }
         }
-    } elseif (curAge > MomCardLastAge[p]) {
         MomCardLastAge[p] = curAge;
-        MomDrawCardForPlayer(p);
-        hasFateRing = 0;
-        for (fSlot = 0; fSlot < 5 && hasFateRing == 0; fSlot = fSlot + 1) {
-            if (MomRingWonderForged[fSlot] == 1 && MomRingSuffixId[fSlot] == 4) {
-                if (MomRingOriginUnit[fSlot].valid) {
-                    fRingU = MomRingOriginUnit[fSlot];
-                    if (fRingU.owner == p) { hasFateRing = 1; }
-                }
-            }
+        if (IsHumanPlayer(g.player)) {
+            MomSyncCardDisp(g.player);
         }
-        if (hasFateRing == 1) {
-            MomDrawCardForPlayer(p);
+        if (decreeFired == 1 && IsHumanPlayer(g.player)) {
+            Message(g.player, 'MomCardView_Decree');
         }
-        if (IsHumanPlayer(p)) {
+        if (prevLastAge >= 1 && IsHumanPlayer(p)) {
             Message(p, 'MomMsgCardDrawn');
         }
     }
 
-    // 2. AI civs actively play 1 held Fate Card per turn after round 5 (anytime play)
-    if (IsHumanPlayer(p) == 0 && curRound >= 6) {
-        int_t aiPlayed;
-        aiPlayed = 0;
-        for (slot = 0; slot < 5 && aiPlayed == 0; slot = slot + 1) {
-            c = MomCardHand[p * 5 + slot];
-            if (c > 0) {
-                MomCardHand[p * 5 + slot] = 0;
-                MomCardPlayedAge[p] = curAge + 1;
+    // 2. Active Queen card per-turn payout (rank 3/turn for 5 turns)
+    if (MomCardQueenTurns[p] > 0) {
+        MomCardQueenTurns[p] = MomCardQueenTurns[p] - 1;
+        qSuit = MomCardQueenSuit[p];
+        qRev = MomCardQueenRev[p];
+        if (qSuit == 1) {
+            if (qRev == 0) {
+                MomMagicCur[p] = MomMagicCur[p] + 9;
+            } else {
+                MomMagicCur[p] = MomMagicCur[p] + 12;
+                MomAbyssPressure = MomAbyssPressure + 1;
+            }
+        } elseif (qSuit == 2) {
+            savedP = player[0];
+            player[0] = p;
+            numU = player[0].units;
+            for (uIdx = 0; uIdx < numU; uIdx = uIdx + 1) {
+                GetUnitByIndex(p, uIdx, u);
+                if (u.valid && GetUnitHP(u) > 0 && GetUnitHP(u) < GetUnitMaxHP(u)) {
+                    if (qRev == 0) { HealUnit(u, 10); } else { HealUnit(u, 17); }
+                }
+            }
+            player[0] = savedP;
+            if (qRev == 0) {
+                ChangeGlobalRegard(p, 24, ID_MOM_MSG_CARD_ENVOY_REGARD, 1);
+            } else {
+                ChangeGlobalRegard(p, -18, ID_MOM_MSG_ENCHANT_REGARD, 1);
+            }
+        } elseif (qSuit == 3) {
+            if (qRev == 0) {
+                MomMagicCur[p] = MomMagicCur[p] + 15;
+            } else {
+                MomMagicCur[p] = MomMagicCur[p] + 24;
+                debit = 15;
+                gCur = PlayerGold(p);
+                if (debit > gCur) { debit = gCur; }
+                if (debit > 0) { AddGold(p, -debit); }
+            }
+        } elseif (qSuit == 4) {
+            if (qRev == 0) {
+                AddGold(p, 30);
+            } else {
+                AddGold(p, 33);
+                MomAbyssPressure = MomAbyssPressure + 1;
+            }
+        }
+        if (MomMagicCur[p] > MomMagicMax[p]) { MomMagicCur[p] = MomMagicMax[p]; }
+    }
+
+    // 3. AI pacing: play at most 1 meaningful card every 5 rounds from round 8+
+    //    (rank-aware, never raw card ID; preserves held Kings unless hand is full)
+    if (IsHumanPlayer(p) == 0 && curRound >= 8 && (curRound - MomCardAiLastRound[p]) >= 5) {
+        aiHandCnt = 0;
+        for (slot = 0; slot < 5; slot = slot + 1) {
+            if (MomCardHand[p * 5 + slot] > 0) { aiHandCnt = aiHandCnt + 1; }
+        }
+        if (aiHandCnt > 0) {
+            aiAtWar = 0;
+            for (pi = 1; pi <= 5; pi = pi + 1) {
+                if (pi != p && IsPlayerAlive(pi) && AtWarWith(p, pi)) { aiAtWar = 1; }
+            }
+            aiHasWounded = 0;
+            savedP = player[0];
+            player[0] = p;
+            numU = player[0].units;
+            for (uIdx = 0; uIdx < numU && aiHasWounded == 0; uIdx = uIdx + 1) {
+                GetUnitByIndex(p, uIdx, u);
+                if (u.valid) {
+                    curHP = GetUnitHP(u);
+                    maxHP = GetUnitMaxHP(u);
+                    if (curHP > 0 && curHP < maxHP) { aiHasWounded = 1; }
+                }
+            }
+            player[0] = savedP;
+
+            aiPickSlot = -1;
+            aiPickScore = 0;
+            for (slot = 0; slot < 5; slot = slot + 1) {
+                c = MomCardHand[p * 5 + slot];
+                if (c >= 1 && c <= 78) {
+                    aiIsRev = MomTarotReversed[c - 1];
+                    aiCandScore = 0;
+                    if (c <= 22) {
+                        if (aiAtWar == 1 || MomAbyssPressure >= 20 || aiHandCnt >= 4) {
+                            aiCandScore = 30;
+                        }
+                    } else {
+                        aiSuit = ((c - 23) / 14) + 1;
+                        aiRank = ((c - 23) % 14) + 1;
+                        if (aiRank == 14 && aiHandCnt < 5) {
+                            aiCandScore = 0;
+                        } else {
+                            // Base score favors lowest actual Minor rank when freeing space
+                            aiCandScore = 15 - aiRank;
+                            if (aiCandScore < 1) { aiCandScore = 1; }
+                            if (aiSuit == 4 && PlayerGold(p) < 120) { aiCandScore = aiCandScore + 20; }
+                            if (aiSuit == 3 && MomMagicCur[p] < (MomMagicMax[p] / 2)) { aiCandScore = aiCandScore + 20; }
+                            if (aiSuit == 2 && aiHasWounded == 1) { aiCandScore = aiCandScore + 18; }
+                            if (aiSuit == 1 && aiAtWar == 1) { aiCandScore = aiCandScore + 22; }
+                            if (aiIsRev == 0) { aiCandScore = aiCandScore + 5; }
+                        }
+                    }
+                    if (aiCandScore > aiPickScore) {
+                        aiPickScore = aiCandScore;
+                        aiPickSlot = slot;
+                    }
+                }
+            }
+
+            if (aiPickSlot >= 0 && (aiPickScore >= 18 || aiHandCnt >= 4)) {
+                c = MomCardHand[p * 5 + aiPickSlot];
+                MomCardHand[p * 5 + aiPickSlot] = 0;
+                MomCardAiLastRound[p] = curRound;
                 MomApplyCardEffect(p, c);
-                aiPlayed = 1;
             }
         }
     }
@@ -526,7 +1703,37 @@ HandleEvent(BeginTurn) 'MomEventsAndCardsTick' post {
         MomSyncCardDisp(p);
     }
 
-    // 3. World Random Events: checked once per round on player 1's turn, round >= 5
+    // 3b. Periodic late-game DM check (every 25 rounds from world Age >= 2):
+    //     plays 2 Karma cards if Omen Pool >= 2, or catches up any delayed Decree at Age 7.
+    if (p == 1 && MomDmLastAge >= 2 && (curRound - MomDmLastRound) >= 25) {
+        dmPeriodicFired = 0;
+        if (MomAbyssOmenCount >= 2) {
+            MomDmLastRound = curRound;
+            MomDmPlayOmenPool();
+            dmPeriodicFired = 1;
+        } elseif (MomDmLastAge >= 7 && MomDecreeAge < 7) {
+            MomDmLastRound = curRound;
+            MomTriggerAbyssDecree(MomDecreeAge + 1);
+            MomDmActionCount = MomDmActionCount + 1;
+            MomDmLastMode = 1;
+            MomDmLastCard1 = MomDecreeCardId;
+            MomDmLastCard2 = 0;
+            MomDecreeAgeDisp = MomDecreeAge;
+            MomDecreeCardDisp = MomDecreeCardId;
+            MomDecreeRevDisp = MomDecreeRev;
+            MomTarotFinalDisp = MomTarotFinalMinor;
+            PrintText(ID_MOM_MSG_TAROT_DECREE);
+            dmPeriodicFired = 2;
+        }
+        if (dmPeriodicFired > 0 && IsHumanPlayer(g.player)) {
+            MomSyncCardDisp(g.player);
+            if (dmPeriodicFired == 2) {
+                Message(g.player, 'MomCardView_Decree');
+            }
+        }
+    }
+
+    // 4. World Random Events: checked once per round on player 1's turn, round >= 5
     if (p == 1 && curRound >= 5) {
         if (curRound - MomEventLastRound >= 4) {
             diff = curRound - MomEventLastRound;
@@ -548,29 +1755,22 @@ HandleEvent(BeginTurn) 'MomEventsAndCardsTick' post {
                                 }
                             } else {
                                 if (ev == 1) {
-                                    // Good Moon
                                     MomMagicCur[pi] = MomMagicCur[pi] + 30;
                                     MomAbyssNightActive = 0;
                                 } elseif (ev == 3) {
-                                    // Red Conjunction
                                     if (MomSphere[pi] == 5) { MomMagicCur[pi] = MomMagicCur[pi] + 40; }
                                     else { MomMagicCur[pi] = MomMagicCur[pi] + 20; }
                                 } elseif (ev == 4) {
-                                    // Green Conjunction
                                     if (MomSphere[pi] == 2) { MomMagicCur[pi] = MomMagicCur[pi] + 40; }
                                     else { MomMagicCur[pi] = MomMagicCur[pi] + 20; }
                                 } elseif (ev == 5) {
-                                    // Blue Conjunction
                                     if (MomSphere[pi] == 3) { MomMagicCur[pi] = MomMagicCur[pi] + 40; }
                                     else { MomMagicCur[pi] = MomMagicCur[pi] + 20; }
                                 } elseif (ev == 6) {
-                                    // Bad Moon
                                     MomMagicCur[pi] = MomMagicCur[pi] - 25;
                                 } elseif (ev == 7) {
-                                    // Mana Short
                                     MomMagicCur[pi] = MomMagicCur[pi] - 35;
                                 } elseif (ev == 2) {
-                                    // Disjunction
                                     MomNatureAwarenessActive[pi] = 0;
                                 }
                                 if (MomMagicCur[pi] < 0) { MomMagicCur[pi] = 0; }
@@ -587,7 +1787,7 @@ HandleEvent(BeginTurn) 'MomEventsAndCardsTick' post {
                         MomEnchantStack[130] = 0;
                     }
                 } else {
-                    // Targeted Events (8=Pirates, 9=Plague, 10=Meteor, 11=Earthquake, 12=Depletion/Gift)
+                    // Targeted Events (8=Pirates, 9=Plague, 10=Meteor, 11=Earthquake, 12=New Mine)
                     targetP = 1 + Random(5);
                     if (IsPlayerAlive(targetP) == 0) { targetP = 1; }
                     if (IsPlayerAlive(targetP)) {
@@ -598,18 +1798,20 @@ HandleEvent(BeginTurn) 'MomEventsAndCardsTick' post {
                             }
                         } else {
                             if (ev == 8) {
-                                // Pirates -> steal 50 gold
-                                AddGold(targetP, -50);
+                                debit = 50;
+                                gCur = PlayerGold(targetP);
+                                if (debit > gCur) { debit = gCur; }
+                                if (debit > 0) { AddGold(targetP, -debit); }
                             } elseif (ev == 9) {
-                                // Plague -> strikes non-Death target player's units on their next BeginTurn
                                 if (MomSphere[targetP] != 4) {
                                     MomPlaguePending[targetP] = 1;
                                 }
                             } elseif (ev == 10 || ev == 11) {
-                                // Meteor / Earthquake
-                                AddGold(targetP, -35);
+                                debit = 35;
+                                gCur = PlayerGold(targetP);
+                                if (debit > gCur) { debit = gCur; }
+                                if (debit > 0) { AddGold(targetP, -debit); }
                             } elseif (ev == 12) {
-                                // New Mine / Gift
                                 AddGold(targetP, 100);
                             }
                             if (IsHumanPlayer(targetP)) {
@@ -666,20 +1868,12 @@ alertbox 'MomFateCardsMenu' {
     }
 
     Button(ID_MOM_MSG_BTN_CARD_1) {
-        MomCardTmpAge = GetPlayerAge(g.player);
         MomCardTmpId = MomCardHand[g.player * 5 + 0];
+        Kill();
         if (MomCardTmpId == 0) {
             Message(g.player, 'MomMsgCardEmpty');
-        } elseif (MomCardDiscardLeft[g.player] > 0) {
-            MomCardUsed[g.player * 78 + (MomCardTmpId - 1)] = 0;
-            MomCardHand[g.player * 5 + 0] = 0;
-            MomCardDiscardLeft[g.player] = MomCardDiscardLeft[g.player] - 1;
-            MomSyncCardDisp(g.player);
-            Message(g.player, 'MomMsgCardReturned');
         } else {
             MomCardHand[g.player * 5 + 0] = 0;
-            MomCardPlayedAge[g.player] = MomCardTmpAge + 1;
-            MomLastCardPlayedDisp = MomCardTmpId;
             MomApplyCardEffect(g.player, MomCardTmpId);
             MomSyncCardDisp(g.player);
             if (MomCardTmpId == 1) { Message(g.player, 'MomCardView_1'); }
@@ -695,24 +1889,15 @@ alertbox 'MomFateCardsMenu' {
             elseif (MomCardTmpId <= 22) { Message(g.player, 'MomCardView_Major'); }
             else { Message(g.player, 'MomCardView_Minor'); }
         }
-        Kill();
     }
 
     Button(ID_MOM_MSG_BTN_CARD_2) {
-        MomCardTmpAge = GetPlayerAge(g.player);
         MomCardTmpId = MomCardHand[g.player * 5 + 1];
+        Kill();
         if (MomCardTmpId == 0) {
             Message(g.player, 'MomMsgCardEmpty');
-        } elseif (MomCardDiscardLeft[g.player] > 0) {
-            MomCardUsed[g.player * 78 + (MomCardTmpId - 1)] = 0;
-            MomCardHand[g.player * 5 + 1] = 0;
-            MomCardDiscardLeft[g.player] = MomCardDiscardLeft[g.player] - 1;
-            MomSyncCardDisp(g.player);
-            Message(g.player, 'MomMsgCardReturned');
         } else {
             MomCardHand[g.player * 5 + 1] = 0;
-            MomCardPlayedAge[g.player] = MomCardTmpAge + 1;
-            MomLastCardPlayedDisp = MomCardTmpId;
             MomApplyCardEffect(g.player, MomCardTmpId);
             MomSyncCardDisp(g.player);
             if (MomCardTmpId == 1) { Message(g.player, 'MomCardView_1'); }
@@ -728,24 +1913,15 @@ alertbox 'MomFateCardsMenu' {
             elseif (MomCardTmpId <= 22) { Message(g.player, 'MomCardView_Major'); }
             else { Message(g.player, 'MomCardView_Minor'); }
         }
-        Kill();
     }
 
     Button(ID_MOM_MSG_BTN_CARD_3) {
-        MomCardTmpAge = GetPlayerAge(g.player);
         MomCardTmpId = MomCardHand[g.player * 5 + 2];
+        Kill();
         if (MomCardTmpId == 0) {
             Message(g.player, 'MomMsgCardEmpty');
-        } elseif (MomCardDiscardLeft[g.player] > 0) {
-            MomCardUsed[g.player * 78 + (MomCardTmpId - 1)] = 0;
-            MomCardHand[g.player * 5 + 2] = 0;
-            MomCardDiscardLeft[g.player] = MomCardDiscardLeft[g.player] - 1;
-            MomSyncCardDisp(g.player);
-            Message(g.player, 'MomMsgCardReturned');
         } else {
             MomCardHand[g.player * 5 + 2] = 0;
-            MomCardPlayedAge[g.player] = MomCardTmpAge + 1;
-            MomLastCardPlayedDisp = MomCardTmpId;
             MomApplyCardEffect(g.player, MomCardTmpId);
             MomSyncCardDisp(g.player);
             if (MomCardTmpId == 1) { Message(g.player, 'MomCardView_1'); }
@@ -761,7 +1937,6 @@ alertbox 'MomFateCardsMenu' {
             elseif (MomCardTmpId <= 22) { Message(g.player, 'MomCardView_Major'); }
             else { Message(g.player, 'MomCardView_Minor'); }
         }
-        Kill();
     }
 
     Button(ID_MOM_MSG_BTN_CARD_MORE) {
@@ -784,20 +1959,12 @@ alertbox 'MomFateCardsMenu2' {
     }
 
     Button(ID_MOM_MSG_BTN_CARD_4) {
-        MomCardTmpAge = GetPlayerAge(g.player);
         MomCardTmpId = MomCardHand[g.player * 5 + 3];
+        Kill();
         if (MomCardTmpId == 0) {
             Message(g.player, 'MomMsgCardEmpty');
-        } elseif (MomCardDiscardLeft[g.player] > 0) {
-            MomCardUsed[g.player * 78 + (MomCardTmpId - 1)] = 0;
-            MomCardHand[g.player * 5 + 3] = 0;
-            MomCardDiscardLeft[g.player] = MomCardDiscardLeft[g.player] - 1;
-            MomSyncCardDisp(g.player);
-            Message(g.player, 'MomMsgCardReturned');
         } else {
             MomCardHand[g.player * 5 + 3] = 0;
-            MomCardPlayedAge[g.player] = MomCardTmpAge + 1;
-            MomLastCardPlayedDisp = MomCardTmpId;
             MomApplyCardEffect(g.player, MomCardTmpId);
             MomSyncCardDisp(g.player);
             if (MomCardTmpId == 1) { Message(g.player, 'MomCardView_1'); }
@@ -813,24 +1980,15 @@ alertbox 'MomFateCardsMenu2' {
             elseif (MomCardTmpId <= 22) { Message(g.player, 'MomCardView_Major'); }
             else { Message(g.player, 'MomCardView_Minor'); }
         }
-        Kill();
     }
 
     Button(ID_MOM_MSG_BTN_CARD_5) {
-        MomCardTmpAge = GetPlayerAge(g.player);
         MomCardTmpId = MomCardHand[g.player * 5 + 4];
+        Kill();
         if (MomCardTmpId == 0) {
             Message(g.player, 'MomMsgCardEmpty');
-        } elseif (MomCardDiscardLeft[g.player] > 0) {
-            MomCardUsed[g.player * 78 + (MomCardTmpId - 1)] = 0;
-            MomCardHand[g.player * 5 + 4] = 0;
-            MomCardDiscardLeft[g.player] = MomCardDiscardLeft[g.player] - 1;
-            MomSyncCardDisp(g.player);
-            Message(g.player, 'MomMsgCardReturned');
         } else {
             MomCardHand[g.player * 5 + 4] = 0;
-            MomCardPlayedAge[g.player] = MomCardTmpAge + 1;
-            MomLastCardPlayedDisp = MomCardTmpId;
             MomApplyCardEffect(g.player, MomCardTmpId);
             MomSyncCardDisp(g.player);
             if (MomCardTmpId == 1) { Message(g.player, 'MomCardView_1'); }
@@ -846,7 +2004,6 @@ alertbox 'MomFateCardsMenu2' {
             elseif (MomCardTmpId <= 22) { Message(g.player, 'MomCardView_Major'); }
             else { Message(g.player, 'MomCardView_Minor'); }
         }
-        Kill();
     }
 
     Button(ID_MOM_MSG_BTN_CARD_INSPECT) {
@@ -862,17 +2019,31 @@ alertbox 'MomFateCardsMenu2' {
             }
         }
         Kill();
-        if (iFound == 0) { Message(g.player, 'MomMsgCardEmpty'); }
-        elseif (iFound == 1) { Message(g.player, 'MomCardView_1'); }
-        elseif (iFound == 2) { Message(g.player, 'MomCardView_2'); }
-        elseif (iFound == 3) { Message(g.player, 'MomCardView_3'); }
-        elseif (iFound == 4) { Message(g.player, 'MomCardView_4'); }
-        elseif (iFound == 5) { Message(g.player, 'MomCardView_5'); }
-        elseif (iFound == 6) { Message(g.player, 'MomCardView_6'); }
-        elseif (iFound == 7) { Message(g.player, 'MomCardView_7'); }
-        elseif (iFound == 8) { Message(g.player, 'MomCardView_8'); }
-        elseif (iFound == 9) { Message(g.player, 'MomCardView_9'); }
-        else { Message(g.player, 'MomCardView_10'); }
+        if (iFound == 0) {
+            Message(g.player, 'MomMsgCardEmpty');
+        } else {
+            MomLastCardPlayedDisp = iFound;
+            MomCardRevDisp = MomTarotReversed[iFound - 1];
+            if (iFound >= 23) {
+                MomCardMinorSuitDisp = ((iFound - 23) / 14) + 1;
+                MomCardMinorRankDisp = ((iFound - 23) % 14) + 1;
+            } else {
+                MomCardMinorSuitDisp = 0;
+                MomCardMinorRankDisp = 0;
+            }
+            if (iFound == 1) { Message(g.player, 'MomCardView_1'); }
+            elseif (iFound == 2) { Message(g.player, 'MomCardView_2'); }
+            elseif (iFound == 3) { Message(g.player, 'MomCardView_3'); }
+            elseif (iFound == 4) { Message(g.player, 'MomCardView_4'); }
+            elseif (iFound == 5) { Message(g.player, 'MomCardView_5'); }
+            elseif (iFound == 6) { Message(g.player, 'MomCardView_6'); }
+            elseif (iFound == 7) { Message(g.player, 'MomCardView_7'); }
+            elseif (iFound == 8) { Message(g.player, 'MomCardView_8'); }
+            elseif (iFound == 9) { Message(g.player, 'MomCardView_9'); }
+            elseif (iFound == 10) { Message(g.player, 'MomCardView_10'); }
+            elseif (iFound <= 22) { Message(g.player, 'MomCardView_Major'); }
+            else { Message(g.player, 'MomCardView_Minor'); }
+        }
     }
 
     Button(ID_MOM_MSG_BTN_CARD_BACK) {
@@ -893,7 +2064,7 @@ messagebox 'MomCardView_9' { Show(); Text(ID_MOM_MSG_TAROT_9); Button(ID_BUTTON_
 messagebox 'MomCardView_10' { Show(); Text(ID_MOM_MSG_TAROT_10); Button(ID_BUTTON_CLOSE) { Kill(); } }
 messagebox 'MomCardView_Major' { Show(); Text(ID_MOM_MSG_TAROT_MAJOR); Button(ID_BUTTON_CLOSE) { Kill(); } }
 messagebox 'MomCardView_Minor' { Show(); Text(ID_MOM_MSG_TAROT_MINOR); Button(ID_BUTTON_CLOSE) { Kill(); } }
-messagebox 'MomMsgCardReturned' { Show(); Text(ID_MOM_MSG_CARD_RETURNED); Button(ID_BUTTON_CLOSE) { Kill(); } }
+messagebox 'MomCardView_Decree' { Show(); Text(ID_MOM_MSG_TAROT_DECREE); Button(ID_BUTTON_CLOSE) { Kill(); } }
 
 messagebox 'MomMsgCardDrawn' {
     Show();
@@ -923,11 +2094,6 @@ messagebox 'MomMsgCardPlayed' {
 messagebox 'MomMsgCardEmpty' {
     Show();
     Text(ID_MOM_MSG_CARD_EMPTY);
-}
-
-messagebox 'MomMsgCardAgeLimit' {
-    Show();
-    Text(ID_MOM_MSG_CARD_AGE_LIMIT);
 }
 
 //-----------------------------------------------------------------------------

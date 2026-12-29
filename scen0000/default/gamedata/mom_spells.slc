@@ -313,9 +313,9 @@ HandleEvent(BeginTurn) 'MomSpellAICast' post {
         if (MomMagicCur[p] * 4 >= MomMagicMax[p] * 3) {
             // Inlined chaos test -- see MomSpellShowBook for the nested-call crash.
             if (MomSphere[p] == 5 && MomMagicCur[p] >= 100) {
-                MomCastSpell(p, 2);
-            } else {
-                MomCastSpell(p, 1);
+                MomCastDemonStrike(p);
+            } elseif (MomMagicCur[p] >= 50) {
+                MomCastFlameStrike(p);
             }
         }
     }

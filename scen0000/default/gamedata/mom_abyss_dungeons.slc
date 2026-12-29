@@ -132,7 +132,7 @@ HandleEvent(BeginTurn) 'MomAbyssDungeonInit' post {
                         MomAbyssPressure = MomAbyssPressure - 5;
                     }
                     if (MomAbyssPressure < 0) { MomAbyssPressure = 0; }
-                    MomDrawCardForPlayer(p);
+                    MomCleanseReversedCard(p);
                     PrintText(ID_MOM_MSG_ABYSS_DUNGEON_CLEARED);
                     if (p == g.player) {
                         Message(p, 'MomMsgAbyssDungeonCleared');
@@ -293,7 +293,7 @@ alertbox 'MomDungeonEncounter' {
                     AddGold(g.player, sGold);
                     MomMagicCur[g.player] = MomMagicCur[g.player] + 20;
                     if (MomMagicCur[g.player] > MomMagicMax[g.player]) { MomMagicCur[g.player] = MomMagicMax[g.player]; }
-                    MomDrawCardForPlayer(g.player);
+                    MomCleanseReversedCard(g.player);
                     trapRoll = Random(100);
                     if (trapRoll < 25) {
                         MomDungeonActive[dIdxSearch] = 2;
@@ -315,7 +315,7 @@ alertbox 'MomDungeonEncounter' {
                         MomDungeonActive[dIdxSearch] = 0;
                         sGold = 80 + MomAbyssStage * 50;
                         AddGold(g.player, sGold);
-                        MomDrawCardForPlayer(g.player);
+                        MomCleanseReversedCard(g.player);
                         Message(g.player, 'MomMsgDungeonSearchOk');
                     }
                 }

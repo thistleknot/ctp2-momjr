@@ -1,131 +1,230 @@
-# Masters of Magic (CTP2) — Quickstart & Player's Guide
+# Masters of Magic Junior (`MoMJR` `v9.1.0`) — Quickstart & Player's Guide
 
-Welcome to **Masters of Magic (`MoMJR`)** for **Call to Power 2: Apolyton Edition**. This guide walks you through installing `mom.zip`, orienting yourself in the UI, and surviving a full Age 1–5+ campaign.
+Welcome to **Masters of Magic Junior (`MoMJR`)** for *Call to Power 2: Apolyton Edition*. This guide is the authoritative player reference for installing the mod, surviving your opening turns, and navigating a full Age 1–7+ campaign.
 
----
+> **Version note (`main` vs. release `v9.1.0`):** The [**`v9.1.0` GitHub Release zip**](https://github.com/thistleknot/ctp2-momjr/releases/tag/v9.1.0) ships the 10-card Major Arcana Tarot deck. The **`main` branch** is ahead of that tag and ships the **78-card Tarot Fate Deck** (22 Major + 56 Minor Arcana, per-civ) and updated docs. See [`docs/cut_scenes.md`](docs/cut_scenes.md) for the planned `v9.2`–`v10` decaying global Fate deck and inter-Age cut scenes.
 
-## 0. Installation & Engine Base
-- **Apolyton Edition Build:** Built on **Call to Power 2: Apolyton Edition (`civctp2` `test/integrated-7e22871bc-redux-hires`)** with `USE_FORMAT_67` save compatibility, Dual Maps (`MAP_PLANES 2`), and SLIC combat/gating hooks (`mod_UnitAttack`, `mod_UnitRangedAttack`, `mod_UnitDefense`, `mod_CanCityBuild*`).
-- **How to Unpack `mom.zip`:**
-  1. Download **`mom.zip`** from the repository root (`main` branch).
-  2. Extract it directly into your Call to Power 2 `Scenarios\` folder (e.g. `H:\Program Files(x86)\Activision\Call To Power 2\Scenarios\`), so the files land at `Scenarios\mom\packlist.txt` and `Scenarios\mom\scen0000\...`.
-  3. Launch `ctp2.exe` → **New Game** → **Scenario** → select **Masters of Magic** (`mom`).
+[How to Win / Lose](#how-you-win--how-you-lose) · [Installation](#1-requirements--installation) · [Controls](#2-controls--ui-orientation) · [First 5 Turns](#3-your-first-five-turns) · [Spheres](#4-choosing-a-wizard-sphere) · [Magic & Terms](#5-key-terms-mana-spellbook--tarot-deck) · [Rings & Items](#6-highlander-rings--magic-items) · [The Abyss](#7-dual-planes-the-abyss-hades--shades) · [Resources](#8-wetlands-resources--terminology) · [Ages & Night](#9-ages-28-days-of-night--fate-schedule) · [Troubleshooting](#10-troubleshooting--further-reading)
 
 ---
 
-## 0.5. UI Orientation — Where Everything Lives
+## How You Win / How You Lose
+
+- **Win — Five-Ring Highlander Ascension *(non-Death)*:** Forge or capture all **5 unique Highlander Artifact Rings** once Abyss Stage 2+ opens to shatter the Dark Queen automatically.
+- **Win — Abyss Victory *(non-Death)*:** Defeat the **Dark Queen** (she rises after all 4 Abyss Wardens fall or at Abyss Stage 4) **and** seal the **Abyssal Portal**. *(Slaying her alone plateaus blight without ending the campaign.)*
+- **Win — Abyss Mastery *(Death only)*:** Push the world to **Abyss Stage 4+** with **Abyss Pressure ≥ 80** while the Abyssal Portal remains unsealed.
+- **Lose:** Lose all of your cities and units, or let a rival wizard achieve one of the victories above first. *(There is no solo **Spell of Mastery** victory.)*
+
+---
+
+## 1. Requirements & Installation
+
+> **Important (download status):** `mom.zip` contains scenario data **only** — it does **not** include `ctp2.exe`. Dual Maps, the `j` Spellbook hotkey, Sicily/Aegean world generation, and the mirrored Abyss require the MoM-compatible Apolyton Edition engine binary, whose **public download link is pending (not yet published)** *(technical status tracked in [civctp2/civctp2#471](https://github.com/civctp2/civctp2/issues/471))*.
+
+1. **Base game:** Install an owned copy of *Call to Power 2*.
+2. **Community patch:** Install *Call to Power 2: Apolyton Edition* ([civctp2/civctp2](https://github.com/civctp2/civctp2)) over your base game.
+3. **Custom engine *(pending)*:** Back up `ctp2_program/ctp/ctp2.exe`, then install the MoM-compatible engine binary into `ctp2_program/ctp/` once publicly published.
+4. **Scenario pack:** Download **`mom.zip`** from the [**`v9.1.0` GitHub Release**](https://github.com/thistleknot/ctp2-momjr/releases/tag/v9.1.0) and extract it into your CTP2 `Scenarios/` directory so **`Scenarios/mom/packlist.txt`** and **`Scenarios/mom/scen0000/scenario.txt`** exist.
+5. **Launch:** Run `ctp2.exe` → **New Game** → **Scenario** → **The Masters of Magic Mod** → **Masters of Magic for CTP2**.
+6. **Verify:** Choose a wizard sphere *(Life is recommended for your first game; see §4)*, found your capital, and press **`j`** to confirm **MAGIC STATUS** opens.
+
+**Uninstall:** Restore your backed-up `ctp2.exe` to `ctp2_program/ctp/` and delete `Scenarios/mom/`.
+
+> **Always start a new game after updating.** CTP2 save files cache compiled SLIC scripts and unit/database definitions.
+
+---
+
+## 2. Controls & UI Orientation
+
+| Action | Default Control |
+|---|---|
+| Open **Magic Status / Spellbook** | **`j`** or bottom-left radial Spellbook button |
+| Switch between **Arcanus** & **Abyss (Hades)** | **`v`** |
+| Cross a paired **Planar Portal** | Select an eligible army on the portal and press **`v`** |
+| Cycle available units | **`o`** *(check the selected unit's name panel)* |
+| Move selected unit | Numpad **`1–9`** (`5` excluded) |
+| Auto-explore | **`i`** |
+| Fortify / entrench | **`f`** |
+| Found a city (**Peasants**) | **`b`** with **Peasants** selected |
+| **City Status** / build queue | **`F2`** (or click a city) |
+| **Great Library** | **`F5`** (or the open-book icon) |
+| **Unit Status** | **`F8`** |
+| End turn | **`Enter`** (or Turn button) |
+
+> **Portal warning:** Pressing **`v`** while an eligible army is selected on a paired portal **moves that army between planes** (consuming its remaining movement). Deselect the army first if you only want to peek at the other map.
+
 ![Magic Status Hub UI](docs/img/magic_status_v8.png)
 
-- **Spellbook (`j` key or bottom-left radial Spellbook button):** Opens **MAGIC STATUS**, showing your Mana pool (`0/200`), Net Mana/turn, unlocked Rung (`1/5`), Spell Rarity, and forged Artifacts (`Rings`, `Wands`, `Scrolls`, `Potions`), plus buttons to **Summon Creature**, **Cast a Working**, open **Relics & Items**, or play **Fate Cards**.
-- **Dual Maps (`v` key):** Toggles between **Arcanus** (overworld) and **Myrror / The Abyss** (`MAP_PLANES 2`).
-- **City Build Queue:** Click any city (or use the **City** tab on the bottom-right shortcut pad) to open the Build Manager. Specialist units (`Paladins`, `Crystal Golem`, `Iron Golem`, `Dwarf Runesmith`) and guild buildings (`Agora`, `Power Forge`, `Mechanicians' Guild`, `Beacon of Wisdom`) appear automatically once their **NeedsCityGood** resource is mined locally or imported via caravan trade routes.
-- **Great Library:** Press **F2** (or click the open-book Great Library icon in the radial menu) to inspect unit stats, spell descriptions, and `[Resource Gate: ...]` requirements.
+- **Magic Status (`j`):** Shows your **Mana**, **Net Mana/turn**, unlocked **Rung (`1–5`)**, Spell Rarity, and Artifacts/Items, with buttons for **Summon Creature**, **Cast a Working**, **Relics & Items**, and **Fate Cards**.
+- **Great Library (`F5`):** Check unit stats, spell effects, and `[Resource Gate: ...]` requirements for specialist units (`Paladins`, `Crystal Golem`, `Iron Golem`, `Dwarf Runesmith`) and guild buildings (`Agora`, `Power Forge`, `Mechanicians' Guild`, `Beacon of Wisdom`).
 
 ![Spellbook Cast a Working Rarity Picker](docs/img/spellbook_casting_v8.png)
 
 ---
 
-## 1. The Spellbook (`j` key or Spellbook Button)
-Press **`j`** (or click the Spellbook button on the HUD) to open **MAGIC STATUS**:
-- **Mana Pool:** Stores up to **`200` Mana** (`base + population + foci/buildings - summon upkeep`).
-- **Summon Creature:** Spend mana to summon creatures from your sphere's unlocked **Rung (`1–5`)**. Higher rungs unlock stronger creatures as you research your sphere's magic advances.
-- **Cast a Working:** Cast global/city/unit enchantments unlocked by your magic advances.
-- **Relics & Items (`Artifacts` / `Items`):** Manage **Artifacts** (discovered **Lamps** + 5 Wonder-forged combinatorial **Highlander Rings** via the Ring Codex, with `+1/+2/+3` stats, multi-Age decay, 10 Venn-diagram overlaps, and 5-Ring Limited Wish / Dark Queen Shatter) and city-crafted **Items** (`6` universal **Potions**, `25` Sphere **Scrolls**, `15` Sphere **Wands**).
-- **Major Arcana Tarot Deck (`5`-Card Hand):** Open **Fate Cards** from the **`j`** Spellbook (`2` pages: Slots `1–3` and `4–5` + **Inspect**) to hold up to **`5` illustrated Tarot cards** (`The Star`, `The Moon`, `The Hierophant`, `The Emperor`, `The Empress`, `The Magician`, `The Hermit`, `The Chariot`, `Justice`, `Wheel of Fortune`). Draw cards from Dungeons, Baddie Towers, Fame Milestones (`10/20/30`), and Age Transitions; held cards also trigger automatic **Astrology Reactions** on matching World Omens!
-- **Dark Queen Overlord Threat Deck & 3-Choice Dungeon Encounters:** As **Abyss Pressure** crosses `15, 30, 45...`, the Dark Queen plays illustrated Overlord cards (*Wandering Monster*, *Shadow Ambush*, *Mana Drain*)—counterable by **The Hierophant** ward. Entering an Underdark Dungeon pops a **3-Choice Encounter Card** (*Breach & Fight*, *Search for Treasure* with `Expedition Torches`, or *Scout & Bypass*), and clearing Dungeons or Baddie Towers drains `-10` Overlord Threat.
+## 3. Your First Five Turns
+
+*(Suggested opening — starting geography, resources, and units vary by map seed.)*
+
+| Turn | Recommended action | Why |
+|---|---|---|
+| **1** | Press **`o`** until **Peasants** is selected, move near rivers/hills/forests if needed, and press **`b`** to found your capital. Press **`j`** to confirm **MAGIC STATUS** opens. | Founding your capital also auto-grants your sphere's root magic advance (**Rung 1**). |
+| **2** | Click your capital (or **`F2`**), queue a **defender**, then queue **Peasants** to expand. *(Standard `Settler` units cannot be built — use **Peasants**.)* | Defend your capital before sending units out to explore. |
+| **3** | Open **`j` → Fate Cards** and return **2 cards** from your opening hand *(see §5 — read the discard warning first!)*. Press **`o`** and send a spare unit exploring with **`i`**. | Unlocks normal Tarot play and reveals nearby resources and dunes. |
+| **4** | Open research and follow your sphere's magic ladder (`<Sphere> Magic` / `Sorcery` → `Lore` → `Adept` → `Mage` → `Wizard` → `Master`) alongside economy techs. | Advances raise your **Rung** (Mana cap + spell rarity) and your **Age** (§9). |
+| **5** | Check **Net Mana/turn**, garrison strength, and future city sites near **Mana Crystals**, **Iron**, **Mithril**, or **Wetlands (Pitch)**. | Keeps upkeep positive and prepares resource-gated upgrades. |
+
+**Empire City Caps:** **`13`** cities normally, **`10`** for **Death**.
 
 ---
 
-## 2. Hero Rings — The Five-Ring Limit ("Five Fingers of the Conduit")
-- **Wonder-Forged Highlander Artifact Rings (`5` total):** Rather than city-built charges, each of the **5 unique Sphere Artifact Rings** is forged when its iconic sphere Wonder is completed. Inspect forged Rings in the **Ring Codex** under **`'j'` -> `Relics & Items` -> `Artifacts` -> `Highlander Rings`**.
-- **Combinatorial Power & Cascades:** Each Ring rolls a budgeted tuple (`+1/+2/+3` Stat Archetype + Sphere Prefix + non-duplicating Mythic Suffix). Holding multiple Rings triggers **10 two-color Venn-diagram overlap cascades**, **Triad Resonance** (`>= 3` Rings: decay immunity + `+10` Mana/turn), and **5-Ring Limited Wish / Dark Queen Shatter**.
-- **Highlander Conquest:** Defeating an enemy stack that carries a Ring transfers that Ring to the victor — allowing you to stack rival spheres' buffs onto your own Heroes.
-- **Why Heroes Are Capped at 5 Rings:**
-  > *A mortal hand bears five fingers, and an arcane ring must sit directly on skin and bone to channel its enchantment. A hero can stack up to **five** rings—one per finger on the casting hand—after which a sixth ring finds no seat and its rival aura shatters against the five already bound.*
+## 4. Choosing a Wizard Sphere
+
+**Civ Alignment** reflects each sphere's moral identity (distinct from the Tarot **Resonance Spectrum** in §5):
+
+| Sphere | Civ Alignment | Playstyle & Beginner Fit |
+|---|---|---|
+| **Life** | Good | **Recommended first game.** Resilient armies and strong anti-Abyss blessings (`Bless` `+4` def vs. Death/Chaos, `Lionheart` `+4` atk/def, `Righteousness` `+6` def vs. Death/Chaos). |
+| **Nature** | Good / Neutral | Balanced growth, terrain synergy, **Wizard's Leaf** regeneration, and beast/elemental summons. |
+| **Sorcery** | Neutral | Arcane utility, ranged control, and **Djinn** summoning (shared with Chaos). |
+| **Chaos** | Neutral / Evil | High-tempo aggression, fire spells, Pitch-gated **Infernal Devices**, Night bonuses on Dead land, and **Djinn** summoning. |
+| **Death** | Evil | **Advanced asymmetric faction** (`10`-city cap, `Death + Chaos` schools only). Thrives on `TERRAIN_DEAD`, communes with **Hades Shades**, and plays under the **Transylvanian Pact** below. |
+
+<details>
+<summary><strong>Death's Transylvanian Pact & Undead Rules</strong></summary>
+
+- **Barbarian Stand-Down:** While the pact holds, superstitious Barbarian armies (without Werewolves) have a **`45%` chance to stand down at each eligible attack/battle check** (`~70%` combined if both fire). City capture remains possible.
+- **Sacrificial Tribute (*Bad Juju*):** Slaying a Barbarian on **Death's own turn** grants **`+10` Mana** (capped at max), breaking the pact for **`10` turns** — **permanently after `8` sacrifices**. Defensive kills never break it.
+- **Werewolves & Sentient Lords:** **Werewolves** always attack Death freely (countered by **Silver**). Sentient Lords (**Death Knight**, **Vampire Lord**, **Lich**) roll independent allegiance (`50%` pact / `50%` rival) and turn hostile at **`>= 5` sacrifices**. The **Dark Queen** stays non-hostile while aligned.
+- **Temporary Summons & Regen:** Temporary **Vampire** (`6` turns) and **Death Knight** (`5` turns) summons defect when their pact expires. Undead regenerate in cities/territory and earn Veteran promotions.
+</details>
 
 ---
 
-## 3. Tar Pits (`SWAMP`) & Pitch Resource Gating
-- **Tar Pits (`TERRAIN_SWAMP`):** Dark bubbling tar and pitch pools replace generic swamps on Arcanus.
-- **Pitch (`Tar Pits` & Border Seepage):** Desert is rare (`3%`), and **Pitch** (`TERRAIN_SWAMP_GOOD_ONE`) spawns along **Grassland/Desert/Swamp borders** via elemental adjacency rather than across open deserts. A city must have **Tar Pits (`TERRAIN_SWAMP`) within a 2-tile radius** OR be collecting **Pitch** (`TERRAIN_SWAMP_GOOD_ONE`) to outfit:
-  - **Expedition Torches** (`UNIT_POTION_TORCH`) — consumed on dungeon entry (`+50%` delve Gold, `+15` Mana, `50%` encounter bypass) or Baddie Tower approach (`15` HP opening damage to guards, `+25%` loot), and grants `+1` Attack on Dead/Abyss terrain during **28 Days of Night**.
-  - **Infernal Devices** (`UNIT_INFERNAL_DEVICE`, Chaos)
-- **Fame, Combined-Arms Morale & Fate Shields:** Clearing Dungeons (`+2` Fame), Baddie Towers (`+3` Fame), and capturing cities builds **Fame**—unlocking `+50` Gold, `+15` Mana, and a free Fate Card at `10/20/30` Fame plus `+1/+1` combat mastery at `20+` Fame. Stacks with `3+` distinct unit types gain `+1` Combined-Arms Morale Attack, while **Star of Fortune** / **Good Moon** Fate Cards shield against Bank Runs and clear Night cycles.
-- **Elemental Adjacency Resource System:** Non-Abyss strategic goods are enriched (`RICHNESS 68`) and seeded by adjacent terrain influence—**Mana Crystals** on Hills bordering Mountains & Forests, **Mithril** on Brown Hills bordering Mountains, **Wizard's Leaf** in Forests bordering Grassland, and **Nightshade** in Swamps bordering Dead/Abyssal terrain.
+## 5. Key Terms, Mana, Spellbook & Tarot Deck
+
+### Core Terms (Read First)
+- **Rung (`1–5`):** Your sphere's mastery tier, unlocked by researching your sphere's magic ladder (*Life Magic*, *Nature Magic*, *Sorcery*, *Death Magic*, or *Chaos Magic* is auto-granted for **Rung 1** once you found a city). Each Rung above 1 adds **`+50` Mana cap**, unlocks higher spell rarities, and boosts Hero stats (`+2` Power, `+5` Fortitude per Rung).
+- **Mana:** Your arcane energy pool (`Cur / Max`) used to summon creatures, cast spells, and fuel magic items. Base cap is **`200`**, plus **`+50`** per Rung above 1, **`+50`** with a discovered **Lamp**, and **`+50`** per held **Highlander Ring**.
+- **Net Mana (`Income − Upkeep`):** Mana gained each turn after paying upkeep on **summoned** creatures (`Rung × 2` Mana/turn each). *Example:* With **Mana `180/250`**, **Income `+34/t`**, and **Upkeep `-10/t`** (e.g., two Rung-2 + one Rung-1 summon), **Net Mana = `+24/t`**, leaving headroom for more summons; negative Net Mana drains your pool and eventually disbands a random summon.
+- **Civ Alignment vs. Resonance Spectrum:** **Civ Alignment** is your wizard's moral faction (*Life* Good, *Nature* Good/Neutral, *Sorcery* Neutral, *Chaos* Neutral/Evil, *Death* Evil). **Resonance Spectrum** (*Spark → Resonance → Convergence*, planned in [`docs/cut_scenes.md`](docs/cut_scenes.md)) describes matching Tarot/world tags (*Domain × Polarity × Tier*) for combo bonuses — the two systems are separate.
+
+### Spellbook Actions (`j`)
+- **Summon Creature:** Spend Mana for creatures up to your unlocked **Rung (`1–5`)** (`29` creatures are summon-only; both **Sorcery** and **Chaos** can summon **Djinn**).
+- **Cast a Working:** Cast global, city, or unit enchantments (`138` total spells across all five spheres).
+- **Relics & Items:** Manage **Artifacts** (Lamps + Highlander Rings) and city-crafted **Items** (Potions, Scrolls, Wands).
+
+### Current Tarot Fate Deck (`j` → `Fate Cards`)
+- **Installed deck differences:** Release **`v9.1.0`** ships the 10-card Major Arcana deck. On **`main`**, each civ draws from **22 Major Arcana** (`1–22`) and **56 Minor Arcana** (*Wands*, *Cups*, *Swords*, *Pentacles*). See §9 for the **planned** `v9.2`–`v10` global decaying `5→3→2→1→1→1→1` deck.
+- **Opening Draft (`5 → 3`) — Read Before Clicking!**
+  > **First two clicks discard!** You are dealt **5 cards** and must return **2**. Until those two discards are done, clicking a card **discards** it instead of playing it. Afterward, you may play cards on any turn and draw **`+1` per new Age** (hand cap **`5`** — **play a card before advancing an Age** so the new draw is not lost).
+- **Bonus Draws & Reactions:** On `main`, extra draws come from Dungeons, Baddie Towers, Fame milestones (`10/20/30`), and the *Ring of Fate*. **Major Arcana 1–10** also trigger automatic **Astrology Reactions** to matching World Omens.
+- **Overlord Threat Deck:** Separate from your hand, whenever **Abyss Pressure** crosses `15, 30, 45...`, the Dark Queen plays one of **3 Threat cards** (*Wandering Monster*, *Shadow Ambush*, *Mana Drain*) — counterable by **The Hierophant**. Clearing Dungeons or Baddie Towers drains `-10` threat.
 
 ---
 
-## 4. Tactical Magic Items
-- **6 Universal Potions (`'j'` -> `Relics & Items` -> `Items` -> `Potions`):** Color-coded consumables crafted with upfront Mana costs: **`Healing`**, **`Iron Skin`**, **`Mana Surge`**, **`Acid`**, **`Speed`**, and **`Strength`** (capped at `5`).
-- **15 Sphere Wands (`3`/Sphere):** Hold up to `n` charges of a ranged combat spell, usable by wizards and spellcasting heroes; recharging in a city adds charges to the existing wand (capped at `2`).
-- **25 Sphere Scrolls (`5`/Sphere):** Single-use combat spell vessels that vanish after firing unless saved by a Ring effect (capped at `5`).
+## 6. Highlander Rings & Magic Items
+
+### Five Wonder-Forged Highlander Artifact Rings
+Each sphere has one iconic Wonder that forges one of the world's **5 unique Highlander Rings** (*rolled stats + Sphere Prefix + 1 of 7 unique Mythic Suffixes: **Phoenix**, **Arcanist**, **Delver**, **Fate**, **Sovereign**, **Forge**, or **Slayer***). Inspect forged Rings under **`j` → `Relics & Items` → `Artifacts` → `Highlander Rings`**.
+
+| Sphere | Iconic Wonder | Prerequisite Advance | Production Cost | Forged Artifact |
+|---|---|---|---:|---|
+| **Life** | **Celestial Beacon** | **Life Lore** | `2800` | Unique **Highlander Ring** |
+| **Nature** | **Gaia's Shrine** | **Nature Lore** | `2600` | Unique **Highlander Ring** |
+| **Sorcery** | **Mystic X's Tower** | **Astrology** | `2400` | Unique **Highlander Ring** |
+| **Death** | **Wall of Bone** | **Death Lore** | `2800` | Unique **Highlander Ring** |
+| **Chaos** | **Forge of Chaos** | **Chaos Lore** | `2800` | Unique **Highlander Ring** |
+
+- **Conquest & Stacking:** Defeating an enemy Ring-bearer transfers the Ring to you. Multiple Rings unlock **overlap cascades**, **Triad Resonance** (`>= 3` Rings: decay immunity + `+10` Mana/turn), and **5-Ring Convergence** (`+25` Mana/turn, Limited Wish, and **Dark Queen Shatter** victory).
+- **Bonus Wonder Movie Proof:** Completing **Rune of Rulership** *(Prereq: **Rune Lore**, Cost `2700`)* is wired in `uniticon.txt:438` to [`MOM_RUNE_OF_RULERSHIP.avi`](scen0000/default/videos/MOM_RUNE_OF_RULERSHIP.avi) — the mod's **data-only Wonder movie proof**. See [`docs/cut_scenes.md`](docs/cut_scenes.md) for the inter-Age cut scene plan.
+
+### Tactical Magic Items
+
+| Item | Types | Mana cost (upfront) | Limit | Who can use it |
+|---|---:|---|---|---|
+| **Potions** | 6 | 10 | 5 | **Universal** (any stack) |
+| **Sphere Scrolls** | 25 (`5`/sphere) | 25 | 5 | **Spellcaster required** |
+| **Sphere Wands** | 15 (`3`/sphere) | 35 per charge | 2 wands, **3 charges each** | **Spellcaster required** |
+
+- **6 Universal Potions:** `Healing`, `Iron Skin`, `Mana Surge`, `Acid`, `Speed`, and `Strength` *(plus **Expedition Torches**, gated by Pitch/Wetlands)*.
+- **Bring a Spellcaster for Scrolls & Wands:** Requires at least one eligible caster in the stack: **8 base units** (`Apprentice`, `Mage`, `War Mage`, `Arch Mage`, `Warlock`, `Priest`, `Druid`, `Lich`) or **13 magic Heroes** (`Aerie`, `Elana`, `Greyfairer`, `Jaer`, `Malleus`, `Morgana`, `Mystic X`, `Ravashack`, `Reywind`, `Serena`, `Valana`, `Yramrag`, `Zaldron`).
+- **Consumption & Recharge:** Scrolls are single-use unless preserved by a Ring effect. Wands hold **3 charges** (`10` HP per charge); building a matching wand in the same city recharges an existing one up to the cap.
 
 ---
 
-## 5. Dual Planes (`v` key) & The Abyss
-- Press **`v`** to toggle between **Arcanus** (overworld) and **Myrror / The Abyss** (`MAP_PLANES 2`).
-- **Planar Portals** link both planes; crossing consumes remaining movement for the turn.
-- **Baddie Towers & Abyss Stages:** Clearing guarded Baddie Towers yields Gold and Mana rewards. As the world enters **Ages 3–7**, Abyssal horrors persist and stack without despawning:
-  - **Age 3:** **Werewolves** (cursed mortals — always hostile to Death, countered by **Silver**) and **Sirenas** (lesser blood-sucking night sirens). *Dark Omen* curses also unlock.
-  - **Age 4:** **Death Knight** rises (independent Lord self-will).
-  - **Age 5:** **Vampire Lord** awakens (independent Lord self-will).
-  - **Age 6:** **Lich** emerges (independent Lord self-will).
-  - **Age 7:** **The Dark Queen** walks Arcanus. Gather the **5 Highlander Rings** to shatter her dominion.
-- **The Dark Queen's Song & *Dark Omen* Curses (`Age 3+`):** Curses torment a champion on **Arcanus** (`8` turns before turning into a Barbarian **Werewolf**), yet fall **silent while the unit stands in the Abyss / Dead lands**. Breaking a curse permanently requires sacrificing your smallest city (`TransferCity` to her neutral court).
-- **The Mist & Creeping Blight (`Age 3+`):** Aligned Death civs cede `max(1, floor(cities * 0.05))` weakest border city per Age into the Mist (warning at `3` cities, flooring at `1` *lone wizard's tower* where tribute replaces land). A `50%` chance spawns a fleeing `Peasants` refugee (`+15` Mana). Breaking the pact wakes a **Werewolf** retaliation raider. Every city held by the Dark Queen's neutral court spreads **5% Creeping Blight (`TERRAIN_DEAD`)** per Age across adjacent land until the **Abyssal Portal is sealed**.
-- **Asymmetric Dead-Land Sustenance:** `TERRAIN_DEAD` cities yield **`+15` Gold** for Death with `Death Adept` (or any civ with Dead Supply), while unsupplied non-Death civs pay **`-10` Gold upkeep** (pressure to pipe food, abandon, or cede).
+## 7. Dual Planes, the Abyss (Hades) & Shades
+
+- Press **`v`** to switch between **Arcanus** and **the Abyss (Hades)**, or to cross a paired **Planar Portal** with a selected army.
+- **Mirrored World & Sicily *(engine feature, not inside `mom.zip`)*:** The Abyss mirrors Arcanus coastlines and rivers as dead land, deep trenches, and volcanic **magma rift vents**. The Aegean/Mediterranean map also adds triangular **Sicily** across the **Strait of Messina**.
+- **Hades Shades (Death & Dark-Aligned Divination):** Roaming Shades spawn near Abyss dungeon sites every **12 rounds** (up to **6 active**), shown as **Phantom Warriors** *(temporary HoMM2 Ghost icon)*. Moving a **spellcaster** onto a Shade as **Death** or a **Dark-aligned** civ communes once per round for **`+15` Mana** and **`+35` Gold**.
+- **Underdark Dungeons & Expedition Torches:** Entering a dungeon offers **Breach & Fight**, **Search for Treasure**, or **Scout & Bypass**. Carrying **Expedition Torches** grants `+50%` delve Gold, `+15` Mana, and `50%` encounter bypass (`+25%` loot / `15` HP opening hit at Baddie Towers), plus `+1` Attack on Dead terrain at Night.
+- **Ravenloft Mist Swaps & Dead-Land Sustenance:** Aligned Death civs cede `max(1, floor(cities * 0.05))` weakest border city per Age (3+) into the Mist (floors at `1` lone tower), swapping a **`3×3`** region (**`5×5`** at pop **`5+`**) between planes and seeding `~50%` initial blight (`TERRAIN_DEAD`). Cities on Dead terrain yield **`+15` Gold/turn** for Death (or any civ importing **Soil**, **Coal**, or **Lumber**); unsupplied non-Death civs pay **`-10` Gold/turn**.
 
 ---
 
-## 6. Asymmetrical Wizard Spheres
-- **Life, Nature, Sorcery, Chaos:** Each has access to its primary sphere plus compatible secondary schools (`3` schools total, `18` sphere advances).
-- **Death:** Locked to **Death + Chaos** (`2` schools, `12` advances) with a **Death Pact**:
-  - **Transylvanian Pact:** While the pact is active, superstitious nomadic Barbarian armies (without Werewolves) have a **25% chance to stand down at each eligible attack or battle check**. If both checks occur independently during the same attack, the combined chance is approximately **44%**. City capture remains possible. Slaying a Barbarian harvests **`+15` Mana** (*Sacrificial Tribute*, subject to the Mana cap) but triggers **"Bad Juju"**, breaking the pact for **`25` turns** (**permanently after `3` sacrifices**). **Werewolves** are cursed mortals (not undead) and always attack Death freely; sentient Lords (**Death Knight**, **Vampire Lord**, **Lich**) roll their own independent allegiance (`50%` pact / `50%` rival) and turn hostile after `>= 2` *Bad Juju* sacrifices. The **Dark Queen** remains non-hostile while aligned.
-  - Temporary **Vampire** (`6` turns) and **Death Knight** (`5` turns) summons defect to Barbarians when their pact expires.
-  - Undead units regenerate in cities/territory and earn Veteran promotions.
+## 8. Wetlands, Resources & Terminology
+
+### In-Game Display Names
+
+| Familiar CTP2 Term | In-Game MoMJR Name |
+|---|---|
+| Grassland | **Prairie** |
+| Desert | **Sand Dunes** |
+| Brown Hill | **Desert Hills** |
+| Swamp | **Wetlands** |
+| Advanced Farms | **Enchanted Terraces** |
+| Advanced Mines | **Runic Shafts** |
+| Railroad | **Enchanted Road** |
+
+### Strategic Resources
+Cities automatically unlock resource-gated units and guild buildings once a resource is mined locally (or imported by caravan). **Wetlands** include tar pits; **Pitch** spawns along Prairie / Sand Dunes / Wetlands borders, and **Wetlands within 2 tiles** (or Pitch) unlocks **Expedition Torches** and **Infernal Devices**.
+
+| Resource | Terrain | Effect / Unlock |
+|---|---|---|
+| **Mithril** | Desert Hills | Unlocks **Paladins**, **Crystal Golems**, **Power Forge**; `+2` Defense & Veteran forging |
+| **Adamantium** | Mountains | Unlocks **Iron Golems**, **Dwarf / Dark Dwarf Runesmiths**, **Mechanicians' Guild**; `+2` Atk / `+1` Def & Veteran forging |
+| **Iron Ore** | Brown Mountains | `+1` Attack across armies |
+| **Mana Crystal** | Hills | Unlocks **Beacon of Wisdom** (`+Mana`) |
+| **Wizard's Leaf** | Forest | `+2` HP passive regeneration/turn for wounded mortals |
+| **Silver** | Desert Hills / Brown Mountains | Essential Werewolf counter (`+2` damage; non-Silver deals `1`); guaranteed vein at Age 3 if none held |
+| **Nightshade** | Wetlands | `+2` Attack for **Death** and **Chaos** |
+| **Pitch** | Wetlands (tar pits) | `+2` Ranged Attack, counters Night penalty, unlocks **Torches** & **Infernal Devices** |
+
+*Between-ages geological upheavals (`Age 2+`) enrich empty Arcanus tiles without overwriting existing deposits. **Fame** from Dungeons (`+2`), Baddie Towers (`+3`), and captures triggers rewards at `10/20/30` Fame; stacks of `3+` distinct unit types gain `+1` Combined-Arms Morale Attack.*
+
+### The Agora, Fiat Debt & Clamped Bank Runs
+- **The Agora (`Merchant's Guild`):** Requires **Gold** plus Mines within 2 tiles or local Gold collection.
+- **Fiat Stimulus:** With **Economics**, Gold, and an Agora, gain **`+25` Gold/turn** per Agora — with a **`3%`/turn** risk of a **Bank Run** (blocked by *Bank Shield* Tarot effects). Losses cap at **`60` Gold** and are **clamped to your treasury** so gold never underflows below zero.
 
 ---
 
-## 7. Strategic Forging, Trade Gating & Resource Cycles
-> *"Steel wins a skirmish, but Mithril and Adamantium decide which wizard's banner still flies when the Age turns."*
+## 9. Ages, "28 Days of Night" & Fate Schedule
 
-- **Caravan Trade & Resource Gating (`NeedsCityGood`):** Elite units and advanced guild halls require strategic goods either mined locally or imported via caravan trade routes:
-  - **Mithril (`Brown Hills`):** Unlocks **Paladins**, **Crystal Golems**, and the **Power Forge** (`IMPROVE_XPOWER_PLANT`), granting **+2 Defense** to your armies and **Veteran** forging on creation.
-  - **Adamantium (`Mountains`):** Unlocks **Iron Golems**, **Dwarf Runesmiths**, **Dark Dwarf Runesmiths**, and the **Mechanicians' Guild**, granting **+2 Attack, +1 Defense**, and **Veteran** forging.
-  - **Iron Ore (`Brown Mountains`):** Grants **+1 Attack** across your armies.
-  - **Mana Crystal (`Hills`):** Unlocks the **Beacon of Wisdom** (`+Mana`).
-  - **Wizard's Leaf (`Forest`):** Grants **+2 HP** passive regeneration per turn to wounded mortal units.
-  - **Silver (`Brown Hills` / `Brown Mountains`):** Essential counter against **Werewolves** — grants **+2 damage** against Werewolves; non-Silver attacks deal only **`1` damage**. Age 3 guarantees at least one Silver vein emerges if no alive civ holds Silver.
-  - **Nightshade (`Wetlands`):** Grants **+2 Attack** to **Death** and **Chaos** forces.
-  - **Pitch (`Wetlands` / `Tar Pits`):** Grants **+2 Ranged Attack** to siege and ranged units, counters the *28 Days of Night* penalty, and unlocks **Expedition Torches** and **Infernal Devices**.
-- **Mine Exhaustion, Vein Discovery & Geological Upheavals (`Age 2+`):** Worked mines carry a small per-turn chance to exhaust a depleted vein or uncover a new one. Between Ages, **bounded KDE-style geological upheavals** (*Deep Mantle Upthrust*, *Cooling of Old Magma*, *Planar Ley-Line Surge*, *Subsidence & Mire Seepage*) push new veins onto empty Arcanus tiles without overwriting existing deposits (Mana Crystals are scarce in Age 1, surge `+5%` in Age 2, compound `+5%` in Age 3, then taper `+2.5%` in Age 4 and `+1.25%` in Age 5+).
+Researching advances moves **you** into the next Age. Two clocks run together:
+- **Your personal Age** determines your **Fate Card draws** (and future inter-Age cut scenes in [`docs/cut_scenes.md`](docs/cut_scenes.md)).
+- **The most advanced living civ's Age** drives the global **Abyss Night cycle** and Dark Queen escalation.
 
----
+| Age | Advances Needed *(from prior Age)* | Night Cycle *(world clock)* | New Threats & World Changes | Planned Fate Draw & Abyssal Omen Pool *(v9.2+ spec)* | What to Prepare |
+|---:|---:|---|---|---|---|
+| **1** | Start (`0`) | Endless Day | Opening expansion | **5 cards** *(1M+4m; +1 public decree)* | Found capital with **Peasants**, secure **Iron** / **Wizard's Leaf**, draft opening hand |
+| **2** | **`3`** | Endless Day | **Abyssal Obelisk** opens; geological upheavals begin | **3 cards** *(3m; +1 decree)* | Connect **Mithril**, **Adamantium**, and **Gold** caravans |
+| **3** | **`3`** | **6 of 12 rounds** | **Werewolves**, **Sirenas**, *Dark Omen* curses, Mist swaps start | **2 cards** *(2m; +1 decree)* | Secure **Silver** & **Pitch / Torches**; forge sphere **Highlander Rings** |
+| **4** | **`2`** | **6 of 12 rounds** | **Death Knight** rises (independent Lord) | **1 card** *(1M; +1 decree)* | Reinforce borders; clear Underdark Dungeons to trim threat |
+| **5** | **`1`** | **8 of 12 rounds** | **Vampire Lord** awakens (independent Lord) | **1 card** *(1m; +1 decree)* | Supply Abyss outposts with **Soil / Coal / Lumber** |
+| **6** | **`1`** | **8 of 12 rounds** | **Lich** emerges; deeper creeping blight | **1 card** *(1m; +1 decree)* | Consolidate Rings & prepare anti-undead armies |
+| **7+** | **`1`** | **Eternal Night** *(until portal sealed)* | **The Dark Queen** walks Arcanus | **1 card** *(1M; +1 decree; final 8 belong to Dark Queen)* | Unite all **5 Highlander Rings** or slay her & seal the portal |
 
-## 8. The Agora, Fiat Debt & Bank Runs
-> *"When coin gives way to parchment promises, workshops roar—until the crowd demands their gold back."*
+> **Current `main` vs. planned `v9.2+` Fate deck:** In the table above, the **Advances Needed**, **Night Cycle**, and **World Threats** are live today (`age.txt`). The **global decaying `5→3→2→1→1→1→1` draw schedule** and **Abyssal Omen Pool** (where unchosen/discarded cards fuel deterministic world events) are the **planned `v9.2`–`v10` design** documented in [`docs/cut_scenes.md`](docs/cut_scenes.md) — on current `main`, Age 2+ draws remain `+1`/Age from per-civ 78-card decks (see §5).
 
-- **The Agora (`Merchant's Guild`):** Requires **Gold** in your empire and either **Mines within 2 tiles** or local Gold collection.
-- **Fiat Currency & Debt Stimulus:** Once you research **Economics** (`ADVANCE_ECOGNOMICS`) with Gold and an Agora, your empire enters a renaissance credit boom (**+25 Gold/turn** per Agora)—carrying a **3% per-turn risk** of a **Tulip Crash / Bank Run** (`-60 Gold`).
-
----
-
-## 9. "28 Days of Night" & Dead-Land Survival
-> *"In the Third Age, the Abyssal sun begins to gutter. By the Fifth, night is eternal—and only caravans of soil, coal, and lumber keep the rim alive."*
-
-- **Abyssal Day/Night Cycle:**
-  - **Ages 1–2:** Endless Day.
-  - **Age 3:** Alternates every **6 rounds** between Day and Night.
-  - **Age 4:** Night lengthens to **8 rounds** out of every 12.
-  - **Age 5+:** **Eternal Night** falls over the Abyss.
-- **Night Combat Modifiers:** On Dead/Abyss terrain during Night, **Barbarians, Death, and Chaos** gain **+2 Attack / +2 Ranged Attack / +2 Defense**, while **Life, Nature, and Sorcery** suffer **-1 Attack** unless carrying **Alchemical Pitch / Expedition Torches**.
-- **Dead-Land Survival (`Soil`, `Coal`, `Lumber`):** Cities settled on Dead/Abyss terrain that collect or import **Soil** (`Tundra`), **Coal** (`Arctic Mountain`), or **Lumber** (`Forest`) receive **+15 Gold/turn** in dead-land agricultural subsidies.
-- **Three-Wizard Major Wish (Vesuvius / Domain of Dread):** Once **3+ living wizards** reach **Rung 2+** in **Age 3+**, a rare **Major Wish** cataclysm can erupt—tearing open a **Domain of Dread** (`Dead` terrain) near the borders.
+- **Night Modifiers (`TERRAIN_DEAD`):** Barbarians, **Death**, and **Chaos** gain **`+2` Atk / `+2` Ranged / `+2` Def**. **Life**, **Nature**, and **Sorcery** suffer **`-1` Attack** unless carrying **Pitch** or **Expedition Torches** (Torches flip it to **`+1` Attack**).
+- **Three-Wizard Major Wish:** Once `3+` living wizards reach Rung `2+` in Age `3+`, a rare **Major Wish** cataclysm can open a **Domain of Dread** near borders.
 
 ---
 
-## 10. What to Expect in a Full Campaign
-1. **Age 1 (Founding & Scouting):** Settle near strategic hills/forests, build Mines, and secure **Iron** or **Wizard's Leaf** early.
-2. **Age 2 (Portals & Caravans):** The **Abyssal Obelisk** awakens in the most isolated unexplored region; connect **Mithril / Adamantium / Gold** via trade routes before forging elite units or building an **Agora**.
-3. **Age 3–4 (Nightfalls & Cataclysms):** **28 Days of Night** cycles begin; bring **Pitch / Torches** before marching into the Abyss, and watch for **Major Wish** eruptions and **Bank Runs** once Economics is unlocked.
-4. **Age 5+ (Eternal Night):** Total war across both planes—sustain Abyssal outposts with **Soil, Coal, and Lumber** caravans while contesting the **Dark Queen** and rival High Wizards.
+## 10. Troubleshooting & Further Reading
+
+- **`j` does not open MAGIC STATUS:** Confirm: (1) you launched the MoM-compatible engine binary (not stock `ctp2.exe`), (2) you selected **The Masters of Magic Mod → Masters of Magic for CTP2** in a **fresh** game, (3) `Scenarios/mom/packlist.txt` exists, (4) no modal dialog is currently blocking input, and (5) you tried clicking the bottom-left radial Spellbook button as well as pressing `j`.
+- **In-game Fate Cards text looks outdated:** Some `scen_str.txt` labels still mention *"Major Arcana"* / *"Playable: 1/1"* from the earlier 10-card deck. On `main`, the §5 script behavior (78-card deck, `5 → 3` opening discards, anytime play) is authoritative.
+- **Outdated `docs/` pages:** Legacy MkDocs pages under `docs/` still describe v7.x rules (buildable Settlers, *Spell of Mastery*). Use this guide and [README.md](README.md) instead.
+- **Further Reading:** [README.md](README.md) (overview, compatibility & spritesheets) · [`docs/cut_scenes.md`](docs/cut_scenes.md) (inter-Age cut scenes, `MOM_RUNE_OF_RULERSHIP.avi` Wonder proof & decaying Fate deck spec) · [CHANGELOG.md](CHANGELOG.md) (release history) · [inspirations.md](inspirations.md) (design thesis & attribution)

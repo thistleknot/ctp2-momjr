@@ -173,7 +173,7 @@ HandleEvent(BeginTurn) 'MomBaddieTowerTick' post {
                     MomFame[p] = MomFame[p] + 3;
                     MomAbyssPressure = MomAbyssPressure - 10;
                     if (MomAbyssPressure < 0) { MomAbyssPressure = 0; }
-                    MomDrawCardForPlayer(p);
+                    MomCleanseReversedCard(p);
                     if (MomMagicMax[p] > 0) {
                         MomMagicCur[p] = MomMagicCur[p] + rewardMana;
                         if (MomMagicCur[p] > MomMagicMax[p]) {
@@ -340,7 +340,7 @@ HandleEvent(MoveUnits) 'MomBaddieTowerRattle' post {
                         MomFame[p] = MomFame[p] + 3;
                         MomAbyssPressure = MomAbyssPressure - 10;
                         if (MomAbyssPressure < 0) { MomAbyssPressure = 0; }
-                        MomDrawCardForPlayer(p);
+                        MomCleanseReversedCard(p);
                         if (MomMagicMax[p] > 0) {
                             MomMagicCur[p] = MomMagicCur[p] + rewardMana;
                             if (MomMagicCur[p] > MomMagicMax[p]) {

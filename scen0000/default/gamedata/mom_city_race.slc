@@ -22,7 +22,7 @@
 //   - Death does NOT force 100% undead: living vassals remain allowed.
 // ===========================================================================
 
-int_t MomMasterSeed;
+// MomMasterSeed is declared in mom_func.slc so mom_events.slc shares it too.
 int_t MomCityRaceInitDone;
 int_t MomCityRaceLastRound;
 

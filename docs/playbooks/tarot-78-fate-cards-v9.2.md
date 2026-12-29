@@ -1,44 +1,25 @@
 # Playbook — Full 78-Card Tarot "Cards of Fate" (`v9.2.0+`)
 
-**Status:** Design playbook (builds directly on the existing 10-card `MomCard*` system in `Scenarios\mom\scen0000\default\gamedata\mom_events.slc`).
+**Status:** Implemented (`v9.2.0` global pre-seated `MomTarotOrder[78]` deck in `Scenarios\mom\scen0000\default\gamedata\mom_events.slc`, reconciled with `docs\cut_scenes.md` Section 2).
 
-## Current Live Baseline (`v9.1.0`)
+## Current Live Architecture (`v9.2.0`)
 
-- `int_t MomCardHand[40];` (`8` players × `5` hand slots)
-- `int_t MomCardUsed[80];` (`8` players × `10` cards)
-- `int_t MomCardLastAge[8];`, `int_t MomCardPlayedAge[8];`
-- Menu UI: `MomFateCardsMenu` & `MomFateCardsMenu2` (both `5/5` arms)
-- Existing draw hooks: `MomDrawCardForPlayer(p)` in `mom_abyss_dungeons.slc` and `mom_baddie_towers.slc`
-- Existing art: `15` illustrated `MOM_TAROT_*.tga` (`48×60` RGB555)
-
-## Target Design — 78-Card Deck, Draw `N` Keep `N - 2`, Anytime Play, +1 Redraw/Age
-
-### 1. Card ID & Suit Architecture (Compact, Data-Driven)
-
-Keep Minor Arcana compact by **4 parameterized suit handlers** (`rank = 1..14`: Ace–10 + Page/Knight/Queen/King) instead of 56 hardcoded branches:
-
-| ID Range | Group | Count | MoM Domain & Effect Scaling |
-|---|---|---|---|
-| `1..22` | **Major Arcana** | `22` | Unique big-swing effects (Fate Shield, Plane Swap, Hero Summon, Blight Purge, Great Upheaval, etc.) |
-| `23..36` | **Wands** (`rank 1..14`) | `14` | Chaos / Action: combat burst, spell/fire damage, short-term tempo (`scale = rank`) |
-| `37..50` | **Cups** (`rank 1..14`) | `14` | Life / Nature / Morale: heal, food/pop boost, diplomatic regard, blessing duration |
-| `51..64` | **Swords** (`rank 1..14`) | `14` | Sorcery / Intel / Death: mana refill, research nudge, Shade/curse counter, map reveal |
-| `65..78` | **Pentacles** (`rank 1..14`) | `14` | Economy / Trade / Build: gold payout, PW burst, inflation/bank-run shield (`v9.2.0` synergy) |
-
-### 2. Data Model (All `int_t` — New-Game Only)
-
-- `int_t MomCardUsed[624];` (`8 × 78` per-player deck tracking, or shared `MomTarotDeck[78]` if players pull from one physical deck)
-- `int_t MomCardHand[40];` (keeps existing `8 × 5` hand slots)
-- `int_t MomCardDiscardLeft[8];` (`2` at opening draw; decremented as player returns/discards `2` cards back to the deck)
-- `int_t MomCardRedrawAge[8];` (last Age the player claimed their `1` per-Age redraw)
-- `int_t MomCardDrawsAvail[8];` (pending draws from opening deal, Age redraws, or dungeons/towers)
-
-### 3. Flow Rules
-
-1. **Opening Draft (`Draw N, Keep N - 2`):** Deal `N = 5` cards at game start (`MomCardDiscardLeft[p] = 2`). Player must return/discard `2` cards to the deck via `alertbox 'MomTarotDiscard'` (keeps `3` cards in hand, leaving `2` open slots for future Age/dungeon draws).
-2. **Play Anytime:** Remove the `MomCardPlayedAge` once-per-Age play restriction so any card in hand can be played at any turn through the SLIC Fate Cards menu.
-3. **Redraw `1` Card Per Age:** When `curAge > MomCardRedrawAge[p]`, grant `+1` redraw (`MomCardDrawsAvail[p] + 1`). Player draws into an open hand slot (or swaps out 1 existing card if hand is full at `5/5`).
-4. **AI Heuristic:** Keep Major Arcana + high-rank (`>= 10`) Minor Arcana; discard lowest 2 rank Minor Arcana during opening draft; play utility cards (`Pentacles`/`Cups`) immediately when below gold/HP thresholds and `Wands`/`Swords` during war.
+- **Global pre-seated deck (`MomMasterSeed` in `mom_func.slc`, shuffled once via subTag `7`):**
+  - `int_t MomTarotOrder[78];` (`0..14`: private Majors `(p-1)*3+n`, `15..21`: 7 Public Abyss Decrees `15+(age-1)`, `22..76`: private Minors `22+(p-1)*11+n`, `77`: final Age-7 Minor)
+  - `int_t MomTarotReversed[78];` (indexed by `cardId - 1`; Decrees `20% + 10%*(Age-1)` = `20%..80%`, private `15% + 5%*(Age-1)` = `15%..45%`, `+20%` during Abyss Night)
+  - `int_t MomTarotDealt[8];` (`0..14` per seat; interleaved Majors at draws `0, 10, 13`: Age 1 `1M+4m=5`, Age 2 `3m`, Age 3 `2m`, Age 4 `1M`, Age 5 `1m`, Age 6 `1m`, Age 7 `1M`; `GetPlayerAge(p)` is 1-based per `slicfunc.cpp:8833`, clamped to `<= 7`)
+  - `int_t MomDecreeAge;`, `int_t MomDecreeActive;`, `int_t MomDecreeCardId;`, `int_t MomDecreeRev;`, `int_t MomTarotFinalMinor;`, `int_t MomAbyssOmenCount;`
+  - `int_t MomCardHand[40];` (`8` players x `5` slots; full-hand overflow burns permanently to `MomAbyssOmenCount`)
+- **Retired legacy state:** `MomCardUsed[624]`, `MomCardDiscardLeft[8]`, `MomCardDiscardDisp`, `MomCardPlayedAge[8]`, and the opening discard-2 trap.
+- **Extra draw redirects:**
+  - Dungeons (`mom_abyss_dungeons.slc`) & Towers (`mom_baddie_towers.slc`) call `MomCleanseReversedCard(p)` instead of drawing extra cards.
+  - Fame milestones (`10/20/30`) & Fate Ring (`MomRingSuffixId == 4`) pull player `p`'s own next scheduled seat card early.
+- **Night override fix:** `int_t MomAbyssNightSuppress;` (`mom_turns.slc`, honored in `mom_abyss_stage.slc`) makes "Clears Night" (`>0`) and forced Night (`<0`) persist instead of being overwritten on the next turn.
+- **Pentacles cap & Reversed bargains:** Upright Pentacles = `10*rank` (`<= 100g < The Star 120g`); Reversed Pentacles = `11*rank` (`<= 110g`) + `+3` Abyss Pressure. Reversed Minors always grant a stronger benefit paired with a real cost (clamped gold debit, HP graze floor `1`, regard loss, or Abyss Pressure).
+- **Court roles:** Ace cleanses 1 Reversed card + rank `5`; Page peeks next Decree + rank `5`; Knight plays as rank `10`; Queen pays rank `3`/turn for `5` turns; King blocks 1 matching hostile World Event while held (or plays as rank `10`).
+- **Menu UI & Inspect:** `MomFateCardsMenu` & `MomFateCardsMenu2` (both `5/5` arms, `ID_BUTTON_CLOSE` first); `Inspect` routes `1..10 -> MomCardView_1..10`, `11..22 -> MomCardView_Major`, `23..78 -> MomCardView_Minor` with polarity/suit/rank.
+- **AI pacing:** Plays at most 1 meaningful card every `5` rounds starting round `8` (rank-aware, preserves held Kings unless hand is full `5/5`).
+- **Existing art:** `15` illustrated `MOM_TAROT_*.tga` (`48x60` RGB555).
 
 ## Art Strategy (Minimize GPU Cost)
 

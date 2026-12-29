@@ -408,3 +408,46 @@ which the current static alertbox system can't do.
 **Resolution:** The "hand" is the RARITY you can access. Drawing a card = unlocking
 a rarity tier for one turn. You always have Common. Each turn you "draw" and might
 get Uncommon/Rare/Very Rare access for that turn only. Simpler, uses existing hub gating.
+
+
+---
+
+## Emergent "Utility Multiplier" Thesis — Ternary Tarot, Hierocles & LWB Spreads (2026-12-29)
+
+Just as `rl_v2` treats architecture choices as **compute multipliers**, *Masters of Magic Junior* treats small composable rules as **utility multipliers** — analogous to *Pathfinder* (D&D 3.75 feats), *Magic: The Gathering* keyword interactions, and *Conway's Game of Life*, where simple local rules produce rich emergent outcomes when stacked.
+
+### 1. Three Small Orthogonal Axes (Ternary-Style Card Readings)
+Instead of 78 isolated one-shot spells, each card carries 3 compact tags:
+- **Domain (Suit):** `Wands` (tempo/fire) · `Cups` (life/regard) · `Swords` (arcane/intel) · `Pentacles` (wealth/shield)
+- **Polarity:** `Upright` (order/boon) · `Reversed` (price/curse/Abyss — dual readings, like ternary weights)
+- **Tier:** `Minor (1..14)` (amplitude) · `Major` (rule-bender / combo amplifier)
+
+### 2. Resonance Spectrum (Distinct from Civ Alignment)
+- **Resonance Spectrum** measures how many matching *signs* are live when a card is played (active Abyss Decree, Night/Day phase, Monetary Policy, stacked spread card):
+  - **1 sign — Spark:** baseline effect.
+  - **2 signs — Resonance:** keyword multiplier unlocks (e.g., *Pentacles + Gold Standard* = inflation freeze; *Wands + Night* = hellfire siege bonus).
+  - **3+ signs — Convergence:** campaign-bending combo (e.g., *Death + Reversed Major + Abyss Mist* = Ravenloft city-blight drift; *Cups + Life + Bless* = white-knight crusade surge).
+- **Civ Alignment** stays strictly separate as sphere moral identity: **Life** = Good · **Nature** = Good/Neutral · **Sorcery** = Neutral · **Chaos** = Neutral/Evil · **Death** = Evil.
+
+### 3. Hierocles of Alexandria Dialectic (Player-First, Fate-Responds)
+Reality acts as a foil for the Fates to test virtue. Players receive **first choice**; every card refused, discarded, or expired enters the deterministic DM's **Abyssal Omen Pool** (alongside the Dark Queen's hidden hand of 7 Abyss Decrees + 1 final Age-7 Minor). Choice and consequence stay braided inside a pre-planned 7-Age endgame (*choose your own adventure within deterministic Fate*).
+
+### 4. Little White Book (LWB) Positional Spreads
+Long-term card layout echoes A.E. Waite's classic booklets rather than loose card piles:
+- **Horseshoe (7 cards):** maps naturally across **Ages 1–7** (*Past, Present, Hidden Influences, Obstacle, External Influences, Advice, Outcome*).
+- **Celtic Cross (10 cards):** campaign summary/epilogue (*Heart, Crossing, Foundation, Recent Past, Crown, Near Future, Attitude, External Influences, Hopes/Fears, Outcome*), plus an optional Significator representing the wizard or Dark Queen.
+
+### 5. Deterministic DM + Optional JEV-Augmented AI
+- **Always on:** deterministic SLIC DM seeded from `MomMasterSeed` (reproducible sims, save/load safe, zero latency).
+- **Optional sidecar:** JEV strategic advisor (same pattern as `run_sim.py --p1-backend jev`) reading live state + active spread to guide rival wizards' diplomacy, card timing, and Age pacing — falling back cleanly to SLIC when offline.
+
+
+---
+
+## Historical Eras — Bronze, Classical & Hellenistic Age (2026-12-29)
+
+Alongside *Master of Magic*, *Ravenloft*, *MTG*, and *Pathfinder*, the Mediterranean/Aegean geography and world progression draw directly from three classical historical eras:
+
+- **Bronze Age** *(Age 1–2 feel)*: Palace citadels, heroic champions, sea-raiding islands (Crete/Cyclades/Sicily), copper-and-tin scarcity, monumental tombs, and myth-drenched polytheism where gods and monsters walk close to mortal cities.
+- **Classical Age** *(Age 3–4 feel)*: Independent *poleis* and city-state rivalries, citizen hoplites/phalanxes, Agoras and maritime trade leagues, philosophical schools (ethics, dialectic, early astronomy), and fierce civic alignment between rival philosophies.
+- **Hellenistic Age** *(Age 5–7 feel)*: Syncretic empires blending Greek, Egyptian, and Eastern lore, *Diadochi* successor wars over inherited crowns/relics, mystery cults and Stoic/Neoplatonic Fate theology (including **Hierocles of Alexandria**), state-level coinage/debasement tensions, and grand libraries preserving forbidden scrolls.

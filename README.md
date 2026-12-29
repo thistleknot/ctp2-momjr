@@ -1,10 +1,37 @@
-# ctp2-momjr — Master of Magic Total Conversion for Call to Power 2
+# Masters of Magic Junior (`MoMJR`) — Call to Power 2 Total Conversion
 
-**v9.1.0** — A fan-made Call to Power 2 (Apolyton Edition) fantasy total conversion inspired by classic **Master of Magic** (`MoMJR`), featuring 5 arcane spheres, 138 illustrated spells, 37 illustrated random events, 44 named Heroes & Wizards (`35` summonable Heroes + `9` Sphere Wizards), Dual Maps (Arcanus & mirrored Abyss/Hades with roaming Shades & magma rift vents), 15 illustrated Tarot & Overlord cards, 3-choice Underdark Dungeons, universal Potions, spellcaster-gated Sphere Scrolls & Wands, a **5-Ring Highlander collection endgame** (no single wizard casting *Spell of Mastery*), between-ages geological resource upheavals, complete unique biome tilesets (`gtset555/565.til`, `clones=0`), Aegean/Mediterranean world generation (canonical seed `42017`, Sicily + Strait of Messina), true Ravenloft `SwapTileRegionPlanes` with creeping blight, and 100% custom-generated fantasy art.
+**Masters of Magic Junior (`MoMJR`) `v9.1.0`** is an unofficial fan-made fantasy total conversion for *Call to Power 2: Apolyton Edition*, inspired by classic *Master of Magic*. Found cities across two linked worlds (**Arcanus** and the **Abyss / Hades**), pick one of five wizard spheres, research magic, and summon creatures and heroes. Balance Mana income against summon upkeep as Ages darken into Eternal Night, and gather all five Wonder-forged Highlander Rings (or slay the Dark Queen and seal the Abyssal Portal) to win — there is no solo *Spell of Mastery* victory.
 
-> **New Players:** Read the **[Quickstart & Player's Guide](QUICKSTART.md)** for installation (`mom.zip`), Apolyton Edition engine requirements, UI orientation (`j` Spellbook, `v` Dual Maps, City Build Queue, Great Library), and a full Age 1–5+ campaign walkthrough.
+[Quickstart](QUICKSTART.md) · [Installation](#installation) · [Key Features](#key-features) · [Cut Scenes & Fate Roadmap](docs/cut_scenes.md) · [Art & Spritesheets](#art--spritesheets) · [Changelog](CHANGELOG.md)
 
-![Arcanus gameplay with radial Spellbook button, verdant Grassland/Plains overlays, rivers, and fantasy units](docs/img/arcanus_gameplay_v8.png)
+---
+
+## Installation
+
+> **Current public status (important):** `mom.zip` contains scenario data **only** — not the game executable. Dual Maps, the `j` Spellbook hotkey, and mirrored Abyss/Aegean map generation require a custom MoM-compatible Apolyton Edition engine binary, whose **public download link is pending (not yet published)**. See [civctp2/civctp2#471](https://github.com/civctp2/civctp2/issues/471) for upstream technical status. Until that binary is published, a fresh public download cannot run all custom-engine features on stock `ctp2.exe`.
+
+**Install order:**
+1. **Base game:** Install an owned copy of *Call to Power 2* (original retail/digital edition).
+2. **Community patch:** Install *Call to Power 2: Apolyton Edition* ([civctp2/civctp2](https://github.com/civctp2/civctp2)) over the base game.
+3. **Custom engine *(pending)*:** Back up `ctp2_program/ctp/ctp2.exe`, then replace it with the MoM-compatible engine binary once publicly released.
+4. **Scenario pack:** Download **`mom.zip`** from the [**`v9.1.0` GitHub Release**](https://github.com/thistleknot/ctp2-momjr/releases/tag/v9.1.0) and extract it into your CTP2 `Scenarios/` directory so `Scenarios/mom/packlist.txt` and `Scenarios/mom/scen0000/scenario.txt` exist.
+5. **Launch:** Run `ctp2.exe` → **New Game** → **Scenario** → **The Masters of Magic Mod** → **Masters of Magic for CTP2**. Pick a wizard sphere, found your first city, and press **`j`** to confirm **MAGIC STATUS** opens.
+
+**Uninstall:** Restore your backed-up `ctp2.exe` into `ctp2_program/ctp/` and delete `Scenarios/mom/`.
+
+*Always start a new game after updating — CTP2 save files cache compiled SLIC scripts and database definitions.*
+
+### Version & Compatibility Overview
+
+| Build | Tarot Fate Deck | Cut Scenes | Notes |
+|---|---|---|---|
+| [**`v9.1.0` release zip**](https://github.com/thistleknot/ctp2-momjr/releases/tag/v9.1.0) | 10 Major Arcana | `MOM_RUNE_OF_RULERSHIP.avi` Wonder proof | Latest tagged release (`v9.1.0` notes in [Changelog](CHANGELOG.md)). |
+| **`main` branch (HEAD)** | **78-card deck** (22 Major + 56 Minor, per-civ) | `MOM_RUNE_OF_RULERSHIP.avi` wired (`uniticon.txt:438`) | Ahead of the `v9.1.0` release zip; adds 16 Rider-Waite card visuals & updated docs. |
+| **Planned `v9.2`–`v10` ([`docs/cut_scenes.md`](docs/cut_scenes.md))** | Global decaying `5→3→2→1→1→1→1` deck + Abyssal Omen Pool | 7 Age stills + Age video clips (pending engine `PlayMovie`) | Design spec only — not yet implemented in SLIC. |
+
+---
+
+![Arcanus gameplay with radial Spellbook button, verdant Prairie/Plains overlays, rivers, and fantasy units](docs/img/arcanus_gameplay_v8.png)
 
 ### Live Gameplay Examples (`v9.1.0`)
 | Arcanus Empire View (Mana Crystal & Radial Spellbook) | Magic Status Hub (`j` key — Live Mana & Artifacts) | Coastal Floating Island, Wetlands & Relics |
@@ -20,32 +47,33 @@
 
 ## Key Features
 
-- **5 Arcane Spheres (`Life`, `Nature`, `Sorcery`, `Death`, `Chaos`):** Each sphere has its own research ladder, summonable creature roster, city blessings, and **`138` spells** (`31` Life, `32` Nature, `26` Sorcery, `23` Death, `26` Chaos) castable from the in-game **`j`** Magic Menu (`MagicMenu` -> `Cast a Working`). *(Adapted from Master of Magic & MtG color-wheel dynamics, `inspirations.md`.)*
-- **Mana Economy & Upkeep:** Fixed `200`-mana base pool (`250` with a discovered `Lamp`), mana income from cities and mana nodes, and per-turn summon upkeep with AI magic support (`MomAiMagicTick`). *(Adapted from Master of Magic, `inspirations.md`.)*
-- **Dual Maps & 3-Choice Underdark Dungeons (`mom_abyss_*.slc`):** 5-stage Abyssal portal progression, 4 Abyss wardens (2 Lich + 2 Vampire), interactive 3-choice Underdark Dungeons (`Breach & Fight`, `Search for Treasure`, `Scout & Bypass`), Expedition Torches, Dark Queen boss victory, and hero win progression. *(Dual planes adapted from Master of Magic; dungeon-delve loop adapted from Mage Knight & Underdark/LotR themes, `inspirations.md`.)*
-- **15 Illustrated Tarot & Overlord Cards (`mom_events.slc`):** 5-slot Major Arcana Tarot hand with custom card art (`'j'` -> `Fate Cards`): `10` playable Major Arcana Fate Cards, `3` Dark Queen Overlord Threat cards (*Wandering Monster*, *Shadow Ambush*, *Mana Drain*) counterable by *The Hierophant* Astral Ward, `1` Dungeon Encounter card, and `1` Card Back. *(Adapted from Mage Knight & HoMM event decks, `inspirations.md`.)*
-- **Universal Potions, Sphere Scrolls & Sphere Wands (`mom_items.slc`):** 6 color-coded universal Potions accessible via **`'j'` -> `Relics & Items` -> `Items` -> `Potions`** (`Healing`, `Iron Skin`, `Mana Surge`, `Acid`, `Speed`, `Strength`), plus **25 Sphere Scrolls** (`5`/Sphere, parchment scrolls bearing glowing sphere-colored spell-effect symbols) and **15 Sphere Wands** (`3`/Sphere, ornate arcane wands topped with sphere-colored faceted crystal gems shaped to each spell effect) with upfront Mana build costs and reactive combat triggers. *(Original mod design built on classic fantasy/HoMM item slots.)*
-- **5 Wonder-Forged Combinatorial Highlander Artifact Rings (`mom_items.slc`, `mom_artifacts.slc`, `mom_abyss_queen.slc`):** 5 unique Sphere Artifact Rings (`'j'` -> `Relics & Items` -> `Artifacts` -> `Highlander Rings`) forged via iconic Wonders with **3 iso-budget Age Curves (`2-3-1` Mid-Peak / `3-2-1` Front-Loaded / `1-2-3` Late-Scaler)**, an integer **Box-Cox ($\lambda = 0.25$) relative power budget** driven by world/player Wonders built, Age, relative research standing, and Mana pool, 525 unique budgeted combinatorial rolls (`+1/+2/+3` Stat Archetype + 15 Sphere Prefixes + 7 non-duplicating Mythic Suffixes), **10 two-color Venn-diagram overlap cascades**, **Triad Resonance** peak lock (`>= 3` Rings), and the **5-Ring Dark Queen Shatter** endgame victory. *(LotR ring lore from `inspirations.md`; Box-Cox budget, Venn cascades, and Ring Codex are original mod creations.)*
-- **Desert Rewards — Mana Stones, Buried Lamps & Genies (`goods.txt`, `mom_artifacts.slc`, `mom_events.slc`, `mom_magic.slc`):** Sand Dunes (`DESERT`) and Desert Hills (`BROWN_HILL`) hold **Mana Stones** (`+6` bonus Mana/turn on top of the `+5` Mana Node yield), **4 Desert Relic Shrines** (`Claim Buried Lamp` / `Bind Desert Genie` / `Harvest Mana Stone`), ambient desert exploration finds (`12`-turn cooldown), `35%` desert goody-hut Lamp chance (`2%` elsewhere), `Djinn` + `Efreet` Lamp drops, and Veteran promotion for desert-trained Genies. *(Original mod creation.)*
-- **Abyss Strategic Resources & SLIC Mapping (`wldgen.cpp`, `mom_turns.slc`, `mom_events.slc`):** Plane 1 (**Abyss**) upgrades/seeds strictly more **Mana Stones** (`>= p0 + 12`), **Mithril Ore** (`>= p0 + 6`), and **Adamantium** (`>= p0 + 6`) than Arcanus (zero impact on Plane 0 or vanilla single-plane games), while SLIC forging and upkeep checks cover both `MOUNTAIN` and `BROWN_MOUNTAIN` Mithril/Adamantium records plus `TERRAIN_HILL` Mana Crystal slot `4`. *(Original mod & engine creation.)*
-- **Terrain Visual Polish & Popped Icons:** **75% re-imagined original + 25% feathered transparent overlay** across **Plains**, **Prairie** (`GRASSLAND`), **Sand Dunes** (`DESERT`), **SPECIAL2**, **Wetlands** (`TERRAIN_SWAMP`, `13` variants), **Jungle** (`10` variants), and **Forest** (`15` variants) with preserved native CTP2 `0..3` edge-transition markers and regenerated `m_transitions[from][to]` strips so borders blend seamlessly, paired with luminance-lifted/sharpened `UPNI01..23.tga` terrain icons, cleaned cutout-halo-free unit art (**Djinn**, **Lamp**, **Apprentice**, **Griffin**, **Salamander**, **Jafar**, **Minion**, **Drow**, **Pegasus**, and Wizard-class units including **Mage** and **War Mage**), custom **Pitch** resource art (`UPGP001L.TGA`, `UPGI01.TGA`, `GG001.SPR`), and restored 4-legged **Centaur Bowman**. *(Original mod art & pipeline.)*
-- **UI, AI Balance & Engine Stability (`v8.1.0`–`v8.6.1`):** Standalone radial **`SpellbookButton`** with tooltip/statusbar strings (`tips_str.txt`), Turn-1 `UNIT_PEASANTS` expansion unlock, activated `MomSphereRootGrant` root-advance grants, **`29` non-mortal summonable creatures locked to `CantBuild`** (city queues train mortal armies while Mana summons bring out planar/mythic creatures), **both Sorcery and Chaos** able to summon **`UNIT_DJINN`**, **between-ages geological resource upheavals** (`mom_geology.slc`), **Transylvanian Pact** for Death (while active, superstitious nomadic Barbarian armies without Werewolves have a **25% chance to stand down at each eligible attack or battle check**, ~44% combined if both checks occur independently during the same attack; city capture remains possible; slaying a Barbarian harvests `+15` Mana *Sacrificial Tribute*, capped at Mana max, but triggers *Bad Juju* breaking the truce for `25` turns or permanently after `3` sacrifices), rebalanced AI ranged/offense/defense build weights (`UnitBuildLists.txt`, `strategies.txt`), `tileutils_EncodeTile16` heap-corruption fix, and hardened SLIC event-handle guards. *(Original mod & engine fixes.)*
-- **44 Named Heroes & Wizards & 172 Shipped Units & Items:** `35` summonable sphere/neutral Heroes (`CantBuild`) + `9` Sphere Wizards, rank-cast unit stats (`MaxHP` `10`–`100`), and full custom art across every unit, item, terrain, and tileset.
+- **5 Arcane Spheres (`Life`, `Nature`, `Sorcery`, `Death`, `Chaos`):** Research unique sphere ladders, summon planar creatures, cast city blessings, and wield **`138` illustrated spells** (`31` Life, `32` Nature, `26` Sorcery, `23` Death, `26` Chaos) from the **`j`** Spellbook.
+- **Dynamic Mana Economy & Upkeep:** Base **`200` Mana** capacity expands with sphere Rung, discovered **Lamps**, held **Highlander Rings**, and card bonuses. Balance city and Mana Node income against per-turn summon upkeep.
+- **Dual Maps, Mirrored Abyss & Sicily:** Explore **Arcanus** and its dark mirror, the **Abyss (Hades)** (`v` key), with 5-stage portal progression, 4 Abyss wardens, 3-choice Underdark Dungeons, **Expedition Torches**, and roaming **Hades Shades** (with Death/Dark-aligned divination). With the compatible engine build, the Abyss mirrors Arcanus coastlines/rivers with volcanic magma rift vents, and the Aegean map adds triangular **Sicily** across the **Strait of Messina**.
+- **Tarot Fate Deck & Overlord Threats:** On `main`, hold up to 5 cards drawn from **22 Major Arcana** and **56 Minor Arcana** (*Wands*, *Cups*, *Swords*, *Pentacles*) via **`j` → Fate Cards** (`v9.1.0` ships the earlier 10-card deck). Separately, the Dark Queen draws from a 3-card **Overlord Threat Deck**. See [`docs/cut_scenes.md`](docs/cut_scenes.md) for the planned global decaying `5→3→2→1→1→1→1` deck and inter-Age cut scenes.
+- **Potions, Scrolls & Wands:** Craft **6 universal Potions** (plus **Expedition Torches**), **25 Sphere Scrolls** (`5`/sphere), and **15 Sphere Wands** (`3`/sphere, 3 charges each). **Scrolls and Wands require a spellcaster** in the stack.
+- **5 Highlander Artifact Rings:** Forge five unique sphere Rings via iconic sphere Wonders (**Celestial Beacon**, **Gaia's Shrine**, **Mystic X's Tower**, **Wall of Bone**, **Forge of Chaos**) and capture rival Rings in battle. Collect all five to trigger the **Dark Queen Shatter** endgame victory.
+- **Ravenloft Mist Swaps & Creeping Blight:** Cities ceded to the Dark Queen swap planes with their surroundings (`3×3`, or `5×5` at population `5+`), seeding initial blight (`TERRAIN_DEAD`) that spreads each Age until the Abyssal Portal is sealed.
+- **Desert Rewards & Abyss Resources:** **Sand Dunes** and **Desert Hills** hide **Mana Stones**, **4 Desert Relic Shrines**, **Buried Lamps**, and desert **Genies** (*Djinn* and *Efreet*). The Abyss seeds extra **Mana Stones**, **Mithril**, and **Adamantium**.
+- **Full Fantasy Cast & Art Overhaul:** **`44` named Heroes & Wizards** (`35` summonable Heroes + `9` Sphere Wizards), **`173` visible unit and item icons**, `37` custom event artworks, unique biome tilesets, and custom-generated fantasy art across shipped icons and tilesets. *(Known placeholder: Shades currently use a temporary defringed HoMM2 Ghost icon.)*
+- **Cut Scenes & Data-Only Wonder Movie Proof:** [`MOM_RUNE_OF_RULERSHIP.avi`](scen0000/default/videos/MOM_RUNE_OF_RULERSHIP.avi) (*Rune of Rulership*) is already wired via `uniticon.txt:438` as the data-only Wonder movie proof. See [`docs/cut_scenes.md`](docs/cut_scenes.md) for the phased Inter-Age cut scene specification (7 illuminated stills first, plus video clips pending a generic engine `PlayMovie` call).
+- **Rules & Opening Walkthrough:** See the **[Quickstart & Player's Guide](QUICKSTART.md)** for win/loss conditions, the Age/Night/Fate table, **Transylvanian Pact** rules, **Agora / Bank Runs** (clamped to never exceed treasury), and summon-only creatures.
 
-### Feature Origins (`inspirations.md` vs. Original Creations)
+<details>
+<summary><strong>Design Philosophy, Technical Notes & Balance Verification</strong></summary>
 
-| Area | Source |
-|---|---|
-| 5-Sphere Magic, Enemy Pairs, Mana Economy, Summons, Dual Planes | Adapted from **Master of Magic** & **MtG** (`inspirations.md`) |
-| 3-Choice Underdark Dungeons, Fame Milestones, Combined-Arms Morale | Adapted from **Mage Knight** & **LotR/Underdark** (`inspirations.md`) |
-| Fate/Tarot Cards, Overlord Threat Deck, Reactive Item Slots | Adapted from **Mage Knight** & **Heroes of Might and Magic** (`inspirations.md`) |
-| Box-Cox Highlander Rings & Venn Cascades, Desert Mana Stones/Lamps, Abyss Strategic Resource Enrichment, 75/25 Terrain Overlays, Standalone `SpellbookButton`, 100% Custom Art | **Original creations** for `ctp2-momjr` |
+- **Utility-Multiplier Thesis ([`inspirations.md`](inspirations.md)):** Future Fate and event systems favor small, composable orthogonal tags (**Domain × Polarity × Tier**) driving a **Resonance Spectrum** (*Spark → Resonance → Convergence*; distinct from **Civ Alignment**), **Hierocles's dialectic** (discarded cards feed the deterministic **Abyssal Omen Pool**), and classic Little White Book spreads (*Horseshoe* 7-card / *Celtic Cross* 10-card). See [`docs/cut_scenes.md`](docs/cut_scenes.md).
+- **`v9.1.0` Highlights:** Mirrored Abyss geography with magma vents, roaming Hades Shades, triangular Sicily, Ravenloft plane-swapping cities (`3×3` / `5×5`), spellcaster-gated scrolls and wands, boosted Life blessings, and clamped Bank Run losses. Full notes in [CHANGELOG.md](CHANGELOG.md).
+- **Balance Verification (compatible `v4.7` aggregate):** `15/15` games completed in the `3×800×5` simulation battery (`44m17s`) with `slic_err=0`, `crashes=0`, `unexp_asserts=0`, `plane_ok=15/15`, and **`60/60` AI civilizations surviving** (`100%`).
+- **Ring & Terrain Engineering:** Wonder-forged Rings roll across `525` combinatorial tuples (`+1/+2/+3` Stat Archetype × `15` Sphere Prefixes × `7` Mythic Suffixes) with 3 iso-budget Age curves, an integer Box-Cox (`λ = 0.25`) power budget, and 10 two-color Venn overlap cascades. Terrain tiles use 75/25 (and 25/75 Wetlands) overlays over preserved native CTP2 `0..3` edge-transition strips (`gtset555/565.til`, `clones=0`).
+- **Upstream Engine PRs (tracked in [#471](https://github.com/civctp2/civctp2/issues/471)):** Draft PRs [#549](https://github.com/civctp2/civctp2/pull/549) (linear terrain gradient & river alpha-blend) and [#550](https://github.com/civctp2/civctp2/pull/550) (`RoundPercentReduction`/`RoundGold` SLIC fix).
+</details>
 
 ---
 
 ## Art & Spritesheets
 
-Every icon and tileset shown to players is compiled from `Scenarios/mom/scen0000/` and audited by `python tools/dimension_sheets.py`:
+Every icon and tileset shown to players is compiled from `Scenarios/mom/scen0000/` and audited by `tools/dimension_sheets.py`:
 
 | Part | Shown to players | Mod's own art | Stock game art | Missing | Hidden (not drawn) |
 |---|---:|---:|---:|---:|---:|
@@ -58,6 +86,8 @@ Every icon and tileset shown to players is compiled from `Scenarios/mom/scen0000
 | Tile improvements | 23 | 23 | 0 | 0 | 2 |
 | Arcanus tileset | 25 | 25 | 0 | 0 | 0 |
 | Abyss tileset | 26 | 26 | 0 | 0 | 0 |
+
+*Note: `ICON_UNIT_SHADE.tga` currently uses a temporary defringed HoMM2 Ghost placeholder icon.*
 
 ### Units
 ![All 173 unit icons](docs/img/sheets/units.png)
@@ -78,7 +108,7 @@ Every icon and tileset shown to players is compiled from `Scenarios/mom/scen0000
 ![All 23 terrain icons](docs/img/sheets/terrain.png)
 ![All 23 tile improvement icons](docs/img/sheets/tile_improvements.png)
 
-> **Fantasy tile-improvement display names:** `TILEIMP_ADVANCED_FARMS` renders in-game as **Enchanted Terraces**, `TILEIMP_ADVANCED_MINES` as **Runic Shafts**, and `TILEIMP_RAILROAD` as **Enchanted Road**.
+> **In-game display names:** `Prairie` (Grassland), `Sand Dunes` (Desert), `Desert Hills` (Brown Hill), `Wetlands` (Swamp), **Enchanted Terraces** (`TILEIMP_ADVANCED_FARMS`), **Runic Shafts** (`TILEIMP_ADVANCED_MINES`), and **Enchanted Road** (`TILEIMP_RAILROAD`).
 
 ### Arcanus & Abyss Tilesets (Full Normalized & Inpainted `.til`)
 ![Arcanus tileset](docs/img/sheets/arcanus_tileset.png)
@@ -86,30 +116,35 @@ Every icon and tileset shown to players is compiled from `Scenarios/mom/scen0000
 
 ---
 
-## Installation & How to Play
+### Feature Origins (`inspirations.md` vs. Original Creations)
 
-1. **Engine Binary:** Install the custom CTP2 Apolyton aggregate build (`ctp2.exe`, tracked in [civctp2/civctp2#471](https://github.com/civctp2/civctp2/issues/471)) into `ctp2_program/ctp/` for Dual Maps, the `j` Magic Menu, and Wave 9 SLIC builtins.
-2. **Scenario Pack:** Unzip `mom.zip` into your CTP2 `Scenarios/` directory (so `Scenarios/mom/packlist.txt` and `Scenarios/mom/scen0000/` are in place).
-3. **Launch:** Run `ctp2.exe` -> **New Game** -> **Scenario** -> **The Masters of Magic Mod**, pick your sphere tribe, and press **`j`** in-game for the Magic Menu.
+| Area | Source |
+|---|---|
+| 5-Sphere Magic, Enemy Pairs, Mana Economy, Summons, Dual Planes | Adapted from **Master of Magic** & **MtG** ([`inspirations.md`](inspirations.md)) |
+| 3-Choice Underdark Dungeons, Fame Milestones, Combined-Arms Morale | Adapted from **Mage Knight** & **LotR / Underdark** ([`inspirations.md`](inspirations.md)) |
+| Fate/Tarot Cards, Utility-Multiplier Thesis, Overlord Threat Deck, Reactive Item Slots | Adapted from **Mage Knight**, **Heroes of Might and Magic**, **Hierocles** & **A.E. Waite LWB** ([`inspirations.md`](inspirations.md)) |
+| Highlander Rings & Venn Cascades, Desert Mana Stones/Lamps, Abyss Strategic Resource Enrichment, Terrain Overlays, Standalone `SpellbookButton`, Custom-Generated Art | **Original creations** for **MoMJR** *(temporary HoMM2 Ghost placeholder for Shades)* |
 
 ---
 
-## Control Plane & Build Commands
+<details>
+<summary><strong>Contributor Control Plane & Build Commands</strong></summary>
 
-The scenario is data-driven from `Scenarios/mom/momjr_csv/` and `Scenarios/mom/mom_dimension_inventory.xlsx` via `tools/ctp2_generator.py`:
+Run from your CTP2 installation root with Python 3.10+. The scenario is data-driven from `Scenarios/mom/momjr_csv/` and `Scenarios/mom/mom_dimension_inventory.xlsx` via `tools/ctp2_generator.py`:
 
 ```powershell
 # Rebuild scenario files from CSV/policy, validate all gates, and sync Excel
-C:\Users\user\py310\Scripts\python.exe tools\ctpedit.py mom-build
-C:\Users\user\py310\Scripts\python.exe tools\ctpedit.py sync-check
-C:\Users\user\py310\Scripts\python.exe tools\ctpedit.py excel-sync
+python tools\ctpedit.py mom-build
+python tools\ctpedit.py sync-check
+python tools\ctpedit.py excel-sync
 
 # Regenerate README spritesheets and package mom.zip
-C:\Users\user\py310\Scripts\python.exe tools\dimension_sheets.py
-C:\Users\user\py310\Scripts\python.exe tools\build_mod_zip.py --repo Scenarios\mom --out Scenarios\mom\mom.zip
+python tools\dimension_sheets.py
+python tools\build_mod_zip.py --repo Scenarios\mom --out Scenarios\mom\mom.zip
 ```
 
-See `CHANGELOG.md` for release history, `specs/` for system specifications, and `docs/` for the MkDocs player guide (`mkdocs serve` inside `Scenarios/mom`).
+See [CHANGELOG.md](CHANGELOG.md) for release history, [`docs/cut_scenes.md`](docs/cut_scenes.md) for the inter-Age cut-scene spec, and `specs/` for system specifications. *(Legacy MkDocs pages under `docs/` still contain older v7.x guidance — such as buildable Settlers and *Spell of Mastery* — so rely on [QUICKSTART.md](QUICKSTART.md) for current gameplay rules.)*
+</details>
 
 ---
 

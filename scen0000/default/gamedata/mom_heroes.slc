@@ -17,6 +17,13 @@
 //   - Pure ASCII only; no unit_t[] / city_t[] global arrays.
 // ===========================================================================
 
+// Single-combat casualty trackers for Field Promotion ("Trial by Fire").
+// Zero persistent turn-counter arrays: scarcity is driven by living hero count.
+int_t MomTrialStartAtk;
+int_t MomTrialStartDef;
+int_t MomTrialAtkOwner;
+int_t MomTrialDefOwner;
+
 // Awaken each sphere's unique champion once on its matching ladder advance.
 // Calls MomSummonHeroUnit directly (depth 1) instead of MomSummonSchoolHero
 // (depth 2) to stay inside the single-level SLIC call budget.
@@ -119,4 +126,467 @@ HandleEvent(BeginTurn) 'MomHeroAdvisorTick' post {
             }
         }
     }
+}
+
+// ===========================================================================
+// Field Promotion ("Trial by Fire"): any eligible combat (field OR city).
+// Zero Barracks coupling, zero turn-counter arrays.
+//
+// StartCombat (pre) records starting unit counts for both sides.
+// BattleAftermath (post) determines the surviving victor, computes:
+//   Base(living_heroes): 0->66, 1->33, 2->17, 3->8, 4->4, >=5->0
+//   AgeMod (1-based):    Age 1-2: +0, Age 3-4: +10, Age 5-7: -10
+//   HappinessBonus:      +5% per avg city happiness point above 72 (0..+20)
+//   BattleMod:           pyrrhic (surv*2 < start) -> -20
+//                        hard-fought (enemyStart>=3 & surv*2>=start) -> +10
+//   Chance = clamp(Base * (100 + AgeMod + HappinessBonus + BattleMod) / 100, 0, 85)
+//
+// Picks ONE random eligible surviving real-combat unit (never Scrolls, Wands,
+// Potions, Torch, Greek Fire, Ring, Lamp, Settler, Peasants, Caravan, City,
+// Floating Island, or existing Heroes).
+//   - Regular (!IsVeteran): SetVeteran(u)
+//   - Veteran (IsVeteran):  roll Chance% to ascend into archetype/sphere Hero
+//     with a one-time D&D birth roll (Age 1-2: 3d6, 3-4: 3d6+2, 5-7: 4d6-drop+2,
+//     capped 18).
+//
+// Strict call-depth = 1: calls MomIsPotionUnit/MomIsScrollUnit/MomIsWandUnit/
+// MomIsHero/MomIsSpellcaster directly from the handler.
+// ===========================================================================
+HandleEvent(StartCombat) 'MomTrialCombatStart' pre {
+    army_t atkArmy;
+    location_t defLoc;
+    unit_t u;
+    int_t aCnt;
+    int_t dCnt;
+    int_t i;
+
+    MomTrialStartAtk = 0;
+    MomTrialStartDef = 0;
+    MomTrialAtkOwner = 0;
+    MomTrialDefOwner = 0;
+
+    atkArmy = army[0];
+    defLoc = location[0];
+    if (ArmyIsValid(atkArmy)) {
+        aCnt = atkArmy.size;
+        for (i = 0; i < aCnt; i = i + 1) {
+            GetUnitFromArmy(atkArmy, i, u);
+            if (u.valid && GetUnitHP(u) > 0) {
+                MomTrialStartAtk = MomTrialStartAtk + 1;
+                if (MomTrialAtkOwner == 0) {
+                    MomTrialAtkOwner = u.owner;
+                }
+            }
+        }
+    }
+    dCnt = GetUnitsAtLocation(defLoc);
+    for (i = 0; i < dCnt; i = i + 1) {
+        GetUnitFromCell(defLoc, i, u);
+        if (u.valid && GetUnitHP(u) > 0) {
+            MomTrialStartDef = MomTrialStartDef + 1;
+            if (MomTrialDefOwner == 0) {
+                MomTrialDefOwner = u.owner;
+            }
+        }
+    }
+    return CONTINUE;
+}
+
+HandleEvent(BattleAftermath) 'MomTrialByFire' post {
+    location_t defLoc;
+    city_t scanCity;
+    unit_t u;
+    unit_t promoUnit;
+    unit_t scanU;
+    unit_t newHero;
+    int_t atkAlive;
+    int_t defAlive;
+    int_t vicOwner;
+    int_t vicSide;
+    int_t vicStart;
+    int_t vicSurv;
+    int_t enemyStart;
+    int_t aCnt;
+    int_t dCnt;
+    int_t i;
+    int_t uType;
+    int_t eligible;
+    int_t eligCnt;
+    int_t pickIdx;
+    int_t curElig;
+    int_t hasPromo;
+    int_t livingHeroes;
+    int_t baseChance;
+    int_t pAge;
+    int_t ageMod;
+    int_t hapSum;
+    int_t cCnt;
+    int_t avgHap;
+    int_t hapBonus;
+    int_t battleMod;
+    int_t chance;
+    int_t arch;
+    int_t sph;
+    int_t heroDB;
+    int_t savedP;
+    int_t uCnt;
+    int_t heroAlive;
+    int_t created;
+    int_t d1;
+    int_t d2;
+    int_t d3;
+    int_t d4;
+    int_t dMin;
+    int_t birthRoll;
+    int_t maxHp;
+    int_t wearDmg;
+
+    defLoc = location[0];
+    atkAlive = 0;
+    if (ArmyIsValid(army[0])) {
+        aCnt = army[0].size;
+        for (i = 0; i < aCnt; i = i + 1) {
+            GetUnitFromArmy(army[0], i, u);
+            if (u.valid && GetUnitHP(u) > 0) {
+                atkAlive = atkAlive + 1;
+            }
+        }
+    }
+    defAlive = 0;
+    dCnt = GetUnitsAtLocation(defLoc);
+    for (i = 0; i < dCnt; i = i + 1) {
+        GetUnitFromCell(defLoc, i, u);
+        if (u.valid && GetUnitHP(u) > 0) {
+            if (MomTrialDefOwner == 0 || u.owner == MomTrialDefOwner) {
+                defAlive = defAlive + 1;
+            }
+        }
+    }
+
+    // Determine clear victor (one side wiped out, the other has survivors).
+    vicOwner = 0;
+    vicSide = 0;
+    if (atkAlive == 0 && defAlive > 0) {
+        vicOwner = MomTrialDefOwner;
+        vicSide = 2;
+        vicStart = MomTrialStartDef;
+        vicSurv = defAlive;
+        enemyStart = MomTrialStartAtk;
+    } elseif (defAlive == 0 && atkAlive > 0) {
+        vicOwner = MomTrialAtkOwner;
+        vicSide = 1;
+        vicStart = MomTrialStartAtk;
+        vicSurv = atkAlive;
+        enemyStart = MomTrialStartDef;
+    } else {
+        return CONTINUE;
+    }
+    if (vicOwner < 1 || vicOwner > 7) { return CONTINUE; }
+    if (vicStart <= 0) { vicStart = vicSurv; }
+
+    // Count eligible real-combat survivors on the winning side.
+    eligCnt = 0;
+    if (vicSide == 2) {
+        for (i = 0; i < dCnt; i = i + 1) {
+            GetUnitFromCell(defLoc, i, u);
+            if (u.valid && u.owner == vicOwner && GetUnitHP(u) > 0) {
+                uType = u.type;
+                if (GetUnitOffense(u) > 0 && GetUnitDefense(u) > 0) {
+                    if (uType != UnitDB(UNIT_POTION_TORCH)
+                        && uType != UnitDB(UNIT_POTION_GREEK_FIRE)
+                        && uType != UnitDB(UNIT_RING_MIGHT)
+                        && uType != UnitDB(UNIT_LAMP)
+                        && uType != UnitDB(UNIT_SETTLER)
+                        && uType != UnitDB(UNIT_PEASANTS)
+                        && uType != UnitDB(UNIT_CARAVAN)
+                        && uType != UnitDB(UNIT_CITY)
+                        && uType != UnitDB(UNIT_FLOATING_ISLAND)
+                        && MomIsPotionUnit(uType) == 0
+                        && MomIsScrollUnit(uType) == 0
+                        && MomIsWandUnit(uType) == 0
+                        && MomIsHero(u) == 0) {
+                        eligCnt = eligCnt + 1;
+                    }
+                }
+            }
+        }
+    } else {
+        aCnt = army[0].size;
+        for (i = 0; i < aCnt; i = i + 1) {
+            GetUnitFromArmy(army[0], i, u);
+            if (u.valid && u.owner == vicOwner && GetUnitHP(u) > 0) {
+                uType = u.type;
+                if (GetUnitOffense(u) > 0 && GetUnitDefense(u) > 0) {
+                    if (uType != UnitDB(UNIT_POTION_TORCH)
+                        && uType != UnitDB(UNIT_POTION_GREEK_FIRE)
+                        && uType != UnitDB(UNIT_RING_MIGHT)
+                        && uType != UnitDB(UNIT_LAMP)
+                        && uType != UnitDB(UNIT_SETTLER)
+                        && uType != UnitDB(UNIT_PEASANTS)
+                        && uType != UnitDB(UNIT_CARAVAN)
+                        && uType != UnitDB(UNIT_CITY)
+                        && uType != UnitDB(UNIT_FLOATING_ISLAND)
+                        && MomIsPotionUnit(uType) == 0
+                        && MomIsScrollUnit(uType) == 0
+                        && MomIsWandUnit(uType) == 0
+                        && MomIsHero(u) == 0) {
+                        eligCnt = eligCnt + 1;
+                    }
+                }
+            }
+        }
+    }
+    if (eligCnt <= 0) { return CONTINUE; }
+
+    // Pick ONE random eligible survivor (luck of the battlefield).
+    pickIdx = Random(eligCnt);
+    curElig = 0;
+    hasPromo = 0;
+    if (vicSide == 2) {
+        for (i = 0; i < dCnt && hasPromo == 0; i = i + 1) {
+            GetUnitFromCell(defLoc, i, u);
+            if (u.valid && u.owner == vicOwner && GetUnitHP(u) > 0) {
+                uType = u.type;
+                eligible = 0;
+                if (GetUnitOffense(u) > 0 && GetUnitDefense(u) > 0) {
+                    if (uType != UnitDB(UNIT_POTION_TORCH)
+                        && uType != UnitDB(UNIT_POTION_GREEK_FIRE)
+                        && uType != UnitDB(UNIT_RING_MIGHT)
+                        && uType != UnitDB(UNIT_LAMP)
+                        && uType != UnitDB(UNIT_SETTLER)
+                        && uType != UnitDB(UNIT_PEASANTS)
+                        && uType != UnitDB(UNIT_CARAVAN)
+                        && uType != UnitDB(UNIT_CITY)
+                        && uType != UnitDB(UNIT_FLOATING_ISLAND)
+                        && MomIsPotionUnit(uType) == 0
+                        && MomIsScrollUnit(uType) == 0
+                        && MomIsWandUnit(uType) == 0
+                        && MomIsHero(u) == 0) {
+                        eligible = 1;
+                    }
+                }
+                if (eligible == 1) {
+                    if (curElig == pickIdx) {
+                        promoUnit = u;
+                        hasPromo = 1;
+                    }
+                    curElig = curElig + 1;
+                }
+            }
+        }
+    } else {
+        aCnt = army[0].size;
+        for (i = 0; i < aCnt && hasPromo == 0; i = i + 1) {
+            GetUnitFromArmy(army[0], i, u);
+            if (u.valid && u.owner == vicOwner && GetUnitHP(u) > 0) {
+                uType = u.type;
+                eligible = 0;
+                if (GetUnitOffense(u) > 0 && GetUnitDefense(u) > 0) {
+                    if (uType != UnitDB(UNIT_POTION_TORCH)
+                        && uType != UnitDB(UNIT_POTION_GREEK_FIRE)
+                        && uType != UnitDB(UNIT_RING_MIGHT)
+                        && uType != UnitDB(UNIT_LAMP)
+                        && uType != UnitDB(UNIT_SETTLER)
+                        && uType != UnitDB(UNIT_PEASANTS)
+                        && uType != UnitDB(UNIT_CARAVAN)
+                        && uType != UnitDB(UNIT_CITY)
+                        && uType != UnitDB(UNIT_FLOATING_ISLAND)
+                        && MomIsPotionUnit(uType) == 0
+                        && MomIsScrollUnit(uType) == 0
+                        && MomIsWandUnit(uType) == 0
+                        && MomIsHero(u) == 0) {
+                        eligible = 1;
+                    }
+                }
+                if (eligible == 1) {
+                    if (curElig == pickIdx) {
+                        promoUnit = u;
+                        hasPromo = 1;
+                    }
+                    curElig = curElig + 1;
+                }
+            }
+        }
+    }
+    if (hasPromo == 0) { return CONTINUE; }
+
+    // Regular survivor: field-promoted to Veteran.
+    if (IsVeteran(promoUnit) == 0) {
+        SetVeteran(promoUnit);
+        return CONTINUE;
+    }
+
+    // Already-Veteran survivor: Hero Genesis Formula.
+    savedP = player[0];
+    player[0] = vicOwner;
+
+    // 1. Living unique hero scarcity (cap 5).
+    livingHeroes = 0;
+    uCnt = player[0].units;
+    for (i = 0; i < uCnt; i = i + 1) {
+        GetUnitByIndex(vicOwner, i, scanU);
+        if (scanU.valid && scanU.owner == vicOwner && MomIsHero(scanU) == 1) {
+            uType = scanU.type;
+            if (uType != UnitDB(UNIT_VAMPIRE)
+                && uType != UnitDB(UNIT_LICH)
+                && uType != UnitDB(UNIT_DEATH_KNIGHT)) {
+                livingHeroes = livingHeroes + 1;
+            }
+        }
+    }
+
+    // 2. Average city happiness bonus (+5% per point above 72, clamped 0..20).
+    hapSum = 0;
+    cCnt = player[0].cities;
+    for (i = 0; i < cCnt; i = i + 1) {
+        GetCityByIndex(vicOwner, i, scanCity);
+        if (CityIsValid(scanCity)) {
+            hapSum = hapSum + scanCity.happiness;
+        }
+    }
+    player[0] = savedP;
+
+    if (livingHeroes == 0) { baseChance = 66; }
+    elseif (livingHeroes == 1) { baseChance = 33; }
+    elseif (livingHeroes == 2) { baseChance = 17; }
+    elseif (livingHeroes == 3) { baseChance = 8; }
+    elseif (livingHeroes == 4) { baseChance = 4; }
+    else { return CONTINUE; }
+
+    // 3. Age modifier (GetPlayerAge is 1-based).
+    pAge = GetPlayerAge(vicOwner);
+    ageMod = 0;
+    if (pAge >= 3 && pAge <= 4) { ageMod = 10; }
+    elseif (pAge >= 5) { ageMod = -10; }
+
+    hapBonus = 0;
+    if (cCnt > 0) {
+        avgHap = hapSum / cCnt;
+        if (avgHap > 72) {
+            hapBonus = (avgHap - 72) * 5;
+            if (hapBonus > 20) { hapBonus = 20; }
+        }
+    }
+
+    // 4. Casualty-ratio battle modifier.
+    battleMod = 0;
+    if (vicSurv * 2 < vicStart) {
+        battleMod = -20;
+    } elseif (enemyStart >= 3 && vicSurv * 2 >= vicStart) {
+        battleMod = 10;
+    }
+
+    chance = (baseChance * (100 + ageMod + hapBonus + battleMod)) / 100;
+    if (chance < 0) { chance = 0; }
+    if (chance > 85) { chance = 85; }
+    if (Random(100) >= chance) { return CONTINUE; }
+
+    // Archetype: 1 = melee, 2 = ranged, 3 = caster.
+    arch = 1;
+    if (MomIsSpellcaster(promoUnit) == 1) {
+        arch = 3;
+    } else {
+        uType = promoUnit.type;
+        if (uType == UnitDB(UNIT_ELVEN_ARCHERS)
+            || uType == UnitDB(UNIT_DWARF_CROSSBOW)
+            || uType == UnitDB(UNIT_DARK_DWARF_CROSSBOW)
+            || uType == UnitDB(UNIT_CENTAUR_BOWMAN)
+            || uType == UnitDB(UNIT_MINOTAUR_CROSSBOW)
+            || uType == UnitDB(UNIT_CATAPULT)
+            || uType == UnitDB(UNIT_STEAM_CANNON)) {
+            arch = 2;
+        }
+    }
+
+    sph = MomSphere[vicOwner];
+    heroDB = 0;
+    if (sph == 1) {
+        if (arch == 3) { heroDB = UnitDB(UNIT_HERO_ELANA_THE_PRIESTESS); }
+        elseif (arch == 2) { heroDB = UnitDB(UNIT_HERO_ALORRA_THE_ELVEN_ARCHER); }
+        else { heroDB = UnitDB(UNIT_HERO_ROLAND_THE_PALADIN); }
+    } elseif (sph == 2) {
+        if (arch == 3) { heroDB = UnitDB(UNIT_HERO_GREYFAIRER_THE_DRUID); }
+        elseif (arch == 2) { heroDB = UnitDB(UNIT_HERO_MARCUS_THE_RANGER); }
+        else { heroDB = UnitDB(UNIT_HERO_RAKIR_THE_BEASTMASTER); }
+    } elseif (sph == 3) {
+        if (arch == 3) { heroDB = UnitDB(UNIT_HERO_ZALDRON_THE_SAGE); }
+        elseif (arch == 2) { heroDB = UnitDB(UNIT_HERO_JAER_THE_WIND_MAGE); }
+        else { heroDB = UnitDB(UNIT_HERO_REYWIND_THE_WARRIOR_MAGE); }
+    } elseif (sph == 4) {
+        if (arch == 3) { heroDB = UnitDB(UNIT_HERO_RAVASHACK_THE_NECROMANCER); }
+        elseif (arch == 2) { heroDB = UnitDB(UNIT_HERO_TUMU_THE_ASSASSIN); }
+        else { heroDB = UnitDB(UNIT_HERO_MORTU_THE_BLACK_KNIGHT); }
+    } elseif (sph == 5) {
+        if (arch == 3) { heroDB = UnitDB(UNIT_HERO_YRAMRAG_THE_WARLOCK); }
+        elseif (arch == 2) { heroDB = UnitDB(UNIT_HERO_SHURI_THE_HUNTRESS); }
+        else { heroDB = UnitDB(UNIT_HERO_BAHGTRU_THE_ORC_WARRIOR); }
+    } else {
+        if (arch == 3) { heroDB = UnitDB(UNIT_HERO_MALLEUS_THE_MAGICIAN); }
+        elseif (arch == 2) { heroDB = UnitDB(UNIT_HERO_ALORRA_THE_ELVEN_ARCHER); }
+        else { heroDB = UnitDB(UNIT_HERO_SIR_HAROLD_THE_KNIGHT); }
+    }
+    if (heroDB == 0) { return CONTINUE; }
+
+    // Ensure this specific Hero is not already alive in the victor's roster.
+    heroAlive = 0;
+    savedP = player[0];
+    player[0] = vicOwner;
+    uCnt = player[0].units;
+    for (i = 0; i < uCnt && heroAlive == 0; i = i + 1) {
+        GetUnitByIndex(vicOwner, i, scanU);
+        if (scanU.valid && scanU.owner == vicOwner && scanU.type == heroDB) {
+            heroAlive = 1;
+        }
+    }
+    player[0] = savedP;
+    if (heroAlive == 1) { return CONTINUE; }
+
+    created = CreateUnit(vicOwner, heroDB, defLoc, 0, newHero);
+    if (created == 0) {
+        created = CreateUnit(vicOwner, heroDB, defLoc, 1, newHero);
+    }
+    if (created == 1 && newHero.valid) {
+        // One-time D&D / DiceLab birth roll:
+        //   Age 1-2: 3d6 | Age 3-4: 3d6+2 | Age 5-7: 4d6 drop lowest + 2 (cap 18)
+        d1 = Random(6) + 1;
+        d2 = Random(6) + 1;
+        d3 = Random(6) + 1;
+        if (pAge >= 5) {
+            d4 = Random(6) + 1;
+            dMin = d1;
+            if (d2 < dMin) { dMin = d2; }
+            if (d3 < dMin) { dMin = d3; }
+            if (d4 < dMin) { dMin = d4; }
+            birthRoll = (d1 + d2 + d3 + d4 - dMin) + 2;
+        } elseif (pAge >= 3) {
+            birthRoll = (d1 + d2 + d3) + 2;
+        } else {
+            birthRoll = d1 + d2 + d3;
+        }
+        if (birthRoll > 18) { birthRoll = 18; }
+
+        if (birthRoll >= 12) {
+            SetVeteran(newHero);
+        }
+        if (birthRoll < 14) {
+            maxHp = GetUnitMaxHP(newHero);
+            wearDmg = 14 - birthRoll;
+            if (wearDmg > 4) { wearDmg = 4; }
+            if (maxHp > wearDmg + 1) {
+                DamageUnit(newHero, wearDmg);
+            }
+        }
+        if (promoUnit.valid && promoUnit != newHero) {
+            KillUnit(promoUnit);
+        }
+        PrintText(ID_MOM_MSG_TRIAL_BY_FIRE);
+        if (IsHumanPlayer(vicOwner) && vicOwner == g.player) {
+            Message(vicOwner, 'MomMsgTrialByFire');
+        }
+    }
+    return CONTINUE;
+}
+
+messagebox 'MomMsgTrialByFire' {
+    Text(ID_MOM_MSG_TRIAL_BY_FIRE);
 }
