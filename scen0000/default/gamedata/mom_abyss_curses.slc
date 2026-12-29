@@ -203,6 +203,8 @@ messagebox 'MomMsgDarkOmenCurse' {
         int_t minPop;
         city_t sc;
         city_t bestC;
+        location_t swapLoc;
+        int_t swapRad;
         int_t hasBest;
         sp = g.player;
         if (sp >= 1 && sp <= 7) {
@@ -220,6 +222,12 @@ messagebox 'MomMsgDarkOmenCurse' {
                 }
             }
             if (hasBest == 1 && CityIsValid(bestC)) {
+                swapLoc = bestC.location;
+                swapRad = 1;
+                if (bestC.population >= 5) {
+                    swapRad = 2;
+                }
+                SwapTileRegionPlanes(swapLoc.x, swapLoc.y, 0, 1, swapRad);
                 TransferCity(bestC, 0);
                 MomOmenCurseActive[sp] = 0;
                 MomOmenCurseTurns[sp] = 0;

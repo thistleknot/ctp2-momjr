@@ -29,6 +29,7 @@ int_t MomLastMistX;
 int_t MomLastMistY;
 int_t MomHasMistSite;
 int_t MomActiveTurnPlayer;
+int_t MomCoalitionAlign[8];   // 0=neutral, 1=dark, 2=light (forward-declared for MomMistDomainTick)
 
 HandleEvent(BeginTurn) 'MomDeathTrackTurnPlayer' pre {
     MomActiveTurnPlayer = player[0];
@@ -367,8 +368,10 @@ HandleEvent(CaptureCity) 'MomBarbNoCapDeath' pre {
     return CONTINUE;
 }
 
-// The Mist: once per Age (3+), aligned Death civ cedes its weakest border city
-// into the creeping Mist (transferred to neutral court Player 0 + DEAD blight ring).
+// The Mist: once per Age (3+), aligned Death civ (or any Dark-pact complicit civ)
+// swaps its weakest boundary city (bordering Player 0 or DEAD mist; falls back to
+// weakest city overall) + 3x3 influence ring between Plane 0 (Overworld) and
+// Plane 1 (Abyss) via SwapTileRegionPlanes, leaving a blighted DEAD scar behind.
 HandleEvent(BeginTurn) 'MomMistDomainTick' post {
     int_t p;
     int_t pAge;
@@ -378,15 +381,21 @@ HandleEvent(BeginTurn) 'MomMistDomainTick' post {
     int_t di;
     int_t minPop;
     int_t hasBest;
+    int_t hasBorder;
+    int_t isBorder;
     int_t cl;
+    int_t swapped;
+    int_t swapRadius;
     city_t sc;
     city_t bestC;
+    city_t nbrC;
     location_t cLoc;
+    location_t dstLoc;
     location_t nbrLoc;
 
     p = player[0];
     if (p < 1 || p > 7) { return CONTINUE; }
-    if (MomSphere[p] != 4) { return CONTINUE; }
+    if (MomSphere[p] != 4 && MomCoalitionAlign[p] != 1) { return CONTINUE; }
     if (MomMistPactBroken[p] == 1) { return CONTINUE; }
 
     pAge = GetPlayerAge(p);
@@ -417,12 +426,35 @@ HandleEvent(BeginTurn) 'MomMistDomainTick' post {
         if (nCities > 1) {
             minPop = 999999;
             hasBest = 0;
+            hasBorder = 0;
             for (ci = 0; ci < nCities; ci = ci + 1) {
                 GetCityByIndex(p, ci, sc);
-                if (CityIsValid(sc) && sc.population < minPop) {
-                    minPop = sc.population;
-                    bestC = sc;
-                    hasBest = 1;
+                if (CityIsValid(sc)) {
+                    isBorder = 0;
+                    for (di = 0; di < 8; di = di + 1) {
+                        if (GetNeighbor(sc.location, di, nbrLoc)) {
+                            if (TerrainType(nbrLoc) == 17) {
+                                isBorder = 1;
+                            }
+                            if (GetCityByLocation(nbrLoc, nbrC)) {
+                                if (CityIsValid(nbrC) && nbrC.owner == 0) {
+                                    isBorder = 1;
+                                }
+                            }
+                        }
+                    }
+                    if (isBorder == 1) {
+                        if (hasBorder == 0 || sc.population < minPop) {
+                            minPop = sc.population;
+                            bestC = sc;
+                            hasBest = 1;
+                            hasBorder = 1;
+                        }
+                    } elseif (hasBorder == 0 && sc.population < minPop) {
+                        minPop = sc.population;
+                        bestC = sc;
+                        hasBest = 1;
+                    }
                 }
             }
             if (hasBest == 1 && CityIsValid(bestC)) {
@@ -430,25 +462,47 @@ HandleEvent(BeginTurn) 'MomMistDomainTick' post {
                 MomLastMistX = cLoc.x;
                 MomLastMistY = cLoc.y;
                 MomHasMistSite = 1;
+                // True Ravenloft Domain of Dread swap: Plane 0 <-> Plane 1.
+                // Radius scales with city population/influence (pop>=5 -> 5x5, else 3x3).
+                swapRadius = 1;
+                if (bestC.population >= 5) {
+                    swapRadius = 2;
+                }
+                swapped = SwapTileRegionPlanes(cLoc.x, cLoc.y, 0, 1, swapRadius);
+                // Seed initial ~50% blight on surrounding land tiles (subsequent Ages
+                // spread further via MomCreepingBlightTick at 5% per Age).
                 for (di = 0; di < 8; di = di + 1) {
                     if (GetNeighbor(cLoc, di, nbrLoc)) {
-                        if (!IsWater(nbrLoc)) {
-                            Terraform(nbrLoc, 17); // TERRAIN_DEAD creeping mist blight
+                        if (!IsWater(nbrLoc) && Random(100) < 50) {
+                            Terraform(nbrLoc, 17); // TERRAIN_DEAD initial Overworld blight
                         }
                     }
+                }
+                if (swapped == 1) {
+                    dstLoc = bestC.location;
+                    // Also seed ~50% initial blight around the transplanted Abyss site.
+                    for (di = 0; di < 8; di = di + 1) {
+                        if (GetNeighbor(dstLoc, di, nbrLoc)) {
+                            if (!IsWater(nbrLoc) && Random(100) < 50) {
+                                Terraform(nbrLoc, 17);
+                            }
+                        }
+                    }
+                } else {
+                    dstLoc = cLoc;
                 }
                 TransferCity(bestC, 0);
                 // Garrison Mist Court city with 4 defenders so p0 retains it
                 if (pAge >= 5) {
-                    CreateUnitFull(0, UnitDB(UNIT_LICH), cLoc, 100);
-                    CreateUnitFull(0, UnitDB(UNIT_DRACOLICH), cLoc, 100);
-                    CreateUnitFull(0, UnitDB(UNIT_DEATH_KNIGHT), cLoc, 100);
-                    CreateUnitFull(0, UnitDB(UNIT_WRAITH), cLoc, 100);
+                    CreateUnitFull(0, UnitDB(UNIT_LICH), dstLoc, 100);
+                    CreateUnitFull(0, UnitDB(UNIT_DRACOLICH), dstLoc, 100);
+                    CreateUnitFull(0, UnitDB(UNIT_DEATH_KNIGHT), dstLoc, 100);
+                    CreateUnitFull(0, UnitDB(UNIT_WRAITH), dstLoc, 100);
                 } else {
-                    CreateUnitFull(0, UnitDB(UNIT_DEATH_KNIGHT), cLoc, 100);
-                    CreateUnitFull(0, UnitDB(UNIT_DEATH_KNIGHT), cLoc, 100);
-                    CreateUnitFull(0, UnitDB(UNIT_WRAITH), cLoc, 100);
-                    CreateUnitFull(0, UnitDB(UNIT_WRAITH), cLoc, 100);
+                    CreateUnitFull(0, UnitDB(UNIT_DEATH_KNIGHT), dstLoc, 100);
+                    CreateUnitFull(0, UnitDB(UNIT_DEATH_KNIGHT), dstLoc, 100);
+                    CreateUnitFull(0, UnitDB(UNIT_WRAITH), dstLoc, 100);
+                    CreateUnitFull(0, UnitDB(UNIT_WRAITH), dstLoc, 100);
                 }
                 // Mist Refugees: 50% chance a surviving Peasants group stumbles out carrying rumors.
                 if (Random(100) < 50 && GetNeighbor(cLoc, 0, nbrLoc) && !IsWater(nbrLoc)) {
@@ -678,7 +732,6 @@ int_t MomDarkPactCount;
 int_t MomLightCoalitionCount;
 int_t MomCoalitionState;      // 0=COLD_WAR, 1=DARK_ASCENDANCY, 2=DAWN_COALITION
 int_t MomCoalitionLastRound;
-int_t MomCoalitionAlign[8];   // 0=neutral, 1=dark, 2=light
 int_t MomCoalitionMsgState;   // last state shown to the human player
 
 HandleEvent(BeginTurn) 'MomCoalitionTick' post {
