@@ -18,14 +18,23 @@ int_t MomLastEventId;
 int_t MomLastEventDisp;
 int_t MomEventTurnDisp;
 
-// Per-player card state (players 0..7; active civs 1..5)
-// Hand slots: p * 5 + slot (0..4), 0 = empty, 1..10 = Major Arcana ID
+// Per-player 78-card Tarot state (players 0..7; active civs 1..5)
+// Hand slots: p * 5 + slot (0..4), 0 = empty, 1..78 = Tarot ID
+//   1..22  : Major Arcana
+//   23..36 : Wands (rank 1..14, Chaos/tempo/combat)
+//   37..50 : Cups (rank 1..14, Life/Nature/heal/regard)
+//   51..64 : Swords (rank 1..14, Sorcery/Death/mana/intel)
+//   65..78 : Pentacles (rank 1..14, Economy/PW/bank shield)
 int_t MomCardHand[40];
-int_t MomCardUsed[80];
+int_t MomCardUsed[624];
+int_t MomCardDiscardLeft[8];
 int_t MomCardLastAge[8];
 int_t MomCardPlayedAge[8];
 int_t MomCardInitDone[8];
 int_t MomCardInspectSlot[8];
+int_t MomCardMinorSuitDisp;
+int_t MomCardMinorRankDisp;
+int_t MomCardDiscardDisp;
 
 // Display scalars for MomFateCardsMenu / MomFateCardsMenu2
 int_t MomCardSlot1Disp;
@@ -63,31 +72,31 @@ int_f MomDrawCardForPlayer(int_t p)
     if (emptySlot == -1) { return 0; }
 
     usedCount = 0;
-    for (ci = 0; ci < 10; ci = ci + 1) {
-        if (MomCardUsed[p * 10 + ci] > 0) {
+    for (ci = 0; ci < 78; ci = ci + 1) {
+        if (MomCardUsed[p * 78 + ci] > 0) {
             usedCount = usedCount + 1;
         }
     }
-    if (usedCount >= 10) {
-        for (ci = 0; ci < 10; ci = ci + 1) {
-            MomCardUsed[p * 10 + ci] = 0;
+    if (usedCount >= 78) {
+        for (ci = 0; ci < 78; ci = ci + 1) {
+            MomCardUsed[p * 78 + ci] = 0;
         }
     }
 
     drawn = 0;
-    for (tries = 0; tries < 24; tries = tries + 1) {
+    for (tries = 0; tries < 48; tries = tries + 1) {
         if (drawn == 0) {
-            cand = 1 + Random(10);
-            if (MomCardUsed[p * 10 + (cand - 1)] == 0) {
-                MomCardUsed[p * 10 + (cand - 1)] = 1;
+            cand = 1 + Random(78);
+            if (MomCardUsed[p * 78 + (cand - 1)] == 0) {
+                MomCardUsed[p * 78 + (cand - 1)] = 1;
                 MomCardHand[p * 5 + emptySlot] = cand;
                 drawn = cand;
             }
         }
     }
     if (drawn == 0) {
-        cand = 1 + Random(10);
-        MomCardUsed[p * 10 + (cand - 1)] = 1;
+        cand = 1 + Random(78);
+        MomCardUsed[p * 78 + (cand - 1)] = 1;
         MomCardHand[p * 5 + emptySlot] = cand;
         drawn = cand;
     }
@@ -105,11 +114,8 @@ void_f MomSyncCardDisp(int_t p)
         MomCardSlot4Disp = MomCardHand[p * 5 + 3];
         MomCardSlot5Disp = MomCardHand[p * 5 + 4];
         MomCardAgeDisp = curAge + 1;
-        if (MomCardPlayedAge[p] < (curAge + 1)) {
-            MomCardCanPlayDisp = 1;
-        } else {
-            MomCardCanPlayDisp = 0;
-        }
+        MomCardDiscardDisp = MomCardDiscardLeft[p];
+        MomCardCanPlayDisp = 1;
         MomLastEventDisp = MomLastEventId;
         MomEventTurnDisp = MomEventLastRound;
     }
@@ -126,10 +132,11 @@ void_f MomApplyCardEffect(int_t p, int_t cardId)
     int_t chCnt;
     int_t chIdx;
     int_t uType;
+    int_t rank;
     city_t capC;
     unit_t u;
 
-    if (p >= 1 && p <= 7 && cardId >= 1 && cardId <= 10) {
+    if (p >= 1 && p <= 7 && cardId >= 1 && cardId <= 78) {
 
     if (cardId == 1) {
         // I. The Star (also shields next Agora Bank Run)
@@ -234,6 +241,120 @@ void_f MomApplyCardEffect(int_t p, int_t cardId)
             if (MomAbyssPressure < 0) { MomAbyssPressure = 0; }
         }
         if (MomMagicCur[p] > MomMagicMax[p]) { MomMagicCur[p] = MomMagicMax[p]; }
+    } elseif (cardId >= 11 && cardId <= 22) {
+        // Major Arcana XI..XXII (compact high-impact effects)
+        if (cardId == 11) {
+            // XI. Strength
+            AddGold(p, 90);
+            MomMagicCur[p] = MomMagicCur[p] + 30;
+        } elseif (cardId == 12) {
+            // XII. The Hanged Man (sacrifice gold for deep mana)
+            AddGold(p, 40);
+            MomMagicCur[p] = MomMagicCur[p] + 60;
+        } elseif (cardId == 13) {
+            // XIII. Death (Abyss resonance / wealth)
+            AddGold(p, 80);
+            MomMagicCur[p] = MomMagicCur[p] + 35;
+        } elseif (cardId == 14) {
+            // XIV. Temperance (heal + shield)
+            MomPlayerHasBankShield[p] = 1;
+            savedP = player[0];
+            player[0] = p;
+            numU = player[0].units;
+            for (uIdx = 0; uIdx < numU; uIdx = uIdx + 1) {
+                GetUnitByIndex(p, uIdx, u);
+                if (u.valid && GetUnitHP(u) > 0 && GetUnitHP(u) < GetUnitMaxHP(u)) {
+                    HealUnit(u, 20);
+                }
+            }
+            player[0] = savedP;
+        } elseif (cardId == 15) {
+            // XV. The Devil (risky gold windfall)
+            AddGold(p, 150);
+            MomAbyssPressure = MomAbyssPressure + 3;
+        } elseif (cardId == 16) {
+            // XVI. The Tower (shockwave mana + rival drain)
+            MomMagicCur[p] = MomMagicCur[p] + 50;
+            for (pi = 1; pi < 6; pi = pi + 1) {
+                if (pi != p) {
+                    MomMagicCur[pi] = MomMagicCur[pi] - 15;
+                    if (MomMagicCur[pi] < 0) { MomMagicCur[pi] = 0; }
+                }
+            }
+        } elseif (cardId == 17) {
+            // XVII. Judgement (clear Night + calm Abyss)
+            MomAbyssNightActive = 0;
+            MomAbyssPressure = MomAbyssPressure - 8;
+            if (MomAbyssPressure < 0) { MomAbyssPressure = 0; }
+            ChangeGlobalRegard(p, 80, ID_MOM_MSG_CARD_ENVOY_REGARD, 3);
+        } elseif (cardId == 18) {
+            // XVIII. The World (grand blessing)
+            AddGold(p, 100);
+            MomMagicCur[p] = MomMagicCur[p] + 50;
+            MomPlayerHasHierophantWard[p] = 1;
+        } elseif (cardId == 19) {
+            // XIX. The Fool (unexpected boon)
+            AddGold(p, 60 + Random(80));
+            MomMagicCur[p] = MomMagicCur[p] + 20 + Random(30);
+        } elseif (cardId == 20) {
+            // XX. The Lovers (diplomatic harmony)
+            ChangeGlobalRegard(p, 120, ID_MOM_MSG_CARD_ENVOY_REGARD, 4);
+            AddGold(p, 60);
+        } elseif (cardId == 21) {
+            // XXI. The Sun (radiance + clear Night)
+            MomAbyssNightActive = 0;
+            AddGold(p, 110);
+            MomMagicCur[p] = MomMagicCur[p] + 40;
+        } else {
+            // XXII. The High Priestess (max mana growth)
+            MomMagicBonusMax[p] = MomMagicBonusMax[p] + 15;
+            MomMagicMax[p] = MomMagicMax[p] + 15;
+            MomMagicCur[p] = MomMagicCur[p] + 45;
+        }
+        if (MomMagicCur[p] > MomMagicMax[p]) { MomMagicCur[p] = MomMagicMax[p]; }
+    } elseif (cardId >= 23 && cardId <= 36) {
+        // Minor Arcana: Wands (rank 1..14, Chaos/tempo/combat)
+        rank = cardId - 22;
+        MomCardMinorSuitDisp = 1;
+        MomCardMinorRankDisp = rank;
+        AddGold(p, rank * 5);
+        MomMagicCur[p] = MomMagicCur[p] + (rank * 3);
+        if (MomMagicCur[p] > MomMagicMax[p]) { MomMagicCur[p] = MomMagicMax[p]; }
+        if (rank >= 10) {
+            MomAbyssPressure = MomAbyssPressure - 2;
+            if (MomAbyssPressure < 0) { MomAbyssPressure = 0; }
+        }
+    } elseif (cardId >= 37 && cardId <= 50) {
+        // Minor Arcana: Cups (rank 1..14, Life/Nature/heal/regard)
+        rank = cardId - 36;
+        MomCardMinorSuitDisp = 2;
+        MomCardMinorRankDisp = rank;
+        savedP = player[0];
+        player[0] = p;
+        numU = player[0].units;
+        for (uIdx = 0; uIdx < numU; uIdx = uIdx + 1) {
+            GetUnitByIndex(p, uIdx, u);
+            if (u.valid && GetUnitHP(u) > 0 && GetUnitHP(u) < GetUnitMaxHP(u)) {
+                HealUnit(u, 4 + rank * 2);
+            }
+        }
+        player[0] = savedP;
+        ChangeGlobalRegard(p, rank * 8, ID_MOM_MSG_CARD_ENVOY_REGARD, 2);
+    } elseif (cardId >= 51 && cardId <= 64) {
+        // Minor Arcana: Swords (rank 1..14, Sorcery/Death/mana/intel)
+        rank = cardId - 50;
+        MomCardMinorSuitDisp = 3;
+        MomCardMinorRankDisp = rank;
+        MomMagicCur[p] = MomMagicCur[p] + (rank * 5);
+        if (MomMagicCur[p] > MomMagicMax[p]) { MomMagicCur[p] = MomMagicMax[p]; }
+        if (rank >= 10) { MomAbyssNightActive = 0; }
+    } elseif (cardId >= 65 && cardId <= 78) {
+        // Minor Arcana: Pentacles (rank 1..14, Economy/PW/bank shield)
+        rank = cardId - 64;
+        MomCardMinorSuitDisp = 4;
+        MomCardMinorRankDisp = rank;
+        AddGold(p, rank * 12);
+        if (rank >= 10) { MomPlayerHasBankShield[p] = 1; }
     }
     MomMagicCurDisp = MomMagicCur[p];
     MomMagicMaxDisp = MomMagicMax[p];
@@ -329,14 +450,43 @@ HandleEvent(BeginTurn) 'MomEventsAndCardsTick' post {
     curAge = GetPlayerAge(p);
     curRound = GetCurrentRound();
 
-    // 1. Initial 2-card draw on first turn, +1 card per new Age (hand cap 5);
-    // Mythic Suffix 4 ('of Fate') grants +1 extra Major Arcana Tarot draw on Age advance.
+    // 1. Opening draft: draw N = 5 cards, discard 2, keep 3 in hand (AI auto-discards 2 lowest Minor Arcana).
+    // +1 redraw per new Age (hand cap 5); Mythic Suffix 4 ('of Fate') grants +1 extra draw on Age advance.
     if (MomCardInitDone[p] == 0) {
+        int_t ds;
+        int_t dCount;
+        int_t dc;
+        int_t dropSlot;
+        int_t dropVal;
         MomCardInitDone[p] = 1;
         MomCardLastAge[p] = curAge;
         MomCardPlayedAge[p] = 0;
         MomDrawCardForPlayer(p);
         MomDrawCardForPlayer(p);
+        MomDrawCardForPlayer(p);
+        MomDrawCardForPlayer(p);
+        MomDrawCardForPlayer(p);
+        if (IsHumanPlayer(p) == 0) {
+            for (dCount = 0; dCount < 2; dCount = dCount + 1) {
+                dropSlot = 0;
+                dropVal = 999;
+                for (ds = 0; ds < 5; ds = ds + 1) {
+                    dc = MomCardHand[p * 5 + ds];
+                    if (dc > 22 && dc < dropVal) {
+                        dropVal = dc;
+                        dropSlot = ds;
+                    }
+                }
+                dc = MomCardHand[p * 5 + dropSlot];
+                if (dc >= 1 && dc <= 78) {
+                    MomCardUsed[p * 78 + (dc - 1)] = 0;
+                }
+                MomCardHand[p * 5 + dropSlot] = 0;
+            }
+            MomCardDiscardLeft[p] = 0;
+        } else {
+            MomCardDiscardLeft[p] = 2;
+        }
     } elseif (curAge > MomCardLastAge[p]) {
         MomCardLastAge[p] = curAge;
         MomDrawCardForPlayer(p);
@@ -357,14 +507,17 @@ HandleEvent(BeginTurn) 'MomEventsAndCardsTick' post {
         }
     }
 
-    // 2. AI civs play 1 held Fate Card per Age after turn 5
-    if (IsHumanPlayer(p) == 0 && curRound >= 6 && MomCardPlayedAge[p] < (curAge + 1)) {
-        for (slot = 0; slot < 5; slot = slot + 1) {
+    // 2. AI civs actively play 1 held Fate Card per turn after round 5 (anytime play)
+    if (IsHumanPlayer(p) == 0 && curRound >= 6) {
+        int_t aiPlayed;
+        aiPlayed = 0;
+        for (slot = 0; slot < 5 && aiPlayed == 0; slot = slot + 1) {
             c = MomCardHand[p * 5 + slot];
-            if (c > 0 && MomCardPlayedAge[p] < (curAge + 1)) {
+            if (c > 0) {
                 MomCardHand[p * 5 + slot] = 0;
                 MomCardPlayedAge[p] = curAge + 1;
                 MomApplyCardEffect(p, c);
+                aiPlayed = 1;
             }
         }
     }
@@ -517,8 +670,12 @@ alertbox 'MomFateCardsMenu' {
         MomCardTmpId = MomCardHand[g.player * 5 + 0];
         if (MomCardTmpId == 0) {
             Message(g.player, 'MomMsgCardEmpty');
-        } elseif (MomCardPlayedAge[g.player] >= (MomCardTmpAge + 1)) {
-            Message(g.player, 'MomMsgCardAgeLimit');
+        } elseif (MomCardDiscardLeft[g.player] > 0) {
+            MomCardUsed[g.player * 78 + (MomCardTmpId - 1)] = 0;
+            MomCardHand[g.player * 5 + 0] = 0;
+            MomCardDiscardLeft[g.player] = MomCardDiscardLeft[g.player] - 1;
+            MomSyncCardDisp(g.player);
+            Message(g.player, 'MomMsgCardReturned');
         } else {
             MomCardHand[g.player * 5 + 0] = 0;
             MomCardPlayedAge[g.player] = MomCardTmpAge + 1;
@@ -534,7 +691,9 @@ alertbox 'MomFateCardsMenu' {
             elseif (MomCardTmpId == 7) { Message(g.player, 'MomCardView_7'); }
             elseif (MomCardTmpId == 8) { Message(g.player, 'MomCardView_8'); }
             elseif (MomCardTmpId == 9) { Message(g.player, 'MomCardView_9'); }
-            else { Message(g.player, 'MomCardView_10'); }
+            elseif (MomCardTmpId == 10) { Message(g.player, 'MomCardView_10'); }
+            elseif (MomCardTmpId <= 22) { Message(g.player, 'MomCardView_Major'); }
+            else { Message(g.player, 'MomCardView_Minor'); }
         }
         Kill();
     }
@@ -544,8 +703,12 @@ alertbox 'MomFateCardsMenu' {
         MomCardTmpId = MomCardHand[g.player * 5 + 1];
         if (MomCardTmpId == 0) {
             Message(g.player, 'MomMsgCardEmpty');
-        } elseif (MomCardPlayedAge[g.player] >= (MomCardTmpAge + 1)) {
-            Message(g.player, 'MomMsgCardAgeLimit');
+        } elseif (MomCardDiscardLeft[g.player] > 0) {
+            MomCardUsed[g.player * 78 + (MomCardTmpId - 1)] = 0;
+            MomCardHand[g.player * 5 + 1] = 0;
+            MomCardDiscardLeft[g.player] = MomCardDiscardLeft[g.player] - 1;
+            MomSyncCardDisp(g.player);
+            Message(g.player, 'MomMsgCardReturned');
         } else {
             MomCardHand[g.player * 5 + 1] = 0;
             MomCardPlayedAge[g.player] = MomCardTmpAge + 1;
@@ -561,7 +724,9 @@ alertbox 'MomFateCardsMenu' {
             elseif (MomCardTmpId == 7) { Message(g.player, 'MomCardView_7'); }
             elseif (MomCardTmpId == 8) { Message(g.player, 'MomCardView_8'); }
             elseif (MomCardTmpId == 9) { Message(g.player, 'MomCardView_9'); }
-            else { Message(g.player, 'MomCardView_10'); }
+            elseif (MomCardTmpId == 10) { Message(g.player, 'MomCardView_10'); }
+            elseif (MomCardTmpId <= 22) { Message(g.player, 'MomCardView_Major'); }
+            else { Message(g.player, 'MomCardView_Minor'); }
         }
         Kill();
     }
@@ -571,8 +736,12 @@ alertbox 'MomFateCardsMenu' {
         MomCardTmpId = MomCardHand[g.player * 5 + 2];
         if (MomCardTmpId == 0) {
             Message(g.player, 'MomMsgCardEmpty');
-        } elseif (MomCardPlayedAge[g.player] >= (MomCardTmpAge + 1)) {
-            Message(g.player, 'MomMsgCardAgeLimit');
+        } elseif (MomCardDiscardLeft[g.player] > 0) {
+            MomCardUsed[g.player * 78 + (MomCardTmpId - 1)] = 0;
+            MomCardHand[g.player * 5 + 2] = 0;
+            MomCardDiscardLeft[g.player] = MomCardDiscardLeft[g.player] - 1;
+            MomSyncCardDisp(g.player);
+            Message(g.player, 'MomMsgCardReturned');
         } else {
             MomCardHand[g.player * 5 + 2] = 0;
             MomCardPlayedAge[g.player] = MomCardTmpAge + 1;
@@ -588,7 +757,9 @@ alertbox 'MomFateCardsMenu' {
             elseif (MomCardTmpId == 7) { Message(g.player, 'MomCardView_7'); }
             elseif (MomCardTmpId == 8) { Message(g.player, 'MomCardView_8'); }
             elseif (MomCardTmpId == 9) { Message(g.player, 'MomCardView_9'); }
-            else { Message(g.player, 'MomCardView_10'); }
+            elseif (MomCardTmpId == 10) { Message(g.player, 'MomCardView_10'); }
+            elseif (MomCardTmpId <= 22) { Message(g.player, 'MomCardView_Major'); }
+            else { Message(g.player, 'MomCardView_Minor'); }
         }
         Kill();
     }
@@ -617,8 +788,12 @@ alertbox 'MomFateCardsMenu2' {
         MomCardTmpId = MomCardHand[g.player * 5 + 3];
         if (MomCardTmpId == 0) {
             Message(g.player, 'MomMsgCardEmpty');
-        } elseif (MomCardPlayedAge[g.player] >= (MomCardTmpAge + 1)) {
-            Message(g.player, 'MomMsgCardAgeLimit');
+        } elseif (MomCardDiscardLeft[g.player] > 0) {
+            MomCardUsed[g.player * 78 + (MomCardTmpId - 1)] = 0;
+            MomCardHand[g.player * 5 + 3] = 0;
+            MomCardDiscardLeft[g.player] = MomCardDiscardLeft[g.player] - 1;
+            MomSyncCardDisp(g.player);
+            Message(g.player, 'MomMsgCardReturned');
         } else {
             MomCardHand[g.player * 5 + 3] = 0;
             MomCardPlayedAge[g.player] = MomCardTmpAge + 1;
@@ -634,7 +809,9 @@ alertbox 'MomFateCardsMenu2' {
             elseif (MomCardTmpId == 7) { Message(g.player, 'MomCardView_7'); }
             elseif (MomCardTmpId == 8) { Message(g.player, 'MomCardView_8'); }
             elseif (MomCardTmpId == 9) { Message(g.player, 'MomCardView_9'); }
-            else { Message(g.player, 'MomCardView_10'); }
+            elseif (MomCardTmpId == 10) { Message(g.player, 'MomCardView_10'); }
+            elseif (MomCardTmpId <= 22) { Message(g.player, 'MomCardView_Major'); }
+            else { Message(g.player, 'MomCardView_Minor'); }
         }
         Kill();
     }
@@ -644,8 +821,12 @@ alertbox 'MomFateCardsMenu2' {
         MomCardTmpId = MomCardHand[g.player * 5 + 4];
         if (MomCardTmpId == 0) {
             Message(g.player, 'MomMsgCardEmpty');
-        } elseif (MomCardPlayedAge[g.player] >= (MomCardTmpAge + 1)) {
-            Message(g.player, 'MomMsgCardAgeLimit');
+        } elseif (MomCardDiscardLeft[g.player] > 0) {
+            MomCardUsed[g.player * 78 + (MomCardTmpId - 1)] = 0;
+            MomCardHand[g.player * 5 + 4] = 0;
+            MomCardDiscardLeft[g.player] = MomCardDiscardLeft[g.player] - 1;
+            MomSyncCardDisp(g.player);
+            Message(g.player, 'MomMsgCardReturned');
         } else {
             MomCardHand[g.player * 5 + 4] = 0;
             MomCardPlayedAge[g.player] = MomCardTmpAge + 1;
@@ -661,7 +842,9 @@ alertbox 'MomFateCardsMenu2' {
             elseif (MomCardTmpId == 7) { Message(g.player, 'MomCardView_7'); }
             elseif (MomCardTmpId == 8) { Message(g.player, 'MomCardView_8'); }
             elseif (MomCardTmpId == 9) { Message(g.player, 'MomCardView_9'); }
-            else { Message(g.player, 'MomCardView_10'); }
+            elseif (MomCardTmpId == 10) { Message(g.player, 'MomCardView_10'); }
+            elseif (MomCardTmpId <= 22) { Message(g.player, 'MomCardView_Major'); }
+            else { Message(g.player, 'MomCardView_Minor'); }
         }
         Kill();
     }
@@ -708,6 +891,9 @@ messagebox 'MomCardView_7' { Show(); Text(ID_MOM_MSG_TAROT_7); Button(ID_BUTTON_
 messagebox 'MomCardView_8' { Show(); Text(ID_MOM_MSG_TAROT_8); Button(ID_BUTTON_CLOSE) { Kill(); } }
 messagebox 'MomCardView_9' { Show(); Text(ID_MOM_MSG_TAROT_9); Button(ID_BUTTON_CLOSE) { Kill(); } }
 messagebox 'MomCardView_10' { Show(); Text(ID_MOM_MSG_TAROT_10); Button(ID_BUTTON_CLOSE) { Kill(); } }
+messagebox 'MomCardView_Major' { Show(); Text(ID_MOM_MSG_TAROT_MAJOR); Button(ID_BUTTON_CLOSE) { Kill(); } }
+messagebox 'MomCardView_Minor' { Show(); Text(ID_MOM_MSG_TAROT_MINOR); Button(ID_BUTTON_CLOSE) { Kill(); } }
+messagebox 'MomMsgCardReturned' { Show(); Text(ID_MOM_MSG_CARD_RETURNED); Button(ID_BUTTON_CLOSE) { Kill(); } }
 
 messagebox 'MomMsgCardDrawn' {
     Show();

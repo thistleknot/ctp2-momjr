@@ -78,7 +78,9 @@ Every icon and tileset shown to players is compiled from `Scenarios/mom/scen0000
 ![All 23 terrain icons](docs/img/sheets/terrain.png)
 ![All 23 tile improvement icons](docs/img/sheets/tile_improvements.png)
 
-### Arcanus & Abyss Tilesets
+> **Fantasy tile-improvement display names:** `TILEIMP_ADVANCED_FARMS` renders in-game as **Enchanted Terraces**, `TILEIMP_ADVANCED_MINES` as **Runic Shafts**, and `TILEIMP_RAILROAD` as **Enchanted Road**.
+
+### Arcanus & Abyss Tilesets (Full Normalized & Inpainted `.til`)
 ![Arcanus tileset](docs/img/sheets/arcanus_tileset.png)
 ![Abyss tileset](docs/img/sheets/abyss_tileset.png)
 
