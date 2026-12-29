@@ -558,7 +558,7 @@ HandleEvent(BattleAftermath) 'MomTrialByFire' post {
         }
         // Hero arises alongside the intact surviving combat unit (no deletion).
         PrintText(ID_MOM_MSG_TRIAL_BY_FIRE);
-        if (IsHumanPlayer(vicOwner) && vicOwner == g.player) {
+        if (IsHumanPlayer(vicOwner)) {
             Message(vicOwner, 'MomMsgTrialByFire');
         }
     }
@@ -566,5 +566,9 @@ HandleEvent(BattleAftermath) 'MomTrialByFire' post {
 }
 
 messagebox 'MomMsgTrialByFire' {
+    Show();
     Text(ID_MOM_MSG_TRIAL_BY_FIRE);
+    Button(ID_BUTTON_CLOSE) {
+        Kill();
+    }
 }
