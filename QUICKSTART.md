@@ -1,8 +1,8 @@
-# Masters of Magic Junior (`MoMJR` `v10.0.0`) — Quickstart & Player's Guide
+# Masters of Magic Junior (`MoMJR` `v10.0.5`) — Quickstart & Player's Guide
 
 Welcome to **Masters of Magic Junior (`MoMJR`)** for *Call to Power 2: Apolyton Edition*. This guide is the authoritative player reference for installing the mod, surviving your opening turns, and navigating a full Age 1–7+ campaign.
 
-> **Version note (`v10.0.0`):** Download **`mom.zip`** from the [**`v10.0.0` GitHub Release**](https://github.com/thistleknot/ctp2-momjr/releases/tag/v10.0.0). Includes the unified **`'j'` `MagicMenu`** hub, **Wave 2 Hero Artifacts** (`20` HeroQuest-style cards), **per-hero `1+2+3=6` Ages milestones**, **`5/5` Ring cut scenes**, **`Muse`/`Cyclops`/`Mermaid Sirena` (`176/176` icons)**, **`60/60` `WATER_BEACH` tiles**, **Long Eclipse / Volcanic Caldera**, **Vampire Court anti-heroes**, and **`Control Lycanthrope`**.
+> **Version note (`v10.0.5`):** Download **`mom.zip`** from the [**`v10.0.5` GitHub Release**](https://github.com/thistleknot/ctp2-momjr/releases/tag/v10.0.5). Includes the unified **`'j'` `MagicMenu`** hub, **3-tier caster ladder** (flat `6` Atk), **rounded-log mana upkeep (`1, 1, 2, 2, 3` + `50%` cap)**, **two-go night cycle (`1/1`–`5/5`)**, **Wave 2 Hero Artifacts** (`20` HeroQuest-style cards), **per-hero `1+2+3=6` Ages milestones**, **`5/5` Ring AVIs + `MOM_ABYSS_ECLIPSE.avi`**, **`30`-spell parity pack (`Sorcery +4, Death +7, Chaos +4`)**, **Lilith (Cursed Daughter) & Vampire Court**, **`Muse`/`Cyclops`/sea-siren `Sirena` (`176/176` icons)**, **`60/60` `WATER_BEACH` tiles**, **Long Eclipse / Volcanic Caldera**, and **`Control Lycanthrope`**.
 
 [How to Win / Lose](#how-you-win--how-you-lose) · [Installation](#1-requirements--installation) · [Controls](#2-controls--ui-orientation) · [First 5 Turns](#3-your-first-five-turns) · [Spheres](#4-choosing-a-wizard-sphere) · [Magic & Terms](#5-key-terms-mana-spellbook--tarot-deck) · [Rings & Items](#6-highlander-rings--magic-items) · [The Abyss](#7-dual-planes-the-abyss-hades--shades) · [Resources](#8-wetlands-resources--terminology) · [Ages & Night](#9-ages-28-days-of-night--fate-schedule) · [Troubleshooting](#10-troubleshooting--further-reading)
 
@@ -24,7 +24,7 @@ Welcome to **Masters of Magic Junior (`MoMJR`)** for *Call to Power 2: Apolyton 
 1. **Base game:** Install an owned copy of *Call to Power 2*.
 2. **Community patch:** Install *Call to Power 2: Apolyton Edition* ([civctp2/civctp2](https://github.com/civctp2/civctp2)) over your base game.
 3. **Custom engine *(pending)*:** Back up `ctp2_program/ctp/ctp2.exe`, then install the MoM-compatible engine binary into `ctp2_program/ctp/` once publicly published.
-4. **Scenario pack:** Download **`mom.zip`** from the [**`v10.0.0` GitHub Release**](https://github.com/thistleknot/ctp2-momjr/releases/tag/v10.0.0) and extract it into your CTP2 `Scenarios/` directory so **`Scenarios/mom/packlist.txt`** and **`Scenarios/mom/scen0000/scenario.txt`** exist.
+4. **Scenario pack:** Download **`mom.zip`** from the [**`v10.0.5` GitHub Release**](https://github.com/thistleknot/ctp2-momjr/releases/tag/v10.0.5) and extract it into your CTP2 `Scenarios/` directory so **`Scenarios/mom/packlist.txt`** and **`Scenarios/mom/scen0000/scenario.txt`** exist.
 5. **Launch:** Run `ctp2.exe` → **New Game** → **Scenario** → **The Masters of Magic Mod** → **Masters of Magic for CTP2**.
 6. **Verify:** Choose a wizard sphere *(Life is recommended for your first game; see §4)*, found your capital, and press **`j`** to confirm **MAGIC STATUS** opens.
 
@@ -54,12 +54,13 @@ Welcome to **Masters of Magic Junior (`MoMJR`)** for *Call to Power 2: Apolyton 
 > **Portal warning:** Pressing **`v`** while an eligible army is selected on a paired portal **moves that army between planes** (consuming its remaining movement). Deselect the army first if you only want to peek at the other map.
 
 ![Magic Status Hub UI](docs/img/magic_status_v8.png)
+*(Legacy v8 capture shown above; `v10.0.5` uses the unified `MagicMenu` hub listed below.)*
 
 - **Magic Status (`j`):** Opens the unified **`MagicMenu`** hub (`5` arms, `Close` first):
   - **Heroes (`MomHeroesHub`):** Inspect **Artifacts & Vault**, draw **Fate Cards**, review **Status / Tags**, or cast **Control Lycanthrope** (`40` Mana — reclaims a feral barbarian Werewolf).
   - **Artifacts (`MomArtifactsView`):** View equipped/aligned/opposed counts, Heirloom Vault (`x/4`), total stat mod, and **Purify / Corrupt** unaligned artifacts (`21 / 34 / 55` Mana).
-  - **Items (`MomRelicsHub`):** Manage **Artifacts** (Lamps + Highlander Rings), city-crafted **Items** (Potions, Scrolls, Wands — **`1` Mana/turn upkeep** each), **Alchemy (`2:1`)**, and **Status / Tags**.
-  - **Spells (`MomSpellsCategoryHub`):** Organized into **Summon Creatures**, **Divination / Arcane**, **Attack / Curse**, and **Protection / Boon** (`138/138` spells reachable).
+  - **Items (`MomRelicsHub`):** Manage **Artifacts** (Lamps + Highlander Rings; `0` Mana/t upkeep), city-crafted **Items** (Scrolls, Potions, and 3-charge Wands — **`1` Mana/turn upkeep** each, combined upkeep capped at **`<= 50%`** of gross mana income), **Alchemy (`2:1`)**, and **Status / Tags**.
+  - **Spells (`MomSpellsCategoryHub`):** Organized into **4 categories**: **Summon Creatures**, **Divination / Arcane**, **Attack / Curse**, and **Protection / Boon** (`138` core illustrated spells plus the **30-spell parity pack: `Sorcery +4, Death +7, Chaos +4`**).
 - **Great Library (`F5`):** Check unit stats, spell effects, and `[Resource Gate: ...]` requirements for specialist units (`Paladins`, `Crystal Golem`, `Iron Golem`, `Dwarf Runesmith`) and guild buildings (`Agora`, `Power Forge`, `Mechanicians' Guild`, `Beacon of Wisdom`).
 
 ![Spellbook Cast a Working Rarity Picker](docs/img/spellbook_casting_v8.png)
@@ -74,7 +75,7 @@ Welcome to **Masters of Magic Junior (`MoMJR`)** for *Call to Power 2: Apolyton 
 |---|---|---|
 | **1** | Press **`o`** until **Peasants** is selected, move near rivers/hills/forests if needed, and press **`b`** to found your capital. Press **`j`** to confirm **MAGIC STATUS** opens. | Founding your capital also auto-grants your sphere's root magic advance (**Rung 1**). |
 | **2** | Click your capital (or **`F2`**), queue a **defender**, then queue **Peasants** to expand. *(Standard `Settler` units cannot be built — use **Peasants**.)* | Defend your capital before sending units out to explore. |
-| **3** | Open **`j` → Fate Cards** and return **2 cards** from your opening hand *(see §5 — read the discard warning first!)*. Press **`o`** and send a spare unit exploring with **`i`**. | Unlocks normal Tarot play and reveals nearby resources and dunes. |
+| **3** | Open **`j` → Heroes → Fate Cards** and return **2 cards** from your opening hand *(see §5 — read the discard warning first!)*. Press **`o`** and send a spare unit exploring with **`i`**. | Unlocks normal Tarot play and reveals nearby resources and dunes. |
 | **4** | Open research and follow your sphere's magic ladder (`<Sphere> Magic` / `Sorcery` → `Lore` → `Adept` → `Mage` → `Wizard` → `Master`) alongside economy techs. | Advances raise your **Rung** (Mana cap + spell rarity) and your **Age** (§9). |
 | **5** | Check **Net Mana/turn**, garrison strength, and future city sites near **Mana Crystals**, **Iron**, **Mithril**, or **Wetlands (Pitch)**. | Keeps upkeep positive and prepares resource-gated upgrades. |
 
@@ -110,19 +111,20 @@ Welcome to **Masters of Magic Junior (`MoMJR`)** for *Call to Power 2: Apolyton 
 ### Core Terms (Read First)
 - **Rung (`1–5`):** Your sphere's mastery tier, unlocked by researching your sphere's magic ladder (*Life Magic*, *Nature Magic*, *Sorcery*, *Death Magic*, or *Chaos Magic* is auto-granted for **Rung 1** once you found a city). Each Rung above 1 adds **`+50` Mana cap**, unlocks higher spell rarities, and boosts Hero stats (`+2` Power, `+5` Fortitude per Rung).
 - **Mana:** Your arcane energy pool (`Cur / Max`) used to summon creatures, cast spells, and fuel magic items. Base cap is **`200`**, plus **`+50`** per Rung above 1, **`+50`** with a discovered **Lamp**, and **`+50`** per held **Highlander Ring**.
-- **Net Mana (`Income − Upkeep`):** Mana gained each turn after paying upkeep on **summoned** creatures (`Rung × 2` Mana/turn each). *Example:* With **Mana `180/250`**, **Income `+34/t`**, and **Upkeep `-10/t`** (e.g., two Rung-2 + one Rung-1 summon), **Net Mana = `+24/t`**, leaving headroom for more summons; negative Net Mana drains your pool and eventually disbands a random summon.
+- **Net Mana (`Income − Upkeep`):** Mana gained each turn after paying upkeep on **summoned** creatures and crafted magic items. Summon upkeep uses the rounded-log curve **`1, 1, 2, 2, 3` Mana/turn** for Rungs `1–5` (`ceil(Rung / 2)`), **Wands** pay **`1`/turn total for 3 charges** (`0.33`/charge), **Scrolls & Potions** pay **`1`/turn each**, and **Artifacts & Rings pay `0`/turn**. Combined summon + item upkeep is capped at **`<= 50%` of gross Mana income** (`gross / 2`). *Example:* With **Mana `180/250`**, **Income `+34/t`**, one Rung-5 (`3`) + two Rung-3 (`2` each) + one Rung-1 (`1`) summon (`8/t`), plus one 3-charge Wand (`1/t`) and one Scroll (`1/t`), **Total Upkeep = `-10/t`** (under the `17/t` cap) and **Net Mana = `+24/t`**. Negative Net Mana drains your pool and eventually releases a summon.
 - **Civ Alignment vs. Resonance Spectrum:** **Civ Alignment** is your wizard's moral faction (*Life* Good, *Nature* Good/Neutral, *Sorcery* Neutral, *Chaos* Neutral/Evil, *Death* Evil). **Resonance Spectrum** (*Spark → Resonance → Convergence*, planned in [`docs/cut_scenes.md`](docs/cut_scenes.md)) describes matching Tarot/world tags (*Domain × Polarity × Tier*) for combo bonuses — the two systems are separate.
 
-### Spellbook Actions (`j`)
-- **Summon Creature:** Spend Mana for creatures up to your unlocked **Rung (`1–5`)** (`29` creatures are summon-only; both **Sorcery** and **Chaos** can summon **Djinn**).
-- **Cast a Working:** Cast global, city, or unit enchantments (`138` total spells across all five spheres).
-- **Relics & Items:** Manage **Artifacts** (Lamps + Highlander Rings) and city-crafted **Items** (Potions, Scrolls, Wands).
+### Unified MagicMenu Hub (`j`)
+- **`j` → Heroes:** **Artifacts & Vault**, **Fate Cards**, **Status / Tags**, and **Control Lycanthrope** (`40` Mana).
+- **`j` → Artifacts:** Hero-bound Wave 2 **Artifacts** (`20` HeroQuest cards), Heirloom Vault (`x/4`), and **Purify / Corrupt** (`21 / 34 / 55` Mana).
+- **`j` → Items:** **Artifacts** (Lamps + Highlander Rings), city-crafted **Items** (Potions, Scrolls, Wands), **Alchemy (`2:1`)**, and **Status / Tags**.
+- **`j` → Spells (4 categories):** **Summon Creatures** (up to your unlocked **Rung `1–5`**; `29` creatures are summon-only; both **Sorcery** and **Chaos** can summon **Djinn**), **Divination / Arcane**, **Attack / Curse**, and **Protection / Boon** (`138` core illustrated spells + **30-spell parity pack: `Sorcery +4, Death +7, Chaos +4`**).
 
-### Current Tarot Fate Deck (`j` → `Fate Cards`)
-- **Installed deck differences:** Release **`v9.1.0`** ships the 10-card Major Arcana deck. On **`main`**, each civ draws from **22 Major Arcana** (`1–22`) and **56 Minor Arcana** (*Wands*, *Cups*, *Swords*, *Pentacles*). See §9 for the **planned** `v9.2`–`v10` global decaying `5→3→2→1→1→1→1` deck.
+### Current Tarot Fate Deck (`j` → `Heroes` → `Fate Cards`)
+- **78-Card Deck & Omen Pool:** Each civ draws from **22 Major Arcana** (`1–22`) and **56 Minor Arcana** (*Wands*, *Cups*, *Swords*, *Pentacles*), with discarded cards feeding the deterministic **Abyssal Omen Pool** (`MomOmenPool[78]`).
 - **Opening Draft (`5 → 3`) — Read Before Clicking!**
   > **First two clicks discard!** You are dealt **5 cards** and must return **2**. Until those two discards are done, clicking a card **discards** it instead of playing it. Afterward, you may play cards on any turn and draw **`+1` per new Age** (hand cap **`5`** — **play a card before advancing an Age** so the new draw is not lost).
-- **Bonus Draws & Reactions:** On `main`, extra draws come from Dungeons, Baddie Towers, Fame milestones (`10/20/30`), and the *Ring of Fate*. **Major Arcana 1–10** also trigger automatic **Astrology Reactions** to matching World Omens.
+- **Bonus Draws & Reactions:** Extra draws come from Dungeons, Baddie Towers, Fame milestones (`10/20/30`), and the *Ring of Fate*. **Major Arcana 1–10** also trigger automatic **Astrology Reactions** to matching World Omens.
 - **Overlord Threat Deck:** Separate from your hand, whenever **Abyss Pressure** crosses `15, 30, 45...`, the Dark Queen plays one of **3 Threat cards** (*Wandering Monster*, *Shadow Ambush*, *Mana Drain*) — counterable by **The Hierophant**. Clearing Dungeons or Baddie Towers drains `-10` threat.
 
 ---
@@ -130,7 +132,7 @@ Welcome to **Masters of Magic Junior (`MoMJR`)** for *Call to Power 2: Apolyton 
 ## 6. Highlander Rings & Magic Items
 
 ### Five Wonder-Forged Highlander Artifact Rings
-Each sphere has one iconic Wonder that forges one of the world's **5 unique Highlander Rings** (*rolled stats + Sphere Prefix + 1 of 7 unique Mythic Suffixes: **Phoenix**, **Arcanist**, **Delver**, **Fate**, **Sovereign**, **Forge**, or **Slayer***). Inspect forged Rings under **`j` → `Relics & Items` → `Artifacts` → `Highlander Rings`**.
+Each sphere has one iconic Wonder that forges one of the world's **5 unique Highlander Rings** (*rolled stats + Sphere Prefix + 1 of 7 unique Mythic Suffixes: **Phoenix**, **Arcanist**, **Delver**, **Fate**, **Sovereign**, **Forge**, or **Slayer***). Inspect forged Rings under **`j` → `Items` → `Artifacts` → `Highlander Rings`**, and Hero-bound Wave 2 Artifacts under **`j` → `Artifacts`**.
 
 | Sphere | Iconic Wonder | Prerequisite Advance | Production Cost | Forged Artifact |
 |---|---|---|---:|---|
@@ -145,15 +147,19 @@ Each sphere has one iconic Wonder that forges one of the world's **5 unique High
 
 ### Tactical Magic Items
 
-| Item | Types | Mana cost (upfront) | Limit | Who can use it |
-|---|---:|---|---|---|
-| **Potions** | 6 | 10 | 5 | **Universal** (any stack) |
-| **Sphere Scrolls** | 25 (`5`/sphere) | 25 | 5 | **Spellcaster required** |
-| **Sphere Wands** | 15 (`3`/sphere) | 35 per charge | 2 wands, **3 charges each** | **Spellcaster required** |
+| Item | Types | Mana cost (upfront) | Upkeep | Limit | Who can use it |
+|---|---:|---|---|---|---|
+| **Potions** | 6 | 10 | `1`/t each | 5 | **Universal** (any stack) |
+| **Sphere Scrolls** | 25 (`5`/sphere) | 25 | `1`/t each | 5 | **Tier 1+ caster** (`Apprentice`+) |
+| **Sphere Wands** | 15 (`3`/sphere) | 35 per charge | `1`/t total (**3 charges**) | 2 wands, **3 charges each** | **Tier 2+ caster** (`Mage`+; no `Apprentice`) |
+| **Artifacts & Rings** | 20 cards + 5 Rings | Wonder / delve | **`0`/t** | Vault `4` | Equipped Heroes / Ring-bearers |
 
 - **6 Universal Potions:** `Healing`, `Iron Skin`, `Mana Surge`, `Acid`, `Speed`, and `Strength` *(plus **Expedition Torches**, gated by Pitch/Wetlands)*.
-- **Bring a Spellcaster for Scrolls & Wands:** Requires at least one eligible caster in the stack: **8 base units** (`Apprentice`, `Mage`, `War Mage`, `Arch Mage`, `Warlock`, `Priest`, `Druid`, `Lich`) or **13 magic Heroes** (`Aerie`, `Elana`, `Greyfairer`, `Jaer`, `Malleus`, `Morgana`, `Mystic X`, `Ravashack`, `Reywind`, `Serena`, `Valana`, `Yramrag`, `Zaldron`).
-- **Consumption & Recharge:** Scrolls are single-use unless preserved by a Ring effect. Wands hold **3 charges** (`10` HP per charge); building a matching wand in the same city recharges an existing one up to the cap.
+- **3-Tier Arcane Caster Ladder (flat `6` Attack across all 3 tiers):** Caster power lives in held magic items and innate spells, not melee:
+  - **Tier 1 — `Apprentice` (`15 HP / 6 Atk / 8 Def`):** **Scrolls only** (cannot fire Wands).
+  - **Tier 2 — `Mage` (`20 HP / 6 Atk / 10 Def`), `War Mage`, `Warlock`, `Priest`, `Druid`, & 13 magic Heroes:** **Scrolls + Wands (`1×` = `10` HP/shot)**. Eligible magic Heroes: `Aerie`, `Elana`, `Greyfairer`, `Jaer`, `Malleus`, `Morgana`, `Mystic X`, `Ravashack`, `Reywind`, `Serena`, `Valana`, `Yramrag`, `Zaldron`.
+  - **Tier 3 — `Arch Mage` (`30 HP / 6 Atk / 12 Def`) & `Lich`:** **Scrolls + Wands (`2×` = `5` HP/shot) + 1 free sphere innate spell per encounter** (`Life` 12 vs. evil / 6, `Nature` 8, `Sorcery` 10, `Chaos` 6+d9, `Death` 8 + heal 4).
+- **Consumption & Recharge:** Scrolls are single-use unless preserved by a Ring effect. Wands hold **3 charges** (`10` HP/shot for Tier 2; `5` HP/shot = **6 shots** for Tier 3); building a matching wand in the same city recharges an existing one up to the cap.
 
 ---
 
@@ -209,11 +215,11 @@ Researching advances moves **you** into the next Age. Two clocks run together:
 - **Your personal Age** determines your **Fate Card draws** (and future inter-Age cut scenes in [`docs/cut_scenes.md`](docs/cut_scenes.md)).
 - **The most advanced living civ's Age** drives the global **Abyss Night cycle** and Dark Queen escalation.
 
-| Age | Advances Needed *(from prior Age)* | Night Cycle *(world clock)* | New Threats & World Changes | Planned Fate Draw & Abyssal Omen Pool *(v9.2+ spec)* | What to Prepare |
+| Age | Advances Needed *(from prior Age)* | Night Cycle *(world clock)* | New Threats & World Changes | Fate Draw & Abyssal Omen Pool | What to Prepare |
 |---:|---:|---|---|---|---|
 | **1** | Start (`0`) | **0 of 12** *(Endless Day)* | Opening expansion | **5 cards** *(1M+4m; +1 public decree)* | Found capital with **Peasants**, secure **Iron** / **Wizard's Leaf**, draft opening hand |
-| **2** | **`3`** | **0 of 12** *(Holding Eclipse omen on portal unveiling)* | **Abyssal Obelisk & Portal** open with holding Eclipse; geological upheavals begin | **3 cards** *(3m; +1 decree)* | Connect **Mithril**, **Adamantium**, and **Gold** caravans |
-| **3** | **`3`** | **2 of 12** *(2 goes: 1/1)* | **Werewolves**, **5 Vampire Brides** (*Selene, Lilith, Vespera, Carmilla, Valentina*), *Dark Omen* curses, Mist swaps start | **2 cards** *(2m; +1 decree)* | Secure **Silver** & **Pitch / Torches**; forge sphere **Highlander Rings** |
+| **2** | **`3`** | **0 of 12** *(Holding Eclipse omen; [`MOM_ABYSS_ECLIPSE.avi`](scen0000/default/videos/MOM_ABYSS_ECLIPSE.avi))* | **Abyssal Obelisk & Portal** open with holding Eclipse; geological upheavals begin | **3 cards** *(3m; +1 decree)* | Connect **Mithril**, **Adamantium**, and **Gold** caravans |
+| **3** | **`3`** | **2 of 12** *(2 goes: 1/1)* | **Werewolves**, **Lilith (Cursed Daughter)** leading the **5 Vampire Brides** (*Lilith, Selene, Vespera, Carmilla, Valentina*; distinct from oceanic sea-siren `Sirena`), *Dark Omen* curses, Mist swaps start | **2 cards** *(2m; +1 decree)* | Secure **Silver** & **Pitch / Torches**; forge sphere **Highlander Rings** |
 | **4** | **`2`** | **3 of 12** *(2 goes: 1/2)* | **Death Knight** rises (independent Lord) | **1 card** *(1M; +1 decree)* | Reinforce borders; clear Underdark Dungeons to trim threat |
 | **5** | **`1`** | **5 of 12** *(2 goes: 2/3)* | **Vampire Lord** awakens **with returning Vampire Brides** (2-wave combo) | **1 card** *(1m; +1 decree)* | Supply Abyss outposts with **Soil / Coal / Lumber** |
 | **6** | **`1`** | **8 of 12** *(2 goes: 4/4)* | **Lich** emerges; deeper creeping blight | **1 card** *(1m; +1 decree)* | Consolidate Rings & prepare anti-undead armies |
@@ -229,6 +235,6 @@ Researching advances moves **you** into the next Age. Two clocks run together:
 ## 10. Troubleshooting & Further Reading
 
 - **`j` does not open MAGIC STATUS:** Confirm: (1) you launched the MoM-compatible engine binary (not stock `ctp2.exe`), (2) you selected **The Masters of Magic Mod → Masters of Magic for CTP2** in a **fresh** game, (3) `Scenarios/mom/packlist.txt` exists, (4) no modal dialog is currently blocking input, and (5) you tried clicking the bottom-left radial Spellbook button as well as pressing `j`.
-- **In-game Fate Cards text looks outdated:** Some `scen_str.txt` labels still mention *"Major Arcana"* / *"Playable: 1/1"* from the earlier 10-card deck. On `main`, the §5 script behavior (78-card deck, `5 → 3` opening discards, anytime play) is authoritative.
+- **In-game Fate Cards text looks outdated:** Some `scen_str.txt` labels still mention *"Major Arcana"* / *"Playable: 1/1"* from the earlier 10-card deck. In `v10.0.5`, the §5 script behavior (78-card deck, `5 → 3` opening discards, anytime play) is authoritative.
 - **Outdated `docs/` pages:** Legacy MkDocs pages under `docs/` still describe v7.x rules (buildable Settlers, *Spell of Mastery*). Use this guide and [README.md](README.md) instead.
-- **Further Reading:** [README.md](README.md) (overview, compatibility & spritesheets) · [`docs/cut_scenes.md`](docs/cut_scenes.md) (inter-Age cut scenes, `MOM_RUNE_OF_RULERSHIP.avi` Wonder proof & decaying Fate deck spec) · [CHANGELOG.md](CHANGELOG.md) (release history) · [inspirations.md](inspirations.md) (design thesis & attribution)
+- **Further Reading:** [README.md](README.md) (storefront, release status & 9 spritesheets) · [Contributing](docs/contributing.md) (build, sync-check & packaging) · [`docs/cut_scenes.md`](docs/cut_scenes.md) (inter-Age cut scenes, `MOM_RUNE_OF_RULERSHIP.avi` Wonder proof & decaying Fate deck spec) · [CHANGELOG.md](CHANGELOG.md) (release history) · [inspirations.md](inspirations.md) (design thesis & attribution)

@@ -9,6 +9,22 @@ noise is not a change.
 
 ---
 
+## [10.0.5] — 2026-12-30 — Exact Phi-79 Active `WATER_BEACH`, `Lilith (Cursed Daughter)`, 30-Spell Parity & Docs Consolidation
+
+**Patch.** Replaces all `19` active `WATER_BEACH` shoreline tiles using the verbatim 10-pass `PHI79` recipe on clean stock inputs (zoom-cropped + de-weighted `m_transforms`), renames `UNIT_SIRENA` to `Lilith (Cursed Daughter)`, brings `Sorcery`/`Death`/`Chaos` to `30` spells each, and applies the unanimous Opus + Astra docs cleanup.
+
+### Added
+- **15-Spell Parity Pack (`mom_v10_spells_balance.slc`, `scenario.slc`, `scen_str.txt`):** Brings **Sorcery (`26→30`, `+4`)**, **Death (`23→30`, `+7`)**, and **Chaos (`26→30`, `+4`)** up to parity with Life (`30`; Nature remains `32`) with `0` new GPU renders (reuses `UNIT_PHANTOM_WARRIORS`, `UNIT_WEREWOLF`, `UNIT_SKELETONS`, `UNIT_WRAITH`, `UNIT_HELL_HOUNDS`).
+- **Contributor Guide (`docs/contributing.md`):** Relocated build, `sync-check`, `dimension_sheets`, `build_mod_zip`, technical, balance, Ring, and upstream PR documentation out of `README.md`.
+- **Mythopoetic Epic-Cycle Canon (`docs/future_features.md`):** Opus + Astra reviewed 2-wave Hero Pantheon (`Leonidas, Cynisca, Artemis, Heracles, Pericles, Perseus, Alcibiades, Achilles, Nitocris, Lysander`), 5-sphere signature Arch-Mages, Dark Queen/Hades/Artemis, and Ring of Gyges spec (queued for `v11.0.0`).
+
+### Changed
+- **`19/19` Exact `PHI79` Active `WATER_BEACH` Tiles (`gtset555.til` → `gtset565.til`, `3,367,802` B):** Regenerated `13` + all `18` active `m_transforms` shoreline slots from clean `ds._diamond_to_image` stock inputs using the verbatim 10-pass `Zoe-Depth + Canny` `PHI79` pipeline with deterministic `(26, 140, 486, 373)` zoom-crop (preserving `< 4` stencil masks), de-weighted `m_transforms` rows `102`/`104` (fixing `80%` repeat clumping), and refreshed `docs/img/sheets/arcanus_tileset.png` (`9/9` dimensions = `100%` mod-owned art).
+- **`UNIT_SIRENA` → `Lilith (Cursed Daughter)` (`gl_str.txt`, `Great_Library.txt`, `scen_str.txt`):** Preserves existing Vampirella art with zero GPU work, frames her as the Dark Queen's sacrificed daughter (dark mirror of Iphigenia), and clears the duplicate `Vespera` name collision with Abyss Warden Lich Vespera.
+- **Opus + Astra Docs Consolidation (`README.md`, `QUICKSTART.md`):** Slimmed `README.md` (`153 → 90` lines) into a crisp storefront (minor sheets collapsed under `<details>`, stale `v8`/`v9.2.0` embeds removed) and synced `QUICKSTART.md` to current rules (`1, 1, 2, 2, 3` mana upkeep + `50%` cap, flat `6` Atk caster ladder, unified `'j'` `MagicMenu`, `Lilith`, `30`-spell parity).
+
+---
+
 ## [10.0.4] — 2026-12-30 — `MomArtRunCombat` Crash Fix & Clean `WATER_BEACH` Outliers
 
 **Patch.** Fixes the live `MomArtRunCombat` `ArmyIsValid` SLIC error and replaces 12 outlier `WATER_BEACH` tiles (`1360` blue splatter, `1325` rectangular slab, and 10 boxy pool rims).

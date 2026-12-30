@@ -149,3 +149,55 @@
      - **Spawn & Omen:** Direct SLIC summon tied to the **28 Days of Night** cycle (`MomAbyssNightActive`, no LOS-to-Abyss requirement) — preceded by a prolonged **Eclipse** omen that lingers across the world, temporarily amplifying magical power / mana surging through the open portal (*"at what cost?"*).
   5. **New `Muse` magical unit (art queued after `WATER_BEACH`):** Greek-mythic support/enchantment unit (light counterpart / cursed mirror to the Vampire Lord's brides).
   6. **New `Cyclops` mythic siege unit (art queued after `WATER_BEACH`):** Not yet in `Units.txt` or `inspirations.md`; classic Greek Mythology + HoMM boulder-throwing / mountain giant (natural ranged siege & caldera-biome fit alongside `Minotaur`, `Hydra`, and `Griffin`).
+
+## Classical / Peloponnesian Mythopoetic Hero Pantheon (Planned Art & Systems)
+
+- **Thesis:** Use CTP2's own mechanics (walls, defection, eclipse, Sicily, loyalty, chokepoints) as the medium to enact classical history — *original names*, zero textbook filler.
+- **Pipeline:** Follow the locked **3-stage Hero/Unit "full kit"** (`1` `512×512` master portrait → `1` TripoSplat 3D mesh on `p5200` → `84`-slot CPU Blender `.SPR` + `160×120` 16-bit RGB555 icon). Reuse existing `GU234–GU239` slots.
+
+| Hero | Sphere Fit | Class-Lane | Mechanical Verb (Engine Expression) | Visual Portrait Brief (`512×512` Oil / Painted Fantasy) |
+|---|---|---|---|---|
+| **Leonidas** | **Life** *(Sparta)* | Pure Warrior | **Thermopylae:** defense spike when outnumbered or holding a mountain pass, strait, or bridge | Weathered bronze Corinthian helmet with crimson horsehair crest, deep scarlet cloak, battered round bronze hoplon shield marked with `Λ`, iron dory spear, grim sunlit ridge backdrop |
+| **Brasidas** | **Life** *(Sparta)* | Pure Warrior | **Momentum / Deep Raid:** shock & mobility bonus far outside home borders (amphibious flank campaigns) | Lean dynamic Spartan commander mid-stride in lacquered bronze cuirass, wind-swept dark crimson mantle, agile bronze spear raised, sunlit Aegean headland behind him |
+| **Gylippus** | **Life** *(Sparta / Sicily)* | Pure Warrior | **Savior of Syracuse:** bonus defense & morale when reinforcing a besieged city (mirrors triangular Sicily map) | Sea-salted Spartan tactician on a limestone harbor bastion, bronze helmet tucked under arm or worn open-faced, weathered slate-blue + crimson cloak, distant trireme sails in haze |
+| **Pericles** | **Sorcery** *(Athens)* | Cleric / Civic Strategist | **Polis Anchor:** steadies unrest/upkeep & fortifies the capital holding the Wizard's Tower; tested by Plague & Eclipse | Regal bearded Athenian statesman wearing iconic raised bronze Attic helmet, draped ivory-and-sapphire himation over light bronze scale, holding scroll & civic staff, marble Acropolis dusk |
+| **Lysander** | **Sorcery / Death** *(Sparta Fleet)* | Hybrid (`Warrior/Rogue`) | **Aegospotami:** naval/coastal ambush & blockade supremacy; cold opportunistic strategist | Sharp-eyed Spartan nauarch in dark oiled bronze armor and slate-indigo sea cloak, curved kopis sword, misty dark-teal harbor lantern light |
+| **Alcibiades** | **Chaos** *(Defector)* | Hybrid (`Rogue/Bard`) | **Fluid Loyalty:** shaped advantage roll (`max(r1, r2)`) + **defection on break** (flips banners instead of dying cleanly) | Charismatic young Athenian aristocrat in gilded sculpted cuirass, flowing crimson-and-gold chlamys, lion-motif shield, sly half-smile under warm Mediterranean storm-break light |
+
+- **Bonus Eclipse Tie-in (*Nicias* archetype):** Consider pairing **Sorcery** with a cautious **Nicias**-style admiral/general whose stack hesitates or suffers a morale lock during the first turn of an active **Long Eclipse** — directly echoing the lunar eclipse at Syracuse.
+- **Five Sphere-Tribe Identities (Mythopoetic Epic Cycle):**
+  - **Life = Doric** *(oligarchic virtue is right)*
+  - **Nature = Phoenician** *(Elves, Dwarves)*
+  - **Sorcery = Ionian** *(Athenian polis, philosophy, sea empire)*
+  - **Chaos = Roman** *(might is right — Dwarves, Dark Dwarves, Goblins)*
+  - **Death = Dark Egyptian** *(underworld necropolis — syncretizing the Egyptian Book of the Dead, Tibetan Bardo Thodol, and Greek Orphic/Hades myths)*
+- **Mythic Antagonists, Deities & Virtue as Cosmic Foil:**
+  - **Dark Queen:** alluded to as dark projections of **Hekate, Tiamat, and Hera**, yet fundamentally misunderstood (*GoT White Walker* nuance — creature of her environment, driven by *will to power* to master her own destiny).
+  - **Lich:** **Hades himself**.
+  - **Goddess:** **Artemis** (moon & hunt counterweight to the Long Eclipse and Lycanthropes).
+  - **Ring of Gyges (Invisibility):** ship as an **Alignment-cost ambush bonus** enacting *"what you do when no one is looking"* (true stealth requires an engine PR; static `Stealth` is visible only to Settlers).
+- **Opus + Astra Reviewed 2-Wave Hero Lock (`0` overlaps with existing `35`):**
+  - **Wave 1 (`1`/sphere = `5` Heroes; widen `mom_heroes.slc` 35-slot tables + Trial-by-Fire pool first):**
+    - **Life:** **Leonidas** *(pass last stand)*
+    - **Nature:** **Artemis** *(moon & anti-lycanthrope hunt; distinct from `Shuri`/`Alorra`/`Marcus`)*
+    - **Sorcery:** **Pericles** *(polis / Wizard's Tower anchor)*
+    - **Chaos:** **Alcibiades** *(1× defect to Barbarians `p0` only, guarded vs Vampire Bride trigger)* — *or **Coriolanus** if strictly Roman*
+    - **Death:** **Nitocris** *(Herodotus's Dark Egyptian queen — sacrifice `1` pop to damage adjacent stack)*
+  - **Wave 2 (`5` Heroes + `Medusa`):**
+    - **Life:** **Cynisca** *(Spartan Olympic chariot victor replacing Athena — stack ward / mobility aura, NO healing)*
+    - **Nature:** **Heracles / Melqart** *(demi-god, Phoenician syncretism)*
+    - **Sorcery:** **Perseus** *(held until `Medusa` ships; 1 fixed anti-gaze verb)*
+    - **Chaos:** **Achilles** *(capped `~53/47`, excluded from lethal save, deterministic ranged-unit heel bypass)*
+    - **Death:** **Lysander** *(Death's ranged/ambush hero, Plutarch Siwa/Ammon link; fills `Tumu` gap)*
+  - **5-Sphere Signature Arch-Mage Heroes (auto-trigger effects deducting small mana automatically):**
+    - **Life:** **White Mage** *(Dragonlance White Robes alignment — oath-bound auto-ward/cleanse post-battle)*
+    - **Nature:** **Elven Arch-Mage** *(Gandalf wandering-sage echo — auto-bolsters/wards in wild terrain)*
+    - **Sorcery:** **Archimedes** *(polymath siege-mage — auto-fires wall/armor-piercing volley; note historically Syracuse was Doric/Corinthian, kept here as Ionian/Sicily syncretism)*
+    - **Chaos:** **Mad-Lab Maverick** *(neutral Tony Stark / hyper-systematic utilitarian technocrat — pure optimization over sentiment, auto-overcharges item/volley at a small cost)*
+    - **Death:** **Necromancer** *(underworld Bardo/Book-of-the-Dead threshold — small auto-chance to raise `UNIT_SKELETONS` from defeated foes post-battle)*
+    - *Check overlap before adding:* map against existing `mom_heroes.slc` casters (`Elana`/`Serena`, `Greyfairer`, `Zaldron`, `Yramrag`, `Ravashack`) — upgrade those archetypes or give distinct Tier-3 identities.
+  - **Modern folklore archetype inspirations:** intelligent gadget/techno-wizard-warrior (*Batman*), tragic Bards/singers (*Kurt Cobain*, *Marilyn Monroe*), and *Marvel* superheroic folklore as structural touchstones.
+- **Creature Art Queue (`post-v10.0.5`):**
+  - **New:** **`Medusa`** (Gorgon gaze; pairs directly with **Perseus**).
+  - **Fix:** **`Cyclops` (`GU232.SPR`)** — current art reads like a two-eyed ogre throwing a rock; regenerate master portrait with an unmistakable **single centered eye**, then re-run `TripoSplat -> 84-slot Blender .SPR`.
+- **Estimated GPU budget (`11` empty slots needed for 10 heroes + Medusa, queued after `WATER_BEACH`):** Wave 1 (`5` portraits + `5` TripoSplat meshes ≈ `~41 min` `p5200` + Blender `~4 min`); Wave 2 + Medusa (`~49 min` `p5200` + Blender `~5 min`).

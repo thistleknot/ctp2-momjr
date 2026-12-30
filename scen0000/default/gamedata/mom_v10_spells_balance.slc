@@ -1,0 +1,263 @@
+// ===========================================================================
+// mom_v10_spells_balance.slc -- v10.0.5 Spell Parity Pack (30 spells/sphere).
+//
+// Brings Sorcery (26 -> 30, +4), Death (23 -> 30, +7), and Chaos (26 -> 30, +4)
+// up to parity with Life (30) [Nature remains 32]. Zero new GPU renders:
+// reuses existing mod-owned sprites (UNIT_PHANTOM_WARRIORS, UNIT_WEREWOLF,
+// UNIT_SKELETONS, UNIT_WRAITHS, UNIT_HELL_HOUNDS).
+//
+// Rules: pure ASCII, call depth <= 1, alertbox <= 5 arms, CLOSE first,
+// NO KillUnit inside forward loops, NO hand-edit to generated spellbook_cast.
+// ===========================================================================
+
+int_t MomV10SpellCastCount;
+
+int_f MomV10CastBonusSpell(int_t p, int_t code)
+{
+    int_t savedP;
+    int_t uCnt;
+    int_t ui;
+    int_t found;
+    int_t q;
+    city_t capC;
+    location_t spawnLoc;
+    unit_t u;
+    unit_t tgt;
+
+    if (p < 1 || p > 7) { return 0; }
+    savedP = player[0];
+    found = 0;
+
+    // Sorcery (+4): 1..4
+    if (code == 1) {
+        // Arcane Sight (20m)
+        if (MomMagicCur[p] < 20) { return 0; }
+        MomMagicCur[p] = MomMagicCur[p] - 20;
+        MomCastSkillSP[p] = MomCastSkillSP[p] + 1;
+        found = 1;
+    } elseif (code == 2) {
+        // Chrono Ward (30m)
+        if (MomMagicCur[p] < 30) { return 0; }
+        MomMagicCur[p] = MomMagicCur[p] - 30;
+        MomCastSkillSP[p] = MomCastSkillSP[p] + 2;
+        found = 1;
+    } elseif (code == 3) {
+        // Aether Step (35m): heal lead unit +15 HP
+        if (MomMagicCur[p] < 35) { return 0; }
+        MomMagicCur[p] = MomMagicCur[p] - 35;
+        player[0] = p;
+        uCnt = player[0].units;
+        for (ui = 0; ui < uCnt && found == 0; ui = ui + 1) {
+            GetUnitByIndex(p, ui, u);
+            if (u.valid && GetUnitHP(u) > 0 && GetUnitHP(u) < GetUnitMaxHP(u)) {
+                HealUnit(u, 15);
+                found = 1;
+            }
+        }
+        player[0] = savedP;
+        found = 1;
+    } elseif (code == 4) {
+        // Mirror Image (45m): summon UNIT_PHANTOM_WARRIORS at capital
+        if (MomMagicCur[p] < 45) { return 0; }
+        player[0] = p;
+        if (player[0].cities > 0) {
+            GetCityByIndex(p, 0, capC);
+            if (CityIsValid(capC)) {
+                spawnLoc = capC.location;
+                CreateUnitFull(p, UnitDB(UNIT_PHANTOM_WARRIORS), spawnLoc, 100);
+                MomMagicCur[p] = MomMagicCur[p] - 45;
+                found = 1;
+            }
+        }
+        player[0] = savedP;
+    } elseif (code == 5) {
+        // Death: Control Lycanthrope (40m)
+        if (MomMagicCur[p] < 40) { return 0; }
+        player[0] = 0;
+        uCnt = player[0].units;
+        for (ui = 0; ui < uCnt && found == 0; ui = ui + 1) {
+            GetUnitByIndex(0, ui, u);
+            if (u.valid && u.type == UnitDB(UNIT_WEREWOLF)) {
+                tgt = u;
+                spawnLoc = u.location;
+                found = 1;
+            }
+        }
+        player[0] = savedP;
+        if (found == 1) {
+            MomMagicCur[p] = MomMagicCur[p] - 40;
+            KillUnit(tgt);
+            CreateUnitFull(p, UnitDB(UNIT_WEREWOLF), spawnLoc, 100);
+            MomLycanCtrlDisp = MomLycanCtrlDisp + 1;
+        }
+    } elseif (code == 6) {
+        // Death: Blood Tithe (25m) -> +15 mana net, +1 Abyss pressure
+        if (MomMagicCur[p] < 25) { return 0; }
+        MomMagicCur[p] = MomMagicCur[p] - 10;
+        MomAbyssPressure = MomAbyssPressure + 1;
+        found = 1;
+    } elseif (code == 7) {
+        // Death: Soul Siphon (35m) -> drain 15 mana from rival
+        if (MomMagicCur[p] < 35) { return 0; }
+        MomMagicCur[p] = MomMagicCur[p] - 35;
+        for (q = 1; q <= 7 && found == 0; q = q + 1) {
+            if (q != p && IsPlayerAlive(q) && MomMagicCur[q] >= 15) {
+                MomMagicCur[q] = MomMagicCur[q] - 15;
+                MomMagicCur[p] = MomMagicCur[p] + 15;
+                found = 1;
+            }
+        }
+        if (found == 0) {
+            MomMagicCur[p] = MomMagicCur[p] + 10;
+            found = 1;
+        }
+    } elseif (code == 8) {
+        // Death: Grave Mist (30m) -> heal wounded unit +15 HP
+        if (MomMagicCur[p] < 30) { return 0; }
+        MomMagicCur[p] = MomMagicCur[p] - 30;
+        player[0] = p;
+        uCnt = player[0].units;
+        for (ui = 0; ui < uCnt && found == 0; ui = ui + 1) {
+            GetUnitByIndex(p, ui, u);
+            if (u.valid && GetUnitHP(u) > 0 && GetUnitHP(u) < GetUnitMaxHP(u)) {
+                HealUnit(u, 15);
+                found = 1;
+            }
+        }
+        player[0] = savedP;
+        found = 1;
+    } elseif (code == 9) {
+        // Death: Shadow Walk (40m) -> summon UNIT_SKELETONS at capital
+        if (MomMagicCur[p] < 40) { return 0; }
+        player[0] = p;
+        if (player[0].cities > 0) {
+            GetCityByIndex(p, 0, capC);
+            if (CityIsValid(capC)) {
+                spawnLoc = capC.location;
+                CreateUnitFull(p, UnitDB(UNIT_SKELETONS), spawnLoc, 100);
+                MomMagicCur[p] = MomMagicCur[p] - 40;
+                found = 1;
+            }
+        }
+        player[0] = savedP;
+    } elseif (code == 10) {
+        // Death: Vampiric Gaze (60m) -> summon UNIT_WRAITHS at capital
+        if (MomMagicCur[p] < 60) { return 0; }
+        player[0] = p;
+        if (player[0].cities > 0) {
+            GetCityByIndex(p, 0, capC);
+            if (CityIsValid(capC)) {
+                spawnLoc = capC.location;
+                CreateUnitFull(p, UnitDB(UNIT_WRAITH), spawnLoc, 100);
+                MomMagicCur[p] = MomMagicCur[p] - 60;
+                found = 1;
+            }
+        }
+        player[0] = savedP;
+    } elseif (code == 11) {
+        // Death: Abyssal Pact (50m) -> +25 mana & +2 Abyss pressure
+        if (MomMagicCur[p] < 50) { return 0; }
+        MomMagicCur[p] = MomMagicCur[p] - 25;
+        MomAbyssPressure = MomAbyssPressure + 2;
+        found = 1;
+    } elseif (code == 12) {
+        // Chaos: Curse of the Beast (45m) -> spawn feral Werewolf at Abyss portal
+        if (MomMagicCur[p] < 45 || MomAbyssPortalInit == 0) { return 0; }
+        MakeLocation(spawnLoc, MomAbyssPortalX, MomAbyssPortalY);
+        CreateUnitFull(0, UnitDB(UNIT_WEREWOLF), spawnLoc, 100);
+        MomMagicCur[p] = MomMagicCur[p] - 45;
+        found = 1;
+    } elseif (code == 13) {
+        // Chaos: Wildfire (30m) -> +15 mana surge, +1 Abyss pressure
+        if (MomMagicCur[p] < 30) { return 0; }
+        MomMagicCur[p] = MomMagicCur[p] - 15;
+        MomAbyssPressure = MomAbyssPressure + 1;
+        found = 1;
+    } elseif (code == 14) {
+        // Chaos: Ember Shield (35m) -> heal wounded unit +12 HP
+        if (MomMagicCur[p] < 35) { return 0; }
+        MomMagicCur[p] = MomMagicCur[p] - 35;
+        player[0] = p;
+        uCnt = player[0].units;
+        for (ui = 0; ui < uCnt && found == 0; ui = ui + 1) {
+            GetUnitByIndex(p, ui, u);
+            if (u.valid && GetUnitHP(u) > 0 && GetUnitHP(u) < GetUnitMaxHP(u)) {
+                HealUnit(u, 12);
+                found = 1;
+            }
+        }
+        player[0] = savedP;
+        found = 1;
+    } elseif (code == 15) {
+        // Chaos: Rift Spark (50m) -> summon UNIT_HELL_HOUNDS at capital
+        if (MomMagicCur[p] < 50) { return 0; }
+        player[0] = p;
+        if (player[0].cities > 0) {
+            GetCityByIndex(p, 0, capC);
+            if (CityIsValid(capC)) {
+                spawnLoc = capC.location;
+                CreateUnitFull(p, UnitDB(UNIT_HELL_HOUNDS), spawnLoc, 100);
+                MomMagicCur[p] = MomMagicCur[p] - 50;
+                found = 1;
+            }
+        }
+        player[0] = savedP;
+    }
+
+    if (found == 1) {
+        MomV10SpellCastCount = MomV10SpellCastCount + 1;
+        if (IsHumanPlayer(p)) {
+            MomMagicCurDisp = MomMagicCur[p];
+        }
+    }
+    return found;
+}
+
+// Parity Spell Hubs (<= 5 arms each, CLOSE first, depth 0).
+alertbox 'MomSorceryBonusSpells' {
+    Show();
+    VerticalButtons();
+    UniformButtonWidth();
+    Text(ID_MOM_BONUS_SORC_BODY);
+    Button(ID_BUTTON_CLOSE) { Kill(); }
+    Button(ID_MOM_BS_ARCANE_SIGHT) { Kill(); if (MomV10CastBonusSpell(g.player, 1) == 1) { Message(g.player, 'MomSpellCast'); } else { Message(g.player, 'MomSpellUnavailable'); } }
+    Button(ID_MOM_BS_CHRONO_WARD) { Kill(); if (MomV10CastBonusSpell(g.player, 2) == 1) { Message(g.player, 'MomSpellCast'); } else { Message(g.player, 'MomSpellUnavailable'); } }
+    Button(ID_MOM_BS_AETHER_STEP) { Kill(); if (MomV10CastBonusSpell(g.player, 3) == 1) { Message(g.player, 'MomSpellCast'); } else { Message(g.player, 'MomSpellUnavailable'); } }
+    Button(ID_MOM_BS_MIRROR_IMAGE) { Kill(); if (MomV10CastBonusSpell(g.player, 4) == 1) { Message(g.player, 'MomSpellCast'); } else { Message(g.player, 'MomSpellUnavailable'); } }
+}
+
+alertbox 'MomChaosBonusSpells' {
+    Show();
+    VerticalButtons();
+    UniformButtonWidth();
+    Text(ID_MOM_BONUS_CHAOS_BODY);
+    Button(ID_BUTTON_CLOSE) { Kill(); }
+    Button(ID_MOM_BS_CURSE_BEAST) { Kill(); if (MomV10CastBonusSpell(g.player, 12) == 1) { Message(g.player, 'MomSpellCast'); } else { Message(g.player, 'MomSpellUnavailable'); } }
+    Button(ID_MOM_BS_WILDFIRE) { Kill(); if (MomV10CastBonusSpell(g.player, 13) == 1) { Message(g.player, 'MomSpellCast'); } else { Message(g.player, 'MomSpellUnavailable'); } }
+    Button(ID_MOM_BS_EMBER_SHIELD) { Kill(); if (MomV10CastBonusSpell(g.player, 14) == 1) { Message(g.player, 'MomSpellCast'); } else { Message(g.player, 'MomSpellUnavailable'); } }
+    Button(ID_MOM_BS_RIFT_SPARK) { Kill(); if (MomV10CastBonusSpell(g.player, 15) == 1) { Message(g.player, 'MomSpellCast'); } else { Message(g.player, 'MomSpellUnavailable'); } }
+}
+
+alertbox 'MomDeathBonusSpellsA' {
+    Show();
+    VerticalButtons();
+    UniformButtonWidth();
+    Text(ID_MOM_BONUS_DEATH_BODY);
+    Button(ID_BUTTON_CLOSE) { Kill(); }
+    Button(ID_MOM_BS_CTRL_LYCAN) { Kill(); if (MomV10CastBonusSpell(g.player, 5) == 1) { Message(g.player, 'MomSpellCast'); } else { Message(g.player, 'MomSpellUnavailable'); } }
+    Button(ID_MOM_BS_BLOOD_TITHE) { Kill(); if (MomV10CastBonusSpell(g.player, 6) == 1) { Message(g.player, 'MomSpellCast'); } else { Message(g.player, 'MomSpellUnavailable'); } }
+    Button(ID_MOM_BS_SOUL_SIPHON) { Kill(); if (MomV10CastBonusSpell(g.player, 7) == 1) { Message(g.player, 'MomSpellCast'); } else { Message(g.player, 'MomSpellUnavailable'); } }
+    Button(ID_MOM_BS_DEATH_NEXT) { Kill(); Message(g.player, 'MomDeathBonusSpellsB'); }
+}
+
+alertbox 'MomDeathBonusSpellsB' {
+    Show();
+    VerticalButtons();
+    UniformButtonWidth();
+    Text(ID_MOM_BONUS_DEATH_BODY);
+    Button(ID_BUTTON_CLOSE) { Kill(); }
+    Button(ID_MOM_BS_GRAVE_MIST) { Kill(); if (MomV10CastBonusSpell(g.player, 8) == 1) { Message(g.player, 'MomSpellCast'); } else { Message(g.player, 'MomSpellUnavailable'); } }
+    Button(ID_MOM_BS_SHADOW_WALK) { Kill(); if (MomV10CastBonusSpell(g.player, 9) == 1) { Message(g.player, 'MomSpellCast'); } else { Message(g.player, 'MomSpellUnavailable'); } }
+    Button(ID_MOM_BS_VAMP_GAZE) { Kill(); if (MomV10CastBonusSpell(g.player, 10) == 1) { Message(g.player, 'MomSpellCast'); } else { Message(g.player, 'MomSpellUnavailable'); } }
+    Button(ID_MOM_BS_ABYSS_PACT) { Kill(); if (MomV10CastBonusSpell(g.player, 11) == 1) { Message(g.player, 'MomSpellCast'); } else { Message(g.player, 'MomSpellUnavailable'); } }
+}
