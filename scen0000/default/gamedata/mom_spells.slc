@@ -460,6 +460,10 @@ alertbox 'MomSpellHub_More' {
         Kill();
         Message(player[0], 'MagicMenu');
     }
+    Button(ID_MOM_MSG_BTN_STATUS) {
+        Kill();
+        Message(player[0], 'MomStatusInspect');
+    }
     Button(ID_MOM_SPELLHUB_BTN_VERY_RARE) {
         Kill();
         if (MomSphereRung[player[0]] < 1) {

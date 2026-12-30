@@ -1992,6 +1992,11 @@ alertbox 'MomRelicsHub' {
         }
         Message(g.player, 'MomAlchemyMenu');
     }
+
+    Button(ID_MOM_MSG_BTN_STATUS) {
+        Kill();
+        Message(g.player, 'MomStatusInspect');
+    }
 }
 
 //-----------------------------------------------------------------------------

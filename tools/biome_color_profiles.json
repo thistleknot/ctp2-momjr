@@ -1,0 +1,22 @@
+{
+  "version": "2026-12-29",
+  "note": "Locked target RGB medians, spread ceilings (MAD), and Venn tonal classes for Scenarios/mom Arcanus land biomes. Validate new tiles against these fixed profiles instead of chasing moving medians.",
+  "tonal_classes": {
+    "arid": ["DESERT", "BROWN_HILL", "BROWN_MOUNTAIN"],
+    "plains": ["PLAINS"],
+    "grassland": ["GRASSLAND"],
+    "wetland": ["SWAMP"],
+    "highland": ["HILL"],
+    "cold": ["TUNDRA", "GLACIER", "WHITE_HILL", "WHITE_MOUNTAIN"]
+  },
+  "biomes": {
+    "PLAINS":         { "btype": 1,  "class": "plains",    "target_rgb": [151, 148, 66], "max_mad": 10.0, "tone": "pale yellow-green wheat" },
+    "TUNDRA":         { "btype": 2,  "class": "cold",      "target_rgb": [ 97, 101, 95], "max_mad":  6.0, "tone": "muted grey-slate permafrost" },
+    "GRASSLAND":      { "btype": 4,  "class": "grassland", "target_rgb": [ 85, 105, 42], "max_mad":  8.0, "tone": "verdant emerald green" },
+    "DESERT":         { "btype": 5,  "class": "arid",      "target_rgb": [182, 152, 84], "max_mad": 16.0, "tone": "warm golden-yellow sand (arid Venn yellow layer)" },
+    "SWAMP":          { "btype": 6,  "class": "wetland",   "target_rgb": [ 71,  79, 59], "max_mad":  8.0, "tone": "cool dark olive-teal wetland" },
+    "HILL":           { "btype": 9,  "class": "highland",  "target_rgb": [ 97,  96, 59], "max_mad":  8.0, "tone": "warm olive-stone highland" },
+    "BROWN_HILL":     { "btype": 18, "class": "arid",      "target_rgb": [145, 102, 64], "max_mad": 16.0, "tone": "red-ochre sandstone hill" },
+    "BROWN_MOUNTAIN": { "btype": 19, "class": "arid",      "target_rgb": [132,  92, 58], "max_mad": 16.0, "tone": "deep terracotta/ochre mountain" }
+  }
+}

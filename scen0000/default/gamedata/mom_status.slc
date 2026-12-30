@@ -1,0 +1,303 @@
+//=============================================================================
+// mom_status.slc -- Concise enchantment, ward, and curse status tags.
+//
+// Displays active unit/city/realm status tags (e.g. [FLY], [WALL], [BLESSED],
+// [INVIS], [WRAITH], [WARDED]) via SLIC's base-verified SetString(slot, ID_*)
+// + {action[slot].text} interpolation (tut2_msg.slc TMCheckRiver pattern).
+//
+// Constraints:
+//   - PURE ASCII ONLY (SLIC lexer is byte-oriented).
+//   - Call depth 0 inside alertbox 'MomStatusInspect' (builtins only; no
+//     user-function calls, avoiding the 2-level 0xC0000005 crash class).
+//   - Alertbox <= 5 arms, CLOSE declared FIRST.
+//   - Included before mom_gating.slc so MomSpellbook/Abyss/Turns globals are
+//     already declared.
+//   - Zero modifications to generated mom_spellbook_cast.slc (17c8dc0 safe).
+//
+// UnitUserFlag audit (mom_spellbook_cast.slc, all 31 active bits):
+//    1 Invisibility    -> [INVIS]    17 Water Walking   -> [WWALK]
+//    2 Guardian Wind   -> [GWIND]    18 Flight          -> [FLY]
+//    3 Wraith Form     -> [WRAITH]   19 Wind Walking    -> [WINDW]
+//    4 Immolation      -> [IMMOL]    20 True Sight      -> [TSIGHT]
+//    5 Black Channels  -> [BLKCH]    21 Flame Blade     -> [FLAME]
+//    6 Cloak of Fear   -> [FEAR]     22 Eldritch Weapon -> [ELDR]
+//    7 Regeneration    -> [REGEN]    23 Magic Immunity  -> [M-IMM]
+//    9 Stasis          -> [STASIS]   24 Holy Weapon     -> [HOLYW]
+//   10 Resist Elements -> [RES-EL]   25 Heroism         -> [HERO]
+//   11 Elemental Armor -> [EL-ARM]   26 Bless           -> [BLESSED]
+//   12 Stone Skin      -> [STONE]    27 Lionheart       -> [LION]
+//   13 Iron Skin       -> [IRON]     28 Giant Strength  -> [GIANT]
+//   14 Endurance       -> [ENDUR]    29 Resist Magic    -> [RES-MG]
+//   15 Path Finding    -> [PATH]     30 Holy Armor      -> [HOLYA]
+//   16 Spell Lock      -> [SLOCK]    31 Righteousness   -> [RIGHT]
+//                                    32 Invulnerability -> [INVULN]
+//
+// CityUserFlag audit (mom_spellbook_cast.slc):
+//    8 Wall of Fire    -> [WALL]     (unit bit 8 is unused)
+//
+// Saved-array status audit (mom_spellbook_cast.slc, mom_abyss_curses.slc,
+// mom_turns.slc):
+//   MomBlessedUnits[]          -> [ABY-BLES]
+//   MomNoVetUnits[]            -> [NOVET]
+//   MomOmenCurseActive/Unit    -> [OMEN] / [OMEN-SIL]
+//   MomCityCurseTurns          -> [FAMINE]
+//   MomHolyArmsActive          -> [HARMS]
+//   MomCharmLifeActive         -> [CHARM]
+//   MomNatureAwarenessActive   -> [AWARE]
+//   MomAuraMajestyActive       -> [AURA]
+//   MomPlanarSealActive        -> [SEAL]
+//   MomWindMasteryActive       -> [WINDM]
+//   MomPlayerHasHierophantWard -> [WARDED]
+//=============================================================================
+
+int_t MomWallCityCntDisp;
+int_t MomStackEnchDisp;
+int_t MomStackSizeDisp;
+int_t MomEnchUnitCntDisp;
+
+alertbox 'MomStatusInspect' {
+    int_t stPlayer;
+    int_t stInit;
+    int_t stUnitCount;
+    int_t stUnitIdx;
+    int_t stFound;
+    int_t stFlag;
+    int_t stHasFlag;
+    int_t stSlot;
+    int_t stOverflow;
+    int_t stCityCount;
+    int_t stCityIdx;
+    int_t stSelCityWall;
+    int_t stCitySlot;
+    int_t stRealmSlot;
+    int_t stStkCount;
+    int_t stStkIdx;
+    int_t stStkHas;
+    int_t stAbyIdx;
+    int_t stBlessed;
+    int_t stNoVet;
+    int_t stOmen;
+    unit_t stScan;
+    unit_t stSel;
+    unit_t stStkUnit;
+    city_t stCity;
+    city_t stSelCity;
+    location_t stLoc;
+
+    // Initialize every action[0..22] slot so stringutils_Interpret never hits
+    // an out-of-bounds action index.
+    for (stInit = 0; stInit < 23; stInit = stInit + 1) {
+        SetString(stInit, ID_MOM_TAG_EMPTY);
+    }
+    SetString(22, ID_MOM_TAG_SEL_NONE);
+
+    MomWallCityCntDisp = 0;
+    MomStackEnchDisp = 0;
+    MomStackSizeDisp = 0;
+    MomEnchUnitCntDisp = 0;
+
+    stFound = 0;
+    stSelCityWall = 0;
+    stSlot = 0;
+    stOverflow = 0;
+    stCitySlot = 12;
+    stRealmSlot = 14;
+    stBlessed = 0;
+    stNoVet = 0;
+    stOmen = 0;
+
+    stPlayer = player[0];
+    if (stPlayer >= 1 && stPlayer <= 7) {
+        // Scan own units: find selected unit and count all enchanted units.
+        stUnitCount = player[0].units;
+        for (stUnitIdx = 0; stUnitIdx < stUnitCount; stUnitIdx = stUnitIdx + 1) {
+            GetUnitByIndex(stPlayer, stUnitIdx, stScan);
+            if (stScan.valid) {
+                if (stFound == 0) {
+                    if (IsUnitSelected(stScan)) {
+                        stSel = stScan;
+                        stFound = 1;
+                    }
+                }
+                stHasFlag = 0;
+                for (stFlag = 1; stFlag <= 32; stFlag = stFlag + 1) {
+                    if (stFlag != 8) {
+                        if (UnitHasUserFlag(stScan, stFlag) == 1) {
+                            stHasFlag = 1;
+                        }
+                    }
+                }
+                if (stHasFlag == 1) {
+                    MomEnchUnitCntDisp = MomEnchUnitCntDisp + 1;
+                }
+            }
+        }
+
+        // Count own cities carrying Wall of Fire (CityUserFlag 8).
+        stCityCount = player[0].cities;
+        for (stCityIdx = 0; stCityIdx < stCityCount; stCityIdx = stCityIdx + 1) {
+            GetCityByIndex(stPlayer, stCityIdx, stCity);
+            if (CityIsValid(stCity)) {
+                if (CityHasUserFlag(stCity, 8) == 1) {
+                    MomWallCityCntDisp = MomWallCityCntDisp + 1;
+                }
+            }
+        }
+
+        // Inspect selected unit, its friendly stack, and any own city on its tile.
+        if (stFound == 1) {
+            SetString(22, ID_MOM_TAG_SEL_UNIT);
+            stLoc = stSel.location;
+
+            stStkCount = GetUnitsAtLocation(stLoc);
+            for (stStkIdx = 0; stStkIdx < stStkCount; stStkIdx = stStkIdx + 1) {
+                GetUnitFromCell(stLoc, stStkIdx, stStkUnit);
+                if (stStkUnit.valid) {
+                    if (stStkUnit.owner == stPlayer) {
+                        MomStackSizeDisp = MomStackSizeDisp + 1;
+                        stStkHas = 0;
+                        for (stFlag = 1; stFlag <= 32; stFlag = stFlag + 1) {
+                            if (stFlag != 8) {
+                                if (UnitHasUserFlag(stStkUnit, stFlag) == 1) {
+                                    stStkHas = 1;
+                                }
+                            }
+                        }
+                        if (stStkHas == 1) {
+                            MomStackEnchDisp = MomStackEnchDisp + 1;
+                        }
+                    }
+                }
+            }
+
+            if (GetCityByLocation(stLoc, stSelCity)) {
+                if (CityIsValid(stSelCity)) {
+                    if (stSelCity.owner == stPlayer) {
+                        if (CityHasUserFlag(stSelCity, 8) == 1) {
+                            stSelCityWall = 1;
+                        }
+                    }
+                }
+            }
+
+            // UnitUserFlag bits -> concise tags (slots 0..10; slot 11 reserved for [+...]).
+            if (UnitHasUserFlag(stSel, 18) == 1) { if (stSlot < 11) { SetString(stSlot, ID_MOM_TAG_FLY); stSlot = stSlot + 1; } else { stOverflow = 1; } }
+            if (UnitHasUserFlag(stSel, 19) == 1) { if (stSlot < 11) { SetString(stSlot, ID_MOM_TAG_WINDW); stSlot = stSlot + 1; } else { stOverflow = 1; } }
+            if (UnitHasUserFlag(stSel, 17) == 1) { if (stSlot < 11) { SetString(stSlot, ID_MOM_TAG_WWALK); stSlot = stSlot + 1; } else { stOverflow = 1; } }
+            if (UnitHasUserFlag(stSel, 15) == 1) { if (stSlot < 11) { SetString(stSlot, ID_MOM_TAG_PATH); stSlot = stSlot + 1; } else { stOverflow = 1; } }
+            if (UnitHasUserFlag(stSel, 14) == 1) { if (stSlot < 11) { SetString(stSlot, ID_MOM_TAG_ENDUR); stSlot = stSlot + 1; } else { stOverflow = 1; } }
+            if (UnitHasUserFlag(stSel, 1) == 1)  { if (stSlot < 11) { SetString(stSlot, ID_MOM_TAG_INVIS); stSlot = stSlot + 1; } else { stOverflow = 1; } }
+            if (UnitHasUserFlag(stSel, 3) == 1)  { if (stSlot < 11) { SetString(stSlot, ID_MOM_TAG_WRAITH); stSlot = stSlot + 1; } else { stOverflow = 1; } }
+            if (UnitHasUserFlag(stSel, 20) == 1) { if (stSlot < 11) { SetString(stSlot, ID_MOM_TAG_TSIGHT); stSlot = stSlot + 1; } else { stOverflow = 1; } }
+            if (UnitHasUserFlag(stSel, 26) == 1) { if (stSlot < 11) { SetString(stSlot, ID_MOM_TAG_BLESSED); stSlot = stSlot + 1; } else { stOverflow = 1; } }
+            if (UnitHasUserFlag(stSel, 25) == 1) { if (stSlot < 11) { SetString(stSlot, ID_MOM_TAG_HERO); stSlot = stSlot + 1; } else { stOverflow = 1; } }
+            if (UnitHasUserFlag(stSel, 27) == 1) { if (stSlot < 11) { SetString(stSlot, ID_MOM_TAG_LION); stSlot = stSlot + 1; } else { stOverflow = 1; } }
+            if (UnitHasUserFlag(stSel, 24) == 1) { if (stSlot < 11) { SetString(stSlot, ID_MOM_TAG_HOLYW); stSlot = stSlot + 1; } else { stOverflow = 1; } }
+            if (UnitHasUserFlag(stSel, 30) == 1) { if (stSlot < 11) { SetString(stSlot, ID_MOM_TAG_HOLYA); stSlot = stSlot + 1; } else { stOverflow = 1; } }
+            if (UnitHasUserFlag(stSel, 31) == 1) { if (stSlot < 11) { SetString(stSlot, ID_MOM_TAG_RIGHT); stSlot = stSlot + 1; } else { stOverflow = 1; } }
+            if (UnitHasUserFlag(stSel, 32) == 1) { if (stSlot < 11) { SetString(stSlot, ID_MOM_TAG_INVULN); stSlot = stSlot + 1; } else { stOverflow = 1; } }
+            if (UnitHasUserFlag(stSel, 28) == 1) { if (stSlot < 11) { SetString(stSlot, ID_MOM_TAG_GIANT); stSlot = stSlot + 1; } else { stOverflow = 1; } }
+            if (UnitHasUserFlag(stSel, 21) == 1) { if (stSlot < 11) { SetString(stSlot, ID_MOM_TAG_FLAME); stSlot = stSlot + 1; } else { stOverflow = 1; } }
+            if (UnitHasUserFlag(stSel, 22) == 1) { if (stSlot < 11) { SetString(stSlot, ID_MOM_TAG_ELDR); stSlot = stSlot + 1; } else { stOverflow = 1; } }
+            if (UnitHasUserFlag(stSel, 5) == 1)  { if (stSlot < 11) { SetString(stSlot, ID_MOM_TAG_BLKCH); stSlot = stSlot + 1; } else { stOverflow = 1; } }
+            if (UnitHasUserFlag(stSel, 4) == 1)  { if (stSlot < 11) { SetString(stSlot, ID_MOM_TAG_IMMOL); stSlot = stSlot + 1; } else { stOverflow = 1; } }
+            if (UnitHasUserFlag(stSel, 6) == 1)  { if (stSlot < 11) { SetString(stSlot, ID_MOM_TAG_FEAR); stSlot = stSlot + 1; } else { stOverflow = 1; } }
+            if (UnitHasUserFlag(stSel, 7) == 1)  { if (stSlot < 11) { SetString(stSlot, ID_MOM_TAG_REGEN); stSlot = stSlot + 1; } else { stOverflow = 1; } }
+            if (UnitHasUserFlag(stSel, 2) == 1)  { if (stSlot < 11) { SetString(stSlot, ID_MOM_TAG_GWIND); stSlot = stSlot + 1; } else { stOverflow = 1; } }
+            if (UnitHasUserFlag(stSel, 10) == 1) { if (stSlot < 11) { SetString(stSlot, ID_MOM_TAG_RES_EL); stSlot = stSlot + 1; } else { stOverflow = 1; } }
+            if (UnitHasUserFlag(stSel, 11) == 1) { if (stSlot < 11) { SetString(stSlot, ID_MOM_TAG_EL_ARM); stSlot = stSlot + 1; } else { stOverflow = 1; } }
+            if (UnitHasUserFlag(stSel, 12) == 1) { if (stSlot < 11) { SetString(stSlot, ID_MOM_TAG_STONE); stSlot = stSlot + 1; } else { stOverflow = 1; } }
+            if (UnitHasUserFlag(stSel, 13) == 1) { if (stSlot < 11) { SetString(stSlot, ID_MOM_TAG_IRON); stSlot = stSlot + 1; } else { stOverflow = 1; } }
+            if (UnitHasUserFlag(stSel, 29) == 1) { if (stSlot < 11) { SetString(stSlot, ID_MOM_TAG_RES_MG); stSlot = stSlot + 1; } else { stOverflow = 1; } }
+            if (UnitHasUserFlag(stSel, 16) == 1) { if (stSlot < 11) { SetString(stSlot, ID_MOM_TAG_SLOCK); stSlot = stSlot + 1; } else { stOverflow = 1; } }
+            if (UnitHasUserFlag(stSel, 23) == 1) { if (stSlot < 11) { SetString(stSlot, ID_MOM_TAG_M_IMM); stSlot = stSlot + 1; } else { stOverflow = 1; } }
+            if (UnitHasUserFlag(stSel, 9) == 1)  { if (stSlot < 11) { SetString(stSlot, ID_MOM_TAG_STASIS); stSlot = stSlot + 1; } else { stOverflow = 1; } }
+
+            // Abyss unit blessings/curses on selected unit.
+            for (stAbyIdx = 0; stAbyIdx < MomBlessedCount && stAbyIdx < 64; stAbyIdx = stAbyIdx + 1) {
+                if (MomBlessedUnits[stAbyIdx].valid) {
+                    if (MomBlessedUnits[stAbyIdx] == stSel) {
+                        stBlessed = 1;
+                    }
+                }
+            }
+            for (stAbyIdx = 0; stAbyIdx < MomNoVetCount && stAbyIdx < 64; stAbyIdx = stAbyIdx + 1) {
+                if (MomNoVetUnits[stAbyIdx].valid) {
+                    if (MomNoVetUnits[stAbyIdx] == stSel) {
+                        stNoVet = 1;
+                    }
+                }
+            }
+            if (MomOmenCurseActive[stPlayer] == 1) {
+                if (MomOmenCurseUnit[stPlayer].valid) {
+                    if (MomOmenCurseUnit[stPlayer] == stSel) {
+                        stOmen = 1;
+                    }
+                }
+            }
+            if (stBlessed == 1) { if (stSlot < 11) { SetString(stSlot, ID_MOM_TAG_ABY_BLES); stSlot = stSlot + 1; } else { stOverflow = 1; } }
+            if (stNoVet == 1)   { if (stSlot < 11) { SetString(stSlot, ID_MOM_TAG_NOVET); stSlot = stSlot + 1; } else { stOverflow = 1; } }
+            if (stOmen == 1) {
+                if (MomOmenCurseSilenced[stPlayer] == 1) {
+                    if (stSlot < 11) { SetString(stSlot, ID_MOM_TAG_OMEN_SIL); stSlot = stSlot + 1; } else { stOverflow = 1; }
+                } else {
+                    if (stSlot < 11) { SetString(stSlot, ID_MOM_TAG_OMEN); stSlot = stSlot + 1; } else { stOverflow = 1; }
+                }
+            }
+        }
+
+        // City / Ward tags (slots 12..13).
+        if (stSelCityWall == 1 || MomWallCityCntDisp > 0) {
+            SetString(stCitySlot, ID_MOM_TAG_WALL);
+            stCitySlot = stCitySlot + 1;
+        }
+        if (MomCityCurseTurns[stPlayer] > 0) {
+            SetString(stCitySlot, ID_MOM_TAG_FAMINE);
+            stCitySlot = stCitySlot + 1;
+        }
+
+        // Realm / Global enchantment & curse tags (slots 14..21).
+        if (MomHolyArmsActive[stPlayer] == 1)          { SetString(stRealmSlot, ID_MOM_TAG_HARMS); stRealmSlot = stRealmSlot + 1; }
+        if (MomCharmLifeActive[stPlayer] == 1)         { SetString(stRealmSlot, ID_MOM_TAG_CHARM); stRealmSlot = stRealmSlot + 1; }
+        if (MomNatureAwarenessActive[stPlayer] == 1)   { SetString(stRealmSlot, ID_MOM_TAG_AWARE); stRealmSlot = stRealmSlot + 1; }
+        if (MomAuraMajestyActive[stPlayer] == 1)       { SetString(stRealmSlot, ID_MOM_TAG_AURA); stRealmSlot = stRealmSlot + 1; }
+        if (MomPlanarSealActive[stPlayer] == 1)        { SetString(stRealmSlot, ID_MOM_TAG_SEAL); stRealmSlot = stRealmSlot + 1; }
+        if (MomWindMasteryActive[stPlayer] == 1)       { SetString(stRealmSlot, ID_MOM_TAG_WINDM); stRealmSlot = stRealmSlot + 1; }
+        if (MomPlayerHasHierophantWard[stPlayer] == 1) { SetString(stRealmSlot, ID_MOM_TAG_WARDED); stRealmSlot = stRealmSlot + 1; }
+        if (MomOmenCurseActive[stPlayer] == 1) {
+            if (MomOmenCurseSilenced[stPlayer] == 1) {
+                SetString(stRealmSlot, ID_MOM_TAG_OMEN_SIL);
+            } else {
+                SetString(stRealmSlot, ID_MOM_TAG_OMEN);
+            }
+            stRealmSlot = stRealmSlot + 1;
+        }
+    }
+
+    if (stOverflow == 1) {
+        SetString(11, ID_MOM_TAG_MORE);
+    } elseif (stSlot == 0) {
+        SetString(0, ID_MOM_TAG_NONE);
+    }
+    if (stCitySlot == 12) {
+        SetString(12, ID_MOM_TAG_NONE);
+    }
+    if (stRealmSlot == 14) {
+        SetString(14, ID_MOM_TAG_NONE);
+    }
+
+    Show();
+    VerticalButtons();
+    UniformButtonWidth();
+    Text(ID_MOM_MSG_STATUS_TITLE);
+
+    // CLOSE declared FIRST (CTP2 5-arm limit, tail drop rule).
+    Button(ID_BUTTON_CLOSE) {
+        Kill();
+    }
+
+    Button(ID_MOM_MSG_BTN_BACK) {
+        Kill();
+        Message(g.player, 'MomRelicsHub');
+    }
+}

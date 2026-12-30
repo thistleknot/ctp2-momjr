@@ -106,6 +106,8 @@
 #include "mom_climate.slc"
 #include "mom_coalition.slc"
 #include "mom_catalysts.slc"
+// Concise unit/city/realm enchantment status tag inspector (depth 0).
+#include "mom_status.slc"
 // Per-tribe gating via the engine's four mod functions. Last: it defines only
 // int_f mod_* segments, calls into nothing, and must be able to name every
 // UNIT_/IMPROVE_/ADVANCE_ symbol the other modules assume exists.
