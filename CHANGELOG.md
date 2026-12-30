@@ -9,6 +9,27 @@ noise is not a change.
 
 ---
 
+## [10.0.3] — 2026-12-30 — Arcane Caster Ladder, Rounded-Log Mana Upkeep, Eclipse Cut Scene & Clean Plains 110
+
+**Patch.** Fixes the inverted Apprentice/Mage/Arch Mage ladder, switches summon upkeep to a rounded-log curve (`1, 1, 2, 2, 3`) capped at `50%` of gross mana income, ships `MOM_ABYSS_ECLIPSE.avi`, and replaces the `PLAINS` creek variant (`tnum=110`).
+
+### Added
+- **Holding Eclipse Cut Scene (`scen0000/default/videos/MOM_ABYSS_ECLIPSE.avi`, `1,856,892` B):** `480×288 @ 24fps`, `124f`, `MJPEG q=4 + PCM 22050Hz` — total solar eclipse holding over jagged stormy mountains while a molten abyssal portal erupts in the caldera below.
+- **Tiered Caster Item Access & Innate Sphere Spells (`mom_func.slc`, `mom_items.slc`):** Added `MomCasterTier(u)`:
+  - `Tier 1` (`Apprentice`): Scrolls only (no Wands)
+  - `Tier 2` (`Mage`, `War Mage`, `Warlock`, `Priest`, `Druid`, 13 caster Heroes): Scrolls + Wands (`1×` = `10` HP/shot)
+  - `Tier 3` (`Arch Mage`, `Lich`): Scrolls + Wands (`2×` = `5` HP/shot) + **1 free sphere innate spell/encounter** (`Life` 12/6, `Nature` 8, `Sorcery` 10, `Chaos` 6+d9, `Death` 8 + heal 4)
+
+### Changed
+- **Flat-`6` Attack Arcane Caster Ladder (`Units.txt`):** `Apprentice` (`15 HP / 6 Atk / 8 Def`), `Mage` (`20 HP / 6 Atk / 10 Def`), `Arch Mage` (`30 HP / 6 Atk / 12 Def`) — all firepower lives in held magic items and innate spells.
+- **Rounded-Log Mana Upkeep & `50%` Cap (`mom_magic.slc`, `mod_policy.json`):** Summons pay **`1, 1, 2, 2, 3` mana/turn** (`ceil(rung / 2)`, matching `MomSummonCost` refund on insolvency); Scrolls, Wands (`3` charges for `1`/t), and Potions pay `1`/turn; Artifacts/Rings exempt (`0`/t); combined upkeep capped at `grossGen / 2`.
+- **Non-Capital Artifact Wonder & Mana Stone Sacrifice Spec (`docs/future_features.md`):** Recorded upfront cost design rule (bar capital so Wizard's Tower stays active; consume nearby Mana Stone).
+
+### Fixed
+- **`PLAINS` Creek Variant (`tnum=110`, `gtset555.til`):** Replaced the high-contrast dark green creek/scar with a horizontally flipped clean meadow copy of `tnum=108` (all `< 4` stencil mask words preserved). *(Note: close `ctp2.exe` before re-running `convert_til_555_to_565.py` if live-locked on Windows.)*
+
+---
+
 ## [10.0.2] — 2026-12-30 — Two-Go Night Cycle (`1/1`–`5/5`) & Age 5 Vampire Court Combo
 
 **Patch.** Splits every Age 3+ 12-round Night Cycle into 2 distinct goes separated by at least 1 day cycle, and pairs the Age 5 Vampire Lord with returning Vampire Brides plus eclipse-end weakening recall.

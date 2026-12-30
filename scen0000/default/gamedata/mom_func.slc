@@ -663,6 +663,26 @@ int_f MomIsSpellcaster(unit_t u)
     return 0;
 }
 
+// Caster Tier ladder (pure melee Attack stays flat at 6; power lives in items/spells):
+//   0 = non-caster
+//   1 = Apprentice (Scrolls only)
+//   2 = Mage / War Mage / Warlock / Priest / Druid / caster Heroes (Scrolls + Wands 1x)
+//   3 = Arch Mage / Lich (Scrolls + Wands 2x + 1 free sphere innate spell/encounter)
+int_f MomCasterTier(unit_t u)
+{
+    if (!u.valid) { return 0; }
+    if (u.type == UnitDB(UNIT_ARCH_MAGE) || u.type == UnitDB(UNIT_LICH)) {
+        return 3;
+    }
+    if (u.type == UnitDB(UNIT_APPRENTICE)) {
+        return 1;
+    }
+    if (MomIsSpellcaster(u) == 1) {
+        return 2;
+    }
+    return 0;
+}
+
 // ===========================================================================
 // Magic Vessels helpers (Potions, 25 Sphere Scrolls, 15 Sphere Wands)
 // ===========================================================================

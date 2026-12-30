@@ -1,6 +1,6 @@
 # Masters of Magic Junior (`MoMJR`) — Call to Power 2 Total Conversion
 
-**Masters of Magic Junior (`MoMJR`) `v10.0.2`** is an unofficial fan-made fantasy total conversion for *Call to Power 2: Apolyton Edition*, inspired by classic *Master of Magic*. Found cities across two linked worlds (**Arcanus** and the **Abyss / Hades**), pick one of five wizard spheres, research magic, and summon creatures and heroes. Balance Mana income against summon and magic-item upkeep as Ages darken into the Long Eclipse, forge Hero-bound Artifacts from a 20-card HeroQuest-style deck, and gather all five Wonder-forged Highlander Rings (or slay the Dark Queen and seal the Abyssal Portal) to win — there is no solo *Spell of Mastery* victory.
+**Masters of Magic Junior (`MoMJR`) `v10.0.3`** is an unofficial fan-made fantasy total conversion for *Call to Power 2: Apolyton Edition*, inspired by classic *Master of Magic*. Found cities across two linked worlds (**Arcanus** and the **Abyss / Hades**), pick one of five wizard spheres, research magic, and summon creatures and heroes. Balance Mana income against summon and magic-item upkeep as Ages darken into the Long Eclipse, forge Hero-bound Artifacts from a 20-card HeroQuest-style deck, and gather all five Wonder-forged Highlander Rings (or slay the Dark Queen and seal the Abyssal Portal) to win — there is no solo *Spell of Mastery* victory.
 
 [Quickstart](QUICKSTART.md) · [Installation](#installation) · [Key Features](#key-features) · [Cut Scenes & Fate Roadmap](docs/cut_scenes.md) · [Art & Spritesheets](#art--spritesheets) · [Changelog](CHANGELOG.md)
 
@@ -14,7 +14,7 @@
 1. **Base game:** Install an owned copy of *Call to Power 2* (original retail/digital edition).
 2. **Community patch:** Install *Call to Power 2: Apolyton Edition* ([civctp2/civctp2](https://github.com/civctp2/civctp2)) over the base game.
 3. **Custom engine *(pending)*:** Back up `ctp2_program/ctp/ctp2.exe`, then replace it with the MoM-compatible engine binary once publicly released.
-4. **Scenario pack:** Download **`mom.zip`** from the [**`v10.0.2` GitHub Release**](https://github.com/thistleknot/ctp2-momjr/releases/tag/v10.0.2) and extract it into your CTP2 `Scenarios/` directory so `Scenarios/mom/packlist.txt` and `Scenarios/mom/scen0000/scenario.txt` exist.
+4. **Scenario pack:** Download **`mom.zip`** from the [**`v10.0.3` GitHub Release**](https://github.com/thistleknot/ctp2-momjr/releases/tag/v10.0.3) and extract it into your CTP2 `Scenarios/` directory so `Scenarios/mom/packlist.txt` and `Scenarios/mom/scen0000/scenario.txt` exist.
 5. **Launch:** Run `ctp2.exe` → **New Game** → **Scenario** → **The Masters of Magic Mod** → **Masters of Magic for CTP2**. Pick a wizard sphere, found your first city, and press **`j`** to confirm **MAGIC STATUS** opens.
 
 **Uninstall:** Restore your backed-up `ctp2.exe` into `ctp2_program/ctp/` and delete `Scenarios/mom/`.

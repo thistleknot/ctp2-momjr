@@ -807,6 +807,13 @@ HandleEvent(StartCombat) 'MomItemCombatEngage' pre {
     int_t defStrFound;
     int_t pbSlot;
     int_t strApplied;
+    int_t atkCasterTier;
+    int_t defCasterTier;
+    int_t atkMasterFound;
+    int_t defMasterFound;
+    int_t cTier;
+    int_t innateSphere;
+    int_t innateDmg;
     city_t defCity;
     unit_t u;
     unit_t h;
@@ -816,6 +823,8 @@ HandleEvent(StartCombat) 'MomItemCombatEngage' pre {
     unit_t eu;
     unit_t atkStrPot;
     unit_t defStrPot;
+    unit_t atkMasterUnit;
+    unit_t defMasterUnit;
 
     for (k = 0; k < 12; k = k + 1) {
         MomLethalSavedActive[k] = 0;
@@ -848,6 +857,8 @@ HandleEvent(StartCombat) 'MomItemCombatEngage' pre {
     }
 
     atkHasCaster = 0;
+    atkCasterTier = 0;
+    atkMasterFound = 0;
     foundAtkTarget = 0;
     defEnemyIsEvil = 0;
     atkOwner = atkArmy.owner;
@@ -855,7 +866,13 @@ HandleEvent(StartCombat) 'MomItemCombatEngage' pre {
     for (i = 0; i < aCount; i = i + 1) {
         GetUnitFromArmy(atkArmy, i, u);
         if (u.valid) {
-            if (MomIsSpellcaster(u) == 1) { atkHasCaster = 1; }
+            cTier = MomCasterTier(u);
+            if (cTier >= 1) { atkHasCaster = 1; }
+            if (cTier > atkCasterTier) { atkCasterTier = cTier; }
+            if (cTier == 3 && atkMasterFound == 0) {
+                atkMasterUnit = u;
+                atkMasterFound = 1;
+            }
             if (atkStrFound == 0 && u.type == UnitDB(UNIT_POTION_STRENGTH) && GetUnitHP(u) >= 10) {
                 atkStrPot = u;
                 atkStrFound = 1;
@@ -872,6 +889,8 @@ HandleEvent(StartCombat) 'MomItemCombatEngage' pre {
         }
     }
     defHasCaster = 0;
+    defCasterTier = 0;
+    defMasterFound = 0;
     foundDefTarget = 0;
     atkEnemyIsEvil = 0;
     defOwner = -1;
@@ -880,7 +899,13 @@ HandleEvent(StartCombat) 'MomItemCombatEngage' pre {
         GetUnitFromCell(defLoc, j, u);
         if (u.valid) {
             if (defOwner < 0) { defOwner = u.owner; }
-            if (MomIsSpellcaster(u) == 1) { defHasCaster = 1; }
+            cTier = MomCasterTier(u);
+            if (cTier >= 1) { defHasCaster = 1; }
+            if (cTier > defCasterTier) { defCasterTier = cTier; }
+            if (cTier == 3 && defMasterFound == 0) {
+                defMasterUnit = u;
+                defMasterFound = 1;
+            }
             if (defStrFound == 0 && u.owner == defOwner && u.type == UnitDB(UNIT_POTION_STRENGTH) && GetUnitHP(u) >= 10) {
                 defStrPot = u;
                 defStrFound = 1;
@@ -1281,9 +1306,9 @@ HandleEvent(StartCombat) 'MomItemCombatEngage' pre {
                     } elseif (u.type == UnitDB(UNIT_POTION_TORCH)) {
                         salvoDmg = 10;
                         salvoFired = 2;
-                    } elseif (MomIsWandUnit(u.type) == 1 && atkHasCaster == 1) {
+                    } elseif (MomIsWandUnit(u.type) == 1 && atkCasterTier >= 2) {
                         salvoDmg = MomWandDamage(u.type);
-                        salvoFired = 2;
+                        salvoFired = 3;
                     }
                     if (salvoFired > 0) {
                         if (livingDefCombat == 1 && salvoDmg >= tHP) {
@@ -1301,6 +1326,9 @@ HandleEvent(StartCombat) 'MomItemCombatEngage' pre {
                                 } else {
                                     KillUnit(u);
                                 }
+                            } elseif (salvoFired == 3 && atkCasterTier >= 3) {
+                                // Arch Mage / Lich channel personal mana reserve: 2x wand charges (5 HP/shot).
+                                if (GetUnitHP(u) <= 5) { KillUnit(u); } else { DamageUnit(u, 5); }
                             } else {
                                 if (GetUnitHP(u) <= 10) { KillUnit(u); } else { DamageUnit(u, 10); }
                             }
@@ -1308,6 +1336,30 @@ HandleEvent(StartCombat) 'MomItemCombatEngage' pre {
                     }
                 }
             }
+        }
+    }
+
+    // Arch Mage / Lich innate sphere spell (1x/encounter, free; no scroll/wand consumed).
+    if (atkMasterFound == 1 && atkMasterUnit.valid && foundTarget == 1 && target.valid && livingDefCombat > 0) {
+        tHP = GetUnitHP(target);
+        if (tHP > 0 && !(livingDefCombat == 1 && tHP <= 1)) {
+            innateSphere = 0;
+            if (atkOwner >= 1 && atkOwner <= 7) { innateSphere = MomSphere[atkOwner]; }
+            innateDmg = 8;
+            if (innateSphere == 1) {
+                if (atkEnemyIsEvil == 1) { innateDmg = 12; } else { innateDmg = 6; }
+            } elseif (innateSphere == 2) {
+                innateDmg = 8;
+            } elseif (innateSphere == 3) {
+                innateDmg = 10;
+            } elseif (innateSphere == 4) {
+                innateDmg = 6 + Random(9);
+            } elseif (innateSphere == 5) {
+                innateDmg = 8;
+                HealUnit(atkMasterUnit, 4);
+            }
+            if (livingDefCombat == 1 && innateDmg >= tHP) { innateDmg = tHP - 1; }
+            if (innateDmg > 0) { DamageUnit(target, innateDmg); }
         }
     }
 
@@ -1357,9 +1409,9 @@ HandleEvent(StartCombat) 'MomItemCombatEngage' pre {
                     } elseif (u.type == UnitDB(UNIT_POTION_TORCH)) {
                         salvoDmg = 10;
                         salvoFired = 2;
-                    } elseif (MomIsWandUnit(u.type) == 1 && defHasCaster == 1) {
+                    } elseif (MomIsWandUnit(u.type) == 1 && defCasterTier >= 2) {
                         salvoDmg = MomWandDamage(u.type);
-                        salvoFired = 2;
+                        salvoFired = 3;
                     }
                     if (salvoFired > 0) {
                         if (livingAtkCombat == 1 && salvoDmg >= tHP) {
@@ -1377,6 +1429,9 @@ HandleEvent(StartCombat) 'MomItemCombatEngage' pre {
                                 } else {
                                     KillUnit(u);
                                 }
+                            } elseif (salvoFired == 3 && defCasterTier >= 3) {
+                                // Arch Mage / Lich channel personal mana reserve: 2x wand charges (5 HP/shot).
+                                if (GetUnitHP(u) <= 5) { KillUnit(u); } else { DamageUnit(u, 5); }
                             } else {
                                 if (GetUnitHP(u) <= 10) { KillUnit(u); } else { DamageUnit(u, 10); }
                             }
@@ -1384,6 +1439,30 @@ HandleEvent(StartCombat) 'MomItemCombatEngage' pre {
                     }
                 }
             }
+        }
+    }
+
+    // Defender Arch Mage / Lich innate sphere spell (1x/encounter, free).
+    if (defMasterFound == 1 && defMasterUnit.valid && foundTarget == 1 && target.valid && livingAtkCombat > 0) {
+        tHP = GetUnitHP(target);
+        if (tHP > 0 && !(livingAtkCombat == 1 && tHP <= 1)) {
+            innateSphere = 0;
+            if (defOwner >= 1 && defOwner <= 7) { innateSphere = MomSphere[defOwner]; }
+            innateDmg = 8;
+            if (innateSphere == 1) {
+                if (defEnemyIsEvil == 1) { innateDmg = 12; } else { innateDmg = 6; }
+            } elseif (innateSphere == 2) {
+                innateDmg = 8;
+            } elseif (innateSphere == 3) {
+                innateDmg = 10;
+            } elseif (innateSphere == 4) {
+                innateDmg = 6 + Random(9);
+            } elseif (innateSphere == 5) {
+                innateDmg = 8;
+                HealUnit(defMasterUnit, 4);
+            }
+            if (livingAtkCombat == 1 && innateDmg >= tHP) { innateDmg = tHP - 1; }
+            if (innateDmg > 0) { DamageUnit(target, innateDmg); }
         }
     }
 }

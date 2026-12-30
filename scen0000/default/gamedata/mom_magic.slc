@@ -306,7 +306,7 @@ int_f MomRecalcMagicPerTurn(int_t mp_1)
     // a couple of turns rather than the couple of hundred a shipped-rate game
     // would need (MOM_UPKEEP_RATE_DEFAULT).
     if (MomUpkeepRate == 0) {
-        MomUpkeepRate = 2;
+        MomUpkeepRate = 1;
     }
     if (mp_1 >= 1 && mp_1 <= 7) {
         // Same lazy-seed idiom as MomUpkeepRate above, and for the same
@@ -320,7 +320,12 @@ int_f MomRecalcMagicPerTurn(int_t mp_1)
         for (i = 0; i < 32; i = i + 1) {
             idx = base + i;
             if (MomSummonRung[idx] > 0) {
-                upkeep = upkeep + MomSummonRung[idx] * MomUpkeepRate;
+                // Rounded log curve by rung (1, 1, 2, 2, 3 mana/turn) -- never rung * 2.
+                int_t rungCost;
+                rungCost = 1;
+                if (MomSummonRung[idx] >= 5) { rungCost = 3; }
+                elseif (MomSummonRung[idx] >= 3) { rungCost = 2; }
+                upkeep = upkeep + rungCost;
             }
         }
     }
@@ -427,19 +432,26 @@ HandleEvent(BeginTurn) 'MomMagicPoolTick' post {
         // Hero Power bonus: adds directly to gross mana income and HUD display
         grossGen = MomLastGrossGen[p] + MomHeroPower[p];
         // Magic item upkeep: 1 mana/turn per Scroll, Wand, and Potion (capped
-        // at 12/turn by existing 5+5+2 creation caps). Computed at depth 1 here
-        // instead of inside MomRecalcMagicPerTurn to avoid a 2-level call chain.
+        // at 12/turn by existing 5+5+2 creation caps). Combined summon + item
+        // upkeep is capped at <= 50% of gross mana income (grossGen / 2).
         wandCount = MomCountPlayerWands(p);
         scrollCount = MomCountPlayerScrolls(p);
         potionCount = MomCountPlayerPotions(p);
         itemUpkeep = scrollCount + wandCount + potionCount;
         MomLastItemUpkeep[p] = itemUpkeep;
         curUpkeep = MomLastUpkeep[p] + itemUpkeep;
+        if (grossGen >= 0) {
+            int_t maxUpkeepCap;
+            maxUpkeepCap = grossGen / 2;
+            if (curUpkeep > maxUpkeepCap) {
+                curUpkeep = maxUpkeepCap;
+            }
+        }
         if (IsHumanPlayer(p)) {
             MomMagicGenDisp = MomMagicGenDisp + MomHeroPower[p];
             MomItemUpkeepDisp = itemUpkeep;
-            MomUpkeepDisp = MomUpkeepDisp + itemUpkeep;
-            MomNetDisp = MomNetDisp + MomHeroPower[p] - itemUpkeep;
+            MomUpkeepDisp = curUpkeep;
+            MomNetDisp = grossGen - curUpkeep;
         }
 
         // Power-Split ratio (lazy-seeded to 40 / 30 / 30 when all zero).
@@ -568,7 +580,11 @@ HandleEvent(BeginTurn) 'MomMagicPoolTick' post {
                 // SAVE/LOAD FIX: no unit_t handle to kill. Just free the slot
                 // and refund the upkeep. The creature lives but its magical
                 // bond snaps -- it no longer costs upkeep.
-                MomMagicCur[p] = MomMagicCur[p] + MomSummonRung[insIdx] * MomUpkeepRate;
+                int_t insRefund;
+                insRefund = 1;
+                if (MomSummonRung[insIdx] >= 5) { insRefund = 3; }
+                elseif (MomSummonRung[insIdx] >= 3) { insRefund = 2; }
+                MomMagicCur[p] = MomMagicCur[p] + insRefund;
                 MomSummonRung[insIdx] = 0;
                 if (IsHumanPlayer(p)) {
                     Message(p, 'MomUpkeepDisband');
