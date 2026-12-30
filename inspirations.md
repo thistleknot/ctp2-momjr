@@ -451,3 +451,15 @@ Alongside *Master of Magic*, *Ravenloft*, *MTG*, and *Pathfinder*, the Mediterra
 - **Bronze Age** *(Age 1–2 feel)*: Palace citadels, heroic champions, sea-raiding islands (Crete/Cyclades/Sicily), copper-and-tin scarcity, monumental tombs, and myth-drenched polytheism where gods and monsters walk close to mortal cities.
 - **Classical Age** *(Age 3–4 feel)*: Independent *poleis* and city-state rivalries, citizen hoplites/phalanxes, Agoras and maritime trade leagues, philosophical schools (ethics, dialectic, early astronomy), and fierce civic alignment between rival philosophies.
 - **Hellenistic Age** *(Age 5–7 feel)*: Syncretic empires blending Greek, Egyptian, and Eastern lore, *Diadochi* successor wars over inherited crowns/relics, mystery cults and Stoic/Neoplatonic Fate theology (including **Hierocles of Alexandria**), state-level coinage/debasement tensions, and grand libraries preserving forbidden scrolls.
+
+
+---
+
+## Board & Wargame Influences (Added 2026-12-29)
+
+*Framing rule:* Keep **OG MoM floor conditions** (verified against `H:\mom-matching-decomp` + `H:\mom131-source-map` — native spellbook, serialized enchantment modifiers, power-split slider, overland cast queue, alchemy) distinct from optional **cross-game flavor layers** ("chicken DNA" added where cheap and high-flavor).
+
+- **Risk:** Territory-region / continent control bonuses (holding a whole geographic theater/ring-zone yields bonus reinforcements, gold, or mana), clean turn-start muster phases, simple high-stakes attrition borders.
+- **Axis & Allies:** Combined-arms theatre staging, multi-front coalition logistics (resonates with the Dark Queen 3-civ coalition), production-vs-attrition economic pacing, transport/convoy protection across choke straits.
+- **Advanced Squad Leader (ASL):** Terrain-driven tactical modifiers (line-of-sight, cover, elevation, chokepoint fire lanes), leader/hero morale rally checks under fire, and crisp deterministic combat-result tables — inspiring lightweight SLIC hooks like **Fortified Ranged Overwatch** and **Trial-by-Fire** field promotions without micromanaged unit-level hex wargaming.
+- **HeroQuest / Mage Knight / Skirmish games (companion floor):** Dungeon/lair breach encounters, meaningful item/relic slots, deck/hand-paced spell draws, and terrain-cost movement decisions.

@@ -1497,8 +1497,15 @@ HandleEvent(BeginTurn) 'MomEventsAndCardsTick' post {
     int_t aiSuit;
     int_t aiRank;
     int_t aiIsRev;
+    int_t evDir;
+    int_t evFound;
+    int_t evGiftRoll;
+    int_t evSpawned;
     unit_t u;
     unit_t fRingU;
+    city_t evCity;
+    city_t evOtherCity;
+    location_t evLoc;
 
     p = player[0];
     if (p >= 1 && p <= 5) {
@@ -1739,7 +1746,7 @@ HandleEvent(BeginTurn) 'MomEventsAndCardsTick' post {
             diff = curRound - MomEventLastRound;
             if (Random(64) < diff) {
                 MomEventLastRound = curRound;
-                ev = 1 + Random(12);
+                ev = 1 + Random(18);
                 MomLastEventId = ev;
                 MomLastEventDisp = ev;
                 MomEventTurnDisp = curRound;
@@ -1820,6 +1827,109 @@ HandleEvent(BeginTurn) 'MomEventsAndCardsTick' post {
                                 if (debit > 0) { AddGold(targetP, -debit); }
                             } elseif (ev == 12) {
                                 AddGold(targetP, 100);
+                            } elseif (ev == 13) {
+                                // Depletion: remove a worked/adjacent good, else lose up to 35 Gold
+                                evFound = 0;
+                                savedP = player[0];
+                                player[0] = targetP;
+                                if (player[0].cities > 0) {
+                                    GetCityByIndex(targetP, Random(player[0].cities), evCity);
+                                    if (CityIsValid(evCity)) {
+                                        for (evDir = 0; evDir < 8 && evFound == 0; evDir = evDir + 1) {
+                                            if (GetNeighbor(evCity.location, evDir, evLoc)) {
+                                                if (HasGood(evLoc) >= 0) {
+                                                    RemoveGood(evLoc);
+                                                    evFound = 1;
+                                                }
+                                            }
+                                        }
+                                    }
+                                }
+                                player[0] = savedP;
+                                if (evFound == 0) {
+                                    debit = 35;
+                                    gCur = PlayerGold(targetP);
+                                    if (debit > gCur) { debit = gCur; }
+                                    if (debit > 0) { AddGold(targetP, -debit); }
+                                }
+                            } elseif (ev == 14) {
+                                // Marriage: diplomatic regard, Fame, treasury dowry, and mana boon
+                                ChangeGlobalRegard(targetP, 40, ID_MOM_MSG_CARD_ENVOY_REGARD, 2);
+                                MomFame[targetP] = MomFame[targetP] + 1;
+                                AddGold(targetP, 60);
+                                MomMagicCur[targetP] = MomMagicCur[targetP] + 15;
+                                if (MomMagicMax[targetP] > 0 && MomMagicCur[targetP] > MomMagicMax[targetP]) {
+                                    MomMagicCur[targetP] = MomMagicMax[targetP];
+                                }
+                            } elseif (ev == 15) {
+                                // Donation: patron gold windfall
+                                AddGold(targetP, 150);
+                            } elseif (ev == 16) {
+                                // Gift: free bonus scroll, potion, or spearmen unit at capital
+                                evFound = 0;
+                                savedP = player[0];
+                                player[0] = targetP;
+                                if (player[0].cities > 0) {
+                                    GetCityByIndex(targetP, 0, evCity);
+                                    if (CityIsValid(evCity)) {
+                                        evGiftRoll = Random(3);
+                                        if (evGiftRoll == 0) {
+                                            CreateUnitFull(targetP, UnitDB(UNIT_SCROLL_FIREBALL), evCity.location, 100);
+                                        } elseif (evGiftRoll == 1) {
+                                            CreateUnitFull(targetP, UnitDB(UNIT_POTION_HEALING), evCity.location, 100);
+                                        } else {
+                                            CreateUnitFull(targetP, UnitDB(UNIT_SPEARMEN), evCity.location, 100);
+                                        }
+                                        evFound = 1;
+                                    }
+                                }
+                                player[0] = savedP;
+                                if (evFound == 0) {
+                                    AddGold(targetP, 75);
+                                }
+                            } elseif (ev == 17) {
+                                // Pop Boom: +1 population surge in a random city
+                                evFound = 0;
+                                savedP = player[0];
+                                player[0] = targetP;
+                                if (player[0].cities > 0) {
+                                    GetCityByIndex(targetP, Random(player[0].cities), evCity);
+                                    if (CityIsValid(evCity)) {
+                                        AddPops(evCity, 1);
+                                        evFound = 1;
+                                    }
+                                }
+                                player[0] = savedP;
+                                if (evFound == 0) {
+                                    AddGold(targetP, 40);
+                                }
+                            } elseif (ev == 18) {
+                                // Rebellion: spawn hostile raiders on an empty neighbor tile + unrest cost
+                                evSpawned = 0;
+                                savedP = player[0];
+                                player[0] = targetP;
+                                if (player[0].cities > 0) {
+                                    GetCityByIndex(targetP, Random(player[0].cities), evCity);
+                                    if (CityIsValid(evCity)) {
+                                        for (evDir = 0; evDir < 8 && evSpawned < 2; evDir = evDir + 1) {
+                                            if (GetNeighbor(evCity.location, evDir, evLoc)) {
+                                                if (!IsWater(evLoc) && GetUnitsAtLocation(evLoc) == 0 && !GetCityByLocation(evLoc, evOtherCity)) {
+                                                    CreateUnitFull(0, UnitDB(UNIT_SKELETONS), evLoc, 100);
+                                                    evSpawned = evSpawned + 1;
+                                                }
+                                            }
+                                        }
+                                    }
+                                }
+                                player[0] = savedP;
+                                if (evSpawned > 0) {
+                                    debit = 25;
+                                } else {
+                                    debit = 45;
+                                }
+                                gCur = PlayerGold(targetP);
+                                if (debit > gCur) { debit = gCur; }
+                                if (debit > 0) { AddGold(targetP, -debit); }
                             }
                             if (IsHumanPlayer(targetP)) {
                                 if (ev == 8) { Message(targetP, 'MomMsgEvent8Pirates'); }
@@ -1827,6 +1937,12 @@ HandleEvent(BeginTurn) 'MomEventsAndCardsTick' post {
                                 elseif (ev == 10) { Message(targetP, 'MomMsgEvent10Meteor'); }
                                 elseif (ev == 11) { Message(targetP, 'MomMsgEvent11Quake'); }
                                 elseif (ev == 12) { Message(targetP, 'MomMsgEvent12NewMine'); }
+                                elseif (ev == 13) { Message(targetP, 'MomMsgEvent13Depletion'); }
+                                elseif (ev == 14) { Message(targetP, 'MomMsgEvent14Marriage'); }
+                                elseif (ev == 15) { Message(targetP, 'MomMsgEvent15Donation'); }
+                                elseif (ev == 16) { Message(targetP, 'MomMsgEvent16Gift'); }
+                                elseif (ev == 17) { Message(targetP, 'MomMsgEvent17PopBoom'); }
+                                elseif (ev == 18) { Message(targetP, 'MomMsgEvent18Rebellion'); }
                                 else { Message(targetP, 'MomMsgWorldEventLocal'); }
                             }
                         }
@@ -1863,6 +1979,18 @@ alertbox 'MomRelicsHub' {
     Button(ID_MOM_MSG_BTN_ITEMS) {
         Kill();
         Message(g.player, 'MomMsgItems');
+    }
+
+    Button(ID_MOM_MSG_BTN_ALCHEMY) {
+        Kill();
+        MomAlchemyGoldDisp = PlayerGold(g.player);
+        MomMagicCurDisp = MomMagicCur[g.player];
+        if (MomMagicMax[g.player] == 0) {
+            MomMagicMaxDisp = 200;
+        } else {
+            MomMagicMaxDisp = MomMagicMax[g.player];
+        }
+        Message(g.player, 'MomAlchemyMenu');
     }
 }
 
@@ -2105,6 +2233,12 @@ messagebox 'MomMsgEvent9Plague' { Show(); Text(ID_MOM_MSG_EVENT_9_PLAGUE); }
 messagebox 'MomMsgEvent10Meteor' { Show(); Text(ID_MOM_MSG_EVENT_10_METEOR); }
 messagebox 'MomMsgEvent11Quake' { Show(); Text(ID_MOM_MSG_EVENT_11_QUAKE); }
 messagebox 'MomMsgEvent12NewMine' { Show(); Text(ID_MOM_MSG_EVENT_12_NEW_MINE); }
+messagebox 'MomMsgEvent13Depletion' { Show(); Text(ID_MOM_MSG_EVENT_13_DEPLETION); }
+messagebox 'MomMsgEvent14Marriage' { Show(); Text(ID_MOM_MSG_EVENT_14_MARRIAGE); }
+messagebox 'MomMsgEvent15Donation' { Show(); Text(ID_MOM_MSG_EVENT_15_DONATION); }
+messagebox 'MomMsgEvent16Gift' { Show(); Text(ID_MOM_MSG_EVENT_16_GIFT); }
+messagebox 'MomMsgEvent17PopBoom' { Show(); Text(ID_MOM_MSG_EVENT_17_POP_BOOM); }
+messagebox 'MomMsgEvent18Rebellion' { Show(); Text(ID_MOM_MSG_EVENT_18_REBELLION); }
 
 messagebox 'MomMsgAstrologyReaction' {
     Show();

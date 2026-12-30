@@ -584,3 +584,195 @@ alertbox 'MomMsgNoArtifact' {
 	Text(ID_MOM_MSG_NO_ARTIFACT);
 	Button(ID_BUTTON_CLOSE) { Kill(); }
 }
+
+// ---------------------------------------------------------------------------
+// ALCHEMY (2:1 default ratio: 2 Gold -> 1 Mana, or 2 Mana -> 1 Gold).
+// Placed here (include #5) rather than mom_magic.slc so mom_magic.slc's
+// MomMagicSchoolGrant / MomMagicMax[p] static regression gates stay untouched,
+// and so downstream modules (mom_events.slc MomRelicsHub, AI) see these symbols.
+// Helpers are flat (builtins only); alertbox button bodies stay inline at depth 0.
+// ---------------------------------------------------------------------------
+int_t MomAlchemyGoldDisp;
+int_t MomAlchemyDeltaDisp;
+
+int_f MomAlchemyGoldToMana(int_t p, int_t goldAmt)
+{
+	int_t manaGain;
+	int_t manaRoom;
+	int_t goldCost;
+	int_t gCur;
+
+	if (p < 1 || p > 7 || goldAmt < 2) {
+		return 0;
+	}
+	if (MomMagicMax[p] == 0) {
+		MomMagicMax[p] = 200;
+	}
+	manaRoom = MomMagicMax[p] - MomMagicCur[p];
+	if (manaRoom <= 0) {
+		return 0;
+	}
+	gCur = PlayerGold(p);
+	manaGain = goldAmt / 2;
+	if (manaGain > manaRoom) {
+		manaGain = manaRoom;
+	}
+	goldCost = manaGain * 2;
+	if (goldCost <= 0 || gCur < goldCost) {
+		return 0;
+	}
+	AddGold(p, -goldCost);
+	MomMagicCur[p] = MomMagicCur[p] + manaGain;
+	if (IsHumanPlayer(p)) {
+		MomMagicCurDisp = MomMagicCur[p];
+		MomMagicMaxDisp = MomMagicMax[p];
+		MomAlchemyGoldDisp = PlayerGold(p);
+		MomAlchemyDeltaDisp = manaGain;
+	}
+	return manaGain;
+}
+
+int_f MomAlchemyManaToGold(int_t p, int_t manaAmt)
+{
+	int_t goldGain;
+	int_t manaCost;
+
+	if (p < 1 || p > 7 || manaAmt < 2) {
+		return 0;
+	}
+	if (MomMagicCur[p] < manaAmt) {
+		return 0;
+	}
+	goldGain = manaAmt / 2;
+	manaCost = goldGain * 2;
+	if (goldGain <= 0 || MomMagicCur[p] < manaCost) {
+		return 0;
+	}
+	MomMagicCur[p] = MomMagicCur[p] - manaCost;
+	AddGold(p, goldGain);
+	if (IsHumanPlayer(p)) {
+		MomMagicCurDisp = MomMagicCur[p];
+		MomMagicMaxDisp = MomMagicMax[p];
+		MomAlchemyGoldDisp = PlayerGold(p);
+		MomAlchemyDeltaDisp = goldGain;
+	}
+	return goldGain;
+}
+
+// 5 buttons max (Close declared FIRST). Flat/inline bodies (depth 0).
+alertbox 'MomAlchemyMenu' {
+	Show();
+	VerticalButtons();
+	UniformButtonWidth();
+	Text(ID_MOM_ALCHEMY_MENU);
+
+	Button(ID_BUTTON_CLOSE) {
+		Kill();
+	}
+
+	Button(ID_MOM_ALCHEMY_BTN_G2M_SMALL) {
+		int_t p;
+		int_t room;
+		int_t gain;
+		int_t cost;
+		Kill();
+		p = g.player;
+		if (p >= 1 && p <= 7) {
+			if (MomMagicMax[p] == 0) { MomMagicMax[p] = 200; }
+			room = MomMagicMax[p] - MomMagicCur[p];
+			if (room <= 0) {
+				Message(p, 'MomAlchemyFull');
+			} else {
+				gain = 10;
+				if (gain > room) { gain = room; }
+				cost = gain * 2;
+				if (PlayerGold(p) < cost) {
+					Message(p, 'MomAlchemyNoGold');
+				} else {
+					AddGold(p, -cost);
+					MomMagicCur[p] = MomMagicCur[p] + gain;
+					MomMagicCurDisp = MomMagicCur[p];
+					MomMagicMaxDisp = MomMagicMax[p];
+					MomAlchemyGoldDisp = PlayerGold(p);
+					MomAlchemyDeltaDisp = gain;
+					Message(p, 'MomAlchemyG2MDone');
+				}
+			}
+		}
+	}
+
+	Button(ID_MOM_ALCHEMY_BTN_G2M_LARGE) {
+		int_t p2;
+		int_t room2;
+		int_t gain2;
+		int_t cost2;
+		Kill();
+		p2 = g.player;
+		if (p2 >= 1 && p2 <= 7) {
+			if (MomMagicMax[p2] == 0) { MomMagicMax[p2] = 200; }
+			room2 = MomMagicMax[p2] - MomMagicCur[p2];
+			if (room2 <= 0) {
+				Message(p2, 'MomAlchemyFull');
+			} else {
+				gain2 = 50;
+				if (gain2 > room2) { gain2 = room2; }
+				cost2 = gain2 * 2;
+				if (PlayerGold(p2) < cost2) {
+					Message(p2, 'MomAlchemyNoGold');
+				} else {
+					AddGold(p2, -cost2);
+					MomMagicCur[p2] = MomMagicCur[p2] + gain2;
+					MomMagicCurDisp = MomMagicCur[p2];
+					MomMagicMaxDisp = MomMagicMax[p2];
+					MomAlchemyGoldDisp = PlayerGold(p2);
+					MomAlchemyDeltaDisp = gain2;
+					Message(p2, 'MomAlchemyG2MDone');
+				}
+			}
+		}
+	}
+
+	Button(ID_MOM_ALCHEMY_BTN_M2G_SMALL) {
+		int_t p3;
+		Kill();
+		p3 = g.player;
+		if (p3 >= 1 && p3 <= 7) {
+			if (MomMagicCur[p3] < 20) {
+				Message(p3, 'MomAlchemyNoMana');
+			} else {
+				MomMagicCur[p3] = MomMagicCur[p3] - 20;
+				AddGold(p3, 10);
+				MomMagicCurDisp = MomMagicCur[p3];
+				MomMagicMaxDisp = MomMagicMax[p3];
+				MomAlchemyGoldDisp = PlayerGold(p3);
+				MomAlchemyDeltaDisp = 10;
+				Message(p3, 'MomAlchemyM2GDone');
+			}
+		}
+	}
+
+	Button(ID_MOM_ALCHEMY_BTN_M2G_LARGE) {
+		int_t p4;
+		Kill();
+		p4 = g.player;
+		if (p4 >= 1 && p4 <= 7) {
+			if (MomMagicCur[p4] < 50) {
+				Message(p4, 'MomAlchemyNoMana');
+			} else {
+				MomMagicCur[p4] = MomMagicCur[p4] - 50;
+				AddGold(p4, 25);
+				MomMagicCurDisp = MomMagicCur[p4];
+				MomMagicMaxDisp = MomMagicMax[p4];
+				MomAlchemyGoldDisp = PlayerGold(p4);
+				MomAlchemyDeltaDisp = 25;
+				Message(p4, 'MomAlchemyM2GDone');
+			}
+		}
+	}
+}
+
+messagebox 'MomAlchemyG2MDone' { Show(); Text(ID_MOM_ALCHEMY_G2M_DONE); }
+messagebox 'MomAlchemyM2GDone' { Show(); Text(ID_MOM_ALCHEMY_M2G_DONE); }
+messagebox 'MomAlchemyNoGold' { Show(); Text(ID_MOM_ALCHEMY_NO_GOLD); }
+messagebox 'MomAlchemyNoMana' { Show(); Text(ID_MOM_ALCHEMY_NO_MANA); }
+messagebox 'MomAlchemyFull' { Show(); Text(ID_MOM_ALCHEMY_FULL); }

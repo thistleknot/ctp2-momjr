@@ -368,7 +368,7 @@ int_f MomCastSpell(int_t p, int_t spellId)
             if (boundFound == 0) {
                 Message(p, 'MomPlanarNoUnit');
             } elseif (MomSpellVariant == 2) {
-                BeginTargetMode("MomPlanarStepTarget");
+                BeginTargetModeEx("MomPlanarStepTarget", 1, killUnit, 1, 6);
             } else {
                 MomMagicCur[p] = MomMagicCur[p] - 15;
                 GetArmyFromUnit(killUnit, tmpArmy);
@@ -1036,7 +1036,7 @@ int_f MomCastSpell(int_t p, int_t spellId)
     } elseif (spellId == 43) {
         // Nature's Cures (instant_damage) - cost 10
         if (MomMagicCur[p] >= 10) {
-            BeginTargetMode("MomNatureCuresTarget");
+            BeginTargetModeEx("MomNatureCuresTarget", 2);
         } else {
             Message(p, 'MomNotEnoughMana');
         }
@@ -1462,15 +1462,34 @@ int_f MomCastSpell(int_t p, int_t spellId)
     } elseif (spellId == 69) {
         // Disenchant True (instant_damage) - cost 10
         if (MomMagicCur[p] >= 10) {
-            BeginTargetMode("MomDisenchantTrueTarget");
+            BeginTargetModeEx("MomDisenchantTrueTarget", 5);
         } else {
             Message(p, 'MomNotEnoughMana');
         }
     } elseif (spellId == 70) {
-        // Enchant Road (instant_damage) - cost 10
-        MomMagicCur[p] = MomMagicCur[p] - 10;
-        AddGold(p, 100);
-        Message(p, 'MomSpellCast');
+        // Enchant Road (road haste proxy: +200 move to own units on roads/railroads) - cost 10
+        if (MomMagicCur[p] < 10) {
+            Message(p, 'MomNotEnoughMana');
+        } else {
+            MomCastCountDisp = 0;
+            for (uIdx = 0; uIdx < numUnits; uIdx = uIdx + 1) {
+                GetUnitByIndex(p, uIdx, scanUnit);
+                if (scanUnit.valid) {
+                    tgtLoc = scanUnit.location;
+                    if (TileHasImprovement(tgtLoc, TerrainImprovementDB(TILEIMP_ROAD)) || TileHasImprovement(tgtLoc, TerrainImprovementDB(TILEIMP_RAILROAD))) {
+                        AddMovement(scanUnit, 200);
+                        MomCastCountDisp = MomCastCountDisp + 1;
+                    }
+                }
+            }
+            if (MomCastCountDisp > 0) {
+                MomMagicCur[p] = MomMagicCur[p] - 10;
+                if (IsHumanPlayer(p)) { MomMagicCurDisp = MomMagicCur[p]; }
+                Message(p, 'MomEnchantRoadDone');
+            } else {
+                Message(p, 'MomEnchantRoadEmpty');
+            }
+        }
     } elseif (spellId == 71) {
         // Flight (unit_enchant) - cost 12
         boundFound = 0;
@@ -1741,7 +1760,7 @@ int_f MomCastSpell(int_t p, int_t spellId)
     } elseif (spellId == 78) {
         // Stasis (instant_damage) - cost 37
         if (MomMagicCur[p] >= 37) {
-            BeginTargetMode("MomStasisTarget");
+            BeginTargetModeEx("MomStasisTarget", 2);
         } else {
             Message(p, 'MomNotEnoughMana');
         }
@@ -2869,22 +2888,34 @@ int_f MomCastSpell(int_t p, int_t spellId)
         }
     } elseif (spellId == 116) {
         // Wall of Fire (city_enchant) - cost 10
-        if (MomMagicCur[p] >= 10 && player[0].cities > 0) {
-            GetCityByIndex(p, 0, tmpCity);
+        if (MomMagicCur[p] < 10) {
+            Message(p, 'MomNotEnoughMana');
+        } elseif (player[0].cities <= 0) {
+            Message(p, 'MomSpellUnavailable');
+        } elseif (IsHumanPlayer(p)) {
+            BeginTargetModeEx("MomWallOfFireTarget", 6);
+        } else {
+            tgtFound = 0;
+            for (ci = 0; ci < player[0].cities && tgtFound == 0; ci = ci + 1) {
+                GetCityByIndex(p, ci, tmpCity);
+                if (CityIsValid(tmpCity) && CityHasUserFlag(tmpCity, 8) != 1) {
+                    tgtFound = 1;
+                }
+            }
+            if (tgtFound == 0) {
+                GetCityByIndex(p, 0, tmpCity);
+            }
             if (CityIsValid(tmpCity)) {
                 if (CityHasUserFlag(tmpCity, 8) == 1) {
                     Message(p, 'MomEnchAlready');
                 } else {
                     MomMagicCur[p] = MomMagicCur[p] - 10;
                     SetCityUserFlag(tmpCity, 8);
-                    if (IsHumanPlayer(p)) { MomMagicCurDisp = MomMagicCur[p]; }
                     Message(p, 'MomWallOfFireDone');
                 }
             } else {
                 Message(p, 'MomSpellUnavailable');
             }
-        } else {
-            Message(p, 'MomSpellUnavailable');
         }
     } elseif (spellId == 117) {
         // Chaos Channels (instant_damage) - cost 10
@@ -4666,4 +4697,39 @@ messagebox 'MomDisenchantTrueEmpty' {
 messagebox 'MomSpellResisted' {
     Show();
     Text(ID_MOM_MSG_SPELL_RESISTED);
+}
+
+// Wall of Fire: target an own city via BeginTargetModeEx (SCRIPT_TARGET_OWN_CITY = 6)
+messagebox 'MomWallOfFireTarget' {
+    int_t sp;
+    city_t wallCity;
+    sp = player[0];
+    if (MomMagicCur[sp] < 10) {
+        Message(sp, 'MomNotEnoughMana');
+    } elseif (GetCityByLocation(location[0], wallCity)) {
+        if (CityIsValid(wallCity) && wallCity.owner == sp) {
+            if (CityHasUserFlag(wallCity, 8) == 1) {
+                Message(sp, 'MomEnchAlready');
+            } else {
+                MomMagicCur[sp] = MomMagicCur[sp] - 10;
+                SetCityUserFlag(wallCity, 8);
+                if (IsHumanPlayer(sp)) { MomMagicCurDisp = MomMagicCur[sp]; }
+                Message(sp, 'MomWallOfFireDone');
+            }
+        } else {
+            Message(sp, 'MomSpellUnavailable');
+        }
+    } else {
+        Message(sp, 'MomSpellUnavailable');
+    }
+}
+
+messagebox 'MomEnchantRoadDone' {
+    Show();
+    Text(ID_MOM_MSG_ENCHANT_ROAD_DONE);
+}
+
+messagebox 'MomEnchantRoadEmpty' {
+    Show();
+    Text(ID_MOM_MSG_ENCHANT_ROAD_EMPTY);
 }
