@@ -206,10 +206,28 @@ HandleEvent(BeginTurn) 'MomV10CourtTick' post {
             MomVampWaveDisp = MomVampWaveCount;
         }
 
-        // Dracula-tier Vampire Lord arrives right behind the 5 brides (late Age, Stage >= 3)
-        // even if the brides were defeated.
-        if (MomVampWaveCount >= 5 && MomVampLordSpawned == 0 && MomAbyssStage >= 3 && lordAlive == 0) {
+        // Age 5+ two-wave combo: the Dracula-tier Vampire Lord arrives together
+        // with the returning female vampire brides (even if the Age 3 wave fell).
+        if (MomVampLordSpawned == 0 && MomAbyssStage >= 3 && lordAlive == 0) {
             CreateUnitFull(0, UnitDB(UNIT_VAMPIRE), portalLoc, 100);
+            for (k = vampAlive; k < 5; k = k + 1) {
+                offX = 0;
+                offY = 0;
+                if (k == 1) { offX = 2; offY = 0; }
+                elseif (k == 2) { offX = 0; offY = 2; }
+                elseif (k == 3) { offX = 2; offY = 2; }
+                elseif (k == 4) { offX = -2; offY = 0; }
+                tx = (MomAbyssPortalX + offX + w) % w;
+                ty = (MomAbyssPortalY + offY + h) % h;
+                MakeLocation(moveLoc, tx, ty);
+                if (!IsWater(moveLoc)) {
+                    CreateUnitFull(0, UnitDB(UNIT_SIRENA), moveLoc, 100);
+                } else {
+                    CreateUnitFull(0, UnitDB(UNIT_SIRENA), portalLoc, 100);
+                }
+            }
+            MomVampWaveCount = 5;
+            MomVampWaveDisp = 5;
             MomVampLordSpawned = 1;
             if (IsHumanPlayer(g.player)) {
                 Message(g.player, 'MomMsgVampLordArrives');
@@ -252,6 +270,20 @@ HandleEvent(BeginTurn) 'MomV10CourtTick' post {
             }
         }
         MomVampWaveDisp = squadIdx;
+    } elseif (MomAbyssNightActive == 0 && MomAbyssSealed == 0 && MomAbyssPortalInit == 1) {
+        // Daylight / eclipse-end recall: surviving lesser Vampire Brides weaken
+        // when the eclipse lifts between stitched goes (never lethal on its own).
+        player[0] = 0;
+        uCnt = player[0].units;
+        for (ui = 0; ui < uCnt; ui = ui + 1) {
+            GetUnitByIndex(0, ui, u);
+            if (u.valid && u.type == UnitDB(UNIT_SIRENA)) {
+                uHP = GetUnitHP(u);
+                if (uHP > 10) {
+                    DamageUnit(u, 4);
+                }
+            }
+        }
     }
 
     player[0] = savedP;

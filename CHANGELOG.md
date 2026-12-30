@@ -9,6 +9,16 @@ noise is not a change.
 
 ---
 
+## [10.0.2] — 2026-12-30 — Two-Go Night Cycle (`1/1`–`5/5`) & Age 5 Vampire Court Combo
+
+**Patch.** Splits every Age 3+ 12-round Night Cycle into 2 distinct goes separated by at least 1 day cycle, and pairs the Age 5 Vampire Lord with returning Vampire Brides plus eclipse-end weakening recall.
+
+### Changed
+- **Two-Go Night Cycle (`mom_abyss_stage.slc`, `QUICKSTART.md`):** Replaced single-block Age 3–7+ night windows with exact two-go schedules per 12 rounds (`0, 0, 1/1, 1/2, 2/3, 4/4, 5/5` — always `>= 1` day cycle between goes). Age 7+ now runs **5 nights, 1 day, 5 nights, 1 day** instead of 10 consecutive nights followed by 2 days.
+- **Age 5 Vampire Court Two-Wave Combo & Recall (`mom_v10_court.slc`):** When the Vampire Lord awakens in Age 5+ (`MomAbyssStage >= 3`), he re-summons the 5 Vampire Brides (`UNIT_SIRENA`) alongside him in staggered L-shaped offsets even if the Age 3 wave fell. When daylight returns between goes (`MomAbyssNightActive == 0`), surviving Brides weaken non-lethally (`DamageUnit(u, 4)`, floor `10 HP`).
+
+---
+
 ## [10.0.1] — 2026-12-30 — Unique-Hero Dedupe Guard & Rimless WATER_BEACH Re-Bake
 
 **Patch.** Fixes duplicate unique Heroes across all spawn paths and removes faint inner bevel rims from the `60` `WATER_BEACH` tiles.

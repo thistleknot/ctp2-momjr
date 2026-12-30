@@ -211,15 +211,15 @@ Researching advances moves **you** into the next Age. Two clocks run together:
 
 | Age | Advances Needed *(from prior Age)* | Night Cycle *(world clock)* | New Threats & World Changes | Planned Fate Draw & Abyssal Omen Pool *(v9.2+ spec)* | What to Prepare |
 |---:|---:|---|---|---|---|
-| **1** | Start (`0`) | Endless Day | Opening expansion | **5 cards** *(1M+4m; +1 public decree)* | Found capital with **Peasants**, secure **Iron** / **Wizard's Leaf**, draft opening hand |
-| **2** | **`3`** | Endless Day | **Abyssal Obelisk** opens; geological upheavals begin | **3 cards** *(3m; +1 decree)* | Connect **Mithril**, **Adamantium**, and **Gold** caravans |
-| **3** | **`3`** | **6 of 12 rounds** | **Werewolves**, **Sirenas**, *Dark Omen* curses, Mist swaps start | **2 cards** *(2m; +1 decree)* | Secure **Silver** & **Pitch / Torches**; forge sphere **Highlander Rings** |
-| **4** | **`2`** | **6 of 12 rounds** | **Death Knight** rises (independent Lord) | **1 card** *(1M; +1 decree)* | Reinforce borders; clear Underdark Dungeons to trim threat |
-| **5** | **`1`** | **8 of 12 rounds** | **Vampire Lord** awakens (independent Lord) | **1 card** *(1m; +1 decree)* | Supply Abyss outposts with **Soil / Coal / Lumber** |
-| **6** | **`1`** | **8 of 12 rounds** | **Lich** emerges; deeper creeping blight | **1 card** *(1m; +1 decree)* | Consolidate Rings & prepare anti-undead armies |
-| **7+** | **`1`** | **Eternal Night** *(until portal sealed)* | **The Dark Queen** walks Arcanus | **1 card** *(1M; +1 decree; final 8 belong to Dark Queen)* | Unite all **5 Highlander Rings** or slay her & seal the portal |
+| **1** | Start (`0`) | **0 of 12** *(Endless Day)* | Opening expansion | **5 cards** *(1M+4m; +1 public decree)* | Found capital with **Peasants**, secure **Iron** / **Wizard's Leaf**, draft opening hand |
+| **2** | **`3`** | **0 of 12** *(Holding Eclipse omen on portal unveiling)* | **Abyssal Obelisk & Portal** open with holding Eclipse; geological upheavals begin | **3 cards** *(3m; +1 decree)* | Connect **Mithril**, **Adamantium**, and **Gold** caravans |
+| **3** | **`3`** | **2 of 12** *(2 goes: 1/1)* | **Werewolves**, **5 Vampire Brides** (*Selene, Lilith, Vespera, Carmilla, Valentina*), *Dark Omen* curses, Mist swaps start | **2 cards** *(2m; +1 decree)* | Secure **Silver** & **Pitch / Torches**; forge sphere **Highlander Rings** |
+| **4** | **`2`** | **3 of 12** *(2 goes: 1/2)* | **Death Knight** rises (independent Lord) | **1 card** *(1M; +1 decree)* | Reinforce borders; clear Underdark Dungeons to trim threat |
+| **5** | **`1`** | **5 of 12** *(2 goes: 2/3)* | **Vampire Lord** awakens **with returning Vampire Brides** (2-wave combo) | **1 card** *(1m; +1 decree)* | Supply Abyss outposts with **Soil / Coal / Lumber** |
+| **6** | **`1`** | **8 of 12** *(2 goes: 4/4)* | **Lich** emerges; deeper creeping blight | **1 card** *(1m; +1 decree)* | Consolidate Rings & prepare anti-undead armies |
+| **7+** | **`1`** | **10 of 12** *(2 goes: 5/5, until portal sealed)* | **The Dark Queen** walks Arcanus | **1 card** *(1M; +1 decree; final 8 belong to Dark Queen)* | Unite all **5 Highlander Rings** or slay her & seal the portal |
 
-> **Current `main` vs. planned `v9.2+` Fate deck:** In the table above, the **Advances Needed**, **Night Cycle**, and **World Threats** are live today (`age.txt`). The **global decaying `5→3→2→1→1→1→1` draw schedule** and **Abyssal Omen Pool** (where unchosen/discarded cards fuel deterministic world events) are the **planned `v9.2`–`v10` design** documented in [`docs/cut_scenes.md`](docs/cut_scenes.md) — on current `main`, Age 2+ draws remain `+1`/Age from per-civ 78-card decks (see §5).
+> **Two-Go Night Arc:** Starting in Age 3, every 12-round world clock splits night into **2 goes** with at least **`1` day cycle** separating each run (`0, 0, 1/1, 1/2, 2/3, 4/4, 5/5`). At Age 7+ that plays as **5 nights, 1 day, 5 nights, 1 day** rather than 10 solid nights followed by 2 days. Creatures of the night surge from the Abyssal Portal toward nearby cities, then weaken / recall whenever daylight returns between goes.
 
 - **Night Modifiers (`TERRAIN_DEAD`):** Barbarians, **Death**, and **Chaos** gain **`+2` Atk / `+2` Ranged / `+2` Def**. **Life**, **Nature**, and **Sorcery** suffer **`-1` Attack** unless carrying **Pitch** or **Expedition Torches** (Torches flip it to **`+1` Attack**).
 - **Three-Wizard Major Wish:** Once `3+` living wizards reach Rung `2+` in Age `3+`, a rare **Major Wish** cataclysm can open a **Domain of Dread** near borders.

@@ -88,7 +88,26 @@ HandleEvent(BeginTurn) 'MomAbyssStageTick' post {
         }
     }
 
-    // Sync "28 Days of Night" cycle to MomAbyssStage + MomAbyssSealed + Tarot Night overrides
+    // Sync "28 Days of Night" cycle to exact max-player-Age schedule per 12 rounds:
+    // Always 2 goes per 12-round cycle with >= 1 day cycle separating each run.
+    //   Age 1: 0/12   (Endless Day)
+    //   Age 2: 0/12   (Endless Day; portal unveiling triggers holding Eclipse omen)
+    //   Age 3: 2/12   (2 goes 1/1: 0, 6)
+    //   Age 4: 3/12   (2 goes 1/2: 0, 6..7)
+    //   Age 5: 5/12   (2 goes 2/3: 0..1, 6..8)
+    //   Age 6: 8/12   (2 goes 4/4: 0..3, 6..9)
+    //   Age 7+: 10/12 (2 goes 5/5: 0..4, 6..10)
+    int_t maxAge;
+    int_t phase12;
+    maxAge = 1;
+    for (p = 1; p <= 7; p = p + 1) {
+        if (IsPlayerAlive(p)) {
+            if (GetPlayerAge(p) > maxAge) {
+                maxAge = GetPlayerAge(p);
+            }
+        }
+    }
+    phase12 = curRound % 12;
     nextNight = 0;
     if (MomAbyssSealed == 1) {
         nextNight = 0;
@@ -99,12 +118,16 @@ HandleEvent(BeginTurn) 'MomAbyssStageTick' post {
     } elseif (MomAbyssNightSuppress < 0) {
         nextNight = 1;
         MomAbyssNightSuppress = MomAbyssNightSuppress + 1;
-    } elseif (MomAbyssStage >= 4) {
-        nextNight = 1;
-    } elseif (MomAbyssStage == 3) {
-        if ((curRound % 12) < 8) { nextNight = 1; }
-    } elseif (MomAbyssStage == 2) {
-        if ((curRound % 12) < 6) { nextNight = 1; }
+    } elseif (maxAge >= 7) {
+        if (phase12 < 5 || (phase12 >= 6 && phase12 < 11)) { nextNight = 1; }
+    } elseif (maxAge == 6) {
+        if (phase12 < 4 || (phase12 >= 6 && phase12 < 10)) { nextNight = 1; }
+    } elseif (maxAge == 5) {
+        if (phase12 < 2 || (phase12 >= 6 && phase12 < 9)) { nextNight = 1; }
+    } elseif (maxAge == 4) {
+        if (phase12 < 1 || (phase12 >= 6 && phase12 < 8)) { nextNight = 1; }
+    } elseif (maxAge == 3) {
+        if (phase12 < 1 || phase12 == 6) { nextNight = 1; }
     }
     if (nextNight != MomAbyssNightActive) {
         MomAbyssNightActive = nextNight;
