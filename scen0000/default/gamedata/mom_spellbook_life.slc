@@ -442,9 +442,9 @@ alertbox 'MomSpell_life_RARE_3' {
     }
 }
 
-// ----- LIFE / Very Rare: 9 spells, 3 page(s) -----
+// ----- LIFE / Very Rare: 9 spells, 4 page(s) -----
 
-// Page 1 of 3
+// Page 1 of 4
 alertbox 'MomSpell_life_VERY_RARE_1' {
     Show();
     Text(ID_MOM_SPELL_PAGE_LIFE_VERY_RARE_1);
@@ -476,7 +476,7 @@ alertbox 'MomSpell_life_VERY_RARE_1' {
     }
 }
 
-// Page 2 of 3
+// Page 2 of 4
 alertbox 'MomSpell_life_VERY_RARE_2' {
     Show();
     Text(ID_MOM_SPELL_PAGE_LIFE_VERY_RARE_2);
@@ -508,7 +508,7 @@ alertbox 'MomSpell_life_VERY_RARE_2' {
     }
 }
 
-// Page 3 of 3
+// Page 3 of 4
 alertbox 'MomSpell_life_VERY_RARE_3' {
     Show();
     Text(ID_MOM_SPELL_PAGE_LIFE_VERY_RARE_3);
@@ -517,6 +517,11 @@ alertbox 'MomSpell_life_VERY_RARE_3' {
     Button(ID_MOM_SPELL_CLOSE) {
         Kill();
         Message(player[0], 'MomSpellHub_life');
+    }
+    // [>] Next
+    Button(ID_MOM_SPELL_NEXT) {
+        Kill();
+        Message(player[0], 'MomSpell_life_VERY_RARE_4');
     }
     // [<] Prev
     Button(ID_MOM_SPELL_PREV) {
@@ -532,6 +537,33 @@ alertbox 'MomSpell_life_VERY_RARE_3' {
     Button(ID_MOM_SPELL_BTN_1) {
         Kill();
         Message(player[0], 'MomSpellConfirm_27');
+    }
+}
+
+// Page 4 of 4
+alertbox 'MomSpell_life_VERY_RARE_4' {
+    Show();
+    Text(ID_MOM_SPELL_PAGE_LIFE_VERY_RARE_4);
+
+    // [X] Close
+    Button(ID_MOM_SPELL_CLOSE) {
+        Kill();
+        Message(player[0], 'MomSpellHub_life');
+    }
+    // [<] Prev
+    Button(ID_MOM_SPELL_PREV) {
+        Kill();
+        Message(player[0], 'MomSpell_life_VERY_RARE_3');
+    }
+    // [2] Tranquility (180 mana)
+    Button(ID_MOM_SPELL_BTN_2) {
+        Kill();
+        Message(player[0], 'MomSpellConfirm_30');
+    }
+    // [1] Life Force (180 mana)
+    Button(ID_MOM_SPELL_BTN_1) {
+        Kill();
+        Message(player[0], 'MomSpellConfirm_29');
     }
 }
 

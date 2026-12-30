@@ -7,6 +7,138 @@
 
 // (magic power declarations live in mom_func.slc -- loaded first)
 
+// ---------------------------------------------------------------------------
+// CONTESTED MAGIC NODES & SPIRIT MELDING (NODE_WARPED)
+// Plain int_t arrays only (no unit_t[]/city_t[] globals, save/load safe).
+// Up to 8 realm magic node slots (0..7):
+//   MomNodeOwner[k]     : 0 = unclaimed, 1..7 = primary melded player
+//   MomNodeContested[k] : 0 = uncontested, 1..7 = contesting player
+//   MomNodeWarped[k]    : 0 = clear, 1 = NODE_WARPED (yields 0 mana)
+// Per-player derived rollups (players 1..7) refreshed by MomRecalcMagicPerTurn:
+//   MomPlayerMeldedNodes[p], MomPlayerWarpedNodes[p], MomPlayerNodeBonus[p]
+// ---------------------------------------------------------------------------
+int_t MomNodeOwner[8];
+int_t MomNodeContested[8];
+int_t MomNodeWarped[8];
+int_t MomPlayerMeldedNodes[8];
+int_t MomPlayerWarpedNodes[8];
+int_t MomPlayerNodeBonus[8];
+
+// Casting Skill n*(n+1) curve (players 1..7):
+//   MomCastSkillLevel[p] : nominal skill level n (lazy-seeded to 1)
+//   MomCastSkillSP[p]    : skill points invested toward advancing n -> n+1
+//   MomCastSkillCur[p]   : current turn's remaining casting skill points
+int_t MomCastSkillLevel[8];
+int_t MomCastSkillSP[8];
+int_t MomCastSkillCur[8];
+
+// Power-Split ratio (players 1..7), lazy-seeded to 40 / 30 / 30:
+// Splits gross mana income into Mana pool, Research bank (CTP2 SLIC has no
+// AddResearch builtin; SetScience overwrites the empire tax rate, so research
+// share is banked in MomPowerResPool[]), and Casting Skill SP.
+int_t MomPowerPctMana[8];
+int_t MomPowerPctRes[8];
+int_t MomPowerPctSkill[8];
+int_t MomPowerManaGain[8];
+int_t MomPowerResGain[8];
+int_t MomPowerResPool[8];
+int_t MomPowerSkillGain[8];
+int_t MomLastGrossGen[8];
+int_t MomLastUpkeep[8];
+int_t MomLastItemUpkeep[8];
+
+// Plain {scalar} display vars (for future scen_str.txt UI wiring).
+int_t MomNodeMeldedDisp;
+int_t MomNodeWarpedDisp;
+int_t MomNodeBonusDisp;
+int_t MomPowerPctManaDisp;
+int_t MomPowerPctResDisp;
+int_t MomPowerPctSkillDisp;
+int_t MomPowerManaDisp;
+int_t MomPowerResDisp;
+int_t MomPowerResPoolDisp;
+int_t MomPowerSkillDisp;
+int_t MomCastSkillDisp;
+int_t MomCastSkillCurDisp;
+int_t MomCastSkillSPDisp;
+int_t MomCastSkillNextDisp;
+int_t MomItemUpkeepDisp;
+
+// Claim/meld node slot (0..7) for player (1..7). Depth-0 helper.
+// Returns: 0 = invalid or warped (must cleanse first), 1 = sole owner, 2 = contested.
+int_f MomMeldNode(int_t mn_idx, int_t mn_player)
+{
+    if (mn_idx < 0 || mn_idx > 7 || mn_player < 1 || mn_player > 7) {
+        return 0;
+    }
+    if (MomNodeWarped[mn_idx] != 0) {
+        return 0;
+    }
+    if (MomNodeOwner[mn_idx] == 0 || MomNodeOwner[mn_idx] == mn_player) {
+        MomNodeOwner[mn_idx] = mn_player;
+        MomNodeContested[mn_idx] = 0;
+        return 1;
+    }
+    MomNodeContested[mn_idx] = mn_player;
+    return 2;
+}
+
+// Warp node slot (0..7) via Chaos/Death Warp Node (NODE_WARPED: yields 0 mana).
+// Returns: 1 = warped, 0 = out of range.
+int_f MomWarpNode(int_t wn_idx)
+{
+    if (wn_idx < 0 || wn_idx > 7) {
+        return 0;
+    }
+    MomNodeWarped[wn_idx] = 1;
+    MomNodeContested[wn_idx] = 0;
+    return 1;
+}
+
+// Cleanse and re-meld a warped node slot (0..7) for player (1..7).
+// Returns: 1 = cleansed and claimed, 0 = invalid args.
+int_f MomCleanseNode(int_t cn_idx, int_t cn_player)
+{
+    if (cn_idx < 0 || cn_idx > 7 || cn_player < 1 || cn_player > 7) {
+        return 0;
+    }
+    MomNodeWarped[cn_idx] = 0;
+    MomNodeContested[cn_idx] = 0;
+    MomNodeOwner[cn_idx] = cn_player;
+    return 1;
+}
+
+// Dispel / Counter-Magic resistance percentage (classic MoM ratio).
+// Returns clamped 5..95 percentage: casterCost * 100 / (casterCost + targetCost).
+int_f MomComputeDispelChance(int_t casterCost, int_t targetCost)
+{
+    int_t cc;
+    int_t tc;
+    int_t denom;
+    int_t chance;
+
+    cc = casterCost;
+    tc = targetCost;
+    if (cc < 0) {
+        cc = 0;
+    }
+    if (tc < 0) {
+        tc = 0;
+    }
+    denom = cc + tc;
+    if (denom <= 0) {
+        return 50;
+    }
+    chance = (cc * 100) / denom;
+    if (chance < 5) {
+        chance = 5;
+    }
+    if (chance > 95) {
+        chance = 95;
+    }
+    return chance;
+}
+
 int_f MomRecalcMagicPerTurn(int_t mp_1)
 {
     int_t i;
@@ -14,6 +146,9 @@ int_f MomRecalcMagicPerTurn(int_t mp_1)
     int_t gen;
     int_t pct;
     int_t nodes;
+    int_t nodeBonus;
+    int_t meldedCount;
+    int_t warpedCount;
     int_t upkeep;
     int_t base;
     int_t idx;
@@ -23,13 +158,33 @@ int_f MomRecalcMagicPerTurn(int_t mp_1)
 
     gen = 10;
     nodes = 0;
+    nodeBonus = 0;
+    meldedCount = 0;
+    warpedCount = 0;
     upkeep = 0;
+
+    // Seed ReqEffectEvaluator rules on each recalculation (in-memory only; cleared on
+    // load by gameinit.cpp, so re-seeding avoids stale-flag loss after save/load).
+    ClearEffectRules();
+    AddEffectRule("MOM_CITY_MANA", 3, -1, BuildingDB(IMPROVE_UNIVERSITY), -1, -1);
+    AddEffectRule("MOM_CITY_MANA", 2, -1, -1, -1, 5);
+    AddEffectRule("MOM_CITY_MANA", 4, -1, -1, -1, 10);
+    AddEffectRule("MOM_CITY_MANA", 6, -1, -1, -1, 15);
+    AddEffectRule("MOM_PLAYER_MANA", 12, AdvanceDB(ADVANCE_LIFE_MASTER), -1, -1, -1);
+    AddEffectRule("MOM_PLAYER_MANA", 12, AdvanceDB(ADVANCE_NATURE_MASTER), -1, -1, -1);
+    AddEffectRule("MOM_PLAYER_MANA", 12, AdvanceDB(ADVANCE_SORCERY_MASTER), -1, -1, -1);
+    AddEffectRule("MOM_PLAYER_MANA", 12, AdvanceDB(ADVANCE_DEATH_MASTER), -1, -1, -1);
+    AddEffectRule("MOM_PLAYER_MANA", 12, AdvanceDB(ADVANCE_CHAOS_MASTER), -1, -1, -1);
+
+    gen = gen + GetEffectValue(player[0], "MOM_PLAYER_MANA");
+
     // NEVER player[mp_1]: player[N] indexes the event ARG array (size 1), so mp_1>=1
     // throws "Array index 1 out of bounds". The turn player is player[0].
     for (i = 0; i < player[0].cities; i = i + 1) {
         GetCityByIndex(player[0], i, tmpCity);
         if (CityIsValid(tmpCity)) {
             gen = gen + tmpCity.population * 2;
+            gen = gen + GetEffectValue(player[0], "MOM_CITY_MANA", tmpCity);
 
             // BUILDING TALLY (2026-08-01). The sphere's own thematic buildings
             // generate mana, so a tribe can INVEST in income rather than only
@@ -90,6 +245,31 @@ int_f MomRecalcMagicPerTurn(int_t mp_1)
         }
     }
     gen = gen + nodes * 5;   // MANA_NODE_BONUS = 5 per node, before school scaling
+
+    // Spirit-melded / contested / warped node slots (0..7).
+    // Intact uncontested node = +5, contested node = +2 each, NODE_WARPED = 0.
+    if (mp_1 >= 1 && mp_1 <= 7) {
+        for (i = 0; i < 8; i = i + 1) {
+            if (MomNodeOwner[i] == mp_1) {
+                if (MomNodeWarped[i] != 0) {
+                    warpedCount = warpedCount + 1;
+                } elseif (MomNodeContested[i] >= 1 && MomNodeContested[i] <= 7 && MomNodeContested[i] != mp_1) {
+                    meldedCount = meldedCount + 1;
+                    nodeBonus = nodeBonus + 2;
+                } else {
+                    meldedCount = meldedCount + 1;
+                    nodeBonus = nodeBonus + 5;
+                }
+            } elseif (MomNodeContested[i] == mp_1 && MomNodeWarped[i] == 0 && MomNodeOwner[i] >= 1 && MomNodeOwner[i] <= 7) {
+                nodeBonus = nodeBonus + 2;
+            }
+        }
+        MomPlayerMeldedNodes[mp_1] = meldedCount;
+        MomPlayerWarpedNodes[mp_1] = warpedCount;
+        MomPlayerNodeBonus[mp_1] = nodeBonus;
+        gen = gen + nodeBonus;
+    }
+
     pct = MomMagicSchoolPct[mp_1];
     if (pct == 0) {
         pct = 100;
@@ -155,6 +335,11 @@ int_f MomRecalcMagicPerTurn(int_t mp_1)
     // have printed net income under an "Income" label -- the books would not
     // have added up on screen and the upkeep line would have looked like it was
     // being charged twice.
+    if (mp_1 >= 1 && mp_1 <= 7) {
+        MomLastGrossGen[mp_1] = gen;
+        MomLastUpkeep[mp_1] = upkeep;
+    }
+
     if (IsHumanPlayer(mp_1)) {
         MomMagicGenDisp = gen;
         MomUpkeepDisp = upkeep;
@@ -184,6 +369,21 @@ HandleEvent(BeginTurn) 'MomMagicPoolTick' post {
     int_t insTotal;
     int_t insRoll;
     int_t insAcc;
+    int_t grossGen;
+    int_t curUpkeep;
+    int_t wandCount;
+    int_t scrollCount;
+    int_t potionCount;
+    int_t itemUpkeep;
+    int_t pctMana;
+    int_t pctRes;
+    int_t pctSkill;
+    int_t pctSum;
+    int_t resShare;
+    int_t skillShare;
+    int_t manaShare;
+    int_t skillStep;
+    int_t skillReq;
 
     p = player[0];
 
@@ -224,12 +424,79 @@ HandleEvent(BeginTurn) 'MomMagicPoolTick' post {
         }
 
         MomMagicPerTurn[p] = MomRecalcMagicPerTurn(p);
-        // Hero Power bonus: adds directly to mana income and HUD display
-        MomMagicPerTurn[p] = MomMagicPerTurn[p] + MomHeroPower[p];
+        // Hero Power bonus: adds directly to gross mana income and HUD display
+        grossGen = MomLastGrossGen[p] + MomHeroPower[p];
+        // Magic item upkeep: 1 mana/turn per Scroll, Wand, and Potion (capped
+        // at 12/turn by existing 5+5+2 creation caps). Computed at depth 1 here
+        // instead of inside MomRecalcMagicPerTurn to avoid a 2-level call chain.
+        wandCount = MomCountPlayerWands(p);
+        scrollCount = MomCountPlayerScrolls(p);
+        potionCount = MomCountPlayerPotions(p);
+        itemUpkeep = scrollCount + wandCount + potionCount;
+        MomLastItemUpkeep[p] = itemUpkeep;
+        curUpkeep = MomLastUpkeep[p] + itemUpkeep;
         if (IsHumanPlayer(p)) {
             MomMagicGenDisp = MomMagicGenDisp + MomHeroPower[p];
-            MomNetDisp = MomNetDisp + MomHeroPower[p];
+            MomItemUpkeepDisp = itemUpkeep;
+            MomUpkeepDisp = MomUpkeepDisp + itemUpkeep;
+            MomNetDisp = MomNetDisp + MomHeroPower[p] - itemUpkeep;
         }
+
+        // Power-Split ratio (lazy-seeded to 40 / 30 / 30 when all zero).
+        if (MomPowerPctMana[p] == 0 && MomPowerPctRes[p] == 0 && MomPowerPctSkill[p] == 0) {
+            MomPowerPctMana[p] = 40;
+            MomPowerPctRes[p] = 30;
+            MomPowerPctSkill[p] = 30;
+        }
+        pctMana = MomPowerPctMana[p];
+        pctRes = MomPowerPctRes[p];
+        pctSkill = MomPowerPctSkill[p];
+        if (pctMana < 0) { pctMana = 0; }
+        if (pctRes < 0) { pctRes = 0; }
+        if (pctSkill < 0) { pctSkill = 0; }
+        pctSum = pctMana + pctRes + pctSkill;
+        if (pctSum <= 0) {
+            pctMana = 40;
+            pctRes = 30;
+            pctSkill = 30;
+            pctSum = 100;
+        }
+        resShare = 0;
+        skillShare = 0;
+        if (grossGen > 0) {
+            resShare = (grossGen * pctRes) / pctSum;
+            skillShare = (grossGen * pctSkill) / pctSum;
+            manaShare = grossGen - resShare - skillShare;
+            if (manaShare < 0) {
+                manaShare = 0;
+            }
+        } else {
+            manaShare = grossGen;
+        }
+        MomPowerManaGain[p] = manaShare;
+        MomPowerResGain[p] = resShare;
+        MomPowerResPool[p] = MomPowerResPool[p] + resShare;
+        MomPowerSkillGain[p] = skillShare;
+
+        // Casting Skill n*(n+1) curve: advancing n -> n+1 costs n*(n+1) SP.
+        if (MomCastSkillLevel[p] < 1) {
+            MomCastSkillLevel[p] = 1;
+        }
+        MomCastSkillSP[p] = MomCastSkillSP[p] + skillShare;
+        for (skillStep = 0; skillStep < 20; skillStep = skillStep + 1) {
+            skillReq = MomCastSkillLevel[p] * (MomCastSkillLevel[p] + 1);
+            if (MomCastSkillSP[p] >= skillReq) {
+                MomCastSkillSP[p] = MomCastSkillSP[p] - skillReq;
+                MomCastSkillLevel[p] = MomCastSkillLevel[p] + 1;
+            } else {
+                skillStep = 20;
+            }
+        }
+        MomCastSkillCur[p] = MomCastSkillLevel[p];
+
+        // Post-split net mana enters MomMagicPerTurn[p] so AI sustainability
+        // matches the actual mana accrual flowing into MomMagicCur[p].
+        MomMagicPerTurn[p] = manaShare - curUpkeep;
         MomMagicCur[p] = MomMagicCur[p] + MomMagicPerTurn[p];
         if (MomMagicCur[p] > MomMagicMax[p]) {
             MomMagicCur[p] = MomMagicMax[p];
@@ -270,6 +537,8 @@ HandleEvent(BeginTurn) 'MomMagicPoolTick' post {
             //
             // Free slots hold rung 0 and so contribute zero weight -- the sum
             // needs no occupancy test.
+            // Heroes, Rings, and bound Artifacts are never disbanded on insolvency;
+            // only MomSummonRung[] slots are eligible for release below.
             insTotal = 0;
             for (insI = 0; insI < 32; insI = insI + 1) {
                 insTotal = insTotal + MomSummonRung[insBase + insI];
@@ -349,9 +618,31 @@ HandleEvent(BeginTurn) 'MomMagicPoolTick' post {
             MomSummonCostDisp = ((45 + 30 * MomSphereRung[p]) * MomSummonCivPct[p]) / 100;
             MomSpellRarityDisp = MomSpellHandRarity[p] + 1;
             MomRingCountDisp = UnitCount(p, UnitDB(UNIT_RING_MIGHT));
-            MomWandCountDisp = MomCountPlayerWands(p);
-            MomScrollCountDisp = MomCountPlayerScrolls(p);
-            MomPotionCountDisp = MomCountPlayerPotions(p);
+            MomWandCountDisp = wandCount;
+            MomScrollCountDisp = scrollCount;
+            MomPotionCountDisp = potionCount;
+            MomNodeMeldedDisp = MomPlayerMeldedNodes[p];
+            MomNodeWarpedDisp = MomPlayerWarpedNodes[p];
+            MomNodeBonusDisp = MomPlayerNodeBonus[p];
+            MomPowerPctManaDisp = MomPowerPctMana[p];
+            MomPowerPctResDisp = MomPowerPctRes[p];
+            MomPowerPctSkillDisp = MomPowerPctSkill[p];
+            MomPowerManaDisp = MomPowerManaGain[p];
+            MomPowerResDisp = MomPowerResGain[p];
+            MomPowerResPoolDisp = MomPowerResPool[p];
+            MomPowerSkillDisp = MomPowerSkillGain[p];
+            MomCastSkillDisp = MomCastSkillLevel[p];
+            MomCastSkillCurDisp = MomCastSkillCur[p];
+            MomCastSkillSPDisp = MomCastSkillSP[p];
+            MomCastSkillNextDisp = MomCastSkillLevel[p] * (MomCastSkillLevel[p] + 1);
+        }
+
+        // Sync SLIC magic state onto PlayerResourceState (Track A E3, dev aggregate).
+        SetPlayerMana(p, MomMagicCur[p]);
+        SetPlayerSkill(p, MomCastSkillLevel[p]);
+        SetPlayerSkillLeft(p, MomCastSkillCur[p]);
+        if (MomSphere[p] >= 1 && MomSphere[p] <= 5) {
+            SetPlayerBookRank(p, MomSphere[p] - 1, MomSphereRung[p]);
         }
 
         // Periodic popup every 10 rounds: REMOVED 2026-07-25, redundant and harmful.

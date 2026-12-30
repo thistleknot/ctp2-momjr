@@ -1,0 +1,822 @@
+// ===========================================================================
+// mom_dark_queen.slc -- Dark Queen endgame spell proxies, sphere-compatible
+//                       wizard diplomacy spell trading, and AI parity.
+//
+// Included at the end of scenario.slc so MomSphere[], MomMagicCur[],
+// MomMagicMax[], MomMagicBonusMax[], MomAbyssSealed, MomAbyssSealCaster,
+// MomAbyssSealTurn, MomCivHeroClaimed[], and MomIsHero() are already declared.
+//
+// Design constraints:
+//   - PURE ASCII ONLY (SLIC lexer is byte-oriented).
+//   - Plain int_t global arrays ONLY (no unit_t[] / city_t[] globals).
+//   - Alertboxes have <= 5 buttons with Button(ID_BUTTON_CLOSE) FIRST.
+//   - Unique local variable names per sibling button inside each alertbox.
+//   - Never short-circuit SLIC &&; always nest validity/alive guards.
+//   - Never call KillUnit() or Message() inside a loop.
+//   - Respect single-writer ownership: does NOT touch ModifyCityFood().
+// ===========================================================================
+
+int_t MomBanishedOwner[8];
+int_t MomBanishedX[8];
+int_t MomBanishedY[8];
+int_t MomPortalClosed;
+int_t MomTradeCooldown[8];
+int_t MomDarkQueenLastRound;
+
+// ---------------------------------------------------------------------------
+// Alertbox: Dark Queen Endgame Spell Proxy Hub (5 arms, CLOSE first).
+// Invoked by segment name 'MomDarkQueenMenu'.
+// ---------------------------------------------------------------------------
+alertbox 'MomDarkQueenMenu' {
+    Show();
+    VerticalButtons();
+    UniformButtonWidth();
+    Text(ID_MOM_DQ_MENU_TEXT);
+
+    Button(ID_BUTTON_CLOSE) {
+        Kill();
+    }
+
+    // Arm 2: Banishment (180 mana) -- exile an enemy civ's city (capital
+    // allowed when SwapTileRegionPlanes permits) to Abyss plane 1, or apply
+    // an Abyssal exile debuff when the tile is swap-protected.
+    Button(ID_MOM_DQ_BTN_BANISH) {
+        int_t bnP;
+        int_t bnEp;
+        int_t bnTarget;
+        int_t bnCityCnt;
+        int_t bnHasMulti;
+        int_t bnSwapped;
+        int_t bnDi;
+        int_t bnBlighted;
+        city_t bnCity;
+        location_t bnLoc;
+        location_t bnNbr;
+
+        bnP = g.player;
+        if (bnP < 1 || bnP > 7) {
+            Kill();
+        } elseif (MomMagicCur[bnP] < 180) {
+            Message(bnP, 'MomDQBanishNoMana');
+            Kill();
+        } else {
+            // Prefer an unbanished living enemy with > 1 city so plane swap
+            // succeeds; fall back to any unbanished living enemy with a city.
+            bnTarget = 0;
+            bnHasMulti = 0;
+            for (bnEp = 1; bnEp <= 7; bnEp = bnEp + 1) {
+                if (bnEp != bnP) {
+                    if (IsPlayerAlive(bnEp)) {
+                        if (MomBanishedOwner[bnEp] == 0) {
+                            bnCityCnt = PlayerCityCount(bnEp);
+                            if (bnCityCnt > 1) {
+                                if (bnHasMulti == 0) {
+                                    bnTarget = bnEp;
+                                    bnHasMulti = 1;
+                                }
+                            } elseif (bnCityCnt >= 1) {
+                                if (bnTarget == 0) {
+                                    bnTarget = bnEp;
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+
+            if (bnTarget == 0) {
+                Message(bnP, 'MomDQBanishNoTarget');
+                Kill();
+            } else {
+                if (GetCityByIndex(bnTarget, 0, bnCity)) {
+                    if (CityIsValid(bnCity)) {
+                        bnLoc = bnCity.location;
+                        MomMagicCur[bnP] = MomMagicCur[bnP] - 180;
+                        MomBanishedOwner[bnTarget] = 1;
+                        MomBanishedX[bnTarget] = bnLoc.x;
+                        MomBanishedY[bnTarget] = bnLoc.y;
+                        bnSwapped = SwapTileRegionPlanes(bnLoc.x, bnLoc.y, 0, 1, 1);
+                        if (bnSwapped == 1) {
+                            Message(bnP, 'MomDQBanishOk');
+                        } else {
+                            // Heavy Abyssal exile debuff for swap-protected city
+                            // (sole city, wonder-bearing capital, or 1-plane map).
+                            if (bnCity.population > 1) {
+                                AddPops(bnCity, -1);
+                            }
+                            bnBlighted = 0;
+                            for (bnDi = 0; bnDi < 8; bnDi = bnDi + 2) {
+                                if (GetNeighbor(bnLoc, bnDi, bnNbr)) {
+                                    if (!IsWater(bnNbr)) {
+                                        Terraform(bnNbr, 17);
+                                        bnBlighted = bnBlighted + 1;
+                                    }
+                                }
+                            }
+                            MomMagicCur[bnTarget] = MomMagicCur[bnTarget] - 40;
+                            if (MomMagicCur[bnTarget] < 0) {
+                                MomMagicCur[bnTarget] = 0;
+                            }
+                            Message(bnP, 'MomDQBanishFallback');
+                        }
+                        Kill();
+                    } else {
+                        Message(bnP, 'MomDQBanishNoTarget');
+                        Kill();
+                    }
+                } else {
+                    Message(bnP, 'MomDQBanishNoTarget');
+                    Kill();
+                }
+            }
+        }
+    }
+
+    // Arm 3: Spell of Return (160 mana) -- recall own banished city back from
+    // the Abyss. Death sphere (MomSphere[p] == 4) must also sacrifice one
+    // living unique hero (single KillUnit outside the scan loop).
+    Button(ID_MOM_DQ_BTN_RETURN) {
+        int_t rtP;
+        int_t rtSavedP;
+        int_t rtCnt;
+        int_t rtI;
+        int_t rtType;
+        int_t rtSacFound;
+        int_t rtSwapped;
+        unit_t rtU;
+        unit_t rtSacHero;
+        city_t rtCity;
+
+        rtP = g.player;
+        if (rtP < 1 || rtP > 7) {
+            Kill();
+        } elseif (MomBanishedOwner[rtP] != 1) {
+            Message(rtP, 'MomDQReturnNoCity');
+            Kill();
+        } elseif (MomMagicCur[rtP] < 160) {
+            Message(rtP, 'MomDQReturnNoMana');
+            Kill();
+        } elseif (MomSphere[rtP] == 4) {
+            rtSacFound = 0;
+            rtSavedP = player[0];
+            player[0] = rtP;
+            rtCnt = player[0].units;
+            for (rtI = 0; rtI < rtCnt; rtI = rtI + 1) {
+                if (rtSacFound == 0) {
+                    GetUnitByIndex(rtP, rtI, rtU);
+                    if (rtU.valid) {
+                        if (rtU.owner == rtP) {
+                            if (MomIsHero(rtU) == 1) {
+                                rtType = rtU.type;
+                                if (rtType != UnitDB(UNIT_VAMPIRE)
+                                    && rtType != UnitDB(UNIT_LICH)
+                                    && rtType != UnitDB(UNIT_DEATH_KNIGHT)) {
+                                    rtSacHero = rtU;
+                                    rtSacFound = 1;
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+            player[0] = rtSavedP;
+
+            if (rtSacFound == 0) {
+                Message(rtP, 'MomDQReturnNoHero');
+                Kill();
+            } else {
+                MomMagicCur[rtP] = MomMagicCur[rtP] - 160;
+                KillUnit(rtSacHero);
+                rtSwapped = SwapTileRegionPlanes(MomBanishedX[rtP], MomBanishedY[rtP], 1, 0, 1);
+                MomBanishedOwner[rtP] = 0;
+                MomBanishedX[rtP] = 0;
+                MomBanishedY[rtP] = 0;
+                if (rtSwapped == 0) {
+                    AddGold(rtP, 150);
+                    if (PlayerCityCount(rtP) > 0) {
+                        if (GetCityByIndex(rtP, 0, rtCity)) {
+                            if (CityIsValid(rtCity)) {
+                                AddPops(rtCity, 1);
+                            }
+                        }
+                    }
+                }
+                Message(rtP, 'MomDQReturnHeroSac');
+                Kill();
+            }
+        } else {
+            MomMagicCur[rtP] = MomMagicCur[rtP] - 160;
+            rtSwapped = SwapTileRegionPlanes(MomBanishedX[rtP], MomBanishedY[rtP], 1, 0, 1);
+            MomBanishedOwner[rtP] = 0;
+            MomBanishedX[rtP] = 0;
+            MomBanishedY[rtP] = 0;
+            if (rtSwapped == 0) {
+                AddGold(rtP, 150);
+                if (PlayerCityCount(rtP) > 0) {
+                    if (GetCityByIndex(rtP, 0, rtCity)) {
+                        if (CityIsValid(rtCity)) {
+                            AddPops(rtCity, 1);
+                        }
+                    }
+                }
+            }
+            Message(rtP, 'MomDQReturnOk');
+            Kill();
+        }
+    }
+
+    // Arm 4: Close Portal (350 mana, Age >= 5) -- Spell of Mastery proxy that
+    // seals the Abyss/Arcanus rift permanently and grants a realm-wide boon.
+    Button(ID_MOM_DQ_BTN_CLOSE_PORTAL) {
+        int_t cpP;
+
+        cpP = g.player;
+        if (cpP < 1 || cpP > 7) {
+            Kill();
+        } elseif (MomPortalClosed == 1) {
+            Message(cpP, 'MomDQCloseAlready');
+            Kill();
+        } elseif (GetPlayerAge(cpP) < 5) {
+            Message(cpP, 'MomDQCloseAge');
+            Kill();
+        } elseif (MomMagicCur[cpP] < 350) {
+            Message(cpP, 'MomDQCloseNoMana');
+            Kill();
+        } else {
+            MomMagicCur[cpP] = MomMagicCur[cpP] - 350;
+            MomPortalClosed = 1;
+            MomAbyssSealed = 1;
+            MomAbyssSealCaster = cpP;
+            MomAbyssSealTurn = 1;
+            MomMagicBonusMax[cpP] = MomMagicBonusMax[cpP] + 100;
+            AddGold(cpP, 500);
+            Message(cpP, 'MomDQCloseOk');
+            Kill();
+        }
+    }
+
+    // Arm 5: Trade Spell -- opens sphere-compatible wizard diplomacy menu.
+    Button(ID_MOM_DQ_BTN_TRADE) {
+        int_t trP;
+
+        trP = g.player;
+        Kill();
+        if (trP >= 1 && trP <= 7) {
+            Message(trP, 'MomSpellTradeMenu');
+        }
+    }
+}
+
+// ---------------------------------------------------------------------------
+// Alertbox: Sphere-Compatible Wizard Diplomacy Spell Trading (5 arms, CLOSE first).
+// Compatibility ring: Life(1)<->Nature(2)<->Sorcery(3)<->Chaos(5)<->Death(4).
+// Both sides must also hold >= 2 spheres (book rank > 0 OR sphere advance).
+// ---------------------------------------------------------------------------
+alertbox 'MomSpellTradeMenu' {
+    Show();
+    VerticalButtons();
+    UniformButtonWidth();
+    Text(ID_MOM_DQ_TRADE_MENU_TEXT);
+
+    Button(ID_BUTTON_CLOSE) {
+        Kill();
+    }
+
+    // Arm 2: Share Mana Tribute (40 mana -> partner +40 mana, player +120 gold,
+    // 5-turn cooldown).
+    Button(ID_MOM_DQ_BTN_TRADE_MANA) {
+        int_t tmP;
+        int_t tmMySph;
+        int_t tmMyCnt;
+        int_t tmTp;
+        int_t tmTpSph;
+        int_t tmTpCnt;
+        int_t tmCompat;
+        int_t tmPartner;
+
+        tmP = g.player;
+        if (tmP < 1 || tmP > 7) {
+            Kill();
+        } elseif (MomTradeCooldown[tmP] > 0) {
+            Message(tmP, 'MomDQTradeCooldown');
+            Kill();
+        } elseif (MomMagicCur[tmP] < 40) {
+            Message(tmP, 'MomDQTradeNoMana');
+            Kill();
+        } else {
+            tmMySph = MomSphere[tmP];
+            tmMyCnt = 0;
+            if (GetPlayerBookRank(tmP, 0) > 0 || HasAdvance(tmP, AdvanceDB(ADVANCE_LIFE_MAGIC))) { tmMyCnt = tmMyCnt + 1; }
+            if (GetPlayerBookRank(tmP, 1) > 0 || HasAdvance(tmP, AdvanceDB(ADVANCE_NATURE_MAGIC))) { tmMyCnt = tmMyCnt + 1; }
+            if (GetPlayerBookRank(tmP, 2) > 0 || HasAdvance(tmP, AdvanceDB(ADVANCE_SORCERY))) { tmMyCnt = tmMyCnt + 1; }
+            if (GetPlayerBookRank(tmP, 3) > 0 || HasAdvance(tmP, AdvanceDB(ADVANCE_DEATH_MAGIC))) { tmMyCnt = tmMyCnt + 1; }
+            if (GetPlayerBookRank(tmP, 4) > 0 || HasAdvance(tmP, AdvanceDB(ADVANCE_CHAOS_MAGIC))) { tmMyCnt = tmMyCnt + 1; }
+
+            tmPartner = 0;
+            if (tmMyCnt >= 2) {
+                for (tmTp = 1; tmTp <= 7; tmTp = tmTp + 1) {
+                    if (tmPartner == 0) {
+                        if (tmTp != tmP) {
+                            if (IsPlayerAlive(tmTp)) {
+                                tmTpSph = MomSphere[tmTp];
+                                tmCompat = 0;
+                                if ((tmMySph == 1 && tmTpSph == 2) || (tmMySph == 2 && tmTpSph == 1)
+                                    || (tmMySph == 2 && tmTpSph == 3) || (tmMySph == 3 && tmTpSph == 2)
+                                    || (tmMySph == 3 && tmTpSph == 5) || (tmMySph == 5 && tmTpSph == 3)
+                                    || (tmMySph == 5 && tmTpSph == 4) || (tmMySph == 4 && tmTpSph == 5)) {
+                                    tmCompat = 1;
+                                }
+                                if (tmCompat == 1) {
+                                    tmTpCnt = 0;
+                                    if (GetPlayerBookRank(tmTp, 0) > 0 || HasAdvance(tmTp, AdvanceDB(ADVANCE_LIFE_MAGIC))) { tmTpCnt = tmTpCnt + 1; }
+                                    if (GetPlayerBookRank(tmTp, 1) > 0 || HasAdvance(tmTp, AdvanceDB(ADVANCE_NATURE_MAGIC))) { tmTpCnt = tmTpCnt + 1; }
+                                    if (GetPlayerBookRank(tmTp, 2) > 0 || HasAdvance(tmTp, AdvanceDB(ADVANCE_SORCERY))) { tmTpCnt = tmTpCnt + 1; }
+                                    if (GetPlayerBookRank(tmTp, 3) > 0 || HasAdvance(tmTp, AdvanceDB(ADVANCE_DEATH_MAGIC))) { tmTpCnt = tmTpCnt + 1; }
+                                    if (GetPlayerBookRank(tmTp, 4) > 0 || HasAdvance(tmTp, AdvanceDB(ADVANCE_CHAOS_MAGIC))) { tmTpCnt = tmTpCnt + 1; }
+                                    if (tmTpCnt >= 2) {
+                                        tmPartner = tmTp;
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+
+            if (tmPartner == 0) {
+                Message(tmP, 'MomDQTradeNoPartner');
+                Kill();
+            } else {
+                MomMagicCur[tmP] = MomMagicCur[tmP] - 40;
+                MomMagicCur[tmPartner] = MomMagicCur[tmPartner] + 40;
+                if (MomMagicMax[tmPartner] > 0 && MomMagicCur[tmPartner] > MomMagicMax[tmPartner]) {
+                    MomMagicCur[tmPartner] = MomMagicMax[tmPartner];
+                }
+                AddGold(tmP, 120);
+                MomTradeCooldown[tmP] = 5;
+                Message(tmP, 'MomDQTradeManaOk');
+                Kill();
+            }
+        }
+    }
+
+    // Arm 3: Share Sphere Lore (60 mana -> partner +30 mana, player +10 max
+    // mana cap, +180 gold, +1 book rank in partner's sphere, 6-turn cooldown).
+    Button(ID_MOM_DQ_BTN_TRADE_LORE) {
+        int_t tlP;
+        int_t tlMySph;
+        int_t tlMyCnt;
+        int_t tlTp;
+        int_t tlTpSph;
+        int_t tlTpCnt;
+        int_t tlCompat;
+        int_t tlPartner;
+        int_t tlRealm;
+
+        tlP = g.player;
+        if (tlP < 1 || tlP > 7) {
+            Kill();
+        } elseif (MomTradeCooldown[tlP] > 0) {
+            Message(tlP, 'MomDQTradeCooldown');
+            Kill();
+        } elseif (MomMagicCur[tlP] < 60) {
+            Message(tlP, 'MomDQTradeNoMana');
+            Kill();
+        } else {
+            tlMySph = MomSphere[tlP];
+            tlMyCnt = 0;
+            if (GetPlayerBookRank(tlP, 0) > 0 || HasAdvance(tlP, AdvanceDB(ADVANCE_LIFE_MAGIC))) { tlMyCnt = tlMyCnt + 1; }
+            if (GetPlayerBookRank(tlP, 1) > 0 || HasAdvance(tlP, AdvanceDB(ADVANCE_NATURE_MAGIC))) { tlMyCnt = tlMyCnt + 1; }
+            if (GetPlayerBookRank(tlP, 2) > 0 || HasAdvance(tlP, AdvanceDB(ADVANCE_SORCERY))) { tlMyCnt = tlMyCnt + 1; }
+            if (GetPlayerBookRank(tlP, 3) > 0 || HasAdvance(tlP, AdvanceDB(ADVANCE_DEATH_MAGIC))) { tlMyCnt = tlMyCnt + 1; }
+            if (GetPlayerBookRank(tlP, 4) > 0 || HasAdvance(tlP, AdvanceDB(ADVANCE_CHAOS_MAGIC))) { tlMyCnt = tlMyCnt + 1; }
+
+            tlPartner = 0;
+            if (tlMyCnt >= 2) {
+                for (tlTp = 1; tlTp <= 7; tlTp = tlTp + 1) {
+                    if (tlPartner == 0) {
+                        if (tlTp != tlP) {
+                            if (IsPlayerAlive(tlTp)) {
+                                tlTpSph = MomSphere[tlTp];
+                                tlCompat = 0;
+                                if ((tlMySph == 1 && tlTpSph == 2) || (tlMySph == 2 && tlTpSph == 1)
+                                    || (tlMySph == 2 && tlTpSph == 3) || (tlMySph == 3 && tlTpSph == 2)
+                                    || (tlMySph == 3 && tlTpSph == 5) || (tlMySph == 5 && tlTpSph == 3)
+                                    || (tlMySph == 5 && tlTpSph == 4) || (tlMySph == 4 && tlTpSph == 5)) {
+                                    tlCompat = 1;
+                                }
+                                if (tlCompat == 1) {
+                                    tlTpCnt = 0;
+                                    if (GetPlayerBookRank(tlTp, 0) > 0 || HasAdvance(tlTp, AdvanceDB(ADVANCE_LIFE_MAGIC))) { tlTpCnt = tlTpCnt + 1; }
+                                    if (GetPlayerBookRank(tlTp, 1) > 0 || HasAdvance(tlTp, AdvanceDB(ADVANCE_NATURE_MAGIC))) { tlTpCnt = tlTpCnt + 1; }
+                                    if (GetPlayerBookRank(tlTp, 2) > 0 || HasAdvance(tlTp, AdvanceDB(ADVANCE_SORCERY))) { tlTpCnt = tlTpCnt + 1; }
+                                    if (GetPlayerBookRank(tlTp, 3) > 0 || HasAdvance(tlTp, AdvanceDB(ADVANCE_DEATH_MAGIC))) { tlTpCnt = tlTpCnt + 1; }
+                                    if (GetPlayerBookRank(tlTp, 4) > 0 || HasAdvance(tlTp, AdvanceDB(ADVANCE_CHAOS_MAGIC))) { tlTpCnt = tlTpCnt + 1; }
+                                    if (tlTpCnt >= 2) {
+                                        tlPartner = tlTp;
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+
+            if (tlPartner == 0) {
+                Message(tlP, 'MomDQTradeNoPartner');
+                Kill();
+            } else {
+                MomMagicCur[tlP] = MomMagicCur[tlP] - 60;
+                MomMagicCur[tlPartner] = MomMagicCur[tlPartner] + 30;
+                if (MomMagicMax[tlPartner] > 0 && MomMagicCur[tlPartner] > MomMagicMax[tlPartner]) {
+                    MomMagicCur[tlPartner] = MomMagicMax[tlPartner];
+                }
+                MomMagicBonusMax[tlP] = MomMagicBonusMax[tlP] + 10;
+                AddGold(tlP, 180);
+                tlRealm = MomSphere[tlPartner] - 1;
+                if (tlRealm >= 0 && tlRealm < 5) {
+                    SetPlayerBookRank(tlP, tlRealm, GetPlayerBookRank(tlP, tlRealm) + 1);
+                }
+                MomTradeCooldown[tlP] = 6;
+                Message(tlP, 'MomDQTradeLoreOk');
+                Kill();
+            }
+        }
+    }
+
+    // Arm 4: Arcane Convergence (80 mana -> both civs +15 max mana cap,
+    // partner +20 mana, player +250 gold, 8-turn cooldown).
+    Button(ID_MOM_DQ_BTN_TRADE_PACT) {
+        int_t tpP;
+        int_t tpMySph;
+        int_t tpMyCnt;
+        int_t tpCand;
+        int_t tpCandSph;
+        int_t tpCandCnt;
+        int_t tpCompat;
+        int_t tpPartner;
+
+        tpP = g.player;
+        if (tpP < 1 || tpP > 7) {
+            Kill();
+        } elseif (MomTradeCooldown[tpP] > 0) {
+            Message(tpP, 'MomDQTradeCooldown');
+            Kill();
+        } elseif (MomMagicCur[tpP] < 80) {
+            Message(tpP, 'MomDQTradeNoMana');
+            Kill();
+        } else {
+            tpMySph = MomSphere[tpP];
+            tpMyCnt = 0;
+            if (GetPlayerBookRank(tpP, 0) > 0 || HasAdvance(tpP, AdvanceDB(ADVANCE_LIFE_MAGIC))) { tpMyCnt = tpMyCnt + 1; }
+            if (GetPlayerBookRank(tpP, 1) > 0 || HasAdvance(tpP, AdvanceDB(ADVANCE_NATURE_MAGIC))) { tpMyCnt = tpMyCnt + 1; }
+            if (GetPlayerBookRank(tpP, 2) > 0 || HasAdvance(tpP, AdvanceDB(ADVANCE_SORCERY))) { tpMyCnt = tpMyCnt + 1; }
+            if (GetPlayerBookRank(tpP, 3) > 0 || HasAdvance(tpP, AdvanceDB(ADVANCE_DEATH_MAGIC))) { tpMyCnt = tpMyCnt + 1; }
+            if (GetPlayerBookRank(tpP, 4) > 0 || HasAdvance(tpP, AdvanceDB(ADVANCE_CHAOS_MAGIC))) { tpMyCnt = tpMyCnt + 1; }
+
+            tpPartner = 0;
+            if (tpMyCnt >= 2) {
+                for (tpCand = 1; tpCand <= 7; tpCand = tpCand + 1) {
+                    if (tpPartner == 0) {
+                        if (tpCand != tpP) {
+                            if (IsPlayerAlive(tpCand)) {
+                                tpCandSph = MomSphere[tpCand];
+                                tpCompat = 0;
+                                if ((tpMySph == 1 && tpCandSph == 2) || (tpMySph == 2 && tpCandSph == 1)
+                                    || (tpMySph == 2 && tpCandSph == 3) || (tpMySph == 3 && tpCandSph == 2)
+                                    || (tpMySph == 3 && tpCandSph == 5) || (tpMySph == 5 && tpCandSph == 3)
+                                    || (tpMySph == 5 && tpCandSph == 4) || (tpMySph == 4 && tpCandSph == 5)) {
+                                    tpCompat = 1;
+                                }
+                                if (tpCompat == 1) {
+                                    tpCandCnt = 0;
+                                    if (GetPlayerBookRank(tpCand, 0) > 0 || HasAdvance(tpCand, AdvanceDB(ADVANCE_LIFE_MAGIC))) { tpCandCnt = tpCandCnt + 1; }
+                                    if (GetPlayerBookRank(tpCand, 1) > 0 || HasAdvance(tpCand, AdvanceDB(ADVANCE_NATURE_MAGIC))) { tpCandCnt = tpCandCnt + 1; }
+                                    if (GetPlayerBookRank(tpCand, 2) > 0 || HasAdvance(tpCand, AdvanceDB(ADVANCE_SORCERY))) { tpCandCnt = tpCandCnt + 1; }
+                                    if (GetPlayerBookRank(tpCand, 3) > 0 || HasAdvance(tpCand, AdvanceDB(ADVANCE_DEATH_MAGIC))) { tpCandCnt = tpCandCnt + 1; }
+                                    if (GetPlayerBookRank(tpCand, 4) > 0 || HasAdvance(tpCand, AdvanceDB(ADVANCE_CHAOS_MAGIC))) { tpCandCnt = tpCandCnt + 1; }
+                                    if (tpCandCnt >= 2) {
+                                        tpPartner = tpCand;
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+
+            if (tpPartner == 0) {
+                Message(tpP, 'MomDQTradeNoPartner');
+                Kill();
+            } else {
+                MomMagicCur[tpP] = MomMagicCur[tpP] - 80;
+                MomMagicBonusMax[tpP] = MomMagicBonusMax[tpP] + 15;
+                MomMagicBonusMax[tpPartner] = MomMagicBonusMax[tpPartner] + 15;
+                MomMagicCur[tpPartner] = MomMagicCur[tpPartner] + 20;
+                if (MomMagicMax[tpPartner] > 0 && MomMagicCur[tpPartner] > MomMagicMax[tpPartner]) {
+                    MomMagicCur[tpPartner] = MomMagicMax[tpPartner];
+                }
+                AddGold(tpP, 250);
+                MomTradeCooldown[tpP] = 8;
+                Message(tpP, 'MomDQTradePactOk');
+                Kill();
+            }
+        }
+    }
+
+    // Arm 5: Return to Dark Queen menu.
+    Button(ID_MOM_DQ_BTN_TRADE_BACK) {
+        int_t tbP;
+
+        tbP = g.player;
+        Kill();
+        if (tbP >= 1 && tbP <= 7) {
+            Message(tbP, 'MomDarkQueenMenu');
+        }
+    }
+}
+
+// ---------------------------------------------------------------------------
+// AI Parity & Round Maintenance Handler.
+//   - Decrements MomTradeCooldown[1..7] once per round.
+//   - Keeps MomAbyssSealed == 1 permanently once MomPortalClosed == 1.
+//   - Lets AI civs (1..7, !IsHumanPlayer) invoke Spell of Return, Close
+//     Portal (Age >= 6, mana >= 400), or compatible spell trade under the
+//     exact same rules as humans (no Message() popups on AI paths).
+// ---------------------------------------------------------------------------
+HandleEvent(BeginTurn) 'MomDarkQueenAITick' post {
+    int_t curRound;
+    int_t cdIdx;
+    int_t p;
+    int_t savedP;
+    int_t uCnt;
+    int_t uIdx;
+    int_t uType;
+    int_t sacFound;
+    int_t swapped;
+    int_t mySph;
+    int_t myCnt;
+    int_t tp;
+    int_t tpSph;
+    int_t tpCnt;
+    int_t compat;
+    int_t partner;
+    int_t realm;
+    unit_t u;
+    unit_t sacHero;
+    city_t retCity;
+
+    curRound = GetCurrentRound();
+    if (curRound != MomDarkQueenLastRound) {
+        MomDarkQueenLastRound = curRound;
+        for (cdIdx = 1; cdIdx <= 7; cdIdx = cdIdx + 1) {
+            if (MomTradeCooldown[cdIdx] > 0) {
+                MomTradeCooldown[cdIdx] = MomTradeCooldown[cdIdx] - 1;
+            }
+        }
+    }
+
+    if (MomPortalClosed == 1) {
+        MomAbyssSealed = 1;
+    }
+
+    p = player[0];
+    if (p < 1 || p > 7) {
+        return CONTINUE;
+    }
+    if (IsHumanPlayer(p)) {
+        return CONTINUE;
+    }
+    if (!IsPlayerAlive(p)) {
+        return CONTINUE;
+    }
+
+    // AI Priority 1: Spell of Return if banished.
+    if (MomBanishedOwner[p] == 1 && MomMagicCur[p] >= 160) {
+        if (MomSphere[p] == 4) {
+            sacFound = 0;
+            savedP = player[0];
+            player[0] = p;
+            uCnt = player[0].units;
+            for (uIdx = 0; uIdx < uCnt; uIdx = uIdx + 1) {
+                if (sacFound == 0) {
+                    GetUnitByIndex(p, uIdx, u);
+                    if (u.valid) {
+                        if (u.owner == p) {
+                            if (MomIsHero(u) == 1) {
+                                uType = u.type;
+                                if (uType != UnitDB(UNIT_VAMPIRE)
+                                    && uType != UnitDB(UNIT_LICH)
+                                    && uType != UnitDB(UNIT_DEATH_KNIGHT)) {
+                                    sacHero = u;
+                                    sacFound = 1;
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+            player[0] = savedP;
+            if (sacFound == 0) {
+                return CONTINUE;
+            }
+            MomMagicCur[p] = MomMagicCur[p] - 160;
+            KillUnit(sacHero);
+        } else {
+            MomMagicCur[p] = MomMagicCur[p] - 160;
+        }
+        swapped = SwapTileRegionPlanes(MomBanishedX[p], MomBanishedY[p], 1, 0, 1);
+        MomBanishedOwner[p] = 0;
+        MomBanishedX[p] = 0;
+        MomBanishedY[p] = 0;
+        if (swapped == 0) {
+            AddGold(p, 150);
+            if (PlayerCityCount(p) > 0) {
+                if (GetCityByIndex(p, 0, retCity)) {
+                    if (CityIsValid(retCity)) {
+                        AddPops(retCity, 1);
+                    }
+                }
+            }
+        }
+        return CONTINUE;
+    }
+
+    // AI Priority 2: Close Portal if Age >= 6 and mana >= 400.
+    if (MomPortalClosed == 0 && GetPlayerAge(p) >= 6 && MomMagicCur[p] >= 400) {
+        MomMagicCur[p] = MomMagicCur[p] - 350;
+        MomPortalClosed = 1;
+        MomAbyssSealed = 1;
+        MomAbyssSealCaster = p;
+        MomAbyssSealTurn = 1;
+        MomMagicBonusMax[p] = MomMagicBonusMax[p] + 100;
+        AddGold(p, 500);
+        return CONTINUE;
+    }
+
+    // AI Priority 3: Compatible sphere spell trade when off cooldown.
+    if (MomTradeCooldown[p] <= 0 && MomMagicCur[p] >= 60) {
+        mySph = MomSphere[p];
+        myCnt = 0;
+        if (GetPlayerBookRank(p, 0) > 0 || HasAdvance(p, AdvanceDB(ADVANCE_LIFE_MAGIC))) { myCnt = myCnt + 1; }
+        if (GetPlayerBookRank(p, 1) > 0 || HasAdvance(p, AdvanceDB(ADVANCE_NATURE_MAGIC))) { myCnt = myCnt + 1; }
+        if (GetPlayerBookRank(p, 2) > 0 || HasAdvance(p, AdvanceDB(ADVANCE_SORCERY))) { myCnt = myCnt + 1; }
+        if (GetPlayerBookRank(p, 3) > 0 || HasAdvance(p, AdvanceDB(ADVANCE_DEATH_MAGIC))) { myCnt = myCnt + 1; }
+        if (GetPlayerBookRank(p, 4) > 0 || HasAdvance(p, AdvanceDB(ADVANCE_CHAOS_MAGIC))) { myCnt = myCnt + 1; }
+
+        partner = 0;
+        if (myCnt >= 2) {
+            for (tp = 1; tp <= 7; tp = tp + 1) {
+                if (partner == 0) {
+                    if (tp != p) {
+                        if (IsPlayerAlive(tp)) {
+                            tpSph = MomSphere[tp];
+                            compat = 0;
+                            if ((mySph == 1 && tpSph == 2) || (mySph == 2 && tpSph == 1)
+                                || (mySph == 2 && tpSph == 3) || (mySph == 3 && tpSph == 2)
+                                || (mySph == 3 && tpSph == 5) || (mySph == 5 && tpSph == 3)
+                                || (mySph == 5 && tpSph == 4) || (mySph == 4 && tpSph == 5)) {
+                                compat = 1;
+                            }
+                            if (compat == 1) {
+                                tpCnt = 0;
+                                if (GetPlayerBookRank(tp, 0) > 0 || HasAdvance(tp, AdvanceDB(ADVANCE_LIFE_MAGIC))) { tpCnt = tpCnt + 1; }
+                                if (GetPlayerBookRank(tp, 1) > 0 || HasAdvance(tp, AdvanceDB(ADVANCE_NATURE_MAGIC))) { tpCnt = tpCnt + 1; }
+                                if (GetPlayerBookRank(tp, 2) > 0 || HasAdvance(tp, AdvanceDB(ADVANCE_SORCERY))) { tpCnt = tpCnt + 1; }
+                                if (GetPlayerBookRank(tp, 3) > 0 || HasAdvance(tp, AdvanceDB(ADVANCE_DEATH_MAGIC))) { tpCnt = tpCnt + 1; }
+                                if (GetPlayerBookRank(tp, 4) > 0 || HasAdvance(tp, AdvanceDB(ADVANCE_CHAOS_MAGIC))) { tpCnt = tpCnt + 1; }
+                                if (tpCnt >= 2) {
+                                    partner = tp;
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        if (partner != 0) {
+            if (MomMagicCur[p] >= 120) {
+                MomMagicCur[p] = MomMagicCur[p] - 60;
+                MomMagicCur[partner] = MomMagicCur[partner] + 30;
+                if (MomMagicMax[partner] > 0 && MomMagicCur[partner] > MomMagicMax[partner]) {
+                    MomMagicCur[partner] = MomMagicMax[partner];
+                }
+                MomMagicBonusMax[p] = MomMagicBonusMax[p] + 10;
+                AddGold(p, 180);
+                realm = MomSphere[partner] - 1;
+                if (realm >= 0 && realm < 5) {
+                    SetPlayerBookRank(p, realm, GetPlayerBookRank(p, realm) + 1);
+                }
+                MomTradeCooldown[p] = 6;
+            } else {
+                MomMagicCur[p] = MomMagicCur[p] - 40;
+                MomMagicCur[partner] = MomMagicCur[partner] + 40;
+                if (MomMagicMax[partner] > 0 && MomMagicCur[partner] > MomMagicMax[partner]) {
+                    MomMagicCur[partner] = MomMagicMax[partner];
+                }
+                AddGold(p, 120);
+                MomTradeCooldown[p] = 5;
+            }
+        }
+    }
+    return CONTINUE;
+}
+
+// ---------------------------------------------------------------------------
+// Outcome Messageboxes (CLOSE button only).
+// ---------------------------------------------------------------------------
+messagebox 'MomDQBanishOk' {
+    Text(ID_MOM_DQ_BANISH_OK);
+    Button(ID_BUTTON_CLOSE) { Kill(); }
+}
+
+messagebox 'MomDQBanishFallback' {
+    Text(ID_MOM_DQ_BANISH_FALLBACK);
+    Button(ID_BUTTON_CLOSE) { Kill(); }
+}
+
+messagebox 'MomDQBanishNoMana' {
+    Text(ID_MOM_DQ_BANISH_NO_MANA);
+    Button(ID_BUTTON_CLOSE) { Kill(); }
+}
+
+messagebox 'MomDQBanishNoTarget' {
+    Text(ID_MOM_DQ_BANISH_NO_TARGET);
+    Button(ID_BUTTON_CLOSE) { Kill(); }
+}
+
+messagebox 'MomDQReturnOk' {
+    Text(ID_MOM_DQ_RETURN_OK);
+    Button(ID_BUTTON_CLOSE) { Kill(); }
+}
+
+messagebox 'MomDQReturnHeroSac' {
+    Text(ID_MOM_DQ_RETURN_HERO_SAC);
+    Button(ID_BUTTON_CLOSE) { Kill(); }
+}
+
+messagebox 'MomDQReturnNoCity' {
+    Text(ID_MOM_DQ_RETURN_NO_CITY);
+    Button(ID_BUTTON_CLOSE) { Kill(); }
+}
+
+messagebox 'MomDQReturnNoMana' {
+    Text(ID_MOM_DQ_RETURN_NO_MANA);
+    Button(ID_BUTTON_CLOSE) { Kill(); }
+}
+
+messagebox 'MomDQReturnNoHero' {
+    Text(ID_MOM_DQ_RETURN_NO_HERO);
+    Button(ID_BUTTON_CLOSE) { Kill(); }
+}
+
+messagebox 'MomDQCloseOk' {
+    Text(ID_MOM_DQ_CLOSE_OK);
+    Button(ID_BUTTON_CLOSE) { Kill(); }
+}
+
+messagebox 'MomDQCloseAlready' {
+    Text(ID_MOM_DQ_CLOSE_ALREADY);
+    Button(ID_BUTTON_CLOSE) { Kill(); }
+}
+
+messagebox 'MomDQCloseAge' {
+    Text(ID_MOM_DQ_CLOSE_AGE);
+    Button(ID_BUTTON_CLOSE) { Kill(); }
+}
+
+messagebox 'MomDQCloseNoMana' {
+    Text(ID_MOM_DQ_CLOSE_NO_MANA);
+    Button(ID_BUTTON_CLOSE) { Kill(); }
+}
+
+messagebox 'MomDQTradeCooldown' {
+    Text(ID_MOM_DQ_TRADE_COOLDOWN);
+    Button(ID_BUTTON_CLOSE) { Kill(); }
+}
+
+messagebox 'MomDQTradeNoPartner' {
+    Text(ID_MOM_DQ_TRADE_NO_PARTNER);
+    Button(ID_BUTTON_CLOSE) { Kill(); }
+}
+
+messagebox 'MomDQTradeNoMana' {
+    Text(ID_MOM_DQ_TRADE_NO_MANA);
+    Button(ID_BUTTON_CLOSE) { Kill(); }
+}
+
+messagebox 'MomDQTradeManaOk' {
+    Text(ID_MOM_DQ_TRADE_MANA_OK);
+    Button(ID_BUTTON_CLOSE) { Kill(); }
+}
+
+messagebox 'MomDQTradeLoreOk' {
+    Text(ID_MOM_DQ_TRADE_LORE_OK);
+    Button(ID_BUTTON_CLOSE) { Kill(); }
+}
+
+messagebox 'MomDQTradePactOk' {
+    Text(ID_MOM_DQ_TRADE_PACT_OK);
+    Button(ID_BUTTON_CLOSE) { Kill(); }
+}

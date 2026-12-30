@@ -14046,6 +14046,13 @@ Potions (10 Mana, global cap 5 per player, 1-turn stack buffs):
 - Blue Healing (+15 HP), Yellow Acid (15 dmg / -2 Def), Red Strength (+2 Atk), Orange Speed (+1 Move), Silver Iron Skin (+2 Def), and Violet Mana Surge (+30 Mana).
 - Expedition Torches and Greek Fire require Pitch (from Wetlands or a Swamp city).
 
+Crafting & Relic Recipes (Building x Good-Class x Output):
+- Generic contract: cities combine prerequisite buildings (<L:DATABASE_BUILDINGS,IMPROVE_UNIVERSITY>University<e>, Forge, Armory, Wizard Tower) with resource classes (Arcane Stone, Ore, Herb / Reagent, Catalyst) collected locally -- or imported via trade route once CityHasGood PR #554 lands -- to craft Magic Items (Scrolls, Wands, Potions), Salient Hero Artifacts, and Age-Ending Rings (note: the five unique Highlander Rings are forged exclusively by Sphere Wonders rather than built in cities).
+- Illustrative starter bindings (not an exhaustive list): Mana Stones (+6 Mana/turn, Wand bonus); Copper, Tin-Bronze, and Dwarven Iron (rare Ore weapon and armor tiers); Wizard's Leaf and Herbs (Potion and Wand reagents).
+- Artifact Axes (Slot x Tier x Polarity): Slot (Weapon, Armor, Shield, Staff) x Tier (I Proficient 3-5, II Experienced 5-8, III Master 8-13) x Polarity (Upright 100%, Unbound 50%, Corrupted 0% along Life-Nature-Sorcery-Chaos-Death).
+- Magic Item Upkeep: 1 Mana/turn per Scroll, Wand, or Potion.
+- Spellbook Categories: Summon, Divination, Attack, Protection.
+
 Highlander Rings cannot be crafted in cities; see <L:DATABASE_CONCEPTS,CONCEPT_HIGHLANDER_RINGS>Highlander Rings<e>.
 [END]
 

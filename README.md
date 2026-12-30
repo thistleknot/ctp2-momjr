@@ -1,6 +1,6 @@
 # Masters of Magic Junior (`MoMJR`) — Call to Power 2 Total Conversion
 
-**Masters of Magic Junior (`MoMJR`) `v9.2.0`** is an unofficial fan-made fantasy total conversion for *Call to Power 2: Apolyton Edition*, inspired by classic *Master of Magic*. Found cities across two linked worlds (**Arcanus** and the **Abyss / Hades**), pick one of five wizard spheres, research magic, and summon creatures and heroes. Balance Mana income against summon upkeep as Ages darken into Eternal Night, and gather all five Wonder-forged Highlander Rings (or slay the Dark Queen and seal the Abyssal Portal) to win — there is no solo *Spell of Mastery* victory.
+**Masters of Magic Junior (`MoMJR`) `v10.0.0`** is an unofficial fan-made fantasy total conversion for *Call to Power 2: Apolyton Edition*, inspired by classic *Master of Magic*. Found cities across two linked worlds (**Arcanus** and the **Abyss / Hades**), pick one of five wizard spheres, research magic, and summon creatures and heroes. Balance Mana income against summon and magic-item upkeep as Ages darken into the Long Eclipse, forge Hero-bound Artifacts from a 20-card HeroQuest-style deck, and gather all five Wonder-forged Highlander Rings (or slay the Dark Queen and seal the Abyssal Portal) to win — there is no solo *Spell of Mastery* victory.
 
 [Quickstart](QUICKSTART.md) · [Installation](#installation) · [Key Features](#key-features) · [Cut Scenes & Fate Roadmap](docs/cut_scenes.md) · [Art & Spritesheets](#art--spritesheets) · [Changelog](CHANGELOG.md)
 
@@ -14,7 +14,7 @@
 1. **Base game:** Install an owned copy of *Call to Power 2* (original retail/digital edition).
 2. **Community patch:** Install *Call to Power 2: Apolyton Edition* ([civctp2/civctp2](https://github.com/civctp2/civctp2)) over the base game.
 3. **Custom engine *(pending)*:** Back up `ctp2_program/ctp/ctp2.exe`, then replace it with the MoM-compatible engine binary once publicly released.
-4. **Scenario pack:** Download **`mom.zip`** from the [**`v9.2.0` GitHub Release**](https://github.com/thistleknot/ctp2-momjr/releases/tag/v9.2.0) and extract it into your CTP2 `Scenarios/` directory so `Scenarios/mom/packlist.txt` and `Scenarios/mom/scen0000/scenario.txt` exist.
+4. **Scenario pack:** Download **`mom.zip`** from the [**`v10.0.0` GitHub Release**](https://github.com/thistleknot/ctp2-momjr/releases/tag/v10.0.0) and extract it into your CTP2 `Scenarios/` directory so `Scenarios/mom/packlist.txt` and `Scenarios/mom/scen0000/scenario.txt` exist.
 5. **Launch:** Run `ctp2.exe` → **New Game** → **Scenario** → **The Masters of Magic Mod** → **Masters of Magic for CTP2**. Pick a wizard sphere, found your first city, and press **`j`** to confirm **MAGIC STATUS** opens.
 
 **Uninstall:** Restore your backed-up `ctp2.exe` into `ctp2_program/ctp/` and delete `Scenarios/mom/`.
@@ -25,9 +25,9 @@
 
 | Build | Tarot Fate Deck | Cut Scenes | Notes |
 |---|---|---|---|
+| [**`v10.0.0` release zip**](https://github.com/thistleknot/ctp2-momjr/releases/tag/v10.0.0) | **78-card deck** (`MomTarotOrder[78]` + `MomOmenPool[78]` DM rule) | **`5/5` Ring AVIs** (`Life`, `Nature`, `Sorcery`, `Chaos`, `Death`) + `MOM_RUNE_OF_RULERSHIP.avi` | Unified `'j'` `MagicMenu`, Wave 2 Artifacts (`20` HeroQuest cards), `1+2+3=6` Hero feats, `138/138` reachable spells, Dark Queen endgame & trading, Vampire Court, `Control Lycanthrope`, **`176/176` icons** (+`Muse`, `Cyclops`, `Mermaid Sirena`), `60/60` `WATER_BEACH`. |
 | [**`v9.2.0` release zip**](https://github.com/thistleknot/ctp2-momjr/releases/tag/v9.2.0) | **78-card deck** (`MomTarotOrder[78]` + `MomOmenPool[78]` DM rule) | `MOM_RUNE_OF_RULERSHIP.avi` Wonder proof | Full 3D animated unit kit (88/88 non-city non-item units), 173/173 RGB555 icons, Hero Trial-by-Fire, GL overhaul. |
 | [**`v9.1.0` release zip**](https://github.com/thistleknot/ctp2-momjr/releases/tag/v9.1.0) | 10 Major Arcana | `MOM_RUNE_OF_RULERSHIP.avi` Wonder proof | Previous tagged release ([Changelog](CHANGELOG.md)). |
-| **Planned `v9.3`–`v10` ([`docs/cut_scenes.md`](docs/cut_scenes.md))** | 3-tier Resonance Spectrum + LWB spreads | 7 Age stills + Age video clips (pending engine `PlayMovie`) | Design spec only — not yet implemented in SLIC. |
 
 ---
 
@@ -55,8 +55,8 @@
 - **5 Highlander Artifact Rings:** Forge five unique sphere Rings via iconic sphere Wonders (**Celestial Beacon**, **Gaia's Shrine**, **Mystic X's Tower**, **Wall of Bone**, **Forge of Chaos**) and capture rival Rings in battle. Collect all five to trigger the **Dark Queen Shatter** endgame victory.
 - **Ravenloft Mist Swaps & Creeping Blight:** Cities ceded to the Dark Queen swap planes with their surroundings (`3×3`, or `5×5` at population `5+`), seeding initial blight (`TERRAIN_DEAD`) that spreads each Age until the Abyssal Portal is sealed.
 - **Desert Rewards & Abyss Resources:** **Sand Dunes** and **Desert Hills** hide **Mana Stones**, **4 Desert Relic Shrines**, **Buried Lamps**, and desert **Genies** (*Djinn* and *Efreet*). The Abyss seeds extra **Mana Stones**, **Mithril**, and **Adamantium**.
-- **Full Fantasy Cast & Art Overhaul:** **`44` named Heroes & Wizards** (`35` summonable Heroes + `9` Sphere Wizards), **`173` visible unit and item icons**, `37` custom event artworks, unique biome tilesets, and custom-generated fantasy art across shipped icons and tilesets. *(Known placeholder: Shades currently use a temporary defringed HoMM2 Ghost icon.)*
-- **Cut Scenes & Data-Only Wonder Movie Proof:** [`MOM_RUNE_OF_RULERSHIP.avi`](scen0000/default/videos/MOM_RUNE_OF_RULERSHIP.avi) (*Rune of Rulership*) is already wired via `uniticon.txt:438` as the data-only Wonder movie proof. See [`docs/cut_scenes.md`](docs/cut_scenes.md) for the phased Inter-Age cut scene specification (7 illuminated stills first, plus video clips pending a generic engine `PlayMovie` call).
+- **Full Fantasy Cast & Art Overhaul (`v10.0.0`):** **`44` named Heroes & Wizards** (`35` summonable Heroes with unique `GU200–GU230` 3D sprites + `9` Sphere Wizards), **new Greek-mythic trio (`Muse`, `Cyclops`, `Mermaid Sirena`, `GU231–GU233`)**, **`176` visible unit and item icons**, **`20` HeroQuest sphere-tinted Artifact cards**, **`5/5` Ring cut scenes** (`MOM_RING_LIFE/NATURE/SORCERY/CHAOS/DEATH.avi`), `60/60` `WATER_BEACH` tiles baked into `gtset565.til`, and unique biome tilesets across Arcanus & Abyss.
+- **Wave 2 Artifacts, `1+2+3=6` Heroes & Unified `'j'` Menu:** `MomArtifactsView` (Sphere Polarity `100/50/0%`, Purify/Corrupt `21/34/55m`, Binomial copula dice, `Trigger × Rider × Cap` combat resolver, Heirloom Vault, 4-lane Hero Class-Lane rules), per-hero Fibonacci/Phi (`3-5 / 5-8 / 8-13`) milestones, `MomDarkQueenMenu` (Banishment, Spell of Return, Close Portal, sphere-compatible spell trading), `MomMagicPoolTick` (`1 mana/t` item upkeep, `40/30/30` Power-Split, `n*(n+1)` Casting Skill), Age 2 Volcanic Caldera ring + Long Eclipse `+6m/t` surge, Vampire Court anti-heroes (`Selene`, `Lilith`, `Vespera`, `Carmilla`, `Valentina`), `Control Lycanthrope`, and roaming Pact Obelisk.
 - **Rules & Opening Walkthrough:** See the **[Quickstart & Player's Guide](QUICKSTART.md)** for win/loss conditions, the Age/Night/Fate table, **Transylvanian Pact** rules, **Agora / Bank Runs** (clamped to never exceed treasury), and summon-only creatures.
 
 <details>
@@ -77,7 +77,7 @@ Every icon and tileset shown to players is compiled from `Scenarios/mom/scen0000
 
 | Part | Shown to players | Mod's own art | Stock game art | Missing | Hidden (not drawn) |
 |---|---:|---:|---:|---:|---:|
-| Units | 173 | 173 | 0 | 0 | 2 |
+| Units | 176 | 176 | 0 | 0 | 2 |
 | Advances | 85 | 85 | 0 | 0 | 60 |
 | Buildings | 21 | 21 | 0 | 0 | 0 |
 | Wonders | 23 | 23 | 0 | 0 | 0 |
@@ -90,7 +90,7 @@ Every icon and tileset shown to players is compiled from `Scenarios/mom/scen0000
 *Note: `ICON_UNIT_SHADE.tga` currently uses a temporary defringed HoMM2 Ghost placeholder icon.*
 
 ### Units
-![All 173 unit icons](docs/img/sheets/units.png)
+![All 176 unit icons](docs/img/sheets/units.png)
 
 ### Advances
 ![All 85 advance icons](docs/img/sheets/advances.png)

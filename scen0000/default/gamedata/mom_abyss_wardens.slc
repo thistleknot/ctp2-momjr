@@ -34,7 +34,12 @@ HandleEvent(BeginTurn) 'MomAbyssWardenTick' post {
     unit_t u;
     location_t siteLoc;
     location_t portalLoc;
+    location_t calLoc;
     location_t uLoc;
+    int_t calDir;
+    int_t calCnt;
+    int_t calI;
+    int_t calHP;
 
     if (MomAbyssStage < 2 || MomAbyssPortalInit == 0 || MomAbyssWon == 1) {
         return CONTINUE;
@@ -49,6 +54,30 @@ HandleEvent(BeginTurn) 'MomAbyssWardenTick' post {
     w = GetMapWidth();
     h = GetMapHeight();
     MakeLocation(portalLoc, MomAbyssPortalX, MomAbyssPortalY);
+
+    // Active-Volcano Attrition Ring: while the portal stands unsealed, non-barbarian
+    // units lingering directly adjacent to the caldera roll 30% chance of 4 HP burn
+    // (clamped to leave >= 1 HP so lethal-save items stay respected).
+    if (MomAbyssSealed == 0) {
+        for (calDir = 0; calDir < 8; calDir = calDir + 1) {
+            if (GetNeighbor(portalLoc, calDir, calLoc)) {
+                calCnt = GetUnitsAtLocation(calLoc);
+                for (calI = 0; calI < calCnt; calI = calI + 1) {
+                    GetUnitFromCell(calLoc, calI, u);
+                    if (u.valid && u.owner >= 1 && u.owner <= 7) {
+                        if (Random(10) < 3) {
+                            calHP = GetUnitHP(u);
+                            if (calHP > 5) {
+                                DamageUnit(u, 4);
+                            } elseif (calHP > 1) {
+                                DamageUnit(u, calHP - 1);
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
 
     // Stacking Age 3..7 Abyssal Escalation (NO forced despawn between ages; threats persist,
     // stack, and roll independent Lord self-will in mom_death_pact.slc).

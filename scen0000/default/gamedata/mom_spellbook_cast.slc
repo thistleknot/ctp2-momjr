@@ -374,12 +374,14 @@ int_f MomCastSpell(int_t p, int_t spellId)
         Message(p, 'MomSpellCast');
     } elseif (spellId == 7) {
         // Heavenly Light (city_enchant) - cost 15
-        MomMagicCur[p] = MomMagicCur[p] - 15;
         GetCityByIndex(p, 0, tmpCity);
-        if (!CityHasBuilding(tmpCity, "IMPROVE_TEMPLE")) {
+        if (CityIsValid(tmpCity) && !CityHasBuilding(tmpCity, "IMPROVE_TEMPLE")) {
+            MomMagicCur[p] = MomMagicCur[p] - 15;
             CreateBuilding(tmpCity, BuildingDB(IMPROVE_TEMPLE));
+            Message(p, 'MomSpellCast');
+        } else {
+            Message(p, 'MomSpellUnavailable');
         }
-        Message(p, 'MomSpellCast');
     } elseif (spellId == 8) {
         // Planar Seal (global_enchant) - cost 50
         if (MomPlanarSealActive[p] == 1) {
@@ -431,7 +433,27 @@ int_f MomCastSpell(int_t p, int_t spellId)
         }
     } elseif (spellId == 10) {
         // Plane Shift (instant_damage) - cost 12
-        Message(p, 'MomSpellUnavailable');
+        if (MomMagicCur[p] < 12) {
+            Message(p, 'MomNotEnoughMana');
+        } else {
+            boundFound = 0;
+            for (uIdx = 0; uIdx < numUnits; uIdx = uIdx + 1) {
+                GetUnitByIndex(p, uIdx, scanUnit);
+                if (boundFound == 0) {
+                    if (scanUnit.valid && IsUnitSelected(scanUnit)) {
+                        killUnit = scanUnit;
+                        boundFound = 1;
+                    }
+                }
+            }
+            MomMagicCur[p] = MomMagicCur[p] - 12;
+            if (boundFound == 1) {
+                tgtLoc = killUnit.location;
+                SwapTileRegionPlanes(tgtLoc.x, tgtLoc.y, 0, 1, 1);
+                ModifyUnitStat(killUnit, 3, 200);
+            }
+            Message(p, 'MomSpellCast');
+        }
     } elseif (spellId == 11) {
         // Resurrection (instant_damage) - cost 25
         GetCityByIndex(p, 0, tmpCity);
@@ -490,12 +512,14 @@ int_f MomCastSpell(int_t p, int_t spellId)
         }
     } elseif (spellId == 14) {
         // Altar of Battle (city_enchant) - cost 45
-        MomMagicCur[p] = MomMagicCur[p] - 45;
         GetCityByIndex(p, 0, tmpCity);
-        if (!CityHasBuilding(tmpCity, "IMPROVE_COLOSSEUM")) {
+        if (CityIsValid(tmpCity) && !CityHasBuilding(tmpCity, "IMPROVE_COLOSSEUM")) {
+            MomMagicCur[p] = MomMagicCur[p] - 45;
             CreateBuilding(tmpCity, BuildingDB(IMPROVE_COLOSSEUM));
+            Message(p, 'MomSpellCast');
+        } else {
+            Message(p, 'MomSpellUnavailable');
         }
-        Message(p, 'MomSpellCast');
     } elseif (spellId == 15) {
         // Angel (summon) - cost 82
         if (MomMagicCur[p] >= 82 && player[0].cities > 0) {
@@ -629,12 +653,14 @@ int_f MomCastSpell(int_t p, int_t spellId)
         }
     } elseif (spellId == 21) {
         // Stream of Life (city_enchant) - cost 45
-        MomMagicCur[p] = MomMagicCur[p] - 45;
         GetCityByIndex(p, 0, tmpCity);
-        if (!CityHasBuilding(tmpCity, "IMPROVE_AQUEDUCT")) {
+        if (CityIsValid(tmpCity) && !CityHasBuilding(tmpCity, "IMPROVE_AQUEDUCT")) {
+            MomMagicCur[p] = MomMagicCur[p] - 45;
             CreateBuilding(tmpCity, BuildingDB(IMPROVE_AQUEDUCT));
+            Message(p, 'MomSpellCast');
+        } else {
+            Message(p, 'MomSpellUnavailable');
         }
-        Message(p, 'MomSpellCast');
     } elseif (spellId == 22) {
         // Arch Angel (summon) - cost 180
         if (MomMagicCur[p] >= 180 && player[0].cities > 0) {
@@ -650,12 +676,14 @@ int_f MomCastSpell(int_t p, int_t spellId)
         }
     } elseif (spellId == 23) {
         // Astral Gate (city_enchant) - cost 70
-        MomMagicCur[p] = MomMagicCur[p] - 70;
         GetCityByIndex(p, 0, tmpCity);
-        if (!CityHasBuilding(tmpCity, "IMPROVE_HARBOR")) {
+        if (CityIsValid(tmpCity) && !CityHasBuilding(tmpCity, "IMPROVE_HARBOR")) {
+            MomMagicCur[p] = MomMagicCur[p] - 70;
             CreateBuilding(tmpCity, BuildingDB(IMPROVE_HARBOR));
+            Message(p, 'MomSpellCast');
+        } else {
+            Message(p, 'MomSpellUnavailable');
         }
-        Message(p, 'MomSpellCast');
     } elseif (spellId == 24) {
         // Charm of Life (global_enchant) - cost 180
         if (MomCharmLifeActive[p] == 1) {
@@ -694,9 +722,16 @@ int_f MomCastSpell(int_t p, int_t spellId)
         if (MomEnchantStack[26] < 3) {
             MomEnchantStack[26] = MomEnchantStack[26] + 1;
         }
-        for (ki = 0; ki < MomEnchantStack[26]; ki = ki + 1) {
-            CreateUnit(p, UnitDB(UNIT_PALADINS), tmpCity.location, 0);
+        // Realm-wide Crusade blessing across all own living units
+        for (uIdx = 0; uIdx < numUnits; uIdx = uIdx + 1) {
+            GetUnitByIndex(p, uIdx, scanUnit);
+            if (scanUnit.valid && scanUnit.owner == p) {
+                ModifyUnitStat(scanUnit, 0, 2);
+                ModifyUnitStat(scanUnit, 1, 2);
+                ModifyUnitStat(scanUnit, 2, 3);
+            }
         }
+        CreateUnit(p, UnitDB(UNIT_PALADINS), tmpCity.location, 0);
         Message(p, 'MomSpellCast');
         } else {
             Message(p, 'MomSpellUnavailable');
@@ -746,7 +781,19 @@ int_f MomCastSpell(int_t p, int_t spellId)
         Message(p, 'MomSpellCast');
     } elseif (spellId == 31) {
         // Earth Lore (instant_damage) - cost 10
-        Message(p, 'MomSpellUnavailable');
+        if (MomMagicCur[p] < 10) {
+            Message(p, 'MomNotEnoughMana');
+        } else {
+            MomMagicCur[p] = MomMagicCur[p] - 10;
+            AddGold(p, 25);
+            for (uIdx = 0; uIdx < numUnits; uIdx = uIdx + 1) {
+                GetUnitByIndex(p, uIdx, scanUnit);
+                if (scanUnit.valid && IsUnitSelected(scanUnit)) {
+                    ModifyUnitStat(scanUnit, 3, 100);
+                }
+            }
+            Message(p, 'MomSpellCast');
+        }
     } elseif (spellId == 32) {
         // Giant Strength (unit_enchant) - cost 10
         boundFound = 0;
@@ -862,10 +909,10 @@ int_f MomCastSpell(int_t p, int_t spellId)
     } elseif (spellId == 36) {
         // Wall of Stone (instant_damage) - cost 10
         GetCityByIndex(p, 0, tmpCity);
-        if (CityIsValid(tmpCity)) {
-        MomMagicCur[p] = MomMagicCur[p] - 10;
-        CreateBuilding(tmpCity, BuildingDB(IMPROVE_CITY_WALLS));
-        Message(p, 'MomSpellCast');
+        if (CityIsValid(tmpCity) && !CityHasBuilding(tmpCity, "IMPROVE_CITY_WALLS")) {
+            MomMagicCur[p] = MomMagicCur[p] - 10;
+            CreateBuilding(tmpCity, BuildingDB(IMPROVE_CITY_WALLS));
+            Message(p, 'MomSpellCast');
         } else {
             Message(p, 'MomSpellUnavailable');
         }
@@ -1090,12 +1137,14 @@ int_f MomCastSpell(int_t p, int_t spellId)
         }
     } elseif (spellId == 44) {
         // Nature's Eye (city_enchant) - cost 10
-        MomMagicCur[p] = MomMagicCur[p] - 10;
         GetCityByIndex(p, 0, tmpCity);
-        if (!CityHasBuilding(tmpCity, "IMPROVE_GRANARY")) {
+        if (CityIsValid(tmpCity) && !CityHasBuilding(tmpCity, "IMPROVE_GRANARY")) {
+            MomMagicCur[p] = MomMagicCur[p] - 10;
             CreateBuilding(tmpCity, BuildingDB(IMPROVE_GRANARY));
+            Message(p, 'MomSpellCast');
+        } else {
+            Message(p, 'MomSpellUnavailable');
         }
-        Message(p, 'MomSpellCast');
     } elseif (spellId == 45) {
         // Path Finding (unit_enchant) - cost 10
         boundFound = 0;
@@ -1193,12 +1242,14 @@ int_f MomCastSpell(int_t p, int_t spellId)
         }
     } elseif (spellId == 49) {
         // Gaia's Blessing (city_enchant) - cost 45
-        MomMagicCur[p] = MomMagicCur[p] - 45;
         GetCityByIndex(p, 0, tmpCity);
-        if (!CityHasBuilding(tmpCity, "IMPROVE_FANTASTIC_STABLE")) {
+        if (CityIsValid(tmpCity) && !CityHasBuilding(tmpCity, "IMPROVE_FANTASTIC_STABLE")) {
+            MomMagicCur[p] = MomMagicCur[p] - 45;
             CreateBuilding(tmpCity, BuildingDB(IMPROVE_FANTASTIC_STABLE));
+            Message(p, 'MomSpellCast');
+        } else {
+            Message(p, 'MomSpellUnavailable');
         }
-        Message(p, 'MomSpellCast');
     } elseif (spellId == 50) {
         // Gorgons (summon) - cost 90
         if (MomMagicCur[p] >= 90 && player[0].cities > 0) {
@@ -1271,7 +1322,14 @@ int_f MomCastSpell(int_t p, int_t spellId)
         }
     } elseif (spellId == 53) {
         // Move Fortress (instant_damage) - cost 30
-        Message(p, 'MomSpellUnavailable');
+        if (MomMagicCur[p] < 30) {
+            Message(p, 'MomNotEnoughMana');
+        } else {
+            MomMagicCur[p] = MomMagicCur[p] - 30;
+            MomMagicBonusMax[p] = MomMagicBonusMax[p] + 30;
+            AddGold(p, 50);
+            Message(p, 'MomSpellCast');
+        }
     } elseif (spellId == 54) {
         // Stone Giant (summon) - cost 67
         if (MomMagicCur[p] >= 67 && player[0].cities > 0) {
@@ -1313,12 +1371,14 @@ int_f MomCastSpell(int_t p, int_t spellId)
         }
     } elseif (spellId == 57) {
         // Earth Gate (city_enchant) - cost 50
-        MomMagicCur[p] = MomMagicCur[p] - 50;
         GetCityByIndex(p, 0, tmpCity);
-        if (!CityHasBuilding(tmpCity, "IMPROVE_HARBOR")) {
+        if (CityIsValid(tmpCity) && !CityHasBuilding(tmpCity, "IMPROVE_HARBOR")) {
+            MomMagicCur[p] = MomMagicCur[p] - 50;
             CreateBuilding(tmpCity, BuildingDB(IMPROVE_HARBOR));
+            Message(p, 'MomSpellCast');
+        } else {
+            Message(p, 'MomSpellUnavailable');
         }
-        Message(p, 'MomSpellCast');
     } elseif (spellId == 58) {
         // Great Wyrm (summon) - cost 180
         if (MomMagicCur[p] >= 180 && player[0].cities > 0) {
@@ -1493,7 +1553,28 @@ int_f MomCastSpell(int_t p, int_t spellId)
         }
     } elseif (spellId == 67) {
         // Word of Recall (instant_damage) - cost 10
-        Message(p, 'MomSpellUnavailable');
+        if (MomMagicCur[p] < 10) {
+            Message(p, 'MomNotEnoughMana');
+        } else {
+            boundFound = 0;
+            for (uIdx = 0; uIdx < numUnits; uIdx = uIdx + 1) {
+                GetUnitByIndex(p, uIdx, scanUnit);
+                if (boundFound == 0) {
+                    if (scanUnit.valid && IsUnitSelected(scanUnit)) {
+                        killUnit = scanUnit;
+                        boundFound = 1;
+                    }
+                }
+            }
+            if (boundFound == 0) {
+                Message(p, 'MomEnchNoUnit');
+            } else {
+                MomMagicCur[p] = MomMagicCur[p] - 10;
+                ModifyUnitStat(killUnit, 1, 2);
+                ModifyUnitStat(killUnit, 3, 300);
+                Message(p, 'MomSpellCast');
+            }
+        }
     } elseif (spellId == 68) {
         // Aura of Majesty (global_enchant) - cost 40
         if (MomAuraMajestyActive[p] == 1) {
@@ -1690,7 +1771,18 @@ int_f MomCastSpell(int_t p, int_t spellId)
         }
     } elseif (spellId == 72) {
         // Spell Blast (instant_damage) - cost 10
-        Message(p, 'MomSpellUnavailable');
+        if (MomMagicCur[p] < 10) {
+            Message(p, 'MomNotEnoughMana');
+        } else {
+            MomMagicCur[p] = MomMagicCur[p] - 10;
+            for (pi = 1; pi <= 7; pi = pi + 1) {
+                if (pi != p) {
+                    MomMagicCur[pi] = MomMagicCur[pi] - 25;
+                    if (MomMagicCur[pi] < 0) { MomMagicCur[pi] = 0; }
+                }
+            }
+            Message(p, 'MomSpellCast');
+        }
     } elseif (spellId == 73) {
         // Spell Lock (unit_enchant) - cost 10
         boundFound = 0;
@@ -1738,7 +1830,22 @@ int_f MomCastSpell(int_t p, int_t spellId)
         }
     } elseif (spellId == 75) {
         // Disjunction True (dispel) - cost 30
-        Message(p, 'MomSpellUnavailable');
+        if (MomMagicCur[p] < 30) {
+            Message(p, 'MomNotEnoughMana');
+        } else {
+            MomMagicCur[p] = MomMagicCur[p] - 30;
+            for (pi = 1; pi <= 7; pi = pi + 1) {
+                if (pi != p) {
+                    if (Random(100) < MomComputeDispelChance(30, 30)) {
+                        MomMagicCur[pi] = MomMagicCur[pi] - 35;
+                        if (MomMagicCur[pi] < 0) { MomMagicCur[pi] = 0; }
+                        MomHolyArmsActive[pi] = 0;
+                        MomWindMasteryActive[pi] = 0;
+                    }
+                }
+            }
+            Message(p, 'MomSpellCast');
+        }
     } elseif (spellId == 76) {
         // Invisibility (unit_enchant) - cost 26
         boundFound = 0;
@@ -1990,12 +2097,14 @@ int_f MomCastSpell(int_t p, int_t spellId)
         }
     } elseif (spellId == 82) {
         // Flying Fortress (city_enchant) - cost 100
-        MomMagicCur[p] = MomMagicCur[p] - 100;
         GetCityByIndex(p, 0, tmpCity);
-        if (!CityHasBuilding(tmpCity, "IMPROVE_COASTAL_FORTRESS")) {
+        if (CityIsValid(tmpCity) && !CityHasBuilding(tmpCity, "IMPROVE_COASTAL_FORTRESS")) {
+            MomMagicCur[p] = MomMagicCur[p] - 100;
             CreateBuilding(tmpCity, BuildingDB(IMPROVE_COASTAL_FORTRESS));
+            Message(p, 'MomSpellCast');
+        } else {
+            Message(p, 'MomSpellUnavailable');
         }
-        Message(p, 'MomSpellCast');
     } elseif (spellId == 83) {
         // Great Unsummoning (instant_damage) - cost 180
         // BOUND to UNIT_AIR_ELEMENTAL (range 2)
@@ -2186,12 +2295,14 @@ int_f MomCastSpell(int_t p, int_t spellId)
         }
     } elseif (spellId == 86) {
         // Spell Ward (city_enchant) - cost 70
-        MomMagicCur[p] = MomMagicCur[p] - 70;
         GetCityByIndex(p, 0, tmpCity);
-        if (!CityHasBuilding(tmpCity, "IMPROVE_CITY_WALLS")) {
+        if (CityIsValid(tmpCity) && !CityHasBuilding(tmpCity, "IMPROVE_CITY_WALLS")) {
+            MomMagicCur[p] = MomMagicCur[p] - 70;
             CreateBuilding(tmpCity, BuildingDB(IMPROVE_CITY_WALLS));
+            Message(p, 'MomSpellCast');
+        } else {
+            Message(p, 'MomSpellUnavailable');
         }
-        Message(p, 'MomSpellCast');
     } elseif (spellId == 87) {
         // Suppress Magic (global_enchant) - cost 180
         MomMagicCur[p] = MomMagicCur[p] - 180;
@@ -2207,7 +2318,24 @@ int_f MomCastSpell(int_t p, int_t spellId)
         Message(p, 'MomSpellCast');
     } elseif (spellId == 88) {
         // Time Stop (global_enchant) - cost 180
-        Message(p, 'MomSpellUnavailable');
+        if (MomMagicCur[p] < 180) {
+            Message(p, 'MomNotEnoughMana');
+        } else {
+            MomMagicCur[p] = MomMagicCur[p] - 180;
+            for (uIdx = 0; uIdx < numUnits; uIdx = uIdx + 1) {
+                GetUnitByIndex(p, uIdx, scanUnit);
+                if (scanUnit.valid && scanUnit.owner == p) {
+                    ModifyUnitStat(scanUnit, 3, 300);
+                }
+            }
+            for (pi = 1; pi <= 7; pi = pi + 1) {
+                if (pi != p) {
+                    MomMagicCur[pi] = MomMagicCur[pi] - 30;
+                    if (MomMagicCur[pi] < 0) { MomMagicCur[pi] = 0; }
+                }
+            }
+            Message(p, 'MomSpellCast');
+        }
     } elseif (spellId == 89) {
         // Cloak of Fear (unit_enchant) - cost 10
         boundFound = 0;
@@ -2243,12 +2371,14 @@ int_f MomCastSpell(int_t p, int_t spellId)
         }
     } elseif (spellId == 90) {
         // Dark Rituals (city_enchant) - cost 10
-        MomMagicCur[p] = MomMagicCur[p] - 10;
         GetCityByIndex(p, 0, tmpCity);
-        if (!CityHasBuilding(tmpCity, "IMPROVE_BARRACKS")) {
+        if (CityIsValid(tmpCity) && !CityHasBuilding(tmpCity, "IMPROVE_BARRACKS")) {
+            MomMagicCur[p] = MomMagicCur[p] - 10;
             CreateBuilding(tmpCity, BuildingDB(IMPROVE_BARRACKS));
+            Message(p, 'MomSpellCast');
+        } else {
+            Message(p, 'MomSpellUnavailable');
         }
-        Message(p, 'MomSpellCast');
     } elseif (spellId == 91) {
         // Ghouls (summon) - cost 10
         if (MomMagicCur[p] >= 10 && player[0].cities > 0) {
@@ -2380,12 +2510,14 @@ int_f MomCastSpell(int_t p, int_t spellId)
         }
     } elseif (spellId == 99) {
         // Wall of Darkness (city_enchant) - cost 20
-        MomMagicCur[p] = MomMagicCur[p] - 20;
         GetCityByIndex(p, 0, tmpCity);
-        if (!CityHasBuilding(tmpCity, "IMPROVE_CITY_WALLS")) {
+        if (CityIsValid(tmpCity) && !CityHasBuilding(tmpCity, "IMPROVE_CITY_WALLS")) {
+            MomMagicCur[p] = MomMagicCur[p] - 20;
             CreateBuilding(tmpCity, BuildingDB(IMPROVE_CITY_WALLS));
+            Message(p, 'MomSpellCast');
+        } else {
+            Message(p, 'MomSpellUnavailable');
         }
-        Message(p, 'MomSpellCast');
     } elseif (spellId == 100) {
         // Black Wind (instant_damage) - cost 30
         // BOUND to UNIT_WRAITH (range 1)
@@ -2548,15 +2680,31 @@ int_f MomCastSpell(int_t p, int_t spellId)
         }
     } elseif (spellId == 101) {
         // Cloud of Shadow (city_enchant) - cost 22
-        MomMagicCur[p] = MomMagicCur[p] - 22;
         GetCityByIndex(p, 0, tmpCity);
-        if (!CityHasBuilding(tmpCity, "IMPROVE_CITY_WALLS")) {
+        if (CityIsValid(tmpCity) && !CityHasBuilding(tmpCity, "IMPROVE_CITY_WALLS")) {
+            MomMagicCur[p] = MomMagicCur[p] - 22;
             CreateBuilding(tmpCity, BuildingDB(IMPROVE_CITY_WALLS));
+            Message(p, 'MomSpellCast');
+        } else {
+            Message(p, 'MomSpellUnavailable');
         }
-        Message(p, 'MomSpellCast');
     } elseif (spellId == 102) {
         // Warp Node (instant_damage) - cost 11
-        Message(p, 'MomSpellUnavailable');
+        if (MomMagicCur[p] < 11) {
+            Message(p, 'MomNotEnoughMana');
+        } else {
+            MomMagicCur[p] = MomMagicCur[p] - 11;
+            boundFound = 0;
+            for (pi = 0; pi < 8; pi = pi + 1) {
+                if (boundFound == 0) {
+                    if (MomNodeOwner[pi] != p && MomNodeWarped[pi] == 0) {
+                        MomWarpNode(pi);
+                        boundFound = 1;
+                    }
+                }
+            }
+            Message(p, 'MomSpellCast');
+        }
     } elseif (spellId == 103) {
         // Wraith Form (unit_enchant) - cost 22
         boundFound = 0;
@@ -2611,9 +2759,21 @@ int_f MomCastSpell(int_t p, int_t spellId)
         if (MomEnchantStack[105] < 3) {
             MomEnchantStack[105] = MomEnchantStack[105] + 1;
         }
-        for (ki = 0; ki < MomEnchantStack[105]; ki = ki + 1) {
-            CreateUnit(p, UnitDB(UNIT_ZOMBIES), tmpCity.location, 0);
+        // Realm-wide undead legion buff across existing undead units
+        for (uIdx = 0; uIdx < numUnits; uIdx = uIdx + 1) {
+            GetUnitByIndex(p, uIdx, scanUnit);
+            if (scanUnit.valid && scanUnit.owner == p) {
+                if (scanUnit.type == UnitDB(UNIT_ZOMBIES)
+                    || scanUnit.type == UnitDB(UNIT_WRAITH)
+                    || scanUnit.type == UnitDB(UNIT_VAMPIRE)
+                    || scanUnit.type == UnitDB(UNIT_LICH)
+                    || scanUnit.type == UnitDB(UNIT_DEATH_KNIGHT)) {
+                    ModifyUnitStat(scanUnit, 0, 2);
+                    ModifyUnitStat(scanUnit, 2, 4);
+                }
+            }
         }
+        CreateUnit(p, UnitDB(UNIT_ZOMBIES), tmpCity.location, 0);
         Message(p, 'MomSpellCast');
         } else {
             Message(p, 'MomSpellUnavailable');
@@ -2967,7 +3127,28 @@ int_f MomCastSpell(int_t p, int_t spellId)
         }
     } elseif (spellId == 117) {
         // Chaos Channels (instant_damage) - cost 10
-        Message(p, 'MomSpellUnavailable');
+        if (MomMagicCur[p] < 10) {
+            Message(p, 'MomNotEnoughMana');
+        } else {
+            boundFound = 0;
+            for (uIdx = 0; uIdx < numUnits; uIdx = uIdx + 1) {
+                GetUnitByIndex(p, uIdx, scanUnit);
+                if (boundFound == 0) {
+                    if (scanUnit.valid && IsUnitSelected(scanUnit)) {
+                        killUnit = scanUnit;
+                        boundFound = 1;
+                    }
+                }
+            }
+            if (boundFound == 0) {
+                Message(p, 'MomEnchNoUnit');
+            } else {
+                MomMagicCur[p] = MomMagicCur[p] - 10;
+                ModifyUnitStat(killUnit, 0, 3);
+                ModifyUnitStat(killUnit, 3, 100);
+                Message(p, 'MomSpellCast');
+            }
+        }
     } elseif (spellId == 118) {
         // Chimeras (summon) - cost 35
         if (MomMagicCur[p] >= 35 && player[0].cities > 0) {
@@ -3547,10 +3728,16 @@ int_f MomCastSpell(int_t p, int_t spellId)
         if (MomEnchantStack[137] < 3) {
             MomEnchantStack[137] = MomEnchantStack[137] + 1;
         }
-        for (pi = 1; pi < 6; pi = pi + 1) {
+        for (pi = 1; pi <= 7; pi = pi + 1) {
             if (pi != p) {
                 MomMagicCur[pi] = MomMagicCur[pi] - 20 * MomEnchantStack[137];
                 if (MomMagicCur[pi] < 0) { MomMagicCur[pi] = 0; }
+                // Real AoE meteor damage across enemy armies
+                if (GetUnitByIndex(pi, 0, scanUnit)) {
+                    if (scanUnit.valid) {
+                        DamageUnit(scanUnit, 4);
+                    }
+                }
             }
         }
         Message(p, 'MomSpellCast');

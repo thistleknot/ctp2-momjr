@@ -415,62 +415,89 @@ alertbox 'MagicMenu' {
 	UniformButtonWidth();
 	Text(ID_MOM_MSG_MAGIC_MENU);
 
-	// CLOSE IS DECLARED FIRST, and that ordering is load-bearing. MEASURED
-	// 2026-08-03: an alertbox renders at most FIVE arms, drops the overflow
-	// from the TAIL of the declaration list in silence, and paints what
-	// survives in REVERSE order. Declaring Close last is how a sixth arm
-	// silently deletes the player's only way out.
+	// CLOSE IS DECLARED FIRST (an alertbox renders at most FIVE arms, drops
+	// tail overflow silently, and paints survivors in reverse order).
 	Button(ID_BUTTON_CLOSE) {
 		Kill();
 	}
 
-	// SUMMON: place a summon ORDER. The body only writes a global; the spawn
-	// happens next BeginTurn in MomSummonOrderTick, which resolves the creature
-	// from the caster's own sphere. The body stays assignment-only -- a button
-	// body carries the same nested-call budget as a HandleEvent body (Class 1),
-	// so no user-function calls here, and none are needed: the sphere lookup
-	// belongs at spawn time, not at click time.
-	//
-	// ONE arm as of 2026-07-26, previously two (Guardian / Zombies). The second
-	// arm was link-7 apparatus -- with a single arm "the ordered unit appeared"
-	// could not be told apart from "the handler always spawns that unit" -- and
-	// link 7 is closed. Leaving it in meant every sphere was offered every other
-	// sphere's creature, so a Life tribe could raise zombies. The caption cannot
-	// name the creature (button captions are static string IDs and this segment
-	// is invoked BY NAME from keypress.cpp, so SLIC never gets to pick a
-	// per-sphere variant the way MomSpellShowBook does); the result popup does.
-	// COST 75, checked HERE as well as at spawn time. The click is the moment the
-	// player expects an answer, so an unaffordable click gets an immediate message
-	// rather than a button that appears to do nothing and then produces nothing
-	// next turn. Both branches are comparisons and builtins (Message is a builtin),
-	// so the body is still at call depth 0 -- the Class 1 budget is untouched.
-	// PREPARATION CHECK FIRST, before affordability. A tribe already preparing a
-	// creature cannot start a second one -- one at a time is what makes this a
-	// plan rather than a queue -- and it must be told so at the moment it clicks,
-	// not left with a button that appears to work and then silently does nothing
-	// (the same reasoning that put the cost check here rather than only at
-	// resolve time). Still comparisons and Message(), both builtins, so the body
-	// remains at call depth 0 and the Class 1 budget is untouched.
-	Button(ID_MOM_MSG_BTN_SUMMON) {
-		// NO MAGIC LEARNED comes FIRST, ahead of both other refusals. With the
-		// rung floor gone (2026-08-02) a tribe that has not researched its
-		// sphere's MAGIC advance genuinely cannot summon -- MomSummonRoll
-		// returns 0 for rung 0 -- and without this branch the arm would take
-		// the click, place an order, and resolve into nothing. Silence is the
-		// one outcome a button must never produce.
+	Button(ID_MOM_MSG_BTN_HEROES) {
+		Kill();
+		Message(g.player, 'MomHeroesHub');
+	}
+
+	Button(ID_MOM_MSG_BTN_ARTIFACTS) {
+		Kill();
+		Message(g.player, 'MomArtifactsView');
+	}
+
+	Button(ID_MOM_MSG_BTN_ITEMS) {
+		Kill();
+		Message(g.player, 'MomRelicsHub');
+	}
+
+	Button(ID_MOM_MSG_BTN_SPELLS) {
+		Kill();
+		Message(g.player, 'MomSpellsCategoryHub');
+	}
+}
+
+// Heroes hub (4 arms <= 5, CLOSE first): keeps hero-linked systems together
+// without exceeding MagicMenu's 5-arm cap or calling user functions at depth 1.
+alertbox 'MomHeroesHub' {
+	Show();
+	VerticalButtons();
+	UniformButtonWidth();
+	Text(ID_MOM_MSG_HEROES_HUB);
+
+	Button(ID_BUTTON_CLOSE) {
+		Kill();
+	}
+
+	Button(ID_MOM_MSG_BTN_ARTIFACTS) {
+		Kill();
+		Message(g.player, 'MomArtifactsView');
+	}
+
+	Button(ID_MOM_MSG_BTN_FATE_CARDS) {
+		Kill();
+		Message(g.player, 'MomFateCardsMenu');
+	}
+
+	Button(ID_MOM_MSG_BTN_STATUS) {
+		Kill();
+		Message(g.player, 'MomStatusInspect');
+	}
+
+	Button(ID_MOM_LYCAN_BTN_OPEN) {
+		Kill();
+		Message(g.player, 'MomControlLycanthropeMenu');
+	}
+}
+
+// Spells category hub (5 arms <= 5, CLOSE first):
+//   Summon              -> rung/mana-gated MomSummonPick_* flow
+//   Divination / Arcane -> sphere spellbook hub (MomSpellHub_*)
+//   Attack / Curse      -> sphere spellbook hub (MomSpellHub_*)
+//   Protection / Boon   -> sphere spellbook hub (MomSpellHub_*)
+alertbox 'MomSpellsCategoryHub' {
+	Show();
+	VerticalButtons();
+	UniformButtonWidth();
+	Text(ID_MOM_MSG_SPELLS_HUB);
+
+	Button(ID_BUTTON_CLOSE) {
+		Kill();
+	}
+
+	Button(ID_MOM_MSG_BTN_CAT_SUMMON) {
 		if (MomSphereRung[g.player] < 1) {
 			Message(g.player, 'MomSummonNoMagic');
 			Kill();
 		} elseif (MomSummonPrep[g.player] > 0) {
 			Message(g.player, 'MomSummonBusy');
 			Kill();
-		// SAME PRICE EXPRESSION AS THE COMMIT, deliberately. The click must
-		// demand exactly what the commit will demand -- 45 + 30*ladder rung --
-		// or the button accepts an order the commit then refuses, which reads
-		// to the player as the arm doing nothing. That divergence class already
-		// bit this mod once on the upkeep rate and is what gate 27 watches for.
 		} elseif (MomMagicCur[g.player] >= ((45 + 30 * MomSphereRung[g.player]) * MomSummonCivPct[g.player]) / 100) {
-			// Navigate to sphere-specific creature selection page (rung-gated)
 			Kill();
 			if (MomSphere[g.player] == 1) {
 				if (MomSphereRung[g.player] >= 5) { Message(g.player, 'MomSummonPick_life_5'); }
@@ -517,65 +544,32 @@ alertbox 'MagicMenu' {
 		}
 	}
 
-	// The "Goal" arm (AddGold 500) was REMOVED 2026-07-26 with the same reasoning
-	// as the second summon arm. It existed to prove the SLIC->engine boundary for
-	// link 5 by writing real engine state that shows on the HUD; that link is
-	// closed, and what remained was a free-money button sitting in the player's
-	// magic menu. The boundary is still exercised in play by the summon path's
-	// CreateUnit, so nothing is lost as evidence.
-
-	// WORKINGS -- the NavArm into the spellbook spoke.
-	//
-	// Kill() FIRST, then Message(). Boxes STACK rather than replace, and a
-	// stacked pair freezes the turn loop; the base-verified navigation pattern
-	// is tut2_msg.slc's TMTurn0B, which does exactly this and whose statements
-	// after Kill() demonstrably still run.
-	//
-	// The Chaos branch is inline rather than delegated to MomSpellShowBook,
-	// which lives in mom_spells.slc (include 65) -- FIVE INCLUDES AFTER this
-	// file. Calling it from here would reference a symbol whose declaring file
-	// has not loaded, the same hard error that bit MomSphereRung. Segment names
-	// are resolved by the engine when Message() runs, not at include time, so
-	// naming a later-defined segment is safe where calling a later-defined
-	// FUNCTION is not.
-	Button(ID_MOM_MSG_BTN_WORKINGS) {
+	Button(ID_MOM_MSG_BTN_CAT_DIVINATION) {
 		Kill();
-		if (MomSphere[g.player] == 5) {
-			Message(g.player, 'MomSpellHub_chaos');
-		} elseif (MomSphere[g.player] == 4) {
-			Message(g.player, 'MomSpellHub_death');
-		} elseif (MomSphere[g.player] == 3) {
-			Message(g.player, 'MomSpellHub_sorcery');
-		} elseif (MomSphere[g.player] == 2) {
-			Message(g.player, 'MomSpellHub_nature');
-		} else {
-			Message(g.player, 'MomSpellHub_life');
-		}
+		if (MomSphere[g.player] == 5) { Message(g.player, 'MomSpellHub_chaos'); }
+		elseif (MomSphere[g.player] == 4) { Message(g.player, 'MomSpellHub_death'); }
+		elseif (MomSphere[g.player] == 3) { Message(g.player, 'MomSpellHub_sorcery'); }
+		elseif (MomSphere[g.player] == 2) { Message(g.player, 'MomSpellHub_nature'); }
+		else { Message(g.player, 'MomSpellHub_life'); }
 	}
 
-	// ARTIFACTS. Fourth of a maximum five arms -- one spare left.
-	//
-	// The spec asks for this arm to be an :Affordance:, shown only while you
-	// hold a vessel. IT CANNOT BE, at this level: `j` reaches this segment as
-	// SlicObject("MagicMenu") from keypress.cpp, so the hub's NAME is fixed in
-	// the exe and SLIC cannot substitute a variant with a different arm set the
-	// way the Chaos spellbook does. The arm is therefore always present and the
-	// gate moves one level in -- an empty-handed player gets told so, rather
-	// than being shown a spoke listing nothing. specs/magic-ui-architecture.md
-	// records this deviation and why.
-	//
-	// MomHasLamp is read as an ARRAY here, not through a predicate call: this is
-	// a Button body, and a user call from one is the documented 0xC0000005.
-	Button(ID_MOM_MSG_BTN_RELICS_ITEMS) {
+	Button(ID_MOM_MSG_BTN_CAT_ATTACK) {
 		Kill();
-		Message(g.player, 'MomRelicsHub');
+		if (MomSphere[g.player] == 5) { Message(g.player, 'MomSpellHub_chaos'); }
+		elseif (MomSphere[g.player] == 4) { Message(g.player, 'MomSpellHub_death'); }
+		elseif (MomSphere[g.player] == 3) { Message(g.player, 'MomSpellHub_sorcery'); }
+		elseif (MomSphere[g.player] == 2) { Message(g.player, 'MomSpellHub_nature'); }
+		else { Message(g.player, 'MomSpellHub_life'); }
 	}
 
-	Button(ID_MOM_MSG_BTN_FATE_CARDS) {
+	Button(ID_MOM_MSG_BTN_CAT_PROTECTION) {
 		Kill();
-		Message(g.player, 'MomFateCardsMenu');
+		if (MomSphere[g.player] == 5) { Message(g.player, 'MomSpellHub_chaos'); }
+		elseif (MomSphere[g.player] == 4) { Message(g.player, 'MomSpellHub_death'); }
+		elseif (MomSphere[g.player] == 3) { Message(g.player, 'MomSpellHub_sorcery'); }
+		elseif (MomSphere[g.player] == 2) { Message(g.player, 'MomSpellHub_nature'); }
+		else { Message(g.player, 'MomSpellHub_life'); }
 	}
-
 }
 
 // Shown when the Artifacts arm is pressed empty-handed. This is the affordance

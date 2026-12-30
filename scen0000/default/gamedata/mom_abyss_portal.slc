@@ -15,6 +15,9 @@ int_t MomPactActive;
 int_t MomPactPlayerA;
 int_t MomPactPlayerB;
 int_t MomPactWaitingShown;
+int_t MomPactObeliskX;
+int_t MomPactObeliskY;
+int_t MomPactObeliskActive;
 
 HandleEvent(BeginTurn) 'MomAbyssPortalTick' post {
     int_t curRound;
@@ -36,7 +39,10 @@ HandleEvent(BeginTurn) 'MomAbyssPortalTick' post {
     unit_t repA;
     unit_t repB;
     location_t portalLoc;
+    location_t tryLoc;
     location_t uLoc;
+    int_t calDir;
+    int_t plantedMana;
 
     curRound = GetCurrentRound();
     if (curRound == MomAbyssPortalLastRound && MomAbyssPortalInit == 1) {
@@ -54,6 +60,21 @@ HandleEvent(BeginTurn) 'MomAbyssPortalTick' post {
                 MomAbyssPortalInit = 1;
                 MomAbyssPortalPending = 0;
                 MomAbyssGuardianAlive = 1;
+                // Dramatic Age 2 Caldera Unveiling: raise a volcanic mountain ring
+                // around the portal (reusing spell 126 Raise Volcano Terraform(..., 5))
+                // and seed a mixed-blessing Mana Stone deposit on one adjacent tile.
+                plantedMana = 0;
+                for (calDir = 0; calDir < 8; calDir = calDir + 1) {
+                    if (GetNeighbor(portalLoc, calDir, tryLoc)) {
+                        if (!IsWater(tryLoc)) {
+                            Terraform(tryLoc, 5);
+                            if (plantedMana == 0 && HasGood(tryLoc) < 0) {
+                                PlantSpecificGood(tryLoc, 1);
+                                plantedMana = 1;
+                            }
+                        }
+                    }
+                }
                 CreateUnitFull(0, UnitDB(UNIT_MINOTAUR_WARRIOR), portalLoc, 100);
                 // Capture exact guardian unit handle at portalLoc
                 savedP = player[0];
@@ -151,6 +172,9 @@ HandleEvent(BeginTurn) 'MomAbyssPortalTick' post {
             MomPactPlayerA = pA;
             MomPactPlayerB = pB;
             MomAbyssGuardianAlive = 0;
+            MomPactObeliskActive = 1;
+            MomPactObeliskX = MomAbyssPortalX;
+            MomPactObeliskY = MomAbyssPortalY;
             if (repA.valid) { SetVeteran(repA); }
             if (repCount >= 2 && repB.valid) { SetVeteran(repB); }
             if (IsHumanPlayer(g.player)) {

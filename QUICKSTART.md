@@ -1,8 +1,8 @@
-# Masters of Magic Junior (`MoMJR` `v9.1.0`) — Quickstart & Player's Guide
+# Masters of Magic Junior (`MoMJR` `v10.0.0`) — Quickstart & Player's Guide
 
 Welcome to **Masters of Magic Junior (`MoMJR`)** for *Call to Power 2: Apolyton Edition*. This guide is the authoritative player reference for installing the mod, surviving your opening turns, and navigating a full Age 1–7+ campaign.
 
-> **Version note (`main` vs. release `v9.1.0`):** The [**`v9.1.0` GitHub Release zip**](https://github.com/thistleknot/ctp2-momjr/releases/tag/v9.1.0) ships the 10-card Major Arcana Tarot deck. The **`main` branch** is ahead of that tag and ships the **78-card Tarot Fate Deck** (22 Major + 56 Minor Arcana, per-civ) and updated docs. See [`docs/cut_scenes.md`](docs/cut_scenes.md) for the planned `v9.2`–`v10` decaying global Fate deck and inter-Age cut scenes.
+> **Version note (`v10.0.0`):** Download **`mom.zip`** from the [**`v10.0.0` GitHub Release**](https://github.com/thistleknot/ctp2-momjr/releases/tag/v10.0.0). Includes the unified **`'j'` `MagicMenu`** hub, **Wave 2 Hero Artifacts** (`20` HeroQuest-style cards), **per-hero `1+2+3=6` Ages milestones**, **`5/5` Ring cut scenes**, **`Muse`/`Cyclops`/`Mermaid Sirena` (`176/176` icons)**, **`60/60` `WATER_BEACH` tiles**, **Long Eclipse / Volcanic Caldera**, **Vampire Court anti-heroes**, and **`Control Lycanthrope`**.
 
 [How to Win / Lose](#how-you-win--how-you-lose) · [Installation](#1-requirements--installation) · [Controls](#2-controls--ui-orientation) · [First 5 Turns](#3-your-first-five-turns) · [Spheres](#4-choosing-a-wizard-sphere) · [Magic & Terms](#5-key-terms-mana-spellbook--tarot-deck) · [Rings & Items](#6-highlander-rings--magic-items) · [The Abyss](#7-dual-planes-the-abyss-hades--shades) · [Resources](#8-wetlands-resources--terminology) · [Ages & Night](#9-ages-28-days-of-night--fate-schedule) · [Troubleshooting](#10-troubleshooting--further-reading)
 
@@ -24,7 +24,7 @@ Welcome to **Masters of Magic Junior (`MoMJR`)** for *Call to Power 2: Apolyton 
 1. **Base game:** Install an owned copy of *Call to Power 2*.
 2. **Community patch:** Install *Call to Power 2: Apolyton Edition* ([civctp2/civctp2](https://github.com/civctp2/civctp2)) over your base game.
 3. **Custom engine *(pending)*:** Back up `ctp2_program/ctp/ctp2.exe`, then install the MoM-compatible engine binary into `ctp2_program/ctp/` once publicly published.
-4. **Scenario pack:** Download **`mom.zip`** from the [**`v9.1.0` GitHub Release**](https://github.com/thistleknot/ctp2-momjr/releases/tag/v9.1.0) and extract it into your CTP2 `Scenarios/` directory so **`Scenarios/mom/packlist.txt`** and **`Scenarios/mom/scen0000/scenario.txt`** exist.
+4. **Scenario pack:** Download **`mom.zip`** from the [**`v10.0.0` GitHub Release**](https://github.com/thistleknot/ctp2-momjr/releases/tag/v10.0.0) and extract it into your CTP2 `Scenarios/` directory so **`Scenarios/mom/packlist.txt`** and **`Scenarios/mom/scen0000/scenario.txt`** exist.
 5. **Launch:** Run `ctp2.exe` → **New Game** → **Scenario** → **The Masters of Magic Mod** → **Masters of Magic for CTP2**.
 6. **Verify:** Choose a wizard sphere *(Life is recommended for your first game; see §4)*, found your capital, and press **`j`** to confirm **MAGIC STATUS** opens.
 
@@ -55,7 +55,11 @@ Welcome to **Masters of Magic Junior (`MoMJR`)** for *Call to Power 2: Apolyton 
 
 ![Magic Status Hub UI](docs/img/magic_status_v8.png)
 
-- **Magic Status (`j`):** Shows your **Mana**, **Net Mana/turn**, unlocked **Rung (`1–5`)**, Spell Rarity, and Artifacts/Items, with buttons for **Summon Creature**, **Cast a Working**, **Relics & Items**, and **Fate Cards**.
+- **Magic Status (`j`):** Opens the unified **`MagicMenu`** hub (`5` arms, `Close` first):
+  - **Heroes (`MomHeroesHub`):** Inspect **Artifacts & Vault**, draw **Fate Cards**, review **Status / Tags**, or cast **Control Lycanthrope** (`40` Mana — reclaims a feral barbarian Werewolf).
+  - **Artifacts (`MomArtifactsView`):** View equipped/aligned/opposed counts, Heirloom Vault (`x/4`), total stat mod, and **Purify / Corrupt** unaligned artifacts (`21 / 34 / 55` Mana).
+  - **Items (`MomRelicsHub`):** Manage **Artifacts** (Lamps + Highlander Rings), city-crafted **Items** (Potions, Scrolls, Wands — **`1` Mana/turn upkeep** each), **Alchemy (`2:1`)**, and **Status / Tags**.
+  - **Spells (`MomSpellsCategoryHub`):** Organized into **Summon Creatures**, **Divination / Arcane**, **Attack / Curse**, and **Protection / Boon** (`138/138` spells reachable).
 - **Great Library (`F5`):** Check unit stats, spell effects, and `[Resource Gate: ...]` requirements for specialist units (`Paladins`, `Crystal Golem`, `Iron Golem`, `Dwarf Runesmith`) and guild buildings (`Agora`, `Power Forge`, `Mechanicians' Guild`, `Beacon of Wisdom`).
 
 ![Spellbook Cast a Working Rarity Picker](docs/img/spellbook_casting_v8.png)

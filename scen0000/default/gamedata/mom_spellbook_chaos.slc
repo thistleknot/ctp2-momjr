@@ -219,9 +219,9 @@ alertbox 'MomSpell_chaos_COMMON_2' {
     }
 }
 
-// ----- CHAOS / Uncommon: 10 spells, 3 page(s) -----
+// ----- CHAOS / Uncommon: 10 spells, 4 page(s) -----
 
-// Page 1 of 3
+// Page 1 of 4
 alertbox 'MomSpell_chaos_UNCOMMON_1' {
     Show();
     Text(ID_MOM_SPELL_PAGE_CHAOS_UNCOMMON_1);
@@ -253,7 +253,7 @@ alertbox 'MomSpell_chaos_UNCOMMON_1' {
     }
 }
 
-// Page 2 of 3
+// Page 2 of 4
 alertbox 'MomSpell_chaos_UNCOMMON_2' {
     Show();
     Text(ID_MOM_SPELL_PAGE_CHAOS_UNCOMMON_2);
@@ -285,7 +285,7 @@ alertbox 'MomSpell_chaos_UNCOMMON_2' {
     }
 }
 
-// Page 3 of 3
+// Page 3 of 4
 alertbox 'MomSpell_chaos_UNCOMMON_3' {
     Show();
     Text(ID_MOM_SPELL_PAGE_CHAOS_UNCOMMON_3);
@@ -294,6 +294,11 @@ alertbox 'MomSpell_chaos_UNCOMMON_3' {
     Button(ID_MOM_SPELL_CLOSE) {
         Kill();
         Message(player[0], 'MomSpellHub_chaos');
+    }
+    // [>] Next
+    Button(ID_MOM_SPELL_NEXT) {
+        Kill();
+        Message(player[0], 'MomSpell_chaos_UNCOMMON_4');
     }
     // [<] Prev
     Button(ID_MOM_SPELL_PREV) {
@@ -309,6 +314,38 @@ alertbox 'MomSpell_chaos_UNCOMMON_3' {
     Button(ID_MOM_SPELL_BTN_1) {
         Kill();
         Message(player[0], 'MomSpellConfirm_122');
+    }
+}
+
+// Page 4 of 4
+alertbox 'MomSpell_chaos_UNCOMMON_4' {
+    Show();
+    Text(ID_MOM_SPELL_PAGE_CHAOS_UNCOMMON_4);
+
+    // [X] Close
+    Button(ID_MOM_SPELL_CLOSE) {
+        Kill();
+        Message(player[0], 'MomSpellHub_chaos');
+    }
+    // [<] Prev
+    Button(ID_MOM_SPELL_PREV) {
+        Kill();
+        Message(player[0], 'MomSpell_chaos_UNCOMMON_3');
+    }
+    // [3] Raise Volcano (20 mana)
+    Button(ID_MOM_SPELL_BTN_3) {
+        Kill();
+        Message(player[0], 'MomSpellConfirm_126');
+    }
+    // [2] Lightning Bolt (10 mana)
+    Button(ID_MOM_SPELL_BTN_2) {
+        Kill();
+        Message(player[0], 'MomSpellConfirm_125');
+    }
+    // [1] Immolation (15 mana)
+    Button(ID_MOM_SPELL_BTN_1) {
+        Kill();
+        Message(player[0], 'MomSpellConfirm_124');
     }
 }
 

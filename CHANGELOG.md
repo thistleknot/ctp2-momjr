@@ -9,6 +9,37 @@ noise is not a change.
 
 ---
 
+## [10.0.0] — 2026-12-30 — Unified MagicMenu, Wave 2 Hero Artifacts (20 Cards), 1+2+3=6 Hero Feats, 5/5 Ring Cut Scenes, Mythic Trio, 60/60 WATER_BEACH & Vampire/Lycanthrope Court
+
+**Major.** Headline `v10.0.0` release delivering the unified `'j'` `MagicMenu` hub, Wave 2 Hero Artifacts & Heirloom Vault, per-hero `1+2+3=6` Ages milestones, Wave 3A magic economy (`40/30/30` Power-Split, `n*(n+1)` Casting Skill, `1 mana/t` item upkeep, Magic Nodes), Dark Queen endgame & sphere-compatible spell trading, `138/138` reachable spellbook confirmations, `35/35` bespoke Hero 3D sprites + 3 new Greek-mythic units (`Muse`, `Cyclops`, `Mermaid Sirena`), `20` HeroQuest sphere-tinted Artifact cards, `5/5` Ring cut scenes, `60/60` `WATER_BEACH` tiles, Volcanic Caldera & Long Eclipse, Vampire Court anti-heroes, `Control Lycanthrope`, and roaming Pact Obelisk.
+
+### Added
+- **Unified `'j'` `MagicMenu` Hub (`mom_msg.slc`, `scen_str.txt`):** `5`-arm top-level hub (`Close`, `Heroes` → `MomHeroesHub`, `Artifacts` → `MomArtifactsView`, `Items` → `MomRelicsHub`, `Spells` → `MomSpellsCategoryHub` with 4 categories: `Summon`, `Divination / Arcane`, `Attack / Curse`, `Protection / Boon`).
+- **Artifacts Wave 2 (`mom_artifacts_wave2.slc`, `scenario.slc`):** Save-safe `MomArtTier/Sphere/Roll/Used/StatMod[140]` + `MomVaultTier/Sphere/Roll[32]`, Sphere Polarity (`100/50/0%`, Purify/Corrupt `21/34/55m`), Binomial coin-flip copula dice (`3-5 / 5-8 / 8-13`), composable `Trigger x Rider x Cap` `RunCombat` resolver, 4-lane `MomArtSlotAllowed(lane, slot)` Class-Lane Card Deck rules, and `MomArtifactsView` alertbox.
+- **Vampire Court, Lycanthropes & Roaming Pact Obelisk (`mom_v10_court.slc`):** 5 unique lesser Vampire anti-heroes (`Selene`, `Lilith`, `Vespera`, `Carmilla`, `Valentina` — avoiding `HERO_MORGANA_THE_WITCH`) in staggered L-shaped offsets, Dracula-tier Vampire Lord (`55/60/75`), 1-pop Blood Tithe full-heal, safe count-drop Hero Turning (`MomV10PrevHeroAlive[8]`), fast-healing Werewolves (`+6 HP/t`, no extra Abyssal strength), `Control Lycanthrope` (`40m` alertbox), and roaming Pact Obelisk (`MomPactObelisk*`).
+- **Volcanic Caldera & Long Eclipse (`mom_abyss_portal.slc`, `mom_abyss_stage.slc`, `mom_abyss_wardens.slc`):** Age 2 caldera ring eruption (`Terraform(..., 5)`) + Mana Stone seed, Long Eclipse `+6m/t` surge, and active-volcano attrition ring (`30%` chance of `4 HP` burn, clamped `>= 1 HP`).
+- **Dark Queen Endgame & Spell Trading (`mom_dark_queen.slc`):** Banishment (`180m`), Spell of Return (`160m`), Close Portal (`350m`, Age `5+`), sphere-compatible multi-sphere spell trading, and AI parity (`MomDarkQueenAITick`).
+- **3 New Greek-Mythic Units (`GU231–GU233.SPR`, `Units.txt`, `uniticon.txt`, `newsprite.txt`, `gl_str.txt`):** `UNIT_MUSE` (`GU231.SPR`, `16/22/28/RNG 2`), `UNIT_CYCLOPS` (`GU232.SPR`, `42/30/48/RNG 3`), and `UNIT_MERMAID_SIRENA` (`GU233.SPR`, `24/26/30/MOV 3`), plus `UNIT_SIRENA` renamed to `Vespera (Cursed Muse)` (`32/34/42`). **`176/176` mod-owned icons** in `docs/img/sheets/units.png`.
+- **20 HeroQuest Artifact Cards + Menu/Eclipse TGAs:** 4 masters (`weapon` sword 180°+mirror, `armor` bronze plate mirror, `shield`, `staff` mirror) × 5 spheres exported as exact 16-bit RGB555 `MOM_ART_*.tga`, plus `MOM_MENU_HEROES_HUB.tga`, `MOM_MENU_SPELLS_HUB.tga`, `MOM_OMEN_LONG_ECLIPSE.tga`.
+- **5/5 Ring Cut Scenes (`scen0000/default/videos/`):** Added `MOM_RING_SORCERY.avi` (`2.78 MB`), `MOM_RING_CHAOS.avi` (`2.41 MB`), and `MOM_RING_DEATH.avi` (`1.90 MB`) (`480×288 @ 24fps`, `124f`, `MJPEG q=4 + PCM 22050Hz`) alongside `Life` and `Nature`.
+- **`60/60` `WATER_BEACH` Tiles (`gtset555.til` → `gtset565.til`, `3,367,802 B`):** Baked using locked 10-pass `sd_xl_turbo` `Zoe-Depth + Canny` `79%` Phi-ladder; JEV adjacency clean (`0` `WATER_BEACH` in worst-24 rejects).
+- **Great Library Wave 3B (`Great_Library.txt`) & `docs/future_features.md`:** Crafting recipes (`Building x Good-Class x Output`), Artifact axes, upkeep, spellbook categories, and post-`v10.0.0` roadmap.
+
+### Changed
+- **Per-Hero `1+2+3=6` Ages Milestones (`mom_heroes.slc`, `Units.txt`, `gl_str.txt`):** Individual `MomHeroSpawnAge/Tier/GearMask/Owner/Seen/Saved[35]`, Fibonacci/Phi `3-5 / 5-8 / 8-13` rolls, derived living Focus mana (`+3/+5/+8`), `ZBRangeAttack` (`1-4`) on `21/35` heroes, and `"* "` prefix on all `35` hero names.
+- **Wave 3A Magic Economy (`mom_magic.slc`, `mom_func.slc`):** `1 mana/t` item upkeep (`UNIT_POTION_GREEK_FIRE` / `UNIT_POTION_TORCH` added), `ReqEffectEvaluator`, Magic Nodes (`MomMeldNode`/`MomWarpNode`/`MomCleanseNode`), `n*(n+1)` Casting Skill, `40/30/30` Power-Split, `MomComputeDispelChance`, `PlayerResourceState` sync, and `MomEnchantStack[135 -> 140]`.
+- **Spellbook Completeness (`mom_spellbook_*.slc`):** `138/138` confirms reachable (Chaos Uncommon p4 + Life Very Rare p4), `13` `CreateBuilding` mana-check fixes, `9` stub upgrades, `3` stand-in upgrades (`Crusade`, `Eternal Night`, `Meteor Storm`).
+- **Sim Harness (`tools/sim/run_sim.py`, `run_parallel_sims.py`):** Added `--ai-p1` (`/attach 1`) and raised `stall_limit` to `900s` (`snap_interval * 36.0`) for 5-wide `750t` sweeps.
+
+### Fixed
+- `mom_artifacts.slc` `MomArtifactScan`: deferred `KillUnit(lampToKill)` outside forward `GetUnitByIndex` loop (`Value out of bounds`).
+- `mom_artifacts_wave2.slc`: renamed reserved keyword `trigger` → `doTrigger`.
+- `mom_v10_court.slc`: replaced `KillUnit` `MomV10HeroTurnWatch` (`player[0] == -1` error) with `MomV10PrevHeroAlive[8]` count-drop.
+- `mom_heroes.slc`: removed non-ASCII em-dash comment and added `sameType > 1` + `savedP` guard in `MomUniqueHeroCap`.
+- `Units.txt`: fixed `UNIT_MUSE` (`UNIT_CATEGORY_GENERIC`) & `UNIT_MERMAID_SIRENA` (`UNIT_CATEGORY_NAVAL`) and removed duplicate blocks.
+
+---
+
 ## [9.2.0] — 2026-12-29 — Full 3D Animated Unit Kit, 173/173 RGB555 Icons, 78-Card Tarot Omen Pool, Hero Trial-by-Fire & Great Library Overhaul
 
 **Minor.** Completes the full directional + animated 3D unit sprite roster (`88/88` non-city non-item units via TripoSplat + StableFast3D PBR + `rigid_hover` Flying Citadel), replaces all unit portraits (`173/173` mod-owned 16-bit RGB555 `ICON_UNIT_*.tga`), wires the 78-card Tarot Fate Deck with the `2`-Omen vs. `1`-Deck DM turn rule, adds the Hero Genesis "Trial by Fire" formula, gates Floating Island & Scrolls, enforces AI/item/ring/synchronicity parity, and overhauls the Great Library.

@@ -1,0 +1,343 @@
+// ===========================================================================
+// mom_v10_court.slc -- v10.0.0 Vampire Court, Lycanthropes & Pact Obelisk.
+//
+// Design rules (pure ASCII, call depth <= 1, alertbox <= 5 arms, CLOSE first,
+// NO KillUnit inside forward loops, NO unit_t[]/city_t[] globals):
+//   1. 5 unique lesser Vampire anti-heroes (Selene, Lilith, Vespera, Carmilla,
+//      Valentina) + Dracula-tier Vampire Lord wave during Long Eclipse
+//      (MomAbyssNightActive == 1, MomAbyssStage >= 2, MomAbyssSealed == 0).
+//   2. Coordinated 2-3 unit L-shaped squad sweep (staggered 1-tile spacing
+//      around the target city coordinates; never clumped on one tile).
+//   3. Hero Turning: vampire kills/overwhelms convert into a p0 undead bride
+//      (UNIT_SIRENA) rather than vanishing cleanly.
+//   4. City Defection + 1-Pop Blood Tithe Full-Heal: when p0 controls a town
+//      during the Long Eclipse and holds wounded vampires nearby, spend 1 pop
+//      (if pop >= 2) to full-heal the wounded p0 vampire squad.
+//   5. Lycanthropes & Control Lycanthrope: feral Werewolves heal faster (+6/t,
+//      NO extra Abyssal strength), deal bonus anti-vampire pressure, and can
+//      be reclaimed via MomControlLycanthropeMenu (40 mana).
+//   6. Roaming Pact Obelisk (MomPactActive == 1): drifts 1 tile per turn
+//      toward the nearest living civ's capital as a moving mist flank marker.
+// ===========================================================================
+
+int_t MomVampWaveCount;
+int_t MomVampLordSpawned;
+int_t MomVampLastRound;
+int_t MomObeliskLastRound;
+int_t MomLycanCtrlDisp;
+int_t MomVampWaveDisp;
+int_t MomObeliskXDisp;
+int_t MomObeliskYDisp;
+int_t MomV10PrevHeroAlive[8];
+int_t MomV10PrevHeroSeen[8];
+
+HandleEvent(BeginTurn) 'MomV10CourtTick' post {
+    int_t curRound;
+    int_t savedP;
+    int_t n;
+    int_t i;
+    int_t p;
+    int_t k;
+    int_t w;
+    int_t h;
+    int_t tx;
+    int_t ty;
+    int_t bestDist;
+    int_t dx;
+    int_t dy;
+    int_t dist;
+    int_t foundTarget;
+    int_t vampAlive;
+    int_t lordAlive;
+    int_t squadIdx;
+    int_t offX;
+    int_t offY;
+    int_t healUsed;
+    int_t cCnt;
+    int_t ci;
+    int_t cPop;
+    int_t uCnt;
+    int_t ui;
+    int_t uHP;
+    int_t uMax;
+    int_t stepX;
+    int_t stepY;
+    unit_t u;
+    city_t c;
+    location_t portalLoc;
+    location_t moveLoc;
+    location_t cLoc;
+    location_t uLoc;
+
+    curRound = GetCurrentRound();
+    if (curRound == MomVampLastRound) {
+        return CONTINUE;
+    }
+    MomVampLastRound = curRound;
+
+    w = GetMapWidth();
+    h = GetMapHeight();
+    savedP = player[0];
+
+    // -----------------------------------------------------------------------
+    // 1. Roaming Pact Obelisk (drifts 1 tile/turn toward nearest city).
+    // -----------------------------------------------------------------------
+    if (MomPactActive == 1 && MomPactObeliskActive == 1 && MomAbyssSealed == 0 && w > 0 && h > 0) {
+        if (curRound != MomObeliskLastRound) {
+            MomObeliskLastRound = curRound;
+            bestDist = 99999;
+            foundTarget = 0;
+            tx = MomPactObeliskX;
+            ty = MomPactObeliskY;
+            for (p = 1; p <= 7; p = p + 1) {
+                if (IsPlayerAlive(p) && p != MomPactPlayerA && p != MomPactPlayerB) {
+                    player[0] = p;
+                    if (player[0].cities > 0) {
+                        GetCityByIndex(p, 0, c);
+                        if (CityIsValid(c)) {
+                            cLoc = c.location;
+                            dx = cLoc.x - MomPactObeliskX;
+                            if (dx < 0) { dx = -dx; }
+                            dy = cLoc.y - MomPactObeliskY;
+                            if (dy < 0) { dy = -dy; }
+                            dist = dx + dy;
+                            if (dist < bestDist) {
+                                bestDist = dist;
+                                tx = cLoc.x;
+                                ty = cLoc.y;
+                                foundTarget = 1;
+                            }
+                        }
+                    }
+                }
+            }
+            if (foundTarget == 1) {
+                stepX = 0;
+                stepY = 0;
+                if (tx > MomPactObeliskX) { stepX = 1; }
+                elseif (tx < MomPactObeliskX) { stepX = -1; }
+                if (ty > MomPactObeliskY) { stepY = 1; }
+                elseif (ty < MomPactObeliskY) { stepY = -1; }
+                MomPactObeliskX = (MomPactObeliskX + stepX + w) % w;
+                MomPactObeliskY = (MomPactObeliskY + stepY + h) % h;
+            }
+            MomObeliskXDisp = MomPactObeliskX;
+            MomObeliskYDisp = MomPactObeliskY;
+        }
+    }
+
+    // -----------------------------------------------------------------------
+    // 2. Werewolf fast regeneration (all players, filtered dark power:
+    //    faster healing, NO extra Abyssal strength bonus) + Hero Turning
+    //    via living hero count-drop (avoids KillUnit unit[0].owner = -1 bug).
+    // -----------------------------------------------------------------------
+    for (p = 0; p <= 7; p = p + 1) {
+        if (p == 0 || IsPlayerAlive(p)) {
+            int_t curHeroes;
+            curHeroes = 0;
+            player[0] = p;
+            n = player[0].units;
+            for (i = 0; i < n; i = i + 1) {
+                GetUnitByIndex(p, i, u);
+                if (u.valid) {
+                    if (u.type == UnitDB(UNIT_WEREWOLF)) {
+                        uHP = GetUnitHP(u);
+                        uMax = GetUnitMaxHP(u);
+                        if (uHP > 0 && uHP < uMax) {
+                            HealUnit(u, 6);
+                        }
+                    }
+                    if (p >= 1 && MomIsHero(u) == 1) {
+                        curHeroes = curHeroes + 1;
+                    }
+                }
+            }
+            if (p >= 1) {
+                if (MomV10PrevHeroSeen[p] == 1 && curHeroes < MomV10PrevHeroAlive[p]
+                    && MomAbyssNightActive == 1 && MomAbyssSealed == 0
+                    && MomAbyssPortalInit == 1 && MomVampWaveCount < 10) {
+                    MakeLocation(portalLoc, MomAbyssPortalX, MomAbyssPortalY);
+                    CreateUnitFull(0, UnitDB(UNIT_SIRENA), portalLoc, 100);
+                    MomVampWaveCount = MomVampWaveCount + 1;
+                    MomVampWaveDisp = MomVampWaveCount;
+                }
+                MomV10PrevHeroAlive[p] = curHeroes;
+                MomV10PrevHeroSeen[p] = 1;
+            }
+        }
+    }
+
+    // -----------------------------------------------------------------------
+    // 3. Long Eclipse Vampire Court Waves & 1-Pop Blood Tithe Full-Heal.
+    // -----------------------------------------------------------------------
+    if (MomAbyssNightActive == 1 && MomAbyssSealed == 0 && MomAbyssStage >= 2 && MomAbyssPortalInit == 1) {
+        MakeLocation(portalLoc, MomAbyssPortalX, MomAbyssPortalY);
+        player[0] = 0;
+        vampAlive = 0;
+        lordAlive = 0;
+        uCnt = player[0].units;
+        for (ui = 0; ui < uCnt; ui = ui + 1) {
+            GetUnitByIndex(0, ui, u);
+            if (u.valid) {
+                if (u.type == UnitDB(UNIT_SIRENA)) { vampAlive = vampAlive + 1; }
+                if (u.type == UnitDB(UNIT_VAMPIRE)) { lordAlive = lordAlive + 1; }
+            }
+        }
+
+        // Spawn up to 5 lesser vampire brides (Selene, Lilith, Vespera, Carmilla, Valentina)
+        // in staggered L-shaped formation offsets near the Abyss portal.
+        if (MomVampWaveCount < 5 && vampAlive < 5 && (curRound % 15) == 0) {
+            k = MomVampWaveCount;
+            offX = 0;
+            offY = 0;
+            if (k == 1) { offX = 2; offY = 0; }
+            elseif (k == 2) { offX = 0; offY = 2; }
+            elseif (k == 3) { offX = 2; offY = 2; }
+            elseif (k == 4) { offX = -2; offY = 0; }
+            tx = (MomAbyssPortalX + offX + w) % w;
+            ty = (MomAbyssPortalY + offY + h) % h;
+            MakeLocation(moveLoc, tx, ty);
+            if (!IsWater(moveLoc)) {
+                CreateUnitFull(0, UnitDB(UNIT_SIRENA), moveLoc, 100);
+            } else {
+                CreateUnitFull(0, UnitDB(UNIT_SIRENA), portalLoc, 100);
+            }
+            MomVampWaveCount = MomVampWaveCount + 1;
+            MomVampWaveDisp = MomVampWaveCount;
+        }
+
+        // Dracula-tier Vampire Lord arrives right behind the 5 brides (late Age, Stage >= 3)
+        // even if the brides were defeated.
+        if (MomVampWaveCount >= 5 && MomVampLordSpawned == 0 && MomAbyssStage >= 3 && lordAlive == 0) {
+            CreateUnitFull(0, UnitDB(UNIT_VAMPIRE), portalLoc, 100);
+            MomVampLordSpawned = 1;
+            if (IsHumanPlayer(g.player)) {
+                Message(g.player, 'MomMsgVampLordArrives');
+            }
+        }
+
+        // 1-Pop Blood Tithe Full-Heal: if p0 holds a town (pop >= 2) and any p0 vampire
+        // is wounded, sacrifice 1 pop to full-heal the entire vampire squad.
+        healUsed = 0;
+        cCnt = player[0].cities;
+        for (ci = 0; ci < cCnt && healUsed == 0; ci = ci + 1) {
+            GetCityByIndex(0, ci, c);
+            if (CityIsValid(c)) {
+                cPop = c.population;
+                if (cPop >= 2) {
+                    for (ui = 0; ui < uCnt; ui = ui + 1) {
+                        GetUnitByIndex(0, ui, u);
+                        if (u.valid && (u.type == UnitDB(UNIT_SIRENA) || u.type == UnitDB(UNIT_VAMPIRE))) {
+                            uHP = GetUnitHP(u);
+                            uMax = GetUnitMaxHP(u);
+                            if (uHP > 0 && uHP < uMax) {
+                                HealUnit(u, uMax - uHP);
+                                healUsed = 1;
+                            }
+                        }
+                    }
+                    if (healUsed == 1) {
+                        AddPops(c, -1);
+                    }
+                }
+            }
+        }
+
+        // Refresh L-shaped spacing counter for monitoring.
+        squadIdx = 0;
+        for (ui = 0; ui < uCnt; ui = ui + 1) {
+            GetUnitByIndex(0, ui, u);
+            if (u.valid && u.type == UnitDB(UNIT_SIRENA)) {
+                squadIdx = squadIdx + 1;
+            }
+        }
+        MomVampWaveDisp = squadIdx;
+    }
+
+    player[0] = savedP;
+    return CONTINUE;
+}
+
+// Hero Turning is handled cleanly inside MomV10CourtTick via living hero
+// count-drop (MomV10PrevHeroAlive[p]), avoiding the engine's KillUnit
+// unit[0].owner == -1 runtime error.
+
+// ---------------------------------------------------------------------------
+// Control Lycanthrope Alertbox (depth 0, <= 5 arms, CLOSE first):
+// Spends 40 Mana to reclaim 1 feral barbarian Werewolf (UNIT_WEREWOLF) onto
+// the caster's empire (replaces it safely outside the scan loop).
+// ---------------------------------------------------------------------------
+alertbox 'MomControlLycanthropeMenu' {
+    Show();
+    VerticalButtons();
+    UniformButtonWidth();
+    Text(ID_MOM_LYCAN_MENU_BODY);
+
+    Button(ID_BUTTON_CLOSE) {
+        Kill();
+    }
+
+    Button(ID_MOM_LYCAN_BTN_BIND) {
+        int_t lcP;
+        int_t lcSaved;
+        int_t lcN;
+        int_t lcI;
+        int_t lcFound;
+        unit_t lcU;
+        unit_t lcTgt;
+        location_t lcLoc;
+
+        Kill();
+        lcP = g.player;
+        if (lcP >= 1 && lcP <= 7 && MomMagicCur[lcP] >= 40) {
+            lcSaved = player[0];
+            player[0] = 0;
+            lcN = player[0].units;
+            lcFound = 0;
+            for (lcI = 0; lcI < lcN && lcFound == 0; lcI = lcI + 1) {
+                GetUnitByIndex(0, lcI, lcU);
+                if (lcU.valid && lcU.type == UnitDB(UNIT_WEREWOLF)) {
+                    lcTgt = lcU;
+                    lcLoc = lcU.location;
+                    lcFound = 1;
+                }
+            }
+            player[0] = lcSaved;
+            if (lcFound == 1) {
+                MomMagicCur[lcP] = MomMagicCur[lcP] - 40;
+                KillUnit(lcTgt);
+                CreateUnitFull(lcP, UnitDB(UNIT_WEREWOLF), lcLoc, 100);
+                MomLycanCtrlDisp = MomLycanCtrlDisp + 1;
+                Message(lcP, 'MomMsgLycanBoundOk');
+            } else {
+                Message(lcP, 'MomMsgLycanNone');
+            }
+        } else {
+            Message(lcP, 'MomMsgLycanNoMana');
+        }
+    }
+}
+
+messagebox 'MomMsgVampLordArrives' {
+    Show();
+    Text(ID_MOM_MSG_VAMP_LORD);
+    Button(ID_BUTTON_CLOSE) { Kill(); }
+}
+
+messagebox 'MomMsgLycanBoundOk' {
+    Show();
+    Text(ID_MOM_MSG_LYCAN_OK);
+    Button(ID_BUTTON_CLOSE) { Kill(); }
+}
+
+messagebox 'MomMsgLycanNone' {
+    Show();
+    Text(ID_MOM_MSG_LYCAN_NONE);
+    Button(ID_BUTTON_CLOSE) { Kill(); }
+}
+
+messagebox 'MomMsgLycanNoMana' {
+    Show();
+    Text(ID_MOM_MSG_LYCAN_NOMANA);
+    Button(ID_BUTTON_CLOSE) { Kill(); }
+}

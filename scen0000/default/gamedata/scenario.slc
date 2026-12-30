@@ -94,6 +94,7 @@
 #include "mom_abyss_balance.slc"
 #include "mom_abyss_heroes.slc"
 #include "mom_heroes.slc"
+#include "mom_artifacts_wave2.slc"
 #include "mom_baddie_towers.slc"
 #include "mom_death_pact.slc"
 // Single-Master-Seed + Civ <-> Mental Alignment (bridge foil) <-> Race + City Gods + Noosphere/Synchronicity
@@ -112,3 +113,7 @@
 // int_f mod_* segments, calls into nothing, and must be able to name every
 // UNIT_/IMPROVE_/ADVANCE_ symbol the other modules assume exists.
 #include "mom_gating.slc"
+// Dark Queen endgame spell proxies, sphere-compatible spell trading, and AI parity.
+#include "mom_dark_queen.slc"
+// v10.0.0 Vampire Court anti-heroes, Lycanthropes / Control Lycanthrope & Roaming Pact Obelisk.
+#include "mom_v10_court.slc"

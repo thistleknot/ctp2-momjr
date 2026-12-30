@@ -42,6 +42,8 @@ HandleEvent(CreateUnit) 'MomUniqueHeroCap' post {
     int_t i;
     int_t n;
     int_t alive;
+    int_t sameType;
+    int_t savedP;
 
     cu = unit[0];
     if (!cu.valid) { return CONTINUE; }
@@ -55,23 +57,28 @@ HandleEvent(CreateUnit) 'MomUniqueHeroCap' post {
     }
     if (MomIsHero(cu) == 1) {
         MomCivHeroClaimed[sp] = 1;
-        if (player[0] == sp) {
-            alive = 0;
-            n = player[0].units;
-            for (i = 0; i < n; i = i + 1) {
-                GetUnitByIndex(sp, i, scanU);
-                if (scanU.valid && scanU.owner == sp && MomIsHero(scanU) == 1) {
-                    st = scanU.type;
-                    if (st != UnitDB(UNIT_VAMPIRE)
-                        && st != UnitDB(UNIT_LICH)
-                        && st != UnitDB(UNIT_DEATH_KNIGHT)) {
-                        alive = alive + 1;
+        savedP = player[0];
+        player[0] = sp;
+        alive = 0;
+        sameType = 0;
+        n = player[0].units;
+        for (i = 0; i < n; i = i + 1) {
+            GetUnitByIndex(sp, i, scanU);
+            if (scanU.valid && scanU.owner == sp && MomIsHero(scanU) == 1) {
+                st = scanU.type;
+                if (st != UnitDB(UNIT_VAMPIRE)
+                    && st != UnitDB(UNIT_LICH)
+                    && st != UnitDB(UNIT_DEATH_KNIGHT)) {
+                    alive = alive + 1;
+                    if (st == uType) {
+                        sameType = sameType + 1;
                     }
                 }
             }
-            if (alive > 5) {
-                KillUnit(cu);
-            }
+        }
+        player[0] = savedP;
+        if (alive > 5 || sameType > 1) {
+            KillUnit(cu);
         }
     }
     return CONTINUE;
@@ -247,7 +254,7 @@ HandleEvent(BattleAftermath) 'MomTrialByFire' post {
         }
     }
 
-    // Determine clear victor — Trial by Fire requires defending (being attacked).
+    // Determine clear victor -- Trial by Fire requires defending (being attacked).
     vicOwner = 0;
     vicSide = 0;
     if (atkAlive == 0 && defAlive > 0) {
@@ -568,6 +575,305 @@ HandleEvent(BattleAftermath) 'MomTrialByFire' post {
 messagebox 'MomMsgTrialByFire' {
     Show();
     Text(ID_MOM_MSG_TRIAL_BY_FIRE);
+    Button(ID_BUTTON_CLOSE) {
+        Kill();
+    }
+}
+
+// ===========================================================================
+// Per-Hero Milestone Feats (1 + 2 + 3 = 6 Ages curve)
+//
+// Each of the 35 unique heroes tracks its own arrival Age and earned tier
+// in plain save/load-safe int_t arrays (zero unit_t[] globals, zero C++ PR,
+// zero KillUnit clones):
+//   - agesHeld >= 1 (+1 Age):      0 -> I Proficient (1)
+//   - agesHeld >= 3 (+1 + 2 Ages): 1 -> II Experienced (2)
+//   - agesHeld >= 6 (+1+2+3 Ages): 2 -> III Master (3)
+// Unit user flag 8 (confirmed unused on units in mom_status.slc; city bit 8
+// is Wall of Fire) marks a hero body already registered with the ledger so
+// respawns reset their row instead of inheriting dead-body state.
+// Focus mana/turn is derived every turn from currently living Focus-bit
+// heroes (no permanent cumulative MomHeroFeatMana / MomMagicBonusMax leak).
+// Every Age checks every living hero individually and promotes ONE ready hero
+// per prompt so early survivors become Legends while late arrivals stay lower.
+// UNIT_STAT_MODIFIER: 0=ATTACK, 1=DEFENSE, 2=HP_MAX, 3=MOVE.
+// ===========================================================================
+int_t MomHeroSpawnAge[35];
+int_t MomHeroTier[35];
+int_t MomHeroGearMask[35]; // bitmask: 1=Weapon, 2=Armor, 4=Focus, 8=Accessory
+int_t MomHeroOwner[35];
+int_t MomHeroSeen[35];
+int_t MomHeroSaved[35]; // reserved: 1/lifetime lethal save flag per hero body
+int_t MomHeroPendingSlot[8];
+int_t MomHeroPendingTier[8];
+int_t MomHeroPendingTierDisp;
+
+int_f MomHeroSlotOf(unit_t hu)
+{
+    int_t ht;
+    ht = hu.type;
+    if (ht == UnitDB(UNIT_HERO_AERIE_THE_ILLUSIONIST)) { return 0; }
+    elseif (ht == UnitDB(UNIT_HERO_ALORRA_THE_ELVEN_ARCHER)) { return 1; }
+    elseif (ht == UnitDB(UNIT_HERO_AUREUS_THE_GOLDEN_ONE)) { return 2; }
+    elseif (ht == UnitDB(UNIT_HERO_B_SHAN_THE_DERVISH)) { return 3; }
+    elseif (ht == UnitDB(UNIT_HERO_BAHGTRU_THE_ORC_WARRIOR)) { return 4; }
+    elseif (ht == UnitDB(UNIT_HERO_BRAX_THE_DWARF)) { return 5; }
+    elseif (ht == UnitDB(UNIT_HERO_DETH_STRYKE_THE_SWORDSMAN)) { return 6; }
+    elseif (ht == UnitDB(UNIT_HERO_ELANA_THE_PRIESTESS)) { return 7; }
+    elseif (ht == UnitDB(UNIT_HERO_FANG_THE_DRACONIAN)) { return 8; }
+    elseif (ht == UnitDB(UNIT_HERO_GREYFAIRER_THE_DRUID)) { return 9; }
+    elseif (ht == UnitDB(UNIT_HERO_GUNTHER_THE_BARBARIAN)) { return 10; }
+    elseif (ht == UnitDB(UNIT_HERO_JAER_THE_WIND_MAGE)) { return 11; }
+    elseif (ht == UnitDB(UNIT_HERO_MALLEUS_THE_MAGICIAN)) { return 12; }
+    elseif (ht == UnitDB(UNIT_HERO_MARCUS_THE_RANGER)) { return 13; }
+    elseif (ht == UnitDB(UNIT_HERO_MORGANA_THE_WITCH)) { return 14; }
+    elseif (ht == UnitDB(UNIT_HERO_MORTU_THE_BLACK_KNIGHT)) { return 15; }
+    elseif (ht == UnitDB(UNIT_HERO_MYSTIC_X_THE_UNKNOWN)) { return 16; }
+    elseif (ht == UnitDB(UNIT_HERO_RAKIR_THE_BEASTMASTER)) { return 17; }
+    elseif (ht == UnitDB(UNIT_HERO_RAVASHACK_THE_NECROMANCER)) { return 18; }
+    elseif (ht == UnitDB(UNIT_HERO_REYWIND_THE_WARRIOR_MAGE)) { return 19; }
+    elseif (ht == UnitDB(UNIT_HERO_ROLAND_THE_PALADIN)) { return 20; }
+    elseif (ht == UnitDB(UNIT_HERO_SERENA_THE_HEALER)) { return 21; }
+    elseif (ht == UnitDB(UNIT_HERO_SHALLA_THE_AMAZON)) { return 22; }
+    elseif (ht == UnitDB(UNIT_HERO_SHIN_BO_THE_NINJA)) { return 23; }
+    elseif (ht == UnitDB(UNIT_HERO_SHURI_THE_HUNTRESS)) { return 24; }
+    elseif (ht == UnitDB(UNIT_HERO_SIR_HAROLD_THE_KNIGHT)) { return 25; }
+    elseif (ht == UnitDB(UNIT_HERO_SPYDER_THE_ROGUE)) { return 26; }
+    elseif (ht == UnitDB(UNIT_HERO_TAKI_THE_WAR_MONK)) { return 27; }
+    elseif (ht == UnitDB(UNIT_HERO_THERIA_THE_THIEF)) { return 28; }
+    elseif (ht == UnitDB(UNIT_HERO_TORIN_THE_CHOSEN)) { return 29; }
+    elseif (ht == UnitDB(UNIT_HERO_TUMU_THE_ASSASSIN)) { return 30; }
+    elseif (ht == UnitDB(UNIT_HERO_VALANA_THE_BARD)) { return 31; }
+    elseif (ht == UnitDB(UNIT_HERO_WARRAX_THE_CHAOS_WARRIOR)) { return 32; }
+    elseif (ht == UnitDB(UNIT_HERO_YRAMRAG_THE_WARLOCK)) { return 33; }
+    elseif (ht == UnitDB(UNIT_HERO_ZALDRON_THE_SAGE)) { return 34; }
+    return -1;
+}
+
+HandleEvent(BeginTurn) 'MomHeroFeatTick' post {
+    int_t fp;
+    int_t fAge;
+    int_t curRound;
+    int_t fn;
+    int_t fi;
+    int_t fs;
+    int_t fSlot;
+    int_t fTier;
+    int_t fFocusMana;
+    int_t fAgesHeld;
+    int_t fTargetTier;
+    int_t fReadySlot;
+    int_t fReadyTier;
+    int_t faiAtk;
+    int_t faiDef;
+    int_t faiHp;
+    int_t faiMove;
+    int_t faiBootsDef;
+    int_t faiRelicHp;
+    int_t fMask;
+    int_t fPick;
+    int_t wWep;
+    int_t wArm;
+    int_t wFoc;
+    int_t wAcc;
+    int_t fTotalW;
+    int_t fRoll;
+    unit_t fu;
+    unit_t fReadyUnit;
+
+    fp = player[0];
+    if (fp < 1 || fp > 7) { return CONTINUE; }
+
+    curRound = GetCurrentRound();
+    fAge = GetPlayerAge(fp);
+    fReadySlot = -1;
+    fReadyTier = 0;
+
+    // Scan every living unique hero: reset ledger row if body lacks unit user
+    // flag 8 (fresh spawn/respawn), mark seen this round, then check its own
+    // 1 + 2 + 3 = 6 Ages promotion threshold.
+    fn = player[0].units;
+    for (fi = 0; fi < fn; fi = fi + 1) {
+        GetUnitByIndex(fp, fi, fu);
+        if (fu.valid && fu.owner == fp) {
+            fSlot = MomHeroSlotOf(fu);
+            if (fSlot >= 0) {
+                if (UnitHasUserFlag(fu, 8) == 0) {
+                    if (fAge > 0) {
+                        MomHeroSpawnAge[fSlot] = fAge;
+                    } else {
+                        MomHeroSpawnAge[fSlot] = 1;
+                    }
+                    MomHeroTier[fSlot] = 0;
+                    MomHeroGearMask[fSlot] = 0;
+                    MomHeroSaved[fSlot] = 0;
+                    MomHeroOwner[fSlot] = fp;
+                    SetUnitUserFlag(fu, 8);
+                } elseif (MomHeroSpawnAge[fSlot] == 0) {
+                    if (fAge > 0) {
+                        MomHeroSpawnAge[fSlot] = fAge;
+                    } else {
+                        MomHeroSpawnAge[fSlot] = 1;
+                    }
+                    MomHeroOwner[fSlot] = fp;
+                } else {
+                    MomHeroOwner[fSlot] = fp;
+                }
+                MomHeroSeen[fSlot] = curRound;
+                fAgesHeld = fAge - MomHeroSpawnAge[fSlot];
+                fTargetTier = 0;
+                if (fAgesHeld >= 6) {
+                    fTargetTier = 3;
+                } elseif (fAgesHeld >= 3) {
+                    fTargetTier = 2;
+                } elseif (fAgesHeld >= 1) {
+                    fTargetTier = 1;
+                }
+                if (fReadySlot < 0 && fTargetTier > MomHeroTier[fSlot]) {
+                    fReadySlot = fSlot;
+                    fReadyTier = MomHeroTier[fSlot] + 1;
+                    fReadyUnit = fu;
+                }
+            }
+        }
+    }
+
+    // Free dead heroes' rows owned by fp and derive per-turn Focus mana only
+    // from currently living heroes owned by fp carrying the Focus bit (4).
+    fFocusMana = 0;
+    for (fs = 0; fs < 35; fs = fs + 1) {
+        if (MomHeroOwner[fs] == fp && MomHeroSeen[fs] != curRound) {
+            MomHeroOwner[fs] = 0;
+            MomHeroSpawnAge[fs] = 0;
+            MomHeroTier[fs] = 0;
+            MomHeroGearMask[fs] = 0;
+            MomHeroSaved[fs] = 0;
+        } elseif (MomHeroOwner[fs] == fp && MomHeroSeen[fs] == curRound) {
+            if (((MomHeroGearMask[fs] / 4) % 2) == 1) {
+                fTier = MomHeroTier[fs];
+                if (fTier >= 3) {
+                    fFocusMana = fFocusMana + 8;
+                } elseif (fTier == 2) {
+                    fFocusMana = fFocusMana + 5;
+                } elseif (fTier >= 1) {
+                    fFocusMana = fFocusMana + 3;
+                }
+            }
+        }
+    }
+    if (fFocusMana > 0) {
+        MomMagicCur[fp] = MomMagicCur[fp] + fFocusMana;
+        if (MomMagicMax[fp] > 0 && MomMagicCur[fp] > MomMagicMax[fp]) {
+            MomMagicCur[fp] = MomMagicMax[fp];
+        }
+    }
+
+    if (fReadySlot < 0) { return CONTINUE; }
+
+    MomHeroPendingSlot[fp] = fReadySlot;
+    MomHeroPendingTier[fp] = fReadyTier;
+
+    // Unified human + AI auto-forge: pick ONE unclaimed artifact slot weighted
+    // by hero archetype (MomIsSpellcaster + agile/ranged slots) and civ sphere.
+    // Modulo/div bit tests match mom_catalysts.slc (no bitwise & in SLIC).
+    wWep = 20; wArm = 20; wFoc = 20; wAcc = 20;
+    if (MomIsSpellcaster(fReadyUnit) == 1) {
+        wFoc = wFoc + 35; wArm = wArm + 15;
+    } elseif (fReadySlot == 1 || fReadySlot == 13 || fReadySlot == 23
+        || fReadySlot == 24 || fReadySlot == 26 || fReadySlot == 28
+        || fReadySlot == 30) {
+        wAcc = wAcc + 35; wWep = wWep + 15;
+    } else {
+        wWep = wWep + 25; wArm = wArm + 25;
+    }
+    if (MomSphere[fp] == 1) {
+        wArm = wArm + 25; wWep = wWep + 10;
+    } elseif (MomSphere[fp] == 5) {
+        wWep = wWep + 25; wArm = wArm + 10;
+    } elseif (MomSphere[fp] == 2) {
+        wAcc = wAcc + 25; wFoc = wFoc + 15;
+    } elseif (MomSphere[fp] == 3 || MomSphere[fp] == 4) {
+        wFoc = wFoc + 25; wWep = wWep + 15;
+    }
+    fMask = MomHeroGearMask[fReadySlot];
+    if ((fMask % 2) != 0) { wWep = 0; }
+    if (((fMask / 2) % 2) != 0) { wArm = 0; }
+    if (((fMask / 4) % 2) != 0) { wFoc = 0; }
+    if (((fMask / 8) % 2) != 0) { wAcc = 0; }
+    fTotalW = wWep + wArm + wFoc + wAcc;
+    fPick = 0;
+    if (fTotalW > 0) {
+        fRoll = Random(fTotalW);
+        if (fRoll < wWep) {
+            fPick = 1;
+        } elseif (fRoll < wWep + wArm) {
+            fPick = 2;
+        } elseif (fRoll < wWep + wArm + wFoc) {
+            fPick = 4;
+        } else {
+            fPick = 8;
+        }
+    }
+
+    // Fibonacci/Phi stat roll ranges:
+    //   Tier 1 (I Proficient):   3-5  (3 + Random(3))
+    //   Tier 2 (II Experienced): 5-8  (5 + Random(4))
+    //   Tier 3 (III Master):     8-13 (8 + Random(6))
+    // Move stays 1/1/2 tiles (100/100/200).
+    faiAtk = 3; faiDef = 3; faiHp = 3; faiMove = 100;
+    faiBootsDef = 3; faiRelicHp = 3;
+    fRoll = 3;
+    if (fReadyTier == 2) {
+        faiAtk = 5; faiDef = 5; faiHp = 5; faiMove = 100;
+        faiBootsDef = 5; faiRelicHp = 5;
+        fRoll = 4;
+    }
+    if (fReadyTier == 3) {
+        faiAtk = 8; faiDef = 8; faiHp = 8; faiMove = 200;
+        faiBootsDef = 8; faiRelicHp = 8;
+        fRoll = 6;
+    }
+    if (fPick == 1) {
+        faiAtk = faiAtk + Random(fRoll);
+        ModifyUnitStat(fReadyUnit, 0, faiAtk);
+        MomHeroGearMask[fReadySlot] = fMask + 1;
+    } elseif (fPick == 2) {
+        faiDef = faiDef + Random(fRoll);
+        faiHp = faiHp + Random(fRoll);
+        ModifyUnitStat(fReadyUnit, 1, faiDef);
+        ModifyUnitStat(fReadyUnit, 2, faiHp);
+        MomHeroGearMask[fReadySlot] = fMask + 2;
+    } elseif (fPick == 4) {
+        faiRelicHp = faiRelicHp + Random(fRoll);
+        ModifyUnitStat(fReadyUnit, 2, faiRelicHp);
+        MomHeroGearMask[fReadySlot] = fMask + 4;
+    } elseif (fPick == 8) {
+        faiBootsDef = faiBootsDef + Random(fRoll);
+        ModifyUnitStat(fReadyUnit, 1, faiBootsDef);
+        ModifyUnitStat(fReadyUnit, 3, faiMove);
+        MomHeroGearMask[fReadySlot] = fMask + 8;
+    } else {
+        // Fallback when all 4 artifact slots are already full: grant a stat
+        // bump so milestone tier advancement never stalls.
+        faiAtk = faiAtk + Random(fRoll);
+        faiDef = faiDef + Random(fRoll);
+        ModifyUnitStat(fReadyUnit, 0, faiAtk);
+        ModifyUnitStat(fReadyUnit, 1, faiDef);
+    }
+    MomHeroTier[fReadySlot] = fReadyTier;
+    if (IsHumanPlayer(fp)) {
+        MomHeroPendingTierDisp = fReadyTier;
+        Message(fp, 'MomHeroFeatMenu');
+    }
+    MomHeroPendingSlot[fp] = -1;
+    MomHeroPendingTier[fp] = 0;
+    return CONTINUE;
+}
+
+// Read-only milestone notice (no forced choice clicks; auto-forged in MomHeroFeatTick).
+messagebox 'MomHeroFeatMenu' {
+    Show();
+    Text(ID_MOM_HERO_FEAT_BODY);
     Button(ID_BUTTON_CLOSE) {
         Kill();
     }

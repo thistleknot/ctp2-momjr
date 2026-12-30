@@ -1,0 +1,906 @@
+// ===========================================================================
+// mom_artifacts_wave2.slc -- Compact Hero Artifact Forge, Sphere Polarity,
+//                            Binomial Copula Dice, Combat Resolver & Vault.
+//
+// Standalone Wave 2 module (pure ASCII SLIC).
+// Requires prior declarations from scenario.slc include order:
+//   - mom_func.slc:   MomSphere[31], MomMagicCur[31],
+//                     MomIsPotionUnit(int_t), MomIsScrollUnit(int_t),
+//                     MomIsWandUnit(int_t)
+//   - mom_heroes.slc: MomHeroGearMask[35], MomHeroOwner[35],
+//                     MomHeroSlotOf(unit_t)
+//
+// Suggested scenario.slc placement: immediately after #include "mom_heroes.slc"
+//
+// Slot layout (index = heroSlot(0..34) * 4 + slot(0..3)):
+//   slot 0 = Weapon (GearMask bit 1) -- Trigger: first combat round, Cap: 1
+//   slot 1 = Armor  (GearMask bit 2) -- Trigger: 0 < HP <= 25%,       Cap: 1
+//   slot 2 = Shield (GearMask bit 4) -- Trigger: first HP loss,       Cap: 1
+//   slot 3 = Staff  (GearMask bit 8) -- Trigger: each combat round,   Cap: 3
+//
+// Sphere alignment axis: Life(1) - Nature(2) - Sorcery(3) - Chaos(5) - Death(4)
+//   distance 0    -> 100% (Aligned / Upright)
+//   distance 1..2 ->  50% (Neutral / Unbound)
+//   distance 3..4 ->   0% (Opposed / Corrupted -- dormant until purified)
+//
+// Crash discipline:
+//   - Plain int_t globals only (838 ints total <= 866 budget; no unit_t[]/city_t[]).
+//   - Zero KillUnit calls anywhere in this file.
+//   - Every user function is strictly depth 0 (never calls another user function).
+//   - Handlers and alertbox buttons stay at call depth <= 1.
+//   - Alertbox declares <= 5 buttons with Button(ID_BUTTON_CLOSE) first.
+//   - Unique local variable names across sibling buttons inside each alertbox.
+// ===========================================================================
+
+// Core artifact & vault state (797 ints)
+int_t MomArtTier[140];     // index = heroSlot(0..34) * 4 + slot(0..3); 0=empty, 1..3=Tier I/II/III
+int_t MomArtSphere[140];   // origin sphere 1..5 (Life=1, Nature=2, Sorcery=3, Death=4, Chaos=5)
+int_t MomArtRoll[140];     // quality roll 0..5 (Binomial coin-flip copula heads)
+int_t MomArtUsed[140];     // uses consumed this combat (0..3)
+int_t MomVaultTier[32];    // index = player(0..7) * 4 + slot(0..3); artifacts awaiting an heir
+int_t MomVaultSphere[32];
+int_t MomVaultRoll[32];
+int_t MomArtStatMod[140];  // authoritative delta awarded for idempotent inspection
+int_t MomArtLastCombatRound;
+
+// Combat entry HP snapshot for Shield first-HP-loss detection (35 ints)
+int_t MomArtStartHP[35];
+
+// Plain display scalars for 'MomArtifactsView' interpolation (6 ints)
+int_t MomArtActiveCountDisp;
+int_t MomArtAlignedCountDisp;
+int_t MomArtOpposedCountDisp;
+int_t MomArtVaultCountDisp;
+int_t MomArtCorruptCostDisp;
+int_t MomArtStatSumDisp;
+
+// ---------------------------------------------------------------------------
+// Alignment Position & Sphere Polarity (depth 0 helpers)
+// ---------------------------------------------------------------------------
+int_f MomArtAlignPos(int_t s)
+{
+    if (s == 1) { return 0; }
+    if (s == 2) { return 1; }
+    if (s == 3) { return 2; }
+    if (s == 5) { return 3; }
+    if (s == 4) { return 4; }
+    return -1;
+}
+
+int_f MomArtPolarityPct(int_t originSphere, int_t bearerSphere)
+{
+    int_t posO;
+    int_t posB;
+    int_t dist;
+
+    // Inline position lookup to keep call depth strictly 0.
+    posO = -1;
+    if (originSphere == 1) { posO = 0; }
+    elseif (originSphere == 2) { posO = 1; }
+    elseif (originSphere == 3) { posO = 2; }
+    elseif (originSphere == 5) { posO = 3; }
+    elseif (originSphere == 4) { posO = 4; }
+
+    posB = -1;
+    if (bearerSphere == 1) { posB = 0; }
+    elseif (bearerSphere == 2) { posB = 1; }
+    elseif (bearerSphere == 3) { posB = 2; }
+    elseif (bearerSphere == 5) { posB = 3; }
+    elseif (bearerSphere == 4) { posB = 4; }
+
+    if (posO < 0 || posB < 0) {
+        return 50;
+    }
+    dist = posO - posB;
+    if (dist < 0) {
+        dist = 0 - dist;
+    }
+    if (dist == 0) { return 100; }
+    if (dist <= 2) { return 50; }
+    return 0;
+}
+
+// Rewrites an artifact's origin sphere to MomSphere[p] for mana cost 21 / 34 / 55.
+// Returns 1 on success, 0 if invalid, empty, already aligned, or insufficient mana.
+int_f MomCorruptArtifact(int_t p, int_t heroSlot, int_t slot)
+{
+    int_t idx;
+    int_t tier;
+    int_t cost;
+    int_t targetSph;
+
+    if (p < 1 || p > 7) { return 0; }
+    if (heroSlot < 0 || heroSlot > 34) { return 0; }
+    if (slot < 0 || slot > 3) { return 0; }
+
+    targetSph = MomSphere[p];
+    if (targetSph < 1 || targetSph > 5) { return 0; }
+
+    idx = heroSlot * 4 + slot;
+    tier = MomArtTier[idx];
+    if (tier < 1 || tier > 3) { return 0; }
+    if (MomArtSphere[idx] == targetSph) { return 0; }
+
+    cost = 21;
+    if (tier == 2) { cost = 34; }
+    elseif (tier == 3) { cost = 55; }
+
+    if (MomMagicCur[p] < cost) { return 0; }
+
+    MomMagicCur[p] = MomMagicCur[p] - cost;
+    SetPlayerMana(p, MomMagicCur[p]);
+    MomArtSphere[idx] = targetSph;
+    return 1;
+}
+
+// ---------------------------------------------------------------------------
+// Binomial Coin-Flip Copula Dice (r = 0.49 pairwise coin correlation; depth 0)
+// ---------------------------------------------------------------------------
+int_f MomRollSharedCoin(int_t pPct, int_t sharedBit)
+{
+    int_t clamped;
+
+    clamped = pPct;
+    if (clamped < 0) { clamped = 0; }
+    if (clamped > 100) { clamped = 100; }
+
+    if (Random(100) < 70) {
+        if (sharedBit != 0) {
+            return 1;
+        }
+        return 0;
+    }
+    if (Random(100) < clamped) {
+        return 1;
+    }
+    return 0;
+}
+
+int_f MomRollArtDice(int_t tier, int_t classFit, int_t raceFit, int_t sphereFit)
+{
+    int_t low;
+    int_t w;
+    int_t pPct;
+    int_t sharedBit;
+    int_t heads;
+    int_t ci;
+
+    low = 3;
+    w = 2;
+    if (tier == 2) {
+        low = 5;
+        w = 3;
+    } elseif (tier >= 3) {
+        low = 8;
+        w = 5;
+    }
+
+    pPct = 50 + classFit + raceFit + sphereFit;
+    if (pPct < 25) { pPct = 25; }
+    if (pPct > 75) { pPct = 75; }
+
+    sharedBit = 0;
+    if (Random(100) < pPct) {
+        sharedBit = 1;
+    }
+
+    // Inline shared coin (70% copy sharedBit, 30% independent -> r = 0.49)
+    // to keep call depth strictly 0.
+    heads = 0;
+    for (ci = 0; ci < w; ci = ci + 1) {
+        if (Random(100) < 70) {
+            if (sharedBit == 1) {
+                heads = heads + 1;
+            }
+        } elseif (Random(100) < pPct) {
+            heads = heads + 1;
+        }
+    }
+    return low + heads;
+}
+
+// ---------------------------------------------------------------------------
+// 4-Lane Hero Class-Lane Card Deck Trade-offs (depth 0, save-safe)
+//   lane 0 = Warrior / Rogue (weapons + armor/shield, NO staves)
+//   lane 1 = Pure Wizard     (up to 3 staves + enchanted robes, NO weapons)
+//   lane 2 = Hybrid (Wiz/War/Bard, weapons + leather + up to 1 staff)
+//   lane 3 = Cleric          (weapons + armor + up to 1 staff)
+// ---------------------------------------------------------------------------
+int_f MomArtSlotAllowed(int_t lane, int_t slot)
+{
+    if (lane == 0) {
+        if (slot == 3) { return 0; } // Warriors/Rogues cannot carry Staves
+        return 1;
+    }
+    if (lane == 1) {
+        if (slot == 0 || slot == 2) { return 0; } // Pure Wizards skip melee/shields
+        return 1;
+    }
+    // Hybrids (lane 2) and Clerics (lane 3) may carry weapons, armor, and 1 staff
+    return 1;
+}
+
+// Forges a hero artifact in heroSlot/slot, updates MomHeroGearMask without
+// double-adding the bit, stores authoritative roll/stat delta, returns statVal.
+int_f MomForgeHeroArtifact(int_t p, int_t heroSlot, int_t slot, int_t tier, int_t originSphere, int_t affBonus)
+{
+    int_t low;
+    int_t w;
+    int_t pPct;
+    int_t sharedBit;
+    int_t heads;
+    int_t ci;
+    int_t statVal;
+    int_t idx;
+    int_t mask;
+
+    if (p < 1 || p > 7) { return 0; }
+    if (heroSlot < 0 || heroSlot > 34) { return 0; }
+    if (slot < 0 || slot > 3) { return 0; }
+    if (tier < 1 || tier > 3) { return 0; }
+    if (originSphere < 1 || originSphere > 5) { return 0; }
+
+    low = 3;
+    w = 2;
+    if (tier == 2) {
+        low = 5;
+        w = 3;
+    } elseif (tier == 3) {
+        low = 8;
+        w = 5;
+    }
+
+    pPct = 50 + affBonus;
+    if (pPct < 25) { pPct = 25; }
+    if (pPct > 75) { pPct = 75; }
+
+    sharedBit = 0;
+    if (Random(100) < pPct) {
+        sharedBit = 1;
+    }
+
+    // Inline Binomial coin-flip copula to keep call depth strictly 0.
+    heads = 0;
+    for (ci = 0; ci < w; ci = ci + 1) {
+        if (Random(100) < 70) {
+            if (sharedBit == 1) {
+                heads = heads + 1;
+            }
+        } elseif (Random(100) < pPct) {
+            heads = heads + 1;
+        }
+    }
+    statVal = low + heads;
+
+    idx = heroSlot * 4 + slot;
+    MomArtTier[idx] = tier;
+    MomArtSphere[idx] = originSphere;
+    MomArtRoll[idx] = heads;
+    MomArtUsed[idx] = 0;
+    MomArtStatMod[idx] = statVal;
+
+    // Set gear bit using modulo/division (no bitwise & in SLIC).
+    mask = MomHeroGearMask[heroSlot];
+    if (slot == 0 && (mask % 2) == 0) {
+        MomHeroGearMask[heroSlot] = mask + 1;
+    } elseif (slot == 1 && ((mask / 2) % 2) == 0) {
+        MomHeroGearMask[heroSlot] = mask + 2;
+    } elseif (slot == 2 && ((mask / 4) % 2) == 0) {
+        MomHeroGearMask[heroSlot] = mask + 4;
+    } elseif (slot == 3 && ((mask / 8) % 2) == 0) {
+        MomHeroGearMask[heroSlot] = mask + 8;
+    }
+
+    return statVal;
+}
+
+// ---------------------------------------------------------------------------
+// Inheritance / Vault Helper (depth 0)
+// Moves equipped artifacts into prevOwner's empty matching vault slots and
+// clears all dead-hero artifact slots cleanly. Returns count moved (0..4).
+// ---------------------------------------------------------------------------
+int_f MomVaultHeroArtifacts(int_t prevOwner, int_t heroSlot)
+{
+    int_t s;
+    int_t aIdx;
+    int_t vIdx;
+    int_t moved;
+
+    if (prevOwner < 1 || prevOwner > 7) { return 0; }
+    if (heroSlot < 0 || heroSlot > 34) { return 0; }
+
+    moved = 0;
+    for (s = 0; s < 4; s = s + 1) {
+        aIdx = heroSlot * 4 + s;
+        if (MomArtTier[aIdx] > 0) {
+            vIdx = prevOwner * 4 + s;
+            if (MomVaultTier[vIdx] == 0) {
+                MomVaultTier[vIdx] = MomArtTier[aIdx];
+                MomVaultSphere[vIdx] = MomArtSphere[aIdx];
+                MomVaultRoll[vIdx] = MomArtRoll[aIdx];
+                moved = moved + 1;
+            }
+            MomArtTier[aIdx] = 0;
+            MomArtSphere[aIdx] = 0;
+            MomArtRoll[aIdx] = 0;
+            MomArtUsed[aIdx] = 0;
+            MomArtStatMod[aIdx] = 0;
+        }
+    }
+    return moved;
+}
+
+// ---------------------------------------------------------------------------
+// Composable Trigger x Rider x Cap Combat Resolver
+//
+// Verified against GameEventDescription.h:
+//   - StartCombat: "%a%l"     (army[0], location[0])
+//   - RunCombat:   "$a%l%P%P" (army[0], location[0], player[0], player[1])
+// Reset occurs ONLY at StartCombat pre (never BattleAftermath).
+// ---------------------------------------------------------------------------
+HandleEvent(StartCombat) 'MomArtCombatReset' pre {
+    army_t atkArmy;
+    location_t defLoc;
+    unit_t u;
+    int_t i;
+    int_t aCnt;
+    int_t dCnt;
+    int_t hSlot;
+
+    for (i = 0; i < 140; i = i + 1) {
+        MomArtUsed[i] = 0;
+    }
+    for (i = 0; i < 35; i = i + 1) {
+        MomArtStartHP[i] = 0;
+    }
+    MomArtLastCombatRound = 0;
+
+    atkArmy = army[0];
+    if (ArmyIsValid(atkArmy)) {
+        aCnt = atkArmy.size;
+        for (i = 0; i < aCnt; i = i + 1) {
+            GetUnitFromArmy(atkArmy, i, u);
+            if (u.valid && GetUnitHP(u) > 0) {
+                hSlot = MomHeroSlotOf(u);
+                if (hSlot >= 0 && hSlot <= 34) {
+                    MomArtStartHP[hSlot] = GetUnitHP(u);
+                }
+            }
+        }
+    }
+
+    defLoc = location[0];
+    dCnt = GetUnitsAtLocation(defLoc);
+    for (i = 0; i < dCnt; i = i + 1) {
+        GetUnitFromCell(defLoc, i, u);
+        if (u.valid && GetUnitHP(u) > 0) {
+            hSlot = MomHeroSlotOf(u);
+            if (hSlot >= 0 && hSlot <= 34) {
+                MomArtStartHP[hSlot] = GetUnitHP(u);
+            }
+        }
+    }
+
+    return CONTINUE;
+}
+
+HandleEvent(RunCombat) 'MomArtRunCombat' post {
+    army_t atkArmy;
+    location_t defLoc;
+    unit_t bearer;
+    unit_t scanU;
+    unit_t targetU;
+    int_t aCnt;
+    int_t dCnt;
+    int_t side;
+    int_t myCnt;
+    int_t oppCnt;
+    int_t i;
+    int_t j;
+    int_t s;
+    int_t hSlot;
+    int_t idx;
+    int_t aTier;
+    int_t originSph;
+    int_t bearerOwner;
+    int_t bearerSphere;
+    int_t curHP;
+    int_t maxHP;
+    int_t doTrigger;
+    int_t polPct;
+    int_t baseSize;
+    int_t eff;
+    int_t found;
+    int_t bestDeficit;
+    int_t scanHP;
+    int_t scanMax;
+    int_t deficit;
+    int_t bestScore;
+    int_t score;
+    int_t scanOff;
+    int_t scanDef;
+    int_t scanType;
+
+    atkArmy = army[0];
+    defLoc = location[0];
+    aCnt = 0;
+    if (ArmyIsValid(atkArmy)) {
+        aCnt = atkArmy.size;
+    }
+    dCnt = GetUnitsAtLocation(defLoc);
+    if (aCnt <= 0 && dCnt <= 0) {
+        return CONTINUE;
+    }
+
+    MomArtLastCombatRound = MomArtLastCombatRound + 1;
+
+    // side 0 = attacker stack (army[0]), side 1 = defender stack (location[0]).
+    for (side = 0; side < 2; side = side + 1) {
+        if (side == 0) {
+            myCnt = aCnt;
+            oppCnt = dCnt;
+        } else {
+            myCnt = dCnt;
+            oppCnt = aCnt;
+        }
+
+        for (i = 0; i < myCnt; i = i + 1) {
+            if (side == 0) {
+                GetUnitFromArmy(atkArmy, i, bearer);
+            } else {
+                GetUnitFromCell(defLoc, i, bearer);
+            }
+            if (bearer.valid) {
+                bearerOwner = bearer.owner;
+                curHP = GetUnitHP(bearer);
+                if (bearerOwner >= 1 && bearerOwner <= 7 && curHP > 0) {
+                    hSlot = MomHeroSlotOf(bearer);
+                    if (hSlot >= 0 && hSlot <= 34) {
+                        bearerSphere = MomSphere[bearerOwner];
+                        maxHP = GetUnitMaxHP(bearer);
+                        for (s = 0; s < 4; s = s + 1) {
+                            idx = hSlot * 4 + s;
+                            aTier = MomArtTier[idx];
+                            if (aTier >= 1 && aTier <= 3 && curHP > 0) {
+                                doTrigger = 0;
+                                if (s == 0 && MomArtLastCombatRound == 1 && MomArtUsed[idx] == 0) {
+                                    doTrigger = 1;
+                                } elseif (s == 1 && maxHP > 0 && (curHP * 4) <= maxHP && MomArtUsed[idx] == 0) {
+                                    // Armor strictly excludes curHP <= 0 to preserve lethal save.
+                                    doTrigger = 1;
+                                } elseif (s == 2 && MomArtStartHP[hSlot] > 0 && curHP < MomArtStartHP[hSlot] && MomArtUsed[idx] == 0) {
+                                    doTrigger = 1;
+                                } elseif (s == 3 && MomArtUsed[idx] < 3) {
+                                    doTrigger = 1;
+                                }
+
+                                if (doTrigger == 1) {
+                                    originSph = MomArtSphere[idx];
+                                    polPct = MomArtPolarityPct(originSph, bearerSphere);
+                                    baseSize = 3;
+                                    if (aTier == 2) { baseSize = 5; }
+                                    elseif (aTier == 3) { baseSize = 8; }
+                                    eff = (baseSize * polPct) / 100;
+
+                                    if (eff > 0) {
+                                        MomArtUsed[idx] = MomArtUsed[idx] + 1;
+
+                                        if (originSph == 1) {
+                                            // Life: heal bearer
+                                            HealUnit(bearer, eff);
+                                            curHP = GetUnitHP(bearer);
+                                        } elseif (originSph == 2) {
+                                            // Nature: heal most-wounded living combat ally (fallback bearer)
+                                            found = 0;
+                                            bestDeficit = 0;
+                                            targetU = bearer;
+                                            for (j = 0; j < myCnt; j = j + 1) {
+                                                if (side == 0) {
+                                                    GetUnitFromArmy(atkArmy, j, scanU);
+                                                } else {
+                                                    GetUnitFromCell(defLoc, j, scanU);
+                                                }
+                                                if (scanU.valid && scanU.owner == bearerOwner) {
+                                                    scanHP = GetUnitHP(scanU);
+                                                    scanType = scanU.type;
+                                                    if (scanHP > 0
+                                                        && scanType != UnitDB(UNIT_RING_MIGHT)
+                                                        && scanType != UnitDB(UNIT_LAMP)
+                                                        && scanType != UnitDB(UNIT_POTION_TORCH)
+                                                        && scanType != UnitDB(UNIT_POTION_GREEK_FIRE)
+                                                        && MomIsPotionUnit(scanType) == 0
+                                                        && MomIsScrollUnit(scanType) == 0
+                                                        && MomIsWandUnit(scanType) == 0) {
+                                                        scanOff = GetUnitOffense(scanU);
+                                                        scanDef = GetUnitDefense(scanU);
+                                                        if (scanOff > 0 || scanDef > 0) {
+                                                            scanMax = GetUnitMaxHP(scanU);
+                                                            deficit = scanMax - scanHP;
+                                                            if (found == 0 || deficit > bestDeficit) {
+                                                                targetU = scanU;
+                                                                bestDeficit = deficit;
+                                                                found = 1;
+                                                            }
+                                                        }
+                                                    }
+                                                }
+                                            }
+                                            HealUnit(targetU, eff);
+                                            curHP = GetUnitHP(bearer);
+                                        } elseif (originSph == 3 || originSph == 4) {
+                                            // Sorcery / Death: strike best enemy (bombard/shooter preferred, then highest offense)
+                                            found = 0;
+                                            bestScore = -1;
+                                            for (j = 0; j < oppCnt; j = j + 1) {
+                                                if (side == 0) {
+                                                    GetUnitFromCell(defLoc, j, scanU);
+                                                } else {
+                                                    GetUnitFromArmy(atkArmy, j, scanU);
+                                                }
+                                                if (scanU.valid && scanU.owner != bearerOwner) {
+                                                    scanHP = GetUnitHP(scanU);
+                                                    scanType = scanU.type;
+                                                    if (scanHP > 0
+                                                        && scanType != UnitDB(UNIT_RING_MIGHT)
+                                                        && scanType != UnitDB(UNIT_LAMP)
+                                                        && scanType != UnitDB(UNIT_POTION_TORCH)
+                                                        && scanType != UnitDB(UNIT_POTION_GREEK_FIRE)
+                                                        && MomIsPotionUnit(scanType) == 0
+                                                        && MomIsScrollUnit(scanType) == 0
+                                                        && MomIsWandUnit(scanType) == 0) {
+                                                        scanOff = GetUnitOffense(scanU);
+                                                        scanDef = GetUnitDefense(scanU);
+                                                        if (scanOff > 0 || scanDef > 0) {
+                                                            score = scanOff;
+                                                            if (IsBombardingUnit(scanU) == 1) {
+                                                                score = score + 1000;
+                                                            }
+                                                            if (found == 0 || score > bestScore) {
+                                                                targetU = scanU;
+                                                                bestScore = score;
+                                                                found = 1;
+                                                            }
+                                                        }
+                                                    }
+                                                }
+                                            }
+                                            if (found == 1) {
+                                                DamageUnit(targetU, eff);
+                                                if (originSph == 4) {
+                                                    // Death drain: heal bearer after damaging enemy
+                                                    HealUnit(bearer, eff);
+                                                    curHP = GetUnitHP(bearer);
+                                                }
+                                            }
+                                        } elseif (originSph == 5) {
+                                            // Chaos: strike front living combat enemy
+                                            found = 0;
+                                            for (j = 0; j < oppCnt && found == 0; j = j + 1) {
+                                                if (side == 0) {
+                                                    GetUnitFromCell(defLoc, j, scanU);
+                                                } else {
+                                                    GetUnitFromArmy(atkArmy, j, scanU);
+                                                }
+                                                if (scanU.valid && scanU.owner != bearerOwner) {
+                                                    scanHP = GetUnitHP(scanU);
+                                                    scanType = scanU.type;
+                                                    if (scanHP > 0
+                                                        && scanType != UnitDB(UNIT_RING_MIGHT)
+                                                        && scanType != UnitDB(UNIT_LAMP)
+                                                        && scanType != UnitDB(UNIT_POTION_TORCH)
+                                                        && scanType != UnitDB(UNIT_POTION_GREEK_FIRE)
+                                                        && MomIsPotionUnit(scanType) == 0
+                                                        && MomIsScrollUnit(scanType) == 0
+                                                        && MomIsWandUnit(scanType) == 0) {
+                                                        scanOff = GetUnitOffense(scanU);
+                                                        scanDef = GetUnitDefense(scanU);
+                                                        if (scanOff > 0 || scanDef > 0) {
+                                                            targetU = scanU;
+                                                            found = 1;
+                                                        }
+                                                    }
+                                                }
+                                            }
+                                            if (found == 1) {
+                                                DamageUnit(targetU, eff);
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    return CONTINUE;
+}
+
+// ---------------------------------------------------------------------------
+// Per-turn Display Scalar Refresh for Human 'MomArtifactsView'
+// ---------------------------------------------------------------------------
+HandleEvent(BeginTurn) 'MomArtViewRefresh' post {
+    int_t vp;
+    int_t vSph;
+    int_t vh;
+    int_t vs;
+    int_t vIdx;
+    int_t vTier;
+    int_t vPol;
+    int_t vCost;
+    int_t vBestCost;
+    int_t vSawOpposed;
+
+    vp = player[0];
+    if (vp < 1 || vp > 7 || !IsHumanPlayer(vp)) {
+        return CONTINUE;
+    }
+
+    vSph = MomSphere[vp];
+    MomArtActiveCountDisp = 0;
+    MomArtAlignedCountDisp = 0;
+    MomArtOpposedCountDisp = 0;
+    MomArtVaultCountDisp = 0;
+    MomArtCorruptCostDisp = 0;
+    MomArtStatSumDisp = 0;
+    vBestCost = 0;
+    vSawOpposed = 0;
+
+    for (vs = 0; vs < 4; vs = vs + 1) {
+        if (MomVaultTier[vp * 4 + vs] > 0) {
+            MomArtVaultCountDisp = MomArtVaultCountDisp + 1;
+        }
+    }
+
+    for (vh = 0; vh < 35; vh = vh + 1) {
+        if (MomHeroOwner[vh] == vp) {
+            for (vs = 0; vs < 4; vs = vs + 1) {
+                vIdx = vh * 4 + vs;
+                vTier = MomArtTier[vIdx];
+                if (vTier >= 1 && vTier <= 3) {
+                    MomArtActiveCountDisp = MomArtActiveCountDisp + 1;
+                    MomArtStatSumDisp = MomArtStatSumDisp + MomArtStatMod[vIdx];
+                    vPol = MomArtPolarityPct(MomArtSphere[vIdx], vSph);
+                    if (vPol == 100) {
+                        MomArtAlignedCountDisp = MomArtAlignedCountDisp + 1;
+                    } elseif (vPol == 0) {
+                        MomArtOpposedCountDisp = MomArtOpposedCountDisp + 1;
+                        if (vSawOpposed == 0) {
+                            vCost = 21;
+                            if (vTier == 2) { vCost = 34; }
+                            elseif (vTier == 3) { vCost = 55; }
+                            vBestCost = vCost;
+                            vSawOpposed = 1;
+                        }
+                    } elseif (vSawOpposed == 0 && vBestCost == 0) {
+                        vCost = 21;
+                        if (vTier == 2) { vCost = 34; }
+                        elseif (vTier == 3) { vCost = 55; }
+                        vBestCost = vCost;
+                    }
+                }
+            }
+        }
+    }
+    MomArtCorruptCostDisp = vBestCost;
+    return CONTINUE;
+}
+
+// ---------------------------------------------------------------------------
+// Alertbox: 'MomArtifactsView' (3 arms <= 5, CLOSE first, unique button locals)
+// ---------------------------------------------------------------------------
+alertbox 'MomArtifactsView' {
+    Show();
+    VerticalButtons();
+    UniformButtonWidth();
+    Text(ID_MOM_ART_VIEW_BODY);
+
+    Button(ID_BUTTON_CLOSE) {
+        Kill();
+    }
+
+    // Arm 2: Purify/Corrupt first opposed artifact (or first unbound if none opposed).
+    Button(ID_MOM_ART_BTN_CORRUPT) {
+        int_t acP;
+        int_t acSph;
+        int_t acH;
+        int_t acS;
+        int_t acIdx;
+        int_t acTier;
+        int_t acPol;
+        int_t acBestH;
+        int_t acBestS;
+        int_t acFoundOpposed;
+        int_t acCost;
+        int_t acOk;
+        int_t acActive;
+        int_t acAligned;
+        int_t acOpposed;
+        int_t acVault;
+        int_t acStatSum;
+        int_t acNextCost;
+        int_t acNextOpp;
+
+        Kill();
+        acP = g.player;
+        if (acP >= 1 && acP <= 7) {
+            acSph = MomSphere[acP];
+            acBestH = -1;
+            acBestS = -1;
+            acFoundOpposed = 0;
+
+            for (acH = 0; acH < 35; acH = acH + 1) {
+                if (MomHeroOwner[acH] == acP) {
+                    for (acS = 0; acS < 4; acS = acS + 1) {
+                        acIdx = acH * 4 + acS;
+                        acTier = MomArtTier[acIdx];
+                        if (acTier >= 1 && acTier <= 3 && MomArtSphere[acIdx] != acSph) {
+                            acPol = MomArtPolarityPct(MomArtSphere[acIdx], acSph);
+                            if (acPol == 0 && acFoundOpposed == 0) {
+                                acBestH = acH;
+                                acBestS = acS;
+                                acFoundOpposed = 1;
+                            } elseif (acFoundOpposed == 0 && acBestH < 0) {
+                                acBestH = acH;
+                                acBestS = acS;
+                            }
+                        }
+                    }
+                }
+            }
+
+            acOk = 0;
+            acCost = 0;
+            if (acBestH >= 0) {
+                acTier = MomArtTier[acBestH * 4 + acBestS];
+                acCost = 21;
+                if (acTier == 2) { acCost = 34; }
+                elseif (acTier == 3) { acCost = 55; }
+                acOk = MomCorruptArtifact(acP, acBestH, acBestS);
+            }
+
+            // Refresh display scalars after attempt.
+            acActive = 0;
+            acAligned = 0;
+            acOpposed = 0;
+            acVault = 0;
+            acStatSum = 0;
+            acNextCost = 0;
+            acNextOpp = 0;
+            for (acS = 0; acS < 4; acS = acS + 1) {
+                if (MomVaultTier[acP * 4 + acS] > 0) {
+                    acVault = acVault + 1;
+                }
+            }
+            for (acH = 0; acH < 35; acH = acH + 1) {
+                if (MomHeroOwner[acH] == acP) {
+                    for (acS = 0; acS < 4; acS = acS + 1) {
+                        acIdx = acH * 4 + acS;
+                        acTier = MomArtTier[acIdx];
+                        if (acTier >= 1 && acTier <= 3) {
+                            acActive = acActive + 1;
+                            acStatSum = acStatSum + MomArtStatMod[acIdx];
+                            acPol = MomArtPolarityPct(MomArtSphere[acIdx], acSph);
+                            if (acPol == 100) {
+                                acAligned = acAligned + 1;
+                            } elseif (acPol == 0) {
+                                acOpposed = acOpposed + 1;
+                                if (acNextOpp == 0) {
+                                    acNextCost = 21;
+                                    if (acTier == 2) { acNextCost = 34; }
+                                    elseif (acTier == 3) { acNextCost = 55; }
+                                    acNextOpp = 1;
+                                }
+                            } elseif (acNextOpp == 0 && acNextCost == 0) {
+                                acNextCost = 21;
+                                if (acTier == 2) { acNextCost = 34; }
+                                elseif (acTier == 3) { acNextCost = 55; }
+                            }
+                        }
+                    }
+                }
+            }
+            MomArtActiveCountDisp = acActive;
+            MomArtAlignedCountDisp = acAligned;
+            MomArtOpposedCountDisp = acOpposed;
+            MomArtVaultCountDisp = acVault;
+            MomArtStatSumDisp = acStatSum;
+            if (acOk == 1) {
+                MomArtCorruptCostDisp = acNextCost;
+                Message(acP, 'MomArtMsgCorruptOk');
+            } else {
+                MomArtCorruptCostDisp = acCost;
+                Message(acP, 'MomArtMsgCorruptFail');
+            }
+        }
+    }
+
+    // Arm 3: Recompute vault/polarity summary and reopen the view.
+    Button(ID_MOM_ART_BTN_REFRESH) {
+        int_t arP;
+        int_t arSph;
+        int_t arH;
+        int_t arS;
+        int_t arIdx;
+        int_t arTier;
+        int_t arPol;
+        int_t arCost;
+        int_t arActive;
+        int_t arAligned;
+        int_t arOpposed;
+        int_t arVault;
+        int_t arStatSum;
+        int_t arSawOpp;
+
+        Kill();
+        arP = g.player;
+        if (arP >= 1 && arP <= 7) {
+            arSph = MomSphere[arP];
+            arActive = 0;
+            arAligned = 0;
+            arOpposed = 0;
+            arVault = 0;
+            arStatSum = 0;
+            arCost = 0;
+            arSawOpp = 0;
+            for (arS = 0; arS < 4; arS = arS + 1) {
+                if (MomVaultTier[arP * 4 + arS] > 0) {
+                    arVault = arVault + 1;
+                }
+            }
+            for (arH = 0; arH < 35; arH = arH + 1) {
+                if (MomHeroOwner[arH] == arP) {
+                    for (arS = 0; arS < 4; arS = arS + 1) {
+                        arIdx = arH * 4 + arS;
+                        arTier = MomArtTier[arIdx];
+                        if (arTier >= 1 && arTier <= 3) {
+                            arActive = arActive + 1;
+                            arStatSum = arStatSum + MomArtStatMod[arIdx];
+                            arPol = MomArtPolarityPct(MomArtSphere[arIdx], arSph);
+                            if (arPol == 100) {
+                                arAligned = arAligned + 1;
+                            } elseif (arPol == 0) {
+                                arOpposed = arOpposed + 1;
+                                if (arSawOpp == 0) {
+                                    arCost = 21;
+                                    if (arTier == 2) { arCost = 34; }
+                                    elseif (arTier == 3) { arCost = 55; }
+                                    arSawOpp = 1;
+                                }
+                            } elseif (arSawOpp == 0 && arCost == 0) {
+                                arCost = 21;
+                                if (arTier == 2) { arCost = 34; }
+                                elseif (arTier == 3) { arCost = 55; }
+                            }
+                        }
+                    }
+                }
+            }
+            MomArtActiveCountDisp = arActive;
+            MomArtAlignedCountDisp = arAligned;
+            MomArtOpposedCountDisp = arOpposed;
+            MomArtVaultCountDisp = arVault;
+            MomArtStatSumDisp = arStatSum;
+            MomArtCorruptCostDisp = arCost;
+            Message(arP, 'MomArtifactsView');
+        }
+    }
+}
+
+messagebox 'MomArtMsgCorruptOk' {
+    Show();
+    Text(ID_MOM_ART_CORRUPT_OK);
+    Button(ID_BUTTON_CLOSE) {
+        Kill();
+    }
+}
+
+messagebox 'MomArtMsgCorruptFail' {
+    Show();
+    Text(ID_MOM_ART_CORRUPT_FAIL);
+    Button(ID_BUTTON_CLOSE) {
+        Kill();
+    }
+}
