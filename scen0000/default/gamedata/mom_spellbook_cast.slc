@@ -82,12 +82,60 @@ int_f MomCastSpell(int_t p, int_t spellId)
     int_t charmDelta;
     int_t ai;
     int_t auraCount;
+    int_t reqAge;
     unit_t auraUnit;
     army_t tmpArmy;
 
     MomCastSummonType = 0;
     MomCastSummonCost = 0;
     MomCastSummonRung = 0;
+
+    // 7-Age Growing Grimoire cast-time gate (matches mom_spellbook_<sphere>.slc).
+    reqAge = 1;
+    // LIFE (0..30; 29-30 confirm-only)
+    if (spellId >= 3 && spellId <= 6) { reqAge = 2; }
+    elseif (spellId >= 7 && spellId <= 9) { reqAge = 3; }
+    elseif (spellId >= 10 && spellId <= 13) { reqAge = 4; }
+    elseif (spellId >= 14 && spellId <= 21) { reqAge = 5; }
+    elseif (spellId >= 22 && spellId <= 24) { reqAge = 6; }
+    elseif (spellId >= 25 && spellId <= 30) { reqAge = 7; }
+    // NATURE (31..62)
+    elseif (spellId >= 34 && spellId <= 38) { reqAge = 2; }
+    elseif (spellId >= 39 && spellId <= 41) { reqAge = 3; }
+    elseif (spellId >= 42 && spellId <= 46) { reqAge = 4; }
+    elseif (spellId >= 47 && spellId <= 54) { reqAge = 5; }
+    elseif (spellId >= 55 && spellId <= 57) { reqAge = 6; }
+    elseif (spellId >= 58 && spellId <= 62) { reqAge = 7; }
+    // SORCERY (63..88; Floating Island id=63 unlocks at Age 3)
+    elseif (spellId == 63) { reqAge = 3; }
+    elseif (spellId >= 66 && spellId <= 67) { reqAge = 2; }
+    elseif (spellId >= 68 && spellId <= 70) { reqAge = 3; }
+    elseif (spellId >= 71 && spellId <= 74) { reqAge = 4; }
+    elseif (spellId >= 75 && spellId <= 80) { reqAge = 5; }
+    elseif (spellId >= 81 && spellId <= 83) { reqAge = 6; }
+    elseif (spellId >= 84 && spellId <= 88) { reqAge = 7; }
+    // DEATH (89..111)
+    elseif (spellId == 92) { reqAge = 2; }
+    elseif (spellId >= 93 && spellId <= 95) { reqAge = 3; }
+    elseif (spellId >= 96 && spellId <= 99) { reqAge = 4; }
+    elseif (spellId >= 100 && spellId <= 105) { reqAge = 5; }
+    elseif (spellId >= 106 && spellId <= 108) { reqAge = 6; }
+    elseif (spellId >= 109 && spellId <= 111) { reqAge = 7; }
+    // CHAOS (112..137; 124-126 confirm-only)
+    elseif (spellId >= 115 && spellId <= 116) { reqAge = 2; }
+    elseif (spellId >= 117 && spellId <= 119) { reqAge = 3; }
+    elseif (spellId >= 120 && spellId <= 126) { reqAge = 4; }
+    elseif (spellId >= 127 && spellId <= 129) { reqAge = 5; }
+    elseif (spellId >= 130 && spellId <= 132) { reqAge = 6; }
+    elseif (spellId >= 133 && spellId <= 137) { reqAge = 7; }
+    if (GetPlayerAge(p) < reqAge) {
+        if (spellId == 63) {
+            Message(p, 'MomSummonFloatingIslandLocked');
+        } else {
+            Message(p, 'MomSpellAgeLocked');
+        }
+        return 0;
+    }
 
     // --- TARGETING PREAMBLE: find the player's best mage and resolve range ---
     mageRange = 0;
@@ -3537,6 +3585,11 @@ messagebox 'MomNotEnoughMana' {
 messagebox 'MomSpellLocked' {
     Show();
     Text(ID_MOM_MSG_SPELL_LOCKED);
+}
+
+messagebox 'MomSpellAgeLocked' {
+    Show();
+    Text(ID_MOM_MSG_SPELL_AGE_LOCKED);
 }
 
 // Out-of-range feedback when no mage is close enough to an enemy city

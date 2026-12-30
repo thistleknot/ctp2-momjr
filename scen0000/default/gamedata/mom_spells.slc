@@ -462,17 +462,35 @@ alertbox 'MomSpellHub_More' {
     }
     Button(ID_MOM_SPELLHUB_BTN_VERY_RARE) {
         Kill();
-        if (MomSphereRung[player[0]] >= 1 && MomSpellHandRarity[player[0]] >= 3) {
-            if (MomSphere[player[0]] == 5) {
-                Message(player[0], 'MomSpell_chaos_VERY_RARE_1');
-            } elseif (MomSphere[player[0]] == 4) {
-                Message(player[0], 'MomSpell_death_VERY_RARE_1');
-            } elseif (MomSphere[player[0]] == 3) {
-                Message(player[0], 'MomSpell_sorcery_VERY_RARE_1');
-            } elseif (MomSphere[player[0]] == 2) {
-                Message(player[0], 'MomSpell_nature_VERY_RARE_1');
+        if (MomSphereRung[player[0]] < 1) {
+            Message(player[0], 'MomSpellLocked');
+        } elseif (GetPlayerAge(player[0]) < 6) {
+            Message(player[0], 'MomSpellAgeLocked');
+        } elseif (MomSpellHandRarity[player[0]] >= 3) {
+            if (GetPlayerAge(player[0]) >= 7) {
+                if (MomSphere[player[0]] == 5) {
+                    Message(player[0], 'MomSpell_chaos_VERY_RARE_1');
+                } elseif (MomSphere[player[0]] == 4) {
+                    Message(player[0], 'MomSpell_death_VERY_RARE_1');
+                } elseif (MomSphere[player[0]] == 3) {
+                    Message(player[0], 'MomSpell_sorcery_VERY_RARE_1');
+                } elseif (MomSphere[player[0]] == 2) {
+                    Message(player[0], 'MomSpell_nature_VERY_RARE_1');
+                } else {
+                    Message(player[0], 'MomSpell_life_VERY_RARE_1');
+                }
             } else {
-                Message(player[0], 'MomSpell_life_VERY_RARE_1');
+                if (MomSphere[player[0]] == 5) {
+                    Message(player[0], 'MomSpell_chaos_VERY_RARE_A6');
+                } elseif (MomSphere[player[0]] == 4) {
+                    Message(player[0], 'MomSpell_death_VERY_RARE_A6');
+                } elseif (MomSphere[player[0]] == 3) {
+                    Message(player[0], 'MomSpell_sorcery_VERY_RARE_A6');
+                } elseif (MomSphere[player[0]] == 2) {
+                    Message(player[0], 'MomSpell_nature_VERY_RARE_A6');
+                } else {
+                    Message(player[0], 'MomSpell_life_VERY_RARE_A6');
+                }
             }
         } else {
             Message(player[0], 'MomSpellLocked');

@@ -206,14 +206,15 @@ HandleEvent(BeginTurn) 'MomMagicPoolTick' post {
         MomHeroPower[p] = MomSphereRung[p] * 2;
         MomHeroFortitude[p] = MomSphereRung[p] * 5;
 
-        // Deterministic tech-rung spell-level gating: researching sphere Advances
-        // permanently unlocks higher spell rarities (Common -> Uncommon -> Rare -> Very Rare).
+        // Deterministic tech-rung + 7-Age Growing Grimoire rarity gating:
+        // Common = Age 1 (Rung 1), Uncommon = Age 3 (Rung 2),
+        // Rare = Age 5 (Rung 3), Very Rare = Age 6/7 (Rung 5).
         MomSpellHandRarity[p] = 0;
-        if (MomSphereRung[p] >= 5) {
+        if (MomSphereRung[p] >= 5 && GetPlayerAge(p) >= 6) {
             MomSpellHandRarity[p] = 3;
-        } elseif (MomSphereRung[p] >= 3) {
+        } elseif (MomSphereRung[p] >= 3 && GetPlayerAge(p) >= 5) {
             MomSpellHandRarity[p] = 2;
-        } elseif (MomSphereRung[p] >= 2) {
+        } elseif (MomSphereRung[p] >= 2 && GetPlayerAge(p) >= 3) {
             MomSpellHandRarity[p] = 1;
         }
         if (MomArcaneExhaustCiv[p] >= 80 && MomSpellHandRarity[p] > 1) {
@@ -364,6 +365,31 @@ HandleEvent(BeginTurn) 'MomMagicPoolTick' post {
         // alertbox, which both a human and the harness can actually dismiss.
         // MomMagicShownTurn[] is left declared -- it is the re-entry latch idiom
         // and a school popup may want it again.
+    }
+}
+
+// Keep MomSpellHandRarity current immediately upon advancing an Age or sphere rung.
+HandleEvent(GrantAdvance) 'MomSpellRarityAgeTick' post {
+    int_t p;
+
+    p = player[0];
+    if (p >= 1 && p <= 7) {
+        MomSpellHandRarity[p] = 0;
+        if (MomSphereRung[p] >= 5 && GetPlayerAge(p) >= 6) {
+            MomSpellHandRarity[p] = 3;
+        } elseif (MomSphereRung[p] >= 3 && GetPlayerAge(p) >= 5) {
+            MomSpellHandRarity[p] = 2;
+        } elseif (MomSphereRung[p] >= 2 && GetPlayerAge(p) >= 3) {
+            MomSpellHandRarity[p] = 1;
+        }
+        if (MomArcaneExhaustCiv[p] >= 80 && MomSpellHandRarity[p] > 1) {
+            MomSpellHandRarity[p] = 1;
+        } elseif (MomArcaneExhaustCiv[p] >= 55 && MomSpellHandRarity[p] > 2) {
+            MomSpellHandRarity[p] = 2;
+        }
+        if (IsHumanPlayer(p)) {
+            MomSpellRarityDisp = MomSpellHandRarity[p] + 1;
+        }
     }
 }
 
