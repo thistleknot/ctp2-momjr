@@ -421,12 +421,13 @@ HandleEvent(RunCombat) 'MomArtRunCombat' post {
     int_t scanDef;
     int_t scanType;
 
+    aCnt = 0;
+    if (!ArmyIsValid(army[0])) {
+        return CONTINUE;
+    }
     atkArmy = army[0];
     defLoc = location[0];
-    aCnt = 0;
-    if (ArmyIsValid(atkArmy)) {
-        aCnt = atkArmy.size;
-    }
+    aCnt = atkArmy.size;
     dCnt = GetUnitsAtLocation(defLoc);
     if (aCnt <= 0 && dCnt <= 0) {
         return CONTINUE;

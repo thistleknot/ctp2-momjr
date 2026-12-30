@@ -9,6 +9,16 @@ noise is not a change.
 
 ---
 
+## [10.0.4] — 2026-12-30 — `MomArtRunCombat` Crash Fix & Clean `WATER_BEACH` Outliers
+
+**Patch.** Fixes the live `MomArtRunCombat` `ArmyIsValid` SLIC error and replaces 12 outlier `WATER_BEACH` tiles (`1360` blue splatter, `1325` rectangular slab, and 10 boxy pool rims).
+
+### Fixed
+- **`MomArtRunCombat` SLIC Error (`mom_artifacts_wave2.slc`):** Guarded `if (!ArmyIsValid(army[0])) { return CONTINUE; }` *before* assigning `atkArmy = army[0];`, eliminating `'MomArtRunCombat#atkArmy' and 'noname' are of different types`.
+- **`WATER_BEACH` Outlier Tiles (`gtset555.til` → `gtset565.til`):** Replaced `12` outlier diamonds (`1360` blue splatter glyph, `1325` sharp rectangular slab, and `1301, 1303, 1306, 1318, 1328, 1335, 1341, 1359, 1362, 1383`) with clean natural sandy shoreline donors (all `< 4` stencil mask words preserved byte-exact).
+
+---
+
 ## [10.0.3] — 2026-12-30 — Arcane Caster Ladder, Rounded-Log Mana Upkeep, Eclipse Cut Scene & Clean Plains 110
 
 **Patch.** Fixes the inverted Apprentice/Mage/Arch Mage ladder, switches summon upkeep to a rounded-log curve (`1, 1, 2, 2, 3`) capped at `50%` of gross mana income, ships `MOM_ABYSS_ECLIPSE.avi`, and replaces the `PLAINS` creek variant (`tnum=110`).
