@@ -678,7 +678,9 @@ HandleEvent(BeginTurn) 'MomHeroFeatTick' post {
     int_t wAcc;
     int_t fTotalW;
     int_t fRoll;
+    int_t hasDup;
     unit_t fu;
+    unit_t fDupUnit;
     unit_t fReadyUnit;
 
     fp = player[0];
@@ -688,6 +690,7 @@ HandleEvent(BeginTurn) 'MomHeroFeatTick' post {
     fAge = GetPlayerAge(fp);
     fReadySlot = -1;
     fReadyTier = 0;
+    hasDup = 0;
 
     // Scan every living unique hero: reset ledger row if body lacks unit user
     // flag 8 (fresh spawn/respawn), mark seen this round, then check its own
@@ -698,44 +701,56 @@ HandleEvent(BeginTurn) 'MomHeroFeatTick' post {
         if (fu.valid && fu.owner == fp) {
             fSlot = MomHeroSlotOf(fu);
             if (fSlot >= 0) {
-                if (UnitHasUserFlag(fu, 8) == 0) {
-                    if (fAge > 0) {
-                        MomHeroSpawnAge[fSlot] = fAge;
-                    } else {
-                        MomHeroSpawnAge[fSlot] = 1;
+                if (MomHeroOwner[fSlot] == fp && MomHeroSeen[fSlot] == curRound) {
+                    // Duplicate unique hero body detected on the same turn: defer removal.
+                    if (hasDup == 0) {
+                        fDupUnit = fu;
+                        hasDup = 1;
                     }
-                    MomHeroTier[fSlot] = 0;
-                    MomHeroGearMask[fSlot] = 0;
-                    MomHeroSaved[fSlot] = 0;
-                    MomHeroOwner[fSlot] = fp;
-                    SetUnitUserFlag(fu, 8);
-                } elseif (MomHeroSpawnAge[fSlot] == 0) {
-                    if (fAge > 0) {
-                        MomHeroSpawnAge[fSlot] = fAge;
-                    } else {
-                        MomHeroSpawnAge[fSlot] = 1;
-                    }
-                    MomHeroOwner[fSlot] = fp;
                 } else {
-                    MomHeroOwner[fSlot] = fp;
-                }
-                MomHeroSeen[fSlot] = curRound;
-                fAgesHeld = fAge - MomHeroSpawnAge[fSlot];
-                fTargetTier = 0;
-                if (fAgesHeld >= 6) {
-                    fTargetTier = 3;
-                } elseif (fAgesHeld >= 3) {
-                    fTargetTier = 2;
-                } elseif (fAgesHeld >= 1) {
-                    fTargetTier = 1;
-                }
-                if (fReadySlot < 0 && fTargetTier > MomHeroTier[fSlot]) {
-                    fReadySlot = fSlot;
-                    fReadyTier = MomHeroTier[fSlot] + 1;
-                    fReadyUnit = fu;
+                    if (UnitHasUserFlag(fu, 8) == 0) {
+                        if (fAge > 0) {
+                            MomHeroSpawnAge[fSlot] = fAge;
+                        } else {
+                            MomHeroSpawnAge[fSlot] = 1;
+                        }
+                        MomHeroTier[fSlot] = 0;
+                        MomHeroGearMask[fSlot] = 0;
+                        MomHeroSaved[fSlot] = 0;
+                        MomHeroOwner[fSlot] = fp;
+                        SetUnitUserFlag(fu, 8);
+                    } elseif (MomHeroSpawnAge[fSlot] == 0) {
+                        if (fAge > 0) {
+                            MomHeroSpawnAge[fSlot] = fAge;
+                        } else {
+                            MomHeroSpawnAge[fSlot] = 1;
+                        }
+                        MomHeroOwner[fSlot] = fp;
+                    } else {
+                        MomHeroOwner[fSlot] = fp;
+                    }
+                    MomHeroSeen[fSlot] = curRound;
+                    fAgesHeld = fAge - MomHeroSpawnAge[fSlot];
+                    fTargetTier = 0;
+                    if (fAgesHeld >= 6) {
+                        fTargetTier = 3;
+                    } elseif (fAgesHeld >= 3) {
+                        fTargetTier = 2;
+                    } elseif (fAgesHeld >= 1) {
+                        fTargetTier = 1;
+                    }
+                    if (fReadySlot < 0 && fTargetTier > MomHeroTier[fSlot]) {
+                        fReadySlot = fSlot;
+                        fReadyTier = MomHeroTier[fSlot] + 1;
+                        fReadyUnit = fu;
+                    }
                 }
             }
         }
+    }
+
+    if (hasDup == 1 && fDupUnit.valid) {
+        KillUnit(fDupUnit);
     }
 
     // Free dead heroes' rows owned by fp and derive per-turn Focus mana only

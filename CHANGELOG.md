@@ -9,6 +9,17 @@ noise is not a change.
 
 ---
 
+## [10.0.1] — 2026-12-30 — Unique-Hero Dedupe Guard & Rimless WATER_BEACH Re-Bake
+
+**Patch.** Fixes duplicate unique Heroes across all spawn paths and removes faint inner bevel rims from the `60` `WATER_BEACH` tiles.
+
+### Fixed
+- **Duplicate Unique Heroes (`mom_heroes.slc`):** Added same-turn `BeginTurn` roster dedupe inside `MomHeroFeatTick` (`if (MomHeroOwner[fSlot] == fp && MomHeroSeen[fSlot] == curRound)`) with deferred `KillUnit(fDupUnit)` outside the scan loop — prevents duplicates (e.g. `* Rakir: 4`, `* Bahgtru: 2`) regardless of spawn source.
+- **`WATER_BEACH` Inner Bevel Rims (`gtset555.til` → `gtset565.til`, `3,367,802 B`):** Replaced `crop_diamond_from_klein`'s dark-threshold bbox (which kept the grey studio backdrop) with a saturated-core + `8%` inward inset crop across all `60` `WATER_BEACH` tiles. Visually verified rimless in `docs/img/sheets/arcanus_tileset.png`.
+- **Companion Binary Note (not inside `mom.zip`):** Rebuilt `ctp2-log.exe` (`B9E7D053...`) from `civctp2-test-agg` to match `SetPlayerSkillLeft` / `CTP0067` for `death` `t=350` repro triage (`civ3log000.txt` caps at `~2 MB`; `death` reached `t=100` cleanly with `0` SLIC errors).
+
+---
+
 ## [10.0.0] — 2026-12-30 — Unified MagicMenu, Wave 2 Hero Artifacts (20 Cards), 1+2+3=6 Hero Feats, 5/5 Ring Cut Scenes, Mythic Trio, 60/60 WATER_BEACH & Vampire/Lycanthrope Court
 
 **Major.** Headline `v10.0.0` release delivering the unified `'j'` `MagicMenu` hub, Wave 2 Hero Artifacts & Heirloom Vault, per-hero `1+2+3=6` Ages milestones, Wave 3A magic economy (`40/30/30` Power-Split, `n*(n+1)` Casting Skill, `1 mana/t` item upkeep, Magic Nodes), Dark Queen endgame & sphere-compatible spell trading, `138/138` reachable spellbook confirmations, `35/35` bespoke Hero 3D sprites + 3 new Greek-mythic units (`Muse`, `Cyclops`, `Mermaid Sirena`), `20` HeroQuest sphere-tinted Artifact cards, `5/5` Ring cut scenes, `60/60` `WATER_BEACH` tiles, Volcanic Caldera & Long Eclipse, Vampire Court anti-heroes, `Control Lycanthrope`, and roaming Pact Obelisk.
