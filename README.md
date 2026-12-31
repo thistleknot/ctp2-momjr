@@ -16,7 +16,7 @@ Download **`mom.zip`** from the [**`v11.0.0` GitHub Release**](https://github.co
 
 ## Key Features
 
-- **5 Arcane Spheres & 3-Tier Caster Ladder:** Wield `Life`, `Nature`, `Sorcery`, `Death`, or `Chaos` (`138` illustrated spells + 30-spell parity pack) from the unified **`j`** `MagicMenu` hub; all 3 arcane tiers share flat `6` Atk (`Apprentice` Scrolls only → `Mage` Scrolls + Wands `1×` → `Arch Mage`/`Lich` Wands `2×` + free sphere innate spell).
+- **5 Arcane Spheres & 3-Tier Caster Ladder:** Wield `Life`, `Nature`, `Sorcery`, `Death`, or `Chaos` (`138` illustrated spells + 30-spell parity pack) from the unified **`j`** `MagicMenu` hub; all 3 arcane tiers share flat `6` Atk (`Apprentice` Scrolls only → `Mage` Scrolls + Wands `1×` → **Tier 3 Caster Heroes / `Plethon` / `Lich`** Wands `2×` + free 0-mana innate spell + `mageRange = 2`). Buildable `Arch Mage` is retired in favor of Caster Heroes.
 - **Rounded-Log Mana Upkeep & `50%` Cap:** Summons pay **`1, 1, 2, 2, 3`** mana/turn (`ceil(Rung / 2)`), Wands (`3` charges), Scrolls, and Potions pay `1`/turn, Artifacts & Rings pay `0`/turn, and combined upkeep is capped at **`<= 50%`** of gross mana income.
 - **Dual Planes & Two-Go Night Cycle (`1/1`–`5/5`):** Explore **Arcanus** and the **Abyss (Hades)** (`v`) with Ravenloft Mist swaps, Underdark Dungeons, and a 12-round night cycle split into two goes separated by daylight (`0, 0, 1/1, 1/2, 2/3, 4/4, 5/5`).
 - **Lilith (Cursed Daughter) & Vampire Court:** Age 3+ spawns **Lilith (Cursed Daughter)** leading the five Vampire Brides (`Lilith`, `Selene`, `Vespera`, `Carmilla`, `Valentina`), returning in Age 5 alongside the Dracula-tier Vampire Lord, plus Werewolves and `Control Lycanthrope`.
@@ -44,7 +44,7 @@ Every icon and tileset shown to players is compiled from `Scenarios/mom/scen0000
 | Tile improvements *(collapsed)* | 23 | 23 | 2 |
 
 ### Units
-![All 176 unit icons](docs/img/sheets/units.png)
+![All 197 unit icons](docs/img/sheets/units.png)
 
 ### Advances
 ![All 85 advance icons](docs/img/sheets/advances.png)

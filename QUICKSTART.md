@@ -1,8 +1,8 @@
-# Masters of Magic Junior (`MoMJR` `v10.0.5`) — Quickstart & Player's Guide
+# Masters of Magic Junior (`MoMJR` `v11.0.0`) — Quickstart & Player's Guide
 
 Welcome to **Masters of Magic Junior (`MoMJR`)** for *Call to Power 2: Apolyton Edition*. This guide is the authoritative player reference for installing the mod, surviving your opening turns, and navigating a full Age 1–7+ campaign.
 
-> **Version note (`v10.0.5`):** Download **`mom.zip`** from the [**`v10.0.5` GitHub Release**](https://github.com/thistleknot/ctp2-momjr/releases/tag/v10.0.5). Includes the unified **`'j'` `MagicMenu`** hub, **3-tier caster ladder** (flat `6` Atk), **rounded-log mana upkeep (`1, 1, 2, 2, 3` + `50%` cap)**, **two-go night cycle (`1/1`–`5/5`)**, **Wave 2 Hero Artifacts** (`20` HeroQuest-style cards), **per-hero `1+2+3=6` Ages milestones**, **`5/5` Ring AVIs + `MOM_ABYSS_ECLIPSE.avi`**, **`30`-spell parity pack (`Sorcery +4, Death +7, Chaos +4`)**, **Lilith (Cursed Daughter) & Vampire Court**, **`Muse`/`Cyclops`/sea-siren `Sirena` (`176/176` icons)**, **`60/60` `WATER_BEACH` tiles**, **Long Eclipse / Volcanic Caldera**, and **`Control Lycanthrope`**.
+> **Version note (`v11.0.0`):** Download **`mom.zip`** from the [**`v11.0.0` GitHub Release**](https://github.com/thistleknot/ctp2-momjr/releases/tag/v11.0.0). Includes the unified **`'j'` `MagicMenu`** hub, **Tier 3 Caster Heroes** (retiring buildable `Arch Mage`), the **3-part Plethon / Lich Hades / Thera Age 6–7 arc**, **Stave of Plethon / Bow of Artemis / Sword of Alcibiades**, **rounded-log mana upkeep (`1, 1, 2, 2, 3` + `50%` cap)**, **two-go night cycle (`1/1`–`5/5`)**, **Wave 2 Hero Artifacts** (`20` HeroQuest-style cards), **`98/98` cut scenes**, **`30`-spell parity pack (`Sorcery +4, Death +7, Chaos +4`)**, **Lilith (Cursed Daughter) & Vampire Court**, **`197/197` unit icons** (plus Dark Queen, Lich Hades, Plethon & SF3D `GU246`/`GU250`/`GU251` sprites), **`60/60` cream-matched `WATER_BEACH` tiles**, **Aegean-Mediterranean cosmology (`Mystra`)**, and **`Control Lycanthrope`**.
 
 [How to Win / Lose](#how-you-win--how-you-lose) · [Installation](#1-requirements--installation) · [Controls](#2-controls--ui-orientation) · [First 5 Turns](#3-your-first-five-turns) · [Spheres](#4-choosing-a-wizard-sphere) · [Magic & Terms](#5-key-terms-mana-spellbook--tarot-deck) · [Rings & Items](#6-highlander-rings--magic-items) · [The Abyss](#7-dual-planes-the-abyss-hades--shades) · [Resources](#8-wetlands-resources--terminology) · [Ages & Night](#9-ages-28-days-of-night--fate-schedule) · [Troubleshooting](#10-troubleshooting--further-reading)
 
@@ -24,7 +24,7 @@ Welcome to **Masters of Magic Junior (`MoMJR`)** for *Call to Power 2: Apolyton 
 1. **Base game:** Install an owned copy of *Call to Power 2*.
 2. **Community patch:** Install *Call to Power 2: Apolyton Edition* ([civctp2/civctp2](https://github.com/civctp2/civctp2)) over your base game.
 3. **Custom engine *(pending)*:** Back up `ctp2_program/ctp/ctp2.exe`, then install the MoM-compatible engine binary into `ctp2_program/ctp/` once publicly published.
-4. **Scenario pack:** Download **`mom.zip`** from the [**`v10.0.5` GitHub Release**](https://github.com/thistleknot/ctp2-momjr/releases/tag/v10.0.5) and extract it into your CTP2 `Scenarios/` directory so **`Scenarios/mom/packlist.txt`** and **`Scenarios/mom/scen0000/scenario.txt`** exist.
+4. **Scenario pack:** Download **`mom.zip`** from the [**`v11.0.0` GitHub Release**](https://github.com/thistleknot/ctp2-momjr/releases/tag/v11.0.0) and extract it into your CTP2 `Scenarios/` directory so **`Scenarios/mom/packlist.txt`** and **`Scenarios/mom/scen0000/scenario.txt`** exist.
 5. **Launch:** Run `ctp2.exe` → **New Game** → **Scenario** → **The Masters of Magic Mod** → **Masters of Magic for CTP2**.
 6. **Verify:** Choose a wizard sphere *(Life is recommended for your first game; see §4)*, found your capital, and press **`j`** to confirm **MAGIC STATUS** opens.
 
@@ -54,7 +54,7 @@ Welcome to **Masters of Magic Junior (`MoMJR`)** for *Call to Power 2: Apolyton 
 > **Portal warning:** Pressing **`v`** while an eligible army is selected on a paired portal **moves that army between planes** (consuming its remaining movement). Deselect the army first if you only want to peek at the other map.
 
 ![Magic Status Hub UI](docs/img/magic_status_v8.png)
-*(Legacy v8 capture shown above; `v10.0.5` uses the unified `MagicMenu` hub listed below.)*
+*(Legacy v8 capture shown above; `v11.0.0` uses the unified `MagicMenu` hub listed below.)*
 
 - **Magic Status (`j`):** Opens the unified **`MagicMenu`** hub (`5` arms, `Close` first):
   - **Heroes (`MomHeroesHub`):** Inspect **Artifacts & Vault**, draw **Fate Cards**, review **Status / Tags**, or cast **Control Lycanthrope** (`40` Mana — reclaims a feral barbarian Werewolf).
@@ -157,8 +157,8 @@ Each sphere has one iconic Wonder that forges one of the world's **5 unique High
 - **6 Universal Potions:** `Healing`, `Iron Skin`, `Mana Surge`, `Acid`, `Speed`, and `Strength` *(plus **Expedition Torches**, gated by Pitch/Wetlands)*.
 - **3-Tier Arcane Caster Ladder (flat `6` Attack across all 3 tiers):** Caster power lives in held magic items and innate spells, not melee:
   - **Tier 1 — `Apprentice` (`15 HP / 6 Atk / 8 Def`):** **Scrolls only** (cannot fire Wands).
-  - **Tier 2 — `Mage` (`20 HP / 6 Atk / 10 Def`), `War Mage`, `Warlock`, `Priest`, `Druid`, & 13 magic Heroes:** **Scrolls + Wands (`1×` = `10` HP/shot)**. Eligible magic Heroes: `Aerie`, `Elana`, `Greyfairer`, `Jaer`, `Malleus`, `Morgana`, `Mystic X`, `Ravashack`, `Reywind`, `Serena`, `Valana`, `Yramrag`, `Zaldron`.
-  - **Tier 3 — `Arch Mage` (`30 HP / 6 Atk / 12 Def`) & `Lich`:** **Scrolls + Wands (`2×` = `5` HP/shot) + 1 free sphere innate spell per encounter** (`Life` 12 vs. evil / 6, `Nature` 8, `Sorcery` 10, `Chaos` 6+d9, `Death` 8 + heal 4).
+  - **Tier 2 — `Mage` (`20 HP / 6 Atk / 10 Def`), `War Mage`, `Warlock`, `Priest`, `Druid`:** **Scrolls + Wands (`1×` = `10` HP/shot)**.
+  - **Tier 3 — 13 Magic Caster Heroes, `Plethon` (Age 6–7 Avatar), & `Lich` (`Hades`):** **Scrolls + Wands (`2×` = `5` HP/shot) + `mageRange = 2` + 1 free sphere innate spell per encounter** (`Life` 12 vs. evil / 6, `Nature` 8, `Sorcery` 10, `Chaos` 6+d9, `Death` 8 + heal 4). Buildable `UNIT_ARCH_MAGE` is retired in `v11.0.0`. Eligible magic Heroes: `Aerie`, `Elana`, `Greyfairer`, `Jaer`, `Malleus`, `Morgana`, `Mystic X`, `Ravashack`, `Reywind`, `Serena`, `Valana`, `Yramrag`, `Zaldron`, plus temporary Age 6–7 Avatar `Plethon`.
 - **Consumption & Recharge:** Scrolls are single-use unless preserved by a Ring effect. Wands hold **3 charges** (`10` HP/shot for Tier 2; `5` HP/shot = **6 shots** for Tier 3); building a matching wand in the same city recharges an existing one up to the cap.
 
 ---
@@ -235,6 +235,6 @@ Researching advances moves **you** into the next Age. Two clocks run together:
 ## 10. Troubleshooting & Further Reading
 
 - **`j` does not open MAGIC STATUS:** Confirm: (1) you launched the MoM-compatible engine binary (not stock `ctp2.exe`), (2) you selected **The Masters of Magic Mod → Masters of Magic for CTP2** in a **fresh** game, (3) `Scenarios/mom/packlist.txt` exists, (4) no modal dialog is currently blocking input, and (5) you tried clicking the bottom-left radial Spellbook button as well as pressing `j`.
-- **In-game Fate Cards text looks outdated:** Some `scen_str.txt` labels still mention *"Major Arcana"* / *"Playable: 1/1"* from the earlier 10-card deck. In `v10.0.5`, the §5 script behavior (78-card deck, `5 → 3` opening discards, anytime play) is authoritative.
+- **In-game Fate Cards text looks outdated:** Some `scen_str.txt` labels still mention *"Major Arcana"* / *"Playable: 1/1"* from the earlier 10-card deck. In `v11.0.0`, the §5 script behavior (78-card deck, `5 → 3` opening discards, anytime play) is authoritative.
 - **Outdated `docs/` pages:** Legacy MkDocs pages under `docs/` still describe v7.x rules (buildable Settlers, *Spell of Mastery*). Use this guide and [README.md](README.md) instead.
 - **Further Reading:** [README.md](README.md) (storefront, release status & 9 spritesheets) · [Contributing](docs/contributing.md) (build, sync-check & packaging) · [`docs/cut_scenes.md`](docs/cut_scenes.md) (inter-Age cut scenes, `MOM_RUNE_OF_RULERSHIP.avi` Wonder proof & decaying Fate deck spec) · [CHANGELOG.md](CHANGELOG.md) (release history) · [inspirations.md](inspirations.md) (design thesis & attribution)
