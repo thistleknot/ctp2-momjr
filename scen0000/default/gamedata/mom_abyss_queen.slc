@@ -12,6 +12,9 @@ int_t MomDarkQueenSlayer;
 int_t MomQueenLastRound;
 int_t MomQueenLastWaveRound;
 int_t MomNooThawSurge;
+int_t MomQueenPowerScalePct;
+int_t MomQueenBlightAtkApplied;
+int_t MomQueenBlightDefApplied;
 // unit_t MomDarkQueenUnit declared in mom_turns.slc (ahead of mom_items.slc)
 
 HandleEvent(KillUnit) 'MomDarkQueenSlayWatch' pre {
@@ -52,6 +55,11 @@ HandleEvent(BeginTurn) 'MomAbyssQueenTick' post {
     int_t p;
     int_t foundQueen;
     int_t nonDeathAlive;
+    int_t blightLog;
+    int_t targetAtkBonus;
+    int_t targetDefBonus;
+    int_t atkDelta;
+    int_t defDelta;
     unit_t u;
     location_t summonLoc;
 
@@ -94,6 +102,11 @@ HandleEvent(BeginTurn) 'MomAbyssQueenTick' post {
         return CONTINUE;
     }
     MomQueenLastRound = curRound;
+
+    // Log-scaled Dark Queen power: 100 + 12 * floor(log2(1 + MomBlightCount)) percent.
+    // Base UNIT_DARK_QUEEN stats in Units.txt: Attack 69, Defense 100.
+    blightLog = MomBlightLog2(MomBlightCount);
+    MomQueenPowerScalePct = 100 + (12 * blightLog);
 
     // Unlock/challenge gate: either all 4 wardens are dead or Abyss Stage reaches 4 (with a non-Death wizard alive).
     nonDeathAlive = 0;
@@ -158,6 +171,8 @@ HandleEvent(BeginTurn) 'MomAbyssQueenTick' post {
             MomDarkQueenState = 2;
             MomDarkQueenAlive = 1;
             MomQueenLastWaveRound = curRound;
+            MomQueenBlightAtkApplied = 0;
+            MomQueenBlightDefApplied = 0;
         } elseif (MomDarkQueenState == 2 && foundQueen == 1) {
             if (MomAbyssSealed == 0 && curRound - MomQueenLastWaveRound >= 5) {
                 int_t qBarbUnits;
@@ -180,8 +195,27 @@ HandleEvent(BeginTurn) 'MomAbyssQueenTick' post {
         } elseif (MomDarkQueenState == 2 && foundQueen == 0) {
             MomDarkQueenAlive = 0;
             MomDarkQueenState = 3;
+            MomQueenBlightAtkApplied = 0;
+            MomQueenBlightDefApplied = 0;
             if (MomDarkQueenSlayer < 1 || MomDarkQueenSlayer > 7) {
                 MomDarkQueenSlayer = g.player;
+            }
+        }
+
+        if (foundQueen == 1) {
+            if (MomDarkQueenUnit.valid) {
+                targetAtkBonus = (69 * (MomQueenPowerScalePct - 100)) / 100;
+                targetDefBonus = (100 * (MomQueenPowerScalePct - 100)) / 100;
+                atkDelta = targetAtkBonus - MomQueenBlightAtkApplied;
+                defDelta = targetDefBonus - MomQueenBlightDefApplied;
+                if (atkDelta != 0) {
+                    ModifyUnitStat(MomDarkQueenUnit, 0, atkDelta);
+                    MomQueenBlightAtkApplied = targetAtkBonus;
+                }
+                if (defDelta != 0) {
+                    ModifyUnitStat(MomDarkQueenUnit, 1, defDelta);
+                    MomQueenBlightDefApplied = targetDefBonus;
+                }
             }
         }
     }

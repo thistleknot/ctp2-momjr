@@ -467,62 +467,178 @@ int_f mod_CanCityBuildWonder(city_t theCity, int_t theWonder)
     return 1;
 }
 
-// Hard founding city caps per civ (govern.txt TooManyCitiesThreshold is only a happiness penalty).
-// P0 Barbarians are capped at 6 (prevents runaway capture/tech-theft snowball); Death at 10;
-// other player civs at 13.
+// Fibonacci phi soft city-cap threshold per civ.
+// Replaces hard founding STOP / conquest auto-raze with graduated BeginTurn drag
+// (govern.txt TooManyCitiesThreshold still applies its native happiness term too).
+//   - P0 (Barbarians / Dark Queen Mist Court): outer ceiling 21.
+//   - Base phi rungs: Life=13, Nature=13, Sorcery=8, Chaos=8, Death=5.
+//   - Government multiplier (govern.txt): Anarchy=100%, Monarchy=115%,
+//     Republic=125%, Theocracy=135% via integer (base * mult) / 100.
+//   - Wonder bonus: +1 per Wonder owned (capped at +3).
+//   - Death Abyssal bonus: +3 (moving 5 -> 8 at Anarchy) when Death holds at
+//     least 1 city on TERRAIN_DEAD (17). NOTE: SLIC in civctp2-test-agg has no
+//     location.z / GetPlane accessor (SlicStruct_Location exposes only x, y), so
+//     TERRAIN_DEAD (17) is the incumbent proxy matching mom_turns.slc:205 and
+//     mom_telemetry.slc:118.
+int_t MomSoftCityCapLastRound;
+
+int_f MomCityCapFor(int_t p)
+{
+    int_t cSphere;
+    int_t baseCap;
+    int_t gov;
+    int_t govMult;
+    int_t savedP;
+    int_t effCap;
+    int_t wonderBonus;
+    int_t abyssBonus;
+    int_t cityCnt;
+    int_t ci;
+    city_t sc;
+
+    if (p == 0) { return 8; }
+    if (p < 0 || p > 30) { return 13; }
+
+    cSphere = MomSphere[p];
+    baseCap = 13;
+    if (cSphere == 1) {
+        baseCap = 13;
+    } elseif (cSphere == 2) {
+        baseCap = 13;
+    } elseif (cSphere == 3) {
+        baseCap = 8;
+    } elseif (cSphere == 4) {
+        baseCap = 5;
+    } elseif (cSphere == 5) {
+        baseCap = 8;
+    }
+
+    govMult = 100;
+    wonderBonus = 0;
+    abyssBonus = 0;
+
+    if (IsPlayerAlive(p)) {
+        savedP = player[0];
+        player[0] = p;
+        gov = player[0].government;
+        player[0] = savedP;
+
+        if (gov == GovernmentDB(GOVERNMENT_MONARCHY)) {
+            govMult = 115;
+        } elseif (gov == GovernmentDB(GOVERNMENT_REPUBLIC)) {
+            govMult = 125;
+        } elseif (gov == GovernmentDB(GOVERNMENT_THEOCRACY)) {
+            govMult = 135;
+        }
+
+        if (wonderBonus < 3) { if (PlayerHasWonder(p, WonderDB(WONDER_GAIAS_SHRINE))) { wonderBonus = wonderBonus + 1; } }
+        if (wonderBonus < 3) { if (PlayerHasWonder(p, WonderDB(WONDER_PLEASURE_DOME))) { wonderBonus = wonderBonus + 1; } }
+        if (wonderBonus < 3) { if (PlayerHasWonder(p, WonderDB(WONDER_FONT_OF_BOUNTY))) { wonderBonus = wonderBonus + 1; } }
+        if (wonderBonus < 3) { if (PlayerHasWonder(p, WonderDB(WONDER_GREAT_LIBRARY))) { wonderBonus = wonderBonus + 1; } }
+        if (wonderBonus < 3) { if (PlayerHasWonder(p, WonderDB(WONDER_ORACLE))) { wonderBonus = wonderBonus + 1; } }
+        if (wonderBonus < 3) { if (PlayerHasWonder(p, WonderDB(WONDER_WALL_OF_BONE))) { wonderBonus = wonderBonus + 1; } }
+        if (wonderBonus < 3) { if (PlayerHasWonder(p, WonderDB(WONDER_GUILD_OF_LEGENDS))) { wonderBonus = wonderBonus + 1; } }
+        if (wonderBonus < 3) { if (PlayerHasWonder(p, WonderDB(WONDER_RUNE_OF_RULERSHIP))) { wonderBonus = wonderBonus + 1; } }
+        if (wonderBonus < 3) { if (PlayerHasWonder(p, WonderDB(WONDER_BARDIC_COLLEGE))) { wonderBonus = wonderBonus + 1; } }
+        if (wonderBonus < 3) { if (PlayerHasWonder(p, WonderDB(WONDER_THE_PARTHENON))) { wonderBonus = wonderBonus + 1; } }
+        if (wonderBonus < 3) { if (PlayerHasWonder(p, WonderDB(WONDER_MYSTIC_XS_TOWER))) { wonderBonus = wonderBonus + 1; } }
+        if (wonderBonus < 3) { if (PlayerHasWonder(p, WonderDB(WONDER_GUNTHARS_VOYAGE))) { wonderBonus = wonderBonus + 1; } }
+        if (wonderBonus < 3) { if (PlayerHasWonder(p, WonderDB(WONDER_PROSPEROS_CONSERVATORY))) { wonderBonus = wonderBonus + 1; } }
+        if (wonderBonus < 3) { if (PlayerHasWonder(p, WonderDB(WONDER_ELIXIR_OF_METAMORPHOSIS))) { wonderBonus = wonderBonus + 1; } }
+        if (wonderBonus < 3) { if (PlayerHasWonder(p, WonderDB(WONDER_ENCHANTED_GROTTO))) { wonderBonus = wonderBonus + 1; } }
+        if (wonderBonus < 3) { if (PlayerHasWonder(p, WonderDB(WONDER_ELDRITCH_COLLEGE))) { wonderBonus = wonderBonus + 1; } }
+        if (wonderBonus < 3) { if (PlayerHasWonder(p, WonderDB(WONDER_GNOME_TREASURY))) { wonderBonus = wonderBonus + 1; } }
+        if (wonderBonus < 3) { if (PlayerHasWonder(p, WonderDB(WONDER_REYWINDS_DISCOVERY))) { wonderBonus = wonderBonus + 1; } }
+        if (wonderBonus < 3) { if (PlayerHasWonder(p, WonderDB(WONDER_MESMERS_TOWER))) { wonderBonus = wonderBonus + 1; } }
+        if (wonderBonus < 3) { if (PlayerHasWonder(p, WonderDB(WONDER_FORGE_OF_CHAOS))) { wonderBonus = wonderBonus + 1; } }
+        if (wonderBonus < 3) { if (PlayerHasWonder(p, WonderDB(WONDER_ENTROPY_ENGINE))) { wonderBonus = wonderBonus + 1; } }
+        if (wonderBonus < 3) { if (PlayerHasWonder(p, WonderDB(WONDER_LEAGUE_OF_WIZARDS))) { wonderBonus = wonderBonus + 1; } }
+        if (wonderBonus < 3) { if (PlayerHasWonder(p, WonderDB(WONDER_CELESTIAL_BEACON))) { wonderBonus = wonderBonus + 1; } }
+
+        if (cSphere == 4) {
+            cityCnt = PlayerCityCount(p);
+            for (ci = 0; ci < cityCnt; ci = ci + 1) {
+                if (abyssBonus == 0) {
+                    GetCityByIndex(p, ci, sc);
+                    if (CityIsValid(sc)) {
+                        if (TerrainType(sc.location) == 17) {
+                            abyssBonus = 3;
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    effCap = (baseCap * govMult) / 100;
+    effCap = effCap + wonderBonus + abyssBonus;
+    return effCap;
+}
+
+// Keep a Fibonacci founding sanity ceiling ONLY for P0 Barbarians / Mist Court (8).
+// (21 wiped 3-4 player civs by t=80-160 in v11_0_1_final_v2_1x800x5.)
+// Player civs (p >= 1) may found and capture past MomCityCapFor(p) without hard
+// STOP or CaptureCity auto-razing; overexpansion pays graduated per-turn drag below.
 HandleEvent(CreateCity) 'MomHardCityCap' pre {
     int_t p;
-    int_t savedP;
-    int_t cityCap;
     int_t curCities;
 
     p = player[0];
-    if (p < 0 || p > 7) { return CONTINUE; }
-    cityCap = 13;
-    if (p == 0) {
-        cityCap = 6;
-    } elseif (MomSphere[p] == 4) {
-        cityCap = 10;
-    }
-    savedP = player[0];
-    player[0] = p;
-    curCities = player[0].cities;
-    player[0] = savedP;
-    if (curCities >= cityCap) { return STOP; }
+    if (p != 0) { return CONTINUE; }
+    curCities = PlayerCityCount(0);
+    if (curCities >= MomCityCapFor(0)) { return STOP; }
     return CONTINUE;
 }
 
-// Enforce the same hard city caps on conquest (P0=6, Death=8, other sphere civs=13) without
-// stranding armies on uncapturable cities or handing targets back to P0. Note that
-// MomMistDomainTick uses TransferCity(bestC, 0), which bypasses CaptureCity, so Dark Queen
-// Mist court transfers are unaffected. Post-capture, ResetCityOwner has already incremented cities.
-// Use AddPops(capCity, 0 - capPop) rather than KillCity(): Slic_AddPops clamps removals to
-// pop - 1 and queues GEV_KillPop at tail, pairing with the 1 GEV_KillPop queued immediately
-// behind GEV_CaptureCity by ArmyData.cpp:9416 (Const.txt:306 CAPTURE_KILL_POP_CHANCE 1.0) so
-// population reaches 0 cleanly and triggers GEV_KillCity without Assert(POP_WORKER >= 0).
-HandleEvent(CaptureCity) 'MomHardCityCapCapture' post {
+// Per-round soft-cap drag for player civs exceeding MomCityCapFor(p).
+// (Replaces abrupt CaptureCity AddPops auto-razing; P0=21, Life=13, Nature=13,
+// Sorcery=8, Chaos=8, Death=5 base, +3 Abyssal rung for Death on TERRAIN_DEAD.)
+// Uses PlayerGold-clamped AddGold (avoids Gold::SubGold Assert(0)) and 1-turn
+// Event:AddHappyTimer with reason 17 (HAPPY_REASON_HAPPINESS_ATTACK, cleared
+// every turn by Happy::CalcTimedChanges so drag never leaks across turns).
+HandleEvent(BeginTurn) 'MomSoftCityCapTick' post {
+    int_t curRound;
     int_t p;
-    int_t cityCap;
     int_t curCities;
-    int_t capPop;
-    city_t capCity;
+    int_t effCap;
+    int_t excess;
+    int_t goldDrag;
+    int_t curGold;
+    int_t hapDrag;
+    int_t ci;
+    city_t sc;
 
-    p = player[0];
-    if (p < 0 || p > 7) { return CONTINUE; }
-    capCity = city[0];
-    if (!CityIsValid(capCity)) { return CONTINUE; }
-    if (capCity.owner != p) { return CONTINUE; }
-    cityCap = 13;
-    if (p == 0) {
-        cityCap = 6;
-    } elseif (MomSphere[p] == 4) {
-        cityCap = 10;
-    }
-    curCities = player[0].cities;
-    if (curCities > cityCap) {
-        capPop = capCity.population;
-        if (capPop > 0) {
-            AddPops(capCity, 0 - capPop);
+    curRound = GetCurrentRound();
+    if (curRound <= 0) { return CONTINUE; }
+    if (curRound == MomSoftCityCapLastRound) { return CONTINUE; }
+    MomSoftCityCapLastRound = curRound;
+
+    for (p = 1; p <= 7; p = p + 1) {
+        if (IsPlayerAlive(p)) {
+            curCities = PlayerCityCount(p);
+            effCap = MomCityCapFor(p);
+            excess = curCities - effCap;
+            if (excess > 0) {
+                goldDrag = excess * 10;
+                curGold = PlayerGold(p);
+                if (goldDrag > curGold) {
+                    goldDrag = curGold;
+                }
+                if (goldDrag > 0) {
+                    AddGold(p, 0 - goldDrag);
+                }
+
+                hapDrag = excess;
+                if (hapDrag > 8) {
+                    hapDrag = 8;
+                }
+                for (ci = 0; ci < curCities; ci = ci + 1) {
+                    GetCityByIndex(p, ci, sc);
+                    if (CityIsValid(sc)) {
+                        Event:AddHappyTimer(sc, 1, 0 - hapDrag, 17);
+                    }
+                }
+            }
         }
     }
     return CONTINUE;

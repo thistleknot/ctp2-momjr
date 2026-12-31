@@ -26,6 +26,7 @@ CIVS = ['life', 'nature', 'sorcery', 'death', 'chaos']
 # Exact CTP2 AI slot assignment order for P2..P5 (skipping the human P1 civ)
 AI_SLOT_ORDER = ['nature', 'sorcery', 'death', 'chaos', 'life']
 SYNC_EXES = {'ctp2-log.exe', 'ctp2-dbg.exe', 'ctp2.exe'}
+FAIL_LOG_TAIL_BYTES = 200 * 1024
 
 
 def _ensure_junction(link_path: Path, target_path: Path) -> None:
@@ -119,6 +120,145 @@ def _city_count(r: dict, count_key: str, list_key: str, p_str: str) -> int:
     return len(r.get(list_key, {}).get(p_str, []))
 
 
+def _failure_reason(ckpt_data: dict | None, rc: int) -> str:
+    if ckpt_data is None:
+        return f'no_ckpt(rc={rc})'
+    reasons = []
+    if ckpt_data.get('crashed'):
+        reasons.append('crashed')
+    if ckpt_data.get('modal_error'):
+        reasons.append('modal_error')
+    if int(ckpt_data.get('slic_errors', 0) or 0) > 0:
+        reasons.append('slic_err')
+    if ckpt_data.get('unexpected_asserts'):
+        reasons.append('unexp_assert')
+    if ckpt_data.get('exited_early'):
+        reasons.append('exited_early')
+    if ckpt_data.get('stalled'):
+        reasons.append('stalled')
+    if ckpt_data.get('timed_out'):
+        reasons.append('timed_out')
+    if ckpt_data.get('p1_defeated'):
+        reasons.append('p1_defeated')
+    if ckpt_data.get('missing_players'):
+        reasons.append(f'missing={ckpt_data["missing_players"]}')
+    turns_adv = int(ckpt_data.get('turns_advanced', 0) or 0)
+    target_t = int(ckpt_data.get('target_turns', 0) or 0)
+    if target_t and turns_adv < target_t:
+        reasons.append(f'turns={turns_adv}/{target_t}')
+    if ckpt_data.get('visual_diff_px') == 0:
+        reasons.append('diff_px=0')
+    return ','.join(reasons) if reasons else f'failed(rc={rc})'
+
+
+def _unique_fail_dir(out_dir: Path, tag: str) -> Path:
+    base = out_dir / 'fail_logs'
+    cand = base / tag
+    attempt = 2
+    while True:
+        try:
+            cand.mkdir(parents=True, exist_ok=False)
+            return cand
+        except FileExistsError:
+            cand = base / f'{tag}_try{attempt}'
+            attempt += 1
+
+
+def _preserve_failure_logs(
+    item: dict,
+    ckpt_data: dict | None,
+    out_dir: Path,
+    tag: str,
+    rc: int,
+) -> Path:
+    dest = _unique_fail_dir(out_dir, tag)
+    tree: Path = item['tree']
+    ctp_dir = tree / 'ctp2_program' / 'ctp'
+    logs_dir = ctp_dir / 'logs'
+    saved_files: list[str] = []
+    copy_errors: list[str] = []
+
+    civ3_source = None
+    civ3_total = 0
+    civ3_saved = 0
+    civ3_logs = []
+    try:
+        civ3_logs = sorted(
+            (p for p in logs_dir.glob('civ3log*.txt') if p.is_file()),
+            key=lambda p: (p.stat().st_mtime, p.name),
+        )
+    except OSError as exc:
+        copy_errors.append(f'list civ3log: {exc}')
+    if civ3_logs:
+        newest = civ3_logs[-1]
+        civ3_source = str(newest)
+        try:
+            civ3_total = newest.stat().st_size
+            with newest.open('rb') as fh:
+                fh.seek(max(0, civ3_total - FAIL_LOG_TAIL_BYTES))
+                tail = fh.read()
+            (dest / newest.name).write_bytes(tail)
+            civ3_saved = len(tail)
+            saved_files.append(newest.name)
+        except OSError as exc:
+            copy_errors.append(f'civ3log {newest.name}: {exc}')
+
+    for crash_src, dst_name in (
+        (logs_dir / 'crash.txt', 'crash.txt'),
+        (ctp_dir / 'crash.txt', 'crash_ctp.txt'),
+    ):
+        if crash_src.is_file():
+            try:
+                shutil.copy2(crash_src, dest / dst_name)
+                saved_files.append(dst_name)
+            except OSError as exc:
+                copy_errors.append(f'{crash_src}: {exc}')
+
+    snap_src: Path | None = None
+    if ckpt_data and ckpt_data.get('snap_file'):
+        snap_src = Path(ckpt_data['snap_file'])
+    elif item.get('snap_path') is not None:
+        snap_src = item['snap_path']
+    if snap_src is not None and snap_src.is_file():
+        try:
+            shutil.copy2(snap_src, dest / snap_src.name)
+            saved_files.append(snap_src.name)
+        except OSError as exc:
+            copy_errors.append(f'snap {snap_src}: {exc}')
+
+    stdout_src: Path | None = item.get('log_path')
+    if stdout_src is not None and stdout_src.is_file():
+        try:
+            shutil.copy2(stdout_src, dest / stdout_src.name)
+            saved_files.append(stdout_src.name)
+        except OSError as exc:
+            copy_errors.append(f'stdout {stdout_src}: {exc}')
+
+    meta = {
+        'tag': tag,
+        'civ': item['civ'],
+        'run_id': item['run_id'],
+        'rc': rc,
+        'reason': _failure_reason(ckpt_data, rc),
+        'stalled': bool((ckpt_data or {}).get('stalled')),
+        'timed_out': bool((ckpt_data or {}).get('timed_out')),
+        'exited_early': bool((ckpt_data or {}).get('exited_early')),
+        'crashed': bool((ckpt_data or {}).get('crashed')),
+        'p1_defeated': bool((ckpt_data or {}).get('p1_defeated')),
+        'slic_errors': int((ckpt_data or {}).get('slic_errors', 0) or 0),
+        'turns_advanced': int((ckpt_data or {}).get('turns_advanced', 0) or 0),
+        'target_turns': int((ckpt_data or {}).get('target_turns', item['target_turns']) or 0),
+        'civ3log_count': len(civ3_logs),
+        'civ3log_source': civ3_source,
+        'civ3log_total_bytes': civ3_total,
+        'civ3log_saved_bytes': civ3_saved,
+        'saved_files': saved_files,
+        'copy_errors': copy_errors,
+    }
+    (dest / 'meta.json').write_text(json.dumps(meta, indent=2), encoding='utf-8')
+    return dest
+
+
 def aggregate_balance_summary(out_dir: Path, civs: list[str], use_run_ids: bool) -> dict:
     records = []
     if use_run_ids:
@@ -134,6 +274,9 @@ def aggregate_balance_summary(out_dir: Path, civs: list[str], use_run_ids: bool)
     passed = sum(1 for r in records if r.get('passed'))
     slic_errors = sum(int(r.get('slic_errors', 0)) for r in records)
     crashes = sum(1 for r in records if r.get('crashed'))
+    stalled = sum(1 for r in records if r.get('stalled'))
+    timed_out = sum(1 for r in records if r.get('timed_out'))
+    exited_early = sum(1 for r in records if r.get('exited_early'))
     p1_defeats = sum(1 for r in records if r.get('p1_defeated'))
     unexpected_asserts = sum(len(r.get('unexpected_asserts', [])) for r in records)
     plane_goods_ok = sum(1 for r in records if r.get('plane_goods_ok'))
@@ -171,6 +314,9 @@ def aggregate_balance_summary(out_dir: Path, civs: list[str], use_run_ids: bool)
             'passed': sum(1 for r in cr if r.get('passed')),
             'slic_errors': sum(int(r.get('slic_errors', 0)) for r in cr),
             'crashes': sum(1 for r in cr if r.get('crashed')),
+            'stalled': sum(1 for r in cr if r.get('stalled')),
+            'timed_out': sum(1 for r in cr if r.get('timed_out')),
+            'exited_early': sum(1 for r in cr if r.get('exited_early')),
             'unexpected_asserts': sum(len(r.get('unexpected_asserts', [])) for r in cr),
             'plane_goods_ok': sum(1 for r in cr if r.get('plane_goods_ok')),
             'turns': _stats(turns_list),
@@ -218,6 +364,9 @@ def aggregate_balance_summary(out_dir: Path, civs: list[str], use_run_ids: bool)
             'total': total,
             'slic_errors': slic_errors,
             'crashes': crashes,
+            'stalled': stalled,
+            'timed_out': timed_out,
+            'exited_early': exited_early,
             'p1_defeated': p1_defeats,
             'unexpected_asserts': unexpected_asserts,
             'plane_goods_ok': plane_goods_ok,
@@ -243,7 +392,8 @@ def aggregate_balance_summary(out_dir: Path, civs: list[str], use_run_ids: bool)
 
     print(
         f'=== BALANCE SUMMARY ({passed}/{total} pass | slic_err={slic_errors} | '
-        f'crashes={crashes} | p1_def={p1_defeats} | unexp_asserts={unexpected_asserts} | plane_ok={plane_goods_ok}/{total}) ==='
+        f'crashes={crashes} | timed_out={timed_out} | stalled={stalled} | early_exit={exited_early} | '
+        f'p1_def={p1_defeats} | unexp_asserts={unexpected_asserts} | plane_ok={plane_goods_ok}/{total}) ==='
     )
     for civ, info in per_civ.items():
         ec = ' '.join(f'{k}:{v["mean"]:.1f}({v["min"]}-{v["max"]})' for k, v in info['end_city_counts'].items())
@@ -295,7 +445,7 @@ def _launch_task(
         sys.executable, '-u', str(SIM_DIR / 'run_sim.py'),
         '--civ', civ,
         '--turns', str(target_turns),
-        '--max-wait', str(args.max_wait),
+        '--max-wait', str(args.max_wait if args.max_wait > 0 else max(1800, target_turns * 12)),
         '--out-dir', str(out_dir),
         '--exe', args.exe,
         '--p1-backend', args.p1_backend,
@@ -311,6 +461,10 @@ def _launch_task(
             suffix_tag = f'{civ}_r{run_id}' if use_run_ids else civ
             sp = sp.with_name(f'{sp.stem}_{suffix_tag}{sp.suffix}')
         cmd += ['--snap-file', str(sp)]
+        snap_path = sp
+    else:
+        label = f'civ_{civ}_r{run_id}' if use_run_ids else f'civ_{civ}'
+        snap_path = ROOT / '.tmp' / f'sim_{label}_snap.jsonl'
     if args.jev_weights:
         cmd += ['--jev-weights', args.jev_weights]
     if use_run_ids:
@@ -322,6 +476,8 @@ def _launch_task(
         'target_turns': target_turns,
         'proc': p,
         'log_file': f,
+        'log_path': log_out,
+        'snap_path': snap_path,
         'tree': tree,
         'started_at': time.monotonic(),
     }
@@ -332,7 +488,8 @@ def main() -> int:
     ap.add_argument('--civs', nargs='+', default=CIVS, choices=CIVS)
     ap.add_argument('--turns', type=int, default=200)
     ap.add_argument('--turn-schedule', nargs='+', type=int, default=None, help='Per-pass turn targets (e.g. 200 200 100); overrides --runs and --turns')
-    ap.add_argument('--max-wait', type=int, default=600)
+    ap.add_argument('--max-wait', type=int, default=0,
+                    help='Per-run wall-clock cap in seconds (0 = auto: max(1800, turns * 12))')
     ap.add_argument('--runs', type=int, default=1)
     ap.add_argument('--concurrency', type=int, default=2)
     ap.add_argument('--stagger', type=float, default=20.0)
@@ -434,13 +591,19 @@ def main() -> int:
                 ckpt_data
                 and not ckpt_data.get('crashed')
                 and not ckpt_data.get('stalled')
+                and not ckpt_data.get('timed_out')
                 and not ckpt_data.get('exited_early')
                 and turns_adv > 0
                 and (ok or turns_adv >= target_t or (bool(ckpt_data.get('p1_defeated')) and turns_adv >= min(10, target_t)))
             )
             if completed_run:
                 sec_per_turn_s.append(dt / max(1, turns_adv))
+            reason = ''
+            fail_dir: Path | None = None
             if not ok:
+                reason = _failure_reason(ckpt_data, rc)
+                fail_tag = f'{civ}_r{run_id}' if use_run_ids else civ
+                fail_dir = _preserve_failure_logs(item, ckpt_data, out_dir, fail_tag, rc)
                 is_transient = (
                     ckpt_data is None
                     or (
@@ -462,8 +625,8 @@ def main() -> int:
                     queue.append(key)
                     print(
                         f'Retrying transient startup failure r{run_id} {civ} ({target_t}t) '
-                        f'(attempt {attempts[key]}/{args.retries}, rc={rc}, elapsed={dt:.1f}s) | '
-                        f'active={len(active)} queued={len(queue)}',
+                        f'(attempt {attempts[key]}/{args.retries}, rc={rc}, elapsed={dt:.1f}s, reason={reason}) | '
+                        f'active={len(active)} queued={len(queue)} fail_log={fail_dir}',
                         flush=True,
                     )
                     continue
@@ -474,10 +637,11 @@ def main() -> int:
             rem_active = sum(max(0.0, a['target_turns'] * mean_spt - (now - a['started_at'])) for a in active)
             rem_queued = sum(run_turns[r] * mean_spt for r, _ in queue)
             eta_s = (rem_active + rem_queued) / max_workers
+            fail_suffix = f' reason={reason} fail_log={fail_dir}' if not ok else ''
             print(
                 f'Finished r{run_id} {civ} ({target_t}t) rc={rc} ok={ok} elapsed={dt:.1f}s | '
                 f'active={len(active)} queued={len(queue)} (~{eta_s / 60.0:.1f} min ETA) '
-                f'log={tree / "ctp2_program" / "ctp" / "logs" / "civ3log000.txt"}',
+                f'log={tree / "ctp2_program" / "ctp" / "logs" / "civ3log000.txt"}{fail_suffix}',
                 flush=True,
             )
 

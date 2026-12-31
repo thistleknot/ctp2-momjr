@@ -6,12 +6,12 @@ UNIT_ZOMBIES {
    DefaultIcon ICON_UNIT_ZOMBIES
    DefaultSprite SPRITE_ZOMBIES
    Category UNIT_CATEGORY_ATTACK
-   Attack 16
-   Defense 22
+   Attack 17
+   Defense 24
    ZBRangeAttack 0
    Firepower 1
    Armor 1
-   MaxHP 38
+   MaxHP 40
    ShieldCost 390
    PowerPoints 195
    ShieldHunger 1
@@ -20,7 +20,6 @@ UNIT_ZOMBIES {
    MaxMovePoints 100
    VisionRange 2
    EnableAdvance ADVANCE_DEATH_MAGIC
-   CantBuild
    ActiveDefenseRange 0
    LossMoveToDmgNone
    MaxFuel 0
@@ -2632,12 +2631,12 @@ UNIT_SKELETONS {
    DefaultIcon ICON_UNIT_SKELETONS
    DefaultSprite SPRITE_SKELETONS
    Category UNIT_CATEGORY_ATTACK
-   Attack 13
-   Defense 20
+   Attack 15
+   Defense 22
    ZBRangeAttack 0
    Firepower 1
    Armor 1
-   MaxHP 28
+   MaxHP 30
    ShieldCost 280
    PowerPoints 140
    ShieldHunger 1
@@ -2646,7 +2645,6 @@ UNIT_SKELETONS {
    MaxMovePoints 100
    VisionRange 2
    EnableAdvance ADVANCE_DEATH_MAGIC
-   CantBuild
    ActiveDefenseRange 0
    LossMoveToDmgNone
    MaxFuel 0

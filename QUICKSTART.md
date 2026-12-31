@@ -1,8 +1,8 @@
-# Masters of Magic Junior (`MoMJR` `v11.0.0`) — Quickstart & Player's Guide
+# Masters of Magic Junior (`MoMJR` `v11.0.1`) — Quickstart & Player's Guide
 
 Welcome to **Masters of Magic Junior (`MoMJR`)** for *Call to Power 2: Apolyton Edition*. This guide is the authoritative player reference for installing the mod, surviving your opening turns, and navigating a full Age 1–7+ campaign.
 
-> **Version note (`v11.0.0`):** Download **`mom.zip`** from the [**`v11.0.0` GitHub Release**](https://github.com/thistleknot/ctp2-momjr/releases/tag/v11.0.0). Includes the unified **`'j'` `MagicMenu`** hub, **Tier 3 Caster Heroes** (retiring buildable `Arch Mage`), the **3-part Plethon / Lich Hades / Thera Age 6–7 arc**, **Stave of Plethon / Bow of Artemis / Sword of Alcibiades**, **rounded-log mana upkeep (`1, 1, 2, 2, 3` + `50%` cap)**, **two-go night cycle (`1/1`–`5/5`)**, **Wave 2 Hero Artifacts** (`20` HeroQuest-style cards), **`98/98` cut scenes**, **`30`-spell parity pack (`Sorcery +4, Death +7, Chaos +4`)**, **Lilith (Cursed Daughter) & Vampire Court**, **`197/197` unit icons** (plus Dark Queen, Lich Hades, Plethon & SF3D `GU246`/`GU250`/`GU251` sprites), **`60/60` cream-matched `WATER_BEACH` tiles**, **Aegean-Mediterranean cosmology (`Mystra`)**, and **`Control Lycanthrope`**.
+> **Version note (`v11.0.1`):** Download **`mom.zip`** from the [**`v11.0.1` GitHub Release**](https://github.com/thistleknot/ctp2-momjr/releases/tag/v11.0.1). Patch release adding **Fibonacci `φ` soft city caps**, **pulsing Abyssal blight veins & 5-Sphere Purification Pact** (`MomAbyssTier` `0..3`, `UNIT_INFERNAL_DEVICE`, `2×` blight healing, Skeleton pickets), buildable **Zombies/Skeletons**, **Dark Queen fade-in** `MOM_ABYSS_ECLIPSE.avi`, **Mine Tracks / Runic Shafts / Milesian Physics** Great Library & tip lore, **6 dedicated RGB555 unit portraits** (`Perseus`, `Lysander`, `Nitocris`, `Furies`, `Scylla`, `Chimera`), and SLIC/companion-engine stability fixes — building on all `v11.0.0` systems (**unified `'j'` `MagicMenu`**, **Tier 3 Caster Heroes**, **Plethon Age 6–7 arc**, **rounded-log mana upkeep `1, 1, 2, 2, 3` + `50%` cap**, **two-go night cycle `1/1`–`5/5`**, **20 Wave 2 Artifacts**, **`98/98` cut scenes**, **`30`-spell parity**, **Lilith & Vampire Court**, **`60/60` `WATER_BEACH` tiles**, **Aegean cosmology**, and **`Control Lycanthrope`**).
 
 [How to Win / Lose](#how-you-win--how-you-lose) · [Installation](#1-requirements--installation) · [Controls](#2-controls--ui-orientation) · [First 5 Turns](#3-your-first-five-turns) · [Spheres](#4-choosing-a-wizard-sphere) · [Magic & Terms](#5-key-terms-mana-spellbook--tarot-deck) · [Rings & Items](#6-highlander-rings--magic-items) · [The Abyss](#7-dual-planes-the-abyss-hades--shades) · [Resources](#8-wetlands-resources--terminology) · [Ages & Night](#9-ages-28-days-of-night--fate-schedule) · [Troubleshooting](#10-troubleshooting--further-reading)
 
@@ -24,7 +24,7 @@ Welcome to **Masters of Magic Junior (`MoMJR`)** for *Call to Power 2: Apolyton 
 1. **Base game:** Install an owned copy of *Call to Power 2*.
 2. **Community patch:** Install *Call to Power 2: Apolyton Edition* ([civctp2/civctp2](https://github.com/civctp2/civctp2)) over your base game.
 3. **Custom engine *(pending)*:** Back up `ctp2_program/ctp/ctp2.exe`, then install the MoM-compatible engine binary into `ctp2_program/ctp/` once publicly published.
-4. **Scenario pack:** Download **`mom.zip`** from the [**`v11.0.0` GitHub Release**](https://github.com/thistleknot/ctp2-momjr/releases/tag/v11.0.0) and extract it into your CTP2 `Scenarios/` directory so **`Scenarios/mom/packlist.txt`** and **`Scenarios/mom/scen0000/scenario.txt`** exist.
+4. **Scenario pack:** Download **`mom.zip`** from the [**`v11.0.1` GitHub Release**](https://github.com/thistleknot/ctp2-momjr/releases/tag/v11.0.1) and extract it into your CTP2 `Scenarios/` directory so **`Scenarios/mom/packlist.txt`** and **`Scenarios/mom/scen0000/scenario.txt`** exist.
 5. **Launch:** Run `ctp2.exe` → **New Game** → **Scenario** → **The Masters of Magic Mod** → **Masters of Magic for CTP2**.
 6. **Verify:** Choose a wizard sphere *(Life is recommended for your first game; see §4)*, found your capital, and press **`j`** to confirm **MAGIC STATUS** opens.
 
@@ -54,7 +54,7 @@ Welcome to **Masters of Magic Junior (`MoMJR`)** for *Call to Power 2: Apolyton 
 > **Portal warning:** Pressing **`v`** while an eligible army is selected on a paired portal **moves that army between planes** (consuming its remaining movement). Deselect the army first if you only want to peek at the other map.
 
 ![Magic Status Hub UI](docs/img/magic_status_v8.png)
-*(Legacy v8 capture shown above; `v11.0.0` uses the unified `MagicMenu` hub listed below.)*
+*(Legacy v8 capture shown above; `v11.0.1` uses the unified `MagicMenu` hub listed below.)*
 
 - **Magic Status (`j`):** Opens the unified **`MagicMenu`** hub (`5` arms, `Close` first):
   - **Heroes (`MomHeroesHub`):** Inspect **Artifacts & Vault**, draw **Fate Cards**, review **Status / Tags**, or cast **Control Lycanthrope** (`40` Mana — reclaims a feral barbarian Werewolf).
@@ -79,7 +79,7 @@ Welcome to **Masters of Magic Junior (`MoMJR`)** for *Call to Power 2: Apolyton 
 | **4** | Open research and follow your sphere's magic ladder (`<Sphere> Magic` / `Sorcery` → `Lore` → `Adept` → `Mage` → `Wizard` → `Master`) alongside economy techs. | Advances raise your **Rung** (Mana cap + spell rarity) and your **Age** (§9). |
 | **5** | Check **Net Mana/turn**, garrison strength, and future city sites near **Mana Crystals**, **Iron**, **Mithril**, or **Wetlands (Pitch)**. | Keeps upkeep positive and prepares resource-gated upgrades. |
 
-**Empire City Caps:** **`13`** cities normally, **`10`** for **Death**.
+**Empire Soft City Caps (Fibonacci `φ`):** Base thresholds are **`13`** (**Life**, **Nature**), **`8`** (**Sorcery**, **Chaos**), and **`5`** (**Death**, `+3` with an Abyssal city on `TERRAIN_DEAD`), scaled by government multiplier and `+1` per Wonder (max `+3`). Barbarians (`P0`) cap at **`8`**.
 
 ---
 
@@ -93,7 +93,7 @@ Welcome to **Masters of Magic Junior (`MoMJR`)** for *Call to Power 2: Apolyton 
 | **Nature** | Good / Neutral | Balanced growth, terrain synergy, **Wizard's Leaf** regeneration, and beast/elemental summons. |
 | **Sorcery** | Neutral | Arcane utility, ranged control, and **Djinn** summoning (shared with Chaos). |
 | **Chaos** | Neutral / Evil | High-tempo aggression, fire spells, Pitch-gated **Infernal Devices**, Night bonuses on Dead land, and **Djinn** summoning. |
-| **Death** | Evil | **Advanced asymmetric faction** (`10`-city cap, `Death + Chaos` schools only). Thrives on `TERRAIN_DEAD`, communes with **Hades Shades**, and plays under the **Transylvanian Pact** below. |
+| **Death** | Evil | **Advanced asymmetric faction** (`5` soft-cap, `+3` Abyss; `Death + Chaos` schools only). Thrives on `TERRAIN_DEAD`, communes with **Hades Shades**, and plays under the **Transylvanian Pact** below. |
 
 <details>
 <summary><strong>Death's Transylvanian Pact & Undead Rules</strong></summary>
@@ -235,6 +235,6 @@ Researching advances moves **you** into the next Age. Two clocks run together:
 ## 10. Troubleshooting & Further Reading
 
 - **`j` does not open MAGIC STATUS:** Confirm: (1) you launched the MoM-compatible engine binary (not stock `ctp2.exe`), (2) you selected **The Masters of Magic Mod → Masters of Magic for CTP2** in a **fresh** game, (3) `Scenarios/mom/packlist.txt` exists, (4) no modal dialog is currently blocking input, and (5) you tried clicking the bottom-left radial Spellbook button as well as pressing `j`.
-- **In-game Fate Cards text looks outdated:** Some `scen_str.txt` labels still mention *"Major Arcana"* / *"Playable: 1/1"* from the earlier 10-card deck. In `v11.0.0`, the §5 script behavior (78-card deck, `5 → 3` opening discards, anytime play) is authoritative.
+- **In-game Fate Cards text looks outdated:** Some `scen_str.txt` labels still mention *"Major Arcana"* / *"Playable: 1/1"* from the earlier 10-card deck. In `v11.0.1`, the §5 script behavior (78-card deck, `5 → 3` opening discards, anytime play) is authoritative.
 - **Outdated `docs/` pages:** Legacy MkDocs pages under `docs/` still describe v7.x rules (buildable Settlers, *Spell of Mastery*). Use this guide and [README.md](README.md) instead.
 - **Further Reading:** [README.md](README.md) (storefront, release status & 9 spritesheets) · [Contributing](docs/contributing.md) (build, sync-check & packaging) · [`docs/cut_scenes.md`](docs/cut_scenes.md) (inter-Age cut scenes, `MOM_RUNE_OF_RULERSHIP.avi` Wonder proof & decaying Fate deck spec) · [CHANGELOG.md](CHANGELOG.md) (release history) · [inspirations.md](inspirations.md) (design thesis & attribution)

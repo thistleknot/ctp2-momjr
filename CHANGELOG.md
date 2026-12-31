@@ -9,6 +9,29 @@ noise is not a change.
 
 ---
 
+## [11.0.1] — 2026-12-31 — Engine/SLIC Stability, Fibonacci Soft City Caps, Abyssal Blight Veins, Dark Queen Eclipse Fade-In & 6 Dedicated Portraits
+
+**Patch.** Hardens companion-engine and SLIC stability, replaces hard founding stops with Fibonacci `φ` soft city caps, deepens the **Palanthas Blight Veins** and **5-Sphere Purification Pact** co-op loop, wires **Mine Tracks** / **Milesian Physics** lore and the **Dark Queen fade-in** Eclipse cut scene, and swaps in `6` dedicated RGB555 hero/mythic portraits.
+
+### Fixed
+- **Engine Stability *(companion `civctp2-test-agg` binary, not inside `mom.zip`)*:** Fixed dangling handle crash in `ArmyData.cpp:3179` / `GameObj.cpp`, continent recompute `dynarr.h:97` fault across `wldgen.cpp` / `slicfunc.cpp`, `k_MAX_ARMY_SIZE=12` teleport overflow in `ArmyData.cpp:9198/10622`, and `GEA_Improvement` exclusivity in `Player.cpp:5938` (`ImprovementAddTurn`).
+- **SLIC Stability (`mom_items.slc`, `mom_ai_magic.slc`, `mom_death_pact.slc`):** Fixed non-short-circuit `IsHumanPlayer` guards (`mom_items.slc:337,1217,1241`), broke the AI full-mana deadlock and added `P0` war check (`mom_ai_magic.slc`), and guarded `!unit[0].valid` plus `< MomMagicMax/2` truce check (`mom_death_pact.slc`).
+
+### Changed
+- **Buildable Undead & Fibonacci `φ` Soft City Caps (`mom_gating.slc`, `Units.txt`):** Made `UNIT_ZOMBIES` and `UNIT_SKELETONS` buildable and replaced hard player founding stops / conquest auto-raze with graduated Fibonacci `φ` soft-cap drag (`P0=8`, `Life=13`, `Nature=13`, `Sorcery=8`, `Chaos=8`, `Death=5` with `+3` Abyssal bonus on `TERRAIN_DEAD`; scaled by government multiplier and `+1`/Wonder up to `+3`).
+- **Abyssal Co-op, Blight Veins & 5-Sphere Purification Pact (`mom_climate.slc`):** Pulsing connected blight veins with Manhattan distance decay, log-scaled Dark Queen spread power, `MomAbyssTier` `0..3` / `UNIT_INFERNAL_DEVICE` purification triggers, linear `heal_tiles` restoration driving blight down to exact `0`, `2×` blight-tile healing for undead/blight healers, and Skeleton guardian pickets.
+
+### Added
+- **Cosmology & Great Library Lore (`Great_Library.txt`, `gl_str.txt`, `tips_str.txt`):** Documented **Mine Tracks**, **Runic Shafts** (`Mithril`/`Adamantium`), and **Milesian Physics** across Great Library entries and loading/gameplay tips.
+- **Dark Queen Fade-In Eclipse Cut Scene (`scen0000/default/videos/MOM_ABYSS_ECLIPSE.avi`, `3,040,180` B):** Replaced the eclipse clip with the Dark Queen fade-in cut while preserving the original verbatim at `scen0000/default/videos/legacy/MOM_ABYSS_ECLIPSE_pre_queen.avi` (`1,856,892` B).
+- **6 Dedicated RGB555 Unit Portraits (`uniticon.txt`, `docs/img/sheets/units.png`):** Wired dedicated `ICON_UNIT_*.tga` portraits for **Perseus** (`HERO_PERSEUS`), **Lysander** (`HERO_LYSANDER`), **Nitocris** (`HERO_NITOCRIS`), **Furies** (`FURIES`), **Scylla** (`SCYLLA`), and **Chimera** (`CHIMERA`).
+
+### All Incorporated Features *(Running Signature)*
+- **5 Arcane Spheres & 3-Tier Caster Ladder** (`Life`, `Nature`, `Sorcery`, `Death`, `Chaos`; `138` spells + `30`-spell parity pack; unified `'j'` `MagicMenu`; Tier 3 Caster Heroes / `Plethon` / `Lich`, retired buildable `Arch Mage`) · **Rounded-Log Mana Upkeep (`1, 1, 2, 2, 3` + `50%` cap)** · **Dual Planes & Two-Go Night Cycle (`1/1`–`5/5`)** with **Palanthas Blight Veins** & **5-Sphere Purification Pact** · **Fibonacci `φ` Soft City Caps** · **20 Wave 2 HeroQuest Artifacts & 5 Wonder-Forged Highlander Rings** · **78-Card Tarot Fate Deck & Abyssal Omen Pool** · **Aegean-Mediterranean Cosmology (`Mystra`) & 3-Part Plethon/Hades/Thera Arc** · **Lilith (Cursed Daughter) & Vampire Court + Werewolves / `Control Lycanthrope`** · **`98/98` Cut Scenes** · **`197/197` Custom Icons (`100%` mod art across all 9 dimensions) & `60/60` Cream-Matched `WATER_BEACH` Tiles**.
+- **Reference:** [README.md — Key Features](README.md#key-features) · [QUICKSTART.md](QUICKSTART.md) · [CHANGELOG.md](CHANGELOG.md)
+
+---
+
 ## [11.0.0] — 2026-12-31 — Tier 3 Caster Heroes, Plethon Age 6–7 Arc, 60/60 Beaches, 98/98 Cut Scenes & Aegean Cosmology
 
 **Major.** Retires buildable `UNIT_ARCH_MAGE` in favor of Tier 3 Caster Heroes, adds the 3-part **Plethon / Lich Hades / Thera** Age 6–7 arc, unifies the 5-sphere Aegean-Mediterranean cosmology (with `Mystra` and Tarot → Noosphere bridge), ships `60/60` cream-matched `WATER_BEACH` tiles and `98/98` cut scenes, and hardens live SLIC/simulation stability.

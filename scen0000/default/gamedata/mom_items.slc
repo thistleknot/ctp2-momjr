@@ -334,15 +334,19 @@ HandleEvent(BeginTurn) 'MomItemChargeClamp' post {
         }
 
         // AI auto-use for Mana Surge and Speed potions (human keeps manual buttons).
-        if (p >= 1 && p <= 7 && !IsHumanPlayer(p)) {
-            if (aiMsFound == 1 && aiMsPot.valid && MomMagicMax[p] > 0 && MomMagicCur[p] * 2 < MomMagicMax[p]) {
-                MomMagicCur[p] = MomMagicCur[p] + 30;
-                if (MomMagicCur[p] > MomMagicMax[p]) {
-                    MomMagicCur[p] = MomMagicMax[p];
+        if (p >= 1 && p <= 7) {
+            if (!IsHumanPlayer(p)) {
+                if (aiMsFound == 1 && aiMsPot.valid) {
+                    if (MomMagicMax[p] > 0 && MomMagicCur[p] * 2 < MomMagicMax[p]) {
+                        MomMagicCur[p] = MomMagicCur[p] + 30;
+                        if (MomMagicCur[p] > MomMagicMax[p]) {
+                            MomMagicCur[p] = MomMagicMax[p];
+                        }
+                        KillUnit(aiMsPot);
+                    }
                 }
-                KillUnit(aiMsPot);
             }
-            if (aiSpdFound == 1 && aiSpdPot.valid) {
+            if (!IsHumanPlayer(p) && aiSpdFound == 1 && aiSpdPot.valid) {
                 aiAtWar = 0;
                 for (aiJ = 1; aiJ <= 5; aiJ = aiJ + 1) {
                     if (aiJ != p && AtWarWith(p, aiJ)) {
@@ -1214,52 +1218,56 @@ HandleEvent(StartCombat) 'MomItemCombatEngage' pre {
     }
 
     // AI auto-use Strength potion at combat start (human keeps manual button).
-    if (atkStrFound == 1 && atkOwner >= 1 && atkOwner <= 7 && !IsHumanPlayer(atkOwner) && atkStrPot.valid) {
-        strApplied = 0;
-        for (i = 0; i < aCount; i = i + 1) {
-            GetUnitFromArmy(atkArmy, i, eu);
-            if (eu.valid && eu.owner == atkOwner && MomIsMagicItemUnit(eu.type) == 0 && GetUnitHP(eu) > 0) {
-                pbSlot = -1;
-                for (k = 0; k < 32 && pbSlot < 0; k = k + 1) {
-                    if (MomPotBuffActive[k] == 0) { pbSlot = k; }
-                }
-                if (pbSlot >= 0) {
-                    ModifyUnitStat(eu, 0, 2);
-                    MomPotBuffUnit[pbSlot] = eu;
-                    MomPotBuffStat[pbSlot] = 0;
-                    MomPotBuffDelta[pbSlot] = 2;
-                    MomPotBuffOwner[pbSlot] = atkOwner;
-                    MomPotBuffActive[pbSlot] = 1;
-                    strApplied = 1;
+    if (atkStrFound == 1 && atkOwner >= 1 && atkOwner <= 7 && atkStrPot.valid) {
+        if (!IsHumanPlayer(atkOwner)) {
+            strApplied = 0;
+            for (i = 0; i < aCount; i = i + 1) {
+                GetUnitFromArmy(atkArmy, i, eu);
+                if (eu.valid && eu.owner == atkOwner && MomIsMagicItemUnit(eu.type) == 0 && GetUnitHP(eu) > 0) {
+                    pbSlot = -1;
+                    for (k = 0; k < 32 && pbSlot < 0; k = k + 1) {
+                        if (MomPotBuffActive[k] == 0) { pbSlot = k; }
+                    }
+                    if (pbSlot >= 0) {
+                        ModifyUnitStat(eu, 0, 2);
+                        MomPotBuffUnit[pbSlot] = eu;
+                        MomPotBuffStat[pbSlot] = 0;
+                        MomPotBuffDelta[pbSlot] = 2;
+                        MomPotBuffOwner[pbSlot] = atkOwner;
+                        MomPotBuffActive[pbSlot] = 1;
+                        strApplied = 1;
+                    }
                 }
             }
-        }
-        if (strApplied == 1) {
-            if (GetUnitHP(atkStrPot) <= 10) { KillUnit(atkStrPot); } else { DamageUnit(atkStrPot, 10); }
+            if (strApplied == 1) {
+                if (GetUnitHP(atkStrPot) <= 10) { KillUnit(atkStrPot); } else { DamageUnit(atkStrPot, 10); }
+            }
         }
     }
-    if (defStrFound == 1 && defOwner >= 1 && defOwner <= 7 && !IsHumanPlayer(defOwner) && defStrPot.valid) {
-        strApplied = 0;
-        for (j = 0; j < dCount; j = j + 1) {
-            GetUnitFromCell(defLoc, j, eu);
-            if (eu.valid && eu.owner == defOwner && MomIsMagicItemUnit(eu.type) == 0 && GetUnitHP(eu) > 0) {
-                pbSlot = -1;
-                for (k = 0; k < 32 && pbSlot < 0; k = k + 1) {
-                    if (MomPotBuffActive[k] == 0) { pbSlot = k; }
-                }
-                if (pbSlot >= 0) {
-                    ModifyUnitStat(eu, 0, 2);
-                    MomPotBuffUnit[pbSlot] = eu;
-                    MomPotBuffStat[pbSlot] = 0;
-                    MomPotBuffDelta[pbSlot] = 2;
-                    MomPotBuffOwner[pbSlot] = defOwner;
-                    MomPotBuffActive[pbSlot] = 1;
-                    strApplied = 1;
+    if (defStrFound == 1 && defOwner >= 1 && defOwner <= 7 && defStrPot.valid) {
+        if (!IsHumanPlayer(defOwner)) {
+            strApplied = 0;
+            for (j = 0; j < dCount; j = j + 1) {
+                GetUnitFromCell(defLoc, j, eu);
+                if (eu.valid && eu.owner == defOwner && MomIsMagicItemUnit(eu.type) == 0 && GetUnitHP(eu) > 0) {
+                    pbSlot = -1;
+                    for (k = 0; k < 32 && pbSlot < 0; k = k + 1) {
+                        if (MomPotBuffActive[k] == 0) { pbSlot = k; }
+                    }
+                    if (pbSlot >= 0) {
+                        ModifyUnitStat(eu, 0, 2);
+                        MomPotBuffUnit[pbSlot] = eu;
+                        MomPotBuffStat[pbSlot] = 0;
+                        MomPotBuffDelta[pbSlot] = 2;
+                        MomPotBuffOwner[pbSlot] = defOwner;
+                        MomPotBuffActive[pbSlot] = 1;
+                        strApplied = 1;
+                    }
                 }
             }
-        }
-        if (strApplied == 1) {
-            if (GetUnitHP(defStrPot) <= 10) { KillUnit(defStrPot); } else { DamageUnit(defStrPot, 10); }
+            if (strApplied == 1) {
+                if (GetUnitHP(defStrPot) <= 10) { KillUnit(defStrPot); } else { DamageUnit(defStrPot, 10); }
+            }
         }
     }
 

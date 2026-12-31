@@ -24,12 +24,84 @@ int_t MomAbyssBlightAnomaly;
 int_t MomClimateLastRound;
 int_t MomClimateThawNotified;
 
-// Bounded blight restore ring (max 32 tiles)
-int_t MomBlightX[32];
-int_t MomBlightY[32];
-int_t MomBlightOrig[32];
-int_t MomBlightCount;
+// MomBlightX[32], MomBlightY[32], MomBlightOrig[32], MomBlightCount hoisted to mom_func.slc
 int_t MomStarvationScale;
+int_t MomPurifyPowers;
+int_t MomAbyssTier;
+int_t MomAbyssPlayerTier[8];
+int_t MomAbyssTier2PaidRound[8];
+int_t MomBlightSpreadChance;
+int_t MomBlightLastPicketRound;
+
+// Tier 2 (Industry: Runic Shafts + Infernal Device) per-player extraction bonus.
+// Called on every living player's BeginTurn AFTER mom_turns.slc refreshes caches,
+// so MomPlayerHasMithril/Adamant survive resets for players 1..7 (AI-parity).
+int_f MomApplyAbyssTier2Bonus(int_t tp, int_t roundNow, int_t uTotal, int_t cTotal)
+{
+    int_t uCnt;
+    int_t cCnt;
+    int_t ui;
+    int_t ci;
+    int_t dir;
+    int_t hasInfernal;
+    int_t hasRunicShaft;
+    int_t tier2Gold;
+    unit_t u;
+    city_t tc;
+    location_t nbrLoc;
+
+    if (tp < 1) { return 0; }
+    if (tp > 7) { return 0; }
+    if (!IsPlayerAlive(tp)) { return 0; }
+    if (MomAbyssPlayerTier[tp] < 2) { return 0; }
+
+    // Reuse mom_turns.slc live strategic-good flags (+2 def Mithril, +2 atk/+1 def Adamant).
+    MomPlayerHasMithril[tp] = 1;
+    MomPlayerHasAdamant[tp] = 1;
+
+    if (MomAbyssTier2PaidRound[tp] == roundNow) { return 0; }
+    MomAbyssTier2PaidRound[tp] = roundNow;
+
+    hasInfernal = 0;
+    uCnt = uTotal;
+    if (uCnt > 32) { uCnt = 32; }
+    for (ui = 0; ui < uCnt; ui = ui + 1) {
+        if (hasInfernal == 0) {
+            GetUnitByIndex(tp, ui, u);
+            if (u.valid) {
+                if (u.type == UnitDB(UNIT_INFERNAL_DEVICE)) {
+                    hasInfernal = 1;
+                }
+            }
+        }
+    }
+
+    hasRunicShaft = 0;
+    cCnt = cTotal;
+    if (cCnt > 8) { cCnt = 8; }
+    for (ci = 0; ci < cCnt; ci = ci + 1) {
+        if (hasRunicShaft == 0) {
+            GetCityByIndex(tp, ci, tc);
+            if (CityIsValid(tc)) {
+                for (dir = 0; dir < 8; dir = dir + 1) {
+                    if (hasRunicShaft == 0) {
+                        if (GetNeighbor(tc.location, dir, nbrLoc)) {
+                            if (TileHasImprovement(nbrLoc, TerrainImprovementDB(TILEIMP_ADVANCED_MINES))) {
+                                hasRunicShaft = 1;
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    tier2Gold = 8;
+    if (hasRunicShaft == 1) { tier2Gold = tier2Gold + 4; }
+    if (hasInfernal == 1) { tier2Gold = tier2Gold + 12; }
+    AddGold(tp, tier2Gold);
+    return tier2Gold;
+}
 
 HandleEvent(BeginTurn) 'MomClimateEpochTick' post {
     int_t curRound;
@@ -42,11 +114,66 @@ HandleEvent(BeginTurn) 'MomClimateEpochTick' post {
     int_t restoreBudget;
     int_t idx;
     int_t savedP;
+    int_t maxAge;
+    int_t baseChance;
+    int_t blightLog;
+    int_t w;
+    int_t h;
+    int_t startAnchor;
+    int_t startDir;
+    int_t attempt;
+    int_t anchorIdx;
+    int_t stepDir;
+    int_t candFound;
+    int_t candLegal;
+    int_t origTerrain;
+    int_t chosenOrig;
+    int_t chosenChance;
+    int_t dx;
+    int_t dy;
+    int_t dist;
+    int_t spreadWeight;
+    int_t effChance;
+    int_t purifyLife;
+    int_t purifyNature;
+    int_t purifySorcery;
+    int_t purifyChaos;
+    int_t purifyDeath;
+    int_t sph;
+    int_t inPact;
+    int_t turnP;
+    int_t hasMineAdv;
+    int_t chaosInPact;
+    int_t sorceryOrAllyInPact;
+    int_t tier1Active;
+    int_t tier2Active;
+    int_t pContrib;
+    int_t healTiles;
+    int_t isBlightHealer;
+    int_t isQueen;
+    int_t curHP;
+    int_t maxHP;
+    int_t extraHeal;
+    int_t barbCnt;
+    int_t picketCnt;
+    int_t dir;
+    int_t spawnFound;
     unit_t u;
+    city_t tmpCity;
     location_t loc;
+    location_t anchorLoc;
+    location_t candLoc;
+    location_t cand2Loc;
+    location_t chosenLoc;
+    location_t uLoc;
+    location_t portalLoc;
+    location_t tryLoc;
+    location_t spawnLoc;
 
+    turnP = player[0];
     curRound = GetCurrentRound();
     if (curRound == MomClimateLastRound) {
+        MomApplyAbyssTier2Bonus(turnP, curRound, player[0].units, player[0].cities);
         return CONTINUE;
     }
     MomClimateLastRound = curRound;
@@ -89,29 +216,307 @@ HandleEvent(BeginTurn) 'MomClimateEpochTick' post {
         MomStarvationScale = 0;
     }
 
-    // Two-Stage Thaw: restore 2 tiles/turn ONLY once the Abyss Portal is sealed
-    if (MomAbyssSealed == 1) {
-        if (MomClimateThawNotified == 0) {
-            MomClimateThawNotified = 1;
-            MomNooThawSurge = 40;
+    w = GetMapWidth();
+    h = GetMapHeight();
+
+    // Pulsing connected blight veins (sub-linear log spread + Manhattan distance weighting).
+    // Halts when Portal is sealed or Dark Queen is slain (Two-Stage Thaw plateau).
+    if (MomAbyssSealed == 0 && MomDarkQueenState != 3 && MomAbyssPortalInit == 1 && MomAbyssStage >= 2) {
+        maxAge = 1;
+        for (p = 1; p <= 7; p = p + 1) {
+            if (IsPlayerAlive(p)) {
+                if (GetPlayerAge(p) > maxAge) {
+                    maxAge = GetPlayerAge(p);
+                }
+            }
         }
-        for (restoreBudget = 0; restoreBudget < 2; restoreBudget = restoreBudget + 1) {
+        baseChance = 0;
+        if (maxAge == 2) { baseChance = 8; }
+        elseif (maxAge == 3) { baseChance = 12; }
+        elseif (maxAge == 4) { baseChance = 16; }
+        elseif (maxAge == 5) { baseChance = 20; }
+        elseif (maxAge == 6) { baseChance = 24; }
+        elseif (maxAge >= 7) { baseChance = 28; }
+
+        blightLog = MomBlightLog2(MomBlightCount);
+        MomBlightSpreadChance = baseChance + (blightLog * 6);
+        if (MomBlightSpreadChance > 65) {
+            MomBlightSpreadChance = 65;
+        }
+
+        if (MomBlightCount < 32 && MomBlightSpreadChance > 0) {
+            candFound = 0;
+            startAnchor = 0;
             if (MomBlightCount > 0) {
-                idx = MomBlightCount - 1;
-                MakeLocation(loc, MomBlightX[idx], MomBlightY[idx]);
-                Terraform(loc, MomBlightOrig[idx]);
-                MomBlightCount = MomBlightCount - 1;
+                startAnchor = Random(MomBlightCount);
+            }
+            startDir = Random(8);
+            for (attempt = 0; attempt < 8 && candFound == 0; attempt = attempt + 1) {
+                if (MomBlightCount == 0) {
+                    MakeLocation(anchorLoc, MomAbyssPortalX, MomAbyssPortalY);
+                } else {
+                    anchorIdx = (startAnchor + attempt) % MomBlightCount;
+                    MakeLocation(anchorLoc, MomBlightX[anchorIdx], MomBlightY[anchorIdx]);
+                }
+                stepDir = (startDir + attempt) % 8;
+                if (GetNeighbor(anchorLoc, stepDir, candLoc)) {
+                    if (Random(100) < 35) {
+                        if (GetNeighbor(candLoc, stepDir, cand2Loc)) {
+                            if (!IsWater(cand2Loc)) {
+                                candLoc = cand2Loc;
+                            }
+                        }
+                    }
+                    candLegal = 1;
+                    if (candLoc.x == MomAbyssPortalX) {
+                        if (candLoc.y == MomAbyssPortalY) {
+                            candLegal = 0;
+                        }
+                    }
+                    if (candLegal == 1 && w > 0) {
+                        if (candLoc.x < 0 || candLoc.x >= w) { candLegal = 0; }
+                    }
+                    if (candLegal == 1 && h > 0) {
+                        if (candLoc.y < 0 || candLoc.y >= h) { candLegal = 0; }
+                    }
+                    if (candLegal == 1) {
+                        if (IsWater(candLoc)) { candLegal = 0; }
+                    }
+                    if (candLegal == 1) {
+                        if (GetCityByLocation(candLoc, tmpCity)) {
+                            if (CityIsValid(tmpCity)) {
+                                candLegal = 0;
+                            }
+                        }
+                    }
+                    origTerrain = -1;
+                    if (candLegal == 1) {
+                        origTerrain = TerrainType(candLoc);
+                        if (origTerrain < 0 || origTerrain == 17) {
+                            candLegal = 0;
+                        }
+                    }
+                    if (candLegal == 1) {
+                        if (MomIsBlightedTile(candLoc.x, candLoc.y) == 1) {
+                            candLegal = 0;
+                        }
+                    }
+                    if (candLegal == 1) {
+                        dx = candLoc.x - MomAbyssPortalX;
+                        if (dx < 0) { dx = -dx; }
+                        if (w > 0 && dx > (w / 2)) { dx = w - dx; }
+                        dy = candLoc.y - MomAbyssPortalY;
+                        if (dy < 0) { dy = -dy; }
+                        dist = dx + dy;
+                        spreadWeight = 100 / (1 + (dist / 4));
+                        effChance = (MomBlightSpreadChance * spreadWeight) / 100;
+                        if (effChance < 1) { effChance = 1; }
+                        if (effChance > 65) { effChance = 65; }
+                        chosenLoc = candLoc;
+                        chosenOrig = origTerrain;
+                        chosenChance = effChance;
+                        candFound = 1;
+                    }
+                }
+            }
+            if (candFound == 1) {
+                if (Random(100) < chosenChance) {
+                    idx = MomBlightCount;
+                    if (idx >= 0 && idx < 32) {
+                        MomBlightX[idx] = chosenLoc.x;
+                        MomBlightY[idx] = chosenLoc.y;
+                        MomBlightOrig[idx] = chosenOrig;
+                        MomBlightCount = idx + 1;
+                        Terraform(chosenLoc, 17);
+                    }
+                }
             }
         }
     } else {
+        MomBlightSpreadChance = 0;
+    }
+
+    // 5-Sphere Purification Pact (0..5 distinct cooperating spheres) + Tier 1-3 Co-op:
+    //   Tier 1 (Logistics): TILEIMP_RAILROAD (Mine Tracks) via ADVANCE_GREATER_ENCHANTMENTS;
+    //     non-destructive status only (no Event:CreateImprovement in AI BeginTurn).
+    //   Tier 2 (Industry):  TILEIMP_ADVANCED_MINES (Runic Shafts) + UNIT_INFERNAL_DEVICE
+    //     when MomPurifyPowers >= 2 or Chaos + Sorcery/magical ally cooperate in pact/Light.
+    //   Tier 3 (Ecology):   TILEIMP_ADVANCED_FARMS (Enchanted Terraces) at MomPurifyPowers >= 3.
+    purifyLife = 0;
+    purifyNature = 0;
+    purifySorcery = 0;
+    purifyChaos = 0;
+    purifyDeath = 0;
+    hasMineAdv = 0;
+    chaosInPact = 0;
+    sorceryOrAllyInPact = 0;
+    if (MomDarkQueenState >= 3) {
+        purifyDeath = 1;
+    }
+    for (p = 1; p <= 7; p = p + 1) {
+        MomAbyssPlayerTier[p] = 0;
+        if (IsPlayerAlive(p)) {
+            sph = MomSphere[p];
+            inPact = 0;
+            if (MomCoalitionAlign[p] == 2) { inPact = 1; }
+            if (MomPactActive == 1) {
+                if (MomPactPlayerA == p) { inPact = 1; }
+                if (MomPactPlayerB == p) { inPact = 1; }
+            }
+            pContrib = inPact;
+            if (HasAdvance(p, AdvanceDB(ADVANCE_GREATER_ENCHANTMENTS))) {
+                hasMineAdv = 1;
+            }
+            if (sph == 1) {
+                // Life (Doric/Sparta): Transmigration / Hardy Roots
+                if (inPact == 1) {
+                    purifyLife = 1;
+                    sorceryOrAllyInPact = 1;
+                }
+            } elseif (sph == 2) {
+                // Nature (Phoenician Elves): Storm / Milesian Water & Aether
+                if (inPact == 1) {
+                    purifyNature = 1;
+                    sorceryOrAllyInPact = 1;
+                }
+                if (MomRingVennCount[p] >= 1) {
+                    purifyNature = 1;
+                    pContrib = 1;
+                }
+                if (MomNamedArtGranted[2] == 1) {
+                    purifyNature = 1;
+                    pContrib = 1;
+                }
+            } elseif (sph == 3) {
+                // Sorcery (Miletus/Mystra): Phoenix / Artificial Sunlight ("the code")
+                if (inPact == 1) {
+                    purifySorcery = 1;
+                    sorceryOrAllyInPact = 1;
+                }
+                if (MomRingVennCount[p] >= 1) {
+                    purifySorcery = 1;
+                    pContrib = 1;
+                }
+                if (MomNamedArtGranted[1] == 1) {
+                    purifySorcery = 1;
+                    pContrib = 1;
+                }
+            } elseif (sph == 5) {
+                // Chaos (Dwarves/Dark Dwarves): Mine Tracks ("the chip", clean soil & ore logistics)
+                if (inPact == 1) {
+                    purifyChaos = 1;
+                    chaosInPact = 1;
+                }
+                if (HasAdvance(p, AdvanceDB(ADVANCE_GREATER_ENCHANTMENTS))) {
+                    purifyChaos = 1;
+                    pContrib = 1;
+                }
+            } elseif (sph == 4) {
+                // Death (optional 5th/defector): Shades Released / Pact Severed
+                if (MomMistPactBroken[p] == 1) {
+                    purifyDeath = 1;
+                    pContrib = 1;
+                }
+                if (MomCoalitionAlign[p] == 2) {
+                    purifyDeath = 1;
+                    pContrib = 1;
+                }
+            }
+            if (pContrib == 1) {
+                MomAbyssPlayerTier[p] = 1;
+            }
+        }
+    }
+    MomPurifyPowers = purifyLife + purifyNature + purifySorcery + purifyChaos + purifyDeath;
+
+    tier1Active = 0;
+    if (hasMineAdv == 1) {
+        tier1Active = 1;
+    }
+    tier2Active = 0;
+    if (MomPurifyPowers >= 2) {
+        tier2Active = 1;
+    }
+    if (chaosInPact == 1) {
+        if (sorceryOrAllyInPact == 1) {
+            tier2Active = 1;
+        }
+    }
+    MomAbyssTier = 0;
+    if (tier1Active == 1) { MomAbyssTier = 1; }
+    if (tier2Active == 1) { MomAbyssTier = 2; }
+    if (MomPurifyPowers >= 3) { MomAbyssTier = 3; }
+
+    for (p = 1; p <= 7; p = p + 1) {
+        pContrib = MomAbyssPlayerTier[p];
+        MomAbyssPlayerTier[p] = 0;
+        if (IsPlayerAlive(p)) {
+            if (tier1Active == 1) {
+                if (MomSphere[p] == 5) {
+                    MomAbyssPlayerTier[p] = 1;
+                } elseif (pContrib == 1) {
+                    MomAbyssPlayerTier[p] = 1;
+                } elseif (HasAdvance(p, AdvanceDB(ADVANCE_GREATER_ENCHANTMENTS))) {
+                    MomAbyssPlayerTier[p] = 1;
+                }
+            }
+            if (tier2Active == 1) {
+                if (pContrib == 1) {
+                    MomAbyssPlayerTier[p] = 2;
+                }
+            }
+            if (MomPurifyPowers >= 3) {
+                if (pContrib == 1) {
+                    MomAbyssPlayerTier[p] = 3;
+                }
+            }
+        }
+    }
+
+    // Tier 3 (Ecology: TILEIMP_ADVANCED_FARMS / Enchanted Terraces):
+    // Linear recovery: 1..3 tiles/turn at MomPurifyPowers >= 3, +1 when Portal is sealed.
+    healTiles = 0;
+    if (MomAbyssSealed == 1 || MomPurifyPowers >= 3) {
+        healTiles = MomPurifyPowers - 2;
+        if (healTiles < 0) {
+            healTiles = 0;
+        }
+        if (MomAbyssSealed == 1) {
+            healTiles = healTiles + 1;
+            if (MomClimateThawNotified == 0) {
+                MomClimateThawNotified = 1;
+                MomNooThawSurge = 40;
+            }
+        }
+    }
+    if (MomAbyssSealed == 0) {
         MomClimateThawNotified = 0;
     }
 
-    // Abyss Regen Tether: regenerating undead heal in Abyss while Portal is open
-    if (MomAbyssSealed == 0 && MomAbyssStage >= 1) {
+    for (restoreBudget = 0; restoreBudget < healTiles; restoreBudget = restoreBudget + 1) {
+        if (MomBlightCount > 0) {
+            idx = MomBlightCount - 1;
+            MakeLocation(loc, MomBlightX[idx], MomBlightY[idx]);
+            Terraform(loc, MomBlightOrig[idx]);
+            MomBlightCount = MomBlightCount - 1;
+        }
+    }
+
+    // Abyss Regen Tether + Palanthas 2x Blight-Tile Healing (blighted tiles only).
+    if ((MomAbyssSealed == 0 && MomAbyssStage >= 1) || MomBlightCount > 0) {
         savedP = player[0];
         for (p = 0; p <= 7; p = p + 1) {
             if (p == 0 || IsPlayerAlive(p)) {
+                isBlightHealer = 0;
+                if (MomBlightCount > 0) {
+                    if (p == 0) {
+                        isBlightHealer = 1;
+                    } elseif (MomSphere[p] == 4) {
+                        if (MomMistPactBroken[p] == 0) {
+                            isBlightHealer = 1;
+                        }
+                    }
+                }
                 player[0] = p;
                 uCnt = player[0].units;
                 // Bound scan to avoid O(large army) spikes
@@ -119,15 +524,52 @@ HandleEvent(BeginTurn) 'MomClimateEpochTick' post {
                 for (ui = 0; ui < uCnt; ui = ui + 1) {
                     GetUnitByIndex(p, ui, u);
                     if (u.valid) {
-                        if (u.type == UnitDB(UNIT_LICH)
-                            || u.type == UnitDB(UNIT_VAMPIRE)
-                            || u.type == UnitDB(UNIT_WEREWOLF)
-                            || u.type == UnitDB(UNIT_TROLL)) {
-                            tType = TerrainType(u.location);
-                            if (tType == 17) {
-                                HealUnit(u, 100);
+                        if (MomAbyssSealed == 0 && MomAbyssStage >= 1) {
+                            if (u.type == UnitDB(UNIT_LICH)
+                                || u.type == UnitDB(UNIT_VAMPIRE)
+                                || u.type == UnitDB(UNIT_WEREWOLF)
+                                || u.type == UnitDB(UNIT_TROLL)) {
+                                tType = TerrainType(u.location);
+                                if (tType == 17) {
+                                    HealUnit(u, 100);
+                                }
                             }
                         }
+                        if (isBlightHealer == 1) {
+                            isQueen = 0;
+                            if (MomDarkQueenUnit.valid) {
+                                if (u == MomDarkQueenUnit) {
+                                    isQueen = 1;
+                                }
+                            }
+                            if (isQueen == 0) {
+                                uLoc = u.location;
+                                if (MomIsBlightedTile(uLoc.x, uLoc.y) == 1) {
+                                    curHP = GetUnitHP(u);
+                                    maxHP = GetUnitMaxHP(u);
+                                    if (curHP > 0 && curHP < maxHP) {
+                                        extraHeal = maxHP / 6;
+                                        if (extraHeal < 1) { extraHeal = 1; }
+                                        HealUnit(u, extraHeal);
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        // Always check the Dark Queen directly even if player 0 holds > 32 units.
+        if (MomBlightCount > 0) {
+            if (MomDarkQueenUnit.valid) {
+                uLoc = MomDarkQueenUnit.location;
+                if (MomIsBlightedTile(uLoc.x, uLoc.y) == 1) {
+                    curHP = GetUnitHP(MomDarkQueenUnit);
+                    maxHP = GetUnitMaxHP(MomDarkQueenUnit);
+                    if (curHP > 0 && curHP < maxHP) {
+                        extraHeal = maxHP / 6;
+                        if (extraHeal < 1) { extraHeal = 1; }
+                        HealUnit(MomDarkQueenUnit, extraHeal);
                     }
                 }
             }
@@ -135,5 +577,64 @@ HandleEvent(BeginTurn) 'MomClimateEpochTick' post {
         player[0] = savedP;
     }
 
+    // Skeleton guardian pickets: when dense blight (>= 8 tiles) surrounds an unsealed
+    // Portal, maintain at most 3 UNIT_SKELETONS guarding adjacent tiles (5-turn cadence).
+    if (MomAbyssPortalInit == 1 && MomAbyssSealed == 0 && MomBlightCount >= 8) {
+        if (MomBlightLastPicketRound == 0 || (curRound - MomBlightLastPicketRound) >= 5) {
+            savedP = player[0];
+            player[0] = 0;
+            barbCnt = player[0].units;
+            if (barbCnt < 220) {
+                picketCnt = 0;
+                for (ui = 0; ui < barbCnt; ui = ui + 1) {
+                    GetUnitByIndex(0, ui, u);
+                    if (u.valid) {
+                        if (u.type == UnitDB(UNIT_SKELETONS)) {
+                            uLoc = u.location;
+                            dx = uLoc.x - MomAbyssPortalX;
+                            if (dx < 0) { dx = -dx; }
+                            if (w > 0 && dx > (w / 2)) { dx = w - dx; }
+                            dy = uLoc.y - MomAbyssPortalY;
+                            if (dy < 0) { dy = -dy; }
+                            if (dx <= 1 && dy <= 1) {
+                                picketCnt = picketCnt + 1;
+                            }
+                        }
+                    }
+                }
+                if (picketCnt < 3) {
+                    MakeLocation(portalLoc, MomAbyssPortalX, MomAbyssPortalY);
+                    spawnFound = 0;
+                    for (dir = 0; dir < 8 && spawnFound == 0; dir = dir + 1) {
+                        if (GetNeighbor(portalLoc, dir, tryLoc)) {
+                            if (!IsWater(tryLoc) && GetUnitsAtLocation(tryLoc) == 0) {
+                                if (MomIsBlightedTile(tryLoc.x, tryLoc.y) == 1) {
+                                    spawnLoc = tryLoc;
+                                    spawnFound = 1;
+                                }
+                            }
+                        }
+                    }
+                    if (spawnFound == 0) {
+                        for (dir = 0; dir < 8 && spawnFound == 0; dir = dir + 1) {
+                            if (GetNeighbor(portalLoc, dir, tryLoc)) {
+                                if (!IsWater(tryLoc) && GetUnitsAtLocation(tryLoc) < 8) {
+                                    spawnLoc = tryLoc;
+                                    spawnFound = 1;
+                                }
+                            }
+                        }
+                    }
+                    if (spawnFound == 1) {
+                        CreateUnitFull(0, UnitDB(UNIT_SKELETONS), spawnLoc, 100);
+                        MomBlightLastPicketRound = curRound;
+                    }
+                }
+            }
+            player[0] = savedP;
+        }
+    }
+
+    MomApplyAbyssTier2Bonus(turnP, curRound, player[0].units, player[0].cities);
     return CONTINUE;
 }

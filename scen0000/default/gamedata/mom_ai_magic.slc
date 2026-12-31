@@ -82,7 +82,7 @@ HandleEvent(BeginTurn) 'MomAiMagicTick' post {
         // a silently-false symbol -- the engine auto-creates unknowns rather than
         // erroring.
         atWar = 0;
-        for (i = 1; i <= 5; i = i + 1) {
+        for (i = 0; i <= 5; i = i + 1) {
             if (i != p && AtWarWith(p, i)) {
                 atWar = 1;
             }
@@ -180,8 +180,9 @@ HandleEvent(BeginTurn) 'MomAiMagicTick' post {
                 MomSummonPending[p] = pick;
                 MomSummonPrep[p] = MomSummonPendRung[p];
             }
-        } elseif (MomMagicCur[p] >= 50 && atWar == 1 && roll < 40
-                  && MomMagicPerTurn[p] - MomUpkeepRate < 0) {
+        } elseif (MomMagicCur[p] >= 50
+                  && ((atWar == 1 && roll < 40 && MomMagicPerTurn[p] - MomUpkeepRate < 0)
+                      || (MomMagicMax[p] > 0 && MomMagicCur[p] >= MomMagicMax[p] - 10))) {
             // A cheap working, and ONLY when a creature is out of reach anyway.
             //
             // THE STARVATION BUG THIS GUARD CLOSES (measured 2026-08-01). The

@@ -158,14 +158,36 @@ def _patch_userprofile(civ_idx: int | None) -> str | None:
     return orig
 
 
-def send_chat(inp, cmd: str, wait_s: float = 0.6, open_chat: bool = False):
-    if open_chat:
-        inp.hotkey(['apostrophe'])
-        time.sleep(0.5)
-    inp.type_text(cmd)
-    time.sleep(0.3)
-    inp.hotkey(['enter'])
-    time.sleep(wait_s)
+def send_chat(
+    inp,
+    cmd: str,
+    wait_s: float = 0.6,
+    open_chat: bool = False,
+    *,
+    open_wait_s: float = 0.5,
+    char_delay_s: float = 0.0,
+    submit_wait_s: float = 0.3,
+    attempts: int = 1,
+):
+    """Open (optional), type, and submit a chat command with configurable pacing."""
+    total_attempts = max(1, attempts)
+    for attempt in range(total_attempts):
+        if open_chat:
+            inp.hotkey(['apostrophe'])
+            time.sleep(open_wait_s)
+        if char_delay_s > 0:
+            for ch in cmd:
+                inp.type_text(ch)
+                time.sleep(char_delay_s)
+        else:
+            inp.type_text(cmd)
+        time.sleep(submit_wait_s)
+        inp.hotkey(['enter'])
+        time.sleep(wait_s)
+        if attempt + 1 < total_attempts and open_chat:
+            # ChatBox stays open after executing a command; empty enter closes it before retrying.
+            inp.hotkey(['enter'])
+            time.sleep(0.5)
 
 
 def start_new_game_for_civ(game: uiwalk.Game, inp: uiwalk.PostInput, civ: str) -> None:
@@ -286,29 +308,80 @@ def _max_turn_from_snap(snap_path: Path, *, require_p1: bool = False) -> int:
 
 
 def _p1_eliminated_from_snap(snap_path: Path | None) -> bool:
-    """Return True when MOM_SNAP shows P1 lost all cities (ignoring Turn 1 pre-settle)."""
+    """Return True when MOM_SNAP shows P1 lost all cities or vanished across >=2 turns."""
     if snap_path is None or not snap_path.exists():
         return False
     had_city = False
+    last_p1_t: int | None = None
+    players_by_turn: dict[int, set[int]] = defaultdict(set)
     try:
-        for ln in snap_path.read_text(encoding='utf-8', errors='replace').splitlines():
-            if not ln.startswith('{'):
-                continue
+        lines = snap_path.read_text(encoding='utf-8', errors='replace').splitlines()
+    except OSError:
+        return False
+    for ln in lines:
+        if not ln.startswith('{'):
+            continue
+        try:
             obj = json.loads(ln)
-            if not isinstance(obj, dict) or obj.get('p') != 1:
-                continue
-            t = int(obj.get('t') or 0)
+        except ValueError:
+            continue
+        if not isinstance(obj, dict):
+            continue
+        raw_t = obj.get('t')
+        raw_p = obj.get('p')
+        if raw_t is None or raw_p is None:
+            continue
+        try:
+            t = int(raw_t)
+            p = int(raw_p)
+        except (ValueError, TypeError):
+            continue
+        players_by_turn[t].add(p)
+        if p != 1:
+            continue
+        if last_p1_t is None or t > last_p1_t:
+            last_p1_t = t
+        try:
             cities = int(obj.get('cities') or 0)
             units = int(obj.get('units') or 0)
-            if cities > 0:
-                had_city = True
-            elif had_city and cities == 0:
-                return True
-            elif t >= 2 and cities == 0 and units == 0:
-                return True
-    except (OSError, ValueError, TypeError):
+        except (ValueError, TypeError):
+            continue
+        if cities > 0:
+            had_city = True
+        elif had_city and cities == 0:
+            return True
+        elif t >= 2 and cities == 0 and units == 0:
+            return True
+    if last_p1_t is None:
         return False
-    return False
+    absent_after = [t for t in sorted(players_by_turn) if t > last_p1_t and (players_by_turn[t] - {1})]
+    return len(absent_after) >= 2
+
+
+def _poll_snap_progress(snap_path: Path) -> tuple[int, int, bool]:
+    """Return (any_player_turn, p1_complete_turn, p1_eliminated) from MOM_SNAP.
+
+    Tracks overall game turn progress across all players so P1 disappearing without
+    a cities=0 row cannot stall turn tracking, while keeping p1_complete_turn gated
+    to complete p == 1 rows for P1 controllers.
+    """
+    p1_dead = _p1_eliminated_from_snap(snap_path)
+    any_turn = _max_turn_from_snap(snap_path, require_p1=False)
+    p1_turn = 0 if p1_dead else _max_turn_from_snap(snap_path, require_p1=True)
+    return any_turn, p1_turn, p1_dead
+
+
+def _resolve_p1_defeated(
+    civ: str | None,
+    *,
+    live_p1_defeated: bool,
+    saw_p1_defeat: bool,
+    snap_p1_eliminated: bool,
+) -> bool:
+    """Preserve explicit live/log/snap P1 defeat signals instead of clobbering on 6-turn unions."""
+    if live_p1_defeated:
+        return True
+    return bool(civ) and (snap_p1_eliminated or saw_p1_defeat)
 
 
 def _summarize_snap_cities(
@@ -576,6 +649,7 @@ def main():
             pass
 
     stalled = False
+    timed_out = False
     exited_early = False
     p1_defeated = False
     modal_error = None
@@ -597,7 +671,16 @@ def main():
             inp.hotkey(['enter'])  # close chatbox before UI smoke test
             time.sleep(0.5)
         elif args.ai_p1:
-            send_chat(inp, '/attach 1', 1.5, open_chat=True)
+            send_chat(
+                inp,
+                '/attach 1',
+                wait_s=2.0,
+                open_chat=True,
+                open_wait_s=0.8,
+                char_delay_s=0.06,
+                submit_wait_s=0.6,
+                attempts=2,
+            )
             inp.hotkey(['enter'])  # close chatbox so TurnButton & modals stay clean
             time.sleep(0.5)
             print('AI_P1_ATTACHED (/attach 1)')
@@ -632,13 +715,21 @@ def main():
         last_size = _total_log_size()
         last_snap_size = -1
         turns_seen = 0
+        last_driver_turn = 0
         sweep_idx = 0
         tail_scanner = _LogTailScanner()
-        while time.time() - start < max_wait_s:
+        while True:
             now = time.time()
             if game.proc.poll() is not None:
                 print(f'EXIT_EARLY rc={game.proc.returncode}')
                 exited_early = True
+                break
+            if now - start >= max_wait_s:
+                print(
+                    f'MAX_WAIT_STOP after {now-start:.1f}s '
+                    f'(limit={max_wait_s}s, size={last_size}, turns={turns_seen}/{rnd_count})'
+                )
+                timed_out = True
                 break
             if now - last_turn_time > 3.0 and now - last_sweep_t >= 1.0:
                 uiwalk.inject_trigger(hwnd, modal_sweep[sweep_idx % len(modal_sweep)])
@@ -662,7 +753,8 @@ def main():
                 if new_turns > turns_seen:
                     turns_seen = new_turns
                     last_turn_time = time.time()
-                    if driver is not None:
+                    if driver is not None and turns_seen > last_driver_turn:
+                        last_driver_turn = turns_seen
                         act = driver.step(turns_seen, snap_path)
                         print(f'  [p1] t={turns_seen} backend={args.p1_backend} act={act}')
                 if civ and defeated_now:
@@ -679,14 +771,14 @@ def main():
                     cur_snap_size = last_snap_size
                 if cur_snap_size != last_snap_size:
                     last_snap_size = cur_snap_size
-                    p1_dead = _p1_eliminated_from_snap(snap_path)
-                    snap_t = _max_turn_from_snap(snap_path, require_p1=not p1_dead)
+                    snap_t, p1_snap_t, p1_dead = _poll_snap_progress(snap_path)
                     if snap_t > turns_seen:
                         turns_seen = snap_t
                         last_turn_time = time.time()
-                        if driver is not None and not p1_dead:
-                            act = driver.step(turns_seen, snap_path)
-                            print(f'  [p1] t={turns_seen} backend={args.p1_backend} act={act}')
+                    if driver is not None and not p1_dead and p1_snap_t > last_driver_turn:
+                        last_driver_turn = p1_snap_t
+                        act = driver.step(p1_snap_t, snap_path)
+                        print(f'  [p1] t={p1_snap_t} backend={args.p1_backend} act={act}')
                     if p1_dead:
                         p1_defeated = True
                         print(f'P1_DEFEATED_STOP (snap) at turn {turns_seen}/{rnd_count} in {time.time()-start:.1f}s')
@@ -808,11 +900,12 @@ def main():
         end_city_counts = {str(p): len(end_turn_cities[p]) for p in sorted(end_turn_cities)}
         peak_city_counts = {str(p): len(player_cities[p]) for p in sorted(player_cities)}
 
-    p1_alive_in_log = end_city_counts.get('1', 0) > 0
-    if civ and (_p1_eliminated_from_snap(snap_path) or (saw_p1_defeat and not p1_alive_in_log)):
-        p1_defeated = True
-    elif p1_alive_in_log and not _p1_eliminated_from_snap(snap_path):
-        p1_defeated = False
+    p1_defeated = _resolve_p1_defeated(
+        civ,
+        live_p1_defeated=p1_defeated,
+        saw_p1_defeat=saw_p1_defeat,
+        snap_p1_eliminated=_p1_eliminated_from_snap(snap_path),
+    )
 
     crashed = (LOG_DIR / 'crash.txt').exists()
     plane_goods_ok = (
@@ -881,6 +974,7 @@ def main():
         or modal_error
         or crashed
         or stalled
+        or timed_out
         or exited_early
         or p1_defeated
         or not turns_ok
@@ -915,6 +1009,7 @@ def main():
         'missing_players': missing_players,
         'visual_diff_px': diff_px,
         'stalled': stalled,
+        'timed_out': timed_out,
         'exited_early': exited_early,
         'player_cities': {str(p): sorted(player_cities[p]) for p in sorted(player_cities)},
         'player_city_turns': {str(p): player_city_turns[p] for p in sorted(player_city_turns)},
@@ -943,7 +1038,7 @@ def main():
         print(
             f'SIM_FAIL slic={slic_error_count} crashed={crashed} p1_def={p1_defeated} asserts={len(asserts)} '
             f'unexpected={len(unexpected_asserts)} plane_ok={plane_goods_ok} '
-            f'stalled={stalled} exited_early={exited_early} turns={turns_advanced}/{rnd_count} '
+            f'stalled={stalled} timed_out={timed_out} exited_early={exited_early} turns={turns_advanced}/{rnd_count} '
             f'diff_px={diff_px} missing={missing_players}'
             + (' modal_error=True' if modal_error else '')
         )

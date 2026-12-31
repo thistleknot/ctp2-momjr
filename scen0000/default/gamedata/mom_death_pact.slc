@@ -43,6 +43,7 @@ HandleEvent(KillUnit) 'MomDeathSacrificeTribute' pre {
     unit_t victim;
     int_t killer;
 
+    if (!unit[0].valid) { return CONTINUE; }
     victim = unit[0];
     if (!victim.valid) { return CONTINUE; }
     if (victim.owner != 0) { return CONTINUE; }
@@ -51,14 +52,15 @@ HandleEvent(KillUnit) 'MomDeathSacrificeTribute' pre {
     if (MomSphere[killer] != 4) { return CONTINUE; }
     if (MomActiveTurnPlayer != killer) { return CONTINUE; }
 
-    if (MomMagicMax[killer] > 0 && MomMagicCur[killer] < MomMagicMax[killer]) {
+    // Only claim tribute (and risk breaking the superstitious truce) when mana is below 50%.
+    if (MomMagicMax[killer] > 0 && MomMagicCur[killer] < (MomMagicMax[killer] / 2)) {
         MomMagicCur[killer] = MomMagicCur[killer] + 10;
         if (MomMagicCur[killer] > MomMagicMax[killer]) {
             MomMagicCur[killer] = MomMagicMax[killer];
         }
+        MomDeathSacrifices[killer] = MomDeathSacrifices[killer] + 1;
+        MomDeathPactBrokenUntil[killer] = GetCurrentRound() + 10;
     }
-    MomDeathSacrifices[killer] = MomDeathSacrifices[killer] + 1;
-    MomDeathPactBrokenUntil[killer] = GetCurrentRound() + 10;
     return CONTINUE;
 }
 
