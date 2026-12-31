@@ -299,15 +299,17 @@ HandleEvent(BeginTurn) 'MomGeologicalUpheavalTick' post {
         MomGeoEventCount = MomGeoEventCount + 1;
         PrintText(ID_MOM_MSG_GEO_LOG);
         for (hp = 1; hp <= 7; hp = hp + 1) {
-            if (IsPlayerAlive(hp) && IsHumanPlayer(hp)) {
-                if (evType == 1) {
-                    Message(hp, 'MomMsgGeoQuake');
-                } elseif (evType == 2) {
-                    Message(hp, 'MomMsgGeoMantle');
-                } elseif (evType == 3) {
-                    Message(hp, 'MomMsgGeoLeyline');
-                } else {
-                    Message(hp, 'MomMsgGeoSeepage');
+            if (IsPlayerAlive(hp)) {
+                if (IsHumanPlayer(hp)) {
+                    if (evType == 1) {
+                        Message(hp, 'MomMsgGeoQuake');
+                    } elseif (evType == 2) {
+                        Message(hp, 'MomMsgGeoMantle');
+                    } elseif (evType == 3) {
+                        Message(hp, 'MomMsgGeoLeyline');
+                    } else {
+                        Message(hp, 'MomMsgGeoSeepage');
+                    }
                 }
             }
         }

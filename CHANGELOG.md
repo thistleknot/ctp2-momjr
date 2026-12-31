@@ -9,6 +9,22 @@ noise is not a change.
 
 ---
 
+## [11.0.4] — 2026-12-31 — Cross-Dimension Audit Fixes
+
+**Patch.** Fixes real mismatches surfaced by the post-`v11.0.3` cross-dimension audit across build lists, unit balance, tribe personalities, and non-short-circuit SLIC guards.
+
+### Fixed
+- **`UnitBuildLists.txt`:** Removed `9` entries referencing `6` `CantBuild` units (`UNIT_DEMON`, `UNIT_DRACOLICH`, `UNIT_UNDEAD_DRAGON`, `UNIT_WRAITH`, `UNIT_BONE_GOLEM`, `UNIT_LICH`).
+- **`Units.txt` (`UNIT_DWARF_CROSSBOW`, `UNIT_DARK_DWARF_CROSSBOW`):** Dialed Tier-0 buildable crossbows from `Attack 19 / Defense 13 / Firepower 2` (`pwr=64.0`) → **`Attack 15 / Defense 12 / Firepower 1`** (`pwr=27.0`), matching `ShieldCost 270` vs. `Minotaur Crossbow` (`pwr=21.0`).
+- **`civilisation.txt` (`TRIBES_DEATH #4`):** Swapped `PERSONALITY_NADER` (`Alignment: Good`, `STRATEGY_ECONOMIC_DEFAULT`) → **`PERSONALITY_VLADIMIR_THE_GREAT`** (`Alignment: Evil`, `STRATEGY_MILITARIST_DEFAULT`, `Conquest: Agressive`, `Trustworthiness: Chaotic`).
+- **Non-short-circuit SLIC guards:** Converted risky `&&` player/alive guards into nested `if` blocks in `mom_abyss_portal.slc`, `mom_abyss_wardens.slc`, `mom_abyss_curses.slc`, `mom_abyss_dungeons.slc`, and `mom_geology.slc` (leaving `mom_ai_magic.slc` and `u.valid` bulk sweeps for a follow-up if needed).
+- **Verified intentional (unchanged):** `Advance.txt`'s `115` duplicated self-prereq lines are how MoM disables base-game techs (`GLHidden`, `GoodyHutExcluded`); `UNIT_HERO_BRAX_THE_DWARF`, `UNIT_DEATH_KNIGHT`, `UNIT_MEDUSA`, and `UNIT_METATRON` are all `CantBuild`.
+
+### All Incorporated Features *(Running Signature)*
+- [README.md — Key Features](https://github.com/thistleknot/ctp2-momjr/blob/v11.0.4/README.md#key-features) · [QUICKSTART.md](https://github.com/thistleknot/ctp2-momjr/blob/v11.0.4/QUICKSTART.md) · [CHANGELOG.md](https://github.com/thistleknot/ctp2-momjr/blob/v11.0.4/CHANGELOG.md)
+
+---
+
 ## [11.0.3] — 2026-12-31 — Wild Cyclops Age-1 Balance Fix
 
 **Patch.** Fixes the Age-1 roaming `UNIT_CYCLOPS` wiping multiple undefended early cities solo (also the primary cause of `t=50-70` `p1_defeated` sim wipes).

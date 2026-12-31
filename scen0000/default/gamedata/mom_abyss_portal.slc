@@ -191,19 +191,36 @@ HandleEvent(BeginTurn) 'MomAbyssPortalTick' post {
     }
 
     if (MomPactActive == 1) {
-        if (!IsPlayerAlive(MomPactPlayerA) || (MomPactPlayerB > 0 && !IsPlayerAlive(MomPactPlayerB))) {
-            MomPactActive = 0;
-            MomAbyssSealed = 0;
-            if (IsHumanPlayer(g.player)) {
-                Message(g.player, 'MomMsgAbyssPactBroken');
+        if (MomPactPlayerA > 0) {
+            if (!IsPlayerAlive(MomPactPlayerA)) {
+                MomPactActive = 0;
+                MomAbyssSealed = 0;
+                if (IsHumanPlayer(g.player)) {
+                    Message(g.player, 'MomMsgAbyssPactBroken');
+                }
+            }
+        }
+    }
+    if (MomPactActive == 1) {
+        if (MomPactPlayerB > 0) {
+            if (!IsPlayerAlive(MomPactPlayerB)) {
+                MomPactActive = 0;
+                MomAbyssSealed = 0;
+                if (IsHumanPlayer(g.player)) {
+                    Message(g.player, 'MomMsgAbyssPactBroken');
+                }
             }
         }
     }
 
-    if (MomAbyssSealed == 1 && !IsPlayerAlive(MomAbyssSealCaster)) {
-        MomAbyssSealed = 0;
-        if (IsHumanPlayer(g.player)) {
-            Message(g.player, 'MomMsgAbyssUnsealed');
+    if (MomAbyssSealed == 1) {
+        if (MomAbyssSealCaster > 0) {
+            if (!IsPlayerAlive(MomAbyssSealCaster)) {
+                MomAbyssSealed = 0;
+                if (IsHumanPlayer(g.player)) {
+                    Message(g.player, 'MomMsgAbyssUnsealed');
+                }
+            }
         }
     }
 

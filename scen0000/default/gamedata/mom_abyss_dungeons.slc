@@ -107,15 +107,16 @@ HandleEvent(BeginTurn) 'MomAbyssDungeonInit' post {
             if (hasGuard == 0) {
                 MomDungeonActive[idx] = 0;
                 p = MomDungeonEntrant[idx];
-                if (p >= 1 && p <= 7 && IsPlayerAlive(p)) {
-                    rewardGold = 100 + MomAbyssStage * 75;
-                    if (MomDungeonTorchBonus[idx] == 1) {
-                        rewardGold = rewardGold + (rewardGold / 2);
-                        MomMagicCur[p] = MomMagicCur[p] + 15;
-                        if (MomMagicCur[p] > MomMagicMax[p]) { MomMagicCur[p] = MomMagicMax[p]; }
-                        MomDungeonTorchBonus[idx] = 0;
-                    }
-                    AddGold(p, rewardGold);
+                if (p >= 1 && p <= 7) {
+                    if (IsPlayerAlive(p)) {
+                        rewardGold = 100 + MomAbyssStage * 75;
+                        if (MomDungeonTorchBonus[idx] == 1) {
+                            rewardGold = rewardGold + (rewardGold / 2);
+                            MomMagicCur[p] = MomMagicCur[p] + 15;
+                            if (MomMagicCur[p] > MomMagicMax[p]) { MomMagicCur[p] = MomMagicMax[p]; }
+                            MomDungeonTorchBonus[idx] = 0;
+                        }
+                        AddGold(p, rewardGold);
                     MomFame[p] = MomFame[p] + 2;
                     MomAbyssPressure = MomAbyssPressure - 10;
                     // Mythic Suffix 3 ('of the Delver'): extra -5 Abyss Pressure on dungeon clear
@@ -136,6 +137,7 @@ HandleEvent(BeginTurn) 'MomAbyssDungeonInit' post {
                     PrintText(ID_MOM_MSG_ABYSS_DUNGEON_CLEARED);
                     if (p == g.player) {
                         Message(p, 'MomMsgAbyssDungeonCleared');
+                    }
                     }
                 }
             }

@@ -120,8 +120,10 @@ HandleEvent(BeginTurn) 'MomAbyssWardenTick' post {
                 }
             }
             for (ehp = 1; ehp <= 7; ehp = ehp + 1) {
-                if (IsPlayerAlive(ehp) && IsHumanPlayer(ehp)) {
-                    Message(ehp, 'MomMsgAbyssEscAge3');
+                if (IsPlayerAlive(ehp)) {
+                    if (IsHumanPlayer(ehp)) {
+                        Message(ehp, 'MomMsgAbyssEscAge3');
+                    }
                 }
             }
         }
@@ -130,8 +132,10 @@ HandleEvent(BeginTurn) 'MomAbyssWardenTick' post {
             MomEscAgeDisp = 4;
             CreateUnitFull(0, UnitDB(UNIT_DEATH_KNIGHT), portalLoc, 100);
             for (ehp = 1; ehp <= 7; ehp = ehp + 1) {
-                if (IsPlayerAlive(ehp) && IsHumanPlayer(ehp)) {
-                    Message(ehp, 'MomMsgAbyssEscAge4');
+                if (IsPlayerAlive(ehp)) {
+                    if (IsHumanPlayer(ehp)) {
+                        Message(ehp, 'MomMsgAbyssEscAge4');
+                    }
                 }
             }
         }
@@ -140,8 +144,10 @@ HandleEvent(BeginTurn) 'MomAbyssWardenTick' post {
             MomEscAgeDisp = 5;
             CreateUnitFull(0, UnitDB(UNIT_VAMPIRE), portalLoc, 100);
             for (ehp = 1; ehp <= 7; ehp = ehp + 1) {
-                if (IsPlayerAlive(ehp) && IsHumanPlayer(ehp)) {
-                    Message(ehp, 'MomMsgAbyssEscAge5');
+                if (IsPlayerAlive(ehp)) {
+                    if (IsHumanPlayer(ehp)) {
+                        Message(ehp, 'MomMsgAbyssEscAge5');
+                    }
                 }
             }
         }
@@ -150,8 +156,10 @@ HandleEvent(BeginTurn) 'MomAbyssWardenTick' post {
             MomEscAgeDisp = 6;
             CreateUnitFull(0, UnitDB(UNIT_LICH), portalLoc, 100);
             for (ehp = 1; ehp <= 7; ehp = ehp + 1) {
-                if (IsPlayerAlive(ehp) && IsHumanPlayer(ehp)) {
-                    Message(ehp, 'MomMsgAbyssEscAge6');
+                if (IsPlayerAlive(ehp)) {
+                    if (IsHumanPlayer(ehp)) {
+                        Message(ehp, 'MomMsgAbyssEscAge6');
+                    }
                 }
             }
         }
@@ -160,8 +168,10 @@ HandleEvent(BeginTurn) 'MomAbyssWardenTick' post {
             MomEscAgeDisp = 7;
             // Queen spawn is owned exclusively by mom_abyss_queen.slc (no double-spawn).
             for (ehp = 1; ehp <= 7; ehp = ehp + 1) {
-                if (IsPlayerAlive(ehp) && IsHumanPlayer(ehp)) {
-                    Message(ehp, 'MomMsgAbyssEscAge7');
+                if (IsPlayerAlive(ehp)) {
+                    if (IsHumanPlayer(ehp)) {
+                        Message(ehp, 'MomMsgAbyssEscAge7');
+                    }
                 }
             }
         }
