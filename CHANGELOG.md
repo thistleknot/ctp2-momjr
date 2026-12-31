@@ -9,6 +9,19 @@ noise is not a change.
 
 ---
 
+## [11.0.3] — 2026-12-31 — Wild Cyclops Age-1 Balance Fix
+
+**Patch.** Fixes the Age-1 roaming `UNIT_CYCLOPS` wiping multiple undefended early cities solo (also the primary cause of `t=50-70` `p1_defeated` sim wipes).
+
+### Fixed
+- **`mom_v11_polis.slc:1719`:** Delayed wild `Player 0` Cyclops/Siren encounters from **`curRound >= 16` every `16` turns** → **`curRound >= 64` every `24` turns** (Age 2+ / mid-game).
+- **`Units.txt:8455-8460` (`UNIT_CYCLOPS`):** Dialed stats from `Attack 42 / Defense 30 / Firepower 2 / Armor 2 / MaxHP 48` → **`Attack 26 / Defense 20 / Firepower 1 / Armor 1 / MaxHP 34`** (threatening classical brute that `2-3` garrison units can defeat, not a solo 2-city deleter).
+
+### All Incorporated Features *(Running Signature)*
+- [README.md — Key Features](https://github.com/thistleknot/ctp2-momjr/blob/v11.0.3/README.md#key-features) · [QUICKSTART.md](https://github.com/thistleknot/ctp2-momjr/blob/v11.0.3/QUICKSTART.md) · [CHANGELOG.md](https://github.com/thistleknot/ctp2-momjr/blob/v11.0.3/CHANGELOG.md)
+
+---
+
 ## [11.0.2] — 2026-12-31 — Transactional Dark Queen Broker Pact & Skeleton-Picket Kinship
 
 **Patch.** Refines the Dark Queen from an unconditional undead ally into an immortal, multi-archetype **power broker** across **both Chaos and Death**, and grants Tribe of Death safe passage past Portal **Skeleton guardian pickets** on blighted tiles while the pact holds.

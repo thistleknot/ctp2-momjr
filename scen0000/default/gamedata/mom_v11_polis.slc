@@ -1714,9 +1714,10 @@ HandleEvent(BeginTurn) 'MomV11PolisTick' post {
 
     // -----------------------------------------------------------------------
     // Classical Wild/Strait Encounters (Player 0): Cyclops & Sirens
-    // Rare bounded spawn every 16 rounds, global cap <= 2 each.
+    // Cyclops gated to turn 64+ (mid-game / Age 2+) so a single roaming brute
+    // cannot solo-wipe Age-1 player cities at turn 16.
     // -----------------------------------------------------------------------
-    if (curRound >= 16 && (curRound % 16) == 0) {
+    if (curRound >= 64 && (curRound % 24) == 0) {
         cyclopsType = UnitDB(UNIT_CYCLOPS);
         sirenType = UnitDB(UNIT_MERMAID_SIRENA);
         MomWildCyclopsCnt = 0;
