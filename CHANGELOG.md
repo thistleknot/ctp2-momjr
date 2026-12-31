@@ -9,6 +9,20 @@ noise is not a change.
 
 ---
 
+## [11.0.2] — 2026-12-31 — Transactional Dark Queen Broker Pact & Skeleton-Picket Kinship
+
+**Patch.** Refines the Dark Queen from an unconditional undead ally into an immortal, multi-archetype **power broker** across **both Chaos and Death**, and grants Tribe of Death safe passage past Portal **Skeleton guardian pickets** on blighted tiles while the pact holds.
+
+### Changed
+- **Skeleton-Picket Kinship (`mom_death_pact.slc`):** `UNIT_SKELETONS` standing on `MomIsBlightedTile == 1` now grant safe passage to Tribe of Death in both `FinishAttack` and `Battle` while `lordPactHolds == 1 && MomDeathSacrifices < 5 && MomMistPactBroken == 0`.
+- **Transactional Dark Queen Broker Pact (`mom_death_pact.slc`):** Replaced the unconditional Death ↔ Dark Queen truce with a conditional broker truce (`MomMistPactBroken == 0`) extended to **both Death (`MomSphere == 4`) and Chaos (`MomSphere == 5`)** — reflecting that the Dark Queen leverages both currents without being undead herself.
+- **Cosmology (`AGENTS.md`):** Recorded the Jungian/Dragonlance multi-archetype framing (`Dark Queen = Takhisis/Hekate/Tiamat/Hera`, `Chaos = Sargonnas`, `Hades` channeled with the Death/`Morgoth` current).
+
+### All Incorporated Features *(Running Signature)*
+- [README.md — Key Features](https://github.com/thistleknot/ctp2-momjr/blob/v11.0.2/README.md#key-features) · [QUICKSTART.md](https://github.com/thistleknot/ctp2-momjr/blob/v11.0.2/QUICKSTART.md) · [CHANGELOG.md](https://github.com/thistleknot/ctp2-momjr/blob/v11.0.2/CHANGELOG.md)
+
+---
+
 ## [11.0.1] — 2026-12-31 — Engine/SLIC Stability, Fibonacci Soft City Caps, Abyssal Blight Veins, Dark Queen Eclipse Fade-In & 6 Dedicated Portraits
 
 **Patch.** Hardens companion-engine and SLIC stability, replaces hard founding stops with Fibonacci `φ` soft city caps, deepens the **Palanthas Blight Veins** and **5-Sphere Purification Pact** co-op loop, wires **Mine Tracks** / **Milesian Physics** lore and the **Dark Queen fade-in** Eclipse cut scene, and swaps in `6` dedicated RGB555 hero/mythic portraits.
