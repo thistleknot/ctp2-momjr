@@ -48,6 +48,21 @@ _DEFEAT_GLYPH_ROWS = (
     '..##....##.....#.........##........##.....##..#......##......##.....',
     '.###.###.....#########.#####......#########.###.....####....#####...',
 )
+_DEFEAT_GLYPH_ROWS_TALL = (
+    '.#######.....##########.#########.#########........#.....###########',
+    '..###...##.....##....##...#.....#...##....#.......##.....##...#....#',
+    '...#.....##....##.....#...#.....#...##............###....#....#....#',
+    '...#......#....##...#.....#...#.....##.............##.........#.....',
+    '...#......##...##...#.....#...#.....##...#.........##.........#.....',
+    '...#......##...######.....#####.....######......#...#.........#.....',
+    '...#......##...##...#.....#...#.....##...#..........##........#.....',
+    '...#......##...##...#.....#...#.....##.........#######........#.....',
+    '...#......#....##.........#.........##...............#........#.....',
+    '...#.....##....##.........#.........##.....#..#......##.......#.....',
+    '...##...##.....##.....#..##.........##....##..#......###.....##.....',
+    '.######......#########..#####.....#########..###....#####...#####...',
+)
+_DEFEAT_GLYPH_TEMPLATES = (_DEFEAT_GLYPH_ROWS, _DEFEAT_GLYPH_ROWS_TALL)
 
 
 def _log_files():
@@ -214,8 +229,7 @@ PLANE_GOODS_RE = re.compile(
     r'p1\(mana=(\d+),crystal=(\d+),mithril=(\d+),adamant=(\d+)\)'
 )
 P1_DEFEAT_RE = re.compile(
-    r'(?:MessageWindow created: owner=1 .*|^(?!.*owner=(?!1\b)\d+).*)'
-    r'You have failed to heed the call to power\.',
+    r'MessageWindow created: owner=1 .*You have failed to heed the call to power\.',
     re.IGNORECASE,
 )
 # Player.cpp:7687 omits m_owner and prints m_all_units->Num=%d (no parens);
@@ -223,25 +237,51 @@ P1_DEFEAT_RE = re.compile(
 P1_DEAD_MARKER = 'Player::CheckPlayerDead : m_all_cities->Num()=0, m_all_units->Num=0'
 
 
-def _max_turn_from_snap(snap_path: Path) -> int:
-    """Return the largest turn integer seen near the tail of a MOM_SNAP JSONL file."""
+def _max_turn_from_snap(snap_path: Path, *, require_p1: bool = False) -> int:
+    """Return the largest turn integer near the tail of a MOM_SNAP JSONL file.
+
+    When require_p1 is True, only turns with a complete JSON row for p == 1 count,
+    preventing P1 controllers from acting on partial mid-turn flushes.
+    """
     if not snap_path.exists():
         return 0
     try:
         with snap_path.open('rb') as fh:
             fh.seek(0, 2)
             size = fh.tell()
-            fh.seek(max(0, size - 16384))
+            start_off = max(0, size - 16384)
+            fh.seek(start_off)
             tail = fh.read().decode('utf-8', errors='replace')
     except OSError:
         return 0
+    if start_off > 0 and '\n' in tail:
+        tail = tail.split('\n', 1)[1]
     best = 0
     for line in tail.splitlines():
-        m = re.search(r'"t"\s*:\s*(\d+)', line)
-        if m:
-            t_val = int(m.group(1))
+        if require_p1:
+            if not line.startswith('{'):
+                continue
+            try:
+                obj = json.loads(line)
+            except ValueError:
+                continue
+            if not isinstance(obj, dict) or obj.get('p') != 1:
+                continue
+            raw_t = obj.get('t')
+            if raw_t is None:
+                continue
+            try:
+                t_val = int(raw_t)
+            except (ValueError, TypeError):
+                continue
             if t_val > best:
                 best = t_val
+        else:
+            m = re.search(r'"t"\s*:\s*(\d+)', line)
+            if m:
+                t_val = int(m.group(1))
+                if t_val > best:
+                    best = t_val
     return best
 
 
@@ -314,7 +354,11 @@ def _summarize_snap_cities(
                 peak_by_player[p_val] = c_val
             end_by_player[p_val] = (t_val, c_val)
 
-    end_city_counts = {str(p): end_by_player[p][1] for p in sorted(end_by_player)}
+    max_turn_observed = max(by_turn)
+    end_city_counts = {
+        str(p): (0 if end_by_player[p][0] < max_turn_observed else end_by_player[p][1])
+        for p in sorted(end_by_player)
+    }
     peak_city_counts = {str(p): peak_by_player[p] for p in sorted(peak_by_player)}
     city_snapshots: dict[str, dict[str, int]] = {}
     for cp in checkpoints:
@@ -326,7 +370,7 @@ def _summarize_snap_cities(
 
 
 def _is_defeat_screen(frame, *, bgr: bool = False) -> bool:
-    """Return True when a captured frame shows the centered VictoryWindow DEFEAT panel."""
+    """Return True when a captured frame shows the VictoryWindow DEFEAT panel."""
     if frame is None or getattr(frame, 'ndim', 0) != 3 or frame.shape[2] < 3:
         return False
     import numpy as np
@@ -335,41 +379,48 @@ def _is_defeat_screen(frame, *, bgr: bool = False) -> bool:
     h, w = rgb.shape[:2]
     if h < 380 or w < 560:
         return False
-    cx, cy = w // 2, h // 2
-    pbox = rgb[max(0, cy - 100):min(h, cy + 120), max(0, cx - 180):min(w, cx + 180)]
-    r = pbox[:, :, 0].astype(np.int16)
-    g = pbox[:, :, 1].astype(np.int16)
-    b = pbox[:, :, 2].astype(np.int16)
-    parch = float(np.mean((r > 180) & (g > 165) & (b > 135) & ((r - b) >= 15) & ((r - b) <= 65)))
-    if parch < 0.50:
-        return False
 
-    gh = len(_DEFEAT_GLYPH_ROWS)
-    gw = len(_DEFEAT_GLYPH_ROWS[0])
-    glyph = np.array([[ch == '#' for ch in row] for row in _DEFEAT_GLYPH_ROWS], dtype=bool)
-    y0 = max(0, cy - 220)
-    y1 = min(h, cy - 120 + gh)
-    x0 = max(0, cx - gw // 2 - 4)
-    x1 = min(w, cx + gw // 2 + 4)
-    if (y1 - y0) < gh or (x1 - x0) < gw:
-        return False
-
-    band = rgb[y0:y1, x0:x1]
+    y0 = max(0, h // 10)
+    y1 = min(h, int(h * 0.60))
+    band = rgb[y0:y1, :]
+    bh, bw = band.shape[:2]
     lum = band.mean(axis=2)
     sat = band.max(axis=2).astype(np.int16) - band.min(axis=2).astype(np.int16)
     dark = lum < 130
     marble = (lum > 140) & (sat < 25)
-    for ry in range(y1 - y0 - gh + 1):
-        marble_frac = float(np.mean(marble[ry:ry + gh, :]))
-        if marble_frac < 0.55:
+    m_cs = np.zeros((bh + 1, bw + 1), dtype=np.int32)
+    m_cs[1:, 1:] = marble.cumsum(axis=0).cumsum(axis=1)
+    d_cs = np.zeros((bh + 1, bw + 1), dtype=np.int32)
+    d_cs[1:, 1:] = dark.cumsum(axis=0).cumsum(axis=1)
+
+    for rows in _DEFEAT_GLYPH_TEMPLATES:
+        gh = len(rows)
+        gw = len(rows[0])
+        if bh < gh or bw < gw:
             continue
-        for rx in range(x1 - x0 - gw + 1):
+        glyph = np.array([[ch == '#' for ch in row] for row in rows], dtype=bool)
+        g_sum = int(glyph.sum())
+        win_m = (m_cs[gh:, gw:] - m_cs[:-gh, gw:] - m_cs[gh:, :-gw] + m_cs[:-gh, :-gw]) / float(gh * gw)
+        win_d = d_cs[gh:, gw:] - d_cs[:-gh, gw:] - d_cs[gh:, :-gw] + d_cs[:-gh, :-gw]
+        ys, xs = np.where((win_m >= 0.55) & (win_d >= g_sum * 0.5) & (win_d <= g_sum * 1.6))
+        for ry, rx in zip(ys.tolist(), xs.tolist()):
             win = dark[ry:ry + gh, rx:rx + gw]
             inter = int(np.count_nonzero(win & glyph))
             if inter == 0:
                 continue
-            union = int(np.count_nonzero(win | glyph))
-            if (inter / union) >= 0.75:
+            union = int(win_d[ry, rx]) + g_sum - inter
+            if (inter / union) < 0.75:
+                continue
+            gcx = rx + gw // 2
+            gcy = (y0 + ry) + gh // 2
+            pbox = rgb[max(0, gcy + 70):min(h, gcy + 290), max(0, gcx - 180):min(w, gcx + 180)]
+            if pbox.size == 0:
+                continue
+            r = pbox[:, :, 0].astype(np.int16)
+            g = pbox[:, :, 1].astype(np.int16)
+            b = pbox[:, :, 2].astype(np.int16)
+            parch = float(np.mean((r > 180) & (g > 165) & (b > 135) & ((r - b) >= 15) & ((r - b) <= 65)))
+            if parch >= 0.50:
                 return True
     return False
 
@@ -389,6 +440,8 @@ def parse_args():
                     help='Executable name under ctp2_program/ctp (overrides UIWALK_EXE; default: ctp2-log.exe)')
     ap.add_argument('--headless', action='store_true',
                     help='Set MOM_HEADLESS=1 to skip tiledmap/background draw')
+    ap.add_argument('--ai-p1', action='store_true',
+                    help='Send /attach 1 after New Game start so P1 plays as a built-in AI (PLAYER_TYPE_ROBOT)')
     ap.add_argument('--p1-backend', choices=('idle', 'jev', 'sensenova'), default='idle',
                     help='Optional P1 human-slot controller backend (default: idle)')
     ap.add_argument('--snap-file', type=str, default='',
@@ -525,6 +578,8 @@ def main():
     stalled = False
     exited_early = False
     p1_defeated = False
+    modal_error = None
+    start_png = ROOT / '.tmp' / f'sim_{label}_start.png'
     driver = None
     sensenova_client = None
     orig_profile = _patch_userprofile(CIV_INDEX[civ] if civ else None)
@@ -541,10 +596,14 @@ def main():
             send_chat(inp, '/reloadslic', 2.5, open_chat=True)
             inp.hotkey(['enter'])  # close chatbox before UI smoke test
             time.sleep(0.5)
+        elif args.ai_p1:
+            send_chat(inp, '/attach 1', 1.5, open_chat=True)
+            inp.hotkey(['enter'])  # close chatbox so TurnButton & modals stay clean
+            time.sleep(0.5)
+            print('AI_P1_ATTACHED (/attach 1)')
 
         # Capture Turn 1 baseline before advancing turns for visual pixel-diff check
         start_arr = game.screenshot()
-        start_png = ROOT / '.tmp' / f'sim_{label}_start.png'
         if start_arr is not None:
             from PIL import Image
             Image.fromarray(start_arr[:, :, ::-1]).save(start_png)
@@ -564,7 +623,7 @@ def main():
             'response:Close',
             'response:X',
         )
-        stall_limit = max(MIN_STALL_S, float(args.snap_interval) * 12.0)
+        stall_limit = max(MIN_STALL_S, float(args.snap_interval) * 36.0)
         start = time.time()
         last_turn_time = start
         last_sweep_t = start
@@ -620,14 +679,15 @@ def main():
                     cur_snap_size = last_snap_size
                 if cur_snap_size != last_snap_size:
                     last_snap_size = cur_snap_size
-                    snap_t = _max_turn_from_snap(snap_path)
+                    p1_dead = _p1_eliminated_from_snap(snap_path)
+                    snap_t = _max_turn_from_snap(snap_path, require_p1=not p1_dead)
                     if snap_t > turns_seen:
                         turns_seen = snap_t
                         last_turn_time = time.time()
-                        if driver is not None:
+                        if driver is not None and not p1_dead:
                             act = driver.step(turns_seen, snap_path)
                             print(f'  [p1] t={turns_seen} backend={args.p1_backend} act={act}')
-                    if _p1_eliminated_from_snap(snap_path):
+                    if p1_dead:
                         p1_defeated = True
                         print(f'P1_DEFEATED_STOP (snap) at turn {turns_seen}/{rnd_count} in {time.time()-start:.1f}s')
                         break
@@ -652,6 +712,13 @@ def main():
                 out_png = ROOT / '.tmp' / f'sim_{label}_end.png'
                 Image.fromarray(out_arr[:, :, ::-1]).save(out_png)
                 print(f'CAPTURED {out_png}')
+    except RuntimeError as exc:
+        msg = str(exc)
+        if any(k in msg for k in ('Slic Error', 'SLIC Error', 'GameObj.cpp Error', 'native modal dialog')):
+            modal_error = msg
+            print(f'MODAL_ERROR_STOP {msg}', flush=True)
+        else:
+            raise
     finally:
         if sensenova_client is not None:
             sensenova_client.close()
@@ -661,7 +728,7 @@ def main():
             USERPROFILE_PATH.write_text(orig_profile, encoding='latin-1')
 
     log_files = _log_files()
-    if not log_files and not snap_path.exists():
+    if not log_files and not snap_path.exists() and not modal_error:
         print('NO_LOG_FILE')
         return 1
 
@@ -741,8 +808,11 @@ def main():
         end_city_counts = {str(p): len(end_turn_cities[p]) for p in sorted(end_turn_cities)}
         peak_city_counts = {str(p): len(player_cities[p]) for p in sorted(player_cities)}
 
-    if civ and (saw_p1_defeat or _p1_eliminated_from_snap(snap_path)):
+    p1_alive_in_log = end_city_counts.get('1', 0) > 0
+    if civ and (_p1_eliminated_from_snap(snap_path) or (saw_p1_defeat and not p1_alive_in_log)):
         p1_defeated = True
+    elif p1_alive_in_log and not _p1_eliminated_from_snap(snap_path):
+        p1_defeated = False
 
     crashed = (LOG_DIR / 'crash.txt').exists()
     plane_goods_ok = (
@@ -758,11 +828,14 @@ def main():
         if not any(pat in msg for pat in KNOWN_DEFERRED_ASSERTS)
     ]
 
+    slic_error_count = max(len(slic_errs), 1) if modal_error else len(slic_errs)
     turns_advanced = max(max(0, begin_turn_total - 1), _max_turn_from_snap(snap_path))
     if log_bytes == 0 and snap_path.exists():
         plane_goods_ok = True  # Final-SDL emits no civ3log; PlaneGoods verified in Logging-SDL probe.
     print(f'LOG_BYTES={log_bytes} TURNS_ADVANCED={turns_advanced} BEGIN_TURN_CITY_LINES={turn_events} MAGIC_SLIC_EVENTS={magic_events}')
-    print(f'CRASHED={crashed} SLIC_ERRORS={len(slic_errs)} PLANE_GOODS_OK={plane_goods_ok} DEAD_MARKERS={any_dead_markers}')
+    print(f'CRASHED={crashed} SLIC_ERRORS={slic_error_count} PLANE_GOODS_OK={plane_goods_ok} DEAD_MARKERS={any_dead_markers}')
+    if modal_error:
+        print(f'  MODAL_ERROR: {modal_error}')
     if plane_goods:
         print(f'PLANE_GOODS={plane_goods}')
     for e in slic_errs[:10]:
@@ -805,6 +878,7 @@ def main():
     turns_ok = turns_advanced >= rnd_count
     passed = not (
         slic_errs
+        or modal_error
         or crashed
         or stalled
         or exited_early
@@ -831,7 +905,7 @@ def main():
         'crashed': crashed,
         'p1_defeated': p1_defeated,
         'any_dead_markers': any_dead_markers,
-        'slic_errors': len(slic_errs),
+        'slic_errors': slic_error_count,
         'plane_goods': plane_goods,
         'plane_goods_ok': plane_goods_ok,
         'asserts_distinct': len(asserts),
@@ -851,6 +925,10 @@ def main():
         'unit_builds': unit_builds.most_common(30),
         'passed': passed,
     }
+    if modal_error:
+        record['ok'] = False
+        record['modal_error'] = modal_error
+        record['non_retryable'] = True
     if args.p1_backend != 'idle' and driver is not None:
         record['p1_backend'] = args.p1_backend
         record['p1_actions'] = driver.actions_taken
@@ -863,10 +941,11 @@ def main():
 
     if not passed:
         print(
-            f'SIM_FAIL slic={len(slic_errs)} crashed={crashed} p1_def={p1_defeated} asserts={len(asserts)} '
+            f'SIM_FAIL slic={slic_error_count} crashed={crashed} p1_def={p1_defeated} asserts={len(asserts)} '
             f'unexpected={len(unexpected_asserts)} plane_ok={plane_goods_ok} '
             f'stalled={stalled} exited_early={exited_early} turns={turns_advanced}/{rnd_count} '
             f'diff_px={diff_px} missing={missing_players}'
+            + (' modal_error=True' if modal_error else '')
         )
         return 1
     print(f'SIM_PASS civ={label} turns={turns_advanced}/{rnd_count} p1_def={p1_defeated}')

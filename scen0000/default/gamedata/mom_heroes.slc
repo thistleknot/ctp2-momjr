@@ -27,8 +27,10 @@ int_t MomTrialDefOwner;
 // Unique hero genesis rule (2026-12-29):
 //   - No free tech-unlock heroes (GrantAdvance awakening removed).
 //   - Heroes arise only from Trial by Fire when defending (you were attacked)
-//     and at least one real combat unit survives. The hero spawns alongside
-//     the intact surviving unit (original unit is NOT deleted).
+//     and at least one real combat unit survives. For explicit solo-casters
+//     (Apprentice, Mage, War Mage), the surviving caster is replaced only
+//     after confirming the new Hero survived MomUniqueHeroCap; all other
+//     units stay intact alongside the new Hero.
 //   - Living unique hero cap is 5 per civ (matching the 66/33/17/8/4/0 curve).
 
 // Enforce the 5-living-unique-hero-per-civ cap across all CreateUnit paths.
@@ -45,6 +47,7 @@ HandleEvent(CreateUnit) 'MomUniqueHeroCap' post {
     int_t sameType;
     int_t savedP;
 
+    if (!unit[0].valid) { return CONTINUE; }
     cu = unit[0];
     if (!cu.valid) { return CONTINUE; }
     sp = cu.owner;
@@ -84,19 +87,20 @@ HandleEvent(CreateUnit) 'MomUniqueHeroCap' post {
     return CONTINUE;
 }
 
-// Passive advisor presence: while a scarred hero (MomHeroScarred[p] == 1)
-// survives after withdrawing to the capital, grant +5 Mana/turn. Stops
-// immediately once the hero suffers permanent death on the 2nd lethal hit.
+// Passive advisor presence: while any scarred hero (MomHeroSaved[slot] == 1)
+// survives after withdrawing to the capital, keep MomHeroScarred[p] = 1 and
+// grant +5 Mana/turn. Stops immediately once no scarred hero survives.
 HandleEvent(BeginTurn) 'MomHeroAdvisorTick' post {
     int_t p;
     int_t n;
     int_t i;
     int_t alive;
+    int_t hSlot;
     int_t uType;
     unit_t u;
 
     p = player[0];
-    if (p >= 1 && p <= 7 && MomHeroScarred[p] == 1) {
+    if (p >= 1 && p <= 7) {
         alive = 0;
         n = player[0].units;
         for (i = 0; i < n && alive == 0; i = i + 1) {
@@ -106,10 +110,18 @@ HandleEvent(BeginTurn) 'MomHeroAdvisorTick' post {
                 if (uType != UnitDB(UNIT_VAMPIRE)
                     && uType != UnitDB(UNIT_LICH)
                     && uType != UnitDB(UNIT_DEATH_KNIGHT)) {
-                    alive = 1;
+                    hSlot = MomHeroSlotOf(u);
+                    if (hSlot >= 0) {
+                        if (hSlot < 50) {
+                            if (MomHeroSaved[hSlot] == 1) {
+                                alive = 1;
+                            }
+                        }
+                    }
                 }
             }
         }
+        MomHeroScarred[p] = alive;
         if (alive == 1) {
             MomMagicCur[p] = MomMagicCur[p] + 5;
             if (MomMagicMax[p] > 0 && MomMagicCur[p] > MomMagicMax[p]) {
@@ -490,22 +502,40 @@ HandleEvent(BattleAftermath) 'MomTrialByFire' post {
     if (sph == 1) {
         if (arch == 3) { heroDB = UnitDB(UNIT_HERO_ELANA_THE_PRIESTESS); }
         elseif (arch == 2) { heroDB = UnitDB(UNIT_HERO_ALORRA_THE_ELVEN_ARCHER); }
+        elseif (Random(3) == 0) { heroDB = UnitDB(UNIT_HERO_LEONIDAS); }
+        elseif (Random(2) == 0) { heroDB = UnitDB(UNIT_HERO_CYNISCA); }
         else { heroDB = UnitDB(UNIT_HERO_ROLAND_THE_PALADIN); }
     } elseif (sph == 2) {
         if (arch == 3) { heroDB = UnitDB(UNIT_HERO_GREYFAIRER_THE_DRUID); }
-        elseif (arch == 2) { heroDB = UnitDB(UNIT_HERO_MARCUS_THE_RANGER); }
+        elseif (arch == 2) {
+            if (Random(2) == 0) { heroDB = UnitDB(UNIT_HERO_ARTEMIS); }
+            else { heroDB = UnitDB(UNIT_HERO_MARCUS_THE_RANGER); }
+        }
+        elseif (Random(2) == 0) { heroDB = UnitDB(UNIT_HERO_HERACLES); }
         else { heroDB = UnitDB(UNIT_HERO_RAKIR_THE_BEASTMASTER); }
     } elseif (sph == 3) {
-        if (arch == 3) { heroDB = UnitDB(UNIT_HERO_ZALDRON_THE_SAGE); }
+        if (arch == 3) {
+            if (Random(2) == 0) { heroDB = UnitDB(UNIT_HERO_PERICLES); }
+            else { heroDB = UnitDB(UNIT_HERO_ZALDRON_THE_SAGE); }
+        }
         elseif (arch == 2) { heroDB = UnitDB(UNIT_HERO_JAER_THE_WIND_MAGE); }
+        elseif (Random(2) == 0) { heroDB = UnitDB(UNIT_HERO_PERSEUS); }
         else { heroDB = UnitDB(UNIT_HERO_REYWIND_THE_WARRIOR_MAGE); }
     } elseif (sph == 4) {
-        if (arch == 3) { heroDB = UnitDB(UNIT_HERO_RAVASHACK_THE_NECROMANCER); }
-        elseif (arch == 2) { heroDB = UnitDB(UNIT_HERO_TUMU_THE_ASSASSIN); }
+        if (arch == 3) {
+            if (Random(2) == 0) { heroDB = UnitDB(UNIT_HERO_NITOCRIS); }
+            else { heroDB = UnitDB(UNIT_HERO_RAVASHACK_THE_NECROMANCER); }
+        }
+        elseif (arch == 2) {
+            if (Random(2) == 0) { heroDB = UnitDB(UNIT_HERO_LYSANDER); }
+            else { heroDB = UnitDB(UNIT_HERO_TUMU_THE_ASSASSIN); }
+        }
         else { heroDB = UnitDB(UNIT_HERO_MORTU_THE_BLACK_KNIGHT); }
     } elseif (sph == 5) {
         if (arch == 3) { heroDB = UnitDB(UNIT_HERO_YRAMRAG_THE_WARLOCK); }
         elseif (arch == 2) { heroDB = UnitDB(UNIT_HERO_SHURI_THE_HUNTRESS); }
+        elseif (Random(3) == 0) { heroDB = UnitDB(UNIT_HERO_ALCIBIADES); }
+        elseif (Random(2) == 0) { heroDB = UnitDB(UNIT_HERO_ACHILLES); }
         else { heroDB = UnitDB(UNIT_HERO_BAHGTRU_THE_ORC_WARRIOR); }
     } else {
         if (arch == 3) { heroDB = UnitDB(UNIT_HERO_MALLEUS_THE_MAGICIAN); }
@@ -532,41 +562,55 @@ HandleEvent(BattleAftermath) 'MomTrialByFire' post {
     if (created == 0) {
         created = CreateUnit(vicOwner, heroDB, defLoc, 1, newHero);
     }
-    if (created == 1 && newHero.valid) {
-        // One-time D&D / DiceLab birth roll:
-        //   Age 1-2: 3d6 | Age 3-4: 3d6+2 | Age 5-7: 4d6 drop lowest + 2 (cap 18)
-        d1 = Random(6) + 1;
-        d2 = Random(6) + 1;
-        d3 = Random(6) + 1;
-        if (pAge >= 5) {
-            d4 = Random(6) + 1;
-            dMin = d1;
-            if (d2 < dMin) { dMin = d2; }
-            if (d3 < dMin) { dMin = d3; }
-            if (d4 < dMin) { dMin = d4; }
-            birthRoll = (d1 + d2 + d3 + d4 - dMin) + 2;
-        } elseif (pAge >= 3) {
-            birthRoll = (d1 + d2 + d3) + 2;
-        } else {
-            birthRoll = d1 + d2 + d3;
-        }
-        if (birthRoll > 18) { birthRoll = 18; }
+    if (created == 1) {
+        if (newHero.valid) {
+            if (GetUnitHP(newHero) > 0) {
+                // One-time D&D / DiceLab birth roll:
+                //   Age 1-2: 3d6 | Age 3-4: 3d6+2 | Age 5-7: 4d6 drop lowest + 2 (cap 18)
+                d1 = Random(6) + 1;
+                d2 = Random(6) + 1;
+                d3 = Random(6) + 1;
+                if (pAge >= 5) {
+                    d4 = Random(6) + 1;
+                    dMin = d1;
+                    if (d2 < dMin) { dMin = d2; }
+                    if (d3 < dMin) { dMin = d3; }
+                    if (d4 < dMin) { dMin = d4; }
+                    birthRoll = (d1 + d2 + d3 + d4 - dMin) + 2;
+                } elseif (pAge >= 3) {
+                    birthRoll = (d1 + d2 + d3) + 2;
+                } else {
+                    birthRoll = d1 + d2 + d3;
+                }
+                if (birthRoll > 18) { birthRoll = 18; }
 
-        if (birthRoll >= 12) {
-            SetVeteran(newHero);
-        }
-        if (birthRoll < 14) {
-            maxHp = GetUnitMaxHP(newHero);
-            wearDmg = 14 - birthRoll;
-            if (wearDmg > 4) { wearDmg = 4; }
-            if (maxHp > wearDmg + 1) {
-                DamageUnit(newHero, wearDmg);
+                if (birthRoll >= 12) {
+                    SetVeteran(newHero);
+                }
+                if (birthRoll < 14) {
+                    maxHp = GetUnitMaxHP(newHero);
+                    wearDmg = 14 - birthRoll;
+                    if (wearDmg > 4) { wearDmg = 4; }
+                    if (maxHp > wearDmg + 1) {
+                        DamageUnit(newHero, wearDmg);
+                    }
+                }
+                // Conditional solo-caster replacement: only replace explicit
+                // Apprentice / Mage / War Mage after confirming newHero survived
+                // MomUniqueHeroCap. Melee/ranged stacks and Priest/Druid/Warlock stay intact.
+                if (promoUnit.valid) {
+                    uType = promoUnit.type;
+                    if (uType == UnitDB(UNIT_APPRENTICE)
+                        || uType == UnitDB(UNIT_MAGE)
+                        || uType == UnitDB(UNIT_WAR_MAGE)) {
+                        KillUnit(promoUnit);
+                    }
+                }
+                PrintText(ID_MOM_MSG_TRIAL_BY_FIRE);
+                if (IsHumanPlayer(vicOwner)) {
+                    Message(vicOwner, 'MomMsgTrialByFire');
+                }
             }
-        }
-        // Hero arises alongside the intact surviving combat unit (no deletion).
-        PrintText(ID_MOM_MSG_TRIAL_BY_FIRE);
-        if (IsHumanPlayer(vicOwner)) {
-            Message(vicOwner, 'MomMsgTrialByFire');
         }
     }
     return CONTINUE;
@@ -583,7 +627,7 @@ messagebox 'MomMsgTrialByFire' {
 // ===========================================================================
 // Per-Hero Milestone Feats (1 + 2 + 3 = 6 Ages curve)
 //
-// Each of the 35 unique heroes tracks its own arrival Age and earned tier
+// Each of the 50 hero slots (35 active + 15 reserved for v11.0.0) tracks its own arrival Age and earned tier
 // in plain save/load-safe int_t arrays (zero unit_t[] globals, zero C++ PR,
 // zero KillUnit clones):
 //   - agesHeld >= 1 (+1 Age):      0 -> I Proficient (1)
@@ -598,57 +642,15 @@ messagebox 'MomMsgTrialByFire' {
 // per prompt so early survivors become Legends while late arrivals stay lower.
 // UNIT_STAT_MODIFIER: 0=ATTACK, 1=DEFENSE, 2=HP_MAX, 3=MOVE.
 // ===========================================================================
-int_t MomHeroSpawnAge[35];
-int_t MomHeroTier[35];
-int_t MomHeroGearMask[35]; // bitmask: 1=Weapon, 2=Armor, 4=Focus, 8=Accessory
-int_t MomHeroOwner[35];
-int_t MomHeroSeen[35];
-int_t MomHeroSaved[35]; // reserved: 1/lifetime lethal save flag per hero body
+int_t MomHeroSpawnAge[50];
+int_t MomHeroTier[50];
+int_t MomHeroGearMask[50]; // bitmask: 1=Weapon, 2=Armor, 4=Focus, 8=Accessory
+int_t MomHeroOwner[50];
+int_t MomHeroSeen[50];
+// MomHeroSaved[50] and MomHeroSlotOf(unit_t) hoisted to mom_func.slc so mom_items.slc shares them.
 int_t MomHeroPendingSlot[8];
 int_t MomHeroPendingTier[8];
 int_t MomHeroPendingTierDisp;
-
-int_f MomHeroSlotOf(unit_t hu)
-{
-    int_t ht;
-    ht = hu.type;
-    if (ht == UnitDB(UNIT_HERO_AERIE_THE_ILLUSIONIST)) { return 0; }
-    elseif (ht == UnitDB(UNIT_HERO_ALORRA_THE_ELVEN_ARCHER)) { return 1; }
-    elseif (ht == UnitDB(UNIT_HERO_AUREUS_THE_GOLDEN_ONE)) { return 2; }
-    elseif (ht == UnitDB(UNIT_HERO_B_SHAN_THE_DERVISH)) { return 3; }
-    elseif (ht == UnitDB(UNIT_HERO_BAHGTRU_THE_ORC_WARRIOR)) { return 4; }
-    elseif (ht == UnitDB(UNIT_HERO_BRAX_THE_DWARF)) { return 5; }
-    elseif (ht == UnitDB(UNIT_HERO_DETH_STRYKE_THE_SWORDSMAN)) { return 6; }
-    elseif (ht == UnitDB(UNIT_HERO_ELANA_THE_PRIESTESS)) { return 7; }
-    elseif (ht == UnitDB(UNIT_HERO_FANG_THE_DRACONIAN)) { return 8; }
-    elseif (ht == UnitDB(UNIT_HERO_GREYFAIRER_THE_DRUID)) { return 9; }
-    elseif (ht == UnitDB(UNIT_HERO_GUNTHER_THE_BARBARIAN)) { return 10; }
-    elseif (ht == UnitDB(UNIT_HERO_JAER_THE_WIND_MAGE)) { return 11; }
-    elseif (ht == UnitDB(UNIT_HERO_MALLEUS_THE_MAGICIAN)) { return 12; }
-    elseif (ht == UnitDB(UNIT_HERO_MARCUS_THE_RANGER)) { return 13; }
-    elseif (ht == UnitDB(UNIT_HERO_MORGANA_THE_WITCH)) { return 14; }
-    elseif (ht == UnitDB(UNIT_HERO_MORTU_THE_BLACK_KNIGHT)) { return 15; }
-    elseif (ht == UnitDB(UNIT_HERO_MYSTIC_X_THE_UNKNOWN)) { return 16; }
-    elseif (ht == UnitDB(UNIT_HERO_RAKIR_THE_BEASTMASTER)) { return 17; }
-    elseif (ht == UnitDB(UNIT_HERO_RAVASHACK_THE_NECROMANCER)) { return 18; }
-    elseif (ht == UnitDB(UNIT_HERO_REYWIND_THE_WARRIOR_MAGE)) { return 19; }
-    elseif (ht == UnitDB(UNIT_HERO_ROLAND_THE_PALADIN)) { return 20; }
-    elseif (ht == UnitDB(UNIT_HERO_SERENA_THE_HEALER)) { return 21; }
-    elseif (ht == UnitDB(UNIT_HERO_SHALLA_THE_AMAZON)) { return 22; }
-    elseif (ht == UnitDB(UNIT_HERO_SHIN_BO_THE_NINJA)) { return 23; }
-    elseif (ht == UnitDB(UNIT_HERO_SHURI_THE_HUNTRESS)) { return 24; }
-    elseif (ht == UnitDB(UNIT_HERO_SIR_HAROLD_THE_KNIGHT)) { return 25; }
-    elseif (ht == UnitDB(UNIT_HERO_SPYDER_THE_ROGUE)) { return 26; }
-    elseif (ht == UnitDB(UNIT_HERO_TAKI_THE_WAR_MONK)) { return 27; }
-    elseif (ht == UnitDB(UNIT_HERO_THERIA_THE_THIEF)) { return 28; }
-    elseif (ht == UnitDB(UNIT_HERO_TORIN_THE_CHOSEN)) { return 29; }
-    elseif (ht == UnitDB(UNIT_HERO_TUMU_THE_ASSASSIN)) { return 30; }
-    elseif (ht == UnitDB(UNIT_HERO_VALANA_THE_BARD)) { return 31; }
-    elseif (ht == UnitDB(UNIT_HERO_WARRAX_THE_CHAOS_WARRIOR)) { return 32; }
-    elseif (ht == UnitDB(UNIT_HERO_YRAMRAG_THE_WARLOCK)) { return 33; }
-    elseif (ht == UnitDB(UNIT_HERO_ZALDRON_THE_SAGE)) { return 34; }
-    return -1;
-}
 
 HandleEvent(BeginTurn) 'MomHeroFeatTick' post {
     int_t fp;
@@ -756,7 +758,7 @@ HandleEvent(BeginTurn) 'MomHeroFeatTick' post {
     // Free dead heroes' rows owned by fp and derive per-turn Focus mana only
     // from currently living heroes owned by fp carrying the Focus bit (4).
     fFocusMana = 0;
-    for (fs = 0; fs < 35; fs = fs + 1) {
+    for (fs = 0; fs < 50; fs = fs + 1) {
         if (MomHeroOwner[fs] == fp && MomHeroSeen[fs] != curRound) {
             MomHeroOwner[fs] = 0;
             MomHeroSpawnAge[fs] = 0;
@@ -792,11 +794,12 @@ HandleEvent(BeginTurn) 'MomHeroFeatTick' post {
     // by hero archetype (MomIsSpellcaster + agile/ranged slots) and civ sphere.
     // Modulo/div bit tests match mom_catalysts.slc (no bitwise & in SLIC).
     wWep = 20; wArm = 20; wFoc = 20; wAcc = 20;
-    if (MomIsSpellcaster(fReadyUnit) == 1) {
+    if (MomIsSpellcaster(fReadyUnit) == 1 || fReadySlot == 37 || fReadySlot == 39) {
         wFoc = wFoc + 35; wArm = wArm + 15;
     } elseif (fReadySlot == 1 || fReadySlot == 13 || fReadySlot == 23
         || fReadySlot == 24 || fReadySlot == 26 || fReadySlot == 28
-        || fReadySlot == 30) {
+        || fReadySlot == 30 || fReadySlot == 36 || fReadySlot == 38
+        || fReadySlot == 42 || fReadySlot == 44) {
         wAcc = wAcc + 35; wWep = wWep + 15;
     } else {
         wWep = wWep + 25; wArm = wArm + 25;

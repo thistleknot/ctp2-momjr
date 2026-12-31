@@ -11,6 +11,11 @@
 //   - Alertboxes have at most 5 buttons, with Button(ID_BUTTON_CLOSE) FIRST.
 //   - Button bodies and HandleEvent helpers stay flat (0 nested user calls!).
 //   - Never use player[p] (array size is 1); use player[0] or player-index APIs.
+//
+// Macro Arcana alignment (v11.1 T5.5):
+//   Major Arcana draws follow Hellas_Campaign_Setting.md L1448-1476 (macro 4X
+//   civic/ominous event deck), NOT Hellas_Complete_Game.md L1412-1443 dungeon
+//   trap cards.
 //=============================================================================
 
 int_t MomEventLastRound;
@@ -43,6 +48,10 @@ int_t MomAbyssOmenCount;
 int_t MomOmenPool[78];
 int_t MomOmenHead;
 int_t MomOmenTail;
+// Bounded Tarot -> Noosphere nudges (read & decayed by mom_noosphere.slc; no forward refs)
+int_t MomTarotNooLum;
+int_t MomTarotNooShd;
+int_t MomTarotNooGno;
 int_t MomDmLastAge;
 int_t MomDmLastRound;
 int_t MomDmActionCount;
@@ -167,6 +176,9 @@ void_f MomTarotInitDeck()
     MomAbyssOmenCount = 0;
     MomOmenHead = 0;
     MomOmenTail = 0;
+    MomTarotNooLum = 0;
+    MomTarotNooShd = 0;
+    MomTarotNooGno = 0;
     MomDmLastAge = 0;
     MomDmLastRound = 0;
     MomDmActionCount = 0;
@@ -259,6 +271,22 @@ int_f MomDrawCardForPlayer(int_t p)
             MomOmenPool[MomOmenTail] = drawn;
             MomOmenTail = (MomOmenTail + 1) % 78;
             MomAbyssOmenCount = MomAbyssOmenCount + 1;
+            // Overflow into Abyssal Omen Pool subtly tugs the World Soul (+/-3, clamped [0..100])
+            if (MomTarotReversed[drawn - 1] == 1) {
+                MomTarotNooShd = MomTarotNooShd + 3;
+                MomTarotNooLum = MomTarotNooLum - 3;
+            } elseif (drawn <= 22 || (drawn >= 51 && drawn <= 64)) {
+                MomTarotNooGno = MomTarotNooGno + 3;
+            } else {
+                MomTarotNooLum = MomTarotNooLum + 3;
+                MomTarotNooShd = MomTarotNooShd - 3;
+            }
+            if (MomTarotNooLum < 0) { MomTarotNooLum = 0; }
+            if (MomTarotNooLum > 100) { MomTarotNooLum = 100; }
+            if (MomTarotNooShd < 0) { MomTarotNooShd = 0; }
+            if (MomTarotNooShd > 100) { MomTarotNooShd = 100; }
+            if (MomTarotNooGno < 0) { MomTarotNooGno = 0; }
+            if (MomTarotNooGno > 100) { MomTarotNooGno = 100; }
         }
         return 0;
     }
@@ -1419,10 +1447,28 @@ int_f MomTriggerAstrologyReaction(int_t p, int_t evId)
     if (matchSlot == -1) { return 0; }
 
     MomCardHand[p * 5 + matchSlot] = 0;
-    if (matchCard >= 1 && matchCard <= 78 && MomAbyssOmenCount < 78) {
-        MomOmenPool[MomOmenTail] = matchCard;
-        MomOmenTail = (MomOmenTail + 1) % 78;
-        MomAbyssOmenCount = MomAbyssOmenCount + 1;
+    if (matchCard >= 1 && matchCard <= 78) {
+        if (MomAbyssOmenCount < 78) {
+            MomOmenPool[MomOmenTail] = matchCard;
+            MomOmenTail = (MomOmenTail + 1) % 78;
+            MomAbyssOmenCount = MomAbyssOmenCount + 1;
+            // Astrology resonance subtly tugs the World Soul (+/-3, clamped [0..100])
+            if (MomTarotReversed[matchCard - 1] == 1) {
+                MomTarotNooShd = MomTarotNooShd + 3;
+                MomTarotNooLum = MomTarotNooLum - 3;
+            } elseif (matchCard <= 22 || (matchCard >= 51 && matchCard <= 64)) {
+                MomTarotNooGno = MomTarotNooGno + 3;
+            } else {
+                MomTarotNooLum = MomTarotNooLum + 3;
+                MomTarotNooShd = MomTarotNooShd - 3;
+            }
+            if (MomTarotNooLum < 0) { MomTarotNooLum = 0; }
+            if (MomTarotNooLum > 100) { MomTarotNooLum = 100; }
+            if (MomTarotNooShd < 0) { MomTarotNooShd = 0; }
+            if (MomTarotNooShd > 100) { MomTarotNooShd = 100; }
+            if (MomTarotNooGno < 0) { MomTarotNooGno = 0; }
+            if (MomTarotNooGno > 100) { MomTarotNooGno = 100; }
+        }
     }
     if (matchCard == 36) {
         // King of Wands blocks Meteor / Earthquake
@@ -2478,6 +2524,7 @@ HandleEvent(CreateUnit) 'MomWeaponGradeForge' post {
     location_t gNbr;
     unit_t fRingU;
 
+    if (!unit[0].valid) { return CONTINUE; }
     cu = unit[0];
     if (cu.valid) {
         p = cu.owner;

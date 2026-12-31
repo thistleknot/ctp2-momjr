@@ -21,6 +21,9 @@ int_t MomCoalMemberCount;
 int_t MomCoalMembers[8];
 int_t MomCoalCohesion;
 int_t MomCoalFormedRound;
+// v11.1 Delian stance (0 = Equal League, 1 = Tribute Empire) + Hegemon civ.
+int_t MomCoalTributeMode;
+int_t MomCoalHegemon;
 
 // Start-mode flag: 0 = Settler + 2 Guards, 1 = auto-founded capital + 2 Guards
 int_t MomStartMode;
@@ -42,6 +45,11 @@ HandleEvent(BeginTurn) 'MomAbyssCoalitionTick' post {
     int_t d;
     int_t placed;
     int_t threat;
+    int_t hegemon;
+    int_t hegCities;
+    int_t allies;
+    int_t excessCities;
+    int_t tribUnits;
 
     curRound = GetCurrentRound();
 
@@ -105,6 +113,8 @@ HandleEvent(BeginTurn) 'MomAbyssCoalitionTick' post {
 
     if (threat == 1) {
         count = 0;
+        hegemon = 0;
+        hegCities = -1;
         for (p = 1; p <= 7; p = p + 1) {
             MomCoalMembers[p] = 0;
             if (IsPlayerAlive(p)) {
@@ -112,34 +122,67 @@ HandleEvent(BeginTurn) 'MomAbyssCoalitionTick' post {
                 if (sp != 4 && sp != 5) {
                     MomCoalMembers[p] = 1;
                     count = count + 1;
+                    if (MomCityRaceOwnerCount[p] > hegCities) {
+                        hegCities = MomCityRaceOwnerCount[p];
+                        hegemon = p;
+                    }
                 }
             }
         }
         MomCoalMemberCount = count;
+        MomCoalHegemon = hegemon;
         if (count >= 2 && MomCoalActive == 0) {
             MomCoalActive = 1;
             MomCoalFormedRound = curRound;
             MomCoalCohesion = 85;
         }
-        // NOSCHISM cohesion maintenance + coalition war-chest drip
+        // Equal League (0) keeps the 60 cohesion floor (+8m, +5 cohesion / 8t).
+        // Tribute Empire (1) drops the 60 floor so unhappy/far cities may revolt
+        // in mom_v11_polis.slc, while paying the Hegemon +6g / +2m per ally or
+        // city above 6.
         if (MomCoalActive == 1) {
-            if (MomCoalCohesion < 60) {
-                MomCoalCohesion = 60;
-            }
-            if (curRound > 0 && (curRound % 8) == 0) {
-                for (p = 1; p <= 7; p = p + 1) {
-                    if (MomCoalMembers[p] == 1 && IsPlayerAlive(p)) {
-                        MomMagicCur[p] = MomMagicCur[p] + 10;
-                        if (MomMagicCur[p] > MomMagicMax[p]) {
-                            MomMagicCur[p] = MomMagicMax[p];
+            if (MomCoalTributeMode == 0) {
+                if (MomCoalCohesion < 60) {
+                    MomCoalCohesion = 60;
+                }
+                if (curRound > 0 && (curRound % 8) == 0) {
+                    MomCoalCohesion = MomCoalCohesion + 5;
+                    if (MomCoalCohesion > 100) { MomCoalCohesion = 100; }
+                    for (p = 1; p <= 7; p = p + 1) {
+                        if (MomCoalMembers[p] == 1 && IsPlayerAlive(p)) {
+                            MomMagicCur[p] = MomMagicCur[p] + 8;
+                            if (MomMagicMax[p] > 0 && MomMagicCur[p] > MomMagicMax[p]) {
+                                MomMagicCur[p] = MomMagicMax[p];
+                            }
                         }
                     }
+                }
+            } else {
+                if (MomCoalCohesion < 0) { MomCoalCohesion = 0; }
+                if (MomCoalCohesion > 100) { MomCoalCohesion = 100; }
+                if (curRound > 0 && (curRound % 8) == 0 && hegemon >= 1 && hegemon <= 7) {
+                    allies = count - 1;
+                    if (allies < 0) { allies = 0; }
+                    excessCities = MomCityRaceOwnerCount[hegemon] - 6;
+                    if (excessCities < 0) { excessCities = 0; }
+                    tribUnits = allies + excessCities;
+                    if (tribUnits > 0) {
+                        AddGold(hegemon, tribUnits * 6);
+                        MomMagicCur[hegemon] = MomMagicCur[hegemon] + (tribUnits * 2);
+                        if (MomMagicMax[hegemon] > 0 && MomMagicCur[hegemon] > MomMagicMax[hegemon]) {
+                            MomMagicCur[hegemon] = MomMagicMax[hegemon];
+                        }
+                    }
+                    MomCoalCohesion = MomCoalCohesion - 4;
+                    if (MomCoalCohesion < 0) { MomCoalCohesion = 0; }
                 }
             }
         }
     } elseif (MomAbyssSealed == 1 && MomCoalActive == 1) {
         MomCoalActive = 0;
         MomCoalCohesion = 100;
+        MomCoalTributeMode = 0;
+        MomCoalHegemon = 0;
     }
 
     // Asymmetric Death discipline: mild gold drain when Death exceeds 6 cities

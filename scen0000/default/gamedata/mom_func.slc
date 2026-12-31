@@ -18,6 +18,13 @@ int_t MomSphere[31];
 int_t MomCoalitionAlign[8];   // 0=neutral, 1=dark, 2=light (shared by mom_abyss_dungeons & mom_death_pact)
 int_t MomMasterSeed;          // Single campaign seed (shared by mom_events Tarot deck & mom_city_race)
 int_t MomAbyssSealed;         // Hoisted here from mom_abyss_stage.slc (used by mom_events & downstream)
+int_t MomArete[8];            // Hoisted from mom_v11_heroes.slc (shared with mom_abyss_portal.slc)
+int_t MomNamedArtGranted[4];  // Hoisted from mom_artifacts_wave2.slc (shared with mom_abyss_portal.slc)
+int_t MomClimateRegime;       // Hoisted from mom_v11_polis.slc (read by mom_gating & mom_status)
+int_t MomClimateRegimeDisp;
+int_t MomPolisAreteDisp;
+int_t MomSchoolEthosDisp;
+int_t MomOmenStanceDisp;
 
 // ---------------------------------------------------------------------------
 // SPHERE IDENTITY COMES FROM THE CIVILISATION, NOT THE SEAT (2026-08-04).
@@ -626,6 +633,16 @@ int_f MomIsHero(unit_t u)
     || u.type == UnitDB(UNIT_HERO_WARRAX_THE_CHAOS_WARRIOR)
     || u.type == UnitDB(UNIT_HERO_YRAMRAG_THE_WARLOCK)
     || u.type == UnitDB(UNIT_HERO_ZALDRON_THE_SAGE)
+    || u.type == UnitDB(UNIT_HERO_LEONIDAS)
+    || u.type == UnitDB(UNIT_HERO_ARTEMIS)
+    || u.type == UnitDB(UNIT_HERO_PERICLES)
+    || u.type == UnitDB(UNIT_HERO_ALCIBIADES)
+    || u.type == UnitDB(UNIT_HERO_NITOCRIS)
+    || u.type == UnitDB(UNIT_HERO_CYNISCA)
+    || u.type == UnitDB(UNIT_HERO_HERACLES)
+    || u.type == UnitDB(UNIT_HERO_PERSEUS)
+    || u.type == UnitDB(UNIT_HERO_ACHILLES)
+    || u.type == UnitDB(UNIT_HERO_LYSANDER)
     || u.type == UnitDB(UNIT_VAMPIRE)
     || u.type == UnitDB(UNIT_LICH)
     || u.type == UnitDB(UNIT_DEATH_KNIGHT)) {
@@ -657,6 +674,7 @@ int_f MomIsSpellcaster(unit_t u)
     || u.type == UnitDB(UNIT_HERO_VALANA_THE_BARD)
     || u.type == UnitDB(UNIT_HERO_YRAMRAG_THE_WARLOCK)
     || u.type == UnitDB(UNIT_HERO_ZALDRON_THE_SAGE)
+    || u.type == UnitDB(UNIT_HERO_PLETHON)
     || u.type == UnitDB(UNIT_LICH)) {
         return 1;
     }
@@ -666,21 +684,103 @@ int_f MomIsSpellcaster(unit_t u)
 // Caster Tier ladder (pure melee Attack stays flat at 6; power lives in items/spells):
 //   0 = non-caster
 //   1 = Apprentice (Scrolls only)
-//   2 = Mage / War Mage / Warlock / Priest / Druid / caster Heroes (Scrolls + Wands 1x)
-//   3 = Arch Mage / Lich (Scrolls + Wands 2x + 1 free sphere innate spell/encounter)
+//   2 = Mage / War Mage / Warlock / Priest / Druid (Scrolls + Wands 1x)
+//   3 = Caster Heroes (MomIsHero && MomIsSpellcaster) / Lich / legacy Arch Mage
+//       (Scrolls + Wands 2x + mageRange 2)
+// Kept strictly depth 0 (direct UnitDB checks matching MomIsHero && MomIsSpellcaster)
+// so MomCastSpell, MomFrontlineProtected, and combat handlers never nest 2 user calls.
 int_f MomCasterTier(unit_t u)
 {
+    int_t ut;
     if (!u.valid) { return 0; }
-    if (u.type == UnitDB(UNIT_ARCH_MAGE) || u.type == UnitDB(UNIT_LICH)) {
+    ut = u.type;
+    if (ut == UnitDB(UNIT_ARCH_MAGE)
+    || ut == UnitDB(UNIT_LICH)
+    || ut == UnitDB(UNIT_HERO_AERIE_THE_ILLUSIONIST)
+    || ut == UnitDB(UNIT_HERO_ELANA_THE_PRIESTESS)
+    || ut == UnitDB(UNIT_HERO_GREYFAIRER_THE_DRUID)
+    || ut == UnitDB(UNIT_HERO_JAER_THE_WIND_MAGE)
+    || ut == UnitDB(UNIT_HERO_MALLEUS_THE_MAGICIAN)
+    || ut == UnitDB(UNIT_HERO_MORGANA_THE_WITCH)
+    || ut == UnitDB(UNIT_HERO_MYSTIC_X_THE_UNKNOWN)
+    || ut == UnitDB(UNIT_HERO_RAVASHACK_THE_NECROMANCER)
+    || ut == UnitDB(UNIT_HERO_REYWIND_THE_WARRIOR_MAGE)
+    || ut == UnitDB(UNIT_HERO_SERENA_THE_HEALER)
+    || ut == UnitDB(UNIT_HERO_VALANA_THE_BARD)
+    || ut == UnitDB(UNIT_HERO_YRAMRAG_THE_WARLOCK)
+    || ut == UnitDB(UNIT_HERO_ZALDRON_THE_SAGE)
+    || ut == UnitDB(UNIT_HERO_PLETHON)) {
         return 3;
     }
-    if (u.type == UnitDB(UNIT_APPRENTICE)) {
+    if (ut == UnitDB(UNIT_APPRENTICE)) {
         return 1;
     }
-    if (MomIsSpellcaster(u) == 1) {
+    if (ut == UnitDB(UNIT_WARLOCK)
+    || ut == UnitDB(UNIT_MAGE)
+    || ut == UnitDB(UNIT_WAR_MAGE)
+    || ut == UnitDB(UNIT_PRIEST)
+    || ut == UnitDB(UNIT_DRUID)) {
         return 2;
     }
     return 0;
+}
+
+// Hoisted from mom_heroes.slc so mom_items.slc (included earlier in scenario.slc)
+// and mom_heroes.slc share per-body lethal-save state and hero slot lookup.
+int_t MomHeroSaved[50]; // 1/lifetime lethal save flag per hero body (indices 0..44 active)
+
+int_f MomHeroSlotOf(unit_t hu)
+{
+    int_t ht;
+    if (!hu.valid) { return -1; }
+    ht = hu.type;
+    if (ht == UnitDB(UNIT_HERO_AERIE_THE_ILLUSIONIST)) { return 0; }
+    elseif (ht == UnitDB(UNIT_HERO_ALORRA_THE_ELVEN_ARCHER)) { return 1; }
+    elseif (ht == UnitDB(UNIT_HERO_AUREUS_THE_GOLDEN_ONE)) { return 2; }
+    elseif (ht == UnitDB(UNIT_HERO_B_SHAN_THE_DERVISH)) { return 3; }
+    elseif (ht == UnitDB(UNIT_HERO_BAHGTRU_THE_ORC_WARRIOR)) { return 4; }
+    elseif (ht == UnitDB(UNIT_HERO_BRAX_THE_DWARF)) { return 5; }
+    elseif (ht == UnitDB(UNIT_HERO_DETH_STRYKE_THE_SWORDSMAN)) { return 6; }
+    elseif (ht == UnitDB(UNIT_HERO_ELANA_THE_PRIESTESS)) { return 7; }
+    elseif (ht == UnitDB(UNIT_HERO_FANG_THE_DRACONIAN)) { return 8; }
+    elseif (ht == UnitDB(UNIT_HERO_GREYFAIRER_THE_DRUID)) { return 9; }
+    elseif (ht == UnitDB(UNIT_HERO_GUNTHER_THE_BARBARIAN)) { return 10; }
+    elseif (ht == UnitDB(UNIT_HERO_JAER_THE_WIND_MAGE)) { return 11; }
+    elseif (ht == UnitDB(UNIT_HERO_MALLEUS_THE_MAGICIAN)) { return 12; }
+    elseif (ht == UnitDB(UNIT_HERO_MARCUS_THE_RANGER)) { return 13; }
+    elseif (ht == UnitDB(UNIT_HERO_MORGANA_THE_WITCH)) { return 14; }
+    elseif (ht == UnitDB(UNIT_HERO_MORTU_THE_BLACK_KNIGHT)) { return 15; }
+    elseif (ht == UnitDB(UNIT_HERO_MYSTIC_X_THE_UNKNOWN)) { return 16; }
+    elseif (ht == UnitDB(UNIT_HERO_RAKIR_THE_BEASTMASTER)) { return 17; }
+    elseif (ht == UnitDB(UNIT_HERO_RAVASHACK_THE_NECROMANCER)) { return 18; }
+    elseif (ht == UnitDB(UNIT_HERO_REYWIND_THE_WARRIOR_MAGE)) { return 19; }
+    elseif (ht == UnitDB(UNIT_HERO_ROLAND_THE_PALADIN)) { return 20; }
+    elseif (ht == UnitDB(UNIT_HERO_SERENA_THE_HEALER)) { return 21; }
+    elseif (ht == UnitDB(UNIT_HERO_SHALLA_THE_AMAZON)) { return 22; }
+    elseif (ht == UnitDB(UNIT_HERO_SHIN_BO_THE_NINJA)) { return 23; }
+    elseif (ht == UnitDB(UNIT_HERO_SHURI_THE_HUNTRESS)) { return 24; }
+    elseif (ht == UnitDB(UNIT_HERO_SIR_HAROLD_THE_KNIGHT)) { return 25; }
+    elseif (ht == UnitDB(UNIT_HERO_SPYDER_THE_ROGUE)) { return 26; }
+    elseif (ht == UnitDB(UNIT_HERO_TAKI_THE_WAR_MONK)) { return 27; }
+    elseif (ht == UnitDB(UNIT_HERO_THERIA_THE_THIEF)) { return 28; }
+    elseif (ht == UnitDB(UNIT_HERO_TORIN_THE_CHOSEN)) { return 29; }
+    elseif (ht == UnitDB(UNIT_HERO_TUMU_THE_ASSASSIN)) { return 30; }
+    elseif (ht == UnitDB(UNIT_HERO_VALANA_THE_BARD)) { return 31; }
+    elseif (ht == UnitDB(UNIT_HERO_WARRAX_THE_CHAOS_WARRIOR)) { return 32; }
+    elseif (ht == UnitDB(UNIT_HERO_YRAMRAG_THE_WARLOCK)) { return 33; }
+    elseif (ht == UnitDB(UNIT_HERO_ZALDRON_THE_SAGE)) { return 34; }
+    elseif (ht == UnitDB(UNIT_HERO_LEONIDAS)) { return 35; }
+    elseif (ht == UnitDB(UNIT_HERO_ARTEMIS)) { return 36; }
+    elseif (ht == UnitDB(UNIT_HERO_PERICLES)) { return 37; }
+    elseif (ht == UnitDB(UNIT_HERO_ALCIBIADES)) { return 38; }
+    elseif (ht == UnitDB(UNIT_HERO_NITOCRIS)) { return 39; }
+    elseif (ht == UnitDB(UNIT_HERO_CYNISCA)) { return 40; }
+    elseif (ht == UnitDB(UNIT_HERO_HERACLES)) { return 41; }
+    elseif (ht == UnitDB(UNIT_HERO_PERSEUS)) { return 42; }
+    elseif (ht == UnitDB(UNIT_HERO_ACHILLES)) { return 43; }
+    elseif (ht == UnitDB(UNIT_HERO_LYSANDER)) { return 44; }
+    // Slots 45..49 reserved for future v11.0.0 heroes.
+    return -1;
 }
 
 // ===========================================================================

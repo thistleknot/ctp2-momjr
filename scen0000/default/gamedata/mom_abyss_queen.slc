@@ -51,7 +51,6 @@ HandleEvent(BeginTurn) 'MomAbyssQueenTick' post {
     int_t n;
     int_t p;
     int_t foundQueen;
-    int_t hasRulership;
     int_t nonDeathAlive;
     unit_t u;
     location_t summonLoc;
@@ -96,19 +95,12 @@ HandleEvent(BeginTurn) 'MomAbyssQueenTick' post {
     }
     MomQueenLastRound = curRound;
 
-    // Unlock/challenge gate: either all 4 wardens are dead or a non-Death wizard holds WONDER_RUNE_OF_RULERSHIP.
-    // Note: SLIC && does not short-circuit, so nest IsPlayerAlive(p) before PlayerHasWonder(p, ...).
-    hasRulership = 0;
+    // Unlock/challenge gate: either all 4 wardens are dead or Abyss Stage reaches 4 (with a non-Death wizard alive).
     nonDeathAlive = 0;
     for (p = 1; p <= 7; p = p + 1) {
         if (IsPlayerAlive(p)) {
             if (MomSphere[p] != 4) {
                 nonDeathAlive = 1;
-                if (MomAbyssStage >= 2) {
-                    if (PlayerHasWonder(p, WonderDB(WONDER_RUNE_OF_RULERSHIP))) {
-                        hasRulership = 1;
-                    }
-                }
             }
         }
     }

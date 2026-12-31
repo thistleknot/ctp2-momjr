@@ -11,6 +11,7 @@
 // ===========================================================================
 
 int_t MomV10SpellCastCount;
+int_t MomV10AiBonusCD[8];
 
 int_f MomV10CastBonusSpell(int_t p, int_t code)
 {
@@ -19,8 +20,17 @@ int_f MomV10CastBonusSpell(int_t p, int_t code)
     int_t ui;
     int_t found;
     int_t q;
+    int_t healed;
+    int_t n;
+    int_t d;
+    int_t curHP;
+    int_t maxHP;
+    int_t healAmt;
+    int_t scanCap;
+    int_t hasCenter;
     city_t capC;
     location_t spawnLoc;
+    location_t nbrLoc;
     unit_t u;
     unit_t tgt;
 
@@ -202,6 +212,123 @@ int_f MomV10CastBonusSpell(int_t p, int_t code)
             }
         }
         player[0] = savedP;
+    } elseif (code == 16) {
+        // Life: Seed of Life (40m, Life sphere only, Arete > 0).
+        // Sacred Geometry of 7 Circles: heals up to 7 wounded friendly living
+        // units on/around capital (or first wounded stack) for +7 HP each,
+        // and grants +1 MomCastSkillSP seed if Arete < 3.
+        if (MomSphere[p] != 1 || MomOracleSilence[p] != 0 || MomMagicCur[p] < 40) {
+            return 0;
+        }
+        MomMagicCur[p] = MomMagicCur[p] - 40;
+        healed = 0;
+        hasCenter = 0;
+        player[0] = p;
+        if (player[0].cities > 0) {
+            GetCityByIndex(p, 0, capC);
+            if (CityIsValid(capC)) {
+                spawnLoc = capC.location;
+                hasCenter = 1;
+            }
+        }
+        if (hasCenter == 1) {
+            n = GetUnitsAtLocation(spawnLoc);
+            for (ui = 0; ui < n && healed < 7; ui = ui + 1) {
+                GetUnitFromCell(spawnLoc, ui, u);
+                if (u.valid) {
+                    if (u.owner == p) {
+                        curHP = GetUnitHP(u);
+                        maxHP = GetUnitMaxHP(u);
+                        if (curHP > 0 && curHP < maxHP) {
+                            healAmt = maxHP - curHP;
+                            if (healAmt > 7) { healAmt = 7; }
+                            HealUnit(u, healAmt);
+                            healed = healed + 1;
+                        }
+                    }
+                }
+            }
+            for (d = 0; d < 8 && healed < 7; d = d + 1) {
+                if (GetNeighbor(spawnLoc, d, nbrLoc)) {
+                    n = GetUnitsAtLocation(nbrLoc);
+                    for (ui = 0; ui < n && healed < 7; ui = ui + 1) {
+                        GetUnitFromCell(nbrLoc, ui, u);
+                        if (u.valid) {
+                            if (u.owner == p) {
+                                curHP = GetUnitHP(u);
+                                maxHP = GetUnitMaxHP(u);
+                                if (curHP > 0 && curHP < maxHP) {
+                                    healAmt = maxHP - curHP;
+                                    if (healAmt > 7) { healAmt = 7; }
+                                    HealUnit(u, healAmt);
+                                    healed = healed + 1;
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        if (healed == 0) {
+            scanCap = player[0].units;
+            if (scanCap > 200) { scanCap = 200; }
+            for (ui = 0; ui < scanCap && hasCenter < 2; ui = ui + 1) {
+                GetUnitByIndex(p, ui, u);
+                if (u.valid) {
+                    if (u.owner == p) {
+                        curHP = GetUnitHP(u);
+                        maxHP = GetUnitMaxHP(u);
+                        if (curHP > 0 && curHP < maxHP) {
+                            spawnLoc = u.location;
+                            hasCenter = 2;
+                        }
+                    }
+                }
+            }
+            if (hasCenter == 2) {
+                n = GetUnitsAtLocation(spawnLoc);
+                for (ui = 0; ui < n && healed < 7; ui = ui + 1) {
+                    GetUnitFromCell(spawnLoc, ui, u);
+                    if (u.valid) {
+                        if (u.owner == p) {
+                            curHP = GetUnitHP(u);
+                            maxHP = GetUnitMaxHP(u);
+                            if (curHP > 0 && curHP < maxHP) {
+                                healAmt = maxHP - curHP;
+                                if (healAmt > 7) { healAmt = 7; }
+                                HealUnit(u, healAmt);
+                                healed = healed + 1;
+                            }
+                        }
+                    }
+                }
+                for (d = 0; d < 8 && healed < 7; d = d + 1) {
+                    if (GetNeighbor(spawnLoc, d, nbrLoc)) {
+                        n = GetUnitsAtLocation(nbrLoc);
+                        for (ui = 0; ui < n && healed < 7; ui = ui + 1) {
+                            GetUnitFromCell(nbrLoc, ui, u);
+                            if (u.valid) {
+                                if (u.owner == p) {
+                                    curHP = GetUnitHP(u);
+                                    maxHP = GetUnitMaxHP(u);
+                                    if (curHP > 0 && curHP < maxHP) {
+                                        healAmt = maxHP - curHP;
+                                        if (healAmt > 7) { healAmt = 7; }
+                                        HealUnit(u, healAmt);
+                                        healed = healed + 1;
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        player[0] = savedP;
+        if (MomArete[p] < 3) {
+            MomCastSkillSP[p] = MomCastSkillSP[p] + 1;
+        }
+        found = 1;
     }
 
     if (found == 1) {
@@ -213,7 +340,51 @@ int_f MomV10CastBonusSpell(int_t p, int_t code)
     return found;
 }
 
+// Lightweight AI BeginTurn bonus-spell caster (call depth 1, safe mana/CD guards).
+HandleEvent(BeginTurn) 'MomV10AiBonusSpellTick' post {
+    int_t p;
+    int_t sp;
+    int_t code;
+
+    p = player[0];
+    if (p < 1 || p > 7) { return CONTINUE; }
+    if (!IsPlayerAlive(p) || IsHumanPlayer(p) == 1) { return CONTINUE; }
+    if (MomV10AiBonusCD[p] > 0) {
+        MomV10AiBonusCD[p] = MomV10AiBonusCD[p] - 1;
+        return CONTINUE;
+    }
+    if (MomMagicCur[p] < 90 || Random(100) >= 18) {
+        return CONTINUE;
+    }
+    sp = MomSphere[p];
+    code = 0;
+    if (sp == 1) {
+        if (MomOracleSilence[p] == 0) {
+            code = 16;
+        }
+    } elseif (sp == 3) {
+        code = 1 + Random(4);
+    } elseif (sp == 4) {
+        code = 5 + Random(7);
+    } elseif (sp == 5) {
+        code = 12 + Random(4);
+    }
+    if (code > 0 && MomV10CastBonusSpell(p, code) == 1) {
+        MomV10AiBonusCD[p] = 8;
+    }
+    return CONTINUE;
+}
+
 // Parity Spell Hubs (<= 5 arms each, CLOSE first, depth 0).
+alertbox 'MomLifeBonusSpells' {
+    Show();
+    VerticalButtons();
+    UniformButtonWidth();
+    Text(ID_MOM_BONUS_LIFE_BODY);
+    Button(ID_BUTTON_CLOSE) { Kill(); }
+    Button(ID_MOM_BS_SEED_LIFE) { Kill(); if (MomV10CastBonusSpell(g.player, 16) == 1) { Message(g.player, 'MomSpellCast'); } else { Message(g.player, 'MomSpellUnavailable'); } }
+}
+
 alertbox 'MomSorceryBonusSpells' {
     Show();
     VerticalButtons();

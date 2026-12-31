@@ -302,19 +302,21 @@ HandleEvent(BeginTurn) 'MomTieredHealingAndXPTick' post {
                 cCount = GetUnitsAtLocation(u.location);
                 for (ci = 0; ci < cCount; ci = ci + 1) {
                     GetUnitFromCell(u.location, ci, su);
-                    if (su.valid && su.owner == p) {
-                        if (su.type == UnitDB(UNIT_PRIEST) || su.type == UnitDB(UNIT_DRUID) || su.type == UnitDB(UNIT_PALADINS) || su.type == UnitDB(UNIT_ARCHANGEL)) {
-                            hasHealer = 1;
-                        }
-                        if (su.type == UnitDB(UNIT_HERO_SERENA_THE_HEALER) || su.type == UnitDB(UNIT_HERO_ELANA_THE_PRIESTESS) || su.type == UnitDB(UNIT_HERO_GREYFAIRER_THE_DRUID)) {
-                            hasHealer = 1;
-                        }
-                        if (su.type == UnitDB(UNIT_HERO_ROLAND_THE_PALADIN)) {
-                            hasHealer = 1;
-                            hasArmsmaster = 1;
-                        }
-                        if (su.type == UnitDB(UNIT_HERO_TORIN_THE_CHOSEN) || su.type == UnitDB(UNIT_HERO_WARRAX_THE_CHAOS_WARRIOR) || su.type == UnitDB(UNIT_HERO_FANG_THE_DRACONIAN) || su.type == UnitDB(UNIT_HERO_MORTU_THE_BLACK_KNIGHT) || su.type == UnitDB(UNIT_HERO_SIR_HAROLD_THE_KNIGHT)) {
-                            hasArmsmaster = 1;
+                    if (su.valid) {
+                        if (su.owner == p) {
+                            if (su.type == UnitDB(UNIT_PRIEST) || su.type == UnitDB(UNIT_DRUID) || su.type == UnitDB(UNIT_PALADINS) || su.type == UnitDB(UNIT_ARCHANGEL)) {
+                                hasHealer = 1;
+                            }
+                            if (su.type == UnitDB(UNIT_HERO_SERENA_THE_HEALER) || su.type == UnitDB(UNIT_HERO_ELANA_THE_PRIESTESS) || su.type == UnitDB(UNIT_HERO_GREYFAIRER_THE_DRUID)) {
+                                hasHealer = 1;
+                            }
+                            if (su.type == UnitDB(UNIT_HERO_ROLAND_THE_PALADIN)) {
+                                hasHealer = 1;
+                                hasArmsmaster = 1;
+                            }
+                            if (su.type == UnitDB(UNIT_HERO_TORIN_THE_CHOSEN) || su.type == UnitDB(UNIT_HERO_WARRAX_THE_CHAOS_WARRIOR) || su.type == UnitDB(UNIT_HERO_FANG_THE_DRACONIAN) || su.type == UnitDB(UNIT_HERO_MORTU_THE_BLACK_KNIGHT) || su.type == UnitDB(UNIT_HERO_SIR_HAROLD_THE_KNIGHT)) {
+                                hasArmsmaster = 1;
+                            }
                         }
                     }
                 }

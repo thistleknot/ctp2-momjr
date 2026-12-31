@@ -1,0 +1,1640 @@
+// ===========================================================================
+// mom_v11_heroes.slc -- v11.0.0 Wave 1 Mythopoetic Hero Foundations.
+//
+// Folds the 4 validated Hellas_Spec.md / Hellas_Balance_Plan.md rules into
+// the core SLIC contract before Wave 2 registers new units/sprites:
+//   1. Arete & Hubris: MomArete[8] (range 0..3, lazy-seeded to 2 via
+//      MomAreteInit[8] so Hubris can lower the floor cleanly to 0).
+//   2. Bloodied Threshold: MomIsBloodied(unit_t u) -> 1 iff
+//      0 < GetUnitHP(u) <= (GetUnitMaxHP(u) + 1) / 2.
+//   3. Boss Ichor Death-Throe: MomBossIchorUsed[8] + StartCombat/RunCombat
+//      scaffold granting 1 free counter-strike on the final HP band
+//      (0 < curHP <= 25% maxHP) for UNIT_VAMPIRE, UNIT_DARK_QUEEN, UNIT_LICH,
+//      and UNIT_DEATH_KNIGHT (UNIT_MEDUSA joins in Wave 2).
+//   4. Frontline Protection Rule: MomFrontlineProtected(unit_t u) helper
+//      contract (melee engages tanks before flat-6 casters unless Flying,
+//      Phasing, or Ranged).
+//
+// Rules: pure ASCII, call depth <= 1 (every user function strictly depth 0),
+// NO KillUnit inside forward loops, NO unit_t[]/city_t[] globals,
+// alertbox <= 5 arms CLOSE first.
+// ===========================================================================
+
+// ---------------------------------------------------------------------------
+// 1. Arete & Hubris (range 0..3, lazy-seeded to 2; floor may drop to 0)
+// ---------------------------------------------------------------------------
+// int_t MomArete[8]; // hoisted to mom_func.slc (shared with mom_abyss_portal.slc)
+int_t MomAreteInit[8];
+
+// Deferred Alcibiades defection payload (flushed in BattleAftermath post so
+// KillUnit never deletes a unit while g_theCurrentBattle holds its ID).
+unit_t MomV11PendingDefectUnit;
+location_t MomV11PendingDefectLoc;
+int_t MomV11PendingDefectOwner;
+int_t MomV11PendingDefectActive;
+
+HandleEvent(BeginTurn) 'MomV11AreteInit' post {
+    int_t ap;
+
+    ap = player[0];
+    if (ap >= 1 && ap <= 7) {
+        if (MomAreteInit[ap] == 0) {
+            MomArete[ap] = 2;
+            MomAreteInit[ap] = 1;
+        }
+    }
+    return CONTINUE;
+}
+
+// Adjusts player p's Arete within [0..3], lazy-seeding to 2 on first touch.
+// Returns the new clamped Arete value (0 for invalid player index).
+int_f MomAreteAdjust(int_t p, int_t delta)
+{
+    int_t val;
+
+    if (p < 1 || p > 7) { return 0; }
+    if (MomAreteInit[p] == 0) {
+        MomArete[p] = 2;
+        MomAreteInit[p] = 1;
+    }
+
+    val = MomArete[p] + delta;
+    if (val < 0) { val = 0; }
+    if (val > 3) { val = 3; }
+    MomArete[p] = val;
+    return val;
+}
+
+// ---------------------------------------------------------------------------
+// 2. Bloodied Threshold (universal predicate, depth 0)
+//    Returns 1 iff u is valid, alive, and GetUnitHP(u) <= ceil(maxHP / 2).
+// ---------------------------------------------------------------------------
+int_f MomIsBloodied(unit_t u)
+{
+    int_t curHP;
+    int_t maxHP;
+
+    if (!u.valid) { return 0; }
+    curHP = GetUnitHP(u);
+    if (curHP <= 0) { return 0; }
+    maxHP = GetUnitMaxHP(u);
+    if (maxHP <= 0) { return 0; }
+    if (curHP <= ((maxHP + 1) / 2)) {
+        return 1;
+    }
+    return 0;
+}
+
+// ---------------------------------------------------------------------------
+// 3. Boss Ichor Death-Throe (1 free counter-strike on final HP band/combat)
+//    Reset ONLY at StartCombat pre (never BattleAftermath).
+//    UNIT_MEDUSA will be added once registered in Units.txt (Wave 2).
+// ---------------------------------------------------------------------------
+int_t MomBossIchorUsed[8];
+int_t MomV11LeonidasUsed[8];
+int_t MomV11ArtemisUsed[8];
+int_t MomV11AlcibUsed[8];
+int_t MomV11MedusaUsed[8];
+int_t MomV11ArchLifeUsed[8];
+int_t MomV11ArchNatUsed[8];
+int_t MomV11ArchSorUsed[8];
+int_t MomV11ArchChaUsed[8];
+int_t MomV11DefectDone[8];
+int_t MomV11CyniscaUsed[8];
+int_t MomV11HeraclesUsed[8];
+int_t MomV11PerseusUsed[8];
+int_t MomV11AchillesUsed[8];
+int_t MomV11AchillesHeelUsed[8];
+int_t MomV11LysanderUsed[8];
+int_t MomV11RetinueUsed[8];
+
+HandleEvent(StartCombat) 'MomV11IchorReset' pre {
+    int_t bi;
+
+    for (bi = 0; bi < 8; bi = bi + 1) {
+        MomBossIchorUsed[bi] = 0;
+        MomV11LeonidasUsed[bi] = 0;
+        MomV11ArtemisUsed[bi] = 0;
+        MomV11AlcibUsed[bi] = 0;
+        MomV11MedusaUsed[bi] = 0;
+        MomV11ArchLifeUsed[bi] = 0;
+        MomV11ArchNatUsed[bi] = 0;
+        MomV11ArchSorUsed[bi] = 0;
+        MomV11ArchChaUsed[bi] = 0;
+        MomV11CyniscaUsed[bi] = 0;
+        MomV11HeraclesUsed[bi] = 0;
+        MomV11PerseusUsed[bi] = 0;
+        MomV11AchillesUsed[bi] = 0;
+        MomV11AchillesHeelUsed[bi] = 0;
+        MomV11LysanderUsed[bi] = 0;
+        MomV11RetinueUsed[bi] = 0;
+    }
+    return CONTINUE;
+}
+
+HandleEvent(RunCombat) 'MomV11BossIchorTick' post {
+    army_t atkArmy;
+    location_t defLoc;
+    unit_t bossU;
+    unit_t oppU;
+    unit_t targetU;
+    int_t aCnt;
+    int_t dCnt;
+    int_t side;
+    int_t myCnt;
+    int_t oppCnt;
+    int_t i;
+    int_t j;
+    int_t bOwner;
+    int_t bType;
+    int_t curHP;
+    int_t maxHP;
+    int_t found;
+    int_t oppHP;
+    int_t oppType;
+    int_t oppOff;
+    int_t oppDef;
+    int_t ichorDmg;
+
+    if (!ArmyIsValid(army[0])) {
+        return CONTINUE;
+    }
+    atkArmy = army[0];
+    defLoc = location[0];
+    aCnt = atkArmy.size;
+    dCnt = GetUnitsAtLocation(defLoc);
+    if (aCnt <= 0 || dCnt <= 0) {
+        return CONTINUE;
+    }
+
+    // Scaffold counter-strike damage (Wave 2/4 tunes against 3x750x5 sim).
+    ichorDmg = 6;
+
+    // side 0 = attacker stack (army[0]), side 1 = defender stack (location[0]).
+    for (side = 0; side < 2; side = side + 1) {
+        if (side == 0) {
+            myCnt = aCnt;
+            oppCnt = dCnt;
+        } else {
+            myCnt = dCnt;
+            oppCnt = aCnt;
+        }
+
+        for (i = 0; i < myCnt; i = i + 1) {
+            if (side == 0) {
+                GetUnitFromArmy(atkArmy, i, bossU);
+            } else {
+                GetUnitFromCell(defLoc, i, bossU);
+            }
+            if (bossU.valid) {
+                bOwner = bossU.owner;
+                if (bOwner >= 0 && bOwner <= 7) {
+                    if (MomBossIchorUsed[bOwner] == 0) {
+                    bType = bossU.type;
+                    if (bType == UnitDB(UNIT_VAMPIRE)
+                        || bType == UnitDB(UNIT_DARK_QUEEN)
+                        || bType == UnitDB(UNIT_LICH)
+                        || bType == UnitDB(UNIT_DEATH_KNIGHT)
+                        || bType == UnitDB(UNIT_MEDUSA)) {
+                        curHP = GetUnitHP(bossU);
+                        maxHP = GetUnitMaxHP(bossU);
+                        // Final HP band: 0 < curHP <= 25% maxHP (preserves dead/lethal-save gate).
+                        if (maxHP > 0 && curHP > 0 && (curHP * 4) <= maxHP) {
+                            found = 0;
+                            for (j = 0; j < oppCnt && found == 0; j = j + 1) {
+                                if (side == 0) {
+                                    GetUnitFromCell(defLoc, j, oppU);
+                                } else {
+                                    GetUnitFromArmy(atkArmy, j, oppU);
+                                }
+                                if (oppU.valid && oppU.owner != bOwner) {
+                                    oppHP = GetUnitHP(oppU);
+                                    oppType = oppU.type;
+                                    if (oppHP > 0
+                                        && oppType != UnitDB(UNIT_RING_MIGHT)
+                                        && oppType != UnitDB(UNIT_LAMP)
+                                        && oppType != UnitDB(UNIT_POTION_TORCH)
+                                        && oppType != UnitDB(UNIT_POTION_GREEK_FIRE)
+                                        && MomIsPotionUnit(oppType) == 0
+                                        && MomIsScrollUnit(oppType) == 0
+                                        && MomIsWandUnit(oppType) == 0) {
+                                        oppOff = GetUnitOffense(oppU);
+                                        oppDef = GetUnitDefense(oppU);
+                                        if (oppOff > 0 || oppDef > 0) {
+                                            targetU = oppU;
+                                            found = 1;
+                                        }
+                                    }
+                                }
+                            }
+                            if (found == 1) {
+                                MomBossIchorUsed[bOwner] = 1;
+                                DamageUnit(targetU, ichorDmg);
+                            }
+                        }
+                    }
+                    }
+                }
+            }
+        }
+    }
+    return CONTINUE;
+}
+
+// ---------------------------------------------------------------------------
+// 4. Frontline Protection Rule (contract helper, calls depth-0 MomCasterTier)
+//    Melee attackers must engage frontline tanks before flat-6 backline
+//    casters (UNIT_APPRENTICE, UNIT_MAGE, legacy UNIT_ARCH_MAGE) or Tier-3
+//    Caster Heroes / Lich (MomCasterTier == 3). Flying, Phasing, or Ranged
+//    attackers bypass this guard; Wave 2 targeting callers check attacker
+//    traits before calling here.
+//    Returns 1 iff u is a living protected caster sharing its tile with at
+//    least one living friendly non-caster combat unit (Attack > 0 and
+//    Defense > 0, excluding Settler/Peasants/Caravan/City and 0/0 vessels).
+// ---------------------------------------------------------------------------
+int_f MomFrontlineProtected(unit_t u)
+{
+    int_t uType;
+    int_t n;
+    int_t i;
+    int_t aType;
+    unit_t ally;
+    location_t uLoc;
+
+    if (!u.valid) { return 0; }
+    if (GetUnitHP(u) <= 0) { return 0; }
+
+    uType = u.type;
+    if (uType != UnitDB(UNIT_APPRENTICE)
+        && uType != UnitDB(UNIT_MAGE)
+        && uType != UnitDB(UNIT_ARCH_MAGE)
+        && MomCasterTier(u) != 3) {
+        return 0;
+    }
+
+    uLoc = u.location;
+    n = GetUnitsAtLocation(uLoc);
+    for (i = 0; i < n; i = i + 1) {
+        GetUnitFromCell(uLoc, i, ally);
+        if (ally.valid && ally.owner == u.owner && GetUnitHP(ally) > 0) {
+            aType = ally.type;
+            if (aType != UnitDB(UNIT_APPRENTICE)
+                && aType != UnitDB(UNIT_MAGE)
+                && aType != UnitDB(UNIT_ARCH_MAGE)
+                && MomCasterTier(ally) != 3
+                && aType != UnitDB(UNIT_SETTLER)
+                && aType != UnitDB(UNIT_PEASANTS)
+                && aType != UnitDB(UNIT_CARAVAN)
+                && aType != UnitDB(UNIT_CITY)
+                && GetUnitOffense(ally) > 0
+                && GetUnitDefense(ally) > 0) {
+                return 1;
+            }
+        }
+    }
+    return 0;
+}
+
+// ---------------------------------------------------------------------------
+// 5. Wave 1 Terrain & Immunity Helpers (strictly depth 0)
+// ---------------------------------------------------------------------------
+int_f MomIsPassTerrain(int_t tType)
+{
+    if (tType == 8 || tType == 9 || tType == 18
+        || tType == 19 || tType == 20 || tType == 21) {
+        return 1;
+    }
+    return 0;
+}
+
+int_f MomIsWildTerrain(int_t tType)
+{
+    if (tType == 0 || tType == 7 || tType == 8 || tType == 9
+        || tType == 18 || tType == 19 || tType == 20 || tType == 21) {
+        return 1;
+    }
+    return 0;
+}
+
+// Wave 3 live hook: Perseus (and same-tile/adjacent friendly defenders)
+// bearing the Mirrored Shield returns 1 to negate Medusa's petrifying gaze.
+int_f MomIsPerseusShielded(unit_t u)
+{
+    int_t uOwner;
+    int_t n;
+    int_t i;
+    int_t d;
+    unit_t ally;
+    location_t uLoc;
+    location_t nbrLoc;
+
+    if (!u.valid) { return 0; }
+    if (GetUnitHP(u) <= 0) { return 0; }
+    if (u.type == UnitDB(UNIT_HERO_PERSEUS)) { return 1; }
+
+    uOwner = u.owner;
+    uLoc = u.location;
+    n = GetUnitsAtLocation(uLoc);
+    for (i = 0; i < n; i = i + 1) {
+        GetUnitFromCell(uLoc, i, ally);
+        if (ally.valid && ally.owner == uOwner && GetUnitHP(ally) > 0
+            && ally.type == UnitDB(UNIT_HERO_PERSEUS)) {
+            return 1;
+        }
+    }
+    for (d = 0; d < 8; d = d + 1) {
+        if (GetNeighbor(uLoc, d, nbrLoc)) {
+            n = GetUnitsAtLocation(nbrLoc);
+            for (i = 0; i < n; i = i + 1) {
+                GetUnitFromCell(nbrLoc, i, ally);
+                if (ally.valid && ally.owner == uOwner && GetUnitHP(ally) > 0
+                    && ally.type == UnitDB(UNIT_HERO_PERSEUS)) {
+                    return 1;
+                }
+            }
+        }
+    }
+    return 0;
+}
+
+// Wave 2 terrain/target helpers (strictly depth 0).
+int_f MomIsRoughChariotTerrain(int_t tType)
+{
+    if (tType == 6 || tType == 8 || tType == 12
+        || tType == 19 || tType == 21) {
+        return 1;
+    }
+    return 0;
+}
+
+int_f MomIsCoastalTile(location_t loc)
+{
+    int_t t;
+    int_t d;
+    int_t nt;
+    location_t nbr;
+
+    t = TerrainType(loc);
+    if (IsWater(loc) || t == 10 || t == 13 || t == 14
+        || t == 22 || t == 23) {
+        return 1;
+    }
+    for (d = 0; d < 8; d = d + 1) {
+        if (GetNeighbor(loc, d, nbr)) {
+            nt = TerrainType(nbr);
+            if (IsWater(nbr) || nt == 10 || nt == 13 || nt == 14
+                || nt == 22 || nt == 23) {
+                return 1;
+            }
+        }
+    }
+    return 0;
+}
+
+int_f MomIsMythicLaborTarget(int_t uType)
+{
+    if (uType == UnitDB(UNIT_CYCLOPS)
+        || uType == UnitDB(UNIT_GARGOYLE)
+        || uType == UnitDB(UNIT_HYDRA)
+        || uType == UnitDB(UNIT_GREAT_WYRM)
+        || uType == UnitDB(UNIT_MINOTAUR_WARRIOR)
+        || uType == UnitDB(UNIT_MINOTAUR_CROSSBOW)
+        || uType == UnitDB(UNIT_BEHEMOTH)
+        || uType == UnitDB(UNIT_MEDUSA)) {
+        return 1;
+    }
+    return 0;
+}
+
+int_f MomIsRangedUnit(int_t uType)
+{
+    if (uType == UnitDB(UNIT_ELVEN_ARCHERS)
+        || uType == UnitDB(UNIT_DWARF_CROSSBOW)
+        || uType == UnitDB(UNIT_DARK_DWARF_CROSSBOW)
+        || uType == UnitDB(UNIT_CENTAUR_BOWMAN)
+        || uType == UnitDB(UNIT_MINOTAUR_CROSSBOW)
+        || uType == UnitDB(UNIT_CATAPULT)
+        || uType == UnitDB(UNIT_STEAM_CANNON)
+        || uType == UnitDB(UNIT_FLOATING_ISLAND)
+        || uType == UnitDB(UNIT_HERO_AERIE_THE_ILLUSIONIST)
+        || uType == UnitDB(UNIT_HERO_ALORRA_THE_ELVEN_ARCHER)
+        || uType == UnitDB(UNIT_HERO_AUREUS_THE_GOLDEN_ONE)
+        || uType == UnitDB(UNIT_HERO_B_SHAN_THE_DERVISH)
+        || uType == UnitDB(UNIT_HERO_ELANA_THE_PRIESTESS)
+        || uType == UnitDB(UNIT_HERO_FANG_THE_DRACONIAN)
+        || uType == UnitDB(UNIT_HERO_GREYFAIRER_THE_DRUID)
+        || uType == UnitDB(UNIT_HERO_JAER_THE_WIND_MAGE)
+        || uType == UnitDB(UNIT_HERO_MALLEUS_THE_MAGICIAN)
+        || uType == UnitDB(UNIT_HERO_MARCUS_THE_RANGER)
+        || uType == UnitDB(UNIT_HERO_MORGANA_THE_WITCH)
+        || uType == UnitDB(UNIT_HERO_MYSTIC_X_THE_UNKNOWN)
+        || uType == UnitDB(UNIT_HERO_RAKIR_THE_BEASTMASTER)
+        || uType == UnitDB(UNIT_HERO_RAVASHACK_THE_NECROMANCER)
+        || uType == UnitDB(UNIT_HERO_REYWIND_THE_WARRIOR_MAGE)
+        || uType == UnitDB(UNIT_HERO_SERENA_THE_HEALER)
+        || uType == UnitDB(UNIT_HERO_SHURI_THE_HUNTRESS)
+        || uType == UnitDB(UNIT_HERO_VALANA_THE_BARD)
+        || uType == UnitDB(UNIT_HERO_WARRAX_THE_CHAOS_WARRIOR)
+        || uType == UnitDB(UNIT_HERO_YRAMRAG_THE_WARLOCK)
+        || uType == UnitDB(UNIT_HERO_ZALDRON_THE_SAGE)
+        || uType == UnitDB(UNIT_MUSE)
+        || uType == UnitDB(UNIT_CYCLOPS)
+        || uType == UnitDB(UNIT_HERO_ARTEMIS)
+        || uType == UnitDB(UNIT_HERO_PERICLES)
+        || uType == UnitDB(UNIT_HERO_ALCIBIADES)
+        || uType == UnitDB(UNIT_HERO_NITOCRIS)
+        || uType == UnitDB(UNIT_HERO_PERSEUS)
+        || uType == UnitDB(UNIT_HERO_LYSANDER)
+        || uType == UnitDB(UNIT_MEDUSA)) {
+        return 1;
+    }
+    return 0;
+}
+
+// ---------------------------------------------------------------------------
+// 6. Wave 1 Signature Combat Verbs (T2B.2)
+//    - Leonidas (Life): pass / defensive / outnumbered HP shield; doubles when
+//      Bloodied (curHP <= ceil(maxHP / 2)).
+//    - Artemis (Nature): bonus lunar hunt damage vs UNIT_WEREWOLF and beasts.
+//    - Alcibiades (Chaos): shaped advantage roll (max of 2d4) + 1x lifetime
+//      defection to Barbarians (p0) at <= 25% HP with MomV11DefectGuard = 1.
+//    - Medusa (Boss): petrifying gaze vs non-Perseus-shielded attackers.
+//    Zero KillUnit inside forward loops (defection deferred past both loops).
+// ---------------------------------------------------------------------------
+HandleEvent(RunCombat) 'MomV11Wave1Combat' post {
+    army_t atkArmy;
+    location_t defLoc;
+    location_t defectLoc;
+    unit_t actorU;
+    unit_t oppU;
+    unit_t targetU;
+    unit_t defectU;
+    int_t aCnt;
+    int_t dCnt;
+    int_t side;
+    int_t myCnt;
+    int_t oppCnt;
+    int_t i;
+    int_t j;
+    int_t aOwner;
+    int_t aType;
+    int_t curHP;
+    int_t maxHP;
+    int_t defTerr;
+    int_t leoAmt;
+    int_t healAmt;
+    int_t found;
+    int_t bestDmg;
+    int_t candDmg;
+    int_t oppType;
+    int_t r1;
+    int_t r2;
+    int_t advDmg;
+    int_t gazeDmg;
+    int_t doDefect;
+    int_t defectOwner;
+
+    if (!ArmyIsValid(army[0])) {
+        return CONTINUE;
+    }
+    atkArmy = army[0];
+    defLoc = location[0];
+    aCnt = atkArmy.size;
+    dCnt = GetUnitsAtLocation(defLoc);
+    if (aCnt <= 0 || dCnt <= 0) {
+        return CONTINUE;
+    }
+
+    defTerr = TerrainType(defLoc);
+    doDefect = 0;
+    defectOwner = 0;
+
+    for (side = 0; side < 2; side = side + 1) {
+        if (side == 0) {
+            myCnt = aCnt;
+            oppCnt = dCnt;
+        } else {
+            myCnt = dCnt;
+            oppCnt = aCnt;
+        }
+
+        for (i = 0; i < myCnt; i = i + 1) {
+            if (side == 0) {
+                GetUnitFromArmy(atkArmy, i, actorU);
+            } else {
+                GetUnitFromCell(defLoc, i, actorU);
+            }
+            if (actorU.valid) {
+                aOwner = actorU.owner;
+                aType = actorU.type;
+                curHP = GetUnitHP(actorU);
+                maxHP = GetUnitMaxHP(actorU);
+                if (aOwner >= 0 && aOwner <= 7 && curHP > 0 && maxHP > 0) {
+                    // Leonidas: Thermopylae pass/defense/outnumbered shield.
+                    if (aType == UnitDB(UNIT_HERO_LEONIDAS) && MomV11LeonidasUsed[aOwner] == 0) {
+                        if (side == 1 || myCnt < oppCnt || MomIsPassTerrain(defTerr) == 1) {
+                            leoAmt = 4;
+                            if (MomIsBloodied(actorU) == 1) {
+                                leoAmt = 8;
+                            }
+                            healAmt = maxHP - curHP;
+                            if (healAmt > leoAmt) { healAmt = leoAmt; }
+                            if (healAmt > 0) {
+                                HealUnit(actorU, healAmt);
+                            }
+                            MomV11LeonidasUsed[aOwner] = 1;
+                        }
+                    }
+
+                    // Artemis: Lunar Hunt anti-lycanthrope / beast strike.
+                    if (aType == UnitDB(UNIT_HERO_ARTEMIS) && MomV11ArtemisUsed[aOwner] == 0) {
+                        found = 0;
+                        bestDmg = 0;
+                        for (j = 0; j < oppCnt; j = j + 1) {
+                            if (side == 0) {
+                                GetUnitFromCell(defLoc, j, oppU);
+                            } else {
+                                GetUnitFromArmy(atkArmy, j, oppU);
+                            }
+                            if (oppU.valid && oppU.owner != aOwner && GetUnitHP(oppU) > 0) {
+                                oppType = oppU.type;
+                                candDmg = 0;
+                                if (oppType == UnitDB(UNIT_WEREWOLF)) {
+                                    candDmg = 10;
+                                } elseif (oppType == UnitDB(UNIT_WARBEARS)
+                                    || oppType == UnitDB(UNIT_HELL_HOUNDS)
+                                    || oppType == UnitDB(UNIT_GRIFFIN)
+                                    || oppType == UnitDB(UNIT_HYDRA)
+                                    || oppType == UnitDB(UNIT_MINOTAUR_WARRIOR)
+                                    || oppType == UnitDB(UNIT_MINOTAUR_CROSSBOW)) {
+                                    candDmg = 6;
+                                }
+                                if (candDmg > bestDmg) {
+                                    bestDmg = candDmg;
+                                    targetU = oppU;
+                                    found = 1;
+                                }
+                            }
+                        }
+                        if (found == 1) {
+                            DamageUnit(targetU, bestDmg);
+                            MomV11ArtemisUsed[aOwner] = 1;
+                        }
+                    }
+
+                    // Alcibiades: shaped advantage roll (max of 2d4) + 1x p0 defection.
+                    if (aType == UnitDB(UNIT_HERO_ALCIBIADES)) {
+                        if (MomV11AlcibUsed[aOwner] == 0) {
+                            found = 0;
+                            for (j = 0; j < oppCnt && found == 0; j = j + 1) {
+                                if (side == 0) {
+                                    GetUnitFromCell(defLoc, j, oppU);
+                                } else {
+                                    GetUnitFromArmy(atkArmy, j, oppU);
+                                }
+                                if (oppU.valid && oppU.owner != aOwner && GetUnitHP(oppU) > 0) {
+                                    oppType = oppU.type;
+                                    if (oppType != UnitDB(UNIT_RING_MIGHT)
+                                        && oppType != UnitDB(UNIT_LAMP)
+                                        && oppType != UnitDB(UNIT_POTION_TORCH)
+                                        && oppType != UnitDB(UNIT_POTION_GREEK_FIRE)
+                                        && MomIsPotionUnit(oppType) == 0
+                                        && MomIsScrollUnit(oppType) == 0
+                                        && MomIsWandUnit(oppType) == 0
+                                        && (GetUnitOffense(oppU) > 0 || GetUnitDefense(oppU) > 0)) {
+                                        targetU = oppU;
+                                        found = 1;
+                                    }
+                                }
+                            }
+                            if (found == 1) {
+                                r1 = Random(4) + 1;
+                                r2 = Random(4) + 1;
+                                advDmg = r1;
+                                if (r2 > advDmg) { advDmg = r2; }
+                                DamageUnit(targetU, advDmg);
+                                MomV11AlcibUsed[aOwner] = 1;
+                            }
+                        }
+                        if (doDefect == 0 && aOwner >= 1 && aOwner <= 7
+                            && MomV11DefectDone[aOwner] == 0
+                            && (curHP * 4) <= maxHP) {
+                            MomV11DefectDone[aOwner] = 1;
+                            MomAreteAdjust(aOwner, -1);
+                            defectU = actorU;
+                            defectLoc = actorU.location;
+                            defectOwner = aOwner;
+                            doDefect = 1;
+                        }
+                    }
+
+                    // Medusa: Petrifying Gaze vs non-warded attackers (Wave 3 Perseus immune).
+                    if (aType == UnitDB(UNIT_MEDUSA) && MomV11MedusaUsed[aOwner] == 0) {
+                        found = 0;
+                        for (j = 0; j < oppCnt && found == 0; j = j + 1) {
+                            if (side == 0) {
+                                GetUnitFromCell(defLoc, j, oppU);
+                            } else {
+                                GetUnitFromArmy(atkArmy, j, oppU);
+                            }
+                            if (oppU.valid && oppU.owner != aOwner && GetUnitHP(oppU) > 0) {
+                                oppType = oppU.type;
+                                if (oppType != UnitDB(UNIT_RING_MIGHT)
+                                    && oppType != UnitDB(UNIT_LAMP)
+                                    && oppType != UnitDB(UNIT_POTION_TORCH)
+                                    && oppType != UnitDB(UNIT_POTION_GREEK_FIRE)
+                                    && MomIsPotionUnit(oppType) == 0
+                                    && MomIsScrollUnit(oppType) == 0
+                                    && MomIsWandUnit(oppType) == 0
+                                    && (GetUnitOffense(oppU) > 0 || GetUnitDefense(oppU) > 0)
+                                    && MomIsPerseusShielded(oppU) == 0) {
+                                    targetU = oppU;
+                                    found = 1;
+                                }
+                            }
+                        }
+                        if (found == 1) {
+                            gazeDmg = 8;
+                            if (MomIsBloodied(targetU) == 1) {
+                                gazeDmg = 12;
+                            }
+                            DamageUnit(targetU, gazeDmg);
+                            MomV11MedusaUsed[aOwner] = 1;
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    // Defer 1x defection out of RunCombat post to BattleAftermath post so
+    // KillUnit never deletes Alcibiades while g_theCurrentBattle holds his ID.
+    if (doDefect == 1 && defectU.valid) {
+        MomV11PendingDefectUnit = defectU;
+        MomV11PendingDefectLoc = defectLoc;
+        MomV11PendingDefectOwner = defectOwner;
+        MomV11PendingDefectActive = 1;
+    }
+    return CONTINUE;
+}
+
+HandleEvent(BattleAftermath) 'MomV11DefectFlush' post {
+    if (MomV11PendingDefectActive == 1) {
+        MomV11PendingDefectActive = 0;
+        if (MomV11PendingDefectUnit.valid) {
+            MomV11DefectGuard = 1;
+            if (MomV11PendingDefectOwner >= 1 && MomV11PendingDefectOwner <= 7) {
+                if (MomV10PrevHeroAlive[MomV11PendingDefectOwner] > 0) {
+                    MomV10PrevHeroAlive[MomV11PendingDefectOwner] = MomV10PrevHeroAlive[MomV11PendingDefectOwner] - 1;
+                }
+            }
+            KillUnit(MomV11PendingDefectUnit);
+            MomV11DefectGuard = 0;
+            CreateUnitFull(0, UnitDB(UNIT_HERO_ALCIBIADES), MomV11PendingDefectLoc, 100);
+        }
+    }
+    return CONTINUE;
+}
+
+// ---------------------------------------------------------------------------
+// 7. Wave 1 BeginTurn Verbs (T2B.2)
+//    - Artemis (Nature): Long Eclipse steadiness (+3 HP cap when night active).
+//    - Pericles (Sorcery): capital unrest/defense anchor near Wizard's Fortress.
+//    - Nitocris (Death): sacrifices 1 pop from nearby friendly city (pop >= 2)
+//      to inflict deterministic vengeance damage on an adjacent enemy stack.
+// ---------------------------------------------------------------------------
+HandleEvent(BeginTurn) 'MomV11Wave1Turn' post {
+    int_t p;
+    int_t n;
+    int_t i;
+    int_t j;
+    int_t ci;
+    int_t cCnt;
+    int_t dir;
+    int_t uType;
+    int_t curHP;
+    int_t maxHP;
+    int_t healAmt;
+    int_t periDone;
+    int_t nitoDone;
+    int_t hasCity;
+    int_t hasEnemy;
+    int_t cellCnt;
+    int_t hitCnt;
+    int_t eType;
+    city_t capCity;
+    city_t nc;
+    city_t bestCity;
+    unit_t u;
+    unit_t defU;
+    unit_t eU;
+    location_t nitoLoc;
+    location_t nbrLoc;
+    location_t bestLoc;
+
+    p = player[0];
+    if (p < 1 || p > 7) { return CONTINUE; }
+
+    n = player[0].units;
+    cCnt = player[0].cities;
+    periDone = 0;
+    nitoDone = 0;
+
+    for (i = 0; i < n; i = i + 1) {
+        GetUnitByIndex(p, i, u);
+        if (u.valid && u.owner == p && GetUnitHP(u) > 0) {
+            uType = u.type;
+
+            // Artemis: dampens Long Eclipse dread on her tile.
+            if (uType == UnitDB(UNIT_HERO_ARTEMIS) && MomAbyssNightActive == 1) {
+                curHP = GetUnitHP(u);
+                maxHP = GetUnitMaxHP(u);
+                healAmt = maxHP - curHP;
+                if (healAmt > 3) { healAmt = 3; }
+                if (healAmt > 0) {
+                    HealUnit(u, healAmt);
+                }
+            }
+
+            // Pericles: Polis Anchor while stationed at/adjacent to capital with Wizard's Fortress.
+            if (uType == UnitDB(UNIT_HERO_PERICLES) && periDone == 0 && cCnt > 0) {
+                GetCityByIndex(p, 0, capCity);
+                if (CityIsValid(capCity)
+                    && Distance(u.location, capCity.location) <= 1
+                    && CityHasBuilding(capCity, "IMPROVE_WIZARDS_FORTRESS")) {
+                    Event:AddHappyTimer(capCity, 1, 3, 14);
+                    cellCnt = GetUnitsAtLocation(capCity.location);
+                    for (j = 0; j < cellCnt; j = j + 1) {
+                        GetUnitFromCell(capCity.location, j, defU);
+                        if (defU.valid && defU.owner == p && GetUnitHP(defU) > 0) {
+                            curHP = GetUnitHP(defU);
+                            maxHP = GetUnitMaxHP(defU);
+                            healAmt = maxHP - curHP;
+                            if (healAmt > 2) { healAmt = 2; }
+                            if (healAmt > 0) {
+                                HealUnit(defU, healAmt);
+                            }
+                        }
+                    }
+                    periDone = 1;
+                }
+            }
+
+            // Nitocris: Drowned Hall (1 friendly city pop >= 2 -> adjacent enemy vengeance).
+            if (uType == UnitDB(UNIT_HERO_NITOCRIS) && nitoDone == 0 && cCnt > 0) {
+                nitoLoc = u.location;
+                hasCity = 0;
+                for (ci = 0; ci < cCnt && hasCity == 0; ci = ci + 1) {
+                    GetCityByIndex(p, ci, nc);
+                    if (CityIsValid(nc)
+                        && nc.population >= 2
+                        && Distance(nc.location, nitoLoc) <= 2) {
+                        bestCity = nc;
+                        hasCity = 1;
+                    }
+                }
+                if (hasCity == 1) {
+                    hasEnemy = 0;
+                    for (dir = 0; dir < 8 && hasEnemy == 0; dir = dir + 1) {
+                        if (GetNeighbor(nitoLoc, dir, nbrLoc)) {
+                            cellCnt = GetUnitsAtLocation(nbrLoc);
+                            for (j = 0; j < cellCnt && hasEnemy == 0; j = j + 1) {
+                                GetUnitFromCell(nbrLoc, j, eU);
+                                if (eU.valid && eU.owner != p
+                                    && (eU.owner == 0 || AtWarWith(p, eU.owner))
+                                    && GetUnitHP(eU) > 0) {
+                                    eType = eU.type;
+                                    if (eType != UnitDB(UNIT_RING_MIGHT)
+                                        && eType != UnitDB(UNIT_LAMP)
+                                        && eType != UnitDB(UNIT_POTION_TORCH)
+                                        && eType != UnitDB(UNIT_POTION_GREEK_FIRE)
+                                        && MomIsPotionUnit(eType) == 0
+                                        && MomIsScrollUnit(eType) == 0
+                                        && MomIsWandUnit(eType) == 0
+                                        && (GetUnitOffense(eU) > 0 || GetUnitDefense(eU) > 0)) {
+                                        bestLoc = nbrLoc;
+                                        hasEnemy = 1;
+                                    }
+                                }
+                            }
+                        }
+                    }
+                    if (hasEnemy == 1) {
+                        AddPops(bestCity, -1);
+                        cellCnt = GetUnitsAtLocation(bestLoc);
+                        hitCnt = 0;
+                        for (j = 0; j < cellCnt && hitCnt < 2; j = j + 1) {
+                            GetUnitFromCell(bestLoc, j, eU);
+                            if (eU.valid && eU.owner != p
+                                && (eU.owner == 0 || AtWarWith(p, eU.owner))
+                                && GetUnitHP(eU) > 0) {
+                                eType = eU.type;
+                                if (eType != UnitDB(UNIT_RING_MIGHT)
+                                    && eType != UnitDB(UNIT_LAMP)
+                                    && eType != UnitDB(UNIT_POTION_TORCH)
+                                    && eType != UnitDB(UNIT_POTION_GREEK_FIRE)
+                                    && MomIsPotionUnit(eType) == 0
+                                    && MomIsScrollUnit(eType) == 0
+                                    && MomIsWandUnit(eType) == 0
+                                    && (GetUnitOffense(eU) > 0 || GetUnitDefense(eU) > 0)) {
+                                    DamageUnit(eU, 10);
+                                    hitCnt = hitCnt + 1;
+                                }
+                            }
+                        }
+                        nitoDone = 1;
+                    }
+                }
+            }
+        }
+    }
+    return CONTINUE;
+}
+
+// ---------------------------------------------------------------------------
+// 8. 5-Sphere Signature Arch-Mage Auto-Trigger Verbs (T2B.3)
+//    Maps onto existing mom_heroes.slc arch==3 casters (+ Serena for Life):
+//      - Life (ELANA / SERENA): White Mage auto-ward on Bloodied ally (6 mana).
+//      - Nature (GREYFAIRER): Elven Arch-Mage wild-terrain mend (5 mana).
+//      - Sorcery (ZALDRON): Archimedes siege/armor volley (8 mana).
+//      - Chaos (YRAMRAG): Mad-Lab Maverick overcharge burst (7 mana, recoil).
+//      - Death (RAVASHACK): Necromancer post-battle UNIT_SKELETONS raise
+//        (10 mana, 35% chance in MomV11NecroRaise).
+// ---------------------------------------------------------------------------
+HandleEvent(RunCombat) 'MomV11ArchMageCombat' post {
+    army_t atkArmy;
+    location_t defLoc;
+    city_t cityChk;
+    unit_t casterU;
+    unit_t scanU;
+    unit_t targetU;
+    int_t aCnt;
+    int_t dCnt;
+    int_t side;
+    int_t myCnt;
+    int_t oppCnt;
+    int_t i;
+    int_t j;
+    int_t cOwner;
+    int_t cType;
+    int_t curHP;
+    int_t sHP;
+    int_t sMax;
+    int_t sType;
+    int_t found;
+    int_t healAmt;
+    int_t volleyDmg;
+    int_t defTerr;
+    int_t isCity;
+
+    if (!ArmyIsValid(army[0])) {
+        return CONTINUE;
+    }
+    atkArmy = army[0];
+    defLoc = location[0];
+    aCnt = atkArmy.size;
+    dCnt = GetUnitsAtLocation(defLoc);
+    if (aCnt <= 0 || dCnt <= 0) {
+        return CONTINUE;
+    }
+
+    defTerr = TerrainType(defLoc);
+    isCity = 0;
+    if (GetCityByLocation(defLoc, cityChk) && CityIsValid(cityChk)) {
+        isCity = 1;
+    }
+
+    for (side = 0; side < 2; side = side + 1) {
+        if (side == 0) {
+            myCnt = aCnt;
+            oppCnt = dCnt;
+        } else {
+            myCnt = dCnt;
+            oppCnt = aCnt;
+        }
+
+        for (i = 0; i < myCnt; i = i + 1) {
+            if (side == 0) {
+                GetUnitFromArmy(atkArmy, i, casterU);
+            } else {
+                GetUnitFromCell(defLoc, i, casterU);
+            }
+            if (casterU.valid) {
+                cOwner = casterU.owner;
+                cType = casterU.type;
+                curHP = GetUnitHP(casterU);
+                if (cOwner >= 1 && cOwner <= 7 && curHP > 0) {
+                    // Life White Mage: ELANA or SERENA heals Bloodied ally (6 mana).
+                    if ((cType == UnitDB(UNIT_HERO_ELANA_THE_PRIESTESS)
+                        || cType == UnitDB(UNIT_HERO_SERENA_THE_HEALER))
+                        && MomV11ArchLifeUsed[cOwner] == 0
+                        && MomMagicCur[cOwner] >= 6) {
+                        found = 0;
+                        for (j = 0; j < myCnt && found == 0; j = j + 1) {
+                            if (side == 0) {
+                                GetUnitFromArmy(atkArmy, j, scanU);
+                            } else {
+                                GetUnitFromCell(defLoc, j, scanU);
+                            }
+                            if (scanU.valid && scanU.owner == cOwner
+                                && MomIsBloodied(scanU) == 1) {
+                                targetU = scanU;
+                                found = 1;
+                            }
+                        }
+                        if (found == 1) {
+                            sHP = GetUnitHP(targetU);
+                            sMax = GetUnitMaxHP(targetU);
+                            healAmt = sMax - sHP;
+                            if (healAmt > 8) { healAmt = 8; }
+                            if (healAmt > 0) {
+                                MomMagicCur[cOwner] = MomMagicCur[cOwner] - 6;
+                                if (MomMagicCur[cOwner] < 0) { MomMagicCur[cOwner] = 0; }
+                                HealUnit(targetU, healAmt);
+                                MomV11ArchLifeUsed[cOwner] = 1;
+                            }
+                        }
+                    }
+
+                    // Nature Elven Arch-Mage: GREYFAIRER bolsters ally in wild terrain (5 mana).
+                    if (cType == UnitDB(UNIT_HERO_GREYFAIRER_THE_DRUID)
+                        && MomIsWildTerrain(defTerr) == 1
+                        && MomV11ArchNatUsed[cOwner] == 0
+                        && MomMagicCur[cOwner] >= 5) {
+                        found = 0;
+                        for (j = 0; j < myCnt && found == 0; j = j + 1) {
+                            if (side == 0) {
+                                GetUnitFromArmy(atkArmy, j, scanU);
+                            } else {
+                                GetUnitFromCell(defLoc, j, scanU);
+                            }
+                            if (scanU.valid && scanU.owner == cOwner) {
+                                sHP = GetUnitHP(scanU);
+                                sMax = GetUnitMaxHP(scanU);
+                                if (sHP > 0 && sHP < sMax) {
+                                    targetU = scanU;
+                                    found = 1;
+                                }
+                            }
+                        }
+                        if (found == 1) {
+                            sHP = GetUnitHP(targetU);
+                            sMax = GetUnitMaxHP(targetU);
+                            healAmt = sMax - sHP;
+                            if (healAmt > 6) { healAmt = 6; }
+                            if (healAmt > 0) {
+                                MomMagicCur[cOwner] = MomMagicCur[cOwner] - 5;
+                                if (MomMagicCur[cOwner] < 0) { MomMagicCur[cOwner] = 0; }
+                                HealUnit(targetU, healAmt);
+                                MomV11ArchNatUsed[cOwner] = 1;
+                            }
+                        }
+                    }
+
+                    // Sorcery Archimedes: ZALDRON siege/armor volley (8 mana).
+                    if (cType == UnitDB(UNIT_HERO_ZALDRON_THE_SAGE)
+                        && MomV11ArchSorUsed[cOwner] == 0
+                        && MomMagicCur[cOwner] >= 8) {
+                        found = 0;
+                        for (j = 0; j < oppCnt && found == 0; j = j + 1) {
+                            if (side == 0) {
+                                GetUnitFromCell(defLoc, j, scanU);
+                            } else {
+                                GetUnitFromArmy(atkArmy, j, scanU);
+                            }
+                            if (scanU.valid && scanU.owner != cOwner && GetUnitHP(scanU) > 0) {
+                                sType = scanU.type;
+                                if (sType != UnitDB(UNIT_RING_MIGHT)
+                                    && sType != UnitDB(UNIT_LAMP)
+                                    && sType != UnitDB(UNIT_POTION_TORCH)
+                                    && sType != UnitDB(UNIT_POTION_GREEK_FIRE)
+                                    && MomIsPotionUnit(sType) == 0
+                                    && MomIsScrollUnit(sType) == 0
+                                    && MomIsWandUnit(sType) == 0
+                                    && (GetUnitOffense(scanU) > 0 || GetUnitDefense(scanU) > 0)) {
+                                    targetU = scanU;
+                                    found = 1;
+                                }
+                            }
+                        }
+                        if (found == 1) {
+                            volleyDmg = 6;
+                            if (isCity == 1) { volleyDmg = 10; }
+                            MomMagicCur[cOwner] = MomMagicCur[cOwner] - 8;
+                            if (MomMagicCur[cOwner] < 0) { MomMagicCur[cOwner] = 0; }
+                            DamageUnit(targetU, volleyDmg);
+                            MomV11ArchSorUsed[cOwner] = 1;
+                        }
+                    }
+
+                    // Chaos Mad-Lab Maverick: YRAMRAG overcharge burst (7 mana, recoil).
+                    if (cType == UnitDB(UNIT_HERO_YRAMRAG_THE_WARLOCK)
+                        && MomV11ArchChaUsed[cOwner] == 0
+                        && MomMagicCur[cOwner] >= 7) {
+                        found = 0;
+                        for (j = 0; j < oppCnt && found == 0; j = j + 1) {
+                            if (side == 0) {
+                                GetUnitFromCell(defLoc, j, scanU);
+                            } else {
+                                GetUnitFromArmy(atkArmy, j, scanU);
+                            }
+                            if (scanU.valid && scanU.owner != cOwner && GetUnitHP(scanU) > 0) {
+                                sType = scanU.type;
+                                if (sType != UnitDB(UNIT_RING_MIGHT)
+                                    && sType != UnitDB(UNIT_LAMP)
+                                    && sType != UnitDB(UNIT_POTION_TORCH)
+                                    && sType != UnitDB(UNIT_POTION_GREEK_FIRE)
+                                    && MomIsPotionUnit(sType) == 0
+                                    && MomIsScrollUnit(sType) == 0
+                                    && MomIsWandUnit(sType) == 0
+                                    && (GetUnitOffense(scanU) > 0 || GetUnitDefense(scanU) > 0)) {
+                                    targetU = scanU;
+                                    found = 1;
+                                }
+                            }
+                        }
+                        if (found == 1) {
+                            MomMagicCur[cOwner] = MomMagicCur[cOwner] - 7;
+                            if (MomMagicCur[cOwner] < 0) { MomMagicCur[cOwner] = 0; }
+                            DamageUnit(targetU, 12);
+                            if (GetUnitHP(casterU) > 3) {
+                                DamageUnit(casterU, 2);
+                            }
+                            if (Random(4) == 0) {
+                                MomAreteAdjust(cOwner, -1);
+                            }
+                            MomV11ArchChaUsed[cOwner] = 1;
+                        }
+                    }
+                }
+            }
+        }
+    }
+    return CONTINUE;
+}
+
+// Death Necromancer: RAVASHACK post-battle raise of UNIT_SKELETONS (10 mana, 35%).
+HandleEvent(BattleAftermath) 'MomV11NecroRaise' post {
+    location_t defLoc;
+    unit_t u;
+    int_t aCnt;
+    int_t dCnt;
+    int_t i;
+    int_t necroOwner;
+    int_t defHasEnemy;
+
+    defLoc = location[0];
+    if (IsWater(defLoc)) { return CONTINUE; }
+
+    necroOwner = -1;
+    if (ArmyIsValid(army[0])) {
+        aCnt = army[0].size;
+        for (i = 0; i < aCnt && necroOwner < 0; i = i + 1) {
+            GetUnitFromArmy(army[0], i, u);
+            if (u.valid && u.owner >= 1 && u.owner <= 7
+                && GetUnitHP(u) > 0
+                && u.type == UnitDB(UNIT_HERO_RAVASHACK_THE_NECROMANCER)) {
+                necroOwner = u.owner;
+            }
+        }
+    }
+    dCnt = GetUnitsAtLocation(defLoc);
+    for (i = 0; i < dCnt && necroOwner < 0; i = i + 1) {
+        GetUnitFromCell(defLoc, i, u);
+        if (u.valid && u.owner >= 1 && u.owner <= 7
+            && GetUnitHP(u) > 0
+            && u.type == UnitDB(UNIT_HERO_RAVASHACK_THE_NECROMANCER)) {
+            necroOwner = u.owner;
+        }
+    }
+
+    defHasEnemy = 0;
+    if (necroOwner >= 1 && necroOwner <= 7) {
+        for (i = 0; i < dCnt && defHasEnemy == 0; i = i + 1) {
+            GetUnitFromCell(defLoc, i, u);
+            if (u.valid && GetUnitHP(u) > 0 && u.owner != necroOwner) {
+                defHasEnemy = 1;
+            }
+        }
+    }
+
+    if (necroOwner >= 1 && necroOwner <= 7) {
+        if (defHasEnemy == 0
+            && dCnt < 12
+            && MomMagicCur[necroOwner] >= 10
+            && Random(100) < 35) {
+            MomMagicCur[necroOwner] = MomMagicCur[necroOwner] - 10;
+            if (MomMagicCur[necroOwner] < 0) { MomMagicCur[necroOwner] = 0; }
+            CreateUnitFull(necroOwner, UnitDB(UNIT_SKELETONS), defLoc, 100);
+        }
+    }
+    return CONTINUE;
+}
+
+// ---------------------------------------------------------------------------
+// 9. Wave 2 Signature Combat Verbs (T3B.2)
+//    - Cynisca (Life): Olympic Ward (+4 temp Defense via MomPotBuff* to up to
+//      2 friendly non-hero combat stackmates on non-rough terrain; NO healing).
+//    - Heracles (Nature): Twelve Labors bonus vs Cyclops/Gargoyle/Hydra/
+//      Great Wyrm/Minotaur/Behemoth/Medusa.
+//    - Perseus (Sorcery): fixed anti-gaze bonus damage vs UNIT_MEDUSA
+//      (gaze immunity active via MomIsPerseusShielded above).
+//    - Achilles (Chaos): high shock damage (Pelion Wrath) + deterministic
+//      ranged-unit heel bypass (no lethal save enforced in MomItemLethalSave).
+//    - Lysander (Death): coastal ambush bonus on water-adjacent/beach/shallow.
+//    Strictly call depth <= 1, zero KillUnit inside forward loops,
+//    no unit_t[]/city_t[] globals, no alertboxes.
+// ---------------------------------------------------------------------------
+HandleEvent(RunCombat) 'MomV11Wave2Combat' post {
+    army_t atkArmy;
+    location_t defLoc;
+    unit_t actorU;
+    unit_t scanU;
+    unit_t targetU;
+    int_t aCnt;
+    int_t dCnt;
+    int_t side;
+    int_t myCnt;
+    int_t oppCnt;
+    int_t i;
+    int_t j;
+    int_t k;
+    int_t aOwner;
+    int_t aType;
+    int_t curHP;
+    int_t sType;
+    int_t defTerr;
+    int_t isCoast;
+    int_t warded;
+    int_t alreadyWarded;
+    int_t pbSlot;
+    int_t found;
+    int_t hasRanged;
+    int_t laborDmg;
+    int_t shockDmg;
+
+    if (!ArmyIsValid(army[0])) {
+        return CONTINUE;
+    }
+    atkArmy = army[0];
+    defLoc = location[0];
+    aCnt = atkArmy.size;
+    dCnt = GetUnitsAtLocation(defLoc);
+    if (aCnt <= 0 || dCnt <= 0) {
+        return CONTINUE;
+    }
+
+    defTerr = TerrainType(defLoc);
+    isCoast = MomIsCoastalTile(defLoc);
+
+    for (side = 0; side < 2; side = side + 1) {
+        if (side == 0) {
+            myCnt = aCnt;
+            oppCnt = dCnt;
+        } else {
+            myCnt = dCnt;
+            oppCnt = aCnt;
+        }
+
+        for (i = 0; i < myCnt; i = i + 1) {
+            if (side == 0) {
+                GetUnitFromArmy(atkArmy, i, actorU);
+            } else {
+                GetUnitFromCell(defLoc, i, actorU);
+            }
+            if (actorU.valid) {
+                aOwner = actorU.owner;
+                aType = actorU.type;
+                curHP = GetUnitHP(actorU);
+                if (aOwner >= 0 && aOwner <= 7 && curHP > 0) {
+                    // Cynisca: Olympic Ward (+4 temp Defense, NO healing) for up to
+                    // 2 friendly non-hero combat stackmates on non-rough terrain.
+                    if (aType == UnitDB(UNIT_HERO_CYNISCA)
+                        && aOwner >= 1 && aOwner <= 7
+                        && MomV11CyniscaUsed[aOwner] == 0
+                        && MomIsRoughChariotTerrain(defTerr) == 0) {
+                        warded = 0;
+                        for (j = 0; j < myCnt && warded < 2; j = j + 1) {
+                            if (side == 0) {
+                                GetUnitFromArmy(atkArmy, j, scanU);
+                            } else {
+                                GetUnitFromCell(defLoc, j, scanU);
+                            }
+                            if (scanU.valid && scanU.owner == aOwner
+                                && GetUnitHP(scanU) > 0
+                                && MomIsHero(scanU) == 0) {
+                                sType = scanU.type;
+                                if (sType != UnitDB(UNIT_RING_MIGHT)
+                                    && sType != UnitDB(UNIT_LAMP)
+                                    && sType != UnitDB(UNIT_POTION_TORCH)
+                                    && sType != UnitDB(UNIT_POTION_GREEK_FIRE)
+                                    && sType != UnitDB(UNIT_SETTLER)
+                                    && sType != UnitDB(UNIT_PEASANTS)
+                                    && sType != UnitDB(UNIT_CARAVAN)
+                                    && sType != UnitDB(UNIT_CITY)
+                                    && MomIsPotionUnit(sType) == 0
+                                    && MomIsScrollUnit(sType) == 0
+                                    && MomIsWandUnit(sType) == 0
+                                    && (GetUnitOffense(scanU) > 0 || GetUnitDefense(scanU) > 0)) {
+                                    alreadyWarded = 0;
+                                    pbSlot = -1;
+                                    for (k = 0; k < 32; k = k + 1) {
+                                        if (MomPotBuffActive[k] == 1
+                                            && MomPotBuffStat[k] == 1
+                                            && MomPotBuffUnit[k].valid
+                                            && MomPotBuffUnit[k] == scanU) {
+                                            alreadyWarded = 1;
+                                        }
+                                        if (pbSlot < 0 && MomPotBuffActive[k] == 0) {
+                                            pbSlot = k;
+                                        }
+                                    }
+                                    if (alreadyWarded == 0 && pbSlot >= 0) {
+                                        ModifyUnitStat(scanU, 1, 4);
+                                        MomPotBuffUnit[pbSlot] = scanU;
+                                        MomPotBuffStat[pbSlot] = 1;
+                                        MomPotBuffDelta[pbSlot] = 4;
+                                        MomPotBuffOwner[pbSlot] = aOwner;
+                                        MomPotBuffActive[pbSlot] = 1;
+                                        warded = warded + 1;
+                                    }
+                                }
+                            }
+                        }
+                        if (warded > 0) {
+                            MomV11CyniscaUsed[aOwner] = 1;
+                        }
+                    }
+
+                    // Heracles: Twelve Labors bonus vs mythic beasts & bosses.
+                    if (aType == UnitDB(UNIT_HERO_HERACLES)
+                        && MomV11HeraclesUsed[aOwner] == 0) {
+                        found = 0;
+                        laborDmg = 0;
+                        for (j = 0; j < oppCnt; j = j + 1) {
+                            if (side == 0) {
+                                GetUnitFromCell(defLoc, j, scanU);
+                            } else {
+                                GetUnitFromArmy(atkArmy, j, scanU);
+                            }
+                            if (scanU.valid && scanU.owner != aOwner
+                                && GetUnitHP(scanU) > 0) {
+                                sType = scanU.type;
+                                if (MomIsMythicLaborTarget(sType) == 1) {
+                                    if (sType == UnitDB(UNIT_MEDUSA)
+                                        || sType == UnitDB(UNIT_GREAT_WYRM)
+                                        || sType == UnitDB(UNIT_BEHEMOTH)) {
+                                        if (laborDmg < 10) {
+                                            laborDmg = 10;
+                                            targetU = scanU;
+                                            found = 1;
+                                        }
+                                    } elseif (laborDmg < 8) {
+                                        laborDmg = 8;
+                                        targetU = scanU;
+                                        found = 1;
+                                    }
+                                }
+                            }
+                        }
+                        if (found == 1) {
+                            DamageUnit(targetU, laborDmg);
+                            MomV11HeraclesUsed[aOwner] = 1;
+                        }
+                    }
+
+                    // Perseus: Indirect Strike fixed anti-gaze bonus vs UNIT_MEDUSA.
+                    if (aType == UnitDB(UNIT_HERO_PERSEUS)
+                        && MomV11PerseusUsed[aOwner] == 0) {
+                        found = 0;
+                        for (j = 0; j < oppCnt && found == 0; j = j + 1) {
+                            if (side == 0) {
+                                GetUnitFromCell(defLoc, j, scanU);
+                            } else {
+                                GetUnitFromArmy(atkArmy, j, scanU);
+                            }
+                            if (scanU.valid && scanU.owner != aOwner
+                                && GetUnitHP(scanU) > 0
+                                && scanU.type == UnitDB(UNIT_MEDUSA)) {
+                                targetU = scanU;
+                                found = 1;
+                            }
+                        }
+                        if (found == 1) {
+                            DamageUnit(targetU, 12);
+                            MomV11PerseusUsed[aOwner] = 1;
+                        }
+                    }
+
+                    // Achilles: Pelion Wrath shock + ranged-unit heel bypass.
+                    if (aType == UnitDB(UNIT_HERO_ACHILLES)) {
+                        if (MomV11AchillesUsed[aOwner] == 0) {
+                            found = 0;
+                            for (j = 0; j < oppCnt && found == 0; j = j + 1) {
+                                if (side == 0) {
+                                    GetUnitFromCell(defLoc, j, scanU);
+                                } else {
+                                    GetUnitFromArmy(atkArmy, j, scanU);
+                                }
+                                if (scanU.valid && scanU.owner != aOwner
+                                    && GetUnitHP(scanU) > 0) {
+                                    sType = scanU.type;
+                                    if (sType != UnitDB(UNIT_RING_MIGHT)
+                                        && sType != UnitDB(UNIT_LAMP)
+                                        && sType != UnitDB(UNIT_POTION_TORCH)
+                                        && sType != UnitDB(UNIT_POTION_GREEK_FIRE)
+                                        && MomIsPotionUnit(sType) == 0
+                                        && MomIsScrollUnit(sType) == 0
+                                        && MomIsWandUnit(sType) == 0
+                                        && (GetUnitOffense(scanU) > 0 || GetUnitDefense(scanU) > 0)) {
+                                        targetU = scanU;
+                                        found = 1;
+                                    }
+                                }
+                            }
+                            if (found == 1) {
+                                shockDmg = 6;
+                                if (MomIsBloodied(actorU) == 1) {
+                                    shockDmg = 10;
+                                }
+                                DamageUnit(targetU, shockDmg);
+                                MomV11AchillesUsed[aOwner] = 1;
+                            }
+                        }
+                        if (MomV11AchillesHeelUsed[aOwner] == 0) {
+                            hasRanged = 0;
+                            for (j = 0; j < oppCnt && hasRanged == 0; j = j + 1) {
+                                if (side == 0) {
+                                    GetUnitFromCell(defLoc, j, scanU);
+                                } else {
+                                    GetUnitFromArmy(atkArmy, j, scanU);
+                                }
+                                if (scanU.valid && scanU.owner != aOwner
+                                    && GetUnitHP(scanU) > 0
+                                    && MomIsRangedUnit(scanU.type) == 1) {
+                                    hasRanged = 1;
+                                }
+                            }
+                            if (hasRanged == 1) {
+                                DamageUnit(actorU, 10);
+                                MomV11AchillesHeelUsed[aOwner] = 1;
+                            }
+                        }
+                    }
+
+                    // Lysander: Aegospotami coastal/beach/shallow ambush bonus.
+                    if (aType == UnitDB(UNIT_HERO_LYSANDER)
+                        && MomV11LysanderUsed[aOwner] == 0
+                        && isCoast == 1) {
+                        found = 0;
+                        for (j = 0; j < oppCnt && found == 0; j = j + 1) {
+                            if (side == 0) {
+                                GetUnitFromCell(defLoc, j, scanU);
+                            } else {
+                                GetUnitFromArmy(atkArmy, j, scanU);
+                            }
+                            if (scanU.valid && scanU.owner != aOwner
+                                && GetUnitHP(scanU) > 0) {
+                                sType = scanU.type;
+                                if (sType != UnitDB(UNIT_RING_MIGHT)
+                                    && sType != UnitDB(UNIT_LAMP)
+                                    && sType != UnitDB(UNIT_POTION_TORCH)
+                                    && sType != UnitDB(UNIT_POTION_GREEK_FIRE)
+                                    && MomIsPotionUnit(sType) == 0
+                                    && MomIsScrollUnit(sType) == 0
+                                    && MomIsWandUnit(sType) == 0
+                                    && (GetUnitOffense(scanU) > 0 || GetUnitDefense(scanU) > 0)) {
+                                    targetU = scanU;
+                                    found = 1;
+                                }
+                            }
+                        }
+                        if (found == 1) {
+                            DamageUnit(targetU, 8);
+                            MomV11LysanderUsed[aOwner] = 1;
+                        }
+                    }
+                }
+            }
+        }
+    }
+    return CONTINUE;
+}
+
+// ---------------------------------------------------------------------------
+// 10. Gigantomachy Mortal-Blow Invariant (v11.1 T5.5)
+//     Bosses (UNIT_DARK_QUEEN, UNIT_MEDUSA, UNIT_LICH) retain at least 1 HP
+//     against combat/damage fatal hits when no opposing mortal soldier or Hero
+//     is present on the tile or any adjacent tile (summon/spell spam alone
+//     cannot finish them; Hellas_Complete_Game.md:3240).
+//     Only intercepts combat/damage KillUnit causes (2, 13, 21, 22, 28), so
+//     direct SLIC victory kills (e.g., 5-Ring Endgame) pass through untouched.
+//     All helpers strictly depth 0; zero KillUnit calls inside loops.
+// ---------------------------------------------------------------------------
+int_f MomIsBossUnitType(int_t uType)
+{
+    if (uType == UnitDB(UNIT_DARK_QUEEN)
+        || uType == UnitDB(UNIT_MEDUSA)
+        || uType == UnitDB(UNIT_LICH)) {
+        return 1;
+    }
+    return 0;
+}
+
+int_f MomIsSummonUnitType(int_t uType)
+{
+    if (uType == UnitDB(UNIT_SKELETONS)
+        || uType == UnitDB(UNIT_ZOMBIES)
+        || uType == UnitDB(UNIT_PHANTOM_WARRIORS)
+        || uType == UnitDB(UNIT_AIR_ELEMENTAL)
+        || uType == UnitDB(UNIT_CRYSTAL_GOLEM)
+        || uType == UnitDB(UNIT_STORM_GIANT)
+        || uType == UnitDB(UNIT_SPRITES)
+        || uType == UnitDB(UNIT_HELL_HOUNDS)
+        || uType == UnitDB(UNIT_DEMON)
+        || uType == UnitDB(UNIT_DJINN)
+        || uType == UnitDB(UNIT_EFREET)
+        || uType == UnitDB(UNIT_SALAMANDER)
+        || uType == UnitDB(UNIT_WRAITH)
+        || uType == UnitDB(UNIT_BONE_GOLEM)
+        || uType == UnitDB(UNIT_GARGOYLE)
+        || uType == UnitDB(UNIT_GREAT_WYRM)
+        || uType == UnitDB(UNIT_UNDEAD_DRAGON)
+        || uType == UnitDB(UNIT_DRACOLICH)
+        || uType == UnitDB(UNIT_ARCHANGEL)
+        || uType == UnitDB(UNIT_GUARDIAN_SPIRIT)
+        || uType == UnitDB(UNIT_STORM_DRAKE)
+        || uType == UnitDB(UNIT_BEHEMOTH)
+        || uType == UnitDB(UNIT_HYDRA)
+        || uType == UnitDB(UNIT_COCKATRICE)
+        || uType == UnitDB(UNIT_WARBEARS)
+        || uType == UnitDB(UNIT_TREANT)
+        || uType == UnitDB(UNIT_UNICORN)
+        || uType == UnitDB(UNIT_PEGASUS)
+        || uType == UnitDB(UNIT_FLOATING_ISLAND)) {
+        return 1;
+    }
+    return 0;
+}
+
+HandleEvent(KillUnit) 'MomV11BossMortalBlow' pre {
+    unit_t victim;
+    unit_t scanU;
+    location_t vLoc;
+    location_t nbrLoc;
+    int_t cause;
+    int_t vOwner;
+    int_t vType;
+    int_t sType;
+    int_t n;
+    int_t i;
+    int_t d;
+    int_t curHP;
+    int_t hasMortal;
+    int_t retHP;
+    int_t retDmg;
+
+    if (MomAbyssWon == 1) { return CONTINUE; }
+    cause = value[0];
+    if (cause != 2 && cause != 13 && cause != 21 && cause != 22 && cause != 28) {
+        return CONTINUE;
+    }
+
+    victim = unit[0];
+    if (!victim.valid) { return CONTINUE; }
+
+    vOwner = victim.owner;
+    if (vOwner < 0 || vOwner > 7) { return CONTINUE; }
+
+    vType = victim.type;
+    if (vType != UnitDB(UNIT_DARK_QUEEN)
+        && vType != UnitDB(UNIT_MEDUSA)
+        && vType != UnitDB(UNIT_LICH)) {
+        // Wave 7 (T7.5): Hero-as-Last-to-Die (UNIT_HERO_ACHILLES excluded).
+        // Redirects one lethal combat hit per combat onto a friendly living
+        // non-Hero combat retinue unit in the same stack (clamped >= 1 HP).
+        if (vOwner >= 1 && vOwner <= 7) {
+            if (vType != UnitDB(UNIT_HERO_ACHILLES)
+                && MomV11RetinueUsed[vOwner] == 0
+                && MomIsHero(victim) == 1) {
+            vLoc = victim.location;
+            n = GetUnitsAtLocation(vLoc);
+            for (i = 0; i < n; i = i + 1) {
+                GetUnitFromCell(vLoc, i, scanU);
+                if (scanU.valid) {
+                    retHP = GetUnitHP(scanU);
+                    if (scanU.owner == vOwner && retHP > 1
+                        && MomIsHero(scanU) == 0) {
+                        sType = scanU.type;
+                        if (sType != UnitDB(UNIT_RING_MIGHT)
+                            && sType != UnitDB(UNIT_LAMP)
+                            && sType != UnitDB(UNIT_POTION_TORCH)
+                            && sType != UnitDB(UNIT_POTION_GREEK_FIRE)
+                            && sType != UnitDB(UNIT_SETTLER)
+                            && sType != UnitDB(UNIT_PEASANTS)
+                            && sType != UnitDB(UNIT_CARAVAN)
+                            && sType != UnitDB(UNIT_CITY)
+                            && MomIsPotionUnit(sType) == 0
+                            && MomIsScrollUnit(sType) == 0
+                            && MomIsWandUnit(sType) == 0
+                            && (GetUnitOffense(scanU) > 0 || GetUnitDefense(scanU) > 0)) {
+                            retDmg = 6;
+                            if (retDmg >= retHP) { retDmg = retHP - 1; }
+                            if (retDmg > 0) { DamageUnit(scanU, retDmg); }
+                            curHP = GetUnitHP(victim);
+                            if (curHP < 1) { HealUnit(victim, 1 - curHP); }
+                            MomV11RetinueUsed[vOwner] = 1;
+                            return STOP;
+                        }
+                    }
+                }
+            }
+            }
+        }
+        return CONTINUE;
+    }
+
+    vLoc = victim.location;
+    hasMortal = 0;
+
+    n = GetUnitsAtLocation(vLoc);
+    for (i = 0; i < n && hasMortal == 0; i = i + 1) {
+        GetUnitFromCell(vLoc, i, scanU);
+        if (scanU.valid) {
+            if (scanU.owner != vOwner && GetUnitHP(scanU) > 0) {
+                if (MomIsHero(scanU) == 1) {
+                    hasMortal = 1;
+                } else {
+                    sType = scanU.type;
+                    if (sType != UnitDB(UNIT_RING_MIGHT)
+                        && sType != UnitDB(UNIT_LAMP)
+                        && sType != UnitDB(UNIT_POTION_TORCH)
+                        && sType != UnitDB(UNIT_POTION_GREEK_FIRE)
+                        && sType != UnitDB(UNIT_SETTLER)
+                        && sType != UnitDB(UNIT_PEASANTS)
+                        && sType != UnitDB(UNIT_CARAVAN)
+                        && sType != UnitDB(UNIT_CITY)
+                        && MomIsPotionUnit(sType) == 0
+                        && MomIsScrollUnit(sType) == 0
+                        && MomIsWandUnit(sType) == 0
+                        && MomIsSummonUnitType(sType) == 0
+                        && (GetUnitOffense(scanU) > 0 || GetUnitDefense(scanU) > 0)) {
+                        hasMortal = 1;
+                    }
+                }
+            }
+        }
+    }
+
+    for (d = 0; d < 8 && hasMortal == 0; d = d + 1) {
+        if (GetNeighbor(vLoc, d, nbrLoc)) {
+            n = GetUnitsAtLocation(nbrLoc);
+            for (i = 0; i < n && hasMortal == 0; i = i + 1) {
+                GetUnitFromCell(nbrLoc, i, scanU);
+                if (scanU.valid) {
+                    if (scanU.owner != vOwner && GetUnitHP(scanU) > 0) {
+                        if (MomIsHero(scanU) == 1) {
+                            hasMortal = 1;
+                        } else {
+                            sType = scanU.type;
+                            if (sType != UnitDB(UNIT_RING_MIGHT)
+                                && sType != UnitDB(UNIT_LAMP)
+                                && sType != UnitDB(UNIT_POTION_TORCH)
+                                && sType != UnitDB(UNIT_POTION_GREEK_FIRE)
+                                && sType != UnitDB(UNIT_SETTLER)
+                                && sType != UnitDB(UNIT_PEASANTS)
+                                && sType != UnitDB(UNIT_CARAVAN)
+                                && sType != UnitDB(UNIT_CITY)
+                                && MomIsPotionUnit(sType) == 0
+                                && MomIsScrollUnit(sType) == 0
+                                && MomIsWandUnit(sType) == 0
+                                && MomIsSummonUnitType(sType) == 0
+                                && (GetUnitOffense(scanU) > 0 || GetUnitDefense(scanU) > 0)) {
+                                hasMortal = 1;
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    if (hasMortal == 0) {
+        curHP = GetUnitHP(victim);
+        if (curHP < 1) {
+            HealUnit(victim, 1 - curHP);
+        }
+        // mom_abyss_queen.slc loads before mom_v11_heroes.slc; restore state
+        // if MomDarkQueenSlayWatch already flipped state=3 on this blocked hit.
+        if (MomDarkQueenUnit.valid) {
+            if (victim == MomDarkQueenUnit && MomDarkQueenState == 3) {
+                MomDarkQueenAlive = 1;
+                MomDarkQueenState = 2;
+                MomDarkQueenSlayer = 0;
+            }
+        }
+        return STOP;
+    }
+
+    return CONTINUE;
+}

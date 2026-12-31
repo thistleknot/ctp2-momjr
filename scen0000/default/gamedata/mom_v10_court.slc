@@ -30,6 +30,9 @@ int_t MomObeliskXDisp;
 int_t MomObeliskYDisp;
 int_t MomV10PrevHeroAlive[8];
 int_t MomV10PrevHeroSeen[8];
+// Set to 1 immediately before a deliberate hero defection (e.g., Alcibiades)
+// so the count-drop check below suppresses spawning a Vampire Bride once.
+int_t MomV11DefectGuard;
 
 HandleEvent(BeginTurn) 'MomV10CourtTick' post {
     int_t curRound;
@@ -153,13 +156,17 @@ HandleEvent(BeginTurn) 'MomV10CourtTick' post {
                 }
             }
             if (p >= 1) {
-                if (MomV10PrevHeroSeen[p] == 1 && curHeroes < MomV10PrevHeroAlive[p]
-                    && MomAbyssNightActive == 1 && MomAbyssSealed == 0
-                    && MomAbyssPortalInit == 1 && MomVampWaveCount < 10) {
-                    MakeLocation(portalLoc, MomAbyssPortalX, MomAbyssPortalY);
-                    CreateUnitFull(0, UnitDB(UNIT_SIRENA), portalLoc, 100);
-                    MomVampWaveCount = MomVampWaveCount + 1;
-                    MomVampWaveDisp = MomVampWaveCount;
+                if (MomV10PrevHeroSeen[p] == 1 && curHeroes < MomV10PrevHeroAlive[p]) {
+                    if (MomV11DefectGuard > 0) {
+                        // Deliberate defection: suppress Vampire Bride turning and clear guard.
+                        MomV11DefectGuard = 0;
+                    } elseif (MomAbyssNightActive == 1 && MomAbyssSealed == 0
+                        && MomAbyssPortalInit == 1 && MomVampWaveCount < 10) {
+                        MakeLocation(portalLoc, MomAbyssPortalX, MomAbyssPortalY);
+                        CreateUnitFull(0, UnitDB(UNIT_SIRENA), portalLoc, 100);
+                        MomVampWaveCount = MomVampWaveCount + 1;
+                        MomVampWaveDisp = MomVampWaveCount;
+                    }
                 }
                 MomV10PrevHeroAlive[p] = curHeroes;
                 MomV10PrevHeroSeen[p] = 1;

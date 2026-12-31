@@ -9,6 +9,25 @@ noise is not a change.
 
 ---
 
+## [11.0.0] — 2026-12-31 — Tier 3 Caster Heroes, Plethon Age 6–7 Arc, 60/60 Beaches, 98/98 Cut Scenes & Aegean Cosmology
+
+**Major.** Retires buildable `UNIT_ARCH_MAGE` in favor of Tier 3 Caster Heroes, adds the 3-part **Plethon / Lich Hades / Thera** Age 6–7 arc, unifies the 5-sphere Aegean-Mediterranean cosmology (with `Mystra` and Tarot → Noosphere bridge), ships `60/60` cream-matched `WATER_BEACH` tiles and `98/98` cut scenes, and hardens live SLIC/simulation stability.
+
+### Added
+- **Tier 3 Caster Heroes & Signature Relics (`mom_v11_heroes.slc`, `mom_v11_polis.slc`, `mom_heroes.slc`, `mom_artifacts_wave2.slc`):** Lifts Caster Heroes + `UNIT_LICH` to `MomCasterTier == 3` (`mageRange = 2`, `2×` Wands, free 0-mana innate cast), retires buildable `UNIT_ARCH_MAGE` (`CantBuild` + removed from `UnitBuildLists.txt`), adds **Stave of Plethon**, **Bow of Artemis**, and **Sword of Alcibiades**, per-body 2-hit mortality (`MomHeroSaved[50]`), and safe solo-caster replacement in *Trial by Fire*.
+- **Plethon Age 6–7 Arc (`mom_abyss_portal.slc`, `Units.txt`, `uniticon.txt`):** Adds `UNIT_HERO_PLETHON` (`MomCasterTier == 3`, exempt from hero cap/lethal-save/vault), spawning on Age 6 first Night (AI parity), reclaiming the Stave, bouncing off the Abyssal Portal, and departing on Age 7 first Daylight leaving the Stave behind.
+- **Cut Scenes (`98/98` total):** Adds 3-part Plethon/Hades/Thera arc (`MOM_PLETHON_THERA_DUEL.avi`, `MOM_PLETHON_ARRIVES.avi`, `MOM_PLETHON_DEPARTS.avi`) plus revamped `MOM_RING_NATURE.avi` (wood/vines) and `MOM_RING_SORCERY.avi` (lapis/silver astrolabe).
+- **Dark Queen, Lich Hades, Plethon & SF3D Sprite Art:** Bakes 5 Dark Queen/Lich TGAs (`ICON_UNIT_DARK_QUEEN.tga`, `SPRITE_DARK_QUEEN.tga`, `MOM_EVENT_DARK_QUEEN_SUMMONED.tga`, `ICON_CONCEPT_DARK_QUEEN.tga`, `ICON_UNIT_LICH.tga`), `ICON_UNIT_HERO_PLETHON.tga`, 4 new improvement icons (`LONG_WALLS`, `OPUS_CAEMENTICIUM`, `OUTER_PORT`, `SEA_WALL`), and live `84`-slot SF3D sprites (`GU246.SPR` Valkyrie, `GU250.SPR` Sphinx, `GU251.SPR` Chimera).
+
+### Changed
+- **`60/60` Cream-Matched `WATER_BEACH` Tiles (`gtset555.til` → `gtset565.til`, `3,367,802` B):** Completes all 60 beach slots via the Phi-66 `sd_xl_turbo` pipeline with cream-sand tone match, preserving all `< 4` stencil masks and `45` stock transitions (`100%` mod art across all 9 dimensions).
+- **Aegean-Mediterranean Cosmology & City Pools (`tribe_cities.csv`, `civ_str.txt`, `mom_events.slc`, `mom_noosphere.slc`):** Unified 5-sphere pools (`Life=Doric/Sparta`, `Nature=Phoenician`, `Sorcery=Ionian-Anatolian/Mystra`, `Chaos=Syracusan/Sicilian`, `Death=Post-Thera Minoan`), deduped `civ_str.txt` (`4310 → 4203`), and added Tarot → Noosphere accumulator bridge (`MomTarotNooLum/Shd/Gno`).
+
+### Fixed
+- **Live SLIC Stability:** Fixed `mom_turns.slc:305` non-short-circuit `su.valid && su.owner == p`, guarded empty `city[0]` in `mom_city_race.slc:223` & `mom_city_gods.slc:156`, moved `CreateUnit(UNIT_LAMP)` after `KillUnit` in `mom_artifacts.slc:121`, guarded `_PlayerGold` & `-1` bounds in `mom_v11_polis.slc`, deferred `RunCombat post` `KillUnit`s to `BattleAftermath post`, and fixed `p1_def=1` false-positive in `tools/sim/run_sim.py`.
+
+---
+
 ## [10.0.5] — 2026-12-30 — Exact Phi-79 Active `WATER_BEACH`, `Lilith (Cursed Daughter)`, 30-Spell Parity & Docs Consolidation
 
 **Patch.** Replaces all `19` active `WATER_BEACH` shoreline tiles using the verbatim 10-pass `PHI79` recipe on clean stock inputs (zoom-cropped + de-weighted `m_transforms`), renames `UNIT_SIRENA` to `Lilith (Cursed Daughter)`, brings `Sorcery`/`Death`/`Chaos` to `30` spells each, and applies the unanimous Opus + Astra docs cleanup.

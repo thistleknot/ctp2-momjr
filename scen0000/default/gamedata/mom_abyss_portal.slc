@@ -18,6 +18,8 @@ int_t MomPactWaitingShown;
 int_t MomPactObeliskX;
 int_t MomPactObeliskY;
 int_t MomPactObeliskActive;
+int_t MomPlethonState; // 0=waiting, 1=active, 2=departed/slain
+int_t MomPlethonOwner; // 0=none, 1..7
 
 HandleEvent(BeginTurn) 'MomAbyssPortalTick' post {
     int_t curRound;
@@ -144,7 +146,7 @@ HandleEvent(BeginTurn) 'MomAbyssPortalTick' post {
                 foundRep = 0;
                 for (i = 0; i < n && foundRep == 0; i = i + 1) {
                     GetUnitByIndex(p, i, u);
-                    if (u.valid) {
+                    if (u.valid && u.type != UnitDB(UNIT_HERO_PLETHON)) {
                         uLoc = u.location;
                         dx = uLoc.x - MomAbyssPortalX;
                         if (dx < 0) { dx = -dx; }
@@ -211,6 +213,228 @@ HandleEvent(BeginTurn) 'MomAbyssPortalTick' post {
             Message(g.player, 'MomMsgAbyssBreachWarn');
         }
     }
+}
+
+// Reserved 3-part Plethon of Mystra cut-scene hooks (future runtime wiring; no .avi calls yet):
+//   MOM_PLETHON_THERA_DUEL.avi  (Thera/Danube Balrog-duel vs Hades; Stave buried under basalt)
+//   MOM_PLETHON_ARRIVES.avi     (Age 6 first Night blink-of-an-eye portal arrival)
+//   MOM_PLETHON_DEPARTS.avi     (Age 7 first Daylight departure leaving the Stave behind)
+HandleEvent(BeginTurn) 'MomPlethonArcTick' post {
+    int_t p;
+    int_t maxAge;
+    int_t savedP;
+    int_t cCnt;
+    int_t recipP;
+    int_t bestArete;
+    int_t sph;
+    int_t d;
+    int_t placed;
+    int_t created;
+    int_t n;
+    int_t i;
+    int_t foundPlethon;
+    city_t capC;
+    location_t spawnLoc;
+    location_t tryLoc;
+    unit_t u;
+    unit_t plethonU;
+
+    if (MomPlethonState == 2) {
+        return CONTINUE;
+    }
+
+    maxAge = 1;
+    for (p = 1; p <= 7; p = p + 1) {
+        if (IsPlayerAlive(p)) {
+            if (GetPlayerAge(p) > maxAge) {
+                maxAge = GetPlayerAge(p);
+            }
+        }
+    }
+
+    if (MomPlethonState == 0) {
+        if (maxAge >= 6 && MomAbyssNightActive == 1 && MomAbyssSealed == 0) {
+            savedP = player[0];
+            recipP = 0;
+            // Priority 1: living Sorcery civ with at least one city (AI parity).
+            for (p = 1; p <= 7 && recipP == 0; p = p + 1) {
+                if (IsPlayerAlive(p)) {
+                    if (p >= 1 && p <= 7) {
+                        if (MomSphere[p] == 3) {
+                            player[0] = p;
+                            cCnt = player[0].cities;
+                            if (cCnt > 0) {
+                                recipP = p;
+                            }
+                        }
+                    }
+                }
+            }
+            // Priority 2: highest-Arete / lowest-seat living non-Death civ with a city.
+            if (recipP == 0) {
+                bestArete = -1;
+                for (p = 1; p <= 7; p = p + 1) {
+                    if (IsPlayerAlive(p)) {
+                        if (p >= 1 && p <= 7) {
+                            sph = MomSphere[p];
+                            if (sph != 4) {
+                                player[0] = p;
+                                cCnt = player[0].cities;
+                                if (cCnt > 0) {
+                                    if (MomArete[p] > bestArete) {
+                                        bestArete = MomArete[p];
+                                        recipP = p;
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+            if (recipP >= 1 && recipP <= 7) {
+                player[0] = recipP;
+                GetCityByIndex(recipP, 0, capC);
+                player[0] = savedP;
+                if (CityIsValid(capC)) {
+                    spawnLoc = capC.location;
+                    placed = 0;
+                    for (d = 0; d < 8 && placed == 0; d = d + 1) {
+                        if (GetNeighbor(capC.location, d, tryLoc)) {
+                            if (!IsWater(tryLoc) && GetUnitsAtLocation(tryLoc) == 0) {
+                                spawnLoc = tryLoc;
+                                placed = 1;
+                            }
+                        }
+                    }
+                    if (placed == 0) {
+                        for (d = 0; d < 8 && placed == 0; d = d + 1) {
+                            if (GetNeighbor(capC.location, d, tryLoc)) {
+                                if (!IsWater(tryLoc)) {
+                                    spawnLoc = tryLoc;
+                                    placed = 1;
+                                }
+                            }
+                        }
+                    }
+                    created = CreateUnit(recipP, UnitDB(UNIT_HERO_PLETHON), spawnLoc, 0, plethonU);
+                    if (created == 0) {
+                        created = CreateUnit(recipP, UnitDB(UNIT_HERO_PLETHON), spawnLoc, 1, plethonU);
+                    }
+                    if (created == 1) {
+                        if (plethonU.valid) {
+                            MomPlethonState = 1;
+                            MomPlethonOwner = recipP;
+                            if (MomNamedArtGranted[1] == 1) {
+                                // Full-circle echo: Plethon reclaims the Stave of Plethon resonance
+                                // without removing or modifying the relic held by Zaldron/Pericles.
+                                ModifyUnitStat(plethonU, 0, 8);
+                                ModifyUnitStat(plethonU, 2, 16);
+                                HealUnit(plethonU, 16);
+                            }
+                        }
+                    }
+                }
+            } else {
+                player[0] = savedP;
+            }
+        }
+        return CONTINUE;
+    }
+
+    if (MomPlethonState == 1) {
+        if (MomPlethonOwner < 1 || MomPlethonOwner > 7 || !IsPlayerAlive(MomPlethonOwner)) {
+            MomPlethonState = 2;
+            MomPlethonOwner = 0;
+            return CONTINUE;
+        }
+        savedP = player[0];
+        player[0] = MomPlethonOwner;
+        n = player[0].units;
+        foundPlethon = 0;
+        for (i = 0; i < n && foundPlethon == 0; i = i + 1) {
+            GetUnitByIndex(MomPlethonOwner, i, u);
+            if (u.valid && u.type == UnitDB(UNIT_HERO_PLETHON)) {
+                plethonU = u;
+                foundPlethon = 1;
+            }
+        }
+        player[0] = savedP;
+        if (foundPlethon == 0) {
+            MomPlethonState = 2;
+            MomPlethonOwner = 0;
+            return CONTINUE;
+        }
+        if (maxAge >= 7 && MomAbyssNightActive == 0) {
+            // Departure leaves the physical Stave of Plethon behind with mortal heroes.
+            MomPlethonState = 2;
+            MomPlethonOwner = 0;
+            if (plethonU.valid) {
+                KillUnit(plethonU);
+            }
+        }
+    }
+    return CONTINUE;
+}
+
+HandleEvent(MoveUnits) 'MomPlethonPortalBounce' post {
+    int_t aCnt;
+    int_t ai;
+    int_t d;
+    int_t foundPlethon;
+    int_t hasBounce;
+    unit_t au;
+    unit_t plethonU;
+    location_t fromLoc;
+    location_t toLoc;
+    location_t tryLoc;
+    location_t bounceLoc;
+
+    if (MomAbyssPortalInit == 0 || MomPlethonState != 1) {
+        return CONTINUE;
+    }
+    if (!ArmyIsValid(army[0])) {
+        return CONTINUE;
+    }
+    aCnt = army[0].size;
+    if (aCnt <= 0) {
+        return CONTINUE;
+    }
+    toLoc = location[1];
+    if (toLoc.x != MomAbyssPortalX || toLoc.y != MomAbyssPortalY) {
+        return CONTINUE;
+    }
+    foundPlethon = 0;
+    for (ai = 0; ai < aCnt && foundPlethon == 0; ai = ai + 1) {
+        GetUnitFromArmy(army[0], ai, au);
+        if (au.valid && au.type == UnitDB(UNIT_HERO_PLETHON)) {
+            plethonU = au;
+            foundPlethon = 1;
+        }
+    }
+    if (foundPlethon == 1) {
+        if (plethonU.valid) {
+            fromLoc = location[0];
+            hasBounce = 0;
+            if ((fromLoc.x != MomAbyssPortalX || fromLoc.y != MomAbyssPortalY) && !IsWater(fromLoc)) {
+                bounceLoc = fromLoc;
+                hasBounce = 1;
+            } else {
+                for (d = 0; d < 8 && hasBounce == 0; d = d + 1) {
+                    if (GetNeighbor(toLoc, d, tryLoc)) {
+                        if (!IsWater(tryLoc)) {
+                            bounceLoc = tryLoc;
+                            hasBounce = 1;
+                        }
+                    }
+                }
+            }
+            if (hasBounce == 1) {
+                TeleportUnit(plethonU, bounceLoc);
+                ClearOrders(plethonU);
+            }
+        }
+    }
+    return CONTINUE;
 }
 
 int_f MomAbyssTrySeal(int_t casterPlayer)

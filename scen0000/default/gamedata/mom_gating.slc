@@ -411,6 +411,16 @@ int_f mod_CanCityBuildBuilding(city_t theCity, int_t theBuilding)
         }
         if (agFound == 0) { return 0; }
     }
+    // Regime-gated coastal defenses: Warming (1) unlocks Opus Caementicium;
+    // Cooling (2) unlocks Outer Port & Long Walls (prevents OUTER_PORT from
+    // undercutting IMPROVE_PORT in Warming games).
+    if (theBuilding == BuildingDB(IMPROVE_OPUS_CAEMENTICIUM)) {
+        if (MomClimateRegime != 1) { return 0; }
+    }
+    if (theBuilding == BuildingDB(IMPROVE_OUTER_PORT)
+        || theBuilding == BuildingDB(IMPROVE_LONG_WALLS)) {
+        if (MomClimateRegime != 2) { return 0; }
+    }
     return 1;
 }
 

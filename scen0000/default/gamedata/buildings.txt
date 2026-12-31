@@ -211,3 +211,47 @@ IMPROVE_PORT {
 	CoastalBuilding
 	CommercePercent 0.1
 }
+
+IMPROVE_SEA_WALL {
+	DefaultIcon ICON_IMPROVE_SEA_WALL
+	Description DESCRIPTION_IMPROVE_SEA_WALL
+	EnableAdvance ADVANCE_SEAFARING
+	ProductionCost 980
+	Upkeep 2
+	CoastalBuilding
+	DefendersPercent 15
+	PreventConversion 0.25
+}
+
+IMPROVE_OPUS_CAEMENTICIUM {
+	DefaultIcon ICON_IMPROVE_OPUS_CAEMENTICIUM
+	Description DESCRIPTION_IMPROVE_OPUS_CAEMENTICIUM
+	EnableAdvance ADVANCE_SEA_LORE
+	PrerequisiteBuilding IMPROVE_SEA_WALL
+	ProductionCost 1600
+	Upkeep 3
+	CoastalBuilding
+	DefendersPercent 20
+	PreventConversion 0.5
+}
+
+IMPROVE_OUTER_PORT {
+	DefaultIcon ICON_IMPROVE_OUTER_PORT
+	Description DESCRIPTION_IMPROVE_OUTER_PORT
+	EnableAdvance ADVANCE_SEAFARING
+	ProductionCost 980
+	Upkeep 2
+	CoastalBuilding
+	CommercePercent 0.1
+}
+
+IMPROVE_LONG_WALLS {
+	DefaultIcon ICON_IMPROVE_LONG_WALLS
+	Description DESCRIPTION_IMPROVE_LONG_WALLS
+	EnableAdvance ADVANCE_SEA_LORE
+	PrerequisiteBuilding IMPROVE_OUTER_PORT
+	ProductionCost 1600
+	Upkeep 3
+	DefendersPercent 20
+	PreventConversion 0.4
+}

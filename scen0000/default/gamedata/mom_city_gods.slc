@@ -46,6 +46,8 @@ int_t MomCityGodBlessings[8];
 int_t MomCityGodBestTier[8];
 int_t MomCityGodBonusPulses;
 int_t MomCityGodShrineUps;
+// Set to 1 by mom_v11_polis.slc when a civ's Arete hits 0 (Oracle Silence).
+int_t MomOracleSilence[8];
 
 int_f MomCityGodFindSlot(int_t cx, int_t cy)
 {
@@ -151,6 +153,7 @@ HandleEvent(CreateCity) 'MomCityGodFound' post {
     int_t d;
     int_t godId;
 
+    if (!city[0].valid) { return CONTINUE; }
     nc = city[0];
     if (!nc.valid) { return CONTINUE; }
     owner = nc.owner;
@@ -264,10 +267,12 @@ HandleEvent(CreateBuilding) 'MomCityGodShrine' post {
         if (MomCityGodTier[slot] < 3) {
             MomCityGodTier[slot] = MomCityGodTier[slot] + 1;
             MomCityGodShrineUps = MomCityGodShrineUps + 1;
-            AddGold(owner, 25);
-            MomMagicCur[owner] = MomMagicCur[owner] + 10;
-            if (MomMagicMax[owner] > 0 && MomMagicCur[owner] > MomMagicMax[owner]) {
-                MomMagicCur[owner] = MomMagicMax[owner];
+            if (MomOracleSilence[owner] == 0) {
+                AddGold(owner, 25);
+                MomMagicCur[owner] = MomMagicCur[owner] + 10;
+                if (MomMagicMax[owner] > 0 && MomMagicCur[owner] > MomMagicMax[owner]) {
+                    MomMagicCur[owner] = MomMagicMax[owner];
+                }
             }
         }
     }
@@ -393,16 +398,18 @@ HandleEvent(BeginTurn) 'MomCityGodTick' post {
                     manaB = 4 * tier;
                 }
 
-                if (goldB > 0) {
-                    AddGold(owner, goldB);
-                }
-                if (manaB > 0) {
-                    MomMagicCur[owner] = MomMagicCur[owner] + manaB;
-                    if (MomMagicMax[owner] > 0 && MomMagicCur[owner] > MomMagicMax[owner]) {
-                        MomMagicCur[owner] = MomMagicMax[owner];
+                if (MomOracleSilence[owner] == 0) {
+                    if (goldB > 0) {
+                        AddGold(owner, goldB);
                     }
+                    if (manaB > 0) {
+                        MomMagicCur[owner] = MomMagicCur[owner] + manaB;
+                        if (MomMagicMax[owner] > 0 && MomMagicCur[owner] > MomMagicMax[owner]) {
+                            MomMagicCur[owner] = MomMagicMax[owner];
+                        }
+                    }
+                    MomCityGodBonusPulses = MomCityGodBonusPulses + 1;
                 }
-                MomCityGodBonusPulses = MomCityGodBonusPulses + 1;
             }
         }
     }

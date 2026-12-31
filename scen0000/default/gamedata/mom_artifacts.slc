@@ -73,6 +73,7 @@ HandleEvent(BeginTurn) 'MomArtifactScan' post {
     unit_t u;
     unit_t lampToKill;
     int_t killLamp;
+    int_t efreetDropped;
     city_t homeCity;
 
     p = player[0];
@@ -114,11 +115,15 @@ HandleEvent(BeginTurn) 'MomArtifactScan' post {
         // with no efreets would read 0 -> 0 as no change (harmless), but a
         // player whose first sweep happens after acquiring one would read a
         // phantom drop from an uninitialised zero.
-        if (MomEfreetSeen[p] == 1 && efreets < MomEfreetCount[p]
-            && player[0].cities > 0) {
-            GetCityByIndex(player[0], 0, homeCity);
-            if (CityIsValid(homeCity)) {
-                CreateUnit(p, UnitDB(UNIT_LAMP), homeCity.location, 0);
+        // Defer spawning the freed lamp until after the wish-HP clamp / kill
+        // pass below. Player::InsertUnitReference queues GEV_AddUnitToArmy
+        // with GEV_INSERT_AfterCurrent; if CreateUnit ran here, the loop
+        // below would see the brand-new UNIT_LAMP in player[0].units and
+        // KillUnit() would delete it synchronously before AddUnitToArmy ran.
+        efreetDropped = 0;
+        if (MomEfreetSeen[p] == 1) {
+            if (efreets < MomEfreetCount[p]) {
+                efreetDropped = 1;
             }
         }
         MomEfreetCount[p] = efreets;
@@ -215,20 +220,35 @@ HandleEvent(BeginTurn) 'MomArtifactScan' post {
             killLamp = 0;
             for (i = 0; i < n; i = i + 1) {
                 GetUnitByIndex(p, i, u);
-                if (u.valid && u.type == UnitDB(UNIT_LAMP)) {
-                    if (targetHP <= 0) {
-                        lampToKill = u;
-                        killLamp = 1;
-                    } else {
-                        curHP = u.hp;
-                        if (curHP > targetHP) {
-                            DamageUnit(u, curHP - targetHP);
+                if (u.valid) {
+                    if (u.type == UnitDB(UNIT_LAMP)) {
+                        if (targetHP <= 0) {
+                            lampToKill = u;
+                            killLamp = 1;
+                        } else {
+                            curHP = u.hp;
+                            if (curHP > targetHP) {
+                                DamageUnit(u, curHP - targetHP);
+                            }
                         }
                     }
                 }
             }
-            if (killLamp == 1 && lampToKill.valid) {
-                KillUnit(lampToKill);
+            if (killLamp == 1) {
+                if (lampToKill.valid) {
+                    KillUnit(lampToKill);
+                }
+            }
+        }
+
+        // Freed lamp spawn runs last so no KillUnit in this handler can
+        // invalidate the unit handle before its deferred GEV_AddUnitToArmy.
+        if (efreetDropped == 1) {
+            if (player[0].cities > 0) {
+                GetCityByIndex(player[0], 0, homeCity);
+                if (CityIsValid(homeCity)) {
+                    CreateUnit(p, UnitDB(UNIT_LAMP), homeCity.location, 0);
+                }
             }
         }
     }

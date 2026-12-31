@@ -303,6 +303,8 @@ def _launch_task(
     ]
     if args.headless:
         cmd += ['--headless']
+    if args.ai_p1:
+        cmd += ['--ai-p1']
     if args.snap_file:
         sp = Path(args.snap_file)
         if multi_task:
@@ -340,6 +342,8 @@ def main() -> int:
                     help='Executable name under ctp2_program/ctp (default: ctp2-log.exe)')
     ap.add_argument('--headless', action='store_true',
                     help='Forward --headless (MOM_HEADLESS=1) to run_sim.py')
+    ap.add_argument('--ai-p1', action='store_true',
+                    help='Forward --ai-p1 (/attach 1 robot AI for P1) to run_sim.py')
     ap.add_argument('--p1-backend', choices=('idle', 'jev', 'sensenova'), default='idle',
                     help='Forward --p1-backend to run_sim.py')
     ap.add_argument('--snap-file', type=str, default='',
@@ -441,6 +445,8 @@ def main() -> int:
                     ckpt_data is None
                     or (
                         not ckpt_data.get('crashed')
+                        and not ckpt_data.get('non_retryable')
+                        and not ckpt_data.get('modal_error')
                         and int(ckpt_data.get('slic_errors', 0)) == 0
                         and not ckpt_data.get('unexpected_asserts')
                         and (
@@ -479,6 +485,8 @@ def main() -> int:
                 ckpt_data
                 and (
                     ckpt_data.get('crashed')
+                    or ckpt_data.get('non_retryable')
+                    or bool(ckpt_data.get('modal_error'))
                     or int(ckpt_data.get('slic_errors', 0)) > 0
                     or bool(ckpt_data.get('unexpected_asserts'))
                 )

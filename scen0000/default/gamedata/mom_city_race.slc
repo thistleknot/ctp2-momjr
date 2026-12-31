@@ -181,13 +181,28 @@ int_f MomPickFoundingRace(int_t pSphere, int_t tType, int_t roll, int_t isCap)
 
 HandleEvent(BeginTurn) 'MomCityRaceInitTick' post {
     int_t curRound;
+    int_t p;
+    int_t savedP;
     curRound = GetCurrentRound();
     if (MomMasterSeed == 0) {
         MomMasterSeed = 1337 + Random(99991);
     }
-    if (MomCityRaceInitDone == 0) {
+    savedP = player[0];
+    if (savedP >= 0 && savedP <= 30) {
+        MomCityRaceOwnerCount[savedP] = player[0].cities;
+    }
+    if (curRound != MomCityRaceLastRound || MomCityRaceInitDone == 0) {
         MomCityRaceInitDone = 1;
         MomCityRaceLastRound = curRound;
+        for (p = 0; p <= 7; p = p + 1) {
+            if (p == 0 || IsPlayerAlive(p)) {
+                player[0] = p;
+                MomCityRaceOwnerCount[p] = player[0].cities;
+            } else {
+                MomCityRaceOwnerCount[p] = 0;
+            }
+        }
+        player[0] = savedP;
     }
     return CONTINUE;
 }
@@ -205,6 +220,7 @@ HandleEvent(CreateCity) 'MomCityRaceFound' post {
     int_t humanFlag;
     int_t slot;
 
+    if (!city[0].valid) { return CONTINUE; }
     nc = city[0];
     if (!nc.valid) { return CONTINUE; }
     owner = nc.owner;
@@ -245,8 +261,18 @@ HandleEvent(CaptureCity) 'MomCityRaceCapture' pre {
     city_t cc;
     location_t loc;
     int_t slot;
+    int_t oldOwner;
+    int_t newOwner;
     cc = city[0];
     if (!cc.valid) { return CONTINUE; }
+    oldOwner = cc.owner;
+    newOwner = player[0];
+    if (oldOwner >= 0 && oldOwner <= 30 && MomCityRaceOwnerCount[oldOwner] > 0) {
+        MomCityRaceOwnerCount[oldOwner] = MomCityRaceOwnerCount[oldOwner] - 1;
+    }
+    if (newOwner >= 0 && newOwner <= 30 && newOwner != oldOwner) {
+        MomCityRaceOwnerCount[newOwner] = MomCityRaceOwnerCount[newOwner] + 1;
+    }
     loc = cc.location;
     // Preserve heritage on conquest: zero race erasure (enables Stage-2 conversion/admixture).
     slot = MomCityRaceFindSlot(loc.x, loc.y);

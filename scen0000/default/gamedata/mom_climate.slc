@@ -4,8 +4,10 @@
 // Wave 4 (T21) -- Pure ASCII SLIC, bounded O(bounded_ring) cost.
 //
 // Features:
-//   1. MomClimateAnomaly (-100..+100): Mini Ice Age / Drought cooling pressure
-//      driven by Abyss Stage, Dark Queen state, and Portal seal status.
+//   1. MomAbyssBlightAnomaly (-60..0): Abyss/Queen/Portal blight cooling
+//      pressure feeding MomStarvationScale (0..100). MomClimateAnomaly
+//      (-100..+100) is owned exclusively by mom_v11_polis.slc (Warming/Cooling
+//      climate cycle) so Heat Waves never inflate MomStarvationScale.
 //   2. Bounded reversible blight ring (32 slots: x, y, origTerrain) updated
 //      at 2-4 tiles/turn max (zero O(world) scans).
 //   3. Two-Stage Thaw:
@@ -18,6 +20,7 @@
 // ===========================================================================
 
 int_t MomClimateAnomaly;
+int_t MomAbyssBlightAnomaly;
 int_t MomClimateLastRound;
 int_t MomClimateThawNotified;
 
@@ -48,13 +51,14 @@ HandleEvent(BeginTurn) 'MomClimateEpochTick' post {
     }
     MomClimateLastRound = curRound;
 
-    // Target climate anomaly from Abyss/Queen/Portal causal clock
+    // Target Abyss blight anomaly from Abyss/Queen/Portal causal clock.
+    // Separate from MomClimateAnomaly (single writer: mom_v11_polis.slc).
     targetAnomaly = 0;
     if (MomAbyssSealed == 1) {
         targetAnomaly = 0;
     } elseif (MomDarkQueenState == 3) {
-        // Plateau: hold current anomaly level until the Portal is sealed
-        targetAnomaly = MomClimateAnomaly;
+        // Plateau: hold current blight level until the Portal is sealed
+        targetAnomaly = MomAbyssBlightAnomaly;
     } elseif (MomDarkQueenState == 2) {
         targetAnomaly = -60;
     } elseif (MomAbyssStage >= 4) {
@@ -65,19 +69,19 @@ HandleEvent(BeginTurn) 'MomClimateEpochTick' post {
         targetAnomaly = -10;
     }
 
-    if (MomClimateAnomaly < targetAnomaly) {
-        step = targetAnomaly - MomClimateAnomaly;
+    if (MomAbyssBlightAnomaly < targetAnomaly) {
+        step = targetAnomaly - MomAbyssBlightAnomaly;
         if (step > 3) { step = 3; }
-        MomClimateAnomaly = MomClimateAnomaly + step;
-    } elseif (MomClimateAnomaly > targetAnomaly) {
-        step = MomClimateAnomaly - targetAnomaly;
+        MomAbyssBlightAnomaly = MomAbyssBlightAnomaly + step;
+    } elseif (MomAbyssBlightAnomaly > targetAnomaly) {
+        step = MomAbyssBlightAnomaly - targetAnomaly;
         if (step > 3) { step = 3; }
-        MomClimateAnomaly = MomClimateAnomaly - step;
+        MomAbyssBlightAnomaly = MomAbyssBlightAnomaly - step;
     }
 
-    // Normalized Starvation telos scale (0..100)
-    if (MomClimateAnomaly < 0) {
-        MomStarvationScale = 0 - MomClimateAnomaly;
+    // Normalized Starvation telos scale (0..100), isolated from Warming pulses
+    if (MomAbyssBlightAnomaly < 0) {
+        MomStarvationScale = 0 - MomAbyssBlightAnomaly;
         if (MomStarvationScale > 100) {
             MomStarvationScale = 100;
         }

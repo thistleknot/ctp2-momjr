@@ -142,16 +142,18 @@ int_f MomCastSpell(int_t p, int_t spellId)
     numUnits = player[0].units;
     for (uIdx = 0; uIdx < numUnits; uIdx = uIdx + 1) {
         GetUnitByIndex(p, uIdx, scanUnit);
-        uType = scanUnit.type;
-        if (uType == UnitDB(UNIT_ARCH_MAGE)) {
-            if (mageRange < 2) {
-                mageRange = 2;
-                mageLoc = scanUnit.location;
-            }
-        } elseif (uType == UnitDB(UNIT_WAR_MAGE)) {
-            if (mageRange < 1) {
-                mageRange = 1;
-                mageLoc = scanUnit.location;
+        if (scanUnit.valid) {
+            uType = scanUnit.type;
+            if (MomCasterTier(scanUnit) == 3) {
+                if (mageRange < 2) {
+                    mageRange = 2;
+                    mageLoc = scanUnit.location;
+                }
+            } elseif (uType == UnitDB(UNIT_WAR_MAGE)) {
+                if (mageRange < 1) {
+                    mageRange = 1;
+                    mageLoc = scanUnit.location;
+                }
             }
         }
     }
@@ -4579,6 +4581,9 @@ HandleEvent(CreateUnit) 'MomCharmLifeCreate' post {
     int_t charmDelta;
     int_t healed;
     unit_t createdUnit;
+    if (!unit[0].valid) {
+        return CONTINUE;
+    }
     createdUnit = unit[0];
     if (!createdUnit.valid) {
         return CONTINUE;

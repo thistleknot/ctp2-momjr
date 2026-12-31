@@ -1,16 +1,16 @@
 # Masters of Magic Junior (`MoMJR`) — Call to Power 2 Total Conversion
 
-**Masters of Magic Junior (`MoMJR`) `v10.0.5`** is an unofficial fan-made fantasy total conversion for *Call to Power 2: Apolyton Edition*, inspired by classic *Master of Magic*. Found cities across **Arcanus** and the **Abyss (Hades)**, pick one of five wizard spheres, balance Mana against summon and item upkeep as Ages darken into the Long Eclipse, and gather all five Wonder-forged Highlander Rings — or slay the Dark Queen and seal the Abyssal Portal — to win. *(There is no solo **Spell of Mastery** victory.)*
+**Masters of Magic Junior (`MoMJR`) `v11.0.0`** is an unofficial fan-made fantasy total conversion for *Call to Power 2: Apolyton Edition*, inspired by classic *Master of Magic*. Found cities across **Arcanus** and the **Abyss (Hades)**, pick one of five wizard spheres, balance Mana against summon and item upkeep as Ages darken into the Long Eclipse, and gather all five Wonder-forged Highlander Rings — or slay the Dark Queen and seal the Abyssal Portal — to win. *(There is no solo **Spell of Mastery** victory.)*
 
-[Quickstart & Full Install](QUICKSTART.md) · [Download `v10.0.5`](https://github.com/thistleknot/ctp2-momjr/releases/tag/v10.0.5) · [Art & Spritesheets](#art--spritesheets) · [Changelog](CHANGELOG.md) · [Contributing](docs/contributing.md)
+[Quickstart & Full Install](QUICKSTART.md) · [Download `v11.0.0`](https://github.com/thistleknot/ctp2-momjr/releases/tag/v11.0.0) · [Art & Spritesheets](#art--spritesheets) · [Changelog](CHANGELOG.md) · [Contributing](docs/contributing.md)
 
 ---
 
-## Current Release (`v10.0.5`)
+## Current Release (`v11.0.0`)
 
 > **Engine binary pending:** `mom.zip` contains scenario data **only** — not `ctp2.exe`. Dual Maps, the `j` Spellbook hotkey, and mirrored Abyss/Aegean map generation require a custom MoM-compatible Apolyton Edition binary whose **public download link is pending (not yet published)**. Technical status is tracked in [civctp2/civctp2#471](https://github.com/civctp2/civctp2/issues/471).
 
-Download **`mom.zip`** from the [**`v10.0.5` GitHub Release**](https://github.com/thistleknot/ctp2-momjr/releases/tag/v10.0.5) and follow **[QUICKSTART.md](QUICKSTART.md)** for full install steps, controls, opening turns, and rules. Always start a new game after updating.
+Download **`mom.zip`** from the [**`v11.0.0` GitHub Release**](https://github.com/thistleknot/ctp2-momjr/releases/tag/v11.0.0) and follow **[QUICKSTART.md](QUICKSTART.md)** for full install steps, controls, opening turns, and rules. Always start a new game after updating.
 
 ---
 
@@ -22,8 +22,8 @@ Download **`mom.zip`** from the [**`v10.0.5` GitHub Release**](https://github.co
 - **Lilith (Cursed Daughter) & Vampire Court:** Age 3+ spawns **Lilith (Cursed Daughter)** leading the five Vampire Brides (`Lilith`, `Selene`, `Vespera`, `Carmilla`, `Valentina`), returning in Age 5 alongside the Dracula-tier Vampire Lord, plus Werewolves and `Control Lycanthrope`.
 - **20 HeroQuest Artifact Cards & 5 Highlander Rings:** Equip Hero-bound Wave 2 Artifacts with Sphere Polarity (`100/50/0%`), Purify/Corrupt, and Heirloom Vault, and forge/capture the 5 Wonder-forged Highlander Rings to shatter the Dark Queen.
 - **78-Card Tarot Fate Deck & Abyssal Omen Pool:** Draft from **22 Major** and **56 Minor Arcana** (`j` → **Heroes** → **Fate Cards**); discarded cards feed the deterministic DM Omen Pool alongside a 3-card Overlord Threat Deck.
-- **Cut Scenes (`5/5` Ring AVIs + `MOM_ABYSS_ECLIPSE.avi`):** Wonder/Ring movies (`Life`, `Nature`, `Sorcery`, `Chaos`, `Death`), `MOM_RUNE_OF_RULERSHIP.avi`, and the holding solar-eclipse eruption (`MOM_ABYSS_ECLIPSE.avi`).
-- **`176/176` Custom Icons & `60/60` `WATER_BEACH` Tiles:** `44` named Heroes & Wizards (including `Muse`, `Cyclops`, and oceanic sea-siren `Sirena`), `88/88` animated 3D unit sprites, and rimless/outlier-cleaned `60/60` `WATER_BEACH` tiles across Arcanus & Abyss.
+- **Cut Scenes (`98/98` AVIs):** Wonder/Ring movies (including revamped `MOM_RING_NATURE.avi` wood/vines and `MOM_RING_SORCERY.avi` lapis/silver astrolabe), the 3-part **Plethon / Lich Hades / Thera** Age 6–7 arc (`MOM_PLETHON_THERA_DUEL.avi`, `MOM_PLETHON_ARRIVES.avi`, `MOM_PLETHON_DEPARTS.avi`), `MOM_RUNE_OF_RULERSHIP.avi`, and `MOM_ABYSS_ECLIPSE.avi`.
+- **`197/197` Custom Icons & `60/60` Cream-Matched `WATER_BEACH` Tiles:** `UNIT_HERO_PLETHON`, Dark Queen + Lich Hades portraits, `GU246` Valkyrie / `GU250` Sphinx / `GU251` Chimera `84`-slot SF3D sprites, 4 new city improvement icons (`LONG_WALLS`, `OPUS_CAEMENTICIUM`, `OUTER_PORT`, `SEA_WALL`), and `100%` mod art across all 9 dimensions.
 
 ---
 
@@ -33,9 +33,9 @@ Every icon and tileset shown to players is compiled from `Scenarios/mom/scen0000
 
 | Part | Shown | Mod Art | Hidden |
 |---|---:|---:|---:|
-| Units | 176 | 176 | 2 |
+| Units | 197 | 197 | 2 |
 | Advances | 85 | 85 | 60 |
-| Buildings | 21 | 21 | 0 |
+| Buildings | 25 | 25 | 0 |
 | Wonders | 23 | 23 | 0 |
 | Arcanus tileset | 25 | 25 | 0 |
 | Abyss tileset | 26 | 26 | 0 |

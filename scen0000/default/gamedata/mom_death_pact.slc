@@ -70,6 +70,7 @@ HandleEvent(CreateUnit) 'MomTempUndeadTrack' post {
     int_t slot;
     int_t dur;
 
+    if (!unit[0].valid) { return CONTINUE; }
     cu = unit[0];
     if (!cu.valid) { return CONTINUE; }
     owner = cu.owner;

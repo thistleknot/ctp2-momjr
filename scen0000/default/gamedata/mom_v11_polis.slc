@@ -1,0 +1,4121 @@
+// ===========================================================================
+// mom_v11_polis.slc -- v11.1 Wave 5 "Polis & Oath" Pack (T5.1-T5.4, T5.6).
+//
+// Zero new UNIT_/IMPROVE_/WONDER_/ADVANCE_ records; 100% AI parity.
+// Strict SLIC laws:
+//   - PURE ASCII ONLY.
+//   - Call depth <= 1 (every helper strictly depth 0, builtins only).
+//   - Zero unit_t[] / city_t[] globals (flat int_t[] arrays only).
+//   - Zero KillUnit calls inside forward loops (none used here).
+//   - Zero alertbox/Message sent to AI (popup-free, zero scen_str churn).
+//   - Never assume SLIC && short-circuits around PlayerHasWonder / .valid.
+//
+// Components:
+//   T5.1  Arete loop + 12-round Ekecheiria Sacred Truce & Agon Wager.
+//         Opens at curRound % 12 == 0 for 2 rounds (note: mom_abyss_stage.slc
+//         keeps phase12 5 and 11 as guaranteed daylight breaks in Age 3+,
+//         while Ages 1-2 are daylight on phase12 0). Ongoing wars are NOT
+//         penalized; only NEW war declarations during the Games cost Arete.
+//         Arete == 0 sets MomOracleSilence[p] = 1 (read in mom_city_gods.slc).
+//   T5.2  Stygian Oath & Erinyes Blood-Price Pact (1 bilateral oath / civ).
+//   T5.3  "Persian Gold" Anti-Hegemon Subsidy (Ages 3-6, >= 1.5x Hegemon).
+//   T5.4  Delian Tribute AI toggle + Cleruchy revolt + WONDER_ORACLE
+//         (Decree peek + Wooden Walls vs Cross the Halys) +
+//         WONDER_THE_PARTHENON / IMPROVE_UNIVERSITY 4 Crisis-Therapy Postures.
+//   T5.6  Lightweight coastal Harbor/Port blockade + Life/Chaos capital tether.
+//   Chorus/Fates/Winged Counterparts:
+//         - UNIT_THREE_GRACES (Charites: Aglaia, Euphrosyne, Thalia), cap 1/civ.
+//         - 12-Muse Global Choir reusing UNIT_MUSE (max 2/civ, 12 global).
+//         - 3 Fates (Moirai: Clotho, Lachesis, Atropos) x 12 Zodiac signs.
+//         - UNIT_VALKYRIE (Honor-Reclaim, cap 1/civ) & UNIT_FURIES (T5.2 Erinyes).
+// ===========================================================================
+
+int_t MomPolisInitDone;
+int_t MomPolisSeed;
+int_t MomPolisLastRound;
+
+// T5.1 Ekecheiria Sacred Truce & Agon Wager
+int_t MomPolisTruceActive;
+int_t MomPolisTruceEndRound;
+int_t MomPolisWasAtWar[64];
+int_t MomPolisTruceBroke[8];
+int_t MomPolisAgonWagered[8];
+int_t MomPolisAgonWagerReq[8];
+int_t MomPolisAgonPool;
+int_t MomPolisUnitCnt[8];
+
+// T5.2 Stygian Oath & Erinyes Blood-Price Pact
+int_t MomStyxPartner[8];
+int_t MomStyxSealedRound[8];
+int_t MomStyxCooldown[8];
+int_t MomStyxBreakCount[8];
+int_t MomStyxBreakReq[8];
+
+// T5.3 Persian Gold Anti-Hegemon Subsidy
+int_t MomPersianUsed[8];
+int_t MomPersianRefused[8];
+int_t MomPersianHegemon[8];
+int_t MomPersianEndRound[8];
+int_t MomPersianReq[8];
+
+// T5.4 Active WONDER_ORACLE + 4 Hellenistic Crisis-Therapy Postures
+int_t MomHalysActive[8];
+int_t MomHalysStartCities[8];
+int_t MomHalysEndRound[8];
+int_t MomOraclePilgrimCD[8];
+int_t MomSchoolEthos[8];
+
+// T5.6 Coastal Strait Blockade & Capital Tether telemetry
+int_t MomBlockadeCount[8];
+int_t MomCapitalUnrestCount[8];
+
+// Wave 5 Chorus, Fates & Winged Counterparts
+int_t MomMuseChoirCount;
+int_t MomMuseOwner[8];
+int_t MomMuseWonderGranted[8];
+int_t MomGracesOwner[8];
+int_t MomValkyrieOwner[8];
+int_t MomValkyrieEarned[8];
+int_t MomActiveFate;
+int_t MomActiveZodiac;
+int_t MomLastFateAge;
+
+// Classical Bestiary wild spawns + Metatron + RunCombat verbs
+int_t MomWildCyclopsCnt;
+int_t MomWildSirenCnt;
+int_t MomBestSatyrUsed[8];
+int_t MomBestChimeraUsed[8];
+int_t MomBestChimeraFoilUsed[8];
+int_t MomBestSphinxUsed[8];
+int_t MomBestScyllaUsed[8];
+
+// Wave 6 AGON / Chainmail / UA Consensus Pack
+int_t MomV11DreadUsed[8];
+int_t MomCivKleos[8];
+int_t MomV11AtkHadHero;
+int_t MomV11DefHadHero;
+int_t MomV11PromachosAtkOwner;
+int_t MomV11PromachosDefOwner;
+int_t MomV11PromachosWinner;
+int_t MomV11SiegeUsed[8];
+int_t MomV11ShockUsed[8];
+int_t MomSeaWreckClaimed[4];
+
+// Wave 7 Emergent Myth & Environmental Laws (Thucydides Laws of War, T7.1-T7.4)
+int_t MomPolisBlockadeNow[8];
+int_t MomPretextState[8];
+int_t MomPretextUsedAge[8];
+int_t MomPretextEndRound[8];
+int_t MomPeakCities[8];
+int_t MomAfterglowAge[8];
+int_t MomOmenStance[8];
+int_t MomCultFlags[8];
+int_t MomSpentSupportUsed[8];
+int_t MomV11CircleUsed[8];
+int_t MomV11BacchicUsed[8];
+
+// Wave 8 World-Event Weather / Disaster Omens & Symmetric Sea-Level Climate
+int_t MomWeatherLastRound;
+int_t MomWeatherIceTurns;
+int_t MomWeatherDroughtTurns;
+int_t MomWeatherFoodApplied[8];
+int_t MomTsunamiLastRound;
+int_t MomTsunamiAfterEventRound;
+int_t MomWeatherTempestDisp;
+int_t MomIceFrozenDisp;
+int_t MomSeaExposedDisp;
+int_t MomIceMeltedDisp;
+int_t MomSeaFloodedDisp;
+int_t MomTsunamiShipsDisp;
+int_t MomTsunamiShoreDisp;
+int_t MomHillsUpliftedDisp;
+int_t MomSnowPeaksDisp;
+int_t MomMtnsWeatheredDisp;
+int_t MomBiomesShiftedDisp;
+int_t MomFloodedCityPopLostDisp;
+int_t MomFloodedCitySettlersDisp;
+int_t MomClimateRegimeInit;
+int_t MomCoastalWarned[8];
+int_t MomCoastalWarnRound[8];
+int_t MomSeaWallHeld[8];
+int_t MomSeaWallHeldNotify[8];
+int_t MomHarborRetreated[8];
+int_t MomHarborRetreatRound[8];
+int_t MomShoreFlipX[64];
+int_t MomShoreFlipY[64];
+int_t MomShoreFlipCount;
+int_t MomShoreFlipHead;
+
+// ---------------------------------------------------------------------------
+// Depth-0 Helpers (builtins only; never call another user function)
+// ---------------------------------------------------------------------------
+void_f MomPolisClampGoldDebit(int_t p, int_t amount)
+{
+    int_t gCur;
+    int_t debit;
+
+    if (p >= 1 && p <= 7) {
+        if (amount > 0) {
+            if (IsPlayerAlive(p) == 1) {
+                gCur = PlayerGold(p);
+                debit = amount;
+                if (debit > gCur) { debit = gCur; }
+                if (debit > 0) {
+                    AddGold(p, -debit);
+                }
+            }
+        }
+    }
+}
+
+void_f MomPolisSpawnNearCity(int_t owner, int_t uType, city_t baseCity, int_t count)
+{
+    location_t cLoc;
+    location_t tryLoc;
+    int_t d;
+    int_t k;
+    int_t spawned;
+
+    if (CityIsValid(baseCity) && count > 0) {
+        cLoc = baseCity.location;
+        spawned = 0;
+
+        for (d = 0; d < 8 && spawned < count; d = d + 1) {
+            if (GetNeighbor(cLoc, d, tryLoc)) {
+                if (!IsWater(tryLoc)) {
+                    CreateUnitFull(owner, uType, tryLoc, 100);
+                    spawned = spawned + 1;
+                }
+            }
+        }
+        for (k = spawned; k < count; k = k + 1) {
+            CreateUnitFull(owner, uType, cLoc, 100);
+        }
+    }
+}
+
+int_f MomPolisCountGarrison(int_t owner, location_t loc)
+{
+    int_t n;
+    int_t i;
+    int_t cnt;
+    int_t uType;
+    unit_t u;
+
+    cnt = 0;
+    n = GetUnitsAtLocation(loc);
+    for (i = 0; i < n; i = i + 1) {
+        GetUnitFromCell(loc, i, u);
+        if (u.valid) {
+            if (u.owner == owner && GetUnitHP(u) > 0) {
+                uType = u.type;
+                if (uType != UnitDB(UNIT_SETTLER)
+                    && uType != UnitDB(UNIT_PEASANTS)
+                    && uType != UnitDB(UNIT_CARAVAN)
+                    && uType != UnitDB(UNIT_CITY)
+                    && uType != UnitDB(UNIT_RING_MIGHT)
+                    && uType != UnitDB(UNIT_LAMP)
+                    && uType != UnitDB(UNIT_POTION_TORCH)
+                    && uType != UnitDB(UNIT_POTION_GREEK_FIRE)) {
+                    if (GetUnitOffense(u) > 0 || GetUnitDefense(u) > 0) {
+                        cnt = cnt + 1;
+                    }
+                }
+            }
+        }
+    }
+    return cnt;
+}
+
+int_f MomPolisPickSchoolEthos(int_t sphere, int_t seed, int_t p)
+{
+    if (sphere == 3) { return 1; }
+    if (sphere == 1) { return 2; }
+    if (sphere == 2) { return 3; }
+    if (sphere == 4 || sphere == 5) { return 4; }
+    return 1 + ((seed + p) % 4);
+}
+
+int_f MomFateSignOf(int_t r)
+{
+    int_t m;
+
+    m = r % 12;
+    if (m < 0) { m = m + 12; }
+    return m;
+}
+
+int_f MomFateOf(int_t r)
+{
+    int_t m;
+
+    m = r % 12;
+    if (m < 0) { m = m + 12; }
+    return m % 3;
+}
+
+int_f MomPolisHealNear(int_t owner, location_t centerLoc, int_t maxTargets, int_t healCap)
+{
+    int_t healed;
+    int_t n;
+    int_t i;
+    int_t d;
+    int_t curHP;
+    int_t maxHP;
+    int_t healAmt;
+    location_t nbrLoc;
+    unit_t u;
+
+    healed = 0;
+    if (owner < 1 || owner > 7 || maxTargets <= 0 || healCap <= 0) {
+        return 0;
+    }
+    n = GetUnitsAtLocation(centerLoc);
+    for (i = 0; i < n && healed < maxTargets; i = i + 1) {
+        GetUnitFromCell(centerLoc, i, u);
+        if (u.valid) {
+            if (u.owner == owner) {
+                curHP = GetUnitHP(u);
+                maxHP = GetUnitMaxHP(u);
+                if (curHP > 0 && curHP < maxHP) {
+                    healAmt = maxHP - curHP;
+                    if (healAmt > healCap) { healAmt = healCap; }
+                    HealUnit(u, healAmt);
+                    healed = healed + 1;
+                }
+            }
+        }
+    }
+    for (d = 0; d < 8 && healed < maxTargets; d = d + 1) {
+        if (GetNeighbor(centerLoc, d, nbrLoc)) {
+            n = GetUnitsAtLocation(nbrLoc);
+            for (i = 0; i < n && healed < maxTargets; i = i + 1) {
+                GetUnitFromCell(nbrLoc, i, u);
+                if (u.valid) {
+                    if (u.owner == owner) {
+                        curHP = GetUnitHP(u);
+                        maxHP = GetUnitMaxHP(u);
+                        if (curHP > 0 && curHP < maxHP) {
+                            healAmt = maxHP - curHP;
+                            if (healAmt > healCap) { healAmt = healCap; }
+                            HealUnit(u, healAmt);
+                            healed = healed + 1;
+                        }
+                    }
+                }
+            }
+        }
+    }
+    return healed;
+}
+
+int_f MomPolisSpawnWild(int_t uType, int_t wantWater, int_t seed, int_t curRound)
+{
+    int_t mw;
+    int_t mh;
+    int_t k;
+    int_t wx;
+    int_t wy;
+    int_t tType;
+    int_t ok;
+    location_t tryLoc;
+    city_t dummyC;
+
+    mw = GetMapWidth();
+    mh = GetMapHeight();
+    if (mw <= 4 || mh <= 8) {
+        return 0;
+    }
+    for (k = 0; k < 24; k = k + 1) {
+        wx = (seed + (curRound * 13) + (k * 29)) % mw;
+        if (wx < 0) { wx = wx + mw; }
+        wy = 2 + (((seed * 3) + (curRound * 7) + (k * 17)) % (mh - 4));
+        if (wy < 2) { wy = 2; }
+        MakeLocation(tryLoc, wx, wy);
+        if (!GetCityByLocation(tryLoc, dummyC) && GetUnitsAtLocation(tryLoc) == 0) {
+            tType = TerrainType(tryLoc);
+            ok = 0;
+            if (wantWater == 0) {
+                if (!IsWater(tryLoc)) {
+                    if (tType == 8 || tType == 9 || tType == 18
+                        || tType == 19 || tType == 20 || tType == 21) {
+                        ok = 1;
+                    } elseif (k >= 16 && tType != 3) {
+                        ok = 1;
+                    }
+                }
+            } else {
+                if (IsWater(tryLoc)) {
+                    if (tType == 10 || tType == 13 || tType == 14
+                        || tType == 22 || tType == 23) {
+                        ok = 1;
+                    } elseif (k >= 16 && tType == 11) {
+                        ok = 1;
+                    }
+                }
+            }
+            if (ok == 1) {
+                CreateUnitFull(0, uType, tryLoc, 100);
+                return 1;
+            }
+        }
+    }
+    return 0;
+}
+
+void_f MomPolisClaimWreck(int_t p, int_t wIdx, unit_t u)
+{
+    int_t curHP;
+    int_t maxHP;
+    int_t amt;
+
+    if (p >= 1 && p <= 7 && wIdx >= 0 && wIdx <= 3) {
+        if (MomSeaWreckClaimed[wIdx] == 0) {
+            MomSeaWreckClaimed[wIdx] = 1;
+            if (wIdx == 0) {
+                if (p >= 1 && p <= 7) {
+                    if (IsPlayerAlive(p) == 1) {
+                        AddGold(p, 35);
+                    }
+                }
+            } elseif (wIdx == 1) {
+                MomMagicCur[p] = MomMagicCur[p] + 12;
+                if (MomMagicMax[p] > 0 && MomMagicCur[p] > MomMagicMax[p]) {
+                    MomMagicCur[p] = MomMagicMax[p];
+                }
+                if (IsHumanPlayer(p) == 1) {
+                    MomMagicCurDisp = MomMagicCur[p];
+                }
+            } elseif (u.valid) {
+                curHP = GetUnitHP(u);
+                if (wIdx == 2 && curHP > 0) {
+                    maxHP = GetUnitMaxHP(u);
+                    amt = maxHP - curHP;
+                    if (amt > 4) { amt = 4; }
+                    if (amt > 0) { HealUnit(u, amt); }
+                } elseif (wIdx == 3 && curHP > 2) {
+                    amt = 3;
+                    if ((curHP - amt) < 2) { amt = curHP - 2; }
+                    if (amt > 0) { DamageUnit(u, amt); }
+                }
+            }
+        }
+    }
+}
+
+// Mirrors MomCasterTier == 3 inline (int_t arg) to keep call depth strictly 0.
+int_f MomPolisIsCasterUnit(int_t uType)
+{
+    if (uType == UnitDB(UNIT_APPRENTICE)
+        || uType == UnitDB(UNIT_MAGE)
+        || uType == UnitDB(UNIT_ARCH_MAGE)
+        || uType == UnitDB(UNIT_PRIEST)
+        || uType == UnitDB(UNIT_LICH)
+        || uType == UnitDB(UNIT_HERO_AERIE_THE_ILLUSIONIST)
+        || uType == UnitDB(UNIT_HERO_ELANA_THE_PRIESTESS)
+        || uType == UnitDB(UNIT_HERO_GREYFAIRER_THE_DRUID)
+        || uType == UnitDB(UNIT_HERO_JAER_THE_WIND_MAGE)
+        || uType == UnitDB(UNIT_HERO_MALLEUS_THE_MAGICIAN)
+        || uType == UnitDB(UNIT_HERO_MORGANA_THE_WITCH)
+        || uType == UnitDB(UNIT_HERO_MYSTIC_X_THE_UNKNOWN)
+        || uType == UnitDB(UNIT_HERO_RAVASHACK_THE_NECROMANCER)
+        || uType == UnitDB(UNIT_HERO_REYWIND_THE_WARRIOR_MAGE)
+        || uType == UnitDB(UNIT_HERO_SERENA_THE_HEALER)
+        || uType == UnitDB(UNIT_HERO_VALANA_THE_BARD)
+        || uType == UnitDB(UNIT_HERO_YRAMRAG_THE_WARLOCK)
+        || uType == UnitDB(UNIT_HERO_ZALDRON_THE_SAGE)) {
+        return 1;
+    }
+    return 0;
+}
+
+// ---------------------------------------------------------------------------
+// World-Event Weather / Disaster Omen Cut-Scene Hook Map (future 3.0s / 72f)
+// NO runtime .avi playback calls yet; IDs stay stable for save/cut-scene tie-in.
+//
+// Event / Family              | Source / ID                | Messagebox                | scen_str.txt ID              | Planned Clip
+// ----------------------------+----------------------------+---------------------------+------------------------------+---------------------------
+// Eclipse (Long Eclipse)      | MomAbyssNightActive        | MomMsgAbyssNightFalls     | MOM_MSG_ABYSS_NIGHT_FALLS    | MOM_ABYSS_ECLIPSE.avi (DONE)
+// Earthquake                  | ev=11 (mom_events.slc)     | MomMsgEvent11Quake        | MOM_MSG_EVENT_11_QUAKE       | MOM_EVENT_QUAKE.avi
+// Volcano / Eruption          | MomVolcanoActive/MajorWish | MomMsgMajorWish           | MOM_MSG_MAJOR_WISH           | MOM_EVENT_VOLCANO.avi
+// Plague                      | ev=9  (mom_events.slc)     | MomMsgEvent9Plague        | MOM_MSG_EVENT_9_PLAGUE       | MOM_EVENT_PLAGUE.avi
+// Meteor                      | ev=10 (mom_events.slc)     | MomMsgEvent10Meteor       | MOM_MSG_EVENT_10_METEOR      | MOM_EVENT_METEOR.avi
+// Flood (omen reading)        | Coastal siege inundation   | MomMsgOmenFlood           | MOM_MSG_OMEN_FLOOD           | MOM_EVENT_FLOOD.avi
+// Famine (omen reading)       | MomCityCurseTurns hook     | MomMsgOmenFamine          | MOM_MSG_OMEN_FAMINE          | MOM_EVENT_FAMINE.avi
+// Mini Ice Age                | ev=19 (mom_v11_polis.slc)  | MomMsgOmen19MiniIceAge    | MOM_MSG_OMEN_19_MINI_ICE_AGE | MOM_EVENT_MINI_ICE_AGE.avi
+// Heat Wave / Drought         | ev=20 (mom_v11_polis.slc)  | MomMsgOmen20HeatWave      | MOM_MSG_OMEN_20_HEAT_WAVE    | MOM_EVENT_HEAT_WAVE.avi
+// Tsunami (aftermath/surge)   | ev=21 (mom_v11_polis.slc)  | MomMsgEvent21Tsunami      | MOM_MSG_EVENT_21_TSUNAMI     | MOM_EVENT_TSUNAMI.avi
+// Poseidon's Gale (sea gale)  | ev=22, tempestKind=0       | MomMsgTempestGale         | MOM_MSG_TEMPEST_GALE         | MOM_EVENT_TEMPEST_GALE.avi
+// Hurricane (ocean vortex)    | ev=22, tempestKind=1       | MomMsgTempestHurricane    | MOM_MSG_TEMPEST_HURRICANE    | MOM_EVENT_HURRICANE.avi
+// Tornado (inland funnel)     | ev=22, tempestKind=2       | MomMsgTempestTornado      | MOM_MSG_TEMPEST_TORNADO      | MOM_EVENT_TORNADO.avi
+//
+// Terrain DB indices (Scenarios/mom/scen0000/default/gamedata/terrain.txt):
+//   0=FOREST, 1=PLAINS, 2=TUNDRA, 3=GLACIER, 4=GRASSLAND, 5=DESERT,
+//   6=SWAMP, 7=JUNGLE, 8=MOUNTAIN, 9=HILL, 10=WATER_SHALLOW,
+//   13=WATER_BEACH (water!), 14=WATER_SHELF, 18=BROWN_HILL,
+//   19=BROWN_MOUNTAIN, 20=WHITE_HILL, 21=WHITE_MOUNTAIN,
+//   22=WATER_KELP, 23=WATER_REEF.
+//
+// Single-regime climate cycle (MomClimateRegime, seeded once per game):
+//   Regime 1: Warming / Rising Seas (Age 2+; ev=20)
+//   Regime 2: Cooling / Mini Ice Age (Age 2+; ev=19)
+//
+// Causal coastal chain (Regime 1, Warming / Rising Seas):
+//   Tsunami Warning (ev=21 latches MomCoastalWarned) ->
+//   IMPROVE_SEA_WALL (Age 3, ADVANCE_SEAFARING; blocks early surge + 1 delay) ->
+//   IMPROVE_OPUS_CAEMENTICIUM (Age 4, ADVANCE_SEA_LORE; permanent sea defense).
+//   Note: ADVANCE_CONCRETE is disabled/GLHidden in Advance.txt:181-193, so
+//   Opus Caementicium unlocks at ADVANCE_SEA_LORE atop IMPROVE_SEA_WALL.
+//
+// Symmetric coastal chain (Regime 2, Cooling / Lowering Seas):
+//   Harbor Retreat (ev=19 lowers shore shelf & latches MomHarborRetreated) ->
+//   IMPROVE_OUTER_PORT (Age 3, ADVANCE_SEAFARING; restores harbor/supply) ->
+//   IMPROVE_LONG_WALLS (Age 4, ADVANCE_SEA_LORE; blocks blockade/siege cutoff).
+//
+// Shoreline-bounds & Tyre-stronghold invariants:
+//   - Every mode-2 / mode-4 / city-adjacent shoreline flip is logged in
+//     MomShoreFlipX/Y[64] (rolling 64-slot ring buffer); Distance(loc, prev) <= 1 is blocked
+//     so shorelines shift at most +/- 1 tile spot-randomly with zero cascade.
+//   - mode 4 requires waterNbr in [1..4] and landNbr >= 2; mode 2 and harbor
+//     retreat require landNbr in [1..4] and waterNbr >= 2.
+//   - MomPolisFloodCoastalCity requires >= 2 adjacent land tiles around the
+//     city before flooding one, preserving >= 1 land anchor (Tyre stronghold).
+//
+// TODO(engine): expose safe KillCity(city_t) to remove overwhelmed flooded
+//   coastal cities cleanly. KillCity() takes 0 args (script.slc:3005) and
+//   mom_gating.slc:489 warns it risks Assert(POP_WORKER >= 0); Slic_AddPops
+//   clamps removals to pop - 1 outside CaptureCity. Until C++ KillCity(city_t)
+//   exists, unprotected warned cities drain to pop=1, spawn 1..3 fleeing
+//   UNIT_SETTLER survivors on adjacent land, and flood 1 adjacent low tile.
+// ---------------------------------------------------------------------------
+int_f MomPolisClimateTerraform(int_t mode, int_t maxFlip, int_t seed, int_t curRound)
+{
+    int_t mw;
+    int_t mh;
+    int_t band;
+    int_t sOff;
+    int_t k;
+    int_t pass;
+    int_t maxPass;
+    int_t wx;
+    int_t wy;
+    int_t d;
+    int_t ok;
+    int_t tType;
+    int_t nTerr;
+    int_t isColdNbr;
+    int_t waterNbr;
+    int_t landNbr;
+    int_t fi;
+    int_t nearFlipped;
+    int_t toTerr;
+    int_t roll;
+    int_t flipped;
+    location_t tryLoc;
+    location_t nbrLoc;
+    location_t prevLoc;
+    city_t dummyC;
+
+    mw = GetMapWidth();
+    mh = GetMapHeight();
+    if (mw <= 4 || mh <= 6 || maxFlip <= 0) {
+        return 0;
+    }
+    sOff = seed % mw;
+    if (sOff < 0) { sOff = sOff + mw; }
+    sOff = (sOff + ((curRound % mw) * 17)) % mw;
+    band = mh / 4;
+    if (band < 2) { band = 2; }
+
+    maxPass = 2;
+    if (mode >= 2 && mode != 3) {
+        maxPass = 1;
+    }
+
+    flipped = 0;
+    for (pass = 0; pass < maxPass && flipped < maxFlip; pass = pass + 1) {
+        for (k = 0; k < 320 && flipped < maxFlip; k = k + 1) {
+            wx = (sOff + (k * 7) + ((k / 16) * 3)) % mw;
+            if ((mode == 1 || mode == 3 || mode == 8 || mode == 9) && k < 224) {
+                if ((k % 2) == 0) {
+                    wy = 1 + (((k / 2) + (curRound % band)) % band);
+                } else {
+                    wy = (mh - 2) - (((k / 2) + (curRound % band)) % band);
+                }
+            } else {
+                wy = 1 + (((curRound * 7) + (k * 19)) % (mh - 2));
+            }
+            if (wy >= 1 && wy <= (mh - 2)) {
+                MakeLocation(tryLoc, wx, wy);
+                tType = TerrainType(tryLoc);
+                ok = 0;
+                toTerr = -1;
+                roll = (wx + wy + (curRound % 16) + (sOff % 16)) % 3;
+                if (mode == 1 && tType == 10) {
+                    ok = 1;
+                    toTerr = 3;
+                } elseif (mode == 2 && tType == 10) {
+                    ok = 1;
+                    toTerr = 1;
+                } elseif (mode == 3 && tType == 3) {
+                    ok = 1;
+                    toTerr = 10;
+                } elseif (mode == 4 && (tType == 1 || tType == 2 || tType == 4 || tType == 5 || tType == 6)) {
+                    ok = 1;
+                    toTerr = 10;
+                } elseif (mode == 5) {
+                    // Warming elevation: mountains -> matching hills
+                    if (tType == 8) { ok = 1; toTerr = 9; }
+                    elseif (tType == 19) { ok = 1; toTerr = 18; }
+                    elseif (tType == 21) { ok = 1; toTerr = 20; }
+                } elseif (mode == 6) {
+                    // Cooling elevation: hills -> matching mountains
+                    if (tType == 9) { ok = 1; toTerr = 8; }
+                    elseif (tType == 18) { ok = 1; toTerr = 19; }
+                    elseif (tType == 20) { ok = 1; toTerr = 21; }
+                } elseif (mode == 7 && tType == 8) {
+                    // Cooling snow-cap: mountains -> white mountains
+                    ok = 1;
+                    toTerr = 21;
+                } elseif (mode == 8) {
+                    // Warming lateral biome shifts (selective/deterministic)
+                    if (tType == 0) {
+                        ok = 1;
+                        toTerr = 7;
+                    } elseif (tType == 1 && roll == 0) {
+                        ok = 1;
+                        toTerr = 5;
+                    } elseif (tType == 5 && roll == 1) {
+                        ok = 1;
+                        toTerr = 1;
+                    } elseif (tType == 2) {
+                        ok = 1;
+                        if (roll == 0) { toTerr = 4; } else { toTerr = 1; }
+                    } elseif (tType == 3) {
+                        ok = 1;
+                        toTerr = 2;
+                    }
+                } elseif (mode == 9) {
+                    // Cooling lateral biome shifts (symmetric vice-versa)
+                    if (tType == 7) {
+                        ok = 1;
+                        toTerr = 0;
+                    } elseif (tType == 5 && roll == 0) {
+                        ok = 1;
+                        toTerr = 1;
+                    } elseif (tType == 4 && roll == 1) {
+                        ok = 1;
+                        toTerr = 2;
+                    } elseif (tType == 1 && roll == 2) {
+                        ok = 1;
+                        toTerr = 2;
+                    } elseif (tType == 2) {
+                        ok = 1;
+                        toTerr = 3;
+                    }
+                }
+                if (ok == 1 && GetUnitsAtLocation(tryLoc) == 0 && !GetCityByLocation(tryLoc, dummyC)) {
+                    if (HasGood(tryLoc) < 0) {
+                        if (mode >= 5) {
+                            Terraform(tryLoc, toTerr);
+                            flipped = flipped + 1;
+                        } else {
+                            ok = 0;
+                            isColdNbr = 0;
+                            waterNbr = 0;
+                            landNbr = 0;
+                            nearFlipped = 0;
+                            if (pass == 1 && (mode == 1 || mode == 3)) {
+                                ok = 1;
+                            } else {
+                                for (d = 0; d < 8; d = d + 1) {
+                                    if (GetNeighbor(tryLoc, d, nbrLoc)) {
+                                        nTerr = TerrainType(nbrLoc);
+                                        if (IsWater(nbrLoc)) {
+                                            waterNbr = waterNbr + 1;
+                                        } else {
+                                            landNbr = landNbr + 1;
+                                        }
+                                        if (mode == 1) {
+                                            if (!IsWater(nbrLoc) || nTerr == 3) {
+                                                ok = 1;
+                                            }
+                                        } elseif (mode == 2) {
+                                            if (nTerr == 2 || nTerr == 3) {
+                                                isColdNbr = 1;
+                                            }
+                                        } elseif (mode == 3) {
+                                            if (IsWater(nbrLoc) || nTerr == 2 || nTerr == 1 || nTerr == 4) {
+                                                ok = 1;
+                                            }
+                                        }
+                                    }
+                                }
+                                if (mode == 2 && nearFlipped == 0) {
+                                    if (landNbr >= 1 && landNbr <= 4 && waterNbr >= 2) {
+                                        ok = 1;
+                                    }
+                                } elseif (mode == 4 && nearFlipped == 0) {
+                                    if (waterNbr >= 1 && waterNbr <= 4 && landNbr >= 2) {
+                                        ok = 1;
+                                    }
+                                }
+                            }
+                            if (ok == 1 && (mode == 2 || mode == 4)) {
+                                for (fi = 0; fi < MomShoreFlipCount && nearFlipped == 0; fi = fi + 1) {
+                                    MakeLocation(prevLoc, MomShoreFlipX[fi], MomShoreFlipY[fi]);
+                                    if (Distance(tryLoc, prevLoc) <= 1) {
+                                        nearFlipped = 1;
+                                    }
+                                }
+                                if (nearFlipped == 1) {
+                                    ok = 0;
+                                }
+                            }
+                            if (ok == 1) {
+                                if (mode == 2) {
+                                    if (isColdNbr == 1 || wy <= band || wy >= (mh - 1 - band)) {
+                                        toTerr = 2;
+                                    } else {
+                                        toTerr = 1;
+                                    }
+                                }
+                                Terraform(tryLoc, toTerr);
+                                if (mode == 2 || mode == 4) {
+                                    MomShoreFlipX[MomShoreFlipHead] = tryLoc.x;
+                                    MomShoreFlipY[MomShoreFlipHead] = tryLoc.y;
+                                    MomShoreFlipHead = (MomShoreFlipHead + 1) % 64;
+                                    if (MomShoreFlipCount < 64) {
+                                        MomShoreFlipCount = MomShoreFlipCount + 1;
+                                    }
+                                }
+                                flipped = flipped + 1;
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+    return flipped;
+}
+
+int_f MomPolisFloodCoastalCity(int_t seed, int_t curRound)
+{
+    int_t savedP;
+    int_t sOff;
+    int_t pTry;
+    int_t p;
+    int_t cCnt;
+    int_t ci;
+    int_t startCi;
+    int_t d;
+    int_t isCoast;
+    int_t foundCity;
+    int_t oldPop;
+    int_t lostPop;
+    int_t settlerWant;
+    int_t settlerSpawned;
+    int_t settlerType;
+    int_t nTerr;
+    int_t floodAdj;
+    int_t adjLandCnt;
+    int_t fi;
+    int_t nearFlipped;
+    int_t heldPlayer;
+    location_t cLoc;
+    location_t nbrLoc;
+    location_t prevLoc;
+    city_t scanC;
+    city_t targetC;
+    city_t dummyC;
+
+    MomFloodedCityPopLostDisp = 0;
+    MomFloodedCitySettlersDisp = 0;
+    heldPlayer = 0;
+    for (p = 1; p <= 7; p = p + 1) {
+        MomSeaWallHeldNotify[p] = 0;
+    }
+    settlerType = UnitDB(UNIT_SETTLER);
+    sOff = seed % 7;
+    if (sOff < 0) { sOff = sOff + 7; }
+    sOff = (sOff + (curRound % 7)) % 7;
+    savedP = player[0];
+
+    for (pTry = 0; pTry < 7; pTry = pTry + 1) {
+        p = ((sOff + pTry) % 7) + 1;
+        // Causal gate: only warned coastal players (with >= 4 rounds lead time)
+        if (IsPlayerAlive(p) && MomCoastalWarned[p] == 1
+            && (curRound - MomCoastalWarnRound[p]) >= 4) {
+            player[0] = p;
+            cCnt = player[0].cities;
+            if (cCnt > 0) {
+                foundCity = 0;
+                startCi = 0;
+                if (cCnt >= 2) { startCi = 1; }
+                for (ci = startCi; ci < cCnt && ci < 12 && foundCity == 0; ci = ci + 1) {
+                    GetCityByIndex(p, ci, scanC);
+                    if (CityIsValid(scanC)) {
+                        cLoc = scanC.location;
+                        isCoast = 0;
+                        for (d = 0; d < 8 && isCoast == 0; d = d + 1) {
+                            if (GetNeighbor(cLoc, d, nbrLoc)) {
+                                if (IsWater(nbrLoc)) {
+                                    isCoast = 1;
+                                }
+                            }
+                        }
+                        if (isCoast == 1) {
+                            if (CityHasBuilding(scanC, "IMPROVE_OPUS_CAEMENTICIUM")) {
+                                // Permanently fortified against rising seas
+                                isCoast = 0;
+                            } elseif (CityHasBuilding(scanC, "IMPROVE_SEA_WALL")
+                                && MomSeaWallHeld[p] == 0) {
+                                MomSeaWallHeldNotify[p] = 1;
+                                if (heldPlayer == 0) { heldPlayer = p; }
+                                isCoast = 0;
+                            }
+                        }
+                        if (isCoast == 1) {
+                            targetC = scanC;
+                            foundCity = 1;
+                        }
+                    }
+                }
+                if (foundCity == 0 && startCi == 1) {
+                    GetCityByIndex(p, 0, scanC);
+                    if (CityIsValid(scanC)) {
+                        cLoc = scanC.location;
+                        isCoast = 0;
+                        for (d = 0; d < 8 && isCoast == 0; d = d + 1) {
+                            if (GetNeighbor(cLoc, d, nbrLoc)) {
+                                if (IsWater(nbrLoc)) {
+                                    isCoast = 1;
+                                }
+                            }
+                        }
+                        if (isCoast == 1) {
+                            if (CityHasBuilding(scanC, "IMPROVE_OPUS_CAEMENTICIUM")) {
+                                isCoast = 0;
+                            } elseif (CityHasBuilding(scanC, "IMPROVE_SEA_WALL")
+                                && MomSeaWallHeld[p] == 0) {
+                                MomSeaWallHeldNotify[p] = 1;
+                                if (heldPlayer == 0) { heldPlayer = p; }
+                                isCoast = 0;
+                            }
+                        }
+                        if (isCoast == 1) {
+                            targetC = scanC;
+                            foundCity = 1;
+                        }
+                    }
+                }
+                if (foundCity == 1 && CityIsValid(targetC)) {
+                    cLoc = targetC.location;
+                    oldPop = targetC.population;
+                    lostPop = 0;
+                    settlerWant = oldPop / 2;
+                    if (settlerWant < 1) { settlerWant = 1; }
+                    if (settlerWant > 3) { settlerWant = 3; }
+                    // TODO(engine): expose safe KillCity(city_t) to remove this
+                    // city cleanly. Currently drains to pop=1 via Slic_AddPops
+                    // (clamped to pop - 1 outside CaptureCity) and spawns
+                    // fleeing UNIT_SETTLER survivors on safe adjacent land.
+                    if (oldPop > 1) {
+                        lostPop = oldPop - 1;
+                        AddPops(targetC, 0 - lostPop);
+                    }
+                    settlerSpawned = 0;
+                    if (lostPop > 0) {
+                        for (d = 0; d < 8 && settlerSpawned < settlerWant; d = d + 1) {
+                            if (GetNeighbor(cLoc, d, nbrLoc)) {
+                                if (!IsWater(nbrLoc) && !GetCityByLocation(nbrLoc, dummyC)) {
+                                    CreateUnitFull(p, settlerType, nbrLoc, 100);
+                                    settlerSpawned = settlerSpawned + 1;
+                                }
+                            }
+                        }
+                        if (settlerSpawned == 0 && GetUnitsAtLocation(cLoc) < 12) {
+                            CreateUnitFull(p, settlerType, cLoc, 100);
+                            settlerSpawned = 1;
+                        }
+                    }
+                    // Flood 1 adjacent unoccupied low coastal tile (Tyre-stronghold guard:
+                    // keep >= 1 adjacent land anchor; +/- 1 non-chained shoreline cap)
+                    adjLandCnt = 0;
+                    for (d = 0; d < 8; d = d + 1) {
+                        if (GetNeighbor(cLoc, d, nbrLoc)) {
+                            if (!IsWater(nbrLoc)) {
+                                adjLandCnt = adjLandCnt + 1;
+                            }
+                        }
+                    }
+                    floodAdj = 0;
+                    if (adjLandCnt >= 2) {
+                        for (d = 0; d < 8 && floodAdj == 0; d = d + 1) {
+                            if (GetNeighbor(cLoc, d, nbrLoc)) {
+                                nTerr = TerrainType(nbrLoc);
+                                if (nTerr == 1 || nTerr == 2 || nTerr == 4 || nTerr == 5 || nTerr == 6) {
+                                    if (GetUnitsAtLocation(nbrLoc) == 0 && !GetCityByLocation(nbrLoc, dummyC)) {
+                                        if (HasGood(nbrLoc) < 0) {
+                                            nearFlipped = 0;
+                                            for (fi = 0; fi < MomShoreFlipCount && nearFlipped == 0; fi = fi + 1) {
+                                                MakeLocation(prevLoc, MomShoreFlipX[fi], MomShoreFlipY[fi]);
+                                                if (Distance(nbrLoc, prevLoc) <= 1) {
+                                                    nearFlipped = 1;
+                                                }
+                                            }
+                                            if (nearFlipped == 0) {
+                                                Terraform(nbrLoc, 10);
+                                                MomShoreFlipX[MomShoreFlipHead] = nbrLoc.x;
+                                                MomShoreFlipY[MomShoreFlipHead] = nbrLoc.y;
+                                                MomShoreFlipHead = (MomShoreFlipHead + 1) % 64;
+                                                if (MomShoreFlipCount < 64) {
+                                                    MomShoreFlipCount = MomShoreFlipCount + 1;
+                                                }
+                                                floodAdj = 1;
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                    MomFloodedCityPopLostDisp = lostPop;
+                    MomFloodedCitySettlersDisp = settlerSpawned;
+                    for (pTry = 1; pTry <= 7; pTry = pTry + 1) {
+                        if (MomSeaWallHeldNotify[pTry] == 1) {
+                            MomSeaWallHeld[pTry] = 1;
+                        }
+                    }
+                    player[0] = savedP;
+                    return p;
+                }
+            }
+        }
+    }
+    for (pTry = 1; pTry <= 7; pTry = pTry + 1) {
+        if (MomSeaWallHeldNotify[pTry] == 1) {
+            MomSeaWallHeld[pTry] = 1;
+        }
+    }
+    if (heldPlayer >= 1 && heldPlayer <= 7) {
+        player[0] = savedP;
+        return 10 + heldPlayer;
+    }
+    player[0] = savedP;
+    return 0;
+}
+
+int_f MomPolisMarkHarborRetreat(int_t seed, int_t curRound)
+{
+    int_t savedP;
+    int_t sOff;
+    int_t pTry;
+    int_t p;
+    int_t cCnt;
+    int_t ci;
+    int_t d;
+    int_t isCoast;
+    int_t exposed;
+    int_t toTerr;
+    int_t mh;
+    int_t band;
+    int_t sd;
+    int_t waterNbr;
+    int_t landNbr;
+    int_t fi;
+    int_t nearFlipped;
+    location_t cLoc;
+    location_t nbrLoc;
+    location_t shLoc;
+    location_t prevLoc;
+    city_t scanC;
+    city_t dummyC;
+
+    mh = GetMapHeight();
+    band = mh / 4;
+    if (band < 2) { band = 2; }
+    sOff = seed % 7;
+    if (sOff < 0) { sOff = sOff + 7; }
+    sOff = (sOff + (curRound % 7)) % 7;
+    savedP = player[0];
+
+    for (pTry = 0; pTry < 7; pTry = pTry + 1) {
+        p = ((sOff + pTry) % 7) + 1;
+        if (IsPlayerAlive(p)) {
+            player[0] = p;
+            cCnt = player[0].cities;
+            if (cCnt > 12) { cCnt = 12; }
+            for (ci = 0; ci < cCnt; ci = ci + 1) {
+                GetCityByIndex(p, ci, scanC);
+                if (CityIsValid(scanC)) {
+                    if (!CityHasBuilding(scanC, "IMPROVE_OUTER_PORT")
+                        && !CityHasBuilding(scanC, "IMPROVE_LONG_WALLS")) {
+                        cLoc = scanC.location;
+                        isCoast = 0;
+                        for (d = 0; d < 8 && isCoast == 0; d = d + 1) {
+                            if (GetNeighbor(cLoc, d, nbrLoc)) {
+                                if (IsWater(nbrLoc)) {
+                                    isCoast = 1;
+                                }
+                            }
+                        }
+                        if (isCoast == 1) {
+                            exposed = 0;
+                            for (d = 0; d < 8 && exposed == 0; d = d + 1) {
+                                if (GetNeighbor(cLoc, d, shLoc)) {
+                                    if (TerrainType(shLoc) == 10
+                                        && GetUnitsAtLocation(shLoc) == 0
+                                        && !GetCityByLocation(shLoc, dummyC)
+                                        && HasGood(shLoc) < 0) {
+                                        waterNbr = 0;
+                                        landNbr = 0;
+                                        for (sd = 0; sd < 8; sd = sd + 1) {
+                                            if (GetNeighbor(shLoc, sd, nbrLoc)) {
+                                                if (IsWater(nbrLoc)) {
+                                                    waterNbr = waterNbr + 1;
+                                                } else {
+                                                    landNbr = landNbr + 1;
+                                                }
+                                            }
+                                        }
+                                        if (landNbr >= 1 && landNbr <= 4 && waterNbr >= 2) {
+                                            nearFlipped = 0;
+                                            for (fi = 0; fi < MomShoreFlipCount && nearFlipped == 0; fi = fi + 1) {
+                                                MakeLocation(prevLoc, MomShoreFlipX[fi], MomShoreFlipY[fi]);
+                                                if (Distance(shLoc, prevLoc) <= 1) {
+                                                    nearFlipped = 1;
+                                                }
+                                            }
+                                            if (nearFlipped == 0) {
+                                                toTerr = 1;
+                                                if (shLoc.y <= band || shLoc.y >= (mh - 1 - band)) {
+                                                    toTerr = 2;
+                                                }
+                                                Terraform(shLoc, toTerr);
+                                                MomShoreFlipX[MomShoreFlipHead] = shLoc.x;
+                                                MomShoreFlipY[MomShoreFlipHead] = shLoc.y;
+                                                MomShoreFlipHead = (MomShoreFlipHead + 1) % 64;
+                                                if (MomShoreFlipCount < 64) {
+                                                    MomShoreFlipCount = MomShoreFlipCount + 1;
+                                                }
+                                                exposed = 1;
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                            if (exposed == 1) {
+                                MomHarborRetreated[p] = 1;
+                                if (MomHarborRetreatRound[p] == 0) {
+                                    MomHarborRetreatRound[p] = curRound;
+                                }
+                                player[0] = savedP;
+                                return p;
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+    player[0] = savedP;
+    return 0;
+}
+
+int_f MomPolisApplyTsunami(int_t targetP)
+{
+    int_t savedP;
+    int_t galleyType;
+    int_t warshipType;
+    int_t uScanCap;
+    int_t ui;
+    int_t cCnt;
+    int_t ci;
+    int_t d;
+    int_t curHP;
+    int_t tType;
+    int_t uTypeTmp;
+    int_t hasCoast;
+    int_t hasSeaWall;
+    int_t hasOpus;
+    int_t shipHits;
+    int_t shoreHits;
+    int_t samoSaved;
+    int_t nearWater;
+    int_t wDmg;
+    int_t gCur;
+    int_t debit;
+    location_t muLoc;
+    location_t nbrLoc;
+    location_t cLoc;
+    city_t scanC;
+    city_t dummyC;
+    unit_t mu;
+
+    MomTsunamiShipsDisp = 0;
+    MomTsunamiShoreDisp = 0;
+    if (targetP < 1 || targetP > 7) {
+        return 0;
+    }
+    if (IsPlayerAlive(targetP) != 1) {
+        return 0;
+    }
+
+    hasCoast = 0;
+    hasSeaWall = 0;
+    hasOpus = 0;
+    shipHits = 0;
+    shoreHits = 0;
+    samoSaved = 0;
+    galleyType = UnitDB(UNIT_GALLEY);
+    warshipType = UnitDB(UNIT_WARSHIP);
+    savedP = player[0];
+    player[0] = targetP;
+
+    cCnt = player[0].cities;
+    if (cCnt > 12) { cCnt = 12; }
+    for (ci = 0; ci < cCnt; ci = ci + 1) {
+        GetCityByIndex(targetP, ci, scanC);
+        if (CityIsValid(scanC)) {
+            if (CityHasBuilding(scanC, "IMPROVE_OPUS_CAEMENTICIUM")) {
+                hasOpus = 1;
+            }
+            if (CityHasBuilding(scanC, "IMPROVE_SEA_WALL")) {
+                hasSeaWall = 1;
+            }
+            if (hasCoast == 0) {
+                cLoc = scanC.location;
+                for (d = 0; d < 8 && hasCoast == 0; d = d + 1) {
+                    if (GetNeighbor(cLoc, d, nbrLoc)) {
+                        if (IsWater(nbrLoc)) {
+                            hasCoast = 1;
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    // Sea Wall / Opus Caementicium block early tsunami surge damage.
+    // Returns 2 when held (caller notifies player with MomMsgSeaWallHeld),
+    // 0 when ineligible / no coast.
+    if (hasOpus == 1 || hasSeaWall == 1) {
+        player[0] = savedP;
+        if (hasCoast == 1) {
+            return 2;
+        }
+        return 0;
+    }
+
+    uScanCap = player[0].units;
+    if (uScanCap > 200) { uScanCap = 200; }
+    for (ui = 0; ui < uScanCap; ui = ui + 1) {
+        GetUnitByIndex(targetP, ui, mu);
+        if (mu.valid) {
+            curHP = GetUnitHP(mu);
+            if (curHP > 2) {
+                uTypeTmp = mu.type;
+                muLoc = mu.location;
+                if (uTypeTmp == galleyType || uTypeTmp == warshipType) {
+                    if (IsWater(muLoc)) {
+                        tType = TerrainType(muLoc);
+                        if (tType == 10 || tType == 13 || tType == 14
+                            || tType == 22 || tType == 23) {
+                            hasCoast = 1;
+                            if (shipHits < 3) {
+                                if (((MomCultFlags[targetP] / 2) % 2) == 1 && samoSaved == 0) {
+                                    samoSaved = 1;
+                                } else {
+                                    wDmg = 4;
+                                    if ((curHP - wDmg) < 2) { wDmg = curHP - 2; }
+                                    if (wDmg > 0) {
+                                        DamageUnit(mu, wDmg);
+                                        shipHits = shipHits + 1;
+                                    }
+                                }
+                            }
+                        }
+                    }
+                } elseif (shoreHits < 2 && !IsWater(muLoc)) {
+                    if (uTypeTmp != UnitDB(UNIT_SETTLER)
+                        && uTypeTmp != UnitDB(UNIT_PEASANTS)
+                        && uTypeTmp != UnitDB(UNIT_CARAVAN)
+                        && uTypeTmp != UnitDB(UNIT_CITY)
+                        && uTypeTmp != UnitDB(UNIT_RING_MIGHT)
+                        && uTypeTmp != UnitDB(UNIT_LAMP)
+                        && uTypeTmp != UnitDB(UNIT_POTION_TORCH)
+                        && uTypeTmp != UnitDB(UNIT_POTION_GREEK_FIRE)) {
+                        if (GetUnitOffense(mu) > 0 || GetUnitDefense(mu) > 0) {
+                            if (!GetCityByLocation(muLoc, dummyC)) {
+                                nearWater = 0;
+                                for (d = 0; d < 8 && nearWater == 0; d = d + 1) {
+                                    if (GetNeighbor(muLoc, d, nbrLoc)) {
+                                        if (IsWater(nbrLoc)) {
+                                            nearWater = 1;
+                                        }
+                                    }
+                                }
+                                if (nearWater == 1) {
+                                    hasCoast = 1;
+                                    wDmg = 3;
+                                    if ((curHP - wDmg) < 2) { wDmg = curHP - 2; }
+                                    if (wDmg > 0) {
+                                        DamageUnit(mu, wDmg);
+                                        shoreHits = shoreHits + 1;
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    player[0] = savedP;
+    if (hasCoast == 1) {
+        if (targetP >= 1 && targetP <= 7) {
+            if (IsPlayerAlive(targetP) == 1) {
+                gCur = PlayerGold(targetP);
+                debit = 25;
+                if (debit > gCur) { debit = gCur; }
+                if (debit > 0) { AddGold(targetP, -debit); }
+            }
+        }
+    }
+    MomTsunamiShipsDisp = shipHits;
+    MomTsunamiShoreDisp = shoreHits;
+    return hasCoast;
+}
+
+// ---------------------------------------------------------------------------
+// T5.4 CreateBuilding Hook: Auto-assign Hellenistic School Ethos on University
+// ---------------------------------------------------------------------------
+HandleEvent(CreateBuilding) 'MomV11SchoolBuild' post {
+    city_t bc;
+    int_t owner;
+
+    bc = city[0];
+    if (!CityIsValid(bc)) { return CONTINUE; }
+    owner = bc.owner;
+    if (owner < 1 || owner > 7) { return CONTINUE; }
+    if (value[0] == BuildingDB(IMPROVE_UNIVERSITY) && MomSchoolEthos[owner] == 0) {
+        MomSchoolEthos[owner] = MomPolisPickSchoolEthos(MomSphere[owner], MomPolisSeed, owner);
+    }
+    return CONTINUE;
+}
+
+// ---------------------------------------------------------------------------
+// Unified Wave 5 BeginTurn Tick (runs once per round)
+// ---------------------------------------------------------------------------
+HandleEvent(BeginTurn) 'MomV11PolisTick' post {
+    int_t curRound;
+    int_t phase12;
+    int_t savedP;
+    int_t p;
+    int_t q;
+    int_t ci;
+    int_t cCnt;
+    int_t ui;
+    int_t uCnt;
+    int_t agg;
+    int_t breaker;
+    int_t betrayed;
+    int_t bestW;
+    int_t bestArete;
+    int_t bestTie;
+    int_t tieVal;
+    int_t heg;
+    int_t hegCities;
+    int_t pAge;
+    int_t pCities;
+    int_t acceptP;
+    int_t refuseP;
+    int_t oracleOwner;
+    int_t hasParthenon;
+    int_t hasUni;
+    int_t mult;
+    int_t ethos;
+    int_t atWarAny;
+    int_t gar;
+    int_t revolted;
+    int_t blockaded;
+    int_t tType;
+    int_t d;
+    int_t curHP;
+    int_t maxHP;
+    int_t healAmt;
+    int_t erinyesType;
+    int_t scCap;
+    int_t pGraceCnt;
+    int_t pMuseCnt;
+    int_t pValkCnt;
+    int_t uScanCap;
+    int_t hasMuseWonder;
+    int_t shouldGrantMuse;
+    int_t balancedFound;
+    int_t curAge;
+    int_t hasArete3;
+    int_t graceType;
+    int_t museType;
+    int_t valkType;
+    int_t metaType;
+    int_t metatronCnt;
+    int_t cyclopsType;
+    int_t sirenType;
+    int_t uTypeTmp;
+    int_t galleyType;
+    int_t warshipType;
+    int_t thalassaOk;
+    int_t galeHits;
+    int_t wreckHit;
+    int_t wIdx;
+    int_t wDmg;
+    int_t gi;
+    int_t aegoHits;
+    int_t syrHits;
+    int_t nearPort;
+    int_t nearCity;
+    int_t nearRival;
+    int_t nearLand;
+    int_t isCoastWater;
+    int_t portCap;
+    int_t pj;
+    int_t samoSaved;
+    int_t epocheTrimmed;
+    int_t elemType;
+    int_t elemHits;
+    int_t pretextMotive;
+    int_t uOff;
+    int_t uDef;
+    int_t nbrCnt;
+    int_t ni;
+    int_t drainAmt;
+    int_t tempestKind;
+    int_t shoreHits;
+    int_t tornadoHits;
+    int_t wRoll;
+    int_t wFoodPen;
+    int_t tsTarget;
+    int_t tsFound;
+    int_t tsTry;
+    int_t tsVi;
+    int_t tsCoast;
+    int_t tsDeb;
+    int_t tsGold;
+    int_t curWorldAge;
+    int_t pAgeTmp;
+    int_t floodOwner;
+    int_t sReg;
+    int_t anyWarnReady;
+    int_t retreatOwner;
+    int_t exposedCoast;
+    int_t isCoast;
+    int_t tsRes;
+    int_t heldAny;
+    location_t muLoc;
+    location_t capLoc;
+    location_t scanLoc;
+    location_t nbrLoc;
+    city_t capC;
+    city_t scanC;
+    city_t portC;
+    city_t nbrC;
+    unit_t gu;
+    unit_t eu;
+    unit_t mu;
+    unit_t nbrU;
+    location_t cLoc;
+
+    curRound = GetCurrentRound();
+    if (curRound == MomPolisLastRound) {
+        return CONTINUE;
+    }
+    MomPolisLastRound = curRound;
+
+    if (MomPolisInitDone == 0) {
+        MomPolisSeed = MomDeriveSeed(10);
+        MomPolisInitDone = 1;
+    }
+    if (MomClimateRegimeInit == 0) {
+        MomClimateRegimeInit = 1;
+        sReg = MomPolisSeed % 2;
+        if (sReg < 0) { sReg = sReg + 2; }
+        sReg = (sReg + (GetMapWidth() % 2) + (GetMapHeight() % 2)) % 2;
+        MomClimateRegime = 1 + sReg;
+    }
+    MomClimateRegimeDisp = MomClimateRegime;
+
+    MomActiveZodiac = MomFateSignOf(curRound);
+    MomActiveFate = MomFateOf(curRound);
+
+    savedP = player[0];
+
+    // Snapshot unit counts and ensure Arete is lazy-seeded for living civs.
+    for (p = 1; p <= 7; p = p + 1) {
+        MomPolisUnitCnt[p] = 0;
+        if (IsPlayerAlive(p)) {
+            if (MomAreteInit[p] == 0) {
+                MomArete[p] = 2;
+                MomAreteInit[p] = 1;
+            }
+            player[0] = p;
+            MomPolisUnitCnt[p] = player[0].units;
+            MomCityRaceOwnerCount[p] = player[0].cities;
+        }
+    }
+    player[0] = savedP;
+
+    // -----------------------------------------------------------------------
+    // T5.1: 12-Round Panhellenic Ekecheiria Sacred Truce & Agon Wager
+    // -----------------------------------------------------------------------
+    phase12 = curRound % 12;
+
+    if (curRound > 0 && phase12 == 0) {
+        MomPolisTruceActive = 1;
+        MomPolisTruceEndRound = curRound + 1;
+        MomPolisAgonPool = 0;
+        for (p = 1; p <= 7; p = p + 1) {
+            MomPolisTruceBroke[p] = 0;
+            MomPolisAgonWagered[p] = 0;
+            for (q = 1; q <= 7; q = q + 1) {
+                MomPolisWasAtWar[p * 8 + q] = 0;
+                if (p != q && IsPlayerAlive(p) && IsPlayerAlive(q)) {
+                    if (AtWarWith(p, q)) {
+                        MomPolisWasAtWar[p * 8 + q] = 1;
+                    }
+                }
+            }
+        }
+    }
+
+    if (MomPolisTruceActive == 1 && curRound <= MomPolisTruceEndRound) {
+        // AI auto-wagers 30g if gold >= 100; human may opt in via request scalar.
+        for (p = 1; p <= 7; p = p + 1) {
+            if (p >= 1 && p <= 7) {
+                if (IsPlayerAlive(p) == 1) {
+                    if (MomPolisAgonWagered[p] == 0) {
+                        if ((IsHumanPlayer(p) == 0 && PlayerGold(p) >= 100)
+                            || (IsHumanPlayer(p) == 1 && MomPolisAgonWagerReq[p] == 1 && PlayerGold(p) >= 30)) {
+                            AddGold(p, -30);
+                            MomPolisAgonPool = MomPolisAgonPool + 30;
+                            MomPolisAgonWagered[p] = 1;
+                            MomPolisAgonWagerReq[p] = 0;
+                        }
+                    }
+                }
+            }
+        }
+
+        // Peacetime sneak-attack shield: ongoing wars (MomPolisWasAtWar == 1)
+        // are NOT penalized; only NEW wars declared during the 2-round Games.
+        for (p = 1; p <= 7; p = p + 1) {
+            if (IsPlayerAlive(p)) {
+                for (q = p + 1; q <= 7; q = q + 1) {
+                    if (IsPlayerAlive(q)) {
+                        if (MomPolisWasAtWar[p * 8 + q] == 0 && AtWarWith(p, q)) {
+                            MomPolisWasAtWar[p * 8 + q] = 1;
+                            MomPolisWasAtWar[q * 8 + p] = 1;
+                            agg = p;
+                            if (MomPolisUnitCnt[q] > MomPolisUnitCnt[p]) {
+                                agg = q;
+                            } elseif (MomPolisUnitCnt[q] == MomPolisUnitCnt[p]
+                                && MomCityRaceOwnerCount[q] > MomCityRaceOwnerCount[p]) {
+                                agg = q;
+                            }
+                            MomPolisTruceBroke[agg] = 1;
+                            MomAreteAdjust(agg, -1);
+                            MomPolisClampGoldDebit(agg, 20);
+                        }
+                    }
+                }
+            }
+        }
+    } elseif (MomPolisTruceActive == 1 && curRound > MomPolisTruceEndRound) {
+        MomPolisTruceActive = 0;
+        bestW = 0;
+        bestArete = -1;
+        bestTie = -1;
+        for (p = 1; p <= 7; p = p + 1) {
+            if (IsPlayerAlive(p)) {
+                if (MomPolisTruceBroke[p] == 0) {
+                    MomAreteAdjust(p, 1);
+                }
+                if (MomPolisAgonWagered[p] == 1) {
+                    tieVal = (MomPolisSeed + (curRound * 17) + (p * 31)) % 97;
+                    if (MomArete[p] > bestArete
+                        || (MomArete[p] == bestArete && tieVal > bestTie)) {
+                        bestArete = MomArete[p];
+                        bestTie = tieVal;
+                        bestW = p;
+                    }
+                }
+            }
+        }
+        if (bestW >= 1 && bestW <= 7) {
+            if (MomPolisAgonPool > 0) {
+                if (IsPlayerAlive(bestW) == 1) {
+                    AddGold(bestW, MomPolisAgonPool);
+                    MomFame[bestW] = MomFame[bestW] + 1;
+                }
+            }
+        }
+        MomPolisAgonPool = 0;
+    } else {
+        for (p = 1; p <= 7; p = p + 1) {
+            for (q = 1; q <= 7; q = q + 1) {
+                MomPolisWasAtWar[p * 8 + q] = 0;
+                if (p != q && IsPlayerAlive(p) && IsPlayerAlive(q)) {
+                    if (AtWarWith(p, q)) {
+                        MomPolisWasAtWar[p * 8 + q] = 1;
+                    }
+                }
+            }
+        }
+    }
+
+    // Sync Arete [0..3] payoffs + Oracle Silence flag (read in mom_city_gods.slc).
+    for (p = 1; p <= 7; p = p + 1) {
+        if (IsPlayerAlive(p)) {
+            if (MomArete[p] == 0) {
+                MomOracleSilence[p] = 1;
+            } else {
+                MomOracleSilence[p] = 0;
+            }
+            if (MomArete[p] == 3 && curRound > 0 && (curRound % 8) == 0) {
+                if (p >= 1 && p <= 7) {
+                    if (IsPlayerAlive(p) == 1) {
+                        AddGold(p, 12);
+                    }
+                }
+                player[0] = p;
+                if (player[0].cities > 0) {
+                    GetCityByIndex(p, 0, capC);
+                    if (CityIsValid(capC)) {
+                        Event:AddHappyTimer(capC, 2, 2, 14);
+                    }
+                }
+                player[0] = savedP;
+            }
+        }
+    }
+    if (g.player >= 1 && g.player <= 7) {
+        MomPolisAreteDisp = MomArete[g.player];
+    }
+
+    // -----------------------------------------------------------------------
+    // Three Graces (Charites), 12-Muse Global Choir, 3 Fates x 12 Zodiac,
+    // and Valkyrie Ekecheiria grants (AI parity; muted at Arete == 0).
+    // -----------------------------------------------------------------------
+    graceType = UnitDB(UNIT_THREE_GRACES);
+    museType = UnitDB(UNIT_MUSE);
+    valkType = UnitDB(UNIT_VALKYRIE);
+    metaType = UnitDB(UNIT_METATRON);
+    metatronCnt = 0;
+    MomMuseChoirCount = 0;
+
+    for (p = 1; p <= 7; p = p + 1) {
+        MomGracesOwner[p] = 0;
+        MomMuseOwner[p] = 0;
+        MomValkyrieOwner[p] = 0;
+        if (IsPlayerAlive(p)) {
+            pGraceCnt = 0;
+            pMuseCnt = 0;
+            pValkCnt = 0;
+            player[0] = p;
+            uScanCap = player[0].units;
+            if (uScanCap > 200) { uScanCap = 200; }
+            for (ui = 0; ui < uScanCap; ui = ui + 1) {
+                GetUnitByIndex(p, ui, mu);
+                if (mu.valid) {
+                    if (GetUnitHP(mu) > 0) {
+                        uTypeTmp = mu.type;
+                        if (uTypeTmp == graceType) {
+                            pGraceCnt = pGraceCnt + 1;
+                            if (MomOracleSilence[p] == 0) {
+                                MomPolisHealNear(p, mu.location, 2, 4);
+                                if (MomPolisTruceActive == 1 && curRound <= MomPolisTruceEndRound) {
+                                    if (p >= 1 && p <= 7) {
+                                        if (IsPlayerAlive(p) == 1) {
+                                            AddGold(p, 8);
+                                        }
+                                    }
+                                }
+                            }
+                        } elseif (uTypeTmp == museType) {
+                            pMuseCnt = pMuseCnt + 1;
+                        } elseif (uTypeTmp == valkType) {
+                            pValkCnt = pValkCnt + 1;
+                        } elseif (uTypeTmp == metaType) {
+                            metatronCnt = metatronCnt + 1;
+                        }
+                    }
+                }
+            }
+            player[0] = savedP;
+
+            MomGracesOwner[p] = pGraceCnt;
+            MomValkyrieOwner[p] = pValkCnt;
+            MomMuseChoirCount = MomMuseChoirCount + pMuseCnt;
+            if (MomOracleSilence[p] == 0) {
+                MomMuseOwner[p] = pMuseCnt;
+                if (pMuseCnt > 0) {
+                    MomMagicCur[p] = MomMagicCur[p] + (3 * pMuseCnt);
+                    if (MomMagicMax[p] > 0 && MomMagicCur[p] > MomMagicMax[p]) {
+                        MomMagicCur[p] = MomMagicMax[p];
+                    }
+                }
+            } else {
+                MomMuseOwner[p] = 0;
+            }
+        }
+    }
+
+    balancedFound = 0;
+    hasArete3 = 0;
+    for (p = 1; p <= 7; p = p + 1) {
+        if (IsPlayerAlive(p)) {
+            if (MomArete[p] >= 1 && MomArete[p] <= 2) {
+                balancedFound = 1;
+            }
+            if (MomArete[p] == 3) {
+                hasArete3 = 1;
+            }
+
+            // Three Graces Epiphany: Arete == 3 during Ekecheiria Sacred Truce.
+            if (MomOracleSilence[p] == 0 && MomArete[p] == 3
+                && MomPolisTruceActive == 1 && curRound <= MomPolisTruceEndRound
+                && MomGracesOwner[p] == 0) {
+                player[0] = p;
+                if (player[0].cities > 0) {
+                    GetCityByIndex(p, 0, capC);
+                    if (CityIsValid(capC)) {
+                        MomPolisSpawnNearCity(p, graceType, capC, 1);
+                        MomGracesOwner[p] = 1;
+                    }
+                }
+                player[0] = savedP;
+            }
+
+            // 12-Muse Global Choir grant (max 2/civ, 12 global, UNIT_MUSE reused).
+            hasMuseWonder = 0;
+            if (PlayerHasWonder(p, WonderDB(WONDER_THE_PARTHENON))) {
+                hasMuseWonder = 1;
+            }
+            if (PlayerHasWonder(p, WonderDB(WONDER_BARDIC_COLLEGE))) {
+                hasMuseWonder = 1;
+            }
+            shouldGrantMuse = 0;
+            if (MomOracleSilence[p] == 0 && MomMuseOwner[p] < 2 && MomMuseChoirCount < 12) {
+                if (hasMuseWonder == 1 && MomMuseWonderGranted[p] == 0) {
+                    shouldGrantMuse = 1;
+                } elseif (curRound > 0 && phase12 == 0 && MomArete[p] >= 2) {
+                    shouldGrantMuse = 1;
+                } elseif (hasMuseWonder == 1 && curRound > 0 && phase12 == 0) {
+                    shouldGrantMuse = 1;
+                }
+            }
+            if (shouldGrantMuse == 1) {
+                player[0] = p;
+                if (player[0].cities > 0) {
+                    GetCityByIndex(p, 0, capC);
+                    if (CityIsValid(capC)) {
+                        MomPolisSpawnNearCity(p, museType, capC, 1);
+                        MomMuseOwner[p] = MomMuseOwner[p] + 1;
+                        MomMuseChoirCount = MomMuseChoirCount + 1;
+                        if (hasMuseWonder == 1) {
+                            MomMuseWonderGranted[p] = 1;
+                        }
+                    }
+                }
+                player[0] = savedP;
+            }
+
+            // Valkyrie grant for Life/Nature civs at Arete == 3 in Age 3+ during Ekecheiria.
+            if (MomOracleSilence[p] == 0 && MomValkyrieOwner[p] == 0
+                && MomArete[p] == 3 && (MomSphere[p] == 1 || MomSphere[p] == 2)
+                && GetPlayerAge(p) >= 3
+                && MomPolisTruceActive == 1 && curRound <= MomPolisTruceEndRound) {
+                player[0] = p;
+                if (player[0].cities > 0) {
+                    GetCityByIndex(p, 0, capC);
+                    if (CityIsValid(capC)) {
+                        MomPolisSpawnNearCity(p, valkType, capC, 1);
+                        MomValkyrieOwner[p] = 1;
+                        MomValkyrieEarned[p] = 1;
+                    }
+                }
+                player[0] = savedP;
+            }
+
+            // Metatron (Tribes of Life apex Agathodaimon): global cap 1, Life only,
+            // Age 5+, Arete == 3, Oracle Silence off, 120 mana (clamped, 100% AI parity).
+            if (metatronCnt == 0 && MomSphere[p] == 1 && MomOracleSilence[p] == 0
+                && MomArete[p] == 3 && GetPlayerAge(p) >= 5 && MomMagicCur[p] >= 120) {
+                player[0] = p;
+                if (player[0].cities > 0) {
+                    GetCityByIndex(p, 0, capC);
+                    if (CityIsValid(capC)) {
+                        MomMagicCur[p] = MomMagicCur[p] - 120;
+                        if (MomMagicCur[p] < 0) { MomMagicCur[p] = 0; }
+                        if (IsHumanPlayer(p) == 1) {
+                            MomMagicCurDisp = MomMagicCur[p];
+                        }
+                        MomPolisSpawnNearCity(p, metaType, capC, 1);
+                        metatronCnt = 1;
+                    }
+                }
+                player[0] = savedP;
+            }
+
+            // Three Fates (Moirai) x 12 Zodiac persona effects.
+            if (MomActiveFate == 0) {
+                // Clotho (Cardinal -- Initiation): +3 mana spark when cycle opens.
+                if (curRound > 0 && phase12 == 0 && MomArete[p] >= 2) {
+                    MomMagicCur[p] = MomMagicCur[p] + 3;
+                    if (MomMagicMax[p] > 0 && MomMagicCur[p] > MomMagicMax[p]) {
+                        MomMagicCur[p] = MomMagicMax[p];
+                    }
+                }
+            } elseif (MomActiveFate == 2) {
+                // Atropos (Mutable -- Cut): sharpens Oracle Silence (Arete == 0).
+                if (MomOracleSilence[p] == 1 && MomMagicCur[p] > 0) {
+                    MomMagicCur[p] = MomMagicCur[p] - 4;
+                    if (MomMagicCur[p] < 0) {
+                        MomMagicCur[p] = 0;
+                    }
+                }
+            }
+        }
+    }
+
+    // Lachesis (Fixed -- Measure): steadies MomCoalCohesion when balanced.
+    if (MomActiveFate == 1 && MomCoalActive == 1 && balancedFound == 1) {
+        MomCoalCohesion = MomCoalCohesion + 2;
+        if (MomCoalCohesion > 100) {
+            MomCoalCohesion = 100;
+        }
+    }
+
+    // Atropos (Mutable -- Cut): trims 1 Abyssal pressure on clean Age transition.
+    if (MomTarotInitDone == 1) {
+        curAge = MomDecreeAge;
+        if (curRound <= 1) {
+            MomLastFateAge = curAge;
+        } elseif (curAge > MomLastFateAge) {
+            if (MomActiveFate == 2 && hasArete3 == 1 && MomAbyssPressure > 0) {
+                MomAbyssPressure = MomAbyssPressure - 1;
+            }
+            MomLastFateAge = curAge;
+        }
+    }
+
+    // -----------------------------------------------------------------------
+    // Classical Wild/Strait Encounters (Player 0): Cyclops & Sirens
+    // Rare bounded spawn every 16 rounds, global cap <= 2 each.
+    // -----------------------------------------------------------------------
+    if (curRound >= 16 && (curRound % 16) == 0) {
+        cyclopsType = UnitDB(UNIT_CYCLOPS);
+        sirenType = UnitDB(UNIT_MERMAID_SIRENA);
+        MomWildCyclopsCnt = 0;
+        MomWildSirenCnt = 0;
+        player[0] = 0;
+        uScanCap = player[0].units;
+        if (uScanCap > 200) { uScanCap = 200; }
+        for (ui = 0; ui < uScanCap; ui = ui + 1) {
+            GetUnitByIndex(0, ui, mu);
+            if (mu.valid) {
+                if (GetUnitHP(mu) > 0) {
+                    uTypeTmp = mu.type;
+                    if (uTypeTmp == cyclopsType) {
+                        MomWildCyclopsCnt = MomWildCyclopsCnt + 1;
+                    } elseif (uTypeTmp == sirenType) {
+                        MomWildSirenCnt = MomWildSirenCnt + 1;
+                    }
+                }
+            }
+        }
+        player[0] = savedP;
+        if (MomWildCyclopsCnt < 2) {
+            if (MomPolisSpawnWild(cyclopsType, 0, MomPolisSeed + 101, curRound) == 1) {
+                MomWildCyclopsCnt = MomWildCyclopsCnt + 1;
+            }
+        }
+        if (MomWildSirenCnt < 2) {
+            if (MomPolisSpawnWild(sirenType, 1, MomPolisSeed + 211, curRound) == 1) {
+                MomWildSirenCnt = MomWildSirenCnt + 1;
+            }
+        }
+    }
+
+    // -----------------------------------------------------------------------
+    // T5.2: Stygian Oath & Erinyes Blood-Price Pact (max 1 bilateral/civ)
+    // -----------------------------------------------------------------------
+    for (p = 1; p <= 7; p = p + 1) {
+        q = MomStyxPartner[p];
+        if (q >= 1 && q <= 7 && p < q) {
+            if (!IsPlayerAlive(p) || !IsPlayerAlive(q)) {
+                MomStyxPartner[p] = 0;
+                MomStyxPartner[q] = 0;
+            } elseif (AtWarWith(p, q) || MomStyxBreakReq[p] == 1 || MomStyxBreakReq[q] == 1) {
+                breaker = p;
+                betrayed = q;
+                if (MomStyxBreakReq[q] == 1 && MomStyxBreakReq[p] == 0) {
+                    breaker = q;
+                    betrayed = p;
+                } elseif (MomStyxBreakReq[p] == 0 && MomStyxBreakReq[q] == 0) {
+                    if (MomPolisUnitCnt[q] > MomPolisUnitCnt[p]
+                        || (MomPolisUnitCnt[q] == MomPolisUnitCnt[p]
+                            && MomCityRaceOwnerCount[q] > MomCityRaceOwnerCount[p])) {
+                        breaker = q;
+                        betrayed = p;
+                    }
+                }
+                MomStyxBreakReq[p] = 0;
+                MomStyxBreakReq[q] = 0;
+                MomStyxPartner[p] = 0;
+                MomStyxPartner[q] = 0;
+                MomStyxCooldown[p] = curRound + 12;
+                MomStyxCooldown[q] = curRound + 12;
+
+                MomAreteAdjust(breaker, -2);
+                MomPolisClampGoldDebit(breaker, 50);
+                if (MomActiveFate == 1) {
+                    MomPolisClampGoldDebit(breaker, 10);
+                }
+                MomStyxBreakCount[breaker] = MomStyxBreakCount[breaker] + 1;
+
+                player[0] = breaker;
+                if (player[0].cities > 0) {
+                    GetCityByIndex(breaker, 0, capC);
+                    if (CityIsValid(capC)) {
+                        erinyesType = UnitDB(UNIT_FURIES);
+                        MomPolisSpawnNearCity(0, erinyesType, capC, 2);
+                    }
+                }
+                player[0] = savedP;
+
+                MomAreteAdjust(betrayed, 1);
+                MomMagicCur[betrayed] = MomMagicCur[betrayed] + 25;
+                if (MomMagicMax[betrayed] > 0 && MomMagicCur[betrayed] > MomMagicMax[betrayed]) {
+                    MomMagicCur[betrayed] = MomMagicMax[betrayed];
+                }
+            } else {
+                if (p >= 1 && p <= 7) {
+                    if (IsPlayerAlive(p) == 1) {
+                        AddGold(p, 10);
+                    }
+                }
+                if (q >= 1 && q <= 7) {
+                    if (IsPlayerAlive(q) == 1) {
+                        AddGold(q, 10);
+                    }
+                }
+                MomMagicCur[p] = MomMagicCur[p] + 4;
+                if (MomMagicMax[p] > 0 && MomMagicCur[p] > MomMagicMax[p]) {
+                    MomMagicCur[p] = MomMagicMax[p];
+                }
+                MomMagicCur[q] = MomMagicCur[q] + 4;
+                if (MomMagicMax[q] > 0 && MomMagicCur[q] > MomMagicMax[q]) {
+                    MomMagicCur[q] = MomMagicMax[q];
+                }
+            }
+        }
+    }
+
+    // AI auto-seals 1 bilateral Oath after peace if none active.
+    if (curRound >= 6 && (curRound % 6) == 0) {
+        for (p = 1; p <= 7; p = p + 1) {
+            if (IsPlayerAlive(p) && IsHumanPlayer(p) == 0
+                && MomStyxPartner[p] == 0 && curRound >= MomStyxCooldown[p]) {
+                for (q = p + 1; q <= 7 && MomStyxPartner[p] == 0; q = q + 1) {
+                    if (IsPlayerAlive(q) && IsHumanPlayer(q) == 0
+                        && MomStyxPartner[q] == 0 && curRound >= MomStyxCooldown[q]
+                        && !AtWarWith(p, q)) {
+                        MomStyxPartner[p] = q;
+                        MomStyxPartner[q] = p;
+                        MomStyxSealedRound[p] = curRound;
+                        MomStyxSealedRound[q] = curRound;
+                    }
+                }
+            }
+        }
+    }
+
+    // -----------------------------------------------------------------------
+    // T5.3: "Persian Gold" Anti-Hegemon Subsidy (Ages 3-6, >= 1.5x Hegemon)
+    // -----------------------------------------------------------------------
+    heg = 0;
+    hegCities = -1;
+    for (p = 1; p <= 7; p = p + 1) {
+        if (IsPlayerAlive(p) && MomCityRaceOwnerCount[p] > hegCities) {
+            hegCities = MomCityRaceOwnerCount[p];
+            heg = p;
+        }
+    }
+
+    for (p = 1; p <= 7; p = p + 1) {
+        if (IsPlayerAlive(p)) {
+            // Early peace turns Persian-funded mercs hostile (Player 0).
+            if (MomPersianUsed[p] == 1 && MomPersianEndRound[p] > curRound
+                && MomPersianHegemon[p] >= 1 && MomPersianHegemon[p] <= 7) {
+                if (!IsPlayerAlive(MomPersianHegemon[p])
+                    || !AtWarWith(p, MomPersianHegemon[p])) {
+                    player[0] = p;
+                    if (player[0].cities > 0) {
+                        GetCityByIndex(p, 0, capC);
+                        if (CityIsValid(capC)) {
+                            MomPolisSpawnNearCity(0, UnitDB(UNIT_SWORDSMEN), capC, 2);
+                        }
+                    }
+                    player[0] = savedP;
+                    MomPersianEndRound[p] = 0;
+                }
+            }
+
+            if (curRound >= 12 && MomPersianUsed[p] == 0 && MomPersianRefused[p] == 0
+                && heg >= 1 && heg != p) {
+                pAge = GetPlayerAge(p);
+                pCities = MomCityRaceOwnerCount[p];
+                if (pAge >= 3 && pAge <= 6 && pCities >= 1
+                    && (hegCities * 2) >= (pCities * 3) && AtWarWith(p, heg)) {
+                    acceptP = 0;
+                    refuseP = 0;
+                    if (IsHumanPlayer(p) == 0) {
+                        if (p >= 1 && p <= 7) {
+                            if (IsPlayerAlive(p) == 1) {
+                                if (MomSphere[p] == 1 && PlayerGold(p) >= 120) {
+                                    refuseP = 1;
+                                } elseif (PlayerGold(p) >= 220) {
+                                    refuseP = 1;
+                                } elseif (PlayerGold(p) < 120
+                                    || MomSphere[p] == 4
+                                    || MomSphere[p] == 5
+                                    || hegCities >= (pCities * 2)) {
+                                    acceptP = 1;
+                                } else {
+                                    refuseP = 1;
+                                }
+                            }
+                        }
+                    } elseif (MomPersianReq[p] == 1) {
+                        acceptP = 1;
+                        MomPersianReq[p] = 0;
+                    } elseif (MomPersianReq[p] == 2) {
+                        refuseP = 1;
+                        MomPersianReq[p] = 0;
+                    }
+
+                    if (acceptP == 1) {
+                        if (p >= 1 && p <= 7) {
+                            if (IsPlayerAlive(p) == 1) {
+                                AddGold(p, 150);
+                            }
+                        }
+                        player[0] = p;
+                        if (player[0].cities > 0) {
+                            GetCityByIndex(p, 0, capC);
+                            if (CityIsValid(capC)) {
+                                MomPolisSpawnNearCity(p, UnitDB(UNIT_SWORDSMEN), capC, 2);
+                            }
+                        }
+                        player[0] = savedP;
+                        MomAreteAdjust(p, -1);
+                        MomAbyssPressure = MomAbyssPressure + 8;
+                        MomPersianUsed[p] = 1;
+                        MomPersianHegemon[p] = heg;
+                        MomPersianEndRound[p] = curRound + 20;
+                    } elseif (refuseP == 1) {
+                        MomAreteAdjust(p, 1);
+                        MomPersianRefused[p] = 1;
+                    }
+                }
+            }
+        }
+    }
+
+    // -----------------------------------------------------------------------
+    // T5.4a: Delian Tribute Empire AI toggle & Cleruchy Revolt check
+    // -----------------------------------------------------------------------
+    if (MomCoalActive == 1 && MomCoalHegemon >= 1 && MomCoalHegemon <= 7) {
+        if (IsPlayerAlive(MomCoalHegemon) == 1) {
+            if (IsHumanPlayer(MomCoalHegemon) == 0) {
+                if (PlayerGold(MomCoalHegemon) < 120
+                    || MomCityRaceOwnerCount[MomCoalHegemon] >= 8) {
+                    MomCoalTributeMode = 1;
+                } else {
+                    MomCoalTributeMode = 0;
+                }
+            }
+        }
+
+        if (MomCoalTributeMode == 1 && MomCoalCohesion < 55
+            && curRound > 0 && (curRound % 6) == 0) {
+            for (p = 1; p <= 7; p = p + 1) {
+                if (IsPlayerAlive(p) && MomCoalMembers[p] == 1 && p != MomCoalHegemon) {
+                    revolted = 0;
+                    player[0] = p;
+                    cCnt = player[0].cities;
+                    if (cCnt > 1) {
+                        GetCityByIndex(p, 0, capC);
+                        if (CityIsValid(capC)) {
+                            for (ci = 1; ci < cCnt && revolted == 0; ci = ci + 1) {
+                                GetCityByIndex(p, ci, scanC);
+                                if (CityIsValid(scanC)) {
+                                    if (Distance(scanC.location, capC.location) > 6) {
+                                        gar = MomPolisCountGarrison(p, scanC.location);
+                                        if (gar < 2) {
+                                            MomPolisSpawnNearCity(0, UnitDB(UNIT_SPEARMEN), scanC, 1);
+                                            MomPolisClampGoldDebit(p, 15);
+                                            MomCoalCohesion = MomCoalCohesion - 5;
+                                            if (MomCoalCohesion < 0) { MomCoalCohesion = 0; }
+                                            revolted = 1;
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                    player[0] = savedP;
+                }
+            }
+        }
+    }
+
+    // -----------------------------------------------------------------------
+    // T5.4b: Active WONDER_ORACLE (Decree Peek + Wooden Walls / Halys)
+    // -----------------------------------------------------------------------
+    oracleOwner = 0;
+    for (p = 1; p <= 7; p = p + 1) {
+        if (IsPlayerAlive(p)) {
+            if (PlayerHasWonder(p, WonderDB(WONDER_ORACLE))) {
+                oracleOwner = p;
+            }
+        }
+    }
+
+    if (oracleOwner >= 1 && oracleOwner <= 7) {
+        if (IsHumanPlayer(oracleOwner) == 1) {
+            if (MomTarotInitDone == 1 && MomDecreeAge >= 0 && MomDecreeAge < 7) {
+                MomNextDecreePeekDisp = MomTarotOrder[15 + MomDecreeAge];
+            } else {
+                MomNextDecreePeekDisp = 0;
+            }
+        }
+
+        for (p = 1; p <= 7; p = p + 1) {
+            if (p >= 1 && p <= 7) {
+                if (IsPlayerAlive(p) == 1) {
+                    if (p != oracleOwner && IsHumanPlayer(p) == 0
+                        && curRound >= MomOraclePilgrimCD[p]) {
+                        if (PlayerGold(p) >= 100) {
+                            AddGold(p, -25);
+                            if (oracleOwner >= 1 && oracleOwner <= 7) {
+                                if (IsPlayerAlive(oracleOwner) == 1) {
+                                    AddGold(oracleOwner, 25);
+                                }
+                            }
+                            MomOraclePilgrimCD[p] = curRound + 12;
+
+                            atWarAny = 0;
+                            for (q = 1; q <= 7; q = q + 1) {
+                                if (q != p && IsPlayerAlive(q) && AtWarWith(p, q)) {
+                                    atWarAny = 1;
+                                }
+                            }
+
+                            if (atWarAny == 1 || MomSphere[p] == 1 || MomSphere[p] == 2) {
+                                // Wooden Walls: capital calm + garrison mend.
+                                player[0] = p;
+                                if (player[0].cities > 0) {
+                                    GetCityByIndex(p, 0, capC);
+                                    if (CityIsValid(capC)) {
+                                        Event:AddHappyTimer(capC, 3, 2, 14);
+                                        uCnt = GetUnitsAtLocation(capC.location);
+                                        for (ui = 0; ui < uCnt; ui = ui + 1) {
+                                            GetUnitFromCell(capC.location, ui, gu);
+                                            if (gu.valid) {
+                                                if (gu.owner == p && GetUnitHP(gu) > 0) {
+                                                    curHP = GetUnitHP(gu);
+                                                    maxHP = GetUnitMaxHP(gu);
+                                                    healAmt = maxHP - curHP;
+                                                    if (healAmt > 4) { healAmt = 4; }
+                                                    if (healAmt > 0) { HealUnit(gu, healAmt); }
+                                                }
+                                            }
+                                        }
+                                    }
+                                }
+                                player[0] = savedP;
+                            } else {
+                                // Cross the Halys: +15 mana burst; -1 Arete if city lost in 10t.
+                                MomMagicCur[p] = MomMagicCur[p] + 15;
+                                if (MomMagicMax[p] > 0 && MomMagicCur[p] > MomMagicMax[p]) {
+                                    MomMagicCur[p] = MomMagicMax[p];
+                                }
+                                MomHalysActive[p] = 1;
+                                MomHalysStartCities[p] = MomCityRaceOwnerCount[p];
+                                MomHalysEndRound[p] = curRound + 10;
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    for (p = 1; p <= 7; p = p + 1) {
+        if (IsPlayerAlive(p) && MomHalysActive[p] == 1) {
+            if (MomCityRaceOwnerCount[p] < MomHalysStartCities[p]) {
+                MomAreteAdjust(p, -1);
+                MomHalysActive[p] = 0;
+            } elseif (curRound >= MomHalysEndRound[p]) {
+                MomHalysActive[p] = 0;
+            }
+        }
+    }
+
+    // -----------------------------------------------------------------------
+    // T5.4c: WONDER_THE_PARTHENON / IMPROVE_UNIVERSITY 4 Crisis-Therapy Ethos
+    //        1=Academy, 2=Stoa, 3=Garden, 4=Lyceum (0 new buildings/techs)
+    // -----------------------------------------------------------------------
+    for (p = 1; p <= 7; p = p + 1) {
+        if (IsPlayerAlive(p)) {
+            hasParthenon = 0;
+            if (PlayerHasWonder(p, WonderDB(WONDER_THE_PARTHENON))) {
+                hasParthenon = 1;
+            }
+            hasUni = 0;
+            player[0] = p;
+            cCnt = player[0].cities;
+            scCap = cCnt;
+            if (scCap > 10) { scCap = 10; }
+            for (ci = 0; ci < scCap && hasUni == 0; ci = ci + 1) {
+                GetCityByIndex(p, ci, scanC);
+                if (CityIsValid(scanC)) {
+                    if (CityHasBuilding(scanC, "IMPROVE_UNIVERSITY")) {
+                        hasUni = 1;
+                    }
+                }
+            }
+            player[0] = savedP;
+
+            if (hasParthenon == 1 || hasUni == 1) {
+                if (MomSchoolEthos[p] == 0) {
+                    MomSchoolEthos[p] = MomPolisPickSchoolEthos(MomSphere[p], MomPolisSeed, p);
+                }
+                if (curRound > 0 && (curRound % 8) == 0) {
+                    mult = 1;
+                    if (hasParthenon == 1) { mult = 2; }
+                    ethos = MomSchoolEthos[p];
+                    if (ethos == 1) {
+                        // Academy: mana/research focus.
+                        MomMagicCur[p] = MomMagicCur[p] + (5 * mult);
+                        if (MomMagicMax[p] > 0 && MomMagicCur[p] > MomMagicMax[p]) {
+                            MomMagicCur[p] = MomMagicMax[p];
+                        }
+                    } elseif (ethos == 2) {
+                        // Stoa: capital resilience & garrison mend.
+                        player[0] = p;
+                        if (player[0].cities > 0) {
+                            GetCityByIndex(p, 0, capC);
+                            if (CityIsValid(capC)) {
+                                Event:AddHappyTimer(capC, 2, 2, 14);
+                                uCnt = GetUnitsAtLocation(capC.location);
+                                for (ui = 0; ui < uCnt; ui = ui + 1) {
+                                    GetUnitFromCell(capC.location, ui, gu);
+                                    if (gu.valid) {
+                                        if (gu.owner == p && GetUnitHP(gu) > 0) {
+                                            curHP = GetUnitHP(gu);
+                                            maxHP = GetUnitMaxHP(gu);
+                                            healAmt = maxHP - curHP;
+                                            if (healAmt > (2 * mult)) { healAmt = 2 * mult; }
+                                            if (healAmt > 0) { HealUnit(gu, healAmt); }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                        player[0] = savedP;
+                    } elseif (ethos == 3) {
+                        // Garden: peace dividend (gold + mana when at peace).
+                        atWarAny = 0;
+                        for (q = 1; q <= 7; q = q + 1) {
+                            if (q != p && IsPlayerAlive(q) && AtWarWith(p, q)) {
+                                atWarAny = 1;
+                            }
+                        }
+                        if (atWarAny == 0) {
+                            if (p >= 1 && p <= 7) {
+                                if (IsPlayerAlive(p) == 1) {
+                                    AddGold(p, 8 * mult);
+                                }
+                            }
+                            MomMagicCur[p] = MomMagicCur[p] + (2 * mult);
+                            if (MomMagicMax[p] > 0 && MomMagicCur[p] > MomMagicMax[p]) {
+                                MomMagicCur[p] = MomMagicMax[p];
+                            }
+                        } else {
+                            if (p >= 1 && p <= 7) {
+                                if (IsPlayerAlive(p) == 1) {
+                                    AddGold(p, 4 * mult);
+                                }
+                            }
+                        }
+                    } else {
+                        // Lyceum: pragmatic civic yield.
+                        if (p >= 1 && p <= 7) {
+                            if (IsPlayerAlive(p) == 1) {
+                                if (MomArete[p] >= 2) {
+                                    AddGold(p, 11 * mult);
+                                } else {
+                                    AddGold(p, 9 * mult);
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    // -----------------------------------------------------------------------
+    // T5.6: Coastal Strait Blockade + Life/Chaos Capital Tether
+    // -----------------------------------------------------------------------
+    if (curRound > 0 && (curRound % 4) == 0) {
+        for (p = 1; p <= 7; p = p + 1) {
+            if (IsPlayerAlive(p)) {
+                blockaded = 0;
+                exposedCoast = 0;
+                player[0] = p;
+                cCnt = player[0].cities;
+                scCap = cCnt;
+                if (scCap > 12) { scCap = 12; }
+                for (ci = 0; ci < scCap; ci = ci + 1) {
+                    GetCityByIndex(p, ci, scanC);
+                    if (CityIsValid(scanC)) {
+                        cLoc = scanC.location;
+                        isCoast = 0;
+                        for (d = 0; d < 8 && isCoast == 0; d = d + 1) {
+                            if (GetNeighbor(cLoc, d, nbrLoc)) {
+                                if (IsWater(nbrLoc)) {
+                                    isCoast = 1;
+                                }
+                            }
+                        }
+                        if (isCoast == 1
+                            && !CityHasBuilding(scanC, "IMPROVE_OUTER_PORT")
+                            && !CityHasBuilding(scanC, "IMPROVE_LONG_WALLS")) {
+                            exposedCoast = 1;
+                        }
+                        if (blockaded == 0
+                            && (CityHasBuilding(scanC, "IMPROVE_HARBOR")
+                                || CityHasBuilding(scanC, "IMPROVE_PORT")
+                                || CityHasBuilding(scanC, "IMPROVE_OUTER_PORT"))) {
+                            if (MomArete[p] >= 1 && ((MomCultFlags[p] / 2) % 2) == 0) {
+                                MomCultFlags[p] = MomCultFlags[p] + 2;
+                            }
+                            if (!CityHasBuilding(scanC, "IMPROVE_LONG_WALLS")) {
+                                if (MomHarborRetreated[p] == 1
+                                    && !CityHasBuilding(scanC, "IMPROVE_OUTER_PORT")) {
+                                    blockaded = 1;
+                                }
+                                for (q = 1; q <= 7 && blockaded == 0; q = q + 1) {
+                                    if (q != p && IsPlayerAlive(q) && AtWarWith(p, q)) {
+                                        player[0] = q;
+                                        uCnt = player[0].units;
+                                        if (uCnt > 16) { uCnt = 16; }
+                                        for (ui = 0; ui < uCnt && blockaded == 0; ui = ui + 1) {
+                                            GetUnitByIndex(q, ui, eu);
+                                            if (eu.valid) {
+                                                if (GetUnitHP(eu) > 0
+                                                    && Distance(eu.location, cLoc) <= 2) {
+                                                    tType = TerrainType(eu.location);
+                                                    if (IsWater(eu.location)
+                                                        || tType == 10 || tType == 13 || tType == 14) {
+                                                        blockaded = 1;
+                                                    }
+                                                }
+                                            }
+                                        }
+                                    }
+                                }
+                                player[0] = p;
+                            }
+                        }
+                    }
+                }
+                if (exposedCoast == 0) {
+                    MomHarborRetreated[p] = 0;
+                }
+                player[0] = savedP;
+
+                MomPolisBlockadeNow[p] = blockaded;
+                if (blockaded == 1) {
+                    MomPolisClampGoldDebit(p, 8);
+                    MomBlockadeCount[p] = MomBlockadeCount[p] + 1;
+                }
+            }
+        }
+    }
+
+    // Capital Tether: leaving a Life (1) or Chaos (5) capital ungarrisoned
+    // during active war triggers minor unrest (gold pinch + Arete erosion).
+    for (p = 1; p <= 7; p = p + 1) {
+        if (IsPlayerAlive(p) && (MomSphere[p] == 1 || MomSphere[p] == 5)) {
+            atWarAny = 0;
+            for (q = 1; q <= 7; q = q + 1) {
+                if (q != p && IsPlayerAlive(q) && AtWarWith(p, q)) {
+                    atWarAny = 1;
+                }
+            }
+            if (atWarAny == 1) {
+                player[0] = p;
+                if (player[0].cities > 0) {
+                    GetCityByIndex(p, 0, capC);
+                    if (CityIsValid(capC)) {
+                        gar = MomPolisCountGarrison(p, capC.location);
+                        if (gar == 0) {
+                            MomPolisClampGoldDebit(p, 6);
+                            MomCapitalUnrestCount[p] = MomCapitalUnrestCount[p] + 1;
+                            if ((MomCapitalUnrestCount[p] % 6) == 0) {
+                                MomAreteAdjust(p, -1);
+                            }
+                        }
+                    }
+                }
+                player[0] = savedP;
+            }
+        }
+    }
+
+    // -----------------------------------------------------------------------
+    // Wave 6: Kleos Threshold (Panhellenic Monument vs Choregia/Ostracism)
+    // -----------------------------------------------------------------------
+    for (p = 1; p <= 7; p = p + 1) {
+        if (p >= 1 && p <= 7) {
+            if (IsPlayerAlive(p) == 1) {
+                if (MomCivKleos[p] >= 3) {
+                    MomCivKleos[p] = 0;
+                    if (MomArete[p] >= 2) {
+                        AddGold(p, 40);
+                        MomMagicCur[p] = MomMagicCur[p] + 15;
+                        if (MomMagicMax[p] > 0 && MomMagicCur[p] > MomMagicMax[p]) {
+                            MomMagicCur[p] = MomMagicMax[p];
+                        }
+                        if (IsHumanPlayer(p) == 1) {
+                            MomMagicCurDisp = MomMagicCur[p];
+                        }
+                        MomAreteAdjust(p, 1);
+                    } else {
+                        if (PlayerGold(p) >= 35) {
+                            MomPolisClampGoldDebit(p, 35);
+                        } else {
+                            MomMagicCur[p] = MomMagicCur[p] - 10;
+                            if (MomMagicCur[p] < 0) {
+                                MomMagicCur[p] = 0;
+                            }
+                            if (IsHumanPlayer(p) == 1) {
+                                MomMagicCurDisp = MomMagicCur[p];
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    // -----------------------------------------------------------------------
+    // Wave 6+8: Unified Tempest Family (Poseidon's Gale / Hurricane / Tornado)
+    //           & 4 Seeded Coastal/Reef Wreckage Flags
+    //   tempestKind: 0=Poseidon's Gale (sea gale), 1=Hurricane (ocean vortex),
+    //                2=Tornado (rare inland funnel)
+    // -----------------------------------------------------------------------
+    if (curRound > 0 && (curRound % 6) == 0) {
+        galleyType = UnitDB(UNIT_GALLEY);
+        warshipType = UnitDB(UNIT_WARSHIP);
+        tempestKind = 0;
+        wRoll = Random(100);
+        if (wRoll < 20) {
+            tempestKind = 1;
+        } elseif (wRoll < 32) {
+            tempestKind = 2;
+        }
+        MomWeatherTempestDisp = tempestKind;
+        for (p = 1; p <= 7; p = p + 1) {
+            if (IsPlayerAlive(p)) {
+                thalassaOk = 0;
+                for (gi = 0; gi < MomCityGodCount && gi < 256 && thalassaOk == 0; gi = gi + 1) {
+                    if (MomCityGodOwner[gi] == p && MomCityGodId[gi] == 6 && MomCityGodTier[gi] >= 2) {
+                        thalassaOk = 1;
+                    }
+                }
+                if (thalassaOk == 1) {
+                    if (p >= 1 && p <= 7) {
+                        if (IsPlayerAlive(p) == 1) {
+                            AddGold(p, 10);
+                        }
+                    }
+                }
+
+                galeHits = 0;
+                shoreHits = 0;
+                tornadoHits = 0;
+                samoSaved = 0;
+                wreckHit = 0;
+                player[0] = p;
+                uScanCap = player[0].units;
+                if (uScanCap > 200) { uScanCap = 200; }
+                for (ui = 0; ui < uScanCap; ui = ui + 1) {
+                    GetUnitByIndex(p, ui, mu);
+                    if (mu.valid) {
+                        curHP = GetUnitHP(mu);
+                        if (curHP > 0) {
+                            uTypeTmp = mu.type;
+                            muLoc = mu.location;
+                            if (uTypeTmp == galleyType || uTypeTmp == warshipType) {
+                                if (IsWater(muLoc)) {
+                                    // Poseidon's Gale hits Arete == 0 ships; Hurricane hits all exposed fleets.
+                                    // Samothracian mystery flag (bit 2) negates 1 Tempest ship hit.
+                                    if (tempestKind == 0 && MomArete[p] == 0 && galeHits < 3 && curHP > 2) {
+                                        if (((MomCultFlags[p] / 2) % 2) == 1 && samoSaved == 0) {
+                                            samoSaved = 1;
+                                        } else {
+                                            wDmg = 3;
+                                            if ((curHP - wDmg) < 2) { wDmg = curHP - 2; }
+                                            if (wDmg > 0) {
+                                                DamageUnit(mu, wDmg);
+                                                curHP = curHP - wDmg;
+                                                galeHits = galeHits + 1;
+                                            }
+                                        }
+                                    } elseif (tempestKind == 1 && galeHits < 3 && curHP > 2) {
+                                        if (((MomCultFlags[p] / 2) % 2) == 1 && samoSaved == 0) {
+                                            samoSaved = 1;
+                                        } else {
+                                            wDmg = 2;
+                                            if (MomArete[p] == 0) { wDmg = 4; }
+                                            if (thalassaOk == 1 && wDmg > 1) { wDmg = wDmg - 1; }
+                                            if ((curHP - wDmg) < 2) { wDmg = curHP - 2; }
+                                            if (wDmg > 0) {
+                                                DamageUnit(mu, wDmg);
+                                                curHP = curHP - wDmg;
+                                                galeHits = galeHits + 1;
+                                            }
+                                        }
+                                    }
+                                    // Seeded coastal/reef wreckage check (no deep-ocean trap).
+                                    if (wreckHit == 0 && tempestKind != 2) {
+                                        tType = TerrainType(muLoc);
+                                        if (tType == 10 || tType == 13 || tType == 14
+                                            || tType == 22 || tType == 23) {
+                                            wIdx = (MomPolisSeed + (p * 5) + curRound + muLoc.x + muLoc.y) % 4;
+                                            if (wIdx < 0) { wIdx = wIdx + 4; }
+                                            if (MomSeaWreckClaimed[wIdx] == 0) {
+                                                MomPolisClaimWreck(p, wIdx, mu);
+                                                wreckHit = 1;
+                                            }
+                                        }
+                                    }
+                                }
+                            } elseif (curHP > 2 && !IsWater(muLoc)) {
+                                if (uTypeTmp != UnitDB(UNIT_SETTLER)
+                                    && uTypeTmp != UnitDB(UNIT_PEASANTS)
+                                    && uTypeTmp != UnitDB(UNIT_CARAVAN)
+                                    && uTypeTmp != UnitDB(UNIT_CITY)
+                                    && uTypeTmp != UnitDB(UNIT_RING_MIGHT)
+                                    && uTypeTmp != UnitDB(UNIT_LAMP)
+                                    && uTypeTmp != UnitDB(UNIT_POTION_TORCH)
+                                    && uTypeTmp != UnitDB(UNIT_POTION_GREEK_FIRE)) {
+                                    if ((GetUnitOffense(mu) > 0 || GetUnitDefense(mu) > 0)
+                                        && !GetCityByLocation(muLoc, nbrC)) {
+                                        nearLand = 0;
+                                        for (d = 0; d < 8 && nearLand == 0; d = d + 1) {
+                                            if (GetNeighbor(muLoc, d, nbrLoc)) {
+                                                if (IsWater(nbrLoc)) {
+                                                    nearLand = 1;
+                                                }
+                                            }
+                                        }
+                                        if (tempestKind == 1 && shoreHits < 1 && nearLand == 1) {
+                                            wDmg = 2;
+                                            if ((curHP - wDmg) < 2) { wDmg = curHP - 2; }
+                                            if (wDmg > 0) {
+                                                DamageUnit(mu, wDmg);
+                                                shoreHits = shoreHits + 1;
+                                            }
+                                        } elseif (tempestKind == 2 && tornadoHits < 2 && nearLand == 0) {
+                                            wDmg = 3;
+                                            if ((curHP - wDmg) < 2) { wDmg = curHP - 2; }
+                                            if (wDmg > 0) {
+                                                DamageUnit(mu, wDmg);
+                                                tornadoHits = tornadoHits + 1;
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+                player[0] = savedP;
+                if (tempestKind == 2 && tornadoHits > 0) {
+                    if (p >= 1 && p <= 7) {
+                        if (IsPlayerAlive(p) == 1) {
+                            tsGold = PlayerGold(p);
+                            tsDeb = 15;
+                            if (tsDeb > tsGold) { tsDeb = tsGold; }
+                            if (tsDeb > 0) { AddGold(p, -tsDeb); }
+                        }
+                    }
+                }
+                if (galeHits > 0 || shoreHits > 0 || tornadoHits > 0) {
+                    MomLastEventId = 22;
+                    MomLastEventDisp = 22;
+                    MomEventTurnDisp = curRound;
+                    if (IsHumanPlayer(p) == 1) {
+                        if (tempestKind == 1) {
+                            Message(p, 'MomMsgTempestHurricane');
+                        } elseif (tempestKind == 2) {
+                            Message(p, 'MomMsgTempestTornado');
+                        } else {
+                            Message(p, 'MomMsgTempestGale');
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    // -----------------------------------------------------------------------
+    // Wave 8: World-Event Weather / Disaster Omens
+    //   ev=19 Mini Ice Age (freeze shallow->glacier + lower sea level + -3 food)
+    //   ev=20 Heat Wave / Drought (melt glacier->shallow + raise sea + -4 food)
+    //   ev=21 Tsunami (aftermath of Earthquake ev=11, coastal Volcano, or surge)
+    // Respects Death undead food bonus and MomCityCurseTurns famine writer.
+    // -----------------------------------------------------------------------
+    // 1. Earthquake (ev=11) coastal Tsunami warning aftermath
+    if (MomLastEventId == 11 && MomEventLastRound >= (curRound - 1)
+        && MomTsunamiAfterEventRound != MomEventLastRound) {
+        MomTsunamiAfterEventRound = MomEventLastRound;
+        if (Random(100) < 55) {
+            tsTarget = 1 + Random(7);
+            tsFound = 0;
+            heldAny = 0;
+            for (tsTry = 0; tsTry < 7 && tsFound == 0; tsTry = tsTry + 1) {
+                p = ((tsTarget - 1 + tsTry) % 7) + 1;
+                if (IsPlayerAlive(p)) {
+                    tsRes = MomPolisApplyTsunami(p);
+                    if (tsRes == 1) {
+                        tsFound = 1;
+                        if (MomClimateRegime == 1) {
+                            MomCoastalWarned[p] = 1;
+                            if (MomCoastalWarnRound[p] == 0) { MomCoastalWarnRound[p] = curRound; }
+                        }
+                        MomTsunamiLastRound = curRound;
+                        // Preserve MomLastEventId == 11 (Earthquake); update display scalar only.
+                        MomLastEventDisp = 21;
+                        MomEventTurnDisp = curRound;
+                        if (IsHumanPlayer(p) == 1) {
+                            if (MomClimateRegime == 1) {
+                                Message(p, 'MomMsgEvent21Tsunami');
+                            } else {
+                                Message(p, 'MomMsgEvent21TsunamiCool');
+                            }
+                        }
+                    } elseif (tsRes == 2) {
+                        heldAny = 1;
+                        MomEventTurnDisp = curRound;
+                        if (IsHumanPlayer(p) == 1) {
+                            Message(p, 'MomMsgSeaWallHeld');
+                        }
+                    }
+                }
+            }
+            if (heldAny == 1 && tsFound == 0) {
+                MomTsunamiLastRound = curRound;
+            }
+        }
+    }
+
+    // 2. Active coastal Volcano eruption Tsunami warning aftermath
+    if (MomTsunamiLastRound != curRound) {
+        tsCoast = 0;
+        for (tsVi = 0; tsVi < 16 && tsCoast == 0; tsVi = tsVi + 1) {
+            if (MomVolcanoActive[tsVi] == 1) {
+                scanLoc = MomVolcanoLoc[tsVi];
+                for (d = 0; d < 8 && tsCoast == 0; d = d + 1) {
+                    if (GetNeighbor(scanLoc, d, nbrLoc)) {
+                        if (IsWater(nbrLoc)) {
+                            tsCoast = 1;
+                        }
+                    }
+                }
+            }
+        }
+        if (tsCoast == 1 && Random(100) < 3) {
+            tsTarget = 1 + Random(7);
+            tsFound = 0;
+            heldAny = 0;
+            for (tsTry = 0; tsTry < 7 && tsFound == 0; tsTry = tsTry + 1) {
+                p = ((tsTarget - 1 + tsTry) % 7) + 1;
+                if (IsPlayerAlive(p)) {
+                    tsRes = MomPolisApplyTsunami(p);
+                    if (tsRes == 1) {
+                        tsFound = 1;
+                        if (MomClimateRegime == 1) {
+                            MomCoastalWarned[p] = 1;
+                            if (MomCoastalWarnRound[p] == 0) { MomCoastalWarnRound[p] = curRound; }
+                        }
+                        MomTsunamiLastRound = curRound;
+                        MomLastEventId = 21;
+                        MomLastEventDisp = 21;
+                        MomEventTurnDisp = curRound;
+                        if (IsHumanPlayer(p) == 1) {
+                            if (MomClimateRegime == 1) {
+                                Message(p, 'MomMsgEvent21Tsunami');
+                            } else {
+                                Message(p, 'MomMsgEvent21TsunamiCool');
+                            }
+                        }
+                    } elseif (tsRes == 2) {
+                        heldAny = 1;
+                        MomEventTurnDisp = curRound;
+                        if (IsHumanPlayer(p) == 1) {
+                            Message(p, 'MomMsgSeaWallHeld');
+                        }
+                    }
+                }
+            }
+            if (heldAny == 1 && tsFound == 0) {
+                MomTsunamiLastRound = curRound;
+            }
+        }
+    }
+
+    // 3. Single-regime climate cycle (MomClimateRegime locked once per game):
+    //    Regime 1 (Age 2+): Warming / Rising Seas (ev=20). Fires Tsunami
+    //      warning (ev=21) FIRST so players have >= 4 rounds to raise
+    //      Sea Wall (ADVANCE_SEAFARING) -> Opus Caementicium (ADVANCE_SEA_LORE).
+    //    Regime 2 (Age 2+): Cooling / Mini Ice Age (ev=19).
+    //    Tsunami (ev=21): standalone coastal warning anytime curRound >= 10.
+    curWorldAge = 1;
+    anyWarnReady = 0;
+    for (p = 1; p <= 7; p = p + 1) {
+        if (IsPlayerAlive(p)) {
+            pAgeTmp = GetPlayerAge(p);
+            if (pAgeTmp > curWorldAge) {
+                curWorldAge = pAgeTmp;
+            }
+            if (MomCoastalWarned[p] == 1 && (curRound - MomCoastalWarnRound[p]) >= 4) {
+                anyWarnReady = 1;
+            }
+        }
+    }
+
+    if (curRound >= 10 && (curRound - MomWeatherLastRound) >= 12
+        && MomWeatherIceTurns == 0 && MomWeatherDroughtTurns == 0
+        && MomTsunamiLastRound != curRound) {
+        wRoll = Random(100);
+        if (MomClimateRegime == 2 && curWorldAge >= 2 && wRoll < 18) {
+            MomWeatherLastRound = curRound;
+            MomWeatherIceTurns = 4;
+            MomClimateAnomaly = MomClimateAnomaly - 15;
+            if (MomClimateAnomaly < -100) { MomClimateAnomaly = -100; }
+            MomIceFrozenDisp = MomPolisClimateTerraform(1, 4, MomPolisSeed + 313, curRound);
+            MomSeaExposedDisp = MomPolisClimateTerraform(2, 4, MomPolisSeed + 419, curRound);
+            MomHillsUpliftedDisp = MomPolisClimateTerraform(6, 3, MomPolisSeed + 733, curRound);
+            MomSnowPeaksDisp = MomPolisClimateTerraform(7, 2, MomPolisSeed + 859, curRound);
+            MomBiomesShiftedDisp = MomPolisClimateTerraform(9, 3, MomPolisSeed + 991, curRound);
+            retreatOwner = MomPolisMarkHarborRetreat(MomPolisSeed + 953, curRound);
+            MomLastEventId = 19;
+            MomLastEventDisp = 19;
+            MomEventTurnDisp = curRound;
+            for (p = 1; p <= 7; p = p + 1) {
+                if (IsPlayerAlive(p) && IsHumanPlayer(p) == 1) {
+                    Message(p, 'MomMsgOmen19MiniIceAge');
+                    if (p == retreatOwner) {
+                        Message(p, 'MomMsgHarborRetreat');
+                    }
+                }
+            }
+        } elseif (MomClimateRegime == 1 && curWorldAge >= 2 && wRoll < 18) {
+            if (anyWarnReady == 0) {
+                // Fire Tsunami warning FIRST before any catastrophic sea rise
+                tsTarget = 1 + Random(7);
+                tsFound = 0;
+                heldAny = 0;
+                for (tsTry = 0; tsTry < 7 && tsFound == 0; tsTry = tsTry + 1) {
+                    p = ((tsTarget - 1 + tsTry) % 7) + 1;
+                    if (IsPlayerAlive(p)) {
+                        tsRes = MomPolisApplyTsunami(p);
+                        if (tsRes == 1) {
+                            tsFound = 1;
+                            MomCoastalWarned[p] = 1;
+                            if (MomCoastalWarnRound[p] == 0) { MomCoastalWarnRound[p] = curRound; }
+                            MomWeatherLastRound = curRound;
+                            MomTsunamiLastRound = curRound;
+                            MomLastEventId = 21;
+                            MomLastEventDisp = 21;
+                            MomEventTurnDisp = curRound;
+                            if (IsHumanPlayer(p) == 1) {
+                                Message(p, 'MomMsgEvent21Tsunami');
+                            }
+                        } elseif (tsRes == 2) {
+                            heldAny = 1;
+                            MomEventTurnDisp = curRound;
+                            if (IsHumanPlayer(p) == 1) {
+                                Message(p, 'MomMsgSeaWallHeld');
+                            }
+                        }
+                    }
+                }
+                if (heldAny == 1 && tsFound == 0) {
+                    MomWeatherLastRound = curRound;
+                    MomTsunamiLastRound = curRound;
+                }
+            } else {
+                MomWeatherLastRound = curRound;
+                MomWeatherDroughtTurns = 4;
+                MomClimateAnomaly = MomClimateAnomaly + 20;
+                if (MomClimateAnomaly > 100) { MomClimateAnomaly = 100; }
+                MomIceMeltedDisp = MomPolisClimateTerraform(3, 4, MomPolisSeed + 521, curRound);
+                MomSeaFloodedDisp = MomPolisClimateTerraform(4, 4, MomPolisSeed + 617, curRound);
+                MomMtnsWeatheredDisp = MomPolisClimateTerraform(5, 3, MomPolisSeed + 743, curRound);
+                MomBiomesShiftedDisp = MomPolisClimateTerraform(8, 3, MomPolisSeed + 877, curRound);
+                floodOwner = MomPolisFloodCoastalCity(MomPolisSeed + 911, curRound);
+                if (floodOwner >= 1 && floodOwner <= 7) {
+                    MomPolisApplyTsunami(floodOwner);
+                    MomTsunamiLastRound = curRound;
+                }
+                MomLastEventId = 20;
+                MomLastEventDisp = 20;
+                MomEventTurnDisp = curRound;
+                for (p = 1; p <= 7; p = p + 1) {
+                    if (IsPlayerAlive(p) && IsHumanPlayer(p) == 1) {
+                        Message(p, 'MomMsgOmen20HeatWave');
+                        if (p == floodOwner) {
+                            Message(p, 'MomMsgOmenFlood');
+                        }
+                        if (MomSeaWallHeldNotify[p] == 1) {
+                            Message(p, 'MomMsgSeaWallHeld');
+                        }
+                    }
+                    MomSeaWallHeldNotify[p] = 0;
+                }
+            }
+        } elseif (wRoll >= 18 && wRoll < 24) {
+            tsTarget = 1 + Random(7);
+            tsFound = 0;
+            heldAny = 0;
+            for (tsTry = 0; tsTry < 7 && tsFound == 0; tsTry = tsTry + 1) {
+                p = ((tsTarget - 1 + tsTry) % 7) + 1;
+                if (IsPlayerAlive(p)) {
+                    tsRes = MomPolisApplyTsunami(p);
+                    if (tsRes == 1) {
+                        tsFound = 1;
+                        if (MomClimateRegime == 1) {
+                            MomCoastalWarned[p] = 1;
+                            if (MomCoastalWarnRound[p] == 0) { MomCoastalWarnRound[p] = curRound; }
+                        }
+                        MomWeatherLastRound = curRound;
+                        MomTsunamiLastRound = curRound;
+                        MomLastEventId = 21;
+                        MomLastEventDisp = 21;
+                        MomEventTurnDisp = curRound;
+                        if (IsHumanPlayer(p) == 1) {
+                            if (MomClimateRegime == 1) {
+                                Message(p, 'MomMsgEvent21Tsunami');
+                            } else {
+                                Message(p, 'MomMsgEvent21TsunamiCool');
+                            }
+                        }
+                    } elseif (tsRes == 2) {
+                        heldAny = 1;
+                        MomEventTurnDisp = curRound;
+                        if (IsHumanPlayer(p) == 1) {
+                            Message(p, 'MomMsgSeaWallHeld');
+                        }
+                    }
+                }
+            }
+            if (heldAny == 1 && tsFound == 0) {
+                MomWeatherLastRound = curRound;
+                MomTsunamiLastRound = curRound;
+            }
+        }
+    }
+
+    // 4. Temporary harvest / food penalty tick & clean restore
+    if (MomWeatherIceTurns > 0 || MomWeatherDroughtTurns > 0) {
+        wFoodPen = -3;
+        if (MomWeatherDroughtTurns > 0) { wFoodPen = -4; }
+        for (p = 1; p <= 7; p = p + 1) {
+            if (IsPlayerAlive(p) && MomSphere[p] != 4 && MomCityCurseTurns[p] == 0) {
+                player[0] = p;
+                cCnt = player[0].cities;
+                scCap = cCnt;
+                if (scCap > 12) { scCap = 12; }
+                for (ci = 0; ci < scCap; ci = ci + 1) {
+                    GetCityByIndex(p, ci, scanC);
+                    if (CityIsValid(scanC)) {
+                        ModifyCityFood(scanC, wFoodPen);
+                    }
+                }
+                MomWeatherFoodApplied[p] = 1;
+            }
+        }
+        player[0] = savedP;
+        if (MomWeatherIceTurns > 0) { MomWeatherIceTurns = MomWeatherIceTurns - 1; }
+        if (MomWeatherDroughtTurns > 0) { MomWeatherDroughtTurns = MomWeatherDroughtTurns - 1; }
+    } else {
+        for (p = 1; p <= 7; p = p + 1) {
+            if (MomWeatherFoodApplied[p] == 1) {
+                MomWeatherFoodApplied[p] = 0;
+                if (IsPlayerAlive(p) && MomSphere[p] != 4 && MomCityCurseTurns[p] == 0) {
+                    player[0] = p;
+                    cCnt = player[0].cities;
+                    scCap = cCnt;
+                    if (scCap > 12) { scCap = 12; }
+                    for (ci = 0; ci < scCap; ci = ci + 1) {
+                        GetCityByIndex(p, ci, scanC);
+                        if (CityIsValid(scanC)) {
+                            ModifyCityFood(scanC, 0);
+                        }
+                    }
+                }
+            }
+        }
+        player[0] = savedP;
+    }
+
+    // -----------------------------------------------------------------------
+    // Wave 7 (T7.1): Generalized Thucydides Environmental Laws of War
+    //   1. Land-Sea Asymmetry & Exposed Chokepoint Law:
+    //      fleets on coastal/strait water far (>= 6 tiles) from friendly
+    //      Harbor/Port or adjacent to rival-held land/units suffer clamped
+    //      ambush attrition on transition rounds (curRound % 6 == 3 or % 12 == 5).
+    //   2. Distance-from-Supply Law (Overextension):
+    //      land combat stacks >= 12 tiles from capital with no local friendly
+    //      city/port within 6 tiles suffer clamped supply attrition during
+    //      active Eclipse (MomAbyssNightActive == 1).
+    // -----------------------------------------------------------------------
+    if (curRound > 0 && ((curRound % 6) == 3 || (curRound % 12) == 5)) {
+        galleyType = UnitDB(UNIT_GALLEY);
+        warshipType = UnitDB(UNIT_WARSHIP);
+        for (p = 1; p <= 7; p = p + 1) {
+            if (IsPlayerAlive(p)) {
+                aegoHits = 0;
+                player[0] = p;
+                cCnt = player[0].cities;
+                portCap = cCnt;
+                if (portCap > 12) { portCap = 12; }
+                uScanCap = player[0].units;
+                if (uScanCap > 200) { uScanCap = 200; }
+                for (ui = 0; ui < uScanCap && aegoHits < 3; ui = ui + 1) {
+                    GetUnitByIndex(p, ui, mu);
+                    if (mu.valid) {
+                        curHP = GetUnitHP(mu);
+                        if (curHP > 2) {
+                            uTypeTmp = mu.type;
+                            if (uTypeTmp == galleyType || uTypeTmp == warshipType) {
+                                muLoc = mu.location;
+                                if (IsWater(muLoc)) {
+                                    tType = TerrainType(muLoc);
+                                    isCoastWater = 0;
+                                    if (tType == 10 || tType == 13 || tType == 14) {
+                                        isCoastWater = 1;
+                                    }
+                                    nearLand = 0;
+                                    nearRival = 0;
+                                    for (d = 0; d < 8; d = d + 1) {
+                                        if (GetNeighbor(muLoc, d, nbrLoc)) {
+                                            if (!IsWater(nbrLoc)) {
+                                                nearLand = 1;
+                                            }
+                                            if (nearRival == 0) {
+                                                if (GetCityByLocation(nbrLoc, nbrC)) {
+                                                    if (CityIsValid(nbrC)) {
+                                                        if (nbrC.owner != p && nbrC.owner >= 1
+                                                            && nbrC.owner <= 7
+                                                            && AtWarWith(p, nbrC.owner)) {
+                                                            nearRival = 1;
+                                                        }
+                                                    }
+                                                }
+                                            }
+                                            if (nearRival == 0) {
+                                                nbrCnt = GetUnitsAtLocation(nbrLoc);
+                                                if (nbrCnt > 4) { nbrCnt = 4; }
+                                                for (ni = 0; ni < nbrCnt && nearRival == 0; ni = ni + 1) {
+                                                    GetUnitFromCell(nbrLoc, ni, nbrU);
+                                                    if (nbrU.valid) {
+                                                        if (GetUnitHP(nbrU) > 0 && nbrU.owner != p) {
+                                                            if (nbrU.owner == 0
+                                                                || AtWarWith(p, nbrU.owner)) {
+                                                                nearRival = 1;
+                                                            }
+                                                        }
+                                                    }
+                                                }
+                                            }
+                                        }
+                                    }
+                                    if (isCoastWater == 1 || nearLand == 1) {
+                                        nearPort = 0;
+                                        for (pj = 0; pj < portCap && nearPort == 0; pj = pj + 1) {
+                                            GetCityByIndex(p, pj, portC);
+                                            if (CityIsValid(portC)) {
+                                                if (CityHasBuilding(portC, "IMPROVE_OUTER_PORT")
+                                                    || CityHasBuilding(portC, "IMPROVE_LONG_WALLS")
+                                                    || (MomHarborRetreated[p] == 0
+                                                        && (CityHasBuilding(portC, "IMPROVE_HARBOR")
+                                                            || CityHasBuilding(portC, "IMPROVE_PORT")))) {
+                                                    scanLoc = portC.location;
+                                                    if (Distance(muLoc, scanLoc) < 6) {
+                                                        nearPort = 1;
+                                                    }
+                                                }
+                                            }
+                                        }
+                                        if (nearPort == 0 || nearRival == 1) {
+                                            wDmg = 2;
+                                            if ((curRound % 12) == 5) { wDmg = 3; }
+                                            if (MomArete[p] == 0) { wDmg = wDmg * 2; }
+                                            if ((curHP - wDmg) < 2) { wDmg = curHP - 2; }
+                                            if (wDmg > 0) {
+                                                DamageUnit(mu, wDmg);
+                                                aegoHits = aegoHits + 1;
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+                player[0] = savedP;
+            }
+        }
+    }
+
+    if (curRound > 0 && (curRound % 3) == 0 && MomAbyssNightActive == 1) {
+        for (p = 1; p <= 7; p = p + 1) {
+            if (IsPlayerAlive(p)) {
+                syrHits = 0;
+                player[0] = p;
+                cCnt = player[0].cities;
+                if (cCnt > 0) {
+                    GetCityByIndex(p, 0, capC);
+                    if (CityIsValid(capC)) {
+                        capLoc = capC.location;
+                        portCap = cCnt;
+                        if (portCap > 12) { portCap = 12; }
+                        uScanCap = player[0].units;
+                        if (uScanCap > 200) { uScanCap = 200; }
+                        for (ui = 0; ui < uScanCap && syrHits < 3; ui = ui + 1) {
+                            GetUnitByIndex(p, ui, mu);
+                            if (mu.valid) {
+                                curHP = GetUnitHP(mu);
+                                if (curHP > 2) {
+                                    muLoc = mu.location;
+                                    if (!IsWater(muLoc)) {
+                                        uTypeTmp = mu.type;
+                                        if (uTypeTmp != UnitDB(UNIT_SETTLER)
+                                            && uTypeTmp != UnitDB(UNIT_PEASANTS)
+                                            && uTypeTmp != UnitDB(UNIT_CARAVAN)
+                                            && uTypeTmp != UnitDB(UNIT_CITY)
+                                            && uTypeTmp != UnitDB(UNIT_RING_MIGHT)
+                                            && uTypeTmp != UnitDB(UNIT_LAMP)
+                                            && uTypeTmp != UnitDB(UNIT_POTION_TORCH)
+                                            && uTypeTmp != UnitDB(UNIT_POTION_GREEK_FIRE)) {
+                                            uOff = GetUnitOffense(mu);
+                                            uDef = GetUnitDefense(mu);
+                                            if ((uOff > 0 || uDef > 0)
+                                                && Distance(muLoc, capLoc) >= 12) {
+                                                nearCity = 0;
+                                                nearPort = 0;
+                                                for (pj = 0; pj < portCap && nearPort == 0; pj = pj + 1) {
+                                                    GetCityByIndex(p, pj, portC);
+                                                    if (CityIsValid(portC)) {
+                                                        scanLoc = portC.location;
+                                                        if (Distance(muLoc, scanLoc) < 6) {
+                                                            nearCity = 1;
+                                                            if (CityHasBuilding(portC, "IMPROVE_HARBOR")
+                                                                || CityHasBuilding(portC, "IMPROVE_PORT")
+                                                                || CityHasBuilding(portC, "IMPROVE_OUTER_PORT")
+                                                                || CityHasBuilding(portC, "IMPROVE_LONG_WALLS")) {
+                                                                nearPort = 1;
+                                                            }
+                                                        }
+                                                    }
+                                                }
+                                                if (nearPort == 0 && nearCity == 0) {
+                                                    wDmg = 2;
+                                                    if (MomArete[p] == 3) { wDmg = 1; }
+                                                    if ((curHP - wDmg) < 2) { wDmg = curHP - 2; }
+                                                    if (wDmg > 0) {
+                                                        DamageUnit(mu, wDmg);
+                                                        syrHits = syrHits + 1;
+                                                    }
+                                                }
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+                player[0] = savedP;
+            }
+        }
+    }
+
+    // -----------------------------------------------------------------------
+    // Wave 7 (T7.2-T7.4): Fear/Honor/Interest Pretext Law, Brilliant Decline
+    // Afterglow, Epistemic Omen Stance, Mystery Cult Flags, Abyssal Drain,
+    // Spent Support Fallback & Uncontrolled Elemental Backfire.
+    // -----------------------------------------------------------------------
+    epocheTrimmed = 0;
+    elemType = UnitDB(UNIT_AIR_ELEMENTAL);
+    for (p = 1; p <= 7; p = p + 1) {
+        if (IsPlayerAlive(p)) {
+            curAge = GetPlayerAge(p);
+            pCities = MomCityRaceOwnerCount[p];
+            if (pCities > MomPeakCities[p]) {
+                MomPeakCities[p] = pCities;
+            }
+
+            atWarAny = 0;
+            for (q = 1; q <= 7; q = q + 1) {
+                if (q != p && IsPlayerAlive(q) && AtWarWith(p, q)) {
+                    atWarAny = 1;
+                }
+            }
+
+            // T7.2a: Fear, Honor, and Interest (Pretext Law).
+            // Geopolitical motive precedes leader-manufactured pretext:
+            //   1 = honor/insult, 2 = impiety, 3 = liberation/strait.
+            if (MomPretextEndRound[p] > 0 && curRound >= MomPretextEndRound[p]) {
+                MomPretextState[p] = 0;
+                MomPretextEndRound[p] = 0;
+            }
+            if (MomPretextState[p] == 0 && MomPretextUsedAge[p] < curAge) {
+                pretextMotive = 0;
+                if (MomPolisBlockadeNow[p] == 1) {
+                    pretextMotive = 3;
+                } elseif (MomCoalActive == 1 && MomCoalTributeMode == 1
+                    && MomCoalMembers[p] == 1 && p != MomCoalHegemon) {
+                    pretextMotive = 3;
+                } elseif (MomStyxBreakCount[p] > 0 || (MomArete[p] <= 1 && atWarAny == 1)) {
+                    pretextMotive = 2;
+                } elseif (atWarAny == 1
+                    && (MomPolisTruceBroke[p] == 1 || pCities < MomPeakCities[p])) {
+                    pretextMotive = 1;
+                }
+                if (pretextMotive > 0) {
+                    MomPretextState[p] = pretextMotive;
+                    MomPretextUsedAge[p] = curAge;
+                    MomPretextEndRound[p] = curRound + 4;
+                }
+            }
+            if (MomPretextState[p] > 0 && curRound < MomPretextEndRound[p]) {
+                if (p >= 1 && p <= 7) {
+                    if (IsPlayerAlive(p) == 1) {
+                        AddGold(p, 5);
+                    }
+                }
+                MomMagicCur[p] = MomMagicCur[p] + 4;
+                if (MomMagicMax[p] > 0 && MomMagicCur[p] > MomMagicMax[p]) {
+                    MomMagicCur[p] = MomMagicMax[p];
+                }
+                if (IsHumanPlayer(p) == 1) {
+                    MomMagicCurDisp = MomMagicCur[p];
+                }
+            }
+
+            // T7.2b: Brilliant Decline Afterglow (1-Age surge on >= 25% loss).
+            if (MomAfterglowAge[p] == 0 && MomPeakCities[p] >= 4
+                && pCities > 0 && (pCities * 4) <= (MomPeakCities[p] * 3)) {
+                MomAfterglowAge[p] = curAge;
+            }
+            if (MomAfterglowAge[p] == curAge && curRound > 0 && (curRound % 4) == 0) {
+                MomMagicCur[p] = MomMagicCur[p] + 3;
+                if (MomMagicMax[p] > 0 && MomMagicCur[p] > MomMagicMax[p]) {
+                    MomMagicCur[p] = MomMagicMax[p];
+                }
+                MomCastSkillSP[p] = MomCastSkillSP[p] + 1;
+                if (IsHumanPlayer(p) == 1) {
+                    MomMagicCurDisp = MomMagicCur[p];
+                    MomCastSkillSPDisp = MomCastSkillSP[p];
+                }
+                MomPolisClampGoldDebit(p, 6);
+            }
+
+            // T7.3: Epistemic Omen Stance (0=Assent, 1=Elenchus, 2=Epoche)
+            // and Mystery Cult bitmask (1=Eleusinian, 2=Samothracian, 4=Bacchic).
+            if (IsHumanPlayer(p) == 0) {
+                if (MomSphere[p] == 1 || MomSphere[p] == 4 || MomSphere[p] == 5 || MomArete[p] == 3) {
+                    MomOmenStance[p] = 0;
+                } elseif (MomSphere[p] == 3) {
+                    MomOmenStance[p] = 1;
+                } else {
+                    MomOmenStance[p] = 2;
+                }
+            } else {
+                MomPolisAreteDisp = MomArete[p];
+                MomClimateRegimeDisp = MomClimateRegime;
+                MomSchoolEthosDisp = MomSchoolEthos[p];
+                MomOmenStanceDisp = MomOmenStance[p];
+            }
+            // Eleusinian (bit 1): locked/cleared whenever Arete == 0.
+            if (MomArete[p] == 0) {
+                if ((MomCultFlags[p] % 2) == 1) {
+                    MomCultFlags[p] = MomCultFlags[p] - 1;
+                }
+            } elseif (curAge >= 2 && (MomCultFlags[p] % 2) == 0) {
+                MomCultFlags[p] = MomCultFlags[p] + 1;
+            }
+            // Bacchic (bit 4): unlocked on sacred cycle for Nature/Chaos/matching Zodiac.
+            if (curAge >= 2 && MomPolisTruceActive == 1 && ((MomCultFlags[p] / 4) % 2) == 0) {
+                if (MomSphere[p] == 2 || MomSphere[p] == 5 || (MomActiveZodiac % 4) == 0) {
+                    MomCultFlags[p] = MomCultFlags[p] + 4;
+                }
+            }
+            if (curRound > 0 && phase12 == 0) {
+                if (MomOmenStance[p] == 0) {
+                    if (MomArete[p] >= 2) {
+                        MomMagicCur[p] = MomMagicCur[p] + 6;
+                        if (MomMagicMax[p] > 0 && MomMagicCur[p] > MomMagicMax[p]) {
+                            MomMagicCur[p] = MomMagicMax[p];
+                        }
+                    } elseif (MomArete[p] == 0) {
+                        MomMagicCur[p] = MomMagicCur[p] - 6;
+                        if (MomMagicCur[p] < 0) { MomMagicCur[p] = 0; }
+                    }
+                    if (IsHumanPlayer(p) == 1) {
+                        MomMagicCurDisp = MomMagicCur[p];
+                    }
+                } elseif (MomOmenStance[p] == 1) {
+                    if (MomArete[p] >= 1 && MomArete[p] <= 2) {
+                        MomMagicCur[p] = MomMagicCur[p] + 1;
+                        if (MomMagicMax[p] > 0 && MomMagicCur[p] > MomMagicMax[p]) {
+                            MomMagicCur[p] = MomMagicMax[p];
+                        }
+                        if (IsHumanPlayer(p) == 1) {
+                            MomMagicCurDisp = MomMagicCur[p];
+                        }
+                        MomPolisClampGoldDebit(p, 4);
+                    }
+                } elseif (MomOmenStance[p] == 2) {
+                    if (epocheTrimmed == 0 && MomArete[p] >= 1
+                        && MomAbyssPressure > 0 && MomPolisTruceBroke[p] == 0) {
+                        MomAbyssPressure = MomAbyssPressure - 1;
+                        epocheTrimmed = 1;
+                    }
+                }
+            }
+            if (curRound > 0 && (curRound % 6) == 0 && ((MomCultFlags[p] / 4) % 2) == 1) {
+                MomPolisClampGoldDebit(p, 3);
+            }
+
+            // T7.4: Abyssal Mana Drain (-2/t, offset +1 by Eleusinian),
+            // Spent Support Fallback (1x +3m / -1 Arete burn at 0m during war),
+            // and Uncontrolled Elemental Backfire (no KillUnit inside loops).
+            if (MomAbyssNightActive == 1 && MomMagicCur[p] > 0) {
+                drainAmt = 2;
+                if ((MomCultFlags[p] % 2) == 1 && MomArete[p] >= 1) {
+                    drainAmt = 1;
+                }
+                MomMagicCur[p] = MomMagicCur[p] - drainAmt;
+                if (MomMagicCur[p] < 0) { MomMagicCur[p] = 0; }
+                if (IsHumanPlayer(p) == 1) {
+                    MomMagicCurDisp = MomMagicCur[p];
+                }
+            }
+            if (MomMagicCur[p] == 0 && atWarAny == 1 && MomSpentSupportUsed[p] == 0) {
+                MomMagicCur[p] = 3;
+                if (MomMagicMax[p] > 0 && MomMagicCur[p] > MomMagicMax[p]) {
+                    MomMagicCur[p] = MomMagicMax[p];
+                }
+                MomSpentSupportUsed[p] = 1;
+                MomAreteAdjust(p, -1);
+                if (IsHumanPlayer(p) == 1) {
+                    MomMagicCurDisp = MomMagicCur[p];
+                }
+            }
+            if (curRound > 0 && (curRound % 12) == 0 && MomMagicCur[p] == 0) {
+                elemHits = 0;
+                player[0] = p;
+                uScanCap = player[0].units;
+                if (uScanCap > 200) { uScanCap = 200; }
+                for (ui = 0; ui < uScanCap && elemHits < 2; ui = ui + 1) {
+                    GetUnitByIndex(p, ui, mu);
+                    if (mu.valid) {
+                        curHP = GetUnitHP(mu);
+                        if (curHP > 2 && mu.type == elemType) {
+                            if (Random(100) < 25) {
+                                wDmg = 3;
+                                if ((curHP - wDmg) < 2) { wDmg = curHP - 2; }
+                                if (wDmg > 0) {
+                                    DamageUnit(mu, wDmg);
+                                    elemHits = elemHits + 1;
+                                }
+                            }
+                        }
+                    }
+                }
+                player[0] = savedP;
+            }
+        }
+    }
+
+    return CONTINUE;
+}
+
+// ---------------------------------------------------------------------------
+// Classical Bestiary Combat Verbs (Satyr, Chimera/Pegasus, Sphinx, Scylla)
+// + Wave 6 Morale Shock (Chainmail) & Homeric Promachos Champion Clash
+// Pure ASCII, depth <= 1, zero KillUnit, zero alertbox.
+// ---------------------------------------------------------------------------
+HandleEvent(StartCombat) 'MomV11BestiaryReset' pre {
+    army_t atkArmy;
+    location_t defLoc;
+    unit_t su;
+    unit_t atkLeadHero;
+    unit_t defLeadHero;
+    int_t bi;
+    int_t aCnt;
+    int_t dCnt;
+    int_t si;
+    int_t sHP;
+    int_t sMax;
+    int_t sDmg;
+    int_t atkOwner;
+    int_t defOwner;
+    int_t atkHasHero;
+    int_t defHasHero;
+    int_t shockSide;
+    int_t shockOwner;
+    int_t shockTarget;
+    int_t shockCnt;
+    int_t hitCnt;
+
+    for (bi = 0; bi < 8; bi = bi + 1) {
+        MomBestSatyrUsed[bi] = 0;
+        MomBestChimeraUsed[bi] = 0;
+        MomBestChimeraFoilUsed[bi] = 0;
+        MomBestSphinxUsed[bi] = 0;
+        MomBestScyllaUsed[bi] = 0;
+        MomV11DreadUsed[bi] = 0;
+        MomV11SiegeUsed[bi] = 0;
+        MomV11ShockUsed[bi] = 0;
+        MomV11CircleUsed[bi] = 0;
+        MomV11BacchicUsed[bi] = 0;
+    }
+
+    MomV11AtkHadHero = 0;
+    MomV11DefHadHero = 0;
+    MomV11PromachosAtkOwner = 0;
+    MomV11PromachosDefOwner = 0;
+    MomV11PromachosWinner = 0;
+
+    defLoc = location[0];
+    aCnt = 0;
+    atkOwner = -1;
+    defOwner = -1;
+    atkHasHero = 0;
+    defHasHero = 0;
+
+    if (ArmyIsValid(army[0])) {
+        atkArmy = army[0];
+        aCnt = atkArmy.size;
+        for (si = 0; si < aCnt; si = si + 1) {
+            GetUnitFromArmy(atkArmy, si, su);
+            if (su.valid) {
+                if (GetUnitHP(su) > 0) {
+                    if (atkOwner < 0) { atkOwner = su.owner; }
+                    if (atkHasHero == 0) {
+                        if (MomIsHero(su) == 1) {
+                            atkHasHero = 1;
+                            atkLeadHero = su;
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    dCnt = GetUnitsAtLocation(defLoc);
+    for (si = 0; si < dCnt; si = si + 1) {
+        GetUnitFromCell(defLoc, si, su);
+        if (su.valid) {
+            if (GetUnitHP(su) > 0) {
+                if (defOwner < 0) { defOwner = su.owner; }
+                if (defHasHero == 0) {
+                    if (MomIsHero(su) == 1) {
+                        defHasHero = 1;
+                        defLeadHero = su;
+                    }
+                }
+            }
+        }
+    }
+
+    MomV11AtkHadHero = atkHasHero;
+    MomV11DefHadHero = defHasHero;
+
+    // Hook 1a: Army-vs-Hero Morale Shock (1x latch, non-Death, lower Arete).
+    shockSide = 0;
+    if (atkHasHero == 1 && defHasHero == 0) {
+        if (atkOwner >= 1 && atkOwner <= 7 && defOwner >= 0 && defOwner <= 7
+            && atkOwner != defOwner) {
+            if (MomSphere[defOwner] != 4
+                && MomArete[defOwner] < MomArete[atkOwner]
+                && MomV11DreadUsed[atkOwner] == 0) {
+                shockSide = 2;
+                shockOwner = atkOwner;
+                shockTarget = defOwner;
+                shockCnt = dCnt;
+            }
+        }
+    } elseif (defHasHero == 1 && atkHasHero == 0 && aCnt > 0) {
+        if (defOwner >= 1 && defOwner <= 7 && atkOwner >= 0 && atkOwner <= 7
+            && atkOwner != defOwner) {
+            if (MomSphere[atkOwner] != 4
+                && MomArete[atkOwner] < MomArete[defOwner]
+                && MomV11DreadUsed[defOwner] == 0) {
+                shockSide = 1;
+                shockOwner = defOwner;
+                shockTarget = atkOwner;
+                shockCnt = aCnt;
+            }
+        }
+    }
+
+    if (shockSide > 0) {
+        hitCnt = 0;
+        for (si = 0; si < shockCnt && hitCnt < 2; si = si + 1) {
+            if (shockSide == 2) {
+                GetUnitFromCell(defLoc, si, su);
+            } else {
+                GetUnitFromArmy(atkArmy, si, su);
+            }
+            if (su.valid) {
+                sHP = GetUnitHP(su);
+                if (su.owner == shockTarget && sHP > 1
+                    && (GetUnitOffense(su) > 0 || GetUnitDefense(su) > 0)) {
+                    if (MomIsHero(su) == 0) {
+                        sDmg = 3;
+                        if (sDmg >= sHP) { sDmg = sHP - 1; }
+                        if (sDmg > 0) {
+                            DamageUnit(su, sDmg);
+                            hitCnt = hitCnt + 1;
+                        }
+                    }
+                }
+            }
+        }
+        MomV11DreadUsed[shockOwner] = 1;
+    } elseif (atkHasHero == 1 && defHasHero == 1) {
+        if (atkOwner >= 1 && atkOwner <= 7 && defOwner >= 1 && defOwner <= 7
+            && atkOwner != defOwner) {
+            if (MomArete[atkOwner] >= 1 && MomArete[defOwner] >= 1) {
+                // Hook 3a: Homeric Promachos Champion Clash (25% max-HP non-lethal).
+                MomV11PromachosAtkOwner = atkOwner;
+                MomV11PromachosDefOwner = defOwner;
+                if (atkLeadHero.valid) {
+                    sHP = GetUnitHP(atkLeadHero);
+                    if (sHP > 2) {
+                        sMax = GetUnitMaxHP(atkLeadHero);
+                        sDmg = sMax / 4;
+                        if (sDmg < 1) { sDmg = 1; }
+                        if (sDmg >= sHP) { sDmg = sHP - 1; }
+                        if (sDmg > 0) { DamageUnit(atkLeadHero, sDmg); }
+                    }
+                }
+                if (defLeadHero.valid) {
+                    sHP = GetUnitHP(defLeadHero);
+                    if (sHP > 2) {
+                        sMax = GetUnitMaxHP(defLeadHero);
+                        sDmg = sMax / 4;
+                        if (sDmg < 1) { sDmg = 1; }
+                        if (sDmg >= sHP) { sDmg = sHP - 1; }
+                        if (sDmg > 0) { DamageUnit(defLeadHero, sDmg); }
+                    }
+                }
+            }
+        }
+    }
+    return CONTINUE;
+}
+
+HandleEvent(RunCombat) 'MomV11BestiaryCombat' post {
+    army_t atkArmy;
+    location_t defLoc;
+    city_t defCity;
+    unit_t actorU;
+    unit_t oppU;
+    unit_t targetU;
+    int_t aCnt;
+    int_t dCnt;
+    int_t side;
+    int_t myCnt;
+    int_t oppCnt;
+    int_t i;
+    int_t j;
+    int_t aOwner;
+    int_t aType;
+    int_t oppOwner;
+    int_t oppHP;
+    int_t actorHP;
+    int_t defTerr;
+    int_t isFlat;
+    int_t isPassOrDesert;
+    int_t isStrait;
+    int_t hasFort;
+    int_t hasPegasus;
+    int_t found;
+    int_t dmg;
+    int_t circleCnt;
+    int_t d;
+    int_t nCnt;
+    int_t k;
+    location_t actorLoc;
+    location_t nbrLoc;
+    unit_t scanU;
+    int_t satyrType;
+    int_t chimeraType;
+    int_t sphinxType;
+    int_t scyllaType;
+    int_t pegasusType;
+    int_t cyclopsType;
+    int_t giantType;
+    int_t centaurType;
+    int_t knightType;
+    int_t paladinType;
+    int_t mammothType;
+
+    if (!ArmyIsValid(army[0])) {
+        return CONTINUE;
+    }
+    atkArmy = army[0];
+    defLoc = location[0];
+    aCnt = atkArmy.size;
+    dCnt = GetUnitsAtLocation(defLoc);
+    if (aCnt <= 0 || dCnt <= 0) {
+        return CONTINUE;
+    }
+
+    defTerr = TerrainType(defLoc);
+    isStrait = 0;
+    if (IsWater(defLoc) || defTerr == 10 || defTerr == 13 || defTerr == 14
+        || defTerr == 22 || defTerr == 23) {
+        isStrait = 1;
+    }
+    isPassOrDesert = 0;
+    if (defTerr == 5 || defTerr == 8 || defTerr == 9
+        || defTerr == 18 || defTerr == 19 || defTerr == 20 || defTerr == 21) {
+        isPassOrDesert = 1;
+    }
+    isFlat = 0;
+    if (isStrait == 0 && defTerr != 0 && defTerr != 7
+        && defTerr != 8 && defTerr != 9
+        && defTerr != 18 && defTerr != 19 && defTerr != 20 && defTerr != 21) {
+        isFlat = 1;
+    }
+    hasFort = 0;
+    if (GetCityByLocation(defLoc, defCity)) {
+        hasFort = 1;
+    } elseif (TileHasImprovement(defLoc, TerrainImprovementDB(TILEIMP_FORTIFICATIONS))) {
+        hasFort = 1;
+    }
+
+    satyrType = UnitDB(UNIT_SATYR);
+    chimeraType = UnitDB(UNIT_CHIMERA);
+    sphinxType = UnitDB(UNIT_SPHINX);
+    scyllaType = UnitDB(UNIT_SCYLLA);
+    pegasusType = UnitDB(UNIT_PEGASUS);
+    cyclopsType = UnitDB(UNIT_CYCLOPS);
+    giantType = UnitDB(UNIT_STORM_GIANT);
+    centaurType = UnitDB(UNIT_CENTAURS);
+    knightType = UnitDB(UNIT_KNIGHTS);
+    paladinType = UnitDB(UNIT_PALADINS);
+    mammothType = UnitDB(UNIT_WAR_MAMMOTH);
+
+    for (side = 0; side < 2; side = side + 1) {
+        if (side == 0) {
+            myCnt = aCnt;
+            oppCnt = dCnt;
+        } else {
+            myCnt = dCnt;
+            oppCnt = aCnt;
+        }
+
+        for (i = 0; i < myCnt; i = i + 1) {
+            if (side == 0) {
+                GetUnitFromArmy(atkArmy, i, actorU);
+            } else {
+                GetUnitFromCell(defLoc, i, actorU);
+            }
+            if (actorU.valid) {
+                aOwner = actorU.owner;
+                aType = actorU.type;
+                actorHP = GetUnitHP(actorU);
+                if (aOwner >= 0 && aOwner <= 7 && actorHP > 0) {
+                    // Satyr: Aulos Panic Pipe vs non-Life or low-Arete flat-land defenders.
+                    if (aType == satyrType && side == 0 && isFlat == 1
+                        && MomBestSatyrUsed[aOwner] == 0) {
+                        found = 0;
+                        for (j = 0; j < oppCnt && found == 0; j = j + 1) {
+                            GetUnitFromCell(defLoc, j, oppU);
+                            if (oppU.valid) {
+                                oppOwner = oppU.owner;
+                                oppHP = GetUnitHP(oppU);
+                                if (oppOwner >= 0 && oppOwner <= 7 && oppOwner != aOwner && oppHP > 1
+                                    && (GetUnitOffense(oppU) > 0 || GetUnitDefense(oppU) > 0)) {
+                                    if (oppOwner == 0 || MomSphere[oppOwner] != 1 || MomArete[oppOwner] <= 1) {
+                                        targetU = oppU;
+                                        found = 1;
+                                    }
+                                }
+                            }
+                        }
+                        if (found == 1) {
+                            dmg = 5;
+                            oppHP = GetUnitHP(targetU);
+                            if (dmg >= oppHP) { dmg = oppHP - 1; }
+                            if (dmg > 0) { DamageUnit(targetU, dmg); }
+                            MomBestSatyrUsed[aOwner] = 1;
+                        }
+                    }
+
+                    // Chimera: Tri-Headed Breath vs city/fortified tiles + Pegasus foil.
+                    if (aType == chimeraType) {
+                        if (hasFort == 1 && MomBestChimeraUsed[aOwner] == 0) {
+                            found = 0;
+                            for (j = 0; j < oppCnt && found == 0; j = j + 1) {
+                                if (side == 0) {
+                                    GetUnitFromCell(defLoc, j, oppU);
+                                } else {
+                                    GetUnitFromArmy(atkArmy, j, oppU);
+                                }
+                                if (oppU.valid) {
+                                    oppHP = GetUnitHP(oppU);
+                                    if (oppU.owner != aOwner && oppHP > 1
+                                        && (GetUnitOffense(oppU) > 0 || GetUnitDefense(oppU) > 0)) {
+                                        targetU = oppU;
+                                        found = 1;
+                                    }
+                                }
+                            }
+                            if (found == 1) {
+                                dmg = 8;
+                                oppHP = GetUnitHP(targetU);
+                                if (dmg >= oppHP) { dmg = oppHP - 1; }
+                                if (dmg > 0) { DamageUnit(targetU, dmg); }
+                                MomBestChimeraUsed[aOwner] = 1;
+                            }
+                        }
+                        if (MomBestChimeraFoilUsed[aOwner] == 0) {
+                            hasPegasus = 0;
+                            for (j = 0; j < oppCnt && hasPegasus == 0; j = j + 1) {
+                                if (side == 0) {
+                                    GetUnitFromCell(defLoc, j, oppU);
+                                } else {
+                                    GetUnitFromArmy(atkArmy, j, oppU);
+                                }
+                                if (oppU.valid) {
+                                    if (oppU.owner != aOwner && GetUnitHP(oppU) > 0
+                                        && oppU.type == pegasusType) {
+                                        hasPegasus = 1;
+                                    }
+                                }
+                            }
+                            if (hasPegasus == 1 && actorHP > 1) {
+                                dmg = 10;
+                                if (dmg >= actorHP) { dmg = actorHP - 1; }
+                                if (dmg > 0) { DamageUnit(actorU, dmg); }
+                                MomBestChimeraFoilUsed[aOwner] = 1;
+                            }
+                        }
+                    }
+
+                    // Sphinx: Riddle of the Pass when defending desert/hills/mountains.
+                    if (aType == sphinxType && side == 1 && isPassOrDesert == 1
+                        && MomBestSphinxUsed[aOwner] == 0) {
+                        found = 0;
+                        for (j = 0; j < oppCnt && found == 0; j = j + 1) {
+                            GetUnitFromArmy(atkArmy, j, oppU);
+                            if (oppU.valid) {
+                                oppOwner = oppU.owner;
+                                oppHP = GetUnitHP(oppU);
+                                if (oppOwner >= 0 && oppOwner <= 7 && oppOwner != aOwner && oppHP > 1
+                                    && (GetUnitOffense(oppU) > 0 || GetUnitDefense(oppU) > 0)) {
+                                    if (oppOwner == 0 || MomArete[oppOwner] <= 1) {
+                                        targetU = oppU;
+                                        found = 1;
+                                    }
+                                }
+                            }
+                        }
+                        if (found == 1) {
+                            dmg = 6;
+                            oppHP = GetUnitHP(targetU);
+                            if (dmg >= oppHP) { dmg = oppHP - 1; }
+                            if (dmg > 0) { DamageUnit(targetU, dmg); }
+                            MomBestSphinxUsed[aOwner] = 1;
+                        }
+                    }
+
+                    // Scylla: Strait Snatch coastal/reef ambush.
+                    if (aType == scyllaType && isStrait == 1
+                        && MomBestScyllaUsed[aOwner] == 0) {
+                        found = 0;
+                        for (j = 0; j < oppCnt && found == 0; j = j + 1) {
+                            if (side == 0) {
+                                GetUnitFromCell(defLoc, j, oppU);
+                            } else {
+                                GetUnitFromArmy(atkArmy, j, oppU);
+                            }
+                            if (oppU.valid) {
+                                oppHP = GetUnitHP(oppU);
+                                if (oppU.owner != aOwner && oppHP > 1
+                                    && (GetUnitOffense(oppU) > 0 || GetUnitDefense(oppU) > 0)) {
+                                    targetU = oppU;
+                                    found = 1;
+                                }
+                            }
+                        }
+                        if (found == 1) {
+                            dmg = 7;
+                            oppHP = GetUnitHP(targetU);
+                            if (dmg >= oppHP) { dmg = oppHP - 1; }
+                            if (dmg > 0) { DamageUnit(targetU, dmg); }
+                            MomBestScyllaUsed[aOwner] = 1;
+                        }
+                    }
+
+                    // Hook 5: Siege-Breakers vs fortifications (+5) & Flat-Field Shock (+3).
+                    dmg = 0;
+                    if (side == 0 && hasFort == 1 && MomV11SiegeUsed[aOwner] == 0
+                        && (aType == cyclopsType || aType == giantType)) {
+                        dmg = 5;
+                    } elseif (side == 0 && isFlat == 1 && MomV11ShockUsed[aOwner] == 0
+                        && (aType == centaurType || aType == knightType
+                            || aType == paladinType || aType == mammothType)) {
+                        dmg = 3;
+                    }
+                    if (dmg > 0) {
+                        found = 0;
+                        for (j = 0; j < oppCnt && found == 0; j = j + 1) {
+                            GetUnitFromCell(defLoc, j, oppU);
+                            if (oppU.valid) {
+                                oppHP = GetUnitHP(oppU);
+                                if (oppU.owner != aOwner && oppHP > 1
+                                    && (GetUnitOffense(oppU) > 0 || GetUnitDefense(oppU) > 0)) {
+                                    targetU = oppU;
+                                    found = 1;
+                                }
+                            }
+                        }
+                        if (found == 1) {
+                            oppHP = GetUnitHP(targetU);
+                            if (dmg >= oppHP) { dmg = oppHP - 1; }
+                            if (dmg > 0) { DamageUnit(targetU, dmg); }
+                            if (aType == cyclopsType || aType == giantType) {
+                                MomV11SiegeUsed[aOwner] = 1;
+                            } else {
+                                MomV11ShockUsed[aOwner] = 1;
+                            }
+                        }
+                    }
+
+                    // Wave 7 (T7.4): Combine Ritual Circle (2+ friendly casters
+                    // on same or adjacent tile add +3 clamped combat dmg).
+                    if (aOwner >= 1 && aOwner <= 7
+                        && MomV11CircleUsed[aOwner] == 0
+                        && MomPolisIsCasterUnit(aType) == 1) {
+                        circleCnt = 0;
+                        for (j = 0; j < myCnt && circleCnt < 2; j = j + 1) {
+                            if (side == 0) {
+                                GetUnitFromArmy(atkArmy, j, scanU);
+                            } else {
+                                GetUnitFromCell(defLoc, j, scanU);
+                            }
+                            if (scanU.valid) {
+                                if (scanU.owner == aOwner && GetUnitHP(scanU) > 0
+                                    && MomPolisIsCasterUnit(scanU.type) == 1) {
+                                    circleCnt = circleCnt + 1;
+                                }
+                            }
+                        }
+                        if (circleCnt < 2) {
+                            actorLoc = actorU.location;
+                            for (d = 0; d < 8 && circleCnt < 2; d = d + 1) {
+                                if (GetNeighbor(actorLoc, d, nbrLoc)) {
+                                    nCnt = GetUnitsAtLocation(nbrLoc);
+                                    for (k = 0; k < nCnt && circleCnt < 2; k = k + 1) {
+                                        GetUnitFromCell(nbrLoc, k, scanU);
+                                        if (scanU.valid) {
+                                            if (scanU.owner == aOwner && GetUnitHP(scanU) > 0
+                                                && MomPolisIsCasterUnit(scanU.type) == 1) {
+                                                circleCnt = circleCnt + 1;
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                        if (circleCnt >= 2) {
+                            found = 0;
+                            for (j = 0; j < oppCnt && found == 0; j = j + 1) {
+                                if (side == 0) {
+                                    GetUnitFromCell(defLoc, j, oppU);
+                                } else {
+                                    GetUnitFromArmy(atkArmy, j, oppU);
+                                }
+                                if (oppU.valid) {
+                                    oppHP = GetUnitHP(oppU);
+                                    if (oppU.owner != aOwner && oppHP > 1
+                                        && (GetUnitOffense(oppU) > 0 || GetUnitDefense(oppU) > 0)) {
+                                        targetU = oppU;
+                                        found = 1;
+                                    }
+                                }
+                            }
+                            if (found == 1) {
+                                dmg = 3;
+                                oppHP = GetUnitHP(targetU);
+                                if (dmg >= oppHP) { dmg = oppHP - 1; }
+                                if (dmg > 0) { DamageUnit(targetU, dmg); }
+                                MomV11CircleUsed[aOwner] = 1;
+                            }
+                        }
+                    }
+
+                    // Wave 7 (T7.3): Bacchic mystery flag (bit 4) combat burst (+3 clamped).
+                    if (aOwner >= 1 && aOwner <= 7
+                        && MomV11BacchicUsed[aOwner] == 0
+                        && ((MomCultFlags[aOwner] / 4) % 2) == 1) {
+                        found = 0;
+                        for (j = 0; j < oppCnt && found == 0; j = j + 1) {
+                            if (side == 0) {
+                                GetUnitFromCell(defLoc, j, oppU);
+                            } else {
+                                GetUnitFromArmy(atkArmy, j, oppU);
+                            }
+                            if (oppU.valid) {
+                                oppHP = GetUnitHP(oppU);
+                                if (oppU.owner != aOwner && oppHP > 1
+                                    && (GetUnitOffense(oppU) > 0 || GetUnitDefense(oppU) > 0)) {
+                                    targetU = oppU;
+                                    found = 1;
+                                }
+                            }
+                        }
+                        if (found == 1) {
+                            dmg = 3;
+                            oppHP = GetUnitHP(targetU);
+                            if (dmg >= oppHP) { dmg = oppHP - 1; }
+                            if (dmg > 0) { DamageUnit(targetU, dmg); }
+                            MomV11BacchicUsed[aOwner] = 1;
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    return CONTINUE;
+}
+
+// ---------------------------------------------------------------------------
+// Valkyrie Honor-Reclaim & Bloodied Victory Grant (BattleAftermath, depth <= 1)
+// ---------------------------------------------------------------------------
+HandleEvent(BattleAftermath) 'MomV11ValkyrieReclaim' post {
+    location_t defLoc;
+    location_t nbrLoc;
+    unit_t u;
+    city_t capC;
+    int_t valkType;
+    int_t aCnt;
+    int_t dCnt;
+    int_t nCnt;
+    int_t i;
+    int_t d;
+    int_t vAtkOwner;
+    int_t vDefOwner;
+    int_t bOwner;
+    int_t defHasEnemy;
+    int_t hasBloodied;
+    int_t curHP;
+    int_t maxHP;
+    int_t savedP;
+    int_t atkAlive;
+    int_t defAlive;
+    int_t vicOwner;
+    int_t loseOwner;
+    int_t winStart;
+    int_t winSurv;
+    int_t loseStart;
+    int_t loseSurv;
+    int_t winHadHero;
+    int_t loseHadHero;
+    int_t winSide;
+    int_t winHeroFound;
+    int_t winHeroBloodied;
+    int_t winLeadFound;
+    int_t winWoundFound;
+    int_t scanMax;
+    int_t gTransfer;
+    int_t wTerr;
+    int_t wIdx;
+    int_t wHeal;
+    unit_t winHeroU;
+    unit_t winLeadU;
+    unit_t winWoundU;
+
+    defLoc = location[0];
+    valkType = UnitDB(UNIT_VALKYRIE);
+    vAtkOwner = 0;
+    vDefOwner = 0;
+    bOwner = 0;
+    hasBloodied = 0;
+
+    if (ArmyIsValid(army[0])) {
+        aCnt = army[0].size;
+        for (i = 0; i < aCnt; i = i + 1) {
+            GetUnitFromArmy(army[0], i, u);
+            if (u.valid) {
+                curHP = GetUnitHP(u);
+                if (curHP > 0 && u.owner >= 1 && u.owner <= 7) {
+                    if (vAtkOwner == 0 && u.type == valkType) {
+                        vAtkOwner = u.owner;
+                    }
+                    maxHP = GetUnitMaxHP(u);
+                    if (bOwner == 0 && (curHP * 2) <= maxHP) {
+                        bOwner = u.owner;
+                        hasBloodied = 1;
+                    }
+                }
+            }
+        }
+    }
+
+    dCnt = GetUnitsAtLocation(defLoc);
+    for (i = 0; i < dCnt; i = i + 1) {
+        GetUnitFromCell(defLoc, i, u);
+        if (u.valid) {
+            curHP = GetUnitHP(u);
+            if (curHP > 0 && u.owner >= 1 && u.owner <= 7) {
+                if (vDefOwner == 0 && u.type == valkType) {
+                    vDefOwner = u.owner;
+                }
+                maxHP = GetUnitMaxHP(u);
+                if (bOwner == 0 && (curHP * 2) <= maxHP) {
+                    bOwner = u.owner;
+                    hasBloodied = 1;
+                }
+            }
+        }
+    }
+
+    for (d = 0; d < 8 && vDefOwner == 0; d = d + 1) {
+        if (GetNeighbor(defLoc, d, nbrLoc)) {
+            nCnt = GetUnitsAtLocation(nbrLoc);
+            for (i = 0; i < nCnt && vDefOwner == 0; i = i + 1) {
+                GetUnitFromCell(nbrLoc, i, u);
+                if (u.valid) {
+                    if (GetUnitHP(u) > 0 && u.owner >= 1 && u.owner <= 7) {
+                        if (u.type == valkType) {
+                            vDefOwner = u.owner;
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    // Honor-Reclaim: +4 HP rally (up to 4 surviving wounded friendlies) & +3 mana.
+    if (vAtkOwner >= 1 && vAtkOwner <= 7) {
+        if (MomOracleSilence[vAtkOwner] == 0) {
+            MomPolisHealNear(vAtkOwner, defLoc, 4, 4);
+            MomMagicCur[vAtkOwner] = MomMagicCur[vAtkOwner] + 3;
+            if (MomMagicMax[vAtkOwner] > 0 && MomMagicCur[vAtkOwner] > MomMagicMax[vAtkOwner]) {
+                MomMagicCur[vAtkOwner] = MomMagicMax[vAtkOwner];
+            }
+        }
+    }
+    if (vDefOwner >= 1 && vDefOwner <= 7 && vDefOwner != vAtkOwner) {
+        if (MomOracleSilence[vDefOwner] == 0) {
+            MomPolisHealNear(vDefOwner, defLoc, 4, 4);
+            MomMagicCur[vDefOwner] = MomMagicCur[vDefOwner] + 3;
+            if (MomMagicMax[vDefOwner] > 0 && MomMagicCur[vDefOwner] > MomMagicMax[vDefOwner]) {
+                MomMagicCur[vDefOwner] = MomMagicMax[vDefOwner];
+            }
+        }
+    }
+
+    // Life/Nature Bloodied victory earn (Age 3+, Arete == 3, cap 1/civ).
+    if (hasBloodied == 1 && bOwner >= 1 && bOwner <= 7) {
+        if (MomOracleSilence[bOwner] == 0 && MomValkyrieOwner[bOwner] == 0
+            && MomArete[bOwner] == 3 && (MomSphere[bOwner] == 1 || MomSphere[bOwner] == 2)
+            && GetPlayerAge(bOwner) >= 3) {
+            defHasEnemy = 0;
+            for (i = 0; i < dCnt && defHasEnemy == 0; i = i + 1) {
+                GetUnitFromCell(defLoc, i, u);
+                if (u.valid) {
+                    if (GetUnitHP(u) > 0 && u.owner != bOwner) {
+                        defHasEnemy = 1;
+                    }
+                }
+            }
+            if (defHasEnemy == 0) {
+                savedP = player[0];
+                player[0] = bOwner;
+                if (player[0].cities > 0) {
+                    GetCityByIndex(bOwner, 0, capC);
+                    if (CityIsValid(capC)) {
+                        MomPolisSpawnNearCity(bOwner, valkType, capC, 1);
+                        MomValkyrieOwner[bOwner] = 1;
+                        MomValkyrieEarned[bOwner] = 1;
+                    }
+                }
+                player[0] = savedP;
+            }
+        }
+    }
+
+    // -----------------------------------------------------------------------
+    // Wave 6 BattleAftermath: Shatter Baggage, Kleos, Promachos, Sea-Wrecks
+    // -----------------------------------------------------------------------
+    atkAlive = 0;
+    if (ArmyIsValid(army[0])) {
+        aCnt = army[0].size;
+        for (i = 0; i < aCnt; i = i + 1) {
+            GetUnitFromArmy(army[0], i, u);
+            if (u.valid) {
+                if (GetUnitHP(u) > 0) {
+                    atkAlive = atkAlive + 1;
+                }
+            }
+        }
+    }
+    defAlive = 0;
+    for (i = 0; i < dCnt; i = i + 1) {
+        GetUnitFromCell(defLoc, i, u);
+        if (u.valid) {
+            if (GetUnitHP(u) > 0) {
+                if (MomTrialDefOwner == 0 || u.owner == MomTrialDefOwner) {
+                    defAlive = defAlive + 1;
+                }
+            }
+        }
+    }
+
+    vicOwner = -1;
+    winSide = 0;
+    if (atkAlive == 0 && defAlive > 0) {
+        winSide = 2;
+    } elseif (defAlive == 0 && atkAlive > 0) {
+        winSide = 1;
+    } elseif (MomTrialStartAtk > 0 && MomTrialStartDef > 0) {
+        if ((atkAlive * 2) <= MomTrialStartAtk && (defAlive * 2) > MomTrialStartDef) {
+            winSide = 2;
+        } elseif ((defAlive * 2) <= MomTrialStartDef && (atkAlive * 2) > MomTrialStartAtk) {
+            winSide = 1;
+        }
+    }
+    if (winSide == 2) {
+        vicOwner = MomTrialDefOwner;
+        loseOwner = MomTrialAtkOwner;
+        winStart = MomTrialStartDef;
+        winSurv = defAlive;
+        loseStart = MomTrialStartAtk;
+        loseSurv = atkAlive;
+        winHadHero = MomV11DefHadHero;
+        loseHadHero = MomV11AtkHadHero;
+    } elseif (winSide == 1) {
+        vicOwner = MomTrialAtkOwner;
+        loseOwner = MomTrialDefOwner;
+        winStart = MomTrialStartAtk;
+        winSurv = atkAlive;
+        loseStart = MomTrialStartDef;
+        loseSurv = defAlive;
+        winHadHero = MomV11AtkHadHero;
+        loseHadHero = MomV11DefHadHero;
+    }
+
+    if (vicOwner >= 1 && vicOwner <= 7) {
+        // Hook 1b: Casualty-Threshold Shatter (non-hero mortal stack >= 50% lost).
+        if (loseHadHero == 0 && loseStart > 0 && (loseSurv * 2) <= loseStart
+            && loseOwner >= 1 && loseOwner <= 7 && loseOwner != vicOwner) {
+            if (IsPlayerAlive(loseOwner) == 1) {
+                gTransfer = PlayerGold(loseOwner);
+                if (gTransfer > 8) { gTransfer = 8; }
+                MomPolisClampGoldDebit(loseOwner, 8);
+                if (gTransfer > 0) {
+                    if (IsPlayerAlive(vicOwner) == 1) {
+                        AddGold(vicOwner, gTransfer);
+                    }
+                }
+            }
+        }
+
+        // Single pass over winning side for lead/wounded unit, Hero & Bloodied.
+        winHeroFound = 0;
+        winHeroBloodied = 0;
+        winLeadFound = 0;
+        winWoundFound = 0;
+        scanMax = dCnt;
+        if (winSide == 1) {
+            scanMax = 0;
+            if (ArmyIsValid(army[0])) { scanMax = army[0].size; }
+        }
+        for (i = 0; i < scanMax; i = i + 1) {
+            if (winSide == 1) {
+                GetUnitFromArmy(army[0], i, u);
+            } else {
+                GetUnitFromCell(defLoc, i, u);
+            }
+            if (u.valid) {
+                curHP = GetUnitHP(u);
+                if (u.owner == vicOwner && curHP > 0) {
+                    if (winLeadFound == 0) {
+                        winLeadFound = 1;
+                        winLeadU = u;
+                    }
+                    if (winWoundFound == 0 && curHP < GetUnitMaxHP(u)) {
+                        winWoundFound = 1;
+                        winWoundU = u;
+                    }
+                    if (MomIsHero(u) == 1) {
+                        if (winHeroFound == 0) {
+                            winHeroFound = 1;
+                            winHeroU = u;
+                        }
+                        if (MomIsBloodied(u) == 1) {
+                            winHeroBloodied = 1;
+                        }
+                    }
+                }
+            }
+        }
+
+        // Hook 2a: Kleos increment on cost-bearing Hero-led victory.
+        if (winHadHero == 1 && (winSurv < winStart || winHeroBloodied == 1)) {
+            MomCivKleos[vicOwner] = MomCivKleos[vicOwner] + 1;
+            if (MomCivKleos[vicOwner] > 3) { MomCivKleos[vicOwner] = 3; }
+        }
+
+        // Hook 3b: Homeric Promachos winner spoil (+15g) & +2 HP rally.
+        if (MomV11PromachosAtkOwner > 0 && MomV11PromachosDefOwner > 0) {
+            if (vicOwner == MomV11PromachosAtkOwner || vicOwner == MomV11PromachosDefOwner) {
+                MomV11PromachosWinner = vicOwner;
+                if (IsPlayerAlive(vicOwner) == 1) {
+                    AddGold(vicOwner, 15);
+                }
+                if (winHeroFound == 1) {
+                    curHP = GetUnitHP(winHeroU);
+                    wHeal = GetUnitMaxHP(winHeroU) - curHP;
+                    if (wHeal > 2) { wHeal = 2; }
+                    if (wHeal > 0) { HealUnit(winHeroU, wHeal); }
+                } else {
+                    MomPolisHealNear(vicOwner, defLoc, 1, 2);
+                }
+            }
+        }
+
+        // Hook 4b: Seeded naval BattleAftermath wreckage discovery.
+        wTerr = TerrainType(defLoc);
+        if (IsWater(defLoc) || wTerr == 10 || wTerr == 13 || wTerr == 14
+            || wTerr == 22 || wTerr == 23) {
+            wIdx = (MomPolisSeed + defLoc.x + defLoc.y + vicOwner) % 4;
+            if (wIdx < 0) { wIdx = wIdx + 4; }
+            if (MomSeaWreckClaimed[wIdx] == 0) {
+                if (wIdx == 2 && winWoundFound == 1) {
+                    MomPolisClaimWreck(vicOwner, wIdx, winWoundU);
+                } elseif (winLeadFound == 1) {
+                    MomPolisClaimWreck(vicOwner, wIdx, winLeadU);
+                }
+            }
+        }
+    }
+
+    MomV11PromachosAtkOwner = 0;
+    MomV11PromachosDefOwner = 0;
+
+    return CONTINUE;
+}
+
+// ---------------------------------------------------------------------------
+// Wave 8 World-Event Weather / Disaster Omen Messageboxes
+// (Pure human-only omen readings; future 3.0s cut-scenes bind by box/str ID.)
+// ---------------------------------------------------------------------------
+messagebox 'MomMsgOmen19MiniIceAge' { Show(); Text(ID_MOM_MSG_OMEN_19_MINI_ICE_AGE); }
+messagebox 'MomMsgOmen20HeatWave' { Show(); Text(ID_MOM_MSG_OMEN_20_HEAT_WAVE); }
+messagebox 'MomMsgEvent21Tsunami' { Show(); Text(ID_MOM_MSG_EVENT_21_TSUNAMI); }
+messagebox 'MomMsgEvent21TsunamiCool' { Show(); Text(ID_MOM_MSG_EVENT_21_TSUNAMI_COOL); }
+messagebox 'MomMsgTempestGale' { Show(); Text(ID_MOM_MSG_TEMPEST_GALE); }
+messagebox 'MomMsgTempestHurricane' { Show(); Text(ID_MOM_MSG_TEMPEST_HURRICANE); }
+messagebox 'MomMsgTempestTornado' { Show(); Text(ID_MOM_MSG_TEMPEST_TORNADO); }
+messagebox 'MomMsgOmenFlood' { Show(); Text(ID_MOM_MSG_OMEN_FLOOD); }
+messagebox 'MomMsgSeaWallHeld' { Show(); Text(ID_MOM_MSG_SEA_WALL_HELD); }
+messagebox 'MomMsgOmenFamine' { Show(); Text(ID_MOM_MSG_OMEN_FAMINE); }
+messagebox 'MomMsgHarborRetreat' { Show(); Text(ID_MOM_MSG_HARBOR_RETREAT); }
+messagebox 'MomPolisReqDone' { Show(); Text(ID_MOM_MSG_POLIS_REQ_DONE); }
+
+// Human Polis & Climate Hub (5 arms <= 5, CLOSE first, depth 0).
+alertbox 'MomPolisHub' {
+    Show();
+    VerticalButtons();
+    UniformButtonWidth();
+    Text(ID_MOM_MSG_POLIS_HUB);
+
+    Button(ID_BUTTON_CLOSE) {
+        Kill();
+    }
+
+    Button(ID_MOM_POLIS_BTN_AGON) {
+        Kill();
+        if (g.player >= 1 && g.player <= 7) {
+            MomPolisAgonWagerReq[g.player] = 1;
+        }
+        Message(g.player, 'MomPolisReqDone');
+    }
+
+    Button(ID_MOM_POLIS_BTN_STYX) {
+        Kill();
+        if (g.player >= 1 && g.player <= 7) {
+            MomStyxBreakReq[g.player] = 1;
+        }
+        Message(g.player, 'MomPolisReqDone');
+    }
+
+    Button(ID_MOM_POLIS_BTN_PERSIAN) {
+        Kill();
+        if (g.player >= 1 && g.player <= 7) {
+            if (MomPersianReq[g.player] == 0) {
+                MomPersianReq[g.player] = 1;
+            } elseif (MomPersianReq[g.player] == 1) {
+                MomPersianReq[g.player] = 2;
+            } else {
+                MomPersianReq[g.player] = 0;
+            }
+        }
+        Message(g.player, 'MomPolisReqDone');
+    }
+
+    Button(ID_MOM_POLIS_BTN_OMEN) {
+        Kill();
+        if (g.player >= 1 && g.player <= 7) {
+            MomOmenStance[g.player] = (MomOmenStance[g.player] + 1) % 3;
+            MomOmenStanceDisp = MomOmenStance[g.player];
+        }
+        Message(g.player, 'MomPolisHub');
+    }
+}

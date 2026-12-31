@@ -7,12 +7,12 @@
 //   - mom_func.slc:   MomSphere[31], MomMagicCur[31],
 //                     MomIsPotionUnit(int_t), MomIsScrollUnit(int_t),
 //                     MomIsWandUnit(int_t)
-//   - mom_heroes.slc: MomHeroGearMask[35], MomHeroOwner[35],
+//   - mom_heroes.slc: MomHeroGearMask[50], MomHeroOwner[50],
 //                     MomHeroSlotOf(unit_t)
 //
 // Suggested scenario.slc placement: immediately after #include "mom_heroes.slc"
 //
-// Slot layout (index = heroSlot(0..34) * 4 + slot(0..3)):
+// Slot layout (index = heroSlot(0..49) * 4 + slot(0..3)):
 //   slot 0 = Weapon (GearMask bit 1) -- Trigger: first combat round, Cap: 1
 //   slot 1 = Armor  (GearMask bit 2) -- Trigger: 0 < HP <= 25%,       Cap: 1
 //   slot 2 = Shield (GearMask bit 4) -- Trigger: first HP loss,       Cap: 1
@@ -24,7 +24,7 @@
 //   distance 3..4 ->   0% (Opposed / Corrupted -- dormant until purified)
 //
 // Crash discipline:
-//   - Plain int_t globals only (838 ints total <= 866 budget; no unit_t[]/city_t[]).
+//   - Plain int_t globals only (1153 ints total; no unit_t[]/city_t[]).
 //   - Zero KillUnit calls anywhere in this file.
 //   - Every user function is strictly depth 0 (never calls another user function).
 //   - Handlers and alertbox buttons stay at call depth <= 1.
@@ -32,27 +32,31 @@
 //   - Unique local variable names across sibling buttons inside each alertbox.
 // ===========================================================================
 
-// Core artifact & vault state (797 ints)
-int_t MomArtTier[140];     // index = heroSlot(0..34) * 4 + slot(0..3); 0=empty, 1..3=Tier I/II/III
-int_t MomArtSphere[140];   // origin sphere 1..5 (Life=1, Nature=2, Sorcery=3, Death=4, Chaos=5)
-int_t MomArtRoll[140];     // quality roll 0..5 (Binomial coin-flip copula heads)
-int_t MomArtUsed[140];     // uses consumed this combat (0..3)
+// Core artifact & vault state (1097 ints)
+int_t MomArtTier[200];     // index = heroSlot(0..49) * 4 + slot(0..3); 0=empty, 1..3=Tier I/II/III
+int_t MomArtSphere[200];   // origin sphere 1..5 (Life=1, Nature=2, Sorcery=3, Death=4, Chaos=5)
+int_t MomArtRoll[200];     // quality roll 0..5 (Binomial coin-flip copula heads)
+int_t MomArtUsed[200];     // uses consumed this combat (0..3)
 int_t MomVaultTier[32];    // index = player(0..7) * 4 + slot(0..3); artifacts awaiting an heir
 int_t MomVaultSphere[32];
 int_t MomVaultRoll[32];
-int_t MomArtStatMod[140];  // authoritative delta awarded for idempotent inspection
+int_t MomArtStatMod[200];  // authoritative delta awarded for idempotent inspection
+int_t MomArtNamedId[200];  // 0=generic, 1=Stave of Plethon, 2=Bow of Artemis, 3=Sword of Alcibiades
+int_t MomVaultNamedId[32]; // preserves named relic ID inside player Heirloom Vault
+// int_t MomNamedArtGranted[4]; // hoisted to mom_func.slc (shared with mom_abyss_portal.slc)
 int_t MomArtLastCombatRound;
 
-// Combat entry HP snapshot for Shield first-HP-loss detection (35 ints)
-int_t MomArtStartHP[35];
+// Combat entry HP snapshot for Shield first-HP-loss detection (50 ints)
+int_t MomArtStartHP[50];
 
-// Plain display scalars for 'MomArtifactsView' interpolation (6 ints)
+// Plain display scalars for 'MomArtifactsView' interpolation (7 ints)
 int_t MomArtActiveCountDisp;
 int_t MomArtAlignedCountDisp;
 int_t MomArtOpposedCountDisp;
 int_t MomArtVaultCountDisp;
 int_t MomArtCorruptCostDisp;
 int_t MomArtStatSumDisp;
+int_t MomArtNamedCountDisp;
 
 // ---------------------------------------------------------------------------
 // Alignment Position & Sphere Polarity (depth 0 helpers)
@@ -110,7 +114,7 @@ int_f MomCorruptArtifact(int_t p, int_t heroSlot, int_t slot)
     int_t targetSph;
 
     if (p < 1 || p > 7) { return 0; }
-    if (heroSlot < 0 || heroSlot > 34) { return 0; }
+    if (heroSlot < 0 || heroSlot > 49) { return 0; }
     if (slot < 0 || slot > 3) { return 0; }
 
     targetSph = MomSphere[p];
@@ -235,7 +239,7 @@ int_f MomForgeHeroArtifact(int_t p, int_t heroSlot, int_t slot, int_t tier, int_
     int_t mask;
 
     if (p < 1 || p > 7) { return 0; }
-    if (heroSlot < 0 || heroSlot > 34) { return 0; }
+    if (heroSlot < 0 || heroSlot > 49) { return 0; }
     if (slot < 0 || slot > 3) { return 0; }
     if (tier < 1 || tier > 3) { return 0; }
     if (originSphere < 1 || originSphere > 5) { return 0; }
@@ -307,7 +311,7 @@ int_f MomVaultHeroArtifacts(int_t prevOwner, int_t heroSlot)
     int_t moved;
 
     if (prevOwner < 1 || prevOwner > 7) { return 0; }
-    if (heroSlot < 0 || heroSlot > 34) { return 0; }
+    if (heroSlot < 0 || heroSlot > 49) { return 0; }
 
     moved = 0;
     for (s = 0; s < 4; s = s + 1) {
@@ -318,6 +322,7 @@ int_f MomVaultHeroArtifacts(int_t prevOwner, int_t heroSlot)
                 MomVaultTier[vIdx] = MomArtTier[aIdx];
                 MomVaultSphere[vIdx] = MomArtSphere[aIdx];
                 MomVaultRoll[vIdx] = MomArtRoll[aIdx];
+                MomVaultNamedId[vIdx] = MomArtNamedId[aIdx];
                 moved = moved + 1;
             }
             MomArtTier[aIdx] = 0;
@@ -325,9 +330,127 @@ int_f MomVaultHeroArtifacts(int_t prevOwner, int_t heroSlot)
             MomArtRoll[aIdx] = 0;
             MomArtUsed[aIdx] = 0;
             MomArtStatMod[aIdx] = 0;
+            MomArtNamedId[aIdx] = 0;
         }
     }
     return moved;
+}
+
+// ---------------------------------------------------------------------------
+// Ring of Gyges placeholder (v11.0.0 Wave 1, depth 0)
+//   - NO static Stealth ability: CTP2 exposes static Stealth only to Settlers
+//     and provides no SLIC stealth-toggle builtin.
+//   - Models "what you do when no one is looking" as an Alignment-cost
+//     ambush bonus rather than invisibility. Wave 2 pairs calls to this helper
+//     with MomAreteAdjust(p, -1) (Hubris/Arete shift toward 0).
+//   - UNIT_RING_GYGES is intentionally omitted until registered in Units.txt
+//     (Wave 2) to keep Gate 34 symbol-ref integrity clean.
+// ---------------------------------------------------------------------------
+int_f MomRingGygesAmbushBonus(int_t p, int_t bearerSphere, int_t isAmbush)
+{
+    int_t sph;
+    int_t bonus;
+
+    if (p < 1 || p > 7) { return 0; }
+    if (isAmbush != 1) { return 0; }
+
+    sph = bearerSphere;
+    if (sph < 1 || sph > 5) {
+        sph = MomSphere[p];
+    }
+
+    bonus = 4;
+    if (sph == 4 || sph == 5) {
+        // Death/Chaos incur less moral friction from hidden strikes.
+        bonus = 6;
+    } elseif (sph == 1) {
+        // Life bearer pays sharper moral friction for ambush tactics.
+        bonus = 3;
+    }
+    return bonus;
+}
+
+// ---------------------------------------------------------------------------
+// Named Hero Relics (one-time binding inside existing Hero Artifact Forge):
+//   1 = Stave of Plethon     (Zaldron/Pericles, slot 3 Staff,  Tier 3, Sorcery)
+//   2 = Bow of Artemis       (Artemis,          slot 0 Weapon, Tier 3, Nature)
+//   3 = Sword of Alcibiades  (Alcibiades,       slot 0 Weapon, Tier 3, Chaos)
+// Human + AI parity: fires on CreateUnit post after MomUniqueHeroCap.
+// ---------------------------------------------------------------------------
+HandleEvent(CreateUnit) 'MomNamedArtBind' post {
+    unit_t cu;
+    int_t aOwner;
+    int_t ht;
+    int_t nId;
+    int_t nSlot;
+    int_t nSph;
+    int_t hSlot;
+    int_t idx;
+    int_t nStat;
+
+    if (!unit[0].valid) { return CONTINUE; }
+    cu = unit[0];
+    if (!cu.valid) { return CONTINUE; }
+    if (GetUnitHP(cu) <= 0) { return CONTINUE; }
+    aOwner = cu.owner;
+    if (aOwner < 1 || aOwner > 7) { return CONTINUE; }
+
+    ht = cu.type;
+    nId = 0;
+    nSlot = 0;
+    nSph = 0;
+    if (ht == UnitDB(UNIT_HERO_ZALDRON_THE_SAGE) || ht == UnitDB(UNIT_HERO_PERICLES)) {
+        nId = 1;
+        nSlot = 3;
+        nSph = 3;
+    } elseif (ht == UnitDB(UNIT_HERO_ARTEMIS)) {
+        nId = 2;
+        nSlot = 0;
+        nSph = 2;
+    } elseif (ht == UnitDB(UNIT_HERO_ALCIBIADES)) {
+        nId = 3;
+        nSlot = 0;
+        nSph = 5;
+    }
+
+    if (nId >= 1) {
+        if (nId <= 3) {
+            if (MomNamedArtGranted[nId] == 0) {
+                hSlot = MomHeroSlotOf(cu);
+                if (hSlot >= 0) {
+                    if (hSlot < 50) {
+                        idx = hSlot * 4 + nSlot;
+                        if (idx >= 0) {
+                            if (idx < 200) {
+                                if (MomArtTier[idx] == 0) {
+                                    // Register flag 8 now so next BeginTurn MomHeroFeatTick keeps GearMask.
+                                    if (UnitHasUserFlag(cu, 8) == 0) {
+                                        MomHeroSpawnAge[hSlot] = 0;
+                                        MomHeroTier[hSlot] = 0;
+                                        MomHeroGearMask[hSlot] = 0;
+                                        MomHeroSaved[hSlot] = 0;
+                                        MomHeroOwner[hSlot] = aOwner;
+                                        SetUnitUserFlag(cu, 8);
+                                    }
+                                    nStat = MomForgeHeroArtifact(aOwner, hSlot, nSlot, 3, nSph, 10);
+                                    if (nStat > 0) {
+                                        MomArtNamedId[idx] = nId;
+                                        MomNamedArtGranted[nId] = 1;
+                                        if (nSlot == 0) {
+                                            ModifyUnitStat(cu, 0, nStat);
+                                        } elseif (nSlot == 3) {
+                                            ModifyUnitStat(cu, 2, nStat);
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+    return CONTINUE;
 }
 
 // ---------------------------------------------------------------------------
@@ -347,10 +470,10 @@ HandleEvent(StartCombat) 'MomArtCombatReset' pre {
     int_t dCnt;
     int_t hSlot;
 
-    for (i = 0; i < 140; i = i + 1) {
+    for (i = 0; i < 200; i = i + 1) {
         MomArtUsed[i] = 0;
     }
-    for (i = 0; i < 35; i = i + 1) {
+    for (i = 0; i < 50; i = i + 1) {
         MomArtStartHP[i] = 0;
     }
     MomArtLastCombatRound = 0;
@@ -362,7 +485,7 @@ HandleEvent(StartCombat) 'MomArtCombatReset' pre {
             GetUnitFromArmy(atkArmy, i, u);
             if (u.valid && GetUnitHP(u) > 0) {
                 hSlot = MomHeroSlotOf(u);
-                if (hSlot >= 0 && hSlot <= 34) {
+                if (hSlot >= 0 && hSlot <= 49) {
                     MomArtStartHP[hSlot] = GetUnitHP(u);
                 }
             }
@@ -456,7 +579,7 @@ HandleEvent(RunCombat) 'MomArtRunCombat' post {
                 curHP = GetUnitHP(bearer);
                 if (bearerOwner >= 1 && bearerOwner <= 7 && curHP > 0) {
                     hSlot = MomHeroSlotOf(bearer);
-                    if (hSlot >= 0 && hSlot <= 34) {
+                    if (hSlot >= 0 && hSlot <= 49) {
                         bearerSphere = MomSphere[bearerOwner];
                         maxHP = GetUnitMaxHP(bearer);
                         for (s = 0; s < 4; s = s + 1) {
@@ -646,6 +769,7 @@ HandleEvent(BeginTurn) 'MomArtViewRefresh' post {
     MomArtVaultCountDisp = 0;
     MomArtCorruptCostDisp = 0;
     MomArtStatSumDisp = 0;
+    MomArtNamedCountDisp = 0;
     vBestCost = 0;
     vSawOpposed = 0;
 
@@ -655,7 +779,7 @@ HandleEvent(BeginTurn) 'MomArtViewRefresh' post {
         }
     }
 
-    for (vh = 0; vh < 35; vh = vh + 1) {
+    for (vh = 0; vh < 50; vh = vh + 1) {
         if (MomHeroOwner[vh] == vp) {
             for (vs = 0; vs < 4; vs = vs + 1) {
                 vIdx = vh * 4 + vs;
@@ -663,6 +787,11 @@ HandleEvent(BeginTurn) 'MomArtViewRefresh' post {
                 if (vTier >= 1 && vTier <= 3) {
                     MomArtActiveCountDisp = MomArtActiveCountDisp + 1;
                     MomArtStatSumDisp = MomArtStatSumDisp + MomArtStatMod[vIdx];
+                    if (MomArtNamedId[vIdx] >= 1) {
+                        if (MomArtNamedId[vIdx] <= 3) {
+                            MomArtNamedCountDisp = MomArtNamedCountDisp + 1;
+                        }
+                    }
                     vPol = MomArtPolarityPct(MomArtSphere[vIdx], vSph);
                     if (vPol == 100) {
                         MomArtAlignedCountDisp = MomArtAlignedCountDisp + 1;
@@ -721,6 +850,7 @@ alertbox 'MomArtifactsView' {
         int_t acOpposed;
         int_t acVault;
         int_t acStatSum;
+        int_t acNamedCnt;
         int_t acNextCost;
         int_t acNextOpp;
 
@@ -732,7 +862,7 @@ alertbox 'MomArtifactsView' {
             acBestS = -1;
             acFoundOpposed = 0;
 
-            for (acH = 0; acH < 35; acH = acH + 1) {
+            for (acH = 0; acH < 50; acH = acH + 1) {
                 if (MomHeroOwner[acH] == acP) {
                     for (acS = 0; acS < 4; acS = acS + 1) {
                         acIdx = acH * 4 + acS;
@@ -768,6 +898,7 @@ alertbox 'MomArtifactsView' {
             acOpposed = 0;
             acVault = 0;
             acStatSum = 0;
+            acNamedCnt = 0;
             acNextCost = 0;
             acNextOpp = 0;
             for (acS = 0; acS < 4; acS = acS + 1) {
@@ -775,7 +906,7 @@ alertbox 'MomArtifactsView' {
                     acVault = acVault + 1;
                 }
             }
-            for (acH = 0; acH < 35; acH = acH + 1) {
+            for (acH = 0; acH < 50; acH = acH + 1) {
                 if (MomHeroOwner[acH] == acP) {
                     for (acS = 0; acS < 4; acS = acS + 1) {
                         acIdx = acH * 4 + acS;
@@ -783,6 +914,11 @@ alertbox 'MomArtifactsView' {
                         if (acTier >= 1 && acTier <= 3) {
                             acActive = acActive + 1;
                             acStatSum = acStatSum + MomArtStatMod[acIdx];
+                            if (MomArtNamedId[acIdx] >= 1) {
+                                if (MomArtNamedId[acIdx] <= 3) {
+                                    acNamedCnt = acNamedCnt + 1;
+                                }
+                            }
                             acPol = MomArtPolarityPct(MomArtSphere[acIdx], acSph);
                             if (acPol == 100) {
                                 acAligned = acAligned + 1;
@@ -808,6 +944,7 @@ alertbox 'MomArtifactsView' {
             MomArtOpposedCountDisp = acOpposed;
             MomArtVaultCountDisp = acVault;
             MomArtStatSumDisp = acStatSum;
+            MomArtNamedCountDisp = acNamedCnt;
             if (acOk == 1) {
                 MomArtCorruptCostDisp = acNextCost;
                 Message(acP, 'MomArtMsgCorruptOk');
@@ -833,6 +970,7 @@ alertbox 'MomArtifactsView' {
         int_t arOpposed;
         int_t arVault;
         int_t arStatSum;
+        int_t arNamedCnt;
         int_t arSawOpp;
 
         Kill();
@@ -844,6 +982,7 @@ alertbox 'MomArtifactsView' {
             arOpposed = 0;
             arVault = 0;
             arStatSum = 0;
+            arNamedCnt = 0;
             arCost = 0;
             arSawOpp = 0;
             for (arS = 0; arS < 4; arS = arS + 1) {
@@ -851,7 +990,7 @@ alertbox 'MomArtifactsView' {
                     arVault = arVault + 1;
                 }
             }
-            for (arH = 0; arH < 35; arH = arH + 1) {
+            for (arH = 0; arH < 50; arH = arH + 1) {
                 if (MomHeroOwner[arH] == arP) {
                     for (arS = 0; arS < 4; arS = arS + 1) {
                         arIdx = arH * 4 + arS;
@@ -859,6 +998,11 @@ alertbox 'MomArtifactsView' {
                         if (arTier >= 1 && arTier <= 3) {
                             arActive = arActive + 1;
                             arStatSum = arStatSum + MomArtStatMod[arIdx];
+                            if (MomArtNamedId[arIdx] >= 1) {
+                                if (MomArtNamedId[arIdx] <= 3) {
+                                    arNamedCnt = arNamedCnt + 1;
+                                }
+                            }
                             arPol = MomArtPolarityPct(MomArtSphere[arIdx], arSph);
                             if (arPol == 100) {
                                 arAligned = arAligned + 1;
@@ -884,6 +1028,7 @@ alertbox 'MomArtifactsView' {
             MomArtOpposedCountDisp = arOpposed;
             MomArtVaultCountDisp = arVault;
             MomArtStatSumDisp = arStatSum;
+            MomArtNamedCountDisp = arNamedCnt;
             MomArtCorruptCostDisp = arCost;
             Message(arP, 'MomArtifactsView');
         }

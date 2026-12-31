@@ -65,6 +65,20 @@ HandleEvent(BeginTurn) 'MomNoosphereTick' post {
         }
     }
 
+    // Tarot -> Noosphere bridge (written by mom_events.slc, gently decays 1/round)
+    if (MomTarotNooLum > 0) {
+        lum = lum + MomTarotNooLum;
+        MomTarotNooLum = MomTarotNooLum - 1;
+    }
+    if (MomTarotNooShd > 0) {
+        shd = shd + MomTarotNooShd;
+        MomTarotNooShd = MomTarotNooShd - 1;
+    }
+    if (MomTarotNooGno > 0) {
+        gno = gno + MomTarotNooGno;
+        MomTarotNooGno = MomTarotNooGno - 1;
+    }
+
     MomNooLuminance = lum;
     MomNooShadow = shd;
     MomNooGnosis = gno;

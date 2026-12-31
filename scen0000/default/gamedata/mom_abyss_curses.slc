@@ -96,6 +96,10 @@ int_f MomAbyssApplyCityFamine(city_t c, int_t turns)
         MomCityCurseTurns[p] = turns;
     }
     ModifyCityFood(c, -5);
+    if (p >= 1 && p <= 7 && IsHumanPlayer(p) == 1) {
+        MomEventTurnDisp = GetCurrentRound();
+        Message(p, 'MomMsgOmenFamine');
+    }
     return 1;
 }
 

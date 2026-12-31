@@ -300,4 +300,20 @@ alertbox 'MomStatusInspect' {
         Kill();
         Message(g.player, 'MomRelicsHub');
     }
+
+    Button(ID_MOM_MSG_BTN_POLIS_HUB) {
+        Kill();
+        Message(g.player, 'MomPolisHub');
+    }
+
+    Button(ID_MOM_MSG_BTN_BONUS_SPELLS) {
+        Kill();
+        if (g.player >= 1 && g.player <= 7) {
+            if (MomSphere[g.player] == 1) { Message(g.player, 'MomLifeBonusSpells'); }
+            elseif (MomSphere[g.player] == 3) { Message(g.player, 'MomSorceryBonusSpells'); }
+            elseif (MomSphere[g.player] == 4) { Message(g.player, 'MomDeathBonusSpellsA'); }
+            elseif (MomSphere[g.player] == 5) { Message(g.player, 'MomChaosBonusSpells'); }
+            else { Message(g.player, 'MomSpellHub_nature'); }
+        }
+    }
 }

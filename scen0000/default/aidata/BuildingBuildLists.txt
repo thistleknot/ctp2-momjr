@@ -18,8 +18,8 @@
 #
 # Modifications from the original Activision code:
 #
-# - Added build lists for small cities and for cities at their maximum size. (20-Aug-2009 Martin G�hmann)
-# - Added a build list for the end game. (16-Feb-2019 Martin G�hmann)
+# - Added build lists for small cities and for cities at their maximum size. (20-Aug-2009 Martin Goehmann)
+# - Added a build list for the end game. (16-Feb-2019 Martin Goehmann)
 #
 #----------------------------------------------------------------------------
 
@@ -85,6 +85,10 @@ BUILDING_BUILD_LIST_OFFENSE {
 
 BUILDING_BUILD_LIST_DEFENSE {
   Building IMPROVE_CITY_WALLS
+  Building IMPROVE_SEA_WALL
+  Building IMPROVE_OPUS_CAEMENTICIUM
+  Building IMPROVE_OUTER_PORT
+  Building IMPROVE_LONG_WALLS
   Building IMPROVE_GRANARY
   Building IMPROVE_GRANARY
   Building IMPROVE_GRANARY
@@ -112,6 +116,9 @@ BUILDING_BUILD_LIST_GOLD {
   Building IMPROVE_GRANARY
   Building IMPROVE_COURTHOUSE
   Building IMPROVE_MERCHANTS_GUILD
+  Building IMPROVE_OUTER_PORT
+  Building IMPROVE_LONG_WALLS
+  Building IMPROVE_SEA_WALL
   Building IMPROVE_GRANARY
   Building IMPROVE_GRANARY
   Building IMPROVE_GRANARY	
@@ -163,6 +170,10 @@ BUILDING_BUILD_LIST_MISC {
 ## 12 ##########################################################
 
 BUILDING_BUILD_LIST_ENDGAME {
+  Building IMPROVE_SEA_WALL
+  Building IMPROVE_OPUS_CAEMENTICIUM
+  Building IMPROVE_OUTER_PORT
+  Building IMPROVE_LONG_WALLS
   Building IMPROVE_GRANARY
   Building IMPROVE_GRANARY
 }

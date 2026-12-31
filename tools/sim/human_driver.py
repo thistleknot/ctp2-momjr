@@ -69,9 +69,10 @@ ACTION_COOLDOWNS = {
     "disperse_stack": 1,
 }
 
-# Verified LDL / MoM SLIC dialog button labels (scen_str.txt + info_str.txt).
-MAGIC_BTN_SUMMON = "Summon Creature"
-MAGIC_BTN_WORKINGS = "Cast a Working"
+# Verified LDL / MoM SLIC dialog button labels (mom_msg.slc:412-573, scen_str.txt + info_str.txt).
+MAGIC_BTN_SPELLS = "Spells"
+MAGIC_BTN_SUMMON = "Summon Creatures"
+MAGIC_BTN_WORKINGS = "Divination / Arcane"
 MAGIC_BTN_COMMON = "Common"
 MAGIC_BTN_ONE = "1"
 MAGIC_BTN_CONFIRM_SUMMON = "Summon"
@@ -342,8 +343,8 @@ class HumanDriver:
     def _cast_magic_menu(self, mana: int = 0, cities: int = 1, units: int = 0) -> bool:
         """Open MagicMenu ('j'), cast a safe Common working or Summon, and close cleanly.
 
-        Verified via keypress.cpp:443-455, mom_msg.slc:412-570, messagemodal.cpp:78,
-        aui_sdl.cpp:58-70, scen_str.txt:89-90,188,191,261,700-701, and
+        Verified via keypress.cpp:443-455, mom_msg.slc:412-573, messagemodal.cpp:78,
+        aui_sdl.cpp:58-70, scen_str.txt:188,191,264,756-757,911,914-917, and
         mom_spellbook_{life,nature,sorcery,death,chaos}.slc.
         Uses response:<label> so calls are pure no-ops when g_modalMessage is absent
         (e.g., locked spellbook or insufficient mana) rather than firing map hotkeys.
@@ -354,12 +355,14 @@ class HumanDriver:
         time.sleep(0.35)
         if mana >= SUMMON_MANA_THRESHOLD and cities >= 1 and units < DISPERSE_UNITS_THRESHOLD:
             seq = (
+                (f"response:{MAGIC_BTN_SPELLS}", 0.25),
                 (f"response:{MAGIC_BTN_SUMMON}", 0.25),
                 (f"response:{MAGIC_BTN_ONE}", 0.25),
                 (f"response:{MAGIC_BTN_CONFIRM_SUMMON}", 0.20),
             )
         else:
             seq = (
+                (f"response:{MAGIC_BTN_SPELLS}", 0.25),
                 (f"response:{MAGIC_BTN_WORKINGS}", 0.25),
                 (f"response:{MAGIC_BTN_COMMON}", 0.25),
                 (f"response:{MAGIC_BTN_ONE}", 0.25),
@@ -525,7 +528,7 @@ class HumanDriver:
             explore_score += 2.5
 
         disperse_score = 0.0
-        if c == DISPERSE_MAX_CITIES and u >= DISPERSE_UNITS_THRESHOLD:
+        if c == DISPERSE_MAX_CITIES and u >= DISPERSE_UNITS_THRESHOLD and not (c == 1 and p0_u > 0):
             disperse_score = w["disperse_bonus"] + 3.0 * (u - (DISPERSE_UNITS_THRESHOLD - 1))
 
         rush_buy_score = 0.0

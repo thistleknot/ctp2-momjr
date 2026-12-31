@@ -1,9 +1,9 @@
 {
   "total_pairs": 11236,
   "verdict_counts": {
-    "PASS": 7329,
-    "WARN": 2831,
-    "FAIL": 1076
+    "PASS": 7342,
+    "WARN": 2827,
+    "FAIL": 1067
   },
   "worst_tiles": [
     {
@@ -425,6 +425,17 @@
     },
     {
       "a": "JUNGLE:705",
+      "b": "PLAINS:110",
+      "same_biome": false,
+      "score": 77.0,
+      "seam": 101.9,
+      "stipple": 7.9,
+      "clip_bar": 5.1,
+      "rim_contrast": 6.0,
+      "verdict": "FAIL"
+    },
+    {
+      "a": "JUNGLE:705",
       "b": "DESERT:503",
       "same_biome": false,
       "score": 77.0,
@@ -465,17 +476,6 @@
       "stipple": 9.5,
       "clip_bar": 5.1,
       "rim_contrast": 7.3,
-      "verdict": "FAIL"
-    },
-    {
-      "a": "JUNGLE:705",
-      "b": "PLAINS:110",
-      "same_biome": false,
-      "score": 76.4,
-      "seam": 99.8,
-      "stipple": 7.0,
-      "clip_bar": 5.1,
-      "rim_contrast": 13.5,
       "verdict": "FAIL"
     },
     {

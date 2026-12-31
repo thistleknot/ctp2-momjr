@@ -15,6 +15,11 @@ int_t MomLootDefender;
 location_t MomLootLoc;
 unit_t MomLethalSavedUnit[12];
 int_t MomLethalSavedActive[12];
+// Defer potion kills out of RunCombat post until BattleAftermath post so
+// g_theCurrentBattle (m_attackers/m_defenders/m_deadUnits) never accesses a
+// deleted Unit ID (GameObj.cpp:103 "No such object").
+unit_t MomRunCombatKillQ[16];
+int_t MomRunCombatKillCnt;
 int_t MomRingShatterUsed;
 
 // Unified magic-item vessel predicate (non-combat gear, never lead/target/heal).
@@ -643,6 +648,7 @@ HandleEvent(CreateUnit) 'MomItemBuildCharge' post {
     int_t oi;
     int_t oSaved;
 
+    if (!unit[0].valid) { return CONTINUE; }
     createdUnit = unit[0];
     if (!createdUnit.valid) { return CONTINUE; }
     sp = createdUnit.owner;
@@ -1488,6 +1494,8 @@ HandleEvent(RunCombat) 'MomItemCombatHeal' post {
     int_t healAmt;
     int_t pbSlot;
     int_t stackOwner;
+    int_t pk;
+    int_t isQueued;
     unit_t u;
     unit_t pot;
     unit_t ironPot;
@@ -1523,10 +1531,16 @@ HandleEvent(RunCombat) 'MomItemCombatHeal' post {
         for (i = 0; i < n; i = i + 1) {
             GetUnitFromArmy(atkArmy, i, u);
             if (u.valid && u.owner == stackOwner) {
-                if (u.type == UnitDB(UNIT_POTION_HEALING) && GetUnitHP(u) >= 10) {
+                isQueued = 0;
+                for (pk = 0; pk < MomRunCombatKillCnt; pk = pk + 1) {
+                    if (MomRunCombatKillQ[pk].valid) {
+                        if (MomRunCombatKillQ[pk] == u) { isQueued = 1; }
+                    }
+                }
+                if (isQueued == 0 && u.type == UnitDB(UNIT_POTION_HEALING) && GetUnitHP(u) >= 10) {
                     hasPotion = 1;
                     pot = u;
-                } elseif (u.type == UnitDB(UNIT_POTION_IRON_SKIN) && GetUnitHP(u) >= 10) {
+                } elseif (isQueued == 0 && u.type == UnitDB(UNIT_POTION_IRON_SKIN) && GetUnitHP(u) >= 10) {
                     hasIronSkin = 1;
                     ironPot = u;
                 } elseif (MomIsMagicItemUnit(u.type) == 0) {
@@ -1554,7 +1568,16 @@ HandleEvent(RunCombat) 'MomItemCombatHeal' post {
                     }
                 }
             }
-            if (GetUnitHP(pot) <= 10) { KillUnit(pot); } else { DamageUnit(pot, 10); }
+            if (pot.valid) {
+                if (GetUnitHP(pot) <= 10) {
+                    if (MomRunCombatKillCnt < 16) {
+                        MomRunCombatKillQ[MomRunCombatKillCnt] = pot;
+                        MomRunCombatKillCnt = MomRunCombatKillCnt + 1;
+                    }
+                } else {
+                    DamageUnit(pot, 10);
+                }
+            }
         } elseif (hasIronSkin == 1 && needsWard == 1) {
             for (i = 0; i < n; i = i + 1) {
                 GetUnitFromArmy(atkArmy, i, u);
@@ -1573,7 +1596,16 @@ HandleEvent(RunCombat) 'MomItemCombatHeal' post {
                     }
                 }
             }
-            if (GetUnitHP(ironPot) <= 10) { KillUnit(ironPot); } else { DamageUnit(ironPot, 10); }
+            if (ironPot.valid) {
+                if (GetUnitHP(ironPot) <= 10) {
+                    if (MomRunCombatKillCnt < 16) {
+                        MomRunCombatKillQ[MomRunCombatKillCnt] = ironPot;
+                        MomRunCombatKillCnt = MomRunCombatKillCnt + 1;
+                    }
+                } else {
+                    DamageUnit(ironPot, 10);
+                }
+            }
         }
     }
 
@@ -1588,10 +1620,16 @@ HandleEvent(RunCombat) 'MomItemCombatHeal' post {
         if (u.valid) {
             if (stackOwner < 0) { stackOwner = u.owner; }
             if (u.owner == stackOwner) {
-                if (u.type == UnitDB(UNIT_POTION_HEALING) && GetUnitHP(u) >= 10) {
+                isQueued = 0;
+                for (pk = 0; pk < MomRunCombatKillCnt; pk = pk + 1) {
+                    if (MomRunCombatKillQ[pk].valid) {
+                        if (MomRunCombatKillQ[pk] == u) { isQueued = 1; }
+                    }
+                }
+                if (isQueued == 0 && u.type == UnitDB(UNIT_POTION_HEALING) && GetUnitHP(u) >= 10) {
                     hasPotion = 1;
                     pot = u;
-                } elseif (u.type == UnitDB(UNIT_POTION_IRON_SKIN) && GetUnitHP(u) >= 10) {
+                } elseif (isQueued == 0 && u.type == UnitDB(UNIT_POTION_IRON_SKIN) && GetUnitHP(u) >= 10) {
                     hasIronSkin = 1;
                     ironPot = u;
                 } elseif (MomIsMagicItemUnit(u.type) == 0) {
@@ -1620,7 +1658,16 @@ HandleEvent(RunCombat) 'MomItemCombatHeal' post {
                 }
             }
         }
-        if (GetUnitHP(pot) <= 10) { KillUnit(pot); } else { DamageUnit(pot, 10); }
+        if (pot.valid) {
+            if (GetUnitHP(pot) <= 10) {
+                if (MomRunCombatKillCnt < 16) {
+                    MomRunCombatKillQ[MomRunCombatKillCnt] = pot;
+                    MomRunCombatKillCnt = MomRunCombatKillCnt + 1;
+                }
+            } else {
+                DamageUnit(pot, 10);
+            }
+        }
     } elseif (hasIronSkin == 1 && needsWard == 1) {
         for (i = 0; i < n; i = i + 1) {
             GetUnitFromCell(defLoc, i, u);
@@ -1639,7 +1686,16 @@ HandleEvent(RunCombat) 'MomItemCombatHeal' post {
                 }
             }
         }
-        if (GetUnitHP(ironPot) <= 10) { KillUnit(ironPot); } else { DamageUnit(ironPot, 10); }
+        if (ironPot.valid) {
+            if (GetUnitHP(ironPot) <= 10) {
+                if (MomRunCombatKillCnt < 16) {
+                    MomRunCombatKillQ[MomRunCombatKillCnt] = ironPot;
+                    MomRunCombatKillCnt = MomRunCombatKillCnt + 1;
+                }
+            } else {
+                DamageUnit(ironPot, 10);
+            }
+        }
     }
 }
 
@@ -1667,6 +1723,7 @@ HandleEvent(KillUnit) 'MomItemLethalSave' pre {
     int_t penAtk;
     int_t penDef;
     int_t savedP;
+    int_t hSlot;
 
     victim = unit[0];
     if (!victim.valid) { return CONTINUE; }
@@ -1706,33 +1763,46 @@ HandleEvent(KillUnit) 'MomItemLethalSave' pre {
             HealUnit(victim, healAmt);
             return STOP;
         }
-        if (vOwner >= 1 && vOwner <= 7
-            && MomIsHero(victim) == 1
-            && vType != UnitDB(UNIT_VAMPIRE)
-            && vType != UnitDB(UNIT_LICH)
-            && vType != UnitDB(UNIT_DEATH_KNIGHT)
-            && MomHeroScarred[vOwner] == 0) {
-            MomHeroScarred[vOwner] = 1;
-            curHP = GetUnitHP(victim);
-            if (curHP > 1) {
-                DamageUnit(victim, curHP - 1);
-            } elseif (curHP < 1) {
-                HealUnit(victim, 1 - curHP);
-            }
-            penAtk = GetUnitOffense(victim) / 2;
-            penDef = GetUnitDefense(victim) / 2;
-            if (penAtk > 0) { ModifyUnitStat(victim, 0, -penAtk); }
-            if (penDef > 0) { ModifyUnitStat(victim, 1, -penDef); }
-            savedP = player[0];
-            player[0] = vOwner;
-            if (player[0].cities > 0) {
-                GetCityByIndex(vOwner, 0, homeCity);
-                if (CityIsValid(homeCity)) {
-                    TeleportUnit(victim, homeCity.location);
+        if (vOwner >= 1 && vOwner <= 7) {
+            if (MomIsHero(victim) == 1
+                && vType != UnitDB(UNIT_VAMPIRE)
+                && vType != UnitDB(UNIT_LICH)
+                && vType != UnitDB(UNIT_DEATH_KNIGHT)
+                && vType != UnitDB(UNIT_HERO_ACHILLES)) {
+                hSlot = MomHeroSlotOf(victim);
+                if (hSlot >= 0) {
+                    if (hSlot < 50) {
+                        if (MomHeroSaved[hSlot] == 0) {
+                            MomHeroSaved[hSlot] = 1;
+                            MomHeroScarred[vOwner] = 1;
+                            SetUnitUserFlag(victim, 8);
+                            curHP = GetUnitHP(victim);
+                            if (curHP > 1) {
+                                DamageUnit(victim, curHP - 1);
+                            } elseif (curHP < 1) {
+                                HealUnit(victim, 1 - curHP);
+                            }
+                            penAtk = GetUnitOffense(victim) / 2;
+                            penDef = GetUnitDefense(victim) / 2;
+                            if (penAtk > 0) { ModifyUnitStat(victim, 0, -penAtk); }
+                            if (penDef > 0) { ModifyUnitStat(victim, 1, -penDef); }
+                            savedP = player[0];
+                            player[0] = vOwner;
+                            if (player[0].cities > 0) {
+                                GetCityByIndex(vOwner, 0, homeCity);
+                                if (CityIsValid(homeCity)) {
+                                    TeleportUnit(victim, homeCity.location);
+                                }
+                            }
+                            player[0] = savedP;
+                            return STOP;
+                        } else {
+                            // Hit 2: permanent death proceeds; clear slot flag for any future body.
+                            MomHeroSaved[hSlot] = 0;
+                        }
+                    }
                 }
             }
-            player[0] = savedP;
-            return STOP;
         }
     }
     return CONTINUE;
@@ -1765,6 +1835,16 @@ HandleEvent(BattleAftermath) 'MomRingCombatClear' post {
     unit_t u;
     unit_t spawned;
     unit_t rU;
+
+    // Flush potion kills deferred from RunCombat post now that g_theCurrentBattle is freed.
+    if (MomRunCombatKillCnt > 0) {
+        for (k = 0; k < MomRunCombatKillCnt; k = k + 1) {
+            if (MomRunCombatKillQ[k].valid) {
+                KillUnit(MomRunCombatKillQ[k]);
+            }
+        }
+        MomRunCombatKillCnt = 0;
+    }
 
     atkPlunder = 0;
     atkNecrotic = 0;
