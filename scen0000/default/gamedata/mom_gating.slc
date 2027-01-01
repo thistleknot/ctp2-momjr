@@ -445,10 +445,11 @@ int_f mod_CanCityBuildWonder(city_t theCity, int_t theWonder)
         || theWonder == WonderDB(WONDER_GAIAS_SHRINE)
         ) { return 0; }
     }
-    // SORCERY -- 3 block(s)
+    // SORCERY -- 4 block(s)
     if (cSphere != 3) {
         if (theWonder == WonderDB(WONDER_ELDRITCH_COLLEGE)
         || theWonder == WonderDB(WONDER_LEAGUE_OF_WIZARDS)
+        || theWonder == WonderDB(WONDER_MYSTIC_XS_TOWER)
         || theWonder == WonderDB(WONDER_PLEASURE_DOME)
         ) { return 0; }
     }

@@ -153,7 +153,7 @@
 ## Classical / Peloponnesian Mythopoetic Hero Pantheon (Planned Art & Systems)
 
 - **Thesis:** Use CTP2's own mechanics (walls, defection, eclipse, Sicily, loyalty, chokepoints) as the medium to enact classical history — *original names*, zero textbook filler.
-- **Pipeline:** Follow the locked **3-stage Hero/Unit "full kit"** (`1` `512×512` master portrait → `1` TripoSplat 3D mesh on `p5200` → `84`-slot CPU Blender `.SPR` + `160×120` 16-bit RGB555 icon). Reuse existing `GU234–GU239` slots.
+- **Pipeline:** Follow the locked **3-stage Hero/Unit "full kit"** (`1` `512×512` master portrait → `1` TripoSplat 3D mesh on `p5200` → `84`-slot CPU Blender `.SPR` + `160×120` 16-bit RGB555 icon). Reserve empty **`GU234–GU244`** slots (`11` slots: `10` heroes + `Medusa`; `Cyclops` reuses `GU232.SPR`; verified zero collisions in `.tmp\v11_batch\slot_map.md`).
 
 | Hero | Sphere Fit | Class-Lane | Mechanical Verb (Engine Expression) | Visual Portrait Brief (`512×512` Oil / Painted Fantasy) |
 |---|---|---|---|---|
@@ -201,3 +201,132 @@
   - **New:** **`Medusa`** (Gorgon gaze; pairs directly with **Perseus**).
   - **Fix:** **`Cyclops` (`GU232.SPR`)** — current art reads like a two-eyed ogre throwing a rock; regenerate master portrait with an unmistakable **single centered eye**, then re-run `TripoSplat -> 84-slot Blender .SPR`.
 - **Estimated GPU budget (`11` empty slots needed for 10 heroes + Medusa, queued after `WATER_BEACH`):** Wave 1 (`5` portraits + `5` TripoSplat meshes ≈ `~41 min` `p5200` + Blender `~4 min`); Wave 2 + Medusa (`~49 min` `p5200` + Blender `~5 min`).
+
+### `v11.0.0` Locked Roster Stats, Class-Lanes & Deterministic Counters (`T1C.1`)
+
+All stat targets are calibrated against live `Scenarios\mom\scen0000\default\gamedata\Units.txt` hero baselines (`73 HP`, `FP 2`, `ARM 1`, `MOV 2`, `Vision 2`, casters `23/35–47`), `UNIT_CYCLOPS` (`42/30/48/RNG 3/FP 2/ARM 2`), and `UNIT_VAMPIRE` (`55/60/75/FP 2`). Core `T1A.2b` predicates (from `Hellas_Spec.md` / `Hellas_Balance_Plan.md`): **Arete & Hubris** (`[0..3]`, starts `2`, Moirai Reading `±1`/Age), **Boss *Ichor* Death-Throe** (`1` guaranteed free counter-strike on final HP band for `Vampire Lord`, Abyss Wardens, `Medusa`, `Dark Queen`), **Bloodied** (`curHP <= ceil(maxHP / 2)`), and **Frontline Protection** (melee hits tanks before squishy casters unless Flying, Phasing, or Ranged).
+
+#### Mythopoetic Heroes (`10` Units — `GU234–GU238` Wave 1, `GU240–GU244` Wave 2)
+
+| Wave | Slot | Hero (Key Draft) | Sphere / Culture | Class-Lane | Target Stats (`ATK/DEF/RNG/FP/ARM/HP/MOV/Vis`) | Non-Overlapping Signature Verb | Deterministic Counter / Cost |
+|---|---|---|---|---|---|---|---|
+| W1 | `GU234` | **Leonidas** (`UNIT_HERO_LEONIDAS`) | Life / Doric | Pure Warrior | `44/58/0/2/2/73/2/2` | **Thermopylae:** defense spike when holding mountain pass, strait, or bridge, or when outnumbered; strengthens once Bloodied (`<= ceil(maxHP/2)`). | Bypassed by ranged siege/flank volleys, Flying encirclement, or leaving the chokepoint; zero mobility/raid bonus. |
+| W1 | `GU235` | **Artemis** (`UNIT_HERO_ARTEMIS`) | Nature / Phoenician | Hybrid (`Archer/Hunter`) | `46/42/3/2/1/73/2/2` | **Lunar Hunt:** bonus damage & tracking against Lycanthropes / Werewolves; dampens Long Eclipse morale penalty on her tile. *(Gate: mortal option **Atalanta**, see Paidea #3.)* | Vulnerable to armored anti-ranged shock units closing past Frontline Protection; bonus applies only to beasts/lycanthropes/eclipse. |
+| W1 | `GU236` | **Pericles** (`UNIT_HERO_PERICLES`) | Sorcery / Ionian | Cleric / Civic Strategist | `24/52/2/2/1/73/2/2` | **Polis Anchor:** while garrisoned in the capital holding the Wizard's Tower, steadies unrest/upkeep and reinforces city wall defense. | Loses full civic aura whenever outside the capital; Plague/Eclipse events stress the city (optional Nicias lunar-eclipse hesitation pairing). |
+| W1 | `GU237` | **Alcibiades** (`UNIT_HERO_ALCIBIADES`) | Chaos / Roman *(Gate 1 alt: **Coriolanus**)* | Hybrid (`Rogue/Bard`) | `48/38/1/2/1/73/3/2` | **Fluid Loyalty:** shaped advantage roll (`max(r1, r2)`) + **1× defection to Barbarians (`p0`)** instead of dying cleanly when broken. | Guarded against `mom_v10_court.slc` Vampire Bride count-drop false spawn; shifts Hubris (`Arete` floor can drop to `0`); defects at most once (`1×` lifetime). |
+| W1 | `GU238` | **Nitocris** (`UNIT_HERO_NITOCRIS`) | Death / Dark Egyptian | Cleric / Cursed Ruler | `34/46/2/2/1/73/2/2` | **Drowned Hall (Vengeance):** sacrifices **`1` city pop** (friendly city) to inflict guaranteed retaliation damage on an adjacent enemy stack. | Hard city-population cost per trigger; cannot fire from uninhabited wilderness or kill the last pop of a size-`1` city. |
+| W2 | `GU240` | **Cynisca** (`UNIT_HERO_CYNISCA`) | Life / Doric | Pure Warrior / Charioteer | `38/50/0/2/2/73/3/2` | **Olympic Ward:** stack ward (damage mitigation) + `+1` stack mobility aura across open plains/roads. **Strictly NO healing.** | Zero sustain/recovery; rough terrain (mountains/swamps/volcanoes) suppresses chariot mobility aura; countered by attrition & poison. |
+| W2 | `GU241` | **Heracles / Melqart** (`UNIT_HERO_HERACLES`) | Nature / Phoenician | Pure Warrior | `54/48/0/2/2/78/2/2` | **Twelve Labors:** bonus strike vs Mythic Beasts & Bosses (`Hydra`, `Minotaur`, `Cyclops`, `Medusa`, Abyss Wardens) when unshielded. | No bonus vs mortal infantry or civic garrisons; susceptible to *Ichor* death-throe retaliation and cursed/poisoned wounds (no lethal save). |
+| W2 | `GU242` | **Perseus** (`UNIT_HERO_PERSEUS`) | Sorcery / Ionian | Hybrid (`Warrior/Rogue`) | `42/44/1/2/1/73/2/2` | **Indirect Strike:** fixed anti-gaze verb canceling **`Medusa`'s** petrification while carrying the **`Mirrored Shield`**. | Narrow specialist — bonus does nothing against non-gaze threats; loses gaze immunity if disarmed/lacking the shield. |
+| W2 | `GU243` | **Achilles** (`UNIT_HERO_ACHILLES`) | Chaos / Roman | Pure Warrior | `53/47/0/2/1/73/2/2` *(capped `~53/47`)* | **Pelion Wrath:** peak melee shock paired with **Peleus's Spear** (wounds resist normal healing) and Bloodied rage. | **Excluded from `MomHeroSaved` (NO 1/lifetime lethal save)**; **deterministic ranged-unit heel bypass** (`ZBRangeAttack >= 1` strikes ignore melee armor/ward mitigation). |
+| W2 | `GU244` | **Lysander** (`UNIT_HERO_LYSANDER`) | Death / Dark Egyptian *(Plutarch Siwa/Ammon)* | Hybrid (`Rogue/Warrior`) | `46/38/2/2/1/73/2/2` | **Aegospotami:** ranged/coastal ambush supremacy and blockade bonus along coast/sea-border tiles; fills Death's `Tumu` ranged/assassin gap. | Loses ambush modifier inland on open plains or when revealed by Divination wards; fragile in prolonged frontal melee. |
+
+#### Mythic Bosses, Fixes & Relics (`Medusa`, `Cyclops`, `Ring of Gyges`)
+
+| Unit / Relic | Slot | Live / Target Stats (`ATK/DEF/RNG/FP/ARM/HP/MOV/Vis`) | Signature Verb / Role | Deterministic Counter / Cost |
+|---|---|---|---|---|
+| **Medusa** (`UNIT_MEDUSA`) | `GU239` *(new)* | `48/50/2/2/1/72/2/2` *(Abyss/Mythic Boss)* | **Petrifying Gaze:** ranged paralyze/stat-lock vs units attacking without gaze immunity; triggers **Boss *Ichor* Death-Throe** (`1` free counter-strike on final HP band). | **Perseus** + **`Mirrored Shield`** cleanly negates gaze; indirect artillery/spell volleys avoid direct line-of-sight lock. |
+| **Cyclops** (`UNIT_CYCLOPS`) | `GU232` *(re-roll in-place)* | `42/30/3/2/2/48/2/2` *(unchanged live stats)* | Mountain/caldera boulder siege giant; visual fix replaces two-eyed ogre with unmistakable **single centered eye**. | Cunning/ambush (`Odysseus` lore anchor), high-mobility flankers closing inside `RNG 3`, anti-giant spears. |
+| **Ring of Gyges** *(Artifact)* | Item / `mom_artifacts_wave2.slc` | Relic accessory (no standalone combat body; `0` upkeep) | **Unseen Hand:** **Alignment-cost ambush bonus** (no static `Stealth` flag — static `Stealth` is visible only to Settlers in CTP2). Enacts *"what you do when no one is looking."* | Shifts **Arete / Hubris** (`[0..3]`) downward on abusive ambush choices; revealed/negated by Divination wards. |
+
+#### 5-Sphere Signature Arch-Mage Upgrades (`T2B.3`, Gate 2: Upgrade vs New Unit)
+
+Exact live `mom_heroes.slc:491-507` `arch == 3` caster rows (plus `UNIT_HERO_SERENA_THE_HEALER` at `23/47/RNG 2/73 HP` for Life comparison) mapped to auto-trigger sphere verbs that automatically deduct a small mana fee (`0` silent freebies):
+
+| Sphere | Live `arch == 3` Hero (`Units.txt` Stats) | Slot | Arch-Mage Archetype | Auto-Trigger Verb (Small Mana Deduction) | Deterministic Counter / Limit |
+|---|---|---|---|---|---|
+| **Life** | `UNIT_HERO_ELANA_THE_PRIESTESS` (`23/47/RNG 4/73 HP`, alt: `SERENA` `23/47/RNG 2`) | `GU206` (`GU97`) | **White Mage** *(Dragonlance White Robes)* | Post-battle auto-ward / cleanse on Bloodied ally (`curHP <= ceil(maxHP/2)`), deducting small Life mana. | Fails silently if mana < fee; no offensive burst; countered by silencing/mana-drain or instant burst past Bloodied. |
+| **Nature** | `UNIT_HERO_GREYFAIRER_THE_DRUID` (`23/47/RNG 3/73 HP`) | `GU208` | **Elven Arch-Mage** *(wandering sage)* | Auto-bolsters/wards stack when fighting in wild terrain (forest, jungle, hills, mountain), deducting small Nature mana. | Inert on cleared farmland, urban tiles, or open roads; suppressed by mana shortage or terrain clearing. |
+| **Sorcery** | `UNIT_HERO_ZALDRON_THE_SAGE` (`23/35/RNG 2/73 HP`) | `GU230` | **Archimedes** *(Ionian/Sicily syncretism)* | Auto-fires wall/armor-piercing siege volley during city or armored-stack engagements, deducting small Sorcery mana. | Requires mana fee & clear target; fragile (`DEF 35`) if Frontline Protection is bypassed by Flyers/Ranged. |
+| **Chaos** | `UNIT_HERO_YRAMRAG_THE_WARLOCK` (`23/47/RNG 4/73 HP`) | `GU229` | **Mad-Lab Maverick** *(utilitarian technocrat)* | Auto-overcharges equipped item or volley for extra burst, deducting small Chaos mana + slight recoil/Hubris risk. | Risk of backfire/self-chip and Hubris pressure on repeated overcharges; dry mana disables auto-fire. |
+| **Death** | `UNIT_HERO_RAVASHACK_THE_NECROMANCER` (`23/47/RNG 4/73 HP`) | `GU216` | **Necromancer** *(Bardo / Book of the Dead)* | Small auto-chance post-battle to raise `UNIT_SKELETONS` from defeated foes, deducting small Death mana. | Blocked by zero mana, Sacred/Life anti-raise wards, or non-corporeal/undead-only targets. |
+
+*Gate 2 note:* Default recommendation is to upgrade these `5` live `arch == 3` heroes in place (`0` extra sprite slots needed); creating separate Tier-3 units remains deferred unless simulation shows hero-pool dilution.
+
+### `Hellas_Complete_Game.md` (`Paidea`) Transfers (`T1C.4`)
+
+Source: `C:\Users\user\Documents\wiki\rpg\hellas\Hellas_Complete_Game.md` (`Paidea` — §VII/§X, Monster/Artifact/Women/Antagonist registries; verified lines cited below).
+
+1. **Typhon under Mount Etna** *(lines 1739, 1756, 3133–3135)* — 100-headed primordial storm/fire titan imprisoned under Mount Etna whose rage drives eruptions. **CTP2 transfer:** geographic anchor for the **Sicily** map archetype and the **Abyssal Caldera** volcanic eruption ring (`mom_abyss_portal.slc`, Age 2+ hazard).
+2. **Medea & Clytemnestra framing** *(lines 3098–3107)* — Medea (*"not a villain; she is a wronged woman with power"*) and Clytemnestra (vengeance for sacrificed **Iphigenia**, Furies vs Athena's court replacing blood vengeance with law). **CTP2 transfer:** frames the **Dark Queen** as a tragic *will-to-power* archetype rather than flat evil, and anchors **Lilith (`UNIT_SIRENA`, Cursed Daughter)** as the dark mirror of Iphigenia.
+3. **Atalanta** *(lines 3092–3095)* — mortal huntress abandoned at birth, fastest runner in Greece, Calydonian Boar Hunt, won by Aphrodite's golden apples. **CTP2 transfer:** **mortal huntress option** for the Wave 1 Nature hero slot if operators prefer zero deity power-scale clash with **Artemis** (`GU235`).
+4. **Odysseus** *(lines 1760, 2514, 3011–3015)* — Rogue/Wizard trickster patron usable in every era (*"Nobody"* against Polyphemus; *nekyia* summoning the dead). **CTP2 transfer:** narrative connective thread linking three live assets: **`UNIT_CYCLOPS` / Polyphemus (`GU232.SPR`)**, **`UNIT_MERMAID_SIRENA` / Sirens (`GU233.SPR`)**, and **Hades Shades / Nekyia** underworld encounters.
+5. **5 Cost-Bearing Divine Artifacts** *(lines 1845–1852, 2590 — every gift carries a structural price, never flat power creep)*:
+
+| Artifact | Hellas Source (`Paidea`) | Mechanical Effect | Binding Cost / Constraint |
+|---|---|---|---|
+| **Aegis** | Line 1845 *(Athena / Zeus)* | Terrifies foes (`MND` save / morale-action loss in stack shock). | **Only lent, never kept** (temporary loan / returns after Age or covenant breach). |
+| **Mirrored Shield** | Lines 1757, 1848, 3027, 3149 *(Athena -> Perseus)* | Enables safe engagement of **`Medusa`** / gaze-based monsters without petrification. | **Specific counter only**; useless against non-gaze threats. |
+| **Peleus's Spear** | Lines 1851, 2590 *(Chiron -> Achilles)* | Deals wounds that cannot be healed normally (Epidaurus resurrection/only-the-spear lore anchor). | **Cuts both ways** — the wielder can also be bound by the unhealable-wound condition. |
+| **Golden Fleece** | Lines 1852, 3118 *(Ares / Colchis)* | Heals all wounds on one hero; at full campaign scale, **restores a dead city**. | **Full-campaign MacGuffin** (multi-turn Colchis arc), never a casual single-dungeon drop. |
+| **Thunderbolt (fragment)** | Line 1847 *(Zeus)* | High-impact ranged strike (`TN 11`), destroys target/charge on hit. | **Single use, unretrievable**, and **wielder takes 1 wound / recoil damage regardless of hit**. |
+
+## 3-Basin Aegean-Sicily & `R2` Even-Row Seam Guard Topology (`T5.6`)
+
+- **Status:** Design spec captured for `v11.1` (`wldgen` / `ctp2-map-atlas` reference; no baked `1,977`-tile import or Y-axis donut torus wrap).
+- **Source:** `aegean-map.html` (Opus + Astra consensus review).
+- **Hard Map-Generation Constraints:**
+  - **`R2` Even-Row Seam Guard (`ROWS % 2 == 0`):** Every generated Aegean-Sicily grid must enforce an even row count so staggered isometric hex/diamond rows align cleanly without odd-row seam drift across map stitching.
+  - **Water-Only Edge Buffer:** Surround all four map boundaries with an explicit water-only margin so coastal cliffs, harbors, and island ridges never clip against the world border.
+- **3-Lobe Basin Proportions:**
+  - **West Basin (Sicily):** Triangular island anchor (Syracuse / Mount Etna caldera tie-in with Typhon eruption ring) separated by a narrow choke strait.
+  - **Central Mass (Greece / Peloponnese):** Continental spine linked across the Isthmus by chokepoints suitable for Thermopylae and blockade play.
+  - **East Basin (Aegean Archipelago):** Scattered island stepping stones rewarding naval projection, `IMPROVE_HARBOR` / `IMPROVE_PORT` chains, and coastal ambush heroes.
+- **Named Landmark Hooks (Zero New DB Records Required):**
+  - **Corinthian Diolkos:** Isthmus portage / strait toll chokepoint (pairs with `T5.6` coastal blockade pressure).
+  - **Thera:** Volcanic caldera island hazard (eruption/abyssal omen site).
+  - **Epidaurus:** Healing sanctuary site (pairs with wounded-recovery themes and `Peleus's Spear` lore).
+  - **Samothrace:** Mystery initiation shrine (northern Aegean coastal landmark).
+  - **Styx / Lethe:** Underworld oath and memory river markers (thematic anchor for `T5.2` Stygian Oath and Erinyes pact breaks).
+- **Deferred Relic Trio (Held Until Gear Slots Are Unsaturated):**
+  - **Caduceus:** Herald/diplomacy immunity & oath-mediation relic.
+  - **Winged Sandals:** Mobility / strait-crossing burst relic.
+  - **Ariadne's Thread:** Labyrinth / Abyss portal extraction & anti-loss guide relic.
+
+## Wave 7 Deferred Landmarks, 5-Zone Abyss & Oracle Network (`T7.5`)
+
+- **Status:** Design notes deferred past Wave 7 (zero new `UNIT_*`, `IMPROVE_*`, `WONDER_*`, or `.til` records in `v11` Wave 7).
+- **Generalized Thucydides Laws of War (Active in `mom_v11_polis.slc`):**
+  1. **Distance-from-Supply Law (Overextension):** Force projection weakens with distance across hostile/open space without a local friendly harbor/port, turning systemic crises (e.g., Long Eclipse) into attrition on overextended expeditions.
+  2. **Land-Sea Asymmetry & Exposed Chokepoint Law:** Fleets caught in coastal/strait water far from friendly harbors or adjacent to rival territory during transition rounds suffer ambush vulnerability.
+  3. **Fear, Honor, and Interest (Pretext Law):** Geopolitical tension supplies motive first; leaders (`MomPretextState[8]`) manufacture honor/insult, impiety, or liberation pretexts for the masses.
+- **Deferred 3 Asymmetric Relics (requires open gear slots / item hooks):**
+  - **Caduceus:** Diplomatic truce immunity, herald passage, and Stygian Oath mediation.
+  - **Winged Sandals:** Burst mobility and exposed-strait bypass.
+  - **Ariadne's Thread:** Safe extraction from Abyssal portals / caldera mazes without stack loss.
+- **Deferred 5-Zone Abyss Topology (requires dedicated underworld map layer):**
+  - **Styx:** Oath-binding river boundary and Erinyes pact toll crossing.
+  - **Lethe:** Memory/status-clearing river ford (strips temporary curses and buffs).
+  - **Asphodel:** Neutral shade plains for lingering fallen armies and necromancy encounters.
+  - **Elysium:** Blessed Arete-gated sanctuary zone for virtuous heroes and final recovery.
+  - **Tartarus:** High-pressure containment pit anchoring Titan/boss seals and maximum attrition.
+- **Deferred 4-Node Oracle Network (extends active `WONDER_ORACLE`):**
+  - **Delphi:** Panhellenic decree peek and pilgrimage hub (central mountain seat).
+  - **Dodona:** Northern oak/storm omen grove tied to weather and naval risk forecasts.
+  - **Didyma:** Eastern coastal sanctuary favoring Ionian sea-lane and trade foresight.
+  - **Claros:** Western/Anatolian prophetic spring focusing on plague, eclipse, and pretext reveals.
+- **Deferred Terrain-Event Triggers (requires `wldgen` / fixed map coordinates):**
+  - **Corinthian Diolkos:** Isthmus overland portage shortcut linking two sea basins with controllable strait-toll chokepoint logic.
+  - **Thera:** Volcanic caldera island hazard capable of triggering regional eruption, ashfall, and sea-lane disruption omens.
+
+## *Tactical Advance* Mechanics — Hex/Formation Wish-List vs. Stack-Native Candidates
+
+- **Source:** `C:\Users\user\Documents\wiki\games\tactical advance\Tactical Advance.pdf` (Joshua Laferriere, 20pp).
+- **Status:** Documented 2026-12-31 for future directions; **none scheduled** in current `v11.x` scope.
+
+### Deferred / Skipped for Stock CTP2 (Requires Hexes, Formations & Skirmish Layer)
+
+Incompatible with CTP2's C++ stack-combat resolver as shipped — revisit **only** if a future engine/sequel adds hex grids, discrete formations, and skirmish sub-phases:
+
+- **90° card taps:** Exhaust/ready facing-and-action orientation per unit card.
+- **Front/Rear line width swaps:** Positional rank swapping and frontage control during combat.
+- **Wound / bleed-out d6 rerolls:** Per-figure multi-state wound tracks with bleed-out survival checks.
+- **Retaliatory-action queues:** Nested interrupt/reaction stacks between colliding units.
+
+### SLIC-Friendly Stack-Native Candidates (Compatible With Current CTP2)
+
+1. **Sacrifice Resource (`p.19`):** Burn `1` carried item to buff the entire stack for `1` turn.
+2. **Camping Penalty (`p.3,8`):** An idle / all-fortified empire turn grants a rival a free draw/unit.
+3. **Fortification Ambush (`p.8`):** `+1 DV` plus `1` free opening strike on adjacent enemy entry.
+4. **Lord Aura (`p.20`):** `+1` Hit/HP to the accompanying stack while the hero/lord remains alive.
+5. **Suit-as-Sphere Resonance (`p.20`):** Map suit/sphere resonance directly to stack modifiers (`Diamonds +AV`, `Spades +DV`, `Clubs +Dmg`, `Hearts +Hit`).

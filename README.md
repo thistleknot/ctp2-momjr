@@ -1,16 +1,16 @@
 # Masters of Mystras - Hellas Campaign — Call to Power 2 Total Conversion
 
-**Masters of Mystras - Hellas Campaign (`v11.1.0`)** is an unofficial fan-made fantasy total conversion for *Call to Power 2: Apolyton Edition*, fusing classic *Master of Magic* 5-sphere strategy with the Orphic/Aegean **Hellas** campaign. Under the distant **Kosmos** (absent Prime Mover), found cities across **Gaia** (the surface plane, internally Arcanus) and the **Abyss (Hades)** — unified Lich, underworld plane, and **Full Moon / *28 Days of Night*** hinge opposite **Persephone (Day / Spring)** — balance Mana against summon and item upkeep, and gather all **5 unique Sphere Rings** (or slay the **Dark Queen / Tiamat** and seal the Abyssal Portal beneath the **Mystras** citadel above Sparta) to win. *(There is no solo **Spell of Mastery** victory.)*
+**Masters of Mystras - Hellas Campaign (`v11.2.0`)** is an unofficial fan-made fantasy total conversion for *Call to Power 2: Apolyton Edition*, fusing classic *Master of Magic* 5-sphere strategy with the Orphic/Aegean **Hellas** campaign. Under the distant **Kosmos** (absent Prime Mover), found cities across **Gaia** (the surface plane, internally Arcanus) and the **Abyss (Hades)** — unified Lich, underworld plane, and **Full Moon / *28 Days of Night*** hinge opposite **Persephone (Day / Spring)** — balance Mana against summon and item upkeep, and gather all **5 unique Sphere Rings** (or slay the **Dark Queen / Tiamat** and seal the Abyssal Portal beneath the **Mystras** citadel above Sparta) to win. *(There is no solo **Spell of Mastery** victory.)*
 
-[Quickstart & Full Install](QUICKSTART.md) · [Download `v11.1.0`](https://github.com/thistleknot/ctp2-momjr/releases/tag/v11.1.0) · [Art & Spritesheets](#art--spritesheets) · [Changelog](CHANGELOG.md) · [Contributing](docs/contributing.md)
+[Quickstart & Full Install](QUICKSTART.md) · [Download `v11.2.0`](https://github.com/thistleknot/ctp2-momjr/releases/tag/v11.2.0) · [Art & Spritesheets](#art--spritesheets) · [Changelog](CHANGELOG.md) · [Contributing](docs/contributing.md)
 
 ---
 
-## Current Release (`v11.1.0`)
+## Current Release (`v11.2.0`)
 
 > **Engine binary pending:** `mom.zip` contains scenario data **only** — not `ctp2.exe`. Dual Maps, the `j` Spellbook hotkey, and mirrored Abyss/Aegean map generation require a custom MoM-compatible Apolyton Edition binary whose **public download link is pending (not yet published)**. Technical status is tracked in [civctp2/civctp2#471](https://github.com/civctp2/civctp2/issues/471).
 
-Download **`mom.zip`** from the [**`v11.1.0` GitHub Release**](https://github.com/thistleknot/ctp2-momjr/releases/tag/v11.1.0) and follow **[QUICKSTART.md](QUICKSTART.md)** for full install steps, controls, opening turns, and rules. Always start a new game after updating.
+Download **`mom.zip`** from the [**`v11.2.0` GitHub Release**](https://github.com/thistleknot/ctp2-momjr/releases/tag/v11.2.0) and follow **[QUICKSTART.md](QUICKSTART.md)** for full install steps, controls, opening turns, and rules. Always start a new game after updating.
 
 ---
 

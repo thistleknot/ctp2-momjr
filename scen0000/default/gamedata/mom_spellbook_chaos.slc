@@ -16,12 +16,8 @@ alertbox 'MomSpellHub_chaos' {
     // Common (Age 1: 3 starter spells; Age 2+: all 5) -- requires rung >= 1
     Button(ID_MOM_SPELLHUB_BTN_COMMON) {
         Kill();
-        if (MomSphereRung[player[0]] >= 1) {
-            if (GetPlayerAge(player[0]) >= 2) {
-                Message(player[0], 'MomSpell_chaos_COMMON_1');
-            } else {
-                Message(player[0], 'MomSpell_chaos_COMMON_A1');
-            }
+        if (HasAdvance(player[0], AdvanceDB(ADVANCE_CHAOS_MAGIC))) {
+            Message(player[0], 'MomSpell_chaos_COMMON_1');
         } else {
             Message(player[0], 'MomSpellLocked');
         }
@@ -29,12 +25,12 @@ alertbox 'MomSpellHub_chaos' {
     // Uncommon (Age 3: 3 spells; Age 4+: all 7) -- requires rung >= 2 and Age >= 3
     Button(ID_MOM_SPELLHUB_BTN_UNCOMMON) {
         Kill();
-        if (MomSphereRung[player[0]] < 1) {
+        if (!HasAdvance(player[0], AdvanceDB(ADVANCE_CHAOS_MAGIC))) {
             Message(player[0], 'MomSpellLocked');
-        } elseif (GetPlayerAge(player[0]) < 3) {
+        } elseif (!HasAdvance(player[0], AdvanceDB(ADVANCE_CHAOS_LORE))) {
             Message(player[0], 'MomSpellAgeLocked');
         } elseif (MomSpellHandRarity[player[0]] >= 1) {
-            if (GetPlayerAge(player[0]) >= 4) {
+            if (HasAdvance(player[0], AdvanceDB(ADVANCE_CHAOS_ADEPT))) {
                 Message(player[0], 'MomSpell_chaos_UNCOMMON_1');
             } else {
                 Message(player[0], 'MomSpell_chaos_UNCOMMON_A3');
@@ -46,9 +42,9 @@ alertbox 'MomSpellHub_chaos' {
     // Rare (Age 5+: all 3) -- requires rung >= 3 and Age >= 5
     Button(ID_MOM_SPELLHUB_BTN_RARE) {
         Kill();
-        if (MomSphereRung[player[0]] < 1) {
+        if (!HasAdvance(player[0], AdvanceDB(ADVANCE_CHAOS_MAGIC))) {
             Message(player[0], 'MomSpellLocked');
-        } elseif (GetPlayerAge(player[0]) < 5) {
+        } elseif (!HasAdvance(player[0], AdvanceDB(ADVANCE_CHAOS_MAGE))) {
             Message(player[0], 'MomSpellAgeLocked');
         } elseif (MomSpellHandRarity[player[0]] >= 2) {
             Message(player[0], 'MomSpell_chaos_RARE_1');
@@ -59,12 +55,12 @@ alertbox 'MomSpellHub_chaos' {
     // Very Rare (Age 6: 3 spells; Age 7+: all 8) -- requires rung >= 5 and Age >= 6
     Button(ID_MOM_SPELLHUB_BTN_VERY_RARE) {
         Kill();
-        if (MomSphereRung[player[0]] < 1) {
+        if (!HasAdvance(player[0], AdvanceDB(ADVANCE_CHAOS_MAGIC))) {
             Message(player[0], 'MomSpellLocked');
-        } elseif (GetPlayerAge(player[0]) < 6) {
+        } elseif (!HasAdvance(player[0], AdvanceDB(ADVANCE_CHAOS_WIZARD))) {
             Message(player[0], 'MomSpellAgeLocked');
         } elseif (MomSpellHandRarity[player[0]] >= 3) {
-            if (GetPlayerAge(player[0]) >= 7) {
+            if (HasAdvance(player[0], AdvanceDB(ADVANCE_CHAOS_MASTER))) {
                 Message(player[0], 'MomSpell_chaos_VERY_RARE_1');
             } else {
                 Message(player[0], 'MomSpell_chaos_VERY_RARE_A6');
@@ -755,7 +751,7 @@ alertbox 'MomSpellConfirm_121' {
         LibraryConcept(ConceptDB(CONCEPT_SPELL_FIREBALL));
     }
     Button(ID_MOM_SPELL_BTN_1) {
-        if (MomMagicCur[player[0]] >= 10) {
+        if (MomMagicCur[player[0]] >= 20) {
             MomCastSpell(player[0], 121);
         } else {
             Message(player[0], 'MomNotEnoughMana');
@@ -860,7 +856,7 @@ alertbox 'MomSpellConfirm_125' {
         LibraryConcept(ConceptDB(CONCEPT_SPELL_LIGHTNING_BOLT));
     }
     Button(ID_MOM_SPELL_BTN_1) {
-        if (MomMagicCur[player[0]] >= 10) {
+        if (MomMagicCur[player[0]] >= 30) {
             MomCastSpell(player[0], 125);
         } else {
             Message(player[0], 'MomNotEnoughMana');

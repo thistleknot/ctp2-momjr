@@ -9,6 +9,21 @@ noise is not a change.
 
 ---
 
+## [11.2.0] — 2027-01-01 — 5-Sphere Spirit Roles, Phanes/Nyx, 5 Sphere Wands, Tray Icons & `Age -> Advance -> Unlock`
+
+**Minor release.** Adds 6 new units (`UNIT_SHADE`, `UNIT_DRYAD`, `UNIT_DAIMON`, dual-sphere `Life ∩ Nature` `UNIT_NEMEAN_LION`, `UNIT_PHANES`, `UNIT_NYX`), re-themes `UNIT_PHANTOM_WARRIORS` to **Aetherial Warriors** (`GU267`), splits `GU198.SPR` into **5 sphere-distinct Wands (`GU274..GU278`)** across all 15 wands, installs **`416` `32×24` / `24×18` RGB555 bottom-tray icons**, restores `v8.4.3` `DARK_QUEEN` & `LICH` portraits, restyles **`MUSE_CLIO`** (`muse_clio_v2`), remediates **`Age -> Advance -> Unlock`** across all 138 core spells / 16 v10 bonus spells / disaster counters / dead tech chains, and fixes `5/5` non-short-circuit `IsPlayerAlive && HasAdvance` guards in `mom_v11_polis.slc`.
+
+### Verification
+- `tools/ctpedit.py sync-check`: `ALL PASS` (Gates 1–34 clean)
+- `tools/dimension_sheets.py`: `9/9` dimensions `100%` mod art (`222/222` units, `LargeIcon` fix)
+- `tools/ctpedit.py excel-sync`: `sheets=62`
+- `v11_2_0_ai_1x100x1_r2` (`--ai-p1`, `100t`): `1/1 PASS` (`slic_err=0`, `crashes=0`, `P1:11, P2:6, P3:12, P4:11, P5:9`)
+
+### Known Cosmetic Follow-Up (`v11.2.1`)
+- Realign the 10 Nano Banana waist-up Graces/Muses (plus `CALLIOPE`/`CLIO` crop) and charcoal-grey Wave A/`PHANES` backgrounds onto pure `#000000` full-body Klein style.
+
+---
+
 ## [11.1.0] — 2027-01-01 — Wave A Hellas Roster, Oikoumene Wonder & Persephone/Hades Hinge
 
 **Minor release.** Expands the Hellas Campaign with 7 Wave A units, the `Oikoumene` World Wonder, a unified Persephone (Day/Spring) ↔ Hades (Full Moon/Night) mana rule, a live `'j'` `MagicMenu` status line, and single-voice Hellas naming across player-facing docs. (`scenario.slc` remains at `45` modules; `UNIT_HELL_HOUNDS` and unified `Hades` remain intact; `Phanes` / `v11.2.0+` mechanics deferred.)

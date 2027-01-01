@@ -468,34 +468,44 @@ alertbox 'MomSpellHub_More' {
         Kill();
         if (MomSphereRung[player[0]] < 1) {
             Message(player[0], 'MomSpellLocked');
-        } elseif (GetPlayerAge(player[0]) < 6) {
+        } elseif (MomSpellHandRarity[player[0]] < 3) {
             Message(player[0], 'MomSpellAgeLocked');
-        } elseif (MomSpellHandRarity[player[0]] >= 3) {
-            if (GetPlayerAge(player[0]) >= 7) {
-                if (MomSphere[player[0]] == 5) {
-                    Message(player[0], 'MomSpell_chaos_VERY_RARE_1');
-                } elseif (MomSphere[player[0]] == 4) {
-                    Message(player[0], 'MomSpell_death_VERY_RARE_1');
-                } elseif (MomSphere[player[0]] == 3) {
-                    Message(player[0], 'MomSpell_sorcery_VERY_RARE_1');
-                } elseif (MomSphere[player[0]] == 2) {
-                    Message(player[0], 'MomSpell_nature_VERY_RARE_1');
-                } else {
-                    Message(player[0], 'MomSpell_life_VERY_RARE_1');
-                }
+        } elseif (MomSphere[player[0]] == 5) {
+            if (HasAdvance(player[0], AdvanceDB(ADVANCE_CHAOS_MASTER))) {
+                Message(player[0], 'MomSpell_chaos_VERY_RARE_1');
+            } elseif (HasAdvance(player[0], AdvanceDB(ADVANCE_CHAOS_WIZARD))) {
+                Message(player[0], 'MomSpell_chaos_VERY_RARE_A6');
             } else {
-                if (MomSphere[player[0]] == 5) {
-                    Message(player[0], 'MomSpell_chaos_VERY_RARE_A6');
-                } elseif (MomSphere[player[0]] == 4) {
-                    Message(player[0], 'MomSpell_death_VERY_RARE_A6');
-                } elseif (MomSphere[player[0]] == 3) {
-                    Message(player[0], 'MomSpell_sorcery_VERY_RARE_A6');
-                } elseif (MomSphere[player[0]] == 2) {
-                    Message(player[0], 'MomSpell_nature_VERY_RARE_A6');
-                } else {
-                    Message(player[0], 'MomSpell_life_VERY_RARE_A6');
-                }
+                Message(player[0], 'MomSpellAgeLocked');
             }
+        } elseif (MomSphere[player[0]] == 4) {
+            if (HasAdvance(player[0], AdvanceDB(ADVANCE_DEATH_MASTER))) {
+                Message(player[0], 'MomSpell_death_VERY_RARE_1');
+            } elseif (HasAdvance(player[0], AdvanceDB(ADVANCE_DEATH_WIZARD))) {
+                Message(player[0], 'MomSpell_death_VERY_RARE_A6');
+            } else {
+                Message(player[0], 'MomSpellAgeLocked');
+            }
+        } elseif (MomSphere[player[0]] == 3) {
+            if (HasAdvance(player[0], AdvanceDB(ADVANCE_SORCERY_MASTER))) {
+                Message(player[0], 'MomSpell_sorcery_VERY_RARE_1');
+            } elseif (HasAdvance(player[0], AdvanceDB(ADVANCE_SORCERY_WIZARD))) {
+                Message(player[0], 'MomSpell_sorcery_VERY_RARE_A6');
+            } else {
+                Message(player[0], 'MomSpellAgeLocked');
+            }
+        } elseif (MomSphere[player[0]] == 2) {
+            if (HasAdvance(player[0], AdvanceDB(ADVANCE_NATURE_MASTER))) {
+                Message(player[0], 'MomSpell_nature_VERY_RARE_1');
+            } elseif (HasAdvance(player[0], AdvanceDB(ADVANCE_NATURE_WIZARD))) {
+                Message(player[0], 'MomSpell_nature_VERY_RARE_A6');
+            } else {
+                Message(player[0], 'MomSpellAgeLocked');
+            }
+        } elseif (HasAdvance(player[0], AdvanceDB(ADVANCE_LIFE_MASTER))) {
+            Message(player[0], 'MomSpell_life_VERY_RARE_1');
+        } elseif (HasAdvance(player[0], AdvanceDB(ADVANCE_LIFE_WIZARD))) {
+            Message(player[0], 'MomSpell_life_VERY_RARE_A6');
         } else {
             Message(player[0], 'MomSpellLocked');
         }

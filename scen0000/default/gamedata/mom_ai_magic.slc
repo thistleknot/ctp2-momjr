@@ -114,8 +114,12 @@ HandleEvent(BeginTurn) 'MomAiMagicTick' post {
                 pick = MomSummonRoll(p);
                 pickRung = MomSummonRungOf(pick);
                 if (pickRung < 1) { pickRung = 1; }
+                int_t pickCost;
+                pickCost = 1;
+                if (pickRung >= 5) { pickCost = 3; }
+                elseif (pickRung >= 3) { pickCost = 2; }
                 if (CityIsValid(tmpCity) && pick != 0
-                    && MomMagicPerTurn[p] - pickRung * MomUpkeepRate >= 0) {
+                    && MomMagicPerTurn[p] - pickCost * MomUpkeepRate >= 0) {
                     MomMagicCur[p] = MomMagicCur[p] - (((45 + 30 * pickRung) * MomSummonCivPct[p]) / 100);
                     MomSummonPendRung[p] = pickRung;
                     MomSummonPending[p] = pick;
@@ -154,7 +158,11 @@ HandleEvent(BeginTurn) 'MomAiMagicTick' post {
             // so requiring it to stay >= 0 after taking on this creature's keep
             // is the whole check. When it fails the AI simply banks, and its
             // production goes where it should -- city units, the mainstay.
-            if (MomMagicPerTurn[p] - pickRung * MomUpkeepRate < 0) {
+            int_t pickCost2;
+            pickCost2 = 1;
+            if (pickRung >= 5) { pickCost2 = 3; }
+            elseif (pickRung >= 3) { pickCost2 = 2; }
+            if (MomMagicPerTurn[p] - pickCost2 * MomUpkeepRate < 0) {
                 pick = 0;
             }
             if (CityIsValid(tmpCity) && pick != 0) {

@@ -1064,7 +1064,7 @@ void_f MomApplyCardEffect(int_t p, int_t cardId)
         }
         if (hasBest == 1 && CityIsValid(bestC)) {
             Event:KillPop(bestC);
-            if (isRev == 1 || MomAbyssPressure >= 15) {
+            if ((isRev == 1 || MomAbyssPressure >= 15) && HasAdvance(p, AdvanceDB(ADVANCE_DEATH_ADEPT))) {
                 CreateUnitFull(p, UnitDB(UNIT_WRAITH), bestC.location, 100);
                 CreateUnitFull(p, UnitDB(UNIT_WRAITH), bestC.location, 100);
             } else {
@@ -1863,7 +1863,7 @@ HandleEvent(BeginTurn) 'MomEventsAndCardsTick' post {
                                 if (debit > gCur) { debit = gCur; }
                                 if (debit > 0) { AddGold(targetP, -debit); }
                             } elseif (ev == 9) {
-                                if (MomSphere[targetP] != 4) {
+                                if (MomSphere[targetP] != 4 && HasAdvance(targetP, AdvanceDB(ADVANCE_HEALING))) {
                                     MomPlaguePending[targetP] = 1;
                                 }
                             } elseif (ev == 10 || ev == 11) {
@@ -1960,7 +1960,11 @@ HandleEvent(BeginTurn) 'MomEventsAndCardsTick' post {
                                         for (evDir = 0; evDir < 8 && evSpawned < 2; evDir = evDir + 1) {
                                             if (GetNeighbor(evCity.location, evDir, evLoc)) {
                                                 if (!IsWater(evLoc) && GetUnitsAtLocation(evLoc) == 0 && !GetCityByLocation(evLoc, evOtherCity)) {
-                                                    CreateUnitFull(0, UnitDB(UNIT_SKELETONS), evLoc, 100);
+                                                    if (HasAdvance(targetP, AdvanceDB(ADVANCE_DEATH_MAGIC))) {
+                                                        CreateUnitFull(0, UnitDB(UNIT_SKELETONS), evLoc, 100);
+                                                    } else {
+                                                        CreateUnitFull(0, UnitDB(UNIT_SPEARMEN), evLoc, 100);
+                                                    }
                                                     evSpawned = evSpawned + 1;
                                                 }
                                             }
@@ -1979,7 +1983,7 @@ HandleEvent(BeginTurn) 'MomEventsAndCardsTick' post {
                             }
                             if (IsHumanPlayer(targetP)) {
                                 if (ev == 8) { Message(targetP, 'MomMsgEvent8Pirates'); }
-                                elseif (ev == 9) { Message(targetP, 'MomMsgEvent9Plague'); }
+                                elseif (ev == 9) { if (MomPlaguePending[targetP] == 1) { Message(targetP, 'MomMsgEvent9Plague'); } }
                                 elseif (ev == 10) { Message(targetP, 'MomMsgEvent10Meteor'); }
                                 elseif (ev == 11) { Message(targetP, 'MomMsgEvent11Quake'); }
                                 elseif (ev == 12) { Message(targetP, 'MomMsgEvent12NewMine'); }

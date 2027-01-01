@@ -2919,7 +2919,7 @@ Food Hunger: {UnitDB(UnitRecord[0]).FoodHunger}
 [END]
 
 [UNIT_PHANTOM_WARRIORS_GAMEPLAY]
-<c:245,240,225><h:0,0,0>Phantom Warriors: attack 16, defense 18, 30 hit points, firepower 2. Moves 2 tiles per turn and sees 2 tiles. Cannot be built in cities (summoned, spawned, or special unit). Related advance: <L:DATABASE_ADVANCES,ADVANCE_SORCERY>Sorcery<e>. This unit can entrench for a defensive bonus, can expel enemy units without killing them, can pillage tile improvements, can raid trade routes and exerts martial law in a city.
+<c:245,240,225><h:0,0,0>Aetherial Warriors: attack 14, defense 16, 28 hit points, firepower 1. Moves 3 tiles per turn and sees 3 tiles. Cannot be built in cities (summoned, spawned, or special unit). Related advance: <L:DATABASE_ADVANCES,ADVANCE_SORCERY>Sorcery<e>. This unit can entrench for a defensive bonus, can expel enemy units without killing them, can pillage tile improvements, can raid trade routes and exerts martial law in a city.
 [END]
 
 [UNIT_PHANTOM_WARRIORS_HISTORICAL]
@@ -3833,7 +3833,7 @@ Food Hunger: {UnitDB(UnitRecord[0]).FoodHunger}
 [END]
 
 [UNIT_COCKATRICE_GAMEPLAY]
-<c:245,240,225><h:0,0,0>Libyan Basilisk: attack 36, defense 15, 20 hit points, firepower 5. Moves 2 tiles per turn. Cannot be built in cities (summoned, spawned, or special unit). Related advance: <L:DATABASE_ADVANCES,ADVANCE_NATURE_ADEPT>Nature Adept<e>.
+<c:245,240,225><h:0,0,0>Libyan Basilisk: attack 36, defense 15, 20 hit points, firepower 2. Moves 2 tiles per turn. Cannot be built in cities (summoned, spawned, or special unit). Related advance: <L:DATABASE_ADVANCES,ADVANCE_NATURE_ADEPT>Nature Adept<e>.
 [END]
 
 [UNIT_COCKATRICE_HISTORICAL]
@@ -14967,3 +14967,165 @@ Max HP: {UnitDB(UnitRecord[0]).MaxHP}
 [UNIT_CERBERUS_SUMMARY]
 <c:245,240,225><h:0,0,0>ATK 46/DEF 48/FP 2/ARM 1/HP 60/MOV 1. Death threshold guardian (cap 1).
 [END]
+
+[UNIT_SHADE_PREREQ]
+<c:245,240,225><h:0,0,0>Requires:
+<L:DATABASE_ADVANCES,ADVANCE_DEATH_MAGIC>Death Magic<e>
+Cannot be built in cities (Death R1 summon-only scout; proxy SPRITE_WRAITH; reserved GU267.SPR).
+
+[UNIT_SHADE_STATISTICS]
+<c:245,240,225><h:0,0,0>Attack: {UnitDB(UnitRecord[0]).Attack / 100}
+Ranged: {UnitDB(UnitRecord[0]).ZBRangeAttack}
+Defense: {UnitDB(UnitRecord[0]).Defense / 100}
+Armor: {UnitDB(UnitRecord[0]).Armor / 100}
+Damage: {UnitDB(UnitRecord[0]).Firepower}
+Vision: {UnitDB(UnitRecord[0]).VisionRange}
+Movement: {UnitDB(UnitRecord[0]).MaxMovePoints / 10000}
+Max HP: {UnitDB(UnitRecord[0]).MaxHP}
+Costs: {UnitDB(UnitRecord[0]).ShieldCost}
+Upkeep: {UnitDB(UnitRecord[0]).ShieldHunger} Shields
+Food Hunger: {UnitDB(UnitRecord[0]).FoodHunger}
+
+[UNIT_SHADE_GAMEPLAY]
+<c:245,240,225><h:0,0,0>Shade: attack 4, defense 8, 18 hit points, firepower 1. Moves 3 tiles per turn and sees 3 tiles. Cannot capture cities. Weak directly, it frightens opposing units into hurting themselves once per combat (capped so target HP stays above 1). Also replaces the roaming Hades Shade placeholder in Abyss dungeons.
+
+[UNIT_SHADE_HISTORICAL]
+<c:245,240,225><h:0,0,0>A pale echo drifting out of the Thera rift and the Land of Shades, lingering around drowned shrines and dungeon mouths.
+
+[UNIT_SHADE_SUMMARY]
+<c:245,240,225><h:0,0,0>ATK 4/DEF 8/HP 18/MOV 3/VIS 3. Summon-only fear scout.
+
+[UNIT_DRYAD_PREREQ]
+<c:245,240,225><h:0,0,0>Requires:
+<L:DATABASE_ADVANCES,ADVANCE_NATURE_MAGIC>Nature Magic<e>
+Cannot be built in cities (Nature R1 summon-only scout; proxy SPRITE_SPRITES; reserved GU268.SPR).
+
+[UNIT_DRYAD_STATISTICS]
+<c:245,240,225><h:0,0,0>Attack: {UnitDB(UnitRecord[0]).Attack / 100}
+Ranged: {UnitDB(UnitRecord[0]).ZBRangeAttack}
+Defense: {UnitDB(UnitRecord[0]).Defense / 100}
+Armor: {UnitDB(UnitRecord[0]).Armor / 100}
+Damage: {UnitDB(UnitRecord[0]).Firepower}
+Vision: {UnitDB(UnitRecord[0]).VisionRange}
+Movement: {UnitDB(UnitRecord[0]).MaxMovePoints / 10000}
+Max HP: {UnitDB(UnitRecord[0]).MaxHP}
+Costs: {UnitDB(UnitRecord[0]).ShieldCost}
+Upkeep: {UnitDB(UnitRecord[0]).ShieldHunger} Shields
+Food Hunger: {UnitDB(UnitRecord[0]).FoodHunger}
+
+[UNIT_DRYAD_GAMEPLAY]
+<c:245,240,225><h:0,0,0>Dryad: attack 10, defense 14, 24 hit points, firepower 1. Moves 3 tiles per turn with MoveBonus 100 across Land and Mountain, compensating for binary MovementType passability over rough natural terrain. Mortal spirit (excluded from MomIsSummonUnitType).
+
+[UNIT_DRYAD_HISTORICAL]
+<c:245,240,225><h:0,0,0>A mortal grove-spirit bound to cedar and olive roots, wandering the Mediterranean hills where Phoenician lore holds the World Soul breathes through living timber.
+
+[UNIT_DRYAD_SUMMARY]
+<c:245,240,225><h:0,0,0>ATK 10/DEF 14/HP 24/MOV 3. Summon-only terrain strider.
+
+[UNIT_DAIMON_PREREQ]
+<c:245,240,225><h:0,0,0>Requires:
+<L:DATABASE_ADVANCES,ADVANCE_CHAOS_MAGIC>Chaos Magic<e>
+Cannot be built in cities (Chaos R1 summon-only scout; proxy SPRITE_DEMON; reserved GU269.SPR).
+
+[UNIT_DAIMON_STATISTICS]
+<c:245,240,225><h:0,0,0>Attack: {UnitDB(UnitRecord[0]).Attack / 100}
+Ranged: {UnitDB(UnitRecord[0]).ZBRangeAttack}
+Defense: {UnitDB(UnitRecord[0]).Defense / 100}
+Armor: {UnitDB(UnitRecord[0]).Armor / 100}
+Damage: {UnitDB(UnitRecord[0]).Firepower}
+Vision: {UnitDB(UnitRecord[0]).VisionRange}
+Movement: {UnitDB(UnitRecord[0]).MaxMovePoints / 10000}
+Max HP: {UnitDB(UnitRecord[0]).MaxHP}
+Costs: {UnitDB(UnitRecord[0]).ShieldCost}
+Upkeep: {UnitDB(UnitRecord[0]).ShieldHunger} Shields
+Food Hunger: {UnitDB(UnitRecord[0]).FoodHunger}
+
+[UNIT_DAIMON_GAMEPLAY]
+<c:245,240,225><h:0,0,0>Daimon: attack 8, defense 10, 20 hit points, firepower 1. Moves 2 tiles per turn and sees 3 tiles. Cannot capture cities. Must stay within friendly city borders or stacked with a friendly non-item, non-city, non-Daimon unit; after a 2-turn grace counter left alone outside friendly borders, it dissipates and frees its upkeep slot.
+
+[UNIT_DAIMON_HISTORICAL]
+<c:245,240,225><h:0,0,0>Neither wholly mortal nor wholly fiend, a Syracusan hearth-daimon serves only where civic fire or a mortal companion anchors it to the waking world.
+
+[UNIT_DAIMON_SUMMARY]
+<c:245,240,225><h:0,0,0>ATK 8/DEF 10/HP 20/MOV 2/VIS 3. Leashed border scout.
+
+[UNIT_NEMEAN_LION_PREREQ]
+<c:245,240,225><h:0,0,0>Requires:
+<L:DATABASE_ADVANCES,ADVANCE_NATURE_WIZARD>Nature Wizard<e> or <L:DATABASE_ADVANCES,ADVANCE_LIFE_WIZARD>Life Wizard<e>
+Cannot be built in cities (Life/Nature R4 dual-sphere Venn summon; proxy SPRITE_GRIFFIN; reserved GU270.SPR).
+
+[UNIT_NEMEAN_LION_STATISTICS]
+<c:245,240,225><h:0,0,0>Attack: {UnitDB(UnitRecord[0]).Attack / 100}
+Ranged: {UnitDB(UnitRecord[0]).ZBRangeAttack}
+Defense: {UnitDB(UnitRecord[0]).Defense / 100}
+Armor: {UnitDB(UnitRecord[0]).Armor / 100}
+Damage: {UnitDB(UnitRecord[0]).Firepower}
+Vision: {UnitDB(UnitRecord[0]).VisionRange}
+Movement: {UnitDB(UnitRecord[0]).MaxMovePoints / 10000}
+Max HP: {UnitDB(UnitRecord[0]).MaxHP}
+Costs: {UnitDB(UnitRecord[0]).ShieldCost}
+Upkeep: {UnitDB(UnitRecord[0]).ShieldHunger} Shields
+Food Hunger: {UnitDB(UnitRecord[0]).FoodHunger}
+
+[UNIT_NEMEAN_LION_GAMEPLAY]
+<c:245,240,225><h:0,0,0>Nemean Lion: attack 48, defense 54, 58 hit points, firepower 2. Moves 3 tiles per turn and sees 2 tiles. Dual-sphere Venn overlap (Life and Nature R4), closing both R4 summon slots simultaneously.
+
+[UNIT_NEMEAN_LION_HISTORICAL]
+<c:245,240,225><h:0,0,0>A golden Doric-solar lion echoing the First Labor of Heracles: iron turns aside from its hide, answering only pure strength and consecrated wild resolve.
+
+[UNIT_NEMEAN_LION_SUMMARY]
+<c:245,240,225><h:0,0,0>ATK 48/DEF 54/HP 58/MOV 3. Life/Nature R4 Venn summon.
+
+[UNIT_PHANES_PREREQ]
+<c:245,240,225><h:0,0,0>Requires:
+<L:DATABASE_ADVANCES,ADVANCE_LIFE_MASTER>Life Master<e>
+Cannot be built in cities or rolled in repeatable summoning (unique primordial entity; proxy SPRITE_ARCHANGEL; reserved GU271.SPR).
+
+[UNIT_PHANES_STATISTICS]
+<c:245,240,225><h:0,0,0>Attack: {UnitDB(UnitRecord[0]).Attack / 100}
+Ranged: {UnitDB(UnitRecord[0]).ZBRangeAttack}
+Defense: {UnitDB(UnitRecord[0]).Defense / 100}
+Armor: {UnitDB(UnitRecord[0]).Armor / 100}
+Damage: {UnitDB(UnitRecord[0]).Firepower}
+Vision: {UnitDB(UnitRecord[0]).VisionRange}
+Movement: {UnitDB(UnitRecord[0]).MaxMovePoints / 10000}
+Max HP: {UnitDB(UnitRecord[0]).MaxHP}
+Costs: {UnitDB(UnitRecord[0]).ShieldCost}
+Upkeep: {UnitDB(UnitRecord[0]).ShieldHunger} Shields
+Food Hunger: {UnitDB(UnitRecord[0]).FoodHunger}
+
+[UNIT_PHANES_GAMEPLAY]
+<c:245,240,225><h:0,0,0>Phanes: attack 64, defense 72, ranged 2, 78 hit points, firepower 2. Airborne primordial deity moving 4 tiles per turn with vision 3.
+
+[UNIT_PHANES_HISTORICAL]
+<c:245,240,225><h:0,0,0>Orphic golden-winged firstborn of the cosmic egg, bringing light out of the unformed abyss at the birth of each world-cycle.
+
+[UNIT_PHANES_SUMMARY]
+<c:245,240,225><h:0,0,0>ATK 64/DEF 72/RNG 2/HP 78/MOV 4/VIS 3. Unique primordial deity.
+
+[UNIT_NYX_PREREQ]
+<c:245,240,225><h:0,0,0>Requires:
+<L:DATABASE_ADVANCES,ADVANCE_DEATH_MASTER>Death Master<e>
+Cannot be built in cities or rolled in repeatable summoning (unique primordial entity; proxy SPRITE_DARK_QUEEN; reserved GU272.SPR).
+
+[UNIT_NYX_STATISTICS]
+<c:245,240,225><h:0,0,0>Attack: {UnitDB(UnitRecord[0]).Attack / 100}
+Ranged: {UnitDB(UnitRecord[0]).ZBRangeAttack}
+Defense: {UnitDB(UnitRecord[0]).Defense / 100}
+Armor: {UnitDB(UnitRecord[0]).Armor / 100}
+Damage: {UnitDB(UnitRecord[0]).Firepower}
+Vision: {UnitDB(UnitRecord[0]).VisionRange}
+Movement: {UnitDB(UnitRecord[0]).MaxMovePoints / 10000}
+Max HP: {UnitDB(UnitRecord[0]).MaxHP}
+Costs: {UnitDB(UnitRecord[0]).ShieldCost}
+Upkeep: {UnitDB(UnitRecord[0]).ShieldHunger} Shields
+Food Hunger: {UnitDB(UnitRecord[0]).FoodHunger}
+
+[UNIT_NYX_GAMEPLAY]
+<c:245,240,225><h:0,0,0>Nyx: attack 60, defense 76, ranged 2, 80 hit points, firepower 2. Airborne primordial deity moving 3 tiles per turn with vision 3.
+
+[UNIT_NYX_HISTORICAL]
+<c:245,240,225><h:0,0,0>Primordial Night, mother of Sleep and Death, standing behind the veil even where solar emperors fear to trespass.
+
+[UNIT_NYX_SUMMARY]
+<c:245,240,225><h:0,0,0>ATK 60/DEF 76/RNG 2/HP 80/MOV 3/VIS 3. Unique primordial deity.

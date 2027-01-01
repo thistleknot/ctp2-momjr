@@ -28,7 +28,9 @@ HandleEvent(GrantAdvance) 'MomSphereRungTick' post {
     int_t p;
 
     p = player[0];
-    if (p >= 1 && p <= 5 && value[0] != 0) {
+    // Cover all 7 civ seats; *_MAGIC and *_LORE intentionally share summon rung 1
+    // (MomSummonRoll is 1..5) while MomSpellHandRarity uses the 6-tier Advance ladder.
+    if (p >= 1 && p <= 7 && value[0] != 0) {
         // LIFE (player 1)
         if (MomSphere[p] == 1 && value[0] == AdvanceDB(ADVANCE_LIFE_MAGIC) && MomSphereRung[p] < 1) { MomSphereRung[p] = 1; }
         if (MomSphere[p] == 1 && value[0] == AdvanceDB(ADVANCE_LIFE_LORE) && MomSphereRung[p] < 1) { MomSphereRung[p] = 1; }
@@ -182,7 +184,7 @@ int_f MomSummonRoll(int_t p)
     // SORCERY (player 3)
     if (MomSphere[p] == 3) {
         if (r == 5) {
-            if (roll < 6) { if (GetPlayerAge(p) >= 3) { return UnitDB(UNIT_FLOATING_ISLAND); } return UnitDB(UNIT_PHANTOM_WARRIORS); }
+            if (roll < 6) { if (HasAdvance(p, AdvanceDB(ADVANCE_SORCEROUS_LORE))) { return UnitDB(UNIT_FLOATING_ISLAND); } return UnitDB(UNIT_PHANTOM_WARRIORS); }
             if (roll < 12) { return UnitDB(UNIT_PHANTOM_WARRIORS); }
             if (roll < 18) { return UnitDB(UNIT_AIR_ELEMENTAL); }
             if (roll < 24) { return UnitDB(UNIT_CRYSTAL_GOLEM); }
@@ -191,7 +193,7 @@ int_f MomSummonRoll(int_t p)
             if (roll < 100) { return UnitDB(UNIT_STORM_DRAKE); }
         }
         if (r == 4) {
-            if (roll < 8) { if (GetPlayerAge(p) >= 3) { return UnitDB(UNIT_FLOATING_ISLAND); } return UnitDB(UNIT_PHANTOM_WARRIORS); }
+            if (roll < 8) { if (HasAdvance(p, AdvanceDB(ADVANCE_SORCEROUS_LORE))) { return UnitDB(UNIT_FLOATING_ISLAND); } return UnitDB(UNIT_PHANTOM_WARRIORS); }
             if (roll < 16) { return UnitDB(UNIT_PHANTOM_WARRIORS); }
             if (roll < 24) { return UnitDB(UNIT_AIR_ELEMENTAL); }
             if (roll < 32) { return UnitDB(UNIT_CRYSTAL_GOLEM); }
@@ -199,20 +201,20 @@ int_f MomSummonRoll(int_t p)
             if (roll < 100) { return UnitDB(UNIT_DJINN); }
         }
         if (r == 3) {
-            if (roll < 12) { if (GetPlayerAge(p) >= 3) { return UnitDB(UNIT_FLOATING_ISLAND); } return UnitDB(UNIT_PHANTOM_WARRIORS); }
+            if (roll < 12) { if (HasAdvance(p, AdvanceDB(ADVANCE_SORCEROUS_LORE))) { return UnitDB(UNIT_FLOATING_ISLAND); } return UnitDB(UNIT_PHANTOM_WARRIORS); }
             if (roll < 25) { return UnitDB(UNIT_PHANTOM_WARRIORS); }
             if (roll < 37) { return UnitDB(UNIT_AIR_ELEMENTAL); }
             if (roll < 50) { return UnitDB(UNIT_CRYSTAL_GOLEM); }
             if (roll < 100) { return UnitDB(UNIT_STORM_GIANT); }
         }
         if (r == 2) {
-            if (roll < 25) { if (GetPlayerAge(p) >= 3) { return UnitDB(UNIT_FLOATING_ISLAND); } return UnitDB(UNIT_PHANTOM_WARRIORS); }
+            if (roll < 25) { if (HasAdvance(p, AdvanceDB(ADVANCE_SORCEROUS_LORE))) { return UnitDB(UNIT_FLOATING_ISLAND); } return UnitDB(UNIT_PHANTOM_WARRIORS); }
             if (roll < 50) { return UnitDB(UNIT_PHANTOM_WARRIORS); }
             if (roll < 75) { return UnitDB(UNIT_AIR_ELEMENTAL); }
             if (roll < 100) { return UnitDB(UNIT_CRYSTAL_GOLEM); }
         }
         if (r == 1) {
-            if (roll < 15) { if (GetPlayerAge(p) >= 3) { return UnitDB(UNIT_FLOATING_ISLAND); } return UnitDB(UNIT_PHANTOM_WARRIORS); }
+            if (roll < 15) { if (HasAdvance(p, AdvanceDB(ADVANCE_SORCEROUS_LORE))) { return UnitDB(UNIT_FLOATING_ISLAND); } return UnitDB(UNIT_PHANTOM_WARRIORS); }
             if (roll < 100) { return UnitDB(UNIT_PHANTOM_WARRIORS); }
         }
     }
@@ -275,7 +277,7 @@ int_f MomSummonRoll(int_t p)
                 if (wild < 9) { return UnitDB(UNIT_DJINN); }
                 if (wild < 10) { return UnitDB(UNIT_DRACOLICH); }
                 if (wild < 11) { return UnitDB(UNIT_DRUID); }
-                if (wild < 12) { if (GetPlayerAge(p) >= 3) { return UnitDB(UNIT_FLOATING_ISLAND); } return UnitDB(UNIT_PHANTOM_WARRIORS); }
+                if (wild < 12) { if (HasAdvance(p, AdvanceDB(ADVANCE_SORCEROUS_LORE))) { return UnitDB(UNIT_FLOATING_ISLAND); } return UnitDB(UNIT_PHANTOM_WARRIORS); }
                 if (wild < 13) { return UnitDB(UNIT_GREAT_WYRM); }
                 if (wild < 14) { return UnitDB(UNIT_GUARDIAN_SPIRIT); }
                 if (wild < 15) { return UnitDB(UNIT_PEGASUS); }
@@ -305,7 +307,7 @@ int_f MomSummonRoll(int_t p)
                 if (wild < 8) { return UnitDB(UNIT_DJINN); }
                 if (wild < 9) { return UnitDB(UNIT_DRACOLICH); }
                 if (wild < 10) { return UnitDB(UNIT_DRUID); }
-                if (wild < 11) { if (GetPlayerAge(p) >= 3) { return UnitDB(UNIT_FLOATING_ISLAND); } return UnitDB(UNIT_PHANTOM_WARRIORS); }
+                if (wild < 11) { if (HasAdvance(p, AdvanceDB(ADVANCE_SORCEROUS_LORE))) { return UnitDB(UNIT_FLOATING_ISLAND); } return UnitDB(UNIT_PHANTOM_WARRIORS); }
                 if (wild < 12) { return UnitDB(UNIT_GUARDIAN_SPIRIT); }
                 if (wild < 13) { return UnitDB(UNIT_PEGASUS); }
                 if (wild < 14) { return UnitDB(UNIT_PHANTOM_WARRIORS); }
@@ -330,7 +332,7 @@ int_f MomSummonRoll(int_t p)
                 if (wild < 6) { return UnitDB(UNIT_CRYSTAL_GOLEM); }
                 if (wild < 7) { return UnitDB(UNIT_DEMON); }
                 if (wild < 8) { return UnitDB(UNIT_DRUID); }
-                if (wild < 9) { if (GetPlayerAge(p) >= 3) { return UnitDB(UNIT_FLOATING_ISLAND); } return UnitDB(UNIT_PHANTOM_WARRIORS); }
+                if (wild < 9) { if (HasAdvance(p, AdvanceDB(ADVANCE_SORCEROUS_LORE))) { return UnitDB(UNIT_FLOATING_ISLAND); } return UnitDB(UNIT_PHANTOM_WARRIORS); }
                 if (wild < 10) { return UnitDB(UNIT_GUARDIAN_SPIRIT); }
                 if (wild < 11) { return UnitDB(UNIT_PEGASUS); }
                 if (wild < 12) { return UnitDB(UNIT_PHANTOM_WARRIORS); }
@@ -352,7 +354,7 @@ int_f MomSummonRoll(int_t p)
                 if (wild < 3) { return UnitDB(UNIT_CRUSADER); }
                 if (wild < 4) { return UnitDB(UNIT_CRYSTAL_GOLEM); }
                 if (wild < 5) { return UnitDB(UNIT_DRUID); }
-                if (wild < 6) { if (GetPlayerAge(p) >= 3) { return UnitDB(UNIT_FLOATING_ISLAND); } return UnitDB(UNIT_PHANTOM_WARRIORS); }
+                if (wild < 6) { if (HasAdvance(p, AdvanceDB(ADVANCE_SORCEROUS_LORE))) { return UnitDB(UNIT_FLOATING_ISLAND); } return UnitDB(UNIT_PHANTOM_WARRIORS); }
                 if (wild < 7) { return UnitDB(UNIT_GUARDIAN_SPIRIT); }
                 if (wild < 8) { return UnitDB(UNIT_PHANTOM_WARRIORS); }
                 if (wild < 9) { return UnitDB(UNIT_SKELETONS); }
@@ -368,7 +370,7 @@ int_f MomSummonRoll(int_t p)
             if (r == 1) {
                 wild = Random(9);
                 if (wild < 1) { return UnitDB(UNIT_CRUSADER); }
-                if (wild < 2) { if (GetPlayerAge(p) >= 3) { return UnitDB(UNIT_FLOATING_ISLAND); } return UnitDB(UNIT_PHANTOM_WARRIORS); }
+                if (wild < 2) { if (HasAdvance(p, AdvanceDB(ADVANCE_SORCEROUS_LORE))) { return UnitDB(UNIT_FLOATING_ISLAND); } return UnitDB(UNIT_PHANTOM_WARRIORS); }
                 if (wild < 3) { return UnitDB(UNIT_GUARDIAN_SPIRIT); }
                 if (wild < 4) { return UnitDB(UNIT_PHANTOM_WARRIORS); }
                 if (wild < 5) { return UnitDB(UNIT_SKELETONS); }
@@ -1019,7 +1021,7 @@ alertbox 'MomSummonPick_sorcery_1' {
     Button(ID_MOM_SPELL_BTN_2) {
         if (MomSummonPrep[player[0]] > 0) {
             Message(player[0], 'MomSummonBusy');
-        } elseif (GetPlayerAge(player[0]) < 3) {
+        } elseif (!HasAdvance(player[0], AdvanceDB(ADVANCE_SORCEROUS_LORE))) {
             Message(player[0], 'MomSummonFloatingIslandLocked');
         } elseif (MomMagicCur[player[0]] >= ((45 + 30 * 1) * MomSummonCivPct[player[0]]) / 100) {
             Message(player[0], 'MomSummonConfirm_UNIT_FLOATING_ISLAND');
@@ -1070,7 +1072,7 @@ alertbox 'MomSummonPick_sorcery_2' {
     Button(ID_MOM_SPELL_BTN_2) {
         if (MomSummonPrep[player[0]] > 0) {
             Message(player[0], 'MomSummonBusy');
-        } elseif (GetPlayerAge(player[0]) < 3) {
+        } elseif (!HasAdvance(player[0], AdvanceDB(ADVANCE_SORCEROUS_LORE))) {
             Message(player[0], 'MomSummonFloatingIslandLocked');
         } elseif (MomMagicCur[player[0]] >= ((45 + 30 * 1) * MomSummonCivPct[player[0]]) / 100) {
             Message(player[0], 'MomSummonConfirm_UNIT_FLOATING_ISLAND');
@@ -1121,7 +1123,7 @@ alertbox 'MomSummonPick_sorcery_3' {
     Button(ID_MOM_SPELL_BTN_2) {
         if (MomSummonPrep[player[0]] > 0) {
             Message(player[0], 'MomSummonBusy');
-        } elseif (GetPlayerAge(player[0]) < 3) {
+        } elseif (!HasAdvance(player[0], AdvanceDB(ADVANCE_SORCEROUS_LORE))) {
             Message(player[0], 'MomSummonFloatingIslandLocked');
         } elseif (MomMagicCur[player[0]] >= ((45 + 30 * 1) * MomSummonCivPct[player[0]]) / 100) {
             Message(player[0], 'MomSummonConfirm_UNIT_FLOATING_ISLAND');
@@ -1172,7 +1174,7 @@ alertbox 'MomSummonPick_sorcery_4' {
     Button(ID_MOM_SPELL_BTN_2) {
         if (MomSummonPrep[player[0]] > 0) {
             Message(player[0], 'MomSummonBusy');
-        } elseif (GetPlayerAge(player[0]) < 3) {
+        } elseif (!HasAdvance(player[0], AdvanceDB(ADVANCE_SORCEROUS_LORE))) {
             Message(player[0], 'MomSummonFloatingIslandLocked');
         } elseif (MomMagicCur[player[0]] >= ((45 + 30 * 1) * MomSummonCivPct[player[0]]) / 100) {
             Message(player[0], 'MomSummonConfirm_UNIT_FLOATING_ISLAND');
@@ -1223,7 +1225,7 @@ alertbox 'MomSummonPick_sorcery_5' {
     Button(ID_MOM_SPELL_BTN_2) {
         if (MomSummonPrep[player[0]] > 0) {
             Message(player[0], 'MomSummonBusy');
-        } elseif (GetPlayerAge(player[0]) < 3) {
+        } elseif (!HasAdvance(player[0], AdvanceDB(ADVANCE_SORCEROUS_LORE))) {
             Message(player[0], 'MomSummonFloatingIslandLocked');
         } elseif (MomMagicCur[player[0]] >= ((45 + 30 * 1) * MomSummonCivPct[player[0]]) / 100) {
             Message(player[0], 'MomSummonConfirm_UNIT_FLOATING_ISLAND');
@@ -1761,7 +1763,7 @@ alertbox 'MomSummonConfirm_UNIT_FLOATING_ISLAND' {
         Kill();
     }
     Button(ID_MOM_SUMMON_BTN_CONFIRM) {
-        if (GetPlayerAge(player[0]) < 3) {
+        if (!HasAdvance(player[0], AdvanceDB(ADVANCE_SORCEROUS_LORE))) {
             Message(player[0], 'MomSummonFloatingIslandLocked');
         } else {
             MomSummonChoice[player[0]] = UnitDB(UNIT_FLOATING_ISLAND);

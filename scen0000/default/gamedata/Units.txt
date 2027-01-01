@@ -159,19 +159,19 @@ UNIT_PHANTOM_WARRIORS {
    DefaultIcon ICON_UNIT_PHANTOM_WARRIORS
    DefaultSprite SPRITE_PHANTOM_WARRIORS
    Category UNIT_CATEGORY_ATTACK
-   Attack 16
-   Defense 18
+   Attack 14
+   Defense 16
    ZBRangeAttack 0
-   Firepower 2
+   Firepower 1
    Armor 1
-   MaxHP 30
+   MaxHP 28
    ShieldCost 440
    PowerPoints 220
    ShieldHunger 1
    GoldHunger 0
    FoodHunger 0
-   MaxMovePoints 200
-   VisionRange 2
+   MaxMovePoints 300
+   VisionRange 3
    EnableAdvance ADVANCE_SORCERY
    CantBuild
    ActiveDefenseRange 0
@@ -1817,7 +1817,7 @@ UNIT_COCKATRICE {
    Attack 36
    Defense 15
    ZBRangeAttack 0
-   Firepower 5
+   Firepower 2
    Armor 1
    MaxHP 20
    ShieldCost 630
@@ -4416,7 +4416,7 @@ UNIT_RING_MIGHT {
 UNIT_WAND_FIREBALLS {
    Description DESCRIPTION_UNIT_WAND_FIREBALLS
    DefaultIcon ICON_UNIT_WAND_FIREBALLS
-   DefaultSprite SPRITE_WAND_FIREBALLS
+   DefaultSprite SPRITE_WAND_CHAOS
    Category UNIT_CATEGORY_GENERIC
    Attack 0
    Defense 0
@@ -7796,7 +7796,7 @@ UNIT_SCROLL_WARP_LIGHTNING {
 UNIT_WAND_STAR_FIRES {
    Description DESCRIPTION_UNIT_WAND_STAR_FIRES
    DefaultIcon ICON_UNIT_WAND_STAR_FIRES
-   DefaultSprite SPRITE_WAND_FIREBALLS
+   DefaultSprite SPRITE_WAND_LIFE
    Category UNIT_CATEGORY_GENERIC
    Attack 0
    Defense 0
@@ -7836,7 +7836,7 @@ UNIT_WAND_STAR_FIRES {
 UNIT_WAND_DISPEL_EVIL {
    Description DESCRIPTION_UNIT_WAND_DISPEL_EVIL
    DefaultIcon ICON_UNIT_WAND_DISPEL_EVIL
-   DefaultSprite SPRITE_WAND_FIREBALLS
+   DefaultSprite SPRITE_WAND_LIFE
    Category UNIT_CATEGORY_GENERIC
    Attack 0
    Defense 0
@@ -7876,7 +7876,7 @@ UNIT_WAND_DISPEL_EVIL {
 UNIT_WAND_RADIANCE {
    Description DESCRIPTION_UNIT_WAND_RADIANCE
    DefaultIcon ICON_UNIT_WAND_RADIANCE
-   DefaultSprite SPRITE_WAND_FIREBALLS
+   DefaultSprite SPRITE_WAND_LIFE
    Category UNIT_CATEGORY_GENERIC
    Attack 0
    Defense 0
@@ -7916,7 +7916,7 @@ UNIT_WAND_RADIANCE {
 UNIT_WAND_ICE_BOLTS {
    Description DESCRIPTION_UNIT_WAND_ICE_BOLTS
    DefaultIcon ICON_UNIT_WAND_ICE_BOLTS
-   DefaultSprite SPRITE_WAND_FIREBALLS
+   DefaultSprite SPRITE_WAND_NATURE
    Category UNIT_CATEGORY_GENERIC
    Attack 0
    Defense 0
@@ -7956,7 +7956,7 @@ UNIT_WAND_ICE_BOLTS {
 UNIT_WAND_WEBS {
    Description DESCRIPTION_UNIT_WAND_WEBS
    DefaultIcon ICON_UNIT_WAND_WEBS
-   DefaultSprite SPRITE_WAND_FIREBALLS
+   DefaultSprite SPRITE_WAND_NATURE
    Category UNIT_CATEGORY_GENERIC
    Attack 0
    Defense 0
@@ -7996,7 +7996,7 @@ UNIT_WAND_WEBS {
 UNIT_WAND_PETRIFICATION {
    Description DESCRIPTION_UNIT_WAND_PETRIFICATION
    DefaultIcon ICON_UNIT_WAND_PETRIFICATION
-   DefaultSprite SPRITE_WAND_FIREBALLS
+   DefaultSprite SPRITE_WAND_NATURE
    Category UNIT_CATEGORY_GENERIC
    Attack 0
    Defense 0
@@ -8036,7 +8036,7 @@ UNIT_WAND_PETRIFICATION {
 UNIT_WAND_PSIONIC_BLAST {
    Description DESCRIPTION_UNIT_WAND_PSIONIC_BLAST
    DefaultIcon ICON_UNIT_WAND_PSIONIC_BLAST
-   DefaultSprite SPRITE_WAND_FIREBALLS
+   DefaultSprite SPRITE_WAND_SORCERY
    Category UNIT_CATEGORY_GENERIC
    Attack 0
    Defense 0
@@ -8076,7 +8076,7 @@ UNIT_WAND_PSIONIC_BLAST {
 UNIT_WAND_LIGHTNING {
    Description DESCRIPTION_UNIT_WAND_LIGHTNING
    DefaultIcon ICON_UNIT_WAND_LIGHTNING
-   DefaultSprite SPRITE_WAND_FIREBALLS
+   DefaultSprite SPRITE_WAND_SORCERY
    Category UNIT_CATEGORY_GENERIC
    Attack 0
    Defense 0
@@ -8116,7 +8116,7 @@ UNIT_WAND_LIGHTNING {
 UNIT_WAND_MIND_STORM {
    Description DESCRIPTION_UNIT_WAND_MIND_STORM
    DefaultIcon ICON_UNIT_WAND_MIND_STORM
-   DefaultSprite SPRITE_WAND_FIREBALLS
+   DefaultSprite SPRITE_WAND_SORCERY
    Category UNIT_CATEGORY_GENERIC
    Attack 0
    Defense 0
@@ -8156,7 +8156,7 @@ UNIT_WAND_MIND_STORM {
 UNIT_WAND_WEAKNESS {
    Description DESCRIPTION_UNIT_WAND_WEAKNESS
    DefaultIcon ICON_UNIT_WAND_WEAKNESS
-   DefaultSprite SPRITE_WAND_FIREBALLS
+   DefaultSprite SPRITE_WAND_DEATH
    Category UNIT_CATEGORY_GENERIC
    Attack 0
    Defense 0
@@ -8196,7 +8196,7 @@ UNIT_WAND_WEAKNESS {
 UNIT_WAND_LIFE_DRAIN {
    Description DESCRIPTION_UNIT_WAND_LIFE_DRAIN
    DefaultIcon ICON_UNIT_WAND_LIFE_DRAIN
-   DefaultSprite SPRITE_WAND_FIREBALLS
+   DefaultSprite SPRITE_WAND_DEATH
    Category UNIT_CATEGORY_GENERIC
    Attack 0
    Defense 0
@@ -8236,7 +8236,7 @@ UNIT_WAND_LIFE_DRAIN {
 UNIT_WAND_BLACK_WIND {
    Description DESCRIPTION_UNIT_WAND_BLACK_WIND
    DefaultIcon ICON_UNIT_WAND_BLACK_WIND
-   DefaultSprite SPRITE_WAND_FIREBALLS
+   DefaultSprite SPRITE_WAND_DEATH
    Category UNIT_CATEGORY_GENERIC
    Attack 0
    Defense 0
@@ -8276,7 +8276,7 @@ UNIT_WAND_BLACK_WIND {
 UNIT_WAND_LIGHTNING_BOLT {
    Description DESCRIPTION_UNIT_WAND_LIGHTNING_BOLT
    DefaultIcon ICON_UNIT_WAND_LIGHTNING_BOLT
-   DefaultSprite SPRITE_WAND_FIREBALLS
+   DefaultSprite SPRITE_WAND_CHAOS
    Category UNIT_CATEGORY_GENERIC
    Attack 0
    Defense 0
@@ -8316,7 +8316,7 @@ UNIT_WAND_LIGHTNING_BOLT {
 UNIT_WAND_DOOM_BOLTS {
    Description DESCRIPTION_UNIT_WAND_DOOM_BOLTS
    DefaultIcon ICON_UNIT_WAND_DOOM_BOLTS
-   DefaultSprite SPRITE_WAND_FIREBALLS
+   DefaultSprite SPRITE_WAND_CHAOS
    Category UNIT_CATEGORY_GENERIC
    Attack 0
    Defense 0
@@ -10378,4 +10378,271 @@ UNIT_CERBERUS {
    Size: Large
    VisionClass: Standard
    CantBuild
+}
+
+UNIT_SHADE {
+   Description DESCRIPTION_UNIT_SHADE
+   DefaultIcon ICON_UNIT_SHADE
+   DefaultSprite SPRITE_SHADE
+   Category UNIT_CATEGORY_ATTACK
+   Attack 4
+   Defense 8
+   ZBRangeAttack 0
+   Firepower 1
+   Armor 1
+   MaxHP 18
+   ShieldCost 320
+   PowerPoints 160
+   ShieldHunger 0
+   GoldHunger 0
+   FoodHunger 0
+   MaxMovePoints 300
+   VisionRange 3
+   EnableAdvance ADVANCE_DEATH_MAGIC
+   CantBuild
+   CantCaptureCity
+   ActiveDefenseRange 0
+   LossMoveToDmgNone
+   MaxFuel 0
+   DeathEffectsHappy
+   SoundSelect1 SOUND_SELECT1_WARRIOR
+   SoundSelect2 SOUND_SELECT2_WARRIOR
+   SoundMove SOUND_MOVE_WARRIOR
+   SoundAcknowledge SOUND_ACKNOWLEDGE_WARRIOR
+   SoundCantMove SOUND_CANTMOVE_WARRIOR
+   SoundAttack SOUND_ATTACK_WARRIOR
+   SoundWork SOUND_WORK_WARRIOR
+   SoundVictory SOUND_VICTORY_WARRIOR
+   SoundDeath SOUND_DEATH_WARRIOR
+
+   CanAttack: Land
+   CanAttack: Mountain
+   CanSee: Standard
+   MovementType: Land
+   MovementType: Mountain
+   Size: Small
+   VisionClass: Standard
+}
+
+UNIT_DRYAD {
+   Description DESCRIPTION_UNIT_DRYAD
+   DefaultIcon ICON_UNIT_DRYAD
+   DefaultSprite SPRITE_DRYAD
+   Category UNIT_CATEGORY_ATTACK
+   Attack 10
+   Defense 14
+   ZBRangeAttack 0
+   Firepower 1
+   Armor 1
+   MaxHP 24
+   ShieldCost 360
+   PowerPoints 180
+   ShieldHunger 0
+   GoldHunger 0
+   FoodHunger 0
+   MaxMovePoints 300
+   VisionRange 2
+   EnableAdvance ADVANCE_NATURE_MAGIC
+   CantBuild
+   ActiveDefenseRange 0
+   LossMoveToDmgNone
+   MaxFuel 0
+   CanEntrench
+   DeathEffectsHappy
+   SoundSelect1 SOUND_SELECT1_WARRIOR
+   SoundSelect2 SOUND_SELECT2_WARRIOR
+   SoundMove SOUND_MOVE_WARRIOR
+   SoundAcknowledge SOUND_ACKNOWLEDGE_WARRIOR
+   SoundCantMove SOUND_CANTMOVE_WARRIOR
+   SoundAttack SOUND_ATTACK_WARRIOR
+   SoundWork SOUND_WORK_WARRIOR
+   SoundVictory SOUND_VICTORY_WARRIOR
+   SoundDeath SOUND_DEATH_WARRIOR
+
+   CanAttack: Land
+   CanAttack: Mountain
+   CanSee: Standard
+   MovementType: Land
+   MovementType: Mountain
+   Size: Small
+   VisionClass: Standard
+   MoveBonus 100
+}
+
+UNIT_DAIMON {
+   Description DESCRIPTION_UNIT_DAIMON
+   DefaultIcon ICON_UNIT_DAIMON
+   DefaultSprite SPRITE_DAIMON
+   Category UNIT_CATEGORY_ATTACK
+   Attack 8
+   Defense 10
+   ZBRangeAttack 0
+   Firepower 1
+   Armor 1
+   MaxHP 20
+   ShieldCost 340
+   PowerPoints 170
+   ShieldHunger 0
+   GoldHunger 0
+   FoodHunger 0
+   MaxMovePoints 200
+   VisionRange 3
+   EnableAdvance ADVANCE_CHAOS_MAGIC
+   CantBuild
+   CantCaptureCity
+   ActiveDefenseRange 0
+   LossMoveToDmgNone
+   MaxFuel 0
+   DeathEffectsHappy
+   SoundSelect1 SOUND_SELECT1_WARRIOR
+   SoundSelect2 SOUND_SELECT2_WARRIOR
+   SoundMove SOUND_MOVE_WARRIOR
+   SoundAcknowledge SOUND_ACKNOWLEDGE_WARRIOR
+   SoundCantMove SOUND_CANTMOVE_WARRIOR
+   SoundAttack SOUND_ATTACK_WARRIOR
+   SoundWork SOUND_WORK_WARRIOR
+   SoundVictory SOUND_VICTORY_WARRIOR
+   SoundDeath SOUND_DEATH_WARRIOR
+
+   CanAttack: Land
+   CanAttack: Mountain
+   CanSee: Standard
+   MovementType: Land
+   MovementType: Mountain
+   Size: Small
+   VisionClass: Standard
+}
+
+UNIT_NEMEAN_LION {
+   Description DESCRIPTION_UNIT_NEMEAN_LION
+   DefaultIcon ICON_UNIT_NEMEAN_LION
+   DefaultSprite SPRITE_NEMEAN_LION
+   Category UNIT_CATEGORY_ATTACK
+   Attack 48
+   Defense 54
+   ZBRangeAttack 0
+   Firepower 2
+   Armor 1
+   MaxHP 58
+   ShieldCost 1550
+   PowerPoints 775
+   ShieldHunger 0
+   GoldHunger 0
+   FoodHunger 0
+   MaxMovePoints 300
+   VisionRange 2
+   EnableAdvance ADVANCE_NATURE_WIZARD
+   CantBuild
+   ActiveDefenseRange 0
+   LossMoveToDmgNone
+   MaxFuel 0
+   CanEntrench
+   CanExpel
+   ExertsMartialLaw
+   DeathEffectsHappy
+   SoundSelect1 SOUND_SELECT1_WARRIOR
+   SoundSelect2 SOUND_SELECT2_WARRIOR
+   SoundMove SOUND_MOVE_WARRIOR
+   SoundAcknowledge SOUND_ACKNOWLEDGE_WARRIOR
+   SoundCantMove SOUND_CANTMOVE_WARRIOR
+   SoundAttack SOUND_ATTACK_WARRIOR
+   SoundWork SOUND_WORK_WARRIOR
+   SoundVictory SOUND_VICTORY_WARRIOR
+   SoundDeath SOUND_DEATH_WARRIOR
+
+   CanAttack: Land
+   CanAttack: Mountain
+   CanSee: Standard
+   MovementType: Land
+   MovementType: Mountain
+   Size: Large
+   VisionClass: Standard
+}
+
+UNIT_PHANES {
+   Description DESCRIPTION_UNIT_PHANES
+   DefaultIcon ICON_UNIT_PHANES
+   DefaultSprite SPRITE_PHANES
+   Category UNIT_CATEGORY_AERIAL
+   Attack 64
+   Defense 72
+   ZBRangeAttack 2
+   Firepower 2
+   Armor 1
+   MaxHP 78
+   ShieldCost 2400
+   PowerPoints 1200
+   ShieldHunger 0
+   GoldHunger 0
+   FoodHunger 0
+   MaxMovePoints 400
+   VisionRange 3
+   EnableAdvance ADVANCE_LIFE_MASTER
+   CantBuild
+   ActiveDefenseRange 0
+   LossMoveToDmgNone
+   MaxFuel 0
+   ExertsMartialLaw
+   DeathEffectsHappy
+   SoundSelect1 SOUND_SELECT1_FIGHTER
+   SoundSelect2 SOUND_SELECT2_FIGHTER
+   SoundMove SOUND_MOVE_FIGHTER
+   SoundAcknowledge SOUND_ACKNOWLEDGE_FIGHTER
+   SoundCantMove SOUND_CANTMOVE_FIGHTER
+   SoundAttack SOUND_ATTACK_FIGHTER
+   SoundWork SOUND_WORK_FIGHTER
+   SoundVictory SOUND_VICTORY_FIGHTER
+   SoundDeath SOUND_DEATH_FIGHTER
+
+   CanAttack: Land
+   CanAttack: Mountain
+   CanAttack: Air
+   CanSee: Standard
+   MovementType: Air
+   Size: Large
+   VisionClass: Standard
+}
+
+UNIT_NYX {
+   Description DESCRIPTION_UNIT_NYX
+   DefaultIcon ICON_UNIT_NYX
+   DefaultSprite SPRITE_NYX
+   Category UNIT_CATEGORY_AERIAL
+   Attack 60
+   Defense 76
+   ZBRangeAttack 2
+   Firepower 2
+   Armor 1
+   MaxHP 80
+   ShieldCost 2400
+   PowerPoints 1200
+   ShieldHunger 0
+   GoldHunger 0
+   FoodHunger 0
+   MaxMovePoints 300
+   VisionRange 3
+   EnableAdvance ADVANCE_DEATH_MASTER
+   CantBuild
+   ActiveDefenseRange 0
+   LossMoveToDmgNone
+   MaxFuel 0
+   ExertsMartialLaw
+   DeathEffectsHappy
+   SoundSelect1 SOUND_SELECT1_FIGHTER
+   SoundSelect2 SOUND_SELECT2_FIGHTER
+   SoundMove SOUND_MOVE_FIGHTER
+   SoundAcknowledge SOUND_ACKNOWLEDGE_FIGHTER
+   SoundCantMove SOUND_CANTMOVE_FIGHTER
+   SoundAttack SOUND_ATTACK_FIGHTER
+   SoundWork SOUND_WORK_FIGHTER
+   SoundVictory SOUND_VICTORY_FIGHTER
+   SoundDeath SOUND_DEATH_WARRIOR
+
+   CanAttack: Land
+   CanAttack: Mountain
+   CanAttack: Air
+   CanSee: Standard
+   MovementType: Air
+   Size: Large
+   VisionClass: Standard
 }

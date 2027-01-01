@@ -16,14 +16,10 @@ alertbox 'MomSpellHub_sorcery' {
     // Common (Age 1: 2 spells; Age 2: 4 spells; Age 3+: all 5 incl. Floating Island)
     Button(ID_MOM_SPELLHUB_BTN_COMMON) {
         Kill();
-        if (MomSphereRung[player[0]] >= 1) {
-            if (GetPlayerAge(player[0]) >= 3) {
-                Message(player[0], 'MomSpell_sorcery_COMMON_1');
-            } elseif (GetPlayerAge(player[0]) >= 2) {
-                Message(player[0], 'MomSpell_sorcery_COMMON_A2_1');
-            } else {
-                Message(player[0], 'MomSpell_sorcery_COMMON_A1');
-            }
+        if (HasAdvance(player[0], AdvanceDB(ADVANCE_SORCEROUS_LORE))) {
+            Message(player[0], 'MomSpell_sorcery_COMMON_1');
+        } elseif (HasAdvance(player[0], AdvanceDB(ADVANCE_SORCERY))) {
+            Message(player[0], 'MomSpell_sorcery_COMMON_A2_1');
         } else {
             Message(player[0], 'MomSpellLocked');
         }
@@ -31,12 +27,12 @@ alertbox 'MomSpellHub_sorcery' {
     // Uncommon (Age 3: 3 spells; Age 4+: all 7) -- requires rung >= 2 and Age >= 3
     Button(ID_MOM_SPELLHUB_BTN_UNCOMMON) {
         Kill();
-        if (MomSphereRung[player[0]] < 1) {
+        if (!HasAdvance(player[0], AdvanceDB(ADVANCE_SORCERY))) {
             Message(player[0], 'MomSpellLocked');
-        } elseif (GetPlayerAge(player[0]) < 3) {
+        } elseif (!HasAdvance(player[0], AdvanceDB(ADVANCE_SORCEROUS_LORE))) {
             Message(player[0], 'MomSpellAgeLocked');
         } elseif (MomSpellHandRarity[player[0]] >= 1) {
-            if (GetPlayerAge(player[0]) >= 4) {
+            if (HasAdvance(player[0], AdvanceDB(ADVANCE_SORCERY_ADEPT))) {
                 Message(player[0], 'MomSpell_sorcery_UNCOMMON_1');
             } else {
                 Message(player[0], 'MomSpell_sorcery_UNCOMMON_A3');
@@ -48,9 +44,9 @@ alertbox 'MomSpellHub_sorcery' {
     // Rare (Age 5+: all 6) -- requires rung >= 3 and Age >= 5
     Button(ID_MOM_SPELLHUB_BTN_RARE) {
         Kill();
-        if (MomSphereRung[player[0]] < 1) {
+        if (!HasAdvance(player[0], AdvanceDB(ADVANCE_SORCERY))) {
             Message(player[0], 'MomSpellLocked');
-        } elseif (GetPlayerAge(player[0]) < 5) {
+        } elseif (!HasAdvance(player[0], AdvanceDB(ADVANCE_SORCERY_MAGE))) {
             Message(player[0], 'MomSpellAgeLocked');
         } elseif (MomSpellHandRarity[player[0]] >= 2) {
             Message(player[0], 'MomSpell_sorcery_RARE_1');
@@ -61,12 +57,12 @@ alertbox 'MomSpellHub_sorcery' {
     // Very Rare (Age 6: 3 spells; Age 7+: all 8) -- requires rung >= 5 and Age >= 6
     Button(ID_MOM_SPELLHUB_BTN_VERY_RARE) {
         Kill();
-        if (MomSphereRung[player[0]] < 1) {
+        if (!HasAdvance(player[0], AdvanceDB(ADVANCE_SORCERY))) {
             Message(player[0], 'MomSpellLocked');
-        } elseif (GetPlayerAge(player[0]) < 6) {
+        } elseif (!HasAdvance(player[0], AdvanceDB(ADVANCE_SORCERY_WIZARD))) {
             Message(player[0], 'MomSpellAgeLocked');
         } elseif (MomSpellHandRarity[player[0]] >= 3) {
-            if (GetPlayerAge(player[0]) >= 7) {
+            if (HasAdvance(player[0], AdvanceDB(ADVANCE_SORCERY_MASTER))) {
                 Message(player[0], 'MomSpell_sorcery_VERY_RARE_1');
             } else {
                 Message(player[0], 'MomSpell_sorcery_VERY_RARE_A6');
@@ -540,9 +536,9 @@ alertbox 'MomSpellConfirm_63' {
         LibraryConcept(ConceptDB(CONCEPT_SPELL_FLOATING_ISLAND));
     }
     Button(ID_MOM_SPELL_BTN_1) {
-        if (GetPlayerAge(player[0]) < 3) {
+        if (!HasAdvance(player[0], AdvanceDB(ADVANCE_SORCEROUS_LORE))) {
             Message(player[0], 'MomSummonFloatingIslandLocked');
-        } elseif (MomMagicCur[player[0]] >= 10) {
+        } elseif (MomMagicCur[player[0]] >= 45) {
             MomCastSpell(player[0], 63);
             if (MomCastSummonType != 0) {
                 MomCastSummonRung = MomSummonRungOf(MomCastSummonType);

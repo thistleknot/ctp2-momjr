@@ -63,7 +63,7 @@ HandleEvent(BeginTurn) 'MomAbyssDungeonInit' post {
         return CONTINUE;
     }
 
-    // Roaming Hades Shade stacks (placeholder UNIT_PHANTOM_WARRIORS until UNIT_SHADE T20 sprite)
+    // Roaming Hades Shade stacks (migrated to UNIT_SHADE in v11.2.0)
     // Spawn near active Abyss/Hades dungeon sites every 12 rounds up to 6 active Shades.
     if (curRound >= MomShadeLastSpawnRound + 12) {
         int_t shadeCount;
@@ -76,7 +76,7 @@ HandleEvent(BeginTurn) 'MomAbyssDungeonInit' post {
         n = player[0].units;
         for (i = 0; i < n; i = i + 1) {
             GetUnitByIndex(0, i, u);
-            if (u.valid && u.type == UnitDB(UNIT_PHANTOM_WARRIORS)) {
+            if (u.valid && u.type == UnitDB(UNIT_SHADE)) {
                 shadeCount = shadeCount + 1;
             }
         }
@@ -84,7 +84,7 @@ HandleEvent(BeginTurn) 'MomAbyssDungeonInit' post {
         if (shadeCount < 6) {
             sxIdx = Random(4);
             MakeLocation(sLoc, MomDungeonX[sxIdx], MomDungeonY[sxIdx]);
-            CreateUnitFull(0, UnitDB(UNIT_PHANTOM_WARRIORS), sLoc, 100);
+            CreateUnitFull(0, UnitDB(UNIT_SHADE), sLoc, 100);
         }
     }
 
@@ -184,7 +184,7 @@ HandleEvent(MoveUnits) 'MomAbyssDungeonEntry' post {
             GetUnitFromCell(loc, di, du);
             if (du.valid) {
                 if (du.owner == p && MomIsSpellcaster(du) == 1) { divHasCaster = 1; }
-                if (du.owner == 0 && du.type == UnitDB(UNIT_PHANTOM_WARRIORS)) { divHasShade = 1; }
+                if (du.owner == 0 && du.type == UnitDB(UNIT_SHADE)) { divHasShade = 1; }
             }
         }
         if (divHasCaster == 1 && divHasShade == 1) {

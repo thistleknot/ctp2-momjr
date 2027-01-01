@@ -2612,6 +2612,7 @@ HandleEvent(BeginTurn) 'MomV11PolisTick' post {
         MomWeatherTempestDisp = tempestKind;
         for (p = 1; p <= 7; p = p + 1) {
             if (IsPlayerAlive(p)) {
+                if (HasAdvance(p, AdvanceDB(ADVANCE_SEAFARING))) {
                 thalassaOk = 0;
                 for (gi = 0; gi < MomCityGodCount && gi < 256 && thalassaOk == 0; gi = gi + 1) {
                     if (MomCityGodOwner[gi] == p && MomCityGodId[gi] == 6 && MomCityGodTier[gi] >= 2) {
@@ -2752,6 +2753,7 @@ HandleEvent(BeginTurn) 'MomV11PolisTick' post {
                     }
                 }
             }
+            }
         }
     }
 
@@ -2773,6 +2775,7 @@ HandleEvent(BeginTurn) 'MomV11PolisTick' post {
             for (tsTry = 0; tsTry < 7 && tsFound == 0; tsTry = tsTry + 1) {
                 p = ((tsTarget - 1 + tsTry) % 7) + 1;
                 if (IsPlayerAlive(p)) {
+                    if (HasAdvance(p, AdvanceDB(ADVANCE_SEAFARING))) {
                     tsRes = MomPolisApplyTsunami(p);
                     if (tsRes == 1) {
                         tsFound = 1;
@@ -2798,6 +2801,7 @@ HandleEvent(BeginTurn) 'MomV11PolisTick' post {
                             Message(p, 'MomMsgSeaWallHeld');
                         }
                     }
+                }
                 }
             }
             if (heldAny == 1 && tsFound == 0) {
@@ -2828,6 +2832,7 @@ HandleEvent(BeginTurn) 'MomV11PolisTick' post {
             for (tsTry = 0; tsTry < 7 && tsFound == 0; tsTry = tsTry + 1) {
                 p = ((tsTarget - 1 + tsTry) % 7) + 1;
                 if (IsPlayerAlive(p)) {
+                    if (HasAdvance(p, AdvanceDB(ADVANCE_SEAFARING))) {
                     tsRes = MomPolisApplyTsunami(p);
                     if (tsRes == 1) {
                         tsFound = 1;
@@ -2854,6 +2859,7 @@ HandleEvent(BeginTurn) 'MomV11PolisTick' post {
                         }
                     }
                 }
+                }
             }
             if (heldAny == 1 && tsFound == 0) {
                 MomTsunamiLastRound = curRound;
@@ -2862,10 +2868,10 @@ HandleEvent(BeginTurn) 'MomV11PolisTick' post {
     }
 
     // 3. Single-regime climate cycle (MomClimateRegime locked once per game):
-    //    Regime 1 (Age 2+): Warming / Rising Seas (ev=20). Fires Tsunami
+    //    Regime 1 (Age 3+): Warming / Rising Seas (ev=20). Fires Tsunami
     //      warning (ev=21) FIRST so players have >= 4 rounds to raise
     //      Sea Wall (ADVANCE_SEAFARING) -> Opus Caementicium (ADVANCE_SEA_LORE).
-    //    Regime 2 (Age 2+): Cooling / Mini Ice Age (ev=19).
+    //    Regime 2 (Age 3+): Cooling / Mini Ice Age (ev=19).
     //    Tsunami (ev=21): standalone coastal warning anytime curRound >= 10.
     curWorldAge = 1;
     anyWarnReady = 0;
@@ -2885,7 +2891,7 @@ HandleEvent(BeginTurn) 'MomV11PolisTick' post {
         && MomWeatherIceTurns == 0 && MomWeatherDroughtTurns == 0
         && MomTsunamiLastRound != curRound) {
         wRoll = Random(100);
-        if (MomClimateRegime == 2 && curWorldAge >= 2 && wRoll < 18) {
+        if (MomClimateRegime == 2 && curWorldAge >= 3 && wRoll < 18) {
             MomWeatherLastRound = curRound;
             MomWeatherIceTurns = 4;
             MomClimateAnomaly = MomClimateAnomaly - 15;
@@ -2907,7 +2913,7 @@ HandleEvent(BeginTurn) 'MomV11PolisTick' post {
                     }
                 }
             }
-        } elseif (MomClimateRegime == 1 && curWorldAge >= 2 && wRoll < 18) {
+        } elseif (MomClimateRegime == 1 && curWorldAge >= 3 && wRoll < 18) {
             if (anyWarnReady == 0) {
                 // Fire Tsunami warning FIRST before any catastrophic sea rise
                 tsTarget = 1 + Random(7);
@@ -2916,6 +2922,7 @@ HandleEvent(BeginTurn) 'MomV11PolisTick' post {
                 for (tsTry = 0; tsTry < 7 && tsFound == 0; tsTry = tsTry + 1) {
                     p = ((tsTarget - 1 + tsTry) % 7) + 1;
                     if (IsPlayerAlive(p)) {
+                        if (HasAdvance(p, AdvanceDB(ADVANCE_SEAFARING))) {
                         tsRes = MomPolisApplyTsunami(p);
                         if (tsRes == 1) {
                             tsFound = 1;
@@ -2936,6 +2943,7 @@ HandleEvent(BeginTurn) 'MomV11PolisTick' post {
                                 Message(p, 'MomMsgSeaWallHeld');
                             }
                         }
+                    }
                     }
                 }
                 if (heldAny == 1 && tsFound == 0) {
@@ -2972,13 +2980,14 @@ HandleEvent(BeginTurn) 'MomV11PolisTick' post {
                     MomSeaWallHeldNotify[p] = 0;
                 }
             }
-        } elseif (wRoll >= 18 && wRoll < 24) {
+        } elseif (curWorldAge >= 3 && wRoll >= 18 && wRoll < 24) {
             tsTarget = 1 + Random(7);
             tsFound = 0;
             heldAny = 0;
             for (tsTry = 0; tsTry < 7 && tsFound == 0; tsTry = tsTry + 1) {
                 p = ((tsTarget - 1 + tsTry) % 7) + 1;
                 if (IsPlayerAlive(p)) {
+                    if (HasAdvance(p, AdvanceDB(ADVANCE_SEAFARING))) {
                     tsRes = MomPolisApplyTsunami(p);
                     if (tsRes == 1) {
                         tsFound = 1;
@@ -3005,6 +3014,7 @@ HandleEvent(BeginTurn) 'MomV11PolisTick' post {
                             Message(p, 'MomMsgSeaWallHeld');
                         }
                     }
+                }
                 }
             }
             if (heldAny == 1 && tsFound == 0) {

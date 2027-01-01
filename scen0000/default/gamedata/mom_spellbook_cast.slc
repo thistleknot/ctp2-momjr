@@ -82,7 +82,7 @@ int_f MomCastSpell(int_t p, int_t spellId)
     int_t charmDelta;
     int_t ai;
     int_t auraCount;
-    int_t reqAge;
+    int_t reqAdv;
     unit_t auraUnit;
     army_t tmpArmy;
 
@@ -90,45 +90,45 @@ int_f MomCastSpell(int_t p, int_t spellId)
     MomCastSummonCost = 0;
     MomCastSummonRung = 0;
 
-    // 7-Age Growing Grimoire cast-time gate (matches mom_spellbook_<sphere>.slc).
-    reqAge = 1;
+    // 6-tier Sphere Advance cast-time gate (Advances own Age gating; matches hubs).
+    reqAdv = -1;
     // LIFE (0..30; 29-30 confirm-only)
-    if (spellId >= 3 && spellId <= 6) { reqAge = 2; }
-    elseif (spellId >= 7 && spellId <= 9) { reqAge = 3; }
-    elseif (spellId >= 10 && spellId <= 13) { reqAge = 4; }
-    elseif (spellId >= 14 && spellId <= 21) { reqAge = 5; }
-    elseif (spellId >= 22 && spellId <= 24) { reqAge = 6; }
-    elseif (spellId >= 25 && spellId <= 30) { reqAge = 7; }
+    if (spellId >= 0 && spellId <= 6) { reqAdv = AdvanceDB(ADVANCE_LIFE_MAGIC); }
+    elseif (spellId >= 7 && spellId <= 9) { reqAdv = AdvanceDB(ADVANCE_LIFE_LORE); }
+    elseif (spellId >= 10 && spellId <= 13) { reqAdv = AdvanceDB(ADVANCE_LIFE_ADEPT); }
+    elseif (spellId >= 14 && spellId <= 21) { reqAdv = AdvanceDB(ADVANCE_LIFE_MAGE); }
+    elseif (spellId >= 22 && spellId <= 24) { reqAdv = AdvanceDB(ADVANCE_LIFE_WIZARD); }
+    elseif (spellId >= 25 && spellId <= 30) { reqAdv = AdvanceDB(ADVANCE_LIFE_MASTER); }
     // NATURE (31..62)
-    elseif (spellId >= 34 && spellId <= 38) { reqAge = 2; }
-    elseif (spellId >= 39 && spellId <= 41) { reqAge = 3; }
-    elseif (spellId >= 42 && spellId <= 46) { reqAge = 4; }
-    elseif (spellId >= 47 && spellId <= 54) { reqAge = 5; }
-    elseif (spellId >= 55 && spellId <= 57) { reqAge = 6; }
-    elseif (spellId >= 58 && spellId <= 62) { reqAge = 7; }
-    // SORCERY (63..88; Floating Island id=63 unlocks at Age 3)
-    elseif (spellId == 63) { reqAge = 3; }
-    elseif (spellId >= 66 && spellId <= 67) { reqAge = 2; }
-    elseif (spellId >= 68 && spellId <= 70) { reqAge = 3; }
-    elseif (spellId >= 71 && spellId <= 74) { reqAge = 4; }
-    elseif (spellId >= 75 && spellId <= 80) { reqAge = 5; }
-    elseif (spellId >= 81 && spellId <= 83) { reqAge = 6; }
-    elseif (spellId >= 84 && spellId <= 88) { reqAge = 7; }
+    elseif (spellId >= 31 && spellId <= 38) { reqAdv = AdvanceDB(ADVANCE_NATURE_MAGIC); }
+    elseif (spellId >= 39 && spellId <= 41) { reqAdv = AdvanceDB(ADVANCE_NATURE_LORE); }
+    elseif (spellId >= 42 && spellId <= 46) { reqAdv = AdvanceDB(ADVANCE_NATURE_ADEPT); }
+    elseif (spellId >= 47 && spellId <= 54) { reqAdv = AdvanceDB(ADVANCE_NATURE_MAGE); }
+    elseif (spellId >= 55 && spellId <= 57) { reqAdv = AdvanceDB(ADVANCE_NATURE_WIZARD); }
+    elseif (spellId >= 58 && spellId <= 62) { reqAdv = AdvanceDB(ADVANCE_NATURE_MASTER); }
+    // SORCERY (63..88; Floating Island id=63 unlocks at Sorcerous Lore)
+    elseif (spellId == 63) { reqAdv = AdvanceDB(ADVANCE_SORCEROUS_LORE); }
+    elseif (spellId >= 64 && spellId <= 67) { reqAdv = AdvanceDB(ADVANCE_SORCERY); }
+    elseif (spellId >= 68 && spellId <= 70) { reqAdv = AdvanceDB(ADVANCE_SORCEROUS_LORE); }
+    elseif (spellId >= 71 && spellId <= 74) { reqAdv = AdvanceDB(ADVANCE_SORCERY_ADEPT); }
+    elseif (spellId >= 75 && spellId <= 80) { reqAdv = AdvanceDB(ADVANCE_SORCERY_MAGE); }
+    elseif (spellId >= 81 && spellId <= 83) { reqAdv = AdvanceDB(ADVANCE_SORCERY_WIZARD); }
+    elseif (spellId >= 84 && spellId <= 88) { reqAdv = AdvanceDB(ADVANCE_SORCERY_MASTER); }
     // DEATH (89..111)
-    elseif (spellId == 92) { reqAge = 2; }
-    elseif (spellId >= 93 && spellId <= 95) { reqAge = 3; }
-    elseif (spellId >= 96 && spellId <= 99) { reqAge = 4; }
-    elseif (spellId >= 100 && spellId <= 105) { reqAge = 5; }
-    elseif (spellId >= 106 && spellId <= 108) { reqAge = 6; }
-    elseif (spellId >= 109 && spellId <= 111) { reqAge = 7; }
+    elseif (spellId >= 89 && spellId <= 92) { reqAdv = AdvanceDB(ADVANCE_DEATH_MAGIC); }
+    elseif (spellId >= 93 && spellId <= 95) { reqAdv = AdvanceDB(ADVANCE_DEATH_LORE); }
+    elseif (spellId >= 96 && spellId <= 99) { reqAdv = AdvanceDB(ADVANCE_DEATH_ADEPT); }
+    elseif (spellId >= 100 && spellId <= 105) { reqAdv = AdvanceDB(ADVANCE_DEATH_MAGE); }
+    elseif (spellId >= 106 && spellId <= 108) { reqAdv = AdvanceDB(ADVANCE_DEATH_WIZARD); }
+    elseif (spellId >= 109 && spellId <= 111) { reqAdv = AdvanceDB(ADVANCE_DEATH_MASTER); }
     // CHAOS (112..137; 124-126 confirm-only)
-    elseif (spellId >= 115 && spellId <= 116) { reqAge = 2; }
-    elseif (spellId >= 117 && spellId <= 119) { reqAge = 3; }
-    elseif (spellId >= 120 && spellId <= 126) { reqAge = 4; }
-    elseif (spellId >= 127 && spellId <= 129) { reqAge = 5; }
-    elseif (spellId >= 130 && spellId <= 132) { reqAge = 6; }
-    elseif (spellId >= 133 && spellId <= 137) { reqAge = 7; }
-    if (GetPlayerAge(p) < reqAge) {
+    elseif (spellId >= 112 && spellId <= 116) { reqAdv = AdvanceDB(ADVANCE_CHAOS_MAGIC); }
+    elseif (spellId >= 117 && spellId <= 119) { reqAdv = AdvanceDB(ADVANCE_CHAOS_LORE); }
+    elseif (spellId >= 120 && spellId <= 126) { reqAdv = AdvanceDB(ADVANCE_CHAOS_ADEPT); }
+    elseif (spellId >= 127 && spellId <= 129) { reqAdv = AdvanceDB(ADVANCE_CHAOS_MAGE); }
+    elseif (spellId >= 130 && spellId <= 132) { reqAdv = AdvanceDB(ADVANCE_CHAOS_WIZARD); }
+    elseif (spellId >= 133 && spellId <= 137) { reqAdv = AdvanceDB(ADVANCE_CHAOS_MASTER); }
+    if (reqAdv >= 0 && !HasAdvance(p, reqAdv)) {
         if (spellId == 63) {
             Message(p, 'MomSummonFloatingIslandLocked');
         } else {
@@ -461,7 +461,7 @@ int_f MomCastSpell(int_t p, int_t spellId)
         GetCityByIndex(p, 0, tmpCity);
         if (CityIsValid(tmpCity)) {
         MomMagicCur[p] = MomMagicCur[p] - 25;
-        CreateUnit(p, UnitDB(UNIT_ARCHANGEL), tmpCity.location, 0);
+        CreateUnit(p, UnitDB(UNIT_GUARDIAN_SPIRIT), tmpCity.location, 0);
         Message(p, 'MomSpellCast');
         } else {
             Message(p, 'MomSpellUnavailable');
@@ -1462,12 +1462,12 @@ int_f MomCastSpell(int_t p, int_t spellId)
             Message(MomCastPlayer, 'MomEnchDone');
         }
     } elseif (spellId == 63) {
-        // Floating Island (summon) - cost 10, Age >= 3
-        if (MomMagicCur[p] >= 10 && player[0].cities > 0 && GetPlayerAge(p) >= 3) {
+        // Floating Island (summon) - cost 45, Sorcerous Lore
+        if (MomMagicCur[p] >= 45 && player[0].cities > 0 && HasAdvance(p, AdvanceDB(ADVANCE_SORCEROUS_LORE))) {
             GetCityByIndex(p, 0, tmpCity);
             if (CityIsValid(tmpCity)) {
                 MomCastSummonType = UnitDB(UNIT_FLOATING_ISLAND);
-                MomCastSummonCost = 10;
+                MomCastSummonCost = 45;
             } else {
                 Message(p, 'MomSpellUnavailable');
             }
@@ -2089,7 +2089,7 @@ int_f MomCastSpell(int_t p, int_t spellId)
         if (MomMagicCur[p] >= 130 && player[0].cities > 0) {
             GetCityByIndex(p, 0, tmpCity);
             if (CityIsValid(tmpCity)) {
-                MomCastSummonType = UnitDB(UNIT_AIR_ELEMENTAL);
+                MomCastSummonType = UnitDB(UNIT_DJINN);
                 MomCastSummonCost = 130;
             } else {
                 Message(p, 'MomSpellUnavailable');
@@ -3191,13 +3191,13 @@ int_f MomCastSpell(int_t p, int_t spellId)
             Message(p, 'MomSpellUnavailable');
         }
     } elseif (spellId == 121) {
-        // Fireball (instant_damage) - cost 10
+        // Fireball (instant_damage) - cost 20
         if (tgtFound == 1) {
             cellCount = GetUnitsAtLocation(tgtLoc);
             if (cellCount > 0) {
                 GetUnitFromCell(tgtLoc, 0, killUnit);
                 if (killUnit.valid && killUnit.owner != p) {
-                    MomMagicCur[p] = MomMagicCur[p] - 10;
+                    MomMagicCur[p] = MomMagicCur[p] - 20;
                     if (GetUnitHP(killUnit) <= 20) {
                         KillUnit(killUnit);
                     } else {
@@ -3293,13 +3293,13 @@ int_f MomCastSpell(int_t p, int_t spellId)
             Message(MomCastPlayer, 'MomImmolationDone');
         }
     } elseif (spellId == 125) {
-        // Lightning Bolt (instant_damage) - cost 10
+        // Lightning Bolt (instant_damage) - cost 30
         if (tgtFound == 1) {
             cellCount = GetUnitsAtLocation(tgtLoc);
             if (cellCount > 0) {
                 GetUnitFromCell(tgtLoc, 0, killUnit);
                 if (killUnit.valid && killUnit.owner != p) {
-                    MomMagicCur[p] = MomMagicCur[p] - 10;
+                    MomMagicCur[p] = MomMagicCur[p] - 30;
                     if (GetUnitHP(killUnit) <= 30) {
                         KillUnit(killUnit);
                     } else {

@@ -16,12 +16,8 @@ alertbox 'MomSpellHub_nature' {
     // Common (Age 1: 3 starter spells; Age 2+: all 8) -- requires rung >= 1
     Button(ID_MOM_SPELLHUB_BTN_COMMON) {
         Kill();
-        if (MomSphereRung[player[0]] >= 1) {
-            if (GetPlayerAge(player[0]) >= 2) {
-                Message(player[0], 'MomSpell_nature_COMMON_1');
-            } else {
-                Message(player[0], 'MomSpell_nature_COMMON_A1');
-            }
+        if (HasAdvance(player[0], AdvanceDB(ADVANCE_NATURE_MAGIC))) {
+            Message(player[0], 'MomSpell_nature_COMMON_1');
         } else {
             Message(player[0], 'MomSpellLocked');
         }
@@ -29,12 +25,12 @@ alertbox 'MomSpellHub_nature' {
     // Uncommon (Age 3: 3 spells; Age 4+: all 8) -- requires rung >= 2 and Age >= 3
     Button(ID_MOM_SPELLHUB_BTN_UNCOMMON) {
         Kill();
-        if (MomSphereRung[player[0]] < 1) {
+        if (!HasAdvance(player[0], AdvanceDB(ADVANCE_NATURE_MAGIC))) {
             Message(player[0], 'MomSpellLocked');
-        } elseif (GetPlayerAge(player[0]) < 3) {
+        } elseif (!HasAdvance(player[0], AdvanceDB(ADVANCE_NATURE_LORE))) {
             Message(player[0], 'MomSpellAgeLocked');
         } elseif (MomSpellHandRarity[player[0]] >= 1) {
-            if (GetPlayerAge(player[0]) >= 4) {
+            if (HasAdvance(player[0], AdvanceDB(ADVANCE_NATURE_ADEPT))) {
                 Message(player[0], 'MomSpell_nature_UNCOMMON_1');
             } else {
                 Message(player[0], 'MomSpell_nature_UNCOMMON_A3');
@@ -46,9 +42,9 @@ alertbox 'MomSpellHub_nature' {
     // Rare (Age 5+: all 8) -- requires rung >= 3 and Age >= 5
     Button(ID_MOM_SPELLHUB_BTN_RARE) {
         Kill();
-        if (MomSphereRung[player[0]] < 1) {
+        if (!HasAdvance(player[0], AdvanceDB(ADVANCE_NATURE_MAGIC))) {
             Message(player[0], 'MomSpellLocked');
-        } elseif (GetPlayerAge(player[0]) < 5) {
+        } elseif (!HasAdvance(player[0], AdvanceDB(ADVANCE_NATURE_MAGE))) {
             Message(player[0], 'MomSpellAgeLocked');
         } elseif (MomSpellHandRarity[player[0]] >= 2) {
             Message(player[0], 'MomSpell_nature_RARE_1');
@@ -59,12 +55,12 @@ alertbox 'MomSpellHub_nature' {
     // Very Rare (Age 6: 3 spells; Age 7+: all 8) -- requires rung >= 5 and Age >= 6
     Button(ID_MOM_SPELLHUB_BTN_VERY_RARE) {
         Kill();
-        if (MomSphereRung[player[0]] < 1) {
+        if (!HasAdvance(player[0], AdvanceDB(ADVANCE_NATURE_MAGIC))) {
             Message(player[0], 'MomSpellLocked');
-        } elseif (GetPlayerAge(player[0]) < 6) {
+        } elseif (!HasAdvance(player[0], AdvanceDB(ADVANCE_NATURE_WIZARD))) {
             Message(player[0], 'MomSpellAgeLocked');
         } elseif (MomSpellHandRarity[player[0]] >= 3) {
-            if (GetPlayerAge(player[0]) >= 7) {
+            if (HasAdvance(player[0], AdvanceDB(ADVANCE_NATURE_MASTER))) {
                 Message(player[0], 'MomSpell_nature_VERY_RARE_1');
             } else {
                 Message(player[0], 'MomSpell_nature_VERY_RARE_A6');

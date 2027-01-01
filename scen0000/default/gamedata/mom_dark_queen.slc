@@ -229,14 +229,23 @@ alertbox 'MomDarkQueenMenu' {
     // seals the Abyss/Arcanus rift permanently and grants a realm-wide boon.
     Button(ID_MOM_DQ_BTN_CLOSE_PORTAL) {
         int_t cpP;
+        int_t cpHasMage;
 
         cpP = g.player;
+        cpHasMage = 0;
+        if (cpP >= 1 && cpP <= 7) {
+            if (HasAdvance(cpP, AdvanceDB(ADVANCE_LIFE_MAGE))) { cpHasMage = 1; }
+            elseif (HasAdvance(cpP, AdvanceDB(ADVANCE_NATURE_MAGE))) { cpHasMage = 1; }
+            elseif (HasAdvance(cpP, AdvanceDB(ADVANCE_SORCERY_MAGE))) { cpHasMage = 1; }
+            elseif (HasAdvance(cpP, AdvanceDB(ADVANCE_DEATH_MAGE))) { cpHasMage = 1; }
+            elseif (HasAdvance(cpP, AdvanceDB(ADVANCE_CHAOS_MAGE))) { cpHasMage = 1; }
+        }
         if (cpP < 1 || cpP > 7) {
             Kill();
         } elseif (MomPortalClosed == 1) {
             Message(cpP, 'MomDQCloseAlready');
             Kill();
-        } elseif (GetPlayerAge(cpP) < 5) {
+        } elseif (cpHasMage == 0) {
             Message(cpP, 'MomDQCloseAge');
             Kill();
         } elseif (MomMagicCur[cpP] < 350) {
@@ -562,6 +571,7 @@ HandleEvent(BeginTurn) 'MomDarkQueenAITick' post {
     int_t compat;
     int_t partner;
     int_t realm;
+    int_t aiHasMage;
     unit_t u;
     unit_t sacHero;
     city_t retCity;
@@ -642,8 +652,14 @@ HandleEvent(BeginTurn) 'MomDarkQueenAITick' post {
         return CONTINUE;
     }
 
-    // AI Priority 2: Close Portal if Age >= 6 and mana >= 400.
-    if (MomPortalClosed == 0 && GetPlayerAge(p) >= 6 && MomMagicCur[p] >= 400) {
+    // AI Priority 2: Close Portal on parity with Menu (any sphere *_MAGE and >= 350 mana).
+    aiHasMage = 0;
+    if (HasAdvance(p, AdvanceDB(ADVANCE_LIFE_MAGE))) { aiHasMage = 1; }
+    elseif (HasAdvance(p, AdvanceDB(ADVANCE_NATURE_MAGE))) { aiHasMage = 1; }
+    elseif (HasAdvance(p, AdvanceDB(ADVANCE_SORCERY_MAGE))) { aiHasMage = 1; }
+    elseif (HasAdvance(p, AdvanceDB(ADVANCE_DEATH_MAGE))) { aiHasMage = 1; }
+    elseif (HasAdvance(p, AdvanceDB(ADVANCE_CHAOS_MAGE))) { aiHasMage = 1; }
+    if (MomPortalClosed == 0 && aiHasMage == 1 && MomMagicCur[p] >= 350) {
         MomMagicCur[p] = MomMagicCur[p] - 350;
         MomPortalClosed = 1;
         MomAbyssSealed = 1;
