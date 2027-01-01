@@ -531,6 +531,10 @@ alertbox 'MomSpellConfirm_63' {
         Kill();
         Message(player[0], 'MomSpellHub_sorcery');
     }
+    Button(ID_MOM_MSG_BTN_BACK) {
+        Kill();
+        Message(player[0], 'MomSpell_sorcery_COMMON_1');
+    }
     Button(ID_MOM_SPELL_INFO) {
         Kill();
         LibraryConcept(ConceptDB(CONCEPT_SPELL_FLOATING_ISLAND));
@@ -572,6 +576,14 @@ alertbox 'MomSpellConfirm_64' {
         Kill();
         Message(player[0], 'MomSpellHub_sorcery');
     }
+    Button(ID_MOM_MSG_BTN_BACK) {
+        Kill();
+        if (HasAdvance(player[0], AdvanceDB(ADVANCE_SORCEROUS_LORE))) {
+            Message(player[0], 'MomSpell_sorcery_COMMON_1');
+        } else {
+            Message(player[0], 'MomSpell_sorcery_COMMON_A2_1');
+        }
+    }
     Button(ID_MOM_SPELL_INFO) {
         Kill();
         LibraryConcept(ConceptDB(CONCEPT_SPELL_GUARDIAN_WIND));
@@ -593,6 +605,14 @@ alertbox 'MomSpellConfirm_65' {
     Button(ID_MOM_SPELL_CLOSE) {
         Kill();
         Message(player[0], 'MomSpellHub_sorcery');
+    }
+    Button(ID_MOM_MSG_BTN_BACK) {
+        Kill();
+        if (HasAdvance(player[0], AdvanceDB(ADVANCE_SORCEROUS_LORE))) {
+            Message(player[0], 'MomSpell_sorcery_COMMON_1');
+        } else {
+            Message(player[0], 'MomSpell_sorcery_COMMON_A2_1');
+        }
     }
     Button(ID_MOM_SPELL_INFO) {
         Kill();
@@ -633,6 +653,14 @@ alertbox 'MomSpellConfirm_66' {
         Kill();
         Message(player[0], 'MomSpellHub_sorcery');
     }
+    Button(ID_MOM_MSG_BTN_BACK) {
+        Kill();
+        if (HasAdvance(player[0], AdvanceDB(ADVANCE_SORCEROUS_LORE))) {
+            Message(player[0], 'MomSpell_sorcery_COMMON_2');
+        } else {
+            Message(player[0], 'MomSpell_sorcery_COMMON_A2_1');
+        }
+    }
     Button(ID_MOM_SPELL_INFO) {
         Kill();
         LibraryConcept(ConceptDB(CONCEPT_SPELL_RESIST_MAGIC));
@@ -654,6 +682,14 @@ alertbox 'MomSpellConfirm_67' {
     Button(ID_MOM_SPELL_CLOSE) {
         Kill();
         Message(player[0], 'MomSpellHub_sorcery');
+    }
+    Button(ID_MOM_MSG_BTN_BACK) {
+        Kill();
+        if (HasAdvance(player[0], AdvanceDB(ADVANCE_SORCEROUS_LORE))) {
+            Message(player[0], 'MomSpell_sorcery_COMMON_2');
+        } else {
+            Message(player[0], 'MomSpell_sorcery_COMMON_A2_2');
+        }
     }
     Button(ID_MOM_SPELL_INFO) {
         Kill();
@@ -677,6 +713,14 @@ alertbox 'MomSpellConfirm_68' {
         Kill();
         Message(player[0], 'MomSpellHub_sorcery');
     }
+    Button(ID_MOM_MSG_BTN_BACK) {
+        Kill();
+        if (HasAdvance(player[0], AdvanceDB(ADVANCE_SORCERY_ADEPT))) {
+            Message(player[0], 'MomSpell_sorcery_UNCOMMON_1');
+        } else {
+            Message(player[0], 'MomSpell_sorcery_UNCOMMON_A3');
+        }
+    }
     Button(ID_MOM_SPELL_INFO) {
         Kill();
         LibraryConcept(ConceptDB(CONCEPT_SPELL_AURA_OF_MAJESTY));
@@ -698,6 +742,14 @@ alertbox 'MomSpellConfirm_69' {
     Button(ID_MOM_SPELL_CLOSE) {
         Kill();
         Message(player[0], 'MomSpellHub_sorcery');
+    }
+    Button(ID_MOM_MSG_BTN_BACK) {
+        Kill();
+        if (HasAdvance(player[0], AdvanceDB(ADVANCE_SORCERY_ADEPT))) {
+            Message(player[0], 'MomSpell_sorcery_UNCOMMON_1');
+        } else {
+            Message(player[0], 'MomSpell_sorcery_UNCOMMON_A3');
+        }
     }
     Button(ID_MOM_SPELL_INFO) {
         Kill();
@@ -721,6 +773,14 @@ alertbox 'MomSpellConfirm_70' {
         Kill();
         Message(player[0], 'MomSpellHub_sorcery');
     }
+    Button(ID_MOM_MSG_BTN_BACK) {
+        Kill();
+        if (HasAdvance(player[0], AdvanceDB(ADVANCE_SORCERY_ADEPT))) {
+            Message(player[0], 'MomSpell_sorcery_UNCOMMON_1');
+        } else {
+            Message(player[0], 'MomSpell_sorcery_UNCOMMON_A3');
+        }
+    }
     Button(ID_MOM_SPELL_INFO) {
         Kill();
         LibraryConcept(ConceptDB(CONCEPT_SPELL_ENCHANT_ROAD));
@@ -742,6 +802,10 @@ alertbox 'MomSpellConfirm_71' {
     Button(ID_MOM_SPELL_CLOSE) {
         Kill();
         Message(player[0], 'MomSpellHub_sorcery');
+    }
+    Button(ID_MOM_MSG_BTN_BACK) {
+        Kill();
+        Message(player[0], 'MomSpell_sorcery_UNCOMMON_2');
     }
     Button(ID_MOM_SPELL_INFO) {
         Kill();
@@ -765,6 +829,10 @@ alertbox 'MomSpellConfirm_72' {
         Kill();
         Message(player[0], 'MomSpellHub_sorcery');
     }
+    Button(ID_MOM_MSG_BTN_BACK) {
+        Kill();
+        Message(player[0], 'MomSpell_sorcery_UNCOMMON_2');
+    }
     Button(ID_MOM_SPELL_INFO) {
         Kill();
         LibraryConcept(ConceptDB(CONCEPT_SPELL_SPELL_BLAST));
@@ -786,6 +854,10 @@ alertbox 'MomSpellConfirm_73' {
     Button(ID_MOM_SPELL_CLOSE) {
         Kill();
         Message(player[0], 'MomSpellHub_sorcery');
+    }
+    Button(ID_MOM_MSG_BTN_BACK) {
+        Kill();
+        Message(player[0], 'MomSpell_sorcery_UNCOMMON_3');
     }
     Button(ID_MOM_SPELL_INFO) {
         Kill();
@@ -809,6 +881,10 @@ alertbox 'MomSpellConfirm_74' {
         Kill();
         Message(player[0], 'MomSpellHub_sorcery');
     }
+    Button(ID_MOM_MSG_BTN_BACK) {
+        Kill();
+        Message(player[0], 'MomSpell_sorcery_UNCOMMON_3');
+    }
     Button(ID_MOM_SPELL_INFO) {
         Kill();
         LibraryConcept(ConceptDB(CONCEPT_SPELL_WIND_MASTERY));
@@ -830,6 +906,10 @@ alertbox 'MomSpellConfirm_75' {
     Button(ID_MOM_SPELL_CLOSE) {
         Kill();
         Message(player[0], 'MomSpellHub_sorcery');
+    }
+    Button(ID_MOM_MSG_BTN_BACK) {
+        Kill();
+        Message(player[0], 'MomSpell_sorcery_RARE_1');
     }
     Button(ID_MOM_SPELL_INFO) {
         Kill();
@@ -853,6 +933,10 @@ alertbox 'MomSpellConfirm_76' {
         Kill();
         Message(player[0], 'MomSpellHub_sorcery');
     }
+    Button(ID_MOM_MSG_BTN_BACK) {
+        Kill();
+        Message(player[0], 'MomSpell_sorcery_RARE_1');
+    }
     Button(ID_MOM_SPELL_INFO) {
         Kill();
         LibraryConcept(ConceptDB(CONCEPT_SPELL_INVISIBILITY));
@@ -874,6 +958,10 @@ alertbox 'MomSpellConfirm_77' {
     Button(ID_MOM_SPELL_CLOSE) {
         Kill();
         Message(player[0], 'MomSpellHub_sorcery');
+    }
+    Button(ID_MOM_MSG_BTN_BACK) {
+        Kill();
+        Message(player[0], 'MomSpell_sorcery_RARE_1');
     }
     Button(ID_MOM_SPELL_INFO) {
         Kill();
@@ -897,6 +985,10 @@ alertbox 'MomSpellConfirm_78' {
         Kill();
         Message(player[0], 'MomSpellHub_sorcery');
     }
+    Button(ID_MOM_MSG_BTN_BACK) {
+        Kill();
+        Message(player[0], 'MomSpell_sorcery_RARE_2');
+    }
     Button(ID_MOM_SPELL_INFO) {
         Kill();
         LibraryConcept(ConceptDB(CONCEPT_SPELL_STASIS));
@@ -918,6 +1010,10 @@ alertbox 'MomSpellConfirm_79' {
     Button(ID_MOM_SPELL_CLOSE) {
         Kill();
         Message(player[0], 'MomSpellHub_sorcery');
+    }
+    Button(ID_MOM_MSG_BTN_BACK) {
+        Kill();
+        Message(player[0], 'MomSpell_sorcery_RARE_2');
     }
     Button(ID_MOM_SPELL_INFO) {
         Kill();
@@ -958,6 +1054,10 @@ alertbox 'MomSpellConfirm_80' {
         Kill();
         Message(player[0], 'MomSpellHub_sorcery');
     }
+    Button(ID_MOM_MSG_BTN_BACK) {
+        Kill();
+        Message(player[0], 'MomSpell_sorcery_RARE_2');
+    }
     Button(ID_MOM_SPELL_INFO) {
         Kill();
         LibraryConcept(ConceptDB(CONCEPT_SPELL_WIND_WALKING));
@@ -979,6 +1079,14 @@ alertbox 'MomSpellConfirm_81' {
     Button(ID_MOM_SPELL_CLOSE) {
         Kill();
         Message(player[0], 'MomSpellHub_sorcery');
+    }
+    Button(ID_MOM_MSG_BTN_BACK) {
+        Kill();
+        if (HasAdvance(player[0], AdvanceDB(ADVANCE_SORCERY_MASTER))) {
+            Message(player[0], 'MomSpell_sorcery_VERY_RARE_1');
+        } else {
+            Message(player[0], 'MomSpell_sorcery_VERY_RARE_A6');
+        }
     }
     Button(ID_MOM_SPELL_INFO) {
         Kill();
@@ -1019,6 +1127,14 @@ alertbox 'MomSpellConfirm_82' {
         Kill();
         Message(player[0], 'MomSpellHub_sorcery');
     }
+    Button(ID_MOM_MSG_BTN_BACK) {
+        Kill();
+        if (HasAdvance(player[0], AdvanceDB(ADVANCE_SORCERY_MASTER))) {
+            Message(player[0], 'MomSpell_sorcery_VERY_RARE_1');
+        } else {
+            Message(player[0], 'MomSpell_sorcery_VERY_RARE_A6');
+        }
+    }
     Button(ID_MOM_SPELL_INFO) {
         Kill();
         LibraryConcept(ConceptDB(CONCEPT_SPELL_FLYING_FORTRESS));
@@ -1041,6 +1157,14 @@ alertbox 'MomSpellConfirm_83' {
         Kill();
         Message(player[0], 'MomSpellHub_sorcery');
     }
+    Button(ID_MOM_MSG_BTN_BACK) {
+        Kill();
+        if (HasAdvance(player[0], AdvanceDB(ADVANCE_SORCERY_MASTER))) {
+            Message(player[0], 'MomSpell_sorcery_VERY_RARE_1');
+        } else {
+            Message(player[0], 'MomSpell_sorcery_VERY_RARE_A6');
+        }
+    }
     Button(ID_MOM_SPELL_INFO) {
         Kill();
         LibraryConcept(ConceptDB(CONCEPT_SPELL_GREAT_UNSUMMONING));
@@ -1062,6 +1186,10 @@ alertbox 'MomSpellConfirm_84' {
     Button(ID_MOM_SPELL_CLOSE) {
         Kill();
         Message(player[0], 'MomSpellHub_sorcery');
+    }
+    Button(ID_MOM_MSG_BTN_BACK) {
+        Kill();
+        Message(player[0], 'MomSpell_sorcery_VERY_RARE_2');
     }
     Button(ID_MOM_SPELL_INFO) {
         Kill();
@@ -1102,6 +1230,10 @@ alertbox 'MomSpellConfirm_85' {
         Kill();
         Message(player[0], 'MomSpellHub_sorcery');
     }
+    Button(ID_MOM_MSG_BTN_BACK) {
+        Kill();
+        Message(player[0], 'MomSpell_sorcery_VERY_RARE_2');
+    }
     Button(ID_MOM_SPELL_INFO) {
         Kill();
         LibraryConcept(ConceptDB(CONCEPT_SPELL_SPELL_BINDING));
@@ -1123,6 +1255,10 @@ alertbox 'MomSpellConfirm_86' {
     Button(ID_MOM_SPELL_CLOSE) {
         Kill();
         Message(player[0], 'MomSpellHub_sorcery');
+    }
+    Button(ID_MOM_MSG_BTN_BACK) {
+        Kill();
+        Message(player[0], 'MomSpell_sorcery_VERY_RARE_3');
     }
     Button(ID_MOM_SPELL_INFO) {
         Kill();
@@ -1146,6 +1282,10 @@ alertbox 'MomSpellConfirm_87' {
         Kill();
         Message(player[0], 'MomSpellHub_sorcery');
     }
+    Button(ID_MOM_MSG_BTN_BACK) {
+        Kill();
+        Message(player[0], 'MomSpell_sorcery_VERY_RARE_3');
+    }
     Button(ID_MOM_SPELL_INFO) {
         Kill();
         LibraryConcept(ConceptDB(CONCEPT_SPELL_SUPPRESS_MAGIC));
@@ -1167,6 +1307,10 @@ alertbox 'MomSpellConfirm_88' {
     Button(ID_MOM_SPELL_CLOSE) {
         Kill();
         Message(player[0], 'MomSpellHub_sorcery');
+    }
+    Button(ID_MOM_MSG_BTN_BACK) {
+        Kill();
+        Message(player[0], 'MomSpell_sorcery_VERY_RARE_3');
     }
     Button(ID_MOM_SPELL_INFO) {
         Kill();

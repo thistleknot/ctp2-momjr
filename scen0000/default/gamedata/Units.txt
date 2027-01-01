@@ -316,8 +316,8 @@ UNIT_WARLOCK {
    DefaultIcon ICON_UNIT_WARLOCK
    DefaultSprite SPRITE_WARLOCK
    Category UNIT_CATEGORY_ATTACK
-   Attack 66
-   Defense 13
+   Attack 42
+   Defense 18
    ZBRangeAttack 0
    Firepower 2
    Armor 1
@@ -1665,8 +1665,8 @@ UNIT_WAR_TROLL {
    DefaultIcon ICON_UNIT_WAR_TROLL
    DefaultSprite SPRITE_WAR_TROLL
    Category UNIT_CATEGORY_ATTACK
-   Attack 66
-   Defense 31
+   Attack 44
+   Defense 28
    ZBRangeAttack 0
    Firepower 1
    Armor 1
@@ -1909,8 +1909,8 @@ UNIT_INFERNAL_DEVICE {
    DefaultIcon ICON_UNIT_INFERNAL_DEVICE
    DefaultSprite SPRITE_INFERNAL_DEVICE
    Category UNIT_CATEGORY_AERIAL
-   Attack 100
-   Defense 10
+   Attack 64
+   Defense 8
    ZBRangeAttack 0
    Firepower 1
    Armor 1
@@ -2726,8 +2726,8 @@ UNIT_DEATH_KNIGHT {
    DefaultIcon ICON_UNIT_DEATH_KNIGHT
    DefaultSprite SPRITE_DEATH_KNIGHT
    Category UNIT_CATEGORY_ATTACK
-   Attack 66
-   Defense 46
+   Attack 46
+   Defense 38
    ZBRangeAttack 0
    Firepower 1
    Armor 1
@@ -3535,12 +3535,12 @@ UNIT_VAMPIRE {
    DefaultIcon ICON_UNIT_VAMPIRE
    DefaultSprite SPRITE_VAMPIRE
    Category UNIT_CATEGORY_ATTACK
-   Attack 55
-   Defense 60
+   Attack 46
+   Defense 48
    ZBRangeAttack 0
    Firepower 2
    Armor 1
-   MaxHP 75
+   MaxHP 50
    ShieldCost 730
    PowerPoints 365
    ShieldHunger 1
@@ -4901,7 +4901,7 @@ UNIT_HERO_AERIE_THE_ILLUSIONIST {
    ZBRangeAttack 3
    Firepower 2
    Armor 1
-   MaxHP 73
+   MaxHP 34
    ShieldCost 740
    PowerPoints 370
    ShieldHunger 5
@@ -4953,7 +4953,7 @@ UNIT_HERO_ALORRA_THE_ELVEN_ARCHER {
    ZBRangeAttack 4
    Firepower 2
    Armor 1
-   MaxHP 73
+   MaxHP 38
    ShieldCost 740
    PowerPoints 370
    ShieldHunger 5
@@ -5005,7 +5005,7 @@ UNIT_HERO_AUREUS_THE_GOLDEN_ONE {
    ZBRangeAttack 2
    Firepower 2
    Armor 1
-   MaxHP 73
+   MaxHP 44
    ShieldCost 390
    PowerPoints 195
    ShieldHunger 2
@@ -5057,7 +5057,7 @@ UNIT_HERO_B_SHAN_THE_DERVISH {
    ZBRangeAttack 2
    Firepower 2
    Armor 1
-   MaxHP 73
+   MaxHP 36
    ShieldCost 290
    PowerPoints 145
    ShieldHunger 1
@@ -5109,7 +5109,7 @@ UNIT_HERO_BAHGTRU_THE_ORC_WARRIOR {
    ZBRangeAttack 0
    Firepower 2
    Armor 1
-   MaxHP 73
+   MaxHP 46
    ShieldCost 290
    PowerPoints 145
    ShieldHunger 1
@@ -5161,7 +5161,7 @@ UNIT_HERO_BRAX_THE_DWARF {
    ZBRangeAttack 0
    Firepower 2
    Armor 1
-   MaxHP 58
+   MaxHP 46
    ShieldCost 290
    PowerPoints 145
    ShieldHunger 1
@@ -5213,7 +5213,7 @@ UNIT_HERO_DETH_STRYKE_THE_SWORDSMAN {
    ZBRangeAttack 0
    Firepower 2
    Armor 1
-   MaxHP 73
+   MaxHP 48
    ShieldCost 740
    PowerPoints 370
    ShieldHunger 5
@@ -5265,7 +5265,7 @@ UNIT_HERO_ELANA_THE_PRIESTESS {
    ZBRangeAttack 4
    Firepower 2
    Armor 1
-   MaxHP 73
+   MaxHP 36
    ShieldCost 740
    PowerPoints 370
    ShieldHunger 5
@@ -5317,7 +5317,7 @@ UNIT_HERO_FANG_THE_DRACONIAN {
    ZBRangeAttack 2
    Firepower 2
    Armor 1
-   MaxHP 73
+   MaxHP 44
    ShieldCost 390
    PowerPoints 195
    ShieldHunger 2
@@ -5369,7 +5369,7 @@ UNIT_HERO_GREYFAIRER_THE_DRUID {
    ZBRangeAttack 3
    Firepower 2
    Armor 1
-   MaxHP 73
+   MaxHP 36
    ShieldCost 320
    PowerPoints 160
    ShieldHunger 1
@@ -5421,7 +5421,7 @@ UNIT_HERO_GUNTHER_THE_BARBARIAN {
    ZBRangeAttack 0
    Firepower 2
    Armor 1
-   MaxHP 73
+   MaxHP 46
    ShieldCost 290
    PowerPoints 145
    ShieldHunger 1
@@ -5473,7 +5473,7 @@ UNIT_HERO_JAER_THE_WIND_MAGE {
    ZBRangeAttack 3
    Firepower 2
    Armor 1
-   MaxHP 73
+   MaxHP 36
    ShieldCost 390
    PowerPoints 195
    ShieldHunger 2
@@ -5525,7 +5525,7 @@ UNIT_HERO_MALLEUS_THE_MAGICIAN {
    ZBRangeAttack 3
    Firepower 2
    Armor 1
-   MaxHP 73
+   MaxHP 36
    ShieldCost 320
    PowerPoints 160
    ShieldHunger 1
@@ -5577,7 +5577,7 @@ UNIT_HERO_MARCUS_THE_RANGER {
    ZBRangeAttack 3
    Firepower 2
    Armor 1
-   MaxHP 73
+   MaxHP 42
    ShieldCost 390
    PowerPoints 195
    ShieldHunger 2
@@ -5629,7 +5629,7 @@ UNIT_HERO_MORGANA_THE_WITCH {
    ZBRangeAttack 3
    Firepower 2
    Armor 1
-   MaxHP 73
+   MaxHP 36
    ShieldCost 390
    PowerPoints 195
    ShieldHunger 2
@@ -5681,7 +5681,7 @@ UNIT_HERO_MORTU_THE_BLACK_KNIGHT {
    ZBRangeAttack 0
    Firepower 2
    Armor 1
-   MaxHP 73
+   MaxHP 50
    ShieldCost 740
    PowerPoints 370
    ShieldHunger 5
@@ -5733,7 +5733,7 @@ UNIT_HERO_MYSTIC_X_THE_UNKNOWN {
    ZBRangeAttack 2
    Firepower 2
    Armor 1
-   MaxHP 73
+   MaxHP 36
    ShieldCost 500
    PowerPoints 250
    ShieldHunger 3
@@ -5785,7 +5785,7 @@ UNIT_HERO_RAKIR_THE_BEASTMASTER {
    ZBRangeAttack 1
    Firepower 2
    Armor 1
-   MaxHP 73
+   MaxHP 40
    ShieldCost 290
    PowerPoints 145
    ShieldHunger 1
@@ -5837,7 +5837,7 @@ UNIT_HERO_RAVASHACK_THE_NECROMANCER {
    ZBRangeAttack 4
    Firepower 2
    Armor 1
-   MaxHP 73
+   MaxHP 36
    ShieldCost 740
    PowerPoints 370
    ShieldHunger 5
@@ -5889,7 +5889,7 @@ UNIT_HERO_REYWIND_THE_WARRIOR_MAGE {
    ZBRangeAttack 2
    Firepower 2
    Armor 1
-   MaxHP 73
+   MaxHP 40
    ShieldCost 320
    PowerPoints 160
    ShieldHunger 1
@@ -5941,7 +5941,7 @@ UNIT_HERO_ROLAND_THE_PALADIN {
    ZBRangeAttack 0
    Firepower 2
    Armor 1
-   MaxHP 73
+   MaxHP 50
    ShieldCost 740
    PowerPoints 370
    ShieldHunger 5
@@ -5993,7 +5993,7 @@ UNIT_HERO_SERENA_THE_HEALER {
    ZBRangeAttack 2
    Firepower 2
    Armor 1
-   MaxHP 73
+   MaxHP 36
    ShieldCost 290
    PowerPoints 145
    ShieldHunger 1
@@ -6045,7 +6045,7 @@ UNIT_HERO_SHALLA_THE_AMAZON {
    ZBRangeAttack 0
    Firepower 2
    Armor 1
-   MaxHP 73
+   MaxHP 46
    ShieldCost 500
    PowerPoints 250
    ShieldHunger 3
@@ -6097,7 +6097,7 @@ UNIT_HERO_SHIN_BO_THE_NINJA {
    ZBRangeAttack 0
    Firepower 2
    Armor 1
-   MaxHP 73
+   MaxHP 38
    ShieldCost 500
    PowerPoints 250
    ShieldHunger 3
@@ -6149,7 +6149,7 @@ UNIT_HERO_SHURI_THE_HUNTRESS {
    ZBRangeAttack 2
    Firepower 2
    Armor 1
-   MaxHP 73
+   MaxHP 40
    ShieldCost 290
    PowerPoints 145
    ShieldHunger 1
@@ -6201,7 +6201,7 @@ UNIT_HERO_SIR_HAROLD_THE_KNIGHT {
    ZBRangeAttack 0
    Firepower 2
    Armor 1
-   MaxHP 73
+   MaxHP 50
    ShieldCost 740
    PowerPoints 370
    ShieldHunger 5
@@ -6253,7 +6253,7 @@ UNIT_HERO_SPYDER_THE_ROGUE {
    ZBRangeAttack 0
    Firepower 2
    Armor 1
-   MaxHP 73
+   MaxHP 38
    ShieldCost 500
    PowerPoints 250
    ShieldHunger 3
@@ -6305,7 +6305,7 @@ UNIT_HERO_TAKI_THE_WAR_MONK {
    ZBRangeAttack 0
    Firepower 2
    Armor 1
-   MaxHP 73
+   MaxHP 42
    ShieldCost 320
    PowerPoints 160
    ShieldHunger 1
@@ -6357,7 +6357,7 @@ UNIT_HERO_THERIA_THE_THIEF {
    ZBRangeAttack 0
    Firepower 2
    Armor 1
-   MaxHP 73
+   MaxHP 36
    ShieldCost 290
    PowerPoints 145
    ShieldHunger 1
@@ -6409,7 +6409,7 @@ UNIT_HERO_TORIN_THE_CHOSEN {
    ZBRangeAttack 0
    Firepower 2
    Armor 1
-   MaxHP 75
+   MaxHP 52
    ShieldCost 290
    PowerPoints 145
    ShieldHunger 1
@@ -6461,7 +6461,7 @@ UNIT_HERO_TUMU_THE_ASSASSIN {
    ZBRangeAttack 0
    Firepower 2
    Armor 1
-   MaxHP 73
+   MaxHP 36
    ShieldCost 320
    PowerPoints 160
    ShieldHunger 1
@@ -6513,7 +6513,7 @@ UNIT_HERO_VALANA_THE_BARD {
    ZBRangeAttack 1
    Firepower 2
    Armor 1
-   MaxHP 73
+   MaxHP 36
    ShieldCost 290
    PowerPoints 145
    ShieldHunger 1
@@ -6565,7 +6565,7 @@ UNIT_HERO_WARRAX_THE_CHAOS_WARRIOR {
    ZBRangeAttack 2
    Firepower 2
    Armor 1
-   MaxHP 73
+   MaxHP 50
    ShieldCost 740
    PowerPoints 370
    ShieldHunger 5
@@ -6617,7 +6617,7 @@ UNIT_HERO_YRAMRAG_THE_WARLOCK {
    ZBRangeAttack 4
    Firepower 2
    Armor 1
-   MaxHP 73
+   MaxHP 36
    ShieldCost 500
    PowerPoints 250
    ShieldHunger 3
@@ -6669,7 +6669,7 @@ UNIT_HERO_ZALDRON_THE_SAGE {
    ZBRangeAttack 2
    Firepower 2
    Armor 1
-   MaxHP 73
+   MaxHP 34
    ShieldCost 290
    PowerPoints 145
    ShieldHunger 1
@@ -8546,7 +8546,7 @@ UNIT_HERO_LEONIDAS {
    ZBRangeAttack 0
    Firepower 2
    Armor 2
-   MaxHP 73
+   MaxHP 52
    ShieldCost 740
    PowerPoints 370
    ShieldHunger 5
@@ -8598,7 +8598,7 @@ UNIT_HERO_ARTEMIS {
    ZBRangeAttack 3
    Firepower 2
    Armor 1
-   MaxHP 73
+   MaxHP 42
    ShieldCost 390
    PowerPoints 195
    ShieldHunger 2
@@ -8650,7 +8650,7 @@ UNIT_HERO_PERICLES {
    ZBRangeAttack 2
    Firepower 2
    Armor 1
-   MaxHP 73
+   MaxHP 40
    ShieldCost 390
    PowerPoints 195
    ShieldHunger 2
@@ -8702,7 +8702,7 @@ UNIT_HERO_ALCIBIADES {
    ZBRangeAttack 1
    Firepower 2
    Armor 1
-   MaxHP 73
+   MaxHP 44
    ShieldCost 500
    PowerPoints 250
    ShieldHunger 3
@@ -8754,7 +8754,7 @@ UNIT_HERO_NITOCRIS {
    ZBRangeAttack 2
    Firepower 2
    Armor 1
-   MaxHP 73
+   MaxHP 40
    ShieldCost 500
    PowerPoints 250
    ShieldHunger 3
@@ -8851,7 +8851,7 @@ UNIT_HERO_CYNISCA {
    ZBRangeAttack 0
    Firepower 2
    Armor 2
-   MaxHP 73
+   MaxHP 48
    ShieldCost 740
    PowerPoints 370
    ShieldHunger 5
@@ -8903,7 +8903,7 @@ UNIT_HERO_HERACLES {
    ZBRangeAttack 0
    Firepower 2
    Armor 2
-   MaxHP 78
+   MaxHP 54
    ShieldCost 740
    PowerPoints 370
    ShieldHunger 5
@@ -8955,7 +8955,7 @@ UNIT_HERO_PERSEUS {
    ZBRangeAttack 1
    Firepower 2
    Armor 1
-   MaxHP 73
+   MaxHP 44
    ShieldCost 500
    PowerPoints 250
    ShieldHunger 3
@@ -9007,7 +9007,7 @@ UNIT_HERO_ACHILLES {
    ZBRangeAttack 0
    Firepower 2
    Armor 1
-   MaxHP 73
+   MaxHP 50
    ShieldCost 740
    PowerPoints 370
    ShieldHunger 5
@@ -9059,7 +9059,7 @@ UNIT_HERO_LYSANDER {
    ZBRangeAttack 2
    Firepower 2
    Armor 1
-   MaxHP 73
+   MaxHP 42
    ShieldCost 500
    PowerPoints 250
    ShieldHunger 3
@@ -9511,7 +9511,7 @@ UNIT_HERO_PLETHON {
    ZBRangeAttack 2
    Firepower 2
    Armor 1
-   MaxHP 73
+   MaxHP 34
    ShieldCost 290
    PowerPoints 145
    ShieldHunger 1

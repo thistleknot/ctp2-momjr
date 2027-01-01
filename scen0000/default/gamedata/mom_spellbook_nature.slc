@@ -554,6 +554,10 @@ alertbox 'MomSpellConfirm_31' {
         Kill();
         Message(player[0], 'MomSpellHub_nature');
     }
+    Button(ID_MOM_MSG_BTN_BACK) {
+        Kill();
+        Message(player[0], 'MomSpell_nature_COMMON_1');
+    }
     Button(ID_MOM_SPELL_INFO) {
         Kill();
         LibraryConcept(ConceptDB(CONCEPT_SPELL_EARTH_LORE));
@@ -575,6 +579,10 @@ alertbox 'MomSpellConfirm_32' {
     Button(ID_MOM_SPELL_CLOSE) {
         Kill();
         Message(player[0], 'MomSpellHub_nature');
+    }
+    Button(ID_MOM_MSG_BTN_BACK) {
+        Kill();
+        Message(player[0], 'MomSpell_nature_COMMON_1');
     }
     Button(ID_MOM_SPELL_INFO) {
         Kill();
@@ -598,6 +606,10 @@ alertbox 'MomSpellConfirm_33' {
         Kill();
         Message(player[0], 'MomSpellHub_nature');
     }
+    Button(ID_MOM_MSG_BTN_BACK) {
+        Kill();
+        Message(player[0], 'MomSpell_nature_COMMON_1');
+    }
     Button(ID_MOM_SPELL_INFO) {
         Kill();
         LibraryConcept(ConceptDB(CONCEPT_SPELL_RESIST_ELEMENTS));
@@ -619,6 +631,10 @@ alertbox 'MomSpellConfirm_34' {
     Button(ID_MOM_SPELL_CLOSE) {
         Kill();
         Message(player[0], 'MomSpellHub_nature');
+    }
+    Button(ID_MOM_MSG_BTN_BACK) {
+        Kill();
+        Message(player[0], 'MomSpell_nature_COMMON_2');
     }
     Button(ID_MOM_SPELL_INFO) {
         Kill();
@@ -659,6 +675,10 @@ alertbox 'MomSpellConfirm_35' {
         Kill();
         Message(player[0], 'MomSpellHub_nature');
     }
+    Button(ID_MOM_MSG_BTN_BACK) {
+        Kill();
+        Message(player[0], 'MomSpell_nature_COMMON_2');
+    }
     Button(ID_MOM_SPELL_INFO) {
         Kill();
         LibraryConcept(ConceptDB(CONCEPT_SPELL_STONE_SKIN));
@@ -681,6 +701,10 @@ alertbox 'MomSpellConfirm_36' {
         Kill();
         Message(player[0], 'MomSpellHub_nature');
     }
+    Button(ID_MOM_MSG_BTN_BACK) {
+        Kill();
+        Message(player[0], 'MomSpell_nature_COMMON_3');
+    }
     Button(ID_MOM_SPELL_INFO) {
         Kill();
         LibraryConcept(ConceptDB(CONCEPT_SPELL_WALL_OF_STONE));
@@ -702,6 +726,10 @@ alertbox 'MomSpellConfirm_37' {
     Button(ID_MOM_SPELL_CLOSE) {
         Kill();
         Message(player[0], 'MomSpellHub_nature');
+    }
+    Button(ID_MOM_MSG_BTN_BACK) {
+        Kill();
+        Message(player[0], 'MomSpell_nature_COMMON_3');
     }
     Button(ID_MOM_SPELL_INFO) {
         Kill();
@@ -742,6 +770,10 @@ alertbox 'MomSpellConfirm_38' {
         Kill();
         Message(player[0], 'MomSpellHub_nature');
     }
+    Button(ID_MOM_MSG_BTN_BACK) {
+        Kill();
+        Message(player[0], 'MomSpell_nature_COMMON_3');
+    }
     Button(ID_MOM_SPELL_INFO) {
         Kill();
         LibraryConcept(ConceptDB(CONCEPT_SPELL_WATER_WALKING));
@@ -763,6 +795,14 @@ alertbox 'MomSpellConfirm_39' {
     Button(ID_MOM_SPELL_CLOSE) {
         Kill();
         Message(player[0], 'MomSpellHub_nature');
+    }
+    Button(ID_MOM_MSG_BTN_BACK) {
+        Kill();
+        if (HasAdvance(player[0], AdvanceDB(ADVANCE_NATURE_ADEPT))) {
+            Message(player[0], 'MomSpell_nature_UNCOMMON_1');
+        } else {
+            Message(player[0], 'MomSpell_nature_UNCOMMON_A3');
+        }
     }
     Button(ID_MOM_SPELL_INFO) {
         Kill();
@@ -803,6 +843,14 @@ alertbox 'MomSpellConfirm_40' {
         Kill();
         Message(player[0], 'MomSpellHub_nature');
     }
+    Button(ID_MOM_MSG_BTN_BACK) {
+        Kill();
+        if (HasAdvance(player[0], AdvanceDB(ADVANCE_NATURE_ADEPT))) {
+            Message(player[0], 'MomSpell_nature_UNCOMMON_1');
+        } else {
+            Message(player[0], 'MomSpell_nature_UNCOMMON_A3');
+        }
+    }
     Button(ID_MOM_SPELL_INFO) {
         Kill();
         LibraryConcept(ConceptDB(CONCEPT_SPELL_CHANGE_TERRAIN));
@@ -824,6 +872,14 @@ alertbox 'MomSpellConfirm_41' {
     Button(ID_MOM_SPELL_CLOSE) {
         Kill();
         Message(player[0], 'MomSpellHub_nature');
+    }
+    Button(ID_MOM_MSG_BTN_BACK) {
+        Kill();
+        if (HasAdvance(player[0], AdvanceDB(ADVANCE_NATURE_ADEPT))) {
+            Message(player[0], 'MomSpell_nature_UNCOMMON_1');
+        } else {
+            Message(player[0], 'MomSpell_nature_UNCOMMON_A3');
+        }
     }
     Button(ID_MOM_SPELL_INFO) {
         Kill();
@@ -864,6 +920,10 @@ alertbox 'MomSpellConfirm_42' {
         Kill();
         Message(player[0], 'MomSpellHub_nature');
     }
+    Button(ID_MOM_MSG_BTN_BACK) {
+        Kill();
+        Message(player[0], 'MomSpell_nature_UNCOMMON_2');
+    }
     Button(ID_MOM_SPELL_INFO) {
         Kill();
         LibraryConcept(ConceptDB(CONCEPT_SPELL_GIANT_SPIDERS));
@@ -903,6 +963,10 @@ alertbox 'MomSpellConfirm_43' {
         Kill();
         Message(player[0], 'MomSpellHub_nature');
     }
+    Button(ID_MOM_MSG_BTN_BACK) {
+        Kill();
+        Message(player[0], 'MomSpell_nature_UNCOMMON_2');
+    }
     Button(ID_MOM_SPELL_INFO) {
         Kill();
         LibraryConcept(ConceptDB(CONCEPT_SPELL_NATURES_CURES));
@@ -924,6 +988,10 @@ alertbox 'MomSpellConfirm_44' {
     Button(ID_MOM_SPELL_CLOSE) {
         Kill();
         Message(player[0], 'MomSpellHub_nature');
+    }
+    Button(ID_MOM_MSG_BTN_BACK) {
+        Kill();
+        Message(player[0], 'MomSpell_nature_UNCOMMON_3');
     }
     Button(ID_MOM_SPELL_INFO) {
         Kill();
@@ -947,6 +1015,10 @@ alertbox 'MomSpellConfirm_45' {
         Kill();
         Message(player[0], 'MomSpellHub_nature');
     }
+    Button(ID_MOM_MSG_BTN_BACK) {
+        Kill();
+        Message(player[0], 'MomSpell_nature_UNCOMMON_3');
+    }
     Button(ID_MOM_SPELL_INFO) {
         Kill();
         LibraryConcept(ConceptDB(CONCEPT_SPELL_PATH_FINDING));
@@ -968,6 +1040,10 @@ alertbox 'MomSpellConfirm_46' {
     Button(ID_MOM_SPELL_CLOSE) {
         Kill();
         Message(player[0], 'MomSpellHub_nature');
+    }
+    Button(ID_MOM_MSG_BTN_BACK) {
+        Kill();
+        Message(player[0], 'MomSpell_nature_UNCOMMON_3');
     }
     Button(ID_MOM_SPELL_INFO) {
         Kill();
@@ -991,6 +1067,10 @@ alertbox 'MomSpellConfirm_47' {
         Kill();
         Message(player[0], 'MomSpellHub_nature');
     }
+    Button(ID_MOM_MSG_BTN_BACK) {
+        Kill();
+        Message(player[0], 'MomSpell_nature_RARE_1');
+    }
     Button(ID_MOM_SPELL_INFO) {
         Kill();
         LibraryConcept(ConceptDB(CONCEPT_SPELL_EARTHQUAKE));
@@ -1012,6 +1092,10 @@ alertbox 'MomSpellConfirm_48' {
     Button(ID_MOM_SPELL_CLOSE) {
         Kill();
         Message(player[0], 'MomSpellHub_nature');
+    }
+    Button(ID_MOM_MSG_BTN_BACK) {
+        Kill();
+        Message(player[0], 'MomSpell_nature_RARE_1');
     }
     Button(ID_MOM_SPELL_INFO) {
         Kill();
@@ -1035,6 +1119,10 @@ alertbox 'MomSpellConfirm_49' {
         Kill();
         Message(player[0], 'MomSpellHub_nature');
     }
+    Button(ID_MOM_MSG_BTN_BACK) {
+        Kill();
+        Message(player[0], 'MomSpell_nature_RARE_1');
+    }
     Button(ID_MOM_SPELL_INFO) {
         Kill();
         LibraryConcept(ConceptDB(CONCEPT_SPELL_GAIAS_BLESSING));
@@ -1056,6 +1144,10 @@ alertbox 'MomSpellConfirm_50' {
     Button(ID_MOM_SPELL_CLOSE) {
         Kill();
         Message(player[0], 'MomSpellHub_nature');
+    }
+    Button(ID_MOM_MSG_BTN_BACK) {
+        Kill();
+        Message(player[0], 'MomSpell_nature_RARE_2');
     }
     Button(ID_MOM_SPELL_INFO) {
         Kill();
@@ -1096,6 +1188,10 @@ alertbox 'MomSpellConfirm_51' {
         Kill();
         Message(player[0], 'MomSpellHub_nature');
     }
+    Button(ID_MOM_MSG_BTN_BACK) {
+        Kill();
+        Message(player[0], 'MomSpell_nature_RARE_2');
+    }
     Button(ID_MOM_SPELL_INFO) {
         Kill();
         LibraryConcept(ConceptDB(CONCEPT_SPELL_ICE_STORM));
@@ -1117,6 +1213,10 @@ alertbox 'MomSpellConfirm_52' {
     Button(ID_MOM_SPELL_CLOSE) {
         Kill();
         Message(player[0], 'MomSpellHub_nature');
+    }
+    Button(ID_MOM_MSG_BTN_BACK) {
+        Kill();
+        Message(player[0], 'MomSpell_nature_RARE_3');
     }
     Button(ID_MOM_SPELL_INFO) {
         Kill();
@@ -1140,6 +1240,10 @@ alertbox 'MomSpellConfirm_53' {
         Kill();
         Message(player[0], 'MomSpellHub_nature');
     }
+    Button(ID_MOM_MSG_BTN_BACK) {
+        Kill();
+        Message(player[0], 'MomSpell_nature_RARE_3');
+    }
     Button(ID_MOM_SPELL_INFO) {
         Kill();
         LibraryConcept(ConceptDB(CONCEPT_SPELL_MOVE_FORTRESS));
@@ -1161,6 +1265,10 @@ alertbox 'MomSpellConfirm_54' {
     Button(ID_MOM_SPELL_CLOSE) {
         Kill();
         Message(player[0], 'MomSpellHub_nature');
+    }
+    Button(ID_MOM_MSG_BTN_BACK) {
+        Kill();
+        Message(player[0], 'MomSpell_nature_RARE_3');
     }
     Button(ID_MOM_SPELL_INFO) {
         Kill();
@@ -1201,6 +1309,14 @@ alertbox 'MomSpellConfirm_55' {
         Kill();
         Message(player[0], 'MomSpellHub_nature');
     }
+    Button(ID_MOM_MSG_BTN_BACK) {
+        Kill();
+        if (HasAdvance(player[0], AdvanceDB(ADVANCE_NATURE_MASTER))) {
+            Message(player[0], 'MomSpell_nature_VERY_RARE_1');
+        } else {
+            Message(player[0], 'MomSpell_nature_VERY_RARE_A6');
+        }
+    }
     Button(ID_MOM_SPELL_INFO) {
         Kill();
         LibraryConcept(ConceptDB(CONCEPT_SPELL_BEHEMOTH));
@@ -1239,6 +1355,14 @@ alertbox 'MomSpellConfirm_56' {
     Button(ID_MOM_SPELL_CLOSE) {
         Kill();
         Message(player[0], 'MomSpellHub_nature');
+    }
+    Button(ID_MOM_MSG_BTN_BACK) {
+        Kill();
+        if (HasAdvance(player[0], AdvanceDB(ADVANCE_NATURE_MASTER))) {
+            Message(player[0], 'MomSpell_nature_VERY_RARE_1');
+        } else {
+            Message(player[0], 'MomSpell_nature_VERY_RARE_A6');
+        }
     }
     Button(ID_MOM_SPELL_INFO) {
         Kill();
@@ -1279,6 +1403,14 @@ alertbox 'MomSpellConfirm_57' {
         Kill();
         Message(player[0], 'MomSpellHub_nature');
     }
+    Button(ID_MOM_MSG_BTN_BACK) {
+        Kill();
+        if (HasAdvance(player[0], AdvanceDB(ADVANCE_NATURE_MASTER))) {
+            Message(player[0], 'MomSpell_nature_VERY_RARE_1');
+        } else {
+            Message(player[0], 'MomSpell_nature_VERY_RARE_A6');
+        }
+    }
     Button(ID_MOM_SPELL_INFO) {
         Kill();
         LibraryConcept(ConceptDB(CONCEPT_SPELL_EARTH_GATE));
@@ -1300,6 +1432,10 @@ alertbox 'MomSpellConfirm_58' {
     Button(ID_MOM_SPELL_CLOSE) {
         Kill();
         Message(player[0], 'MomSpellHub_nature');
+    }
+    Button(ID_MOM_MSG_BTN_BACK) {
+        Kill();
+        Message(player[0], 'MomSpell_nature_VERY_RARE_2');
     }
     Button(ID_MOM_SPELL_INFO) {
         Kill();
@@ -1340,6 +1476,10 @@ alertbox 'MomSpellConfirm_59' {
         Kill();
         Message(player[0], 'MomSpellHub_nature');
     }
+    Button(ID_MOM_MSG_BTN_BACK) {
+        Kill();
+        Message(player[0], 'MomSpell_nature_VERY_RARE_2');
+    }
     Button(ID_MOM_SPELL_INFO) {
         Kill();
         LibraryConcept(ConceptDB(CONCEPT_SPELL_HERB_MASTERY));
@@ -1361,6 +1501,10 @@ alertbox 'MomSpellConfirm_60' {
     Button(ID_MOM_SPELL_CLOSE) {
         Kill();
         Message(player[0], 'MomSpellHub_nature');
+    }
+    Button(ID_MOM_MSG_BTN_BACK) {
+        Kill();
+        Message(player[0], 'MomSpell_nature_VERY_RARE_3');
     }
     Button(ID_MOM_SPELL_INFO) {
         Kill();
@@ -1384,6 +1528,10 @@ alertbox 'MomSpellConfirm_61' {
         Kill();
         Message(player[0], 'MomSpellHub_nature');
     }
+    Button(ID_MOM_MSG_BTN_BACK) {
+        Kill();
+        Message(player[0], 'MomSpell_nature_VERY_RARE_3');
+    }
     Button(ID_MOM_SPELL_INFO) {
         Kill();
         LibraryConcept(ConceptDB(CONCEPT_SPELL_NATURES_WRATH));
@@ -1405,6 +1553,10 @@ alertbox 'MomSpellConfirm_62' {
     Button(ID_MOM_SPELL_CLOSE) {
         Kill();
         Message(player[0], 'MomSpellHub_nature');
+    }
+    Button(ID_MOM_MSG_BTN_BACK) {
+        Kill();
+        Message(player[0], 'MomSpell_nature_VERY_RARE_3');
     }
     Button(ID_MOM_SPELL_INFO) {
         Kill();

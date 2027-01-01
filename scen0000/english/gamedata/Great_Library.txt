@@ -4425,10 +4425,12 @@ Food Hunger: {UnitDB(UnitRecord[0]).FoodHunger}
 <c:245,240,225><h:0,0,0>Lich: attack 36, defense 80, 41 hit points, firepower 2. Moves 1 tile per turn and sees 2 tiles. Cannot be built in cities (summoned, spawned, or special unit). Related advance: <L:DATABASE_ADVANCES,ADVANCE_DEATH_MASTER>Death Master<e>. This unit can entrench for a defensive bonus, can expel enemy units without killing them, can pillage tile improvements, can raid trade routes and exerts martial law in a city.
 
 Signature Spell: Cruel Unminding (drains 30 mana from an adjacent enemy wizard).
+
+Daylight Vulnerability: The Abyss is Hades's sunlight; Gaia daylight harms him at half a <L:DATABASE_UNITS,UNIT_VAMPIRE>Vampire<e>'s rate (the Vampire suffers 2x daylight chip).
 [END]
 
 [UNIT_LICH_HISTORICAL]
-<c:245,240,225><h:0,0,0>Echoes of Hades, the former Phoenician-elf Chaos Arch Magus in crimson robes. Whispered to by the Dark Queen with the promise of a Domain of Dread, he performed a lichdom rite that hastened an already-building Thera eruption roughly 2,000 years ago amid invasion pressure to shield a small contingent of Phoenician and Minoan survivors who became the Tribe of Death. Now trapped undead between Life and Death, he serves as her #1 conduit and 2nd-in-command.
+<c:245,240,225><h:0,0,0>Echoes of Hades, a former Chaos and Phoenician-elf acolyte in crimson robes granted the Death current and the Abyssal Portal by the Dark Queen. Hijacking Phoenician Nature magic, he performed a lichdom rite that hastened an already-building Thera eruption roughly 2,000 years ago amid invasion pressure to shield a small contingent of Phoenician and Minoan survivors who became the Tribe of Death. Now trapped undead between Life and Death, he serves as her #1 conduit and 2nd-in-command; the Abyss is his sunlight, while Gaia daylight weakens him at half a Vampire's rate.
 [END]
 
 [UNIT_LAMP_PREREQ]
@@ -4837,11 +4839,11 @@ Food Hunger: {UnitDB(UnitRecord[0]).FoodHunger}
 [END]
 
 [UNIT_VAMPIRE_GAMEPLAY]
-<c:245,240,225><h:0,0,0>Vampire: attack 30, defense 35, 35 hit points, firepower 2. Moves 2 tiles per turn and sees 2 tiles. Cannot be built in cities (summoned, spawned, or special unit). Related advance: <L:DATABASE_ADVANCES,ADVANCE_DEATH_ADEPT>Death Adept<e>. This unit can entrench for a defensive bonus, can expel enemy units without killing them, can pillage tile improvements, can raid trade routes and exerts martial law in a city.
+<c:245,240,225><h:0,0,0>Vampire: attack 30, defense 35, 35 hit points, firepower 2. Moves 2 tiles per turn and sees 2 tiles. Cannot be built in cities (summoned, spawned, or special unit). Related advance: <L:DATABASE_ADVANCES,ADVANCE_DEATH_ADEPT>Death Adept<e>. This unit can entrench for a defensive bonus, can expel enemy units without killing them, can pillage tile improvements, can raid trade routes and exerts martial law in a city. A creature of the night over Gaia, the Vampire suffers 2x daylight chip in Gaia sunlight (twice the rate of Hades) and thrives during the Long Eclipse and <L:DATABASE_CONCEPTS,CONCEPT_ABYSS_NIGHT>28 Days of Night<e>.
 [END]
 
 [UNIT_VAMPIRE_HISTORICAL]
-<c:245,240,225><h:0,0,0>This unit is part of the Master of Magic roster.
+<c:245,240,225><h:0,0,0>Night-bound kindred prowling Gaia beneath the Long Eclipse and 28 Days of Night. Unlike Hades -- for whom the Abyss itself serves as sunlight -- Vampires recoil twice as fiercely from Gaia's daylight (2x chip), hunting when darkness swallows the surface realm.
 [END]
 
 [UNIT_BONE_GOLEM_PREREQ]
@@ -5472,11 +5474,11 @@ Food Hunger: {UnitDB(UnitRecord[0]).FoodHunger}
 [END]
 
 [UNIT_DARK_QUEEN_GAMEPLAY]
-<c:245,240,225><h:0,0,0>Dark Queen: attack 69, defense 100, 58 hit points, firepower 2. Moves 2 tiles per turn and sees 2 tiles. Cannot be built in cities: she is the Abyss endboss, emerging with her 16-unit Abyssal Court once all 4 Abyss Wardens fall OR Abyss Stage reaches 4. Defeat her in battle, or unite 5 Highlander Rings at Stage 2+ to trigger 5-Ring Ascension (or Shatter: 100 Mana, 1/game, 100 dmg). See <L:DATABASE_CONCEPTS,CONCEPT_DARK_QUEEN>The Dark Queen<e>.
+<c:245,240,225><h:0,0,0>Dark Queen: attack 69, defense 100, 58 hit points, firepower 2. Moves 2 tiles per turn and sees 2 tiles. Cannot be built in cities: she is the Abyss endboss, emerging with her 16-unit Abyssal Court once all 4 Abyss Wardens fall OR Abyss Stage reaches 4. The blighted earth spreading around her caches her power externally in Mana Stones, Mithral, and Adamantium. Defeat her in battle, or unite 5 Highlander Rings at Stage 2+ to trigger 5-Ring Ascension (or Shatter: 100 Mana, 1/game, 100 dmg). See <L:DATABASE_CONCEPTS,CONCEPT_DARK_QUEEN>The Dark Queen<e>.
 [END]
 
 [UNIT_DARK_QUEEN_HISTORICAL]
-<c:245,240,225><h:0,0,0>A misunderstood will-to-power projection of Hekate, Tiamat, and Hera, she governs ruptured Silver Chords through the Abyssal Portal -- a wormhole rupture in cyclical spacetime. Flanked by Dracoliches, Vampires, Death Knights, Werewolves, and the Lich Hades (her #1 conduit and 2nd-in-command), she presses onto Arcanus to bend a fractured world beneath her will.
+<c:245,240,225><h:0,0,0>Offspring and dark foil of <L:DATABASE_UNITS,UNIT_PHANES>Phanes<e>, created as the First Immortal Dryad before the elves walked Arcanus. Hunted by zealous humankind, she bent Life through Sorcery, Chaos, and natural processes to forge Death itself -- achieving self-apotheosis as Tiamat and later granting the Death current to Hades. A misunderstood will-to-power projection of Hekate, Tiamat, and Hera, she balanced Night against Day and rested over the deep until the eruption of Thera sounded as her wake-up alarm. Now her blighted earth caches her power in Mana Stones, Mithral, and Adamantium as she presses through the Abyssal Portal -- a wormhole rupture in cyclical spacetime -- flanked by Dracoliches, Vampires, Death Knights, Werewolves, and the Lich Hades.
 [END]
 
 [UNIT_HERO_AERIE_THE_ILLUSIONIST_PREREQ]
@@ -13699,11 +13701,11 @@ Food Hunger: {UnitDB(UnitRecord[0]).FoodHunger}
 [END]
 
 [UNIT_SIRENA_GAMEPLAY]
-<c:245,240,225><h:0,0,0>Lilith (Cursed Daughter): attack 32, defense 34, 42 hit points, firepower 1. Moves 2 tiles per turn and sees 2 tiles. Cannot be built in cities: Lilith emerges from the Abyssal Portal starting in Age 3 and returns alongside the Vampire Lord in Age 5+. See <L:DATABASE_CONCEPTS,CONCEPT_DUAL_PLANES>Dual Planes & Abyss<e>.
+<c:245,240,225><h:0,0,0>Lilith: attack 32, defense 34, 42 hit points, firepower 1. Moves 2 tiles per turn and sees 2 tiles. Cannot be built in cities: Lilith emerges from the Abyssal Portal starting in Age 3 and returns alongside the Vampire Lord in Age 5+. See <L:DATABASE_CONCEPTS,CONCEPT_DUAL_PLANES>Dual Planes & Abyss<e>.
 [END]
 
 [UNIT_SIRENA_HISTORICAL]
-<c:245,240,225><h:0,0,0>Lilith is the Dark Queen's sacrificed daughter -- a dark mirror of Iphigenia, offered at the Abyssal Caldera to seal the blood-pact of the five undead brides (Lilith, Selene, Vespera, Carmilla, Valentina). Weaker than the Vampire Lord yet deadlier than mortal troops, she leads his vanguard across Arcanus during the Long Eclipse.
+<c:245,240,225><h:0,0,0>Lilith is the Dark Queen's grand-niece through the Vampire Lord -- a former acolyte who kept her own agency even within the blood-pact of the five undead brides (Lilith, Selene, Vespera, Carmilla, Valentina). First among the lesser vampires, bound to the Vampire Lord yet answering to the Dark Queen, she leads the vanguard across Arcanus during the Long Eclipse.
 [END]
 
 [UNIT_SIRENA_PREREQ]
@@ -14058,9 +14060,9 @@ Highlander Rings cannot be crafted in cities; see <L:DATABASE_CONCEPTS,CONCEPT_H
 [END]
 
 [CONCEPT_DARK_QUEEN_GAMEPLAY]
-<c:245,240,225><h:0,0,0>The <L:DATABASE_UNITS,UNIT_DARK_QUEEN>Dark Queen<e> (ATK 69, DEF 100, 58 HP, FP 2, MOV 2, Vision 2) is the supreme Abyss boss -- a misunderstood will-to-power projection of Hekate, Tiamat, and Hera governing ruptured Silver Chords through the Abyssal Portal, a wormhole rupture in cyclical spacetime. She cannot be built in cities.
+<c:245,240,225><h:0,0,0>The <L:DATABASE_UNITS,UNIT_DARK_QUEEN>Dark Queen<e> (ATK 69, DEF 100, 58 HP, FP 2, MOV 2, Vision 2) is the supreme Abyss boss -- offspring and dark foil of <L:DATABASE_UNITS,UNIT_PHANES>Phanes<e>, created as the First Immortal Dryad before the elves. Hunted by zealous humankind, she corrupted Life through Sorcery, Chaos, and natural processes to forge Death (self-apotheosis as Tiamat), balanced Night against Day, and rested over the deep until Thera sounded as her wake-up alarm. Her blighted earth caches her power externally in Mana Stones, Mithral, and Adamantium. She cannot be built in cities.
 
-Her #1 conduit and 2nd-in-command is the <L:DATABASE_UNITS,UNIT_LICH>Lich<e> Hades, a former Phoenician-elf Chaos Arch Magus promised his own Domain of Dread. Amid invasion pressure roughly 2,000 years ago, his lichdom rite hastened an already-building Thera eruption to shield a small contingent of Phoenician and Minoan survivors who became the Tribe of Death, trapping him undead between Life and Death.
+Her #1 conduit and 2nd-in-command is the <L:DATABASE_UNITS,UNIT_LICH>Lich<e> Hades, a former Chaos and Phoenician-elf acolyte granted the Death current and the Abyssal Portal. Hijacking Phoenician Nature magic roughly 2,000 years ago amid invasion pressure, his lichdom rite hastened the Thera eruption to shield Phoenician and Minoan survivors who became the Tribe of Death. The Abyss is his sunlight, while Gaia daylight hurts him at half a <L:DATABASE_UNITS,UNIT_VAMPIRE>Vampire<e>'s rate (the Vampire suffers 2x daylight chip).
 
 Emergence Conditions: While a non-Death wizard survives, the Dark Queen manifests alongside a 16-unit Abyssal Court (Dracoliches, Undead Dragons, Liches, Vampires, Death Knights, and Werewolves) when EITHER:
 - All 4 Abyss Wardens have been slain, OR
@@ -14972,6 +14974,7 @@ Max HP: {UnitDB(UnitRecord[0]).MaxHP}
 <c:245,240,225><h:0,0,0>Requires:
 <L:DATABASE_ADVANCES,ADVANCE_DEATH_MAGIC>Death Magic<e>
 Cannot be built in cities (Death R1 summon-only scout; proxy SPRITE_WRAITH; reserved GU267.SPR).
+[END]
 
 [UNIT_SHADE_STATISTICS]
 <c:245,240,225><h:0,0,0>Attack: {UnitDB(UnitRecord[0]).Attack / 100}
@@ -14985,20 +14988,25 @@ Max HP: {UnitDB(UnitRecord[0]).MaxHP}
 Costs: {UnitDB(UnitRecord[0]).ShieldCost}
 Upkeep: {UnitDB(UnitRecord[0]).ShieldHunger} Shields
 Food Hunger: {UnitDB(UnitRecord[0]).FoodHunger}
+[END]
 
 [UNIT_SHADE_GAMEPLAY]
 <c:245,240,225><h:0,0,0>Shade: attack 4, defense 8, 18 hit points, firepower 1. Moves 3 tiles per turn and sees 3 tiles. Cannot capture cities. Weak directly, it frightens opposing units into hurting themselves once per combat (capped so target HP stays above 1). Also replaces the roaming Hades Shade placeholder in Abyss dungeons.
+[END]
 
 [UNIT_SHADE_HISTORICAL]
 <c:245,240,225><h:0,0,0>A pale echo drifting out of the Thera rift and the Land of Shades, lingering around drowned shrines and dungeon mouths.
+[END]
 
 [UNIT_SHADE_SUMMARY]
 <c:245,240,225><h:0,0,0>ATK 4/DEF 8/HP 18/MOV 3/VIS 3. Summon-only fear scout.
+[END]
 
 [UNIT_DRYAD_PREREQ]
 <c:245,240,225><h:0,0,0>Requires:
 <L:DATABASE_ADVANCES,ADVANCE_NATURE_MAGIC>Nature Magic<e>
 Cannot be built in cities (Nature R1 summon-only scout; proxy SPRITE_SPRITES; reserved GU268.SPR).
+[END]
 
 [UNIT_DRYAD_STATISTICS]
 <c:245,240,225><h:0,0,0>Attack: {UnitDB(UnitRecord[0]).Attack / 100}
@@ -15012,20 +15020,25 @@ Max HP: {UnitDB(UnitRecord[0]).MaxHP}
 Costs: {UnitDB(UnitRecord[0]).ShieldCost}
 Upkeep: {UnitDB(UnitRecord[0]).ShieldHunger} Shields
 Food Hunger: {UnitDB(UnitRecord[0]).FoodHunger}
+[END]
 
 [UNIT_DRYAD_GAMEPLAY]
 <c:245,240,225><h:0,0,0>Dryad: attack 10, defense 14, 24 hit points, firepower 1. Moves 3 tiles per turn with MoveBonus 100 across Land and Mountain, compensating for binary MovementType passability over rough natural terrain. Mortal spirit (excluded from MomIsSummonUnitType).
+[END]
 
 [UNIT_DRYAD_HISTORICAL]
 <c:245,240,225><h:0,0,0>A mortal grove-spirit bound to cedar and olive roots, wandering the Mediterranean hills where Phoenician lore holds the World Soul breathes through living timber.
+[END]
 
 [UNIT_DRYAD_SUMMARY]
 <c:245,240,225><h:0,0,0>ATK 10/DEF 14/HP 24/MOV 3. Summon-only terrain strider.
+[END]
 
 [UNIT_DAIMON_PREREQ]
 <c:245,240,225><h:0,0,0>Requires:
 <L:DATABASE_ADVANCES,ADVANCE_CHAOS_MAGIC>Chaos Magic<e>
 Cannot be built in cities (Chaos R1 summon-only scout; proxy SPRITE_DEMON; reserved GU269.SPR).
+[END]
 
 [UNIT_DAIMON_STATISTICS]
 <c:245,240,225><h:0,0,0>Attack: {UnitDB(UnitRecord[0]).Attack / 100}
@@ -15039,20 +15052,25 @@ Max HP: {UnitDB(UnitRecord[0]).MaxHP}
 Costs: {UnitDB(UnitRecord[0]).ShieldCost}
 Upkeep: {UnitDB(UnitRecord[0]).ShieldHunger} Shields
 Food Hunger: {UnitDB(UnitRecord[0]).FoodHunger}
+[END]
 
 [UNIT_DAIMON_GAMEPLAY]
 <c:245,240,225><h:0,0,0>Daimon: attack 8, defense 10, 20 hit points, firepower 1. Moves 2 tiles per turn and sees 3 tiles. Cannot capture cities. Must stay within friendly city borders or stacked with a friendly non-item, non-city, non-Daimon unit; after a 2-turn grace counter left alone outside friendly borders, it dissipates and frees its upkeep slot.
+[END]
 
 [UNIT_DAIMON_HISTORICAL]
 <c:245,240,225><h:0,0,0>Neither wholly mortal nor wholly fiend, a Syracusan hearth-daimon serves only where civic fire or a mortal companion anchors it to the waking world.
+[END]
 
 [UNIT_DAIMON_SUMMARY]
 <c:245,240,225><h:0,0,0>ATK 8/DEF 10/HP 20/MOV 2/VIS 3. Leashed border scout.
+[END]
 
 [UNIT_NEMEAN_LION_PREREQ]
 <c:245,240,225><h:0,0,0>Requires:
 <L:DATABASE_ADVANCES,ADVANCE_NATURE_WIZARD>Nature Wizard<e> or <L:DATABASE_ADVANCES,ADVANCE_LIFE_WIZARD>Life Wizard<e>
 Cannot be built in cities (Life/Nature R4 dual-sphere Venn summon; proxy SPRITE_GRIFFIN; reserved GU270.SPR).
+[END]
 
 [UNIT_NEMEAN_LION_STATISTICS]
 <c:245,240,225><h:0,0,0>Attack: {UnitDB(UnitRecord[0]).Attack / 100}
@@ -15066,20 +15084,25 @@ Max HP: {UnitDB(UnitRecord[0]).MaxHP}
 Costs: {UnitDB(UnitRecord[0]).ShieldCost}
 Upkeep: {UnitDB(UnitRecord[0]).ShieldHunger} Shields
 Food Hunger: {UnitDB(UnitRecord[0]).FoodHunger}
+[END]
 
 [UNIT_NEMEAN_LION_GAMEPLAY]
 <c:245,240,225><h:0,0,0>Nemean Lion: attack 48, defense 54, 42 hit points, firepower 2. Moves 3 tiles per turn and sees 2 tiles. Dual-sphere Venn overlap (Life and Nature R4), closing both R4 summon slots simultaneously.
+[END]
 
 [UNIT_NEMEAN_LION_HISTORICAL]
 <c:245,240,225><h:0,0,0>A golden Doric-solar lion echoing the First Labor of Heracles: iron turns aside from its hide, answering only pure strength and consecrated wild resolve.
+[END]
 
 [UNIT_NEMEAN_LION_SUMMARY]
 <c:245,240,225><h:0,0,0>ATK 48/DEF 54/HP 42/MOV 3. Life/Nature R4 Venn summon.
+[END]
 
 [UNIT_PHANES_PREREQ]
 <c:245,240,225><h:0,0,0>Requires:
 <L:DATABASE_ADVANCES,ADVANCE_LIFE_MASTER>Life Master<e>
 Cannot be built in cities or rolled in repeatable summoning (unique primordial entity; proxy SPRITE_ARCHANGEL; reserved GU271.SPR).
+[END]
 
 [UNIT_PHANES_STATISTICS]
 <c:245,240,225><h:0,0,0>Attack: {UnitDB(UnitRecord[0]).Attack / 100}
@@ -15093,20 +15116,25 @@ Max HP: {UnitDB(UnitRecord[0]).MaxHP}
 Costs: {UnitDB(UnitRecord[0]).ShieldCost}
 Upkeep: {UnitDB(UnitRecord[0]).ShieldHunger} Shields
 Food Hunger: {UnitDB(UnitRecord[0]).FoodHunger}
+[END]
 
 [UNIT_PHANES_GAMEPLAY]
 <c:245,240,225><h:0,0,0>Phanes: attack 64, defense 72, ranged 2, 78 hit points, firepower 2. Airborne primordial deity moving 4 tiles per turn with vision 3.
+[END]
 
 [UNIT_PHANES_HISTORICAL]
-<c:245,240,225><h:0,0,0>Orphic golden-winged firstborn of the cosmic egg, bringing light out of the unformed abyss at the birth of each world-cycle.
+<c:245,240,225><h:0,0,0>Orphic golden-winged firstborn of the cosmic egg, bringing light out of the unformed abyss at the birth of each world-cycle. Radiant primordial foil to the <L:DATABASE_UNITS,UNIT_DARK_QUEEN>Dark Queen<e>, Phanes created her as the First Immortal Dryad before the elves walked Arcanus.
+[END]
 
 [UNIT_PHANES_SUMMARY]
 <c:245,240,225><h:0,0,0>Attack 64 / Defense 72 / Ranged 2 / 78 HP / Move 4 / Vision 3. Unique primordial deity.
+[END]
 
 [UNIT_NYX_PREREQ]
 <c:245,240,225><h:0,0,0>Requires:
 <L:DATABASE_ADVANCES,ADVANCE_DEATH_MASTER>Death Master<e>
 Cannot be built in cities or rolled in repeatable summoning (unique primordial entity; proxy SPRITE_DARK_QUEEN; reserved GU272.SPR).
+[END]
 
 [UNIT_NYX_STATISTICS]
 <c:245,240,225><h:0,0,0>Attack: {UnitDB(UnitRecord[0]).Attack / 100}
@@ -15120,12 +15148,16 @@ Max HP: {UnitDB(UnitRecord[0]).MaxHP}
 Costs: {UnitDB(UnitRecord[0]).ShieldCost}
 Upkeep: {UnitDB(UnitRecord[0]).ShieldHunger} Shields
 Food Hunger: {UnitDB(UnitRecord[0]).FoodHunger}
+[END]
 
 [UNIT_NYX_GAMEPLAY]
 <c:245,240,225><h:0,0,0>Nyx: attack 60, defense 76, ranged 2, 80 hit points, firepower 2. Airborne primordial deity moving 3 tiles per turn with vision 3.
+[END]
 
 [UNIT_NYX_HISTORICAL]
 <c:245,240,225><h:0,0,0>Primordial Night, mother of Sleep and Death, standing behind the veil even where solar emperors fear to trespass.
+[END]
 
 [UNIT_NYX_SUMMARY]
 <c:245,240,225><h:0,0,0>Attack 60 / Defense 76 / Ranged 2 / 80 HP / Move 3 / Vision 3. Unique primordial deity.
+[END]

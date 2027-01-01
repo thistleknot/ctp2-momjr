@@ -498,6 +498,10 @@ alertbox 'MomSummonPick_life_1' {
     Button(ID_MOM_SPELL_CLOSE) {
         Kill();
     }
+    Button(ID_MOM_MSG_BTN_BACK) {
+        Kill();
+        Message(player[0], 'MomSpellsCategoryHub');
+    }
     Button(ID_MOM_SPELL_BTN_1) {
         if (MomSummonPrep[player[0]] > 0) {
             Message(player[0], 'MomSummonBusy');
@@ -516,6 +520,10 @@ alertbox 'MomSummonPick_life_2' {
 
     Button(ID_MOM_SPELL_CLOSE) {
         Kill();
+    }
+    Button(ID_MOM_MSG_BTN_BACK) {
+        Kill();
+        Message(player[0], 'MomSpellsCategoryHub');
     }
     Button(ID_MOM_SPELL_BTN_2) {
         if (MomSummonPrep[player[0]] > 0) {
@@ -545,6 +553,10 @@ alertbox 'MomSummonPick_life_3' {
 
     Button(ID_MOM_SPELL_CLOSE) {
         Kill();
+    }
+    Button(ID_MOM_MSG_BTN_BACK) {
+        Kill();
+        Message(player[0], 'MomSpellsCategoryHub');
     }
     Button(ID_MOM_SPELL_BTN_3) {
         if (MomSummonPrep[player[0]] > 0) {
@@ -928,6 +940,10 @@ alertbox 'MomSummonPick_sorcery_1' {
     Button(ID_MOM_SPELL_CLOSE) {
         Kill();
     }
+    Button(ID_MOM_MSG_BTN_BACK) {
+        Kill();
+        Message(player[0], 'MomSpellsCategoryHub');
+    }
     Button(ID_MOM_SPELL_BTN_1) {
         if (MomSummonPrep[player[0]] > 0) {
             Message(player[0], 'MomSummonBusy');
@@ -947,6 +963,10 @@ alertbox 'MomSummonPick_sorcery_e1' {
     Button(ID_MOM_SPELL_CLOSE) {
         Kill();
     }
+    Button(ID_MOM_MSG_BTN_BACK) {
+        Kill();
+        Message(player[0], 'MomSpellsCategoryHub');
+    }
     Button(ID_MOM_SPELL_BTN_1) {
         if (MomSummonPrep[player[0]] > 0) {
             Message(player[0], 'MomSummonBusy');
@@ -965,6 +985,10 @@ alertbox 'MomSummonPick_sorcery_2' {
 
     Button(ID_MOM_SPELL_CLOSE) {
         Kill();
+    }
+    Button(ID_MOM_MSG_BTN_BACK) {
+        Kill();
+        Message(player[0], 'MomSpellsCategoryHub');
     }
     Button(ID_MOM_SPELL_BTN_3) {
         if (MomSummonPrep[player[0]] > 0) {
@@ -1004,6 +1028,10 @@ alertbox 'MomSummonPick_sorcery_e2' {
 
     Button(ID_MOM_SPELL_CLOSE) {
         Kill();
+    }
+    Button(ID_MOM_MSG_BTN_BACK) {
+        Kill();
+        Message(player[0], 'MomSpellsCategoryHub');
     }
     Button(ID_MOM_SPELL_BTN_3) {
         if (MomSummonPrep[player[0]] > 0) {
@@ -1338,6 +1366,10 @@ alertbox 'MomSummonPick_death_1' {
     Button(ID_MOM_SPELL_CLOSE) {
         Kill();
     }
+    Button(ID_MOM_MSG_BTN_BACK) {
+        Kill();
+        Message(player[0], 'MomSpellsCategoryHub');
+    }
     Button(ID_MOM_SPELL_BTN_1) {
         if (MomSummonPrep[player[0]] > 0) {
             Message(player[0], 'MomSummonBusy');
@@ -1356,6 +1388,10 @@ alertbox 'MomSummonPick_death_2' {
 
     Button(ID_MOM_SPELL_CLOSE) {
         Kill();
+    }
+    Button(ID_MOM_MSG_BTN_BACK) {
+        Kill();
+        Message(player[0], 'MomSpellsCategoryHub');
     }
     Button(ID_MOM_SPELL_BTN_2) {
         if (MomSummonPrep[player[0]] > 0) {
@@ -1532,6 +1568,10 @@ alertbox 'MomSummonPick_chaos_1' {
 
     Button(ID_MOM_SPELL_CLOSE) {
         Kill();
+    }
+    Button(ID_MOM_MSG_BTN_BACK) {
+        Kill();
+        Message(player[0], 'MomSpellsCategoryHub');
     }
     Button(ID_MOM_SPELL_BTN_2) {
         if (MomSummonPrep[player[0]] > 0) {

@@ -94,6 +94,53 @@ int_t MomTarotFinalDisp;
 int_t MomLastCardPlayedDisp;
 int_t MomCardTmpId;
 
+// V11.3-T4: 3-State Tarot Resonance Loop (Dormant -> Passive Ensemble -> 125% Exhaust)
+//   MomTarotAnchor[p]        : 0 = Dormant (Seal unbroken this Age), 1..5 = anchored Sphere
+//   MomTarotNextBias[p]      : 0 = none, 1..5 = next-Age draw bias from Abyssal Omen Reserve
+//   MomCardState[p*5+slot]   : 0 = Dormant, 1 = Passive Ensemble, 2 = Abyssal Omen Reserve
+//   MomCardSynScore[p*5+s]   : deterministic synergy score for Reserve ranking
+//   MomTarotEnsWeight[p*6+k] : log-additive Passive Ensemble weight sum (k=1..5)
+//   MomTarotEnsLevel[p*6+k]  : floor(log2(1 + weight)), clamped 0..4 (k=1..5)
+//   MomTarotBurstSphere[p]   : 0 = none, 1..5 = active 25-turn empire-wide Exhaust Burst sphere
+//   MomTarotBurstTurns[p]    : remaining turns on active Exhaust Burst (25 on trigger)
+//   MomTarotBurstCard[p]     : cardId that triggered active Exhaust Burst
+//   MomTarotBurstRev[p]      : polarity of active Exhaust Burst card
+//   MomTarotAiBurstRound[p]  : last round AI exhausted a card
+int_t MomTarotAnchor[8];
+int_t MomTarotNextBias[8];
+int_t MomCardState[40];
+int_t MomCardSynScore[40];
+int_t MomTarotEnsWeight[48];
+int_t MomTarotEnsLevel[48];
+int_t MomTarotBurstSphere[8];
+int_t MomTarotBurstTurns[8];
+int_t MomTarotBurstCard[8];
+int_t MomTarotBurstRev[8];
+int_t MomTarotAiBurstRound[8];
+
+// Preview & confirmation state scalars (plain int_t, save-safe)
+int_t MomCardPreviewSlot;
+int_t MomCardPreviewId;
+int_t MomCardPreviewRev;
+int_t MomCardPreviewSphere;
+int_t MomCardPreviewState;
+int_t MomCardPreviewScore;
+int_t MomCardPreviewAnchor;
+int_t MomCardSealJustBroken;
+int_t MomCardLastBurstSphere;
+int_t MomCardLastBurstCard;
+int_t MomCardLastBurstRev;
+
+// Display scalars for Resonance Loop HUD
+int_t MomTarotEnsLifeDisp;
+int_t MomTarotEnsNatureDisp;
+int_t MomTarotEnsSorceryDisp;
+int_t MomTarotEnsDeathDisp;
+int_t MomTarotEnsChaosDisp;
+int_t MomTarotBurstTurnsDisp;
+int_t MomTarotReserveCntDisp;
+int_t MomTarotPassiveCntDisp;
+
 //-----------------------------------------------------------------------------
 // Helpers (0 nested user-function calls so Button/HandleEvent stay flat)
 //-----------------------------------------------------------------------------
@@ -158,6 +205,12 @@ void_f MomTarotInitDeck()
     }
     for (i = 0; i < 40; i = i + 1) {
         MomCardHand[i] = 0;
+        MomCardState[i] = 0;
+        MomCardSynScore[i] = 0;
+    }
+    for (i = 0; i < 48; i = i + 1) {
+        MomTarotEnsWeight[i] = 0;
+        MomTarotEnsLevel[i] = 0;
     }
     for (i = 0; i < 8; i = i + 1) {
         MomTarotDealt[i] = 0;
@@ -165,7 +218,34 @@ void_f MomTarotInitDeck()
         MomCardQueenSuit[i] = 0;
         MomCardQueenRev[i] = 0;
         MomCardAiLastRound[i] = 0;
+        MomTarotAnchor[i] = 0;
+        MomTarotNextBias[i] = 0;
+        MomTarotBurstSphere[i] = 0;
+        MomTarotBurstTurns[i] = 0;
+        MomTarotBurstCard[i] = 0;
+        MomTarotBurstRev[i] = 0;
+        MomTarotAiBurstRound[i] = 0;
     }
+
+    MomCardPreviewSlot = 0;
+    MomCardPreviewId = 0;
+    MomCardPreviewRev = 0;
+    MomCardPreviewSphere = 0;
+    MomCardPreviewState = 0;
+    MomCardPreviewScore = 0;
+    MomCardPreviewAnchor = 0;
+    MomCardSealJustBroken = 0;
+    MomCardLastBurstSphere = 0;
+    MomCardLastBurstCard = 0;
+    MomCardLastBurstRev = 0;
+    MomTarotEnsLifeDisp = 0;
+    MomTarotEnsNatureDisp = 0;
+    MomTarotEnsSorceryDisp = 0;
+    MomTarotEnsDeathDisp = 0;
+    MomTarotEnsChaosDisp = 0;
+    MomTarotBurstTurnsDisp = 0;
+    MomTarotReserveCntDisp = 0;
+    MomTarotPassiveCntDisp = 0;
 
     MomTarotSeed = s;
     MomDecreeAge = 0;
@@ -213,36 +293,101 @@ int_f MomDrawCardForPlayer(int_t p)
     int_t hi;
     int_t lo;
     int_t t;
+    int_t minorPos;
+    int_t targetSuit;
+    int_t scanK;
+    int_t candIdx;
+    int_t candCard;
+    int_t candSuit;
+    int_t swapTmp;
+    int_t biasSwapped;
+    int_t revBiasAdd;
 
-    if (p < 1 || p > 5) { return 0; }
+    if (p < 1) { return 0; }
+    if (p > 5) { return 0; }
     if (MomTarotInitDone == 0) { return 0; }
     d = MomTarotDealt[p];
     if (d >= 14) { return 0; }
 
+    minorPos = -1;
     if (d == 0) {
         orderIdx = (p - 1) * 3 + 0;
     } elseif (d >= 1 && d <= 9) {
-        orderIdx = 22 + (p - 1) * 11 + (d - 1);
+        minorPos = d - 1;
+        orderIdx = 22 + (p - 1) * 11 + minorPos;
     } elseif (d == 10) {
         orderIdx = (p - 1) * 3 + 1;
     } elseif (d == 11) {
+        minorPos = 9;
         orderIdx = 22 + (p - 1) * 11 + 9;
     } elseif (d == 12) {
+        minorPos = 10;
         orderIdx = 22 + (p - 1) * 11 + 10;
     } else {
         orderIdx = (p - 1) * 3 + 2;
     }
 
+    // Bias next Age's first Minor draw from previous Abyssal Omen Reserve
+    // while keeping the global 78-card deck a strict bijection.
+    revBiasAdd = 0;
+    if (MomTarotNextBias[p] == 4) {
+        revBiasAdd = 15;
+        MomTarotNextBias[p] = 0;
+    } elseif (minorPos >= 0) {
+        if (MomTarotNextBias[p] >= 1) {
+            if (MomTarotNextBias[p] <= 5) {
+                targetSuit = 0;
+                if (MomTarotNextBias[p] == 5) { targetSuit = 1; }
+                elseif (MomTarotNextBias[p] == 1) { targetSuit = 2; }
+                elseif (MomTarotNextBias[p] == 3) { targetSuit = 3; }
+                elseif (MomTarotNextBias[p] == 2) { targetSuit = 4; }
+                if (targetSuit > 0) {
+                    biasSwapped = 0;
+                    candCard = MomTarotOrder[orderIdx];
+                    if (candCard >= 23) {
+                        if (candCard <= 78) {
+                            candSuit = ((candCard - 23) / 14) + 1;
+                            if (candSuit == targetSuit) {
+                                biasSwapped = 1;
+                            }
+                        }
+                    }
+                    if (biasSwapped == 0) {
+                        for (scanK = minorPos + 1; scanK <= 10; scanK = scanK + 1) {
+                            if (biasSwapped == 0) {
+                                candIdx = 22 + (p - 1) * 11 + scanK;
+                                candCard = MomTarotOrder[candIdx];
+                                if (candCard >= 23) {
+                                    if (candCard <= 78) {
+                                        candSuit = ((candCard - 23) / 14) + 1;
+                                        if (candSuit == targetSuit) {
+                                            swapTmp = MomTarotOrder[orderIdx];
+                                            MomTarotOrder[orderIdx] = MomTarotOrder[candIdx];
+                                            MomTarotOrder[candIdx] = swapTmp;
+                                            biasSwapped = 1;
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                    MomTarotNextBias[p] = 0;
+                }
+            }
+        }
+    }
+
     MomTarotDealt[p] = d + 1;
     drawn = MomTarotOrder[orderIdx];
-    if (drawn < 1 || drawn > 78) { return 0; }
+    if (drawn < 1) { return 0; }
+    if (drawn > 78) { return 0; }
 
-    // Roll Upright/Reversed polarity once at deal (15%..45%, +20% during Abyss Night)
+    // Roll Upright/Reversed polarity once at deal (15%..45%, +20% Abyss Night, +15% Death Omen)
     // GetPlayerAge(p) is 1-based (slicfunc.cpp:8833 returns AgeDB::GetAge(), 0 if dead)
     curAge = GetPlayerAge(p);
     if (curAge < 1) { curAge = 1; }
     if (curAge > 7) { curAge = 7; }
-    revOdds = 15 + 5 * (curAge - 1);
+    revOdds = 15 + 5 * (curAge - 1) + revBiasAdd;
     if (MomAbyssNightActive == 1) { revOdds = revOdds + 20; }
 
     s = MomTarotSeed;
@@ -292,7 +437,596 @@ int_f MomDrawCardForPlayer(int_t p)
     }
 
     MomCardHand[p * 5 + emptySlot] = drawn;
+    MomCardState[p * 5 + emptySlot] = 0;
+    MomCardSynScore[p * 5 + emptySlot] = 0;
     return drawn;
+}
+
+//-----------------------------------------------------------------------------
+// V11.3-T4 Depth-0 Helpers: Synergy Rank, Reserve Rollover, Auras, Preview
+//-----------------------------------------------------------------------------
+void_f MomRecomputeHandEnsemble(int_t p)
+{
+    int_t k;
+    int_t slot;
+    int_t c;
+    int_t cSph;
+    int_t mRank;
+    int_t baseRank;
+    int_t anchor;
+    int_t aff;
+    int_t isRev;
+    int_t pol;
+    int_t score;
+    int_t handCnt;
+    int_t pass;
+    int_t lowSlot;
+    int_t lowScore;
+    int_t wAdd;
+    int_t wSum;
+    int_t logV;
+    int_t logR;
+    int_t step;
+
+    if (p < 1) { return 0; }
+    if (p > 5) { return 0; }
+
+    for (k = 1; k <= 5; k = k + 1) {
+        MomTarotEnsWeight[p * 6 + k] = 0;
+        MomTarotEnsLevel[p * 6 + k] = 0;
+    }
+
+    anchor = MomTarotAnchor[p];
+    handCnt = 0;
+    for (slot = 0; slot < 5; slot = slot + 1) {
+        c = MomCardHand[p * 5 + slot];
+        MomCardState[p * 5 + slot] = 0;
+        MomCardSynScore[p * 5 + slot] = 0;
+        if (c >= 1) {
+            if (c <= 78) {
+                handCnt = handCnt + 1;
+                if (c <= 22) {
+                    if (c == 3 || c == 9 || c == 14 || c == 17 || c == 21) { cSph = 1; }
+                    elseif (c == 1 || c == 5 || c == 7 || c == 18 || c == 20) { cSph = 2; }
+                    elseif (c == 2 || c == 6 || c == 10 || c == 19 || c == 22) { cSph = 3; }
+                    elseif (c == 12 || c == 13 || c == 15) { cSph = 4; }
+                    else { cSph = 5; }
+                    baseRank = 9;
+                } elseif (c <= 36) {
+                    cSph = 5;
+                    mRank = ((c - 23) % 14) + 1;
+                    if (mRank == 1 || mRank == 11) { baseRank = 5; }
+                    elseif (mRank == 12 || mRank == 13) { baseRank = 6; }
+                    elseif (mRank == 14) { baseRank = 7; }
+                    else { baseRank = (mRank + 1) / 2; }
+                } elseif (c <= 50) {
+                    cSph = 1;
+                    mRank = ((c - 23) % 14) + 1;
+                    if (mRank == 1 || mRank == 11) { baseRank = 5; }
+                    elseif (mRank == 12 || mRank == 13) { baseRank = 6; }
+                    elseif (mRank == 14) { baseRank = 7; }
+                    else { baseRank = (mRank + 1) / 2; }
+                } elseif (c <= 64) {
+                    cSph = 3;
+                    mRank = ((c - 23) % 14) + 1;
+                    if (mRank == 1 || mRank == 11) { baseRank = 5; }
+                    elseif (mRank == 12 || mRank == 13) { baseRank = 6; }
+                    elseif (mRank == 14) { baseRank = 7; }
+                    else { baseRank = (mRank + 1) / 2; }
+                } else {
+                    cSph = 2;
+                    mRank = ((c - 23) % 14) + 1;
+                    if (mRank == 1 || mRank == 11) { baseRank = 5; }
+                    elseif (mRank == 12 || mRank == 13) { baseRank = 6; }
+                    elseif (mRank == 14) { baseRank = 7; }
+                    else { baseRank = (mRank + 1) / 2; }
+                }
+
+                aff = 0;
+                if (anchor >= 1) {
+                    if (anchor <= 5) {
+                        if (cSph == anchor) {
+                            aff = 10;
+                        } elseif (anchor == 1) {
+                            if (cSph == 2) { aff = 4; }
+                            elseif (cSph == 4) { aff = -3; }
+                        } elseif (anchor == 2) {
+                            if (cSph == 1 || cSph == 3) { aff = 4; }
+                            elseif (cSph == 5) { aff = -3; }
+                        } elseif (anchor == 3) {
+                            if (cSph == 2 || cSph == 5) { aff = 4; }
+                        } elseif (anchor == 4) {
+                            if (cSph == 5) { aff = 4; }
+                            elseif (cSph == 1) { aff = -3; }
+                        } elseif (anchor == 5) {
+                            if (cSph == 3 || cSph == 4) { aff = 4; }
+                            elseif (cSph == 2) { aff = -3; }
+                        }
+                    }
+                }
+
+                isRev = MomTarotReversed[c - 1];
+                pol = 0;
+                if (anchor == 4) {
+                    if (isRev == 1) { pol = 2; }
+                } else {
+                    if (isRev == 0) { pol = 2; }
+                }
+
+                score = baseRank + aff + pol;
+                if (score < 1) { score = 1; }
+                MomCardSynScore[p * 5 + slot] = score;
+            }
+        }
+    }
+
+    // Seal unbroken: ALL dealt cards remain Dormant with zero passive bonuses.
+    if (anchor < 1) { return 0; }
+    if (anchor > 5) { return 0; }
+
+    // Hand of <= 2 cards: lowest 2 stay dormant as Abyssal Omen Reserve.
+    if (handCnt <= 2) {
+        for (slot = 0; slot < 5; slot = slot + 1) {
+            c = MomCardHand[p * 5 + slot];
+            if (c >= 1) {
+                if (c <= 78) {
+                    MomCardState[p * 5 + slot] = 2;
+                }
+            }
+        }
+        return 0;
+    }
+
+    // Hand of 3..5 cards: mark all Passive (1), then demote lowest-ranked 2 to Reserve (2).
+    for (slot = 0; slot < 5; slot = slot + 1) {
+        c = MomCardHand[p * 5 + slot];
+        if (c >= 1) {
+            if (c <= 78) {
+                MomCardState[p * 5 + slot] = 1;
+            }
+        }
+    }
+    for (pass = 0; pass < 2; pass = pass + 1) {
+        lowSlot = -1;
+        lowScore = 999999;
+        for (slot = 0; slot < 5; slot = slot + 1) {
+            if (MomCardState[p * 5 + slot] == 1) {
+                score = MomCardSynScore[p * 5 + slot];
+                if (score <= lowScore) {
+                    lowScore = score;
+                    lowSlot = slot;
+                }
+            }
+        }
+        if (lowSlot >= 0) {
+            MomCardState[p * 5 + lowSlot] = 2;
+        }
+    }
+
+    // Accumulate log-additive weights strictly across Passive Ensemble (state == 1).
+    for (slot = 0; slot < 5; slot = slot + 1) {
+        if (MomCardState[p * 5 + slot] == 1) {
+            c = MomCardHand[p * 5 + slot];
+            if (c >= 1) {
+                if (c <= 78) {
+                    if (c <= 22) {
+                        if (c == 3 || c == 9 || c == 14 || c == 17 || c == 21) { cSph = 1; }
+                        elseif (c == 1 || c == 5 || c == 7 || c == 18 || c == 20) { cSph = 2; }
+                        elseif (c == 2 || c == 6 || c == 10 || c == 19 || c == 22) { cSph = 3; }
+                        elseif (c == 12 || c == 13 || c == 15) { cSph = 4; }
+                        else { cSph = 5; }
+                    } elseif (c <= 36) { cSph = 5; }
+                    elseif (c <= 50) { cSph = 1; }
+                    elseif (c <= 64) { cSph = 3; }
+                    else { cSph = 2; }
+
+                    isRev = MomTarotReversed[c - 1];
+                    pol = 0;
+                    if (anchor == 4) {
+                        if (isRev == 1) { pol = 1; }
+                    } else {
+                        if (isRev == 0) { pol = 1; }
+                    }
+                    wAdd = 1;
+                    if (cSph == anchor) {
+                        if (pol == 1) { wAdd = 3; } else { wAdd = 2; }
+                    } else {
+                        if (pol == 1) { wAdd = 2; } else { wAdd = 1; }
+                    }
+                    MomTarotEnsWeight[p * 6 + cSph] = MomTarotEnsWeight[p * 6 + cSph] + wAdd;
+                }
+            }
+        }
+    }
+
+    // Pure-integer floor(log2(1 + wSum)), clamped 0..4 (zero floats, no runaway multiplication).
+    for (k = 1; k <= 5; k = k + 1) {
+        wSum = MomTarotEnsWeight[p * 6 + k];
+        if (wSum <= 0) {
+            MomTarotEnsLevel[p * 6 + k] = 0;
+        } else {
+            logV = 1 + wSum;
+            logR = 0;
+            for (step = 0; step < 4; step = step + 1) {
+                if (logV >= 2) {
+                    logV = logV / 2;
+                    logR = logR + 1;
+                }
+            }
+            MomTarotEnsLevel[p * 6 + k] = logR;
+        }
+    }
+}
+
+void_f MomRolloverReserve(int_t p)
+{
+    int_t pass;
+    int_t slot;
+    int_t c;
+    int_t cSph;
+    int_t mRank;
+    int_t baseRank;
+    int_t anchor;
+    int_t aff;
+    int_t isRev;
+    int_t pol;
+    int_t score;
+    int_t lowSlot;
+    int_t lowScore;
+    int_t k;
+
+    if (p < 1) { return 0; }
+    if (p > 5) { return 0; }
+
+    anchor = MomTarotAnchor[p];
+    for (slot = 0; slot < 5; slot = slot + 1) {
+        c = MomCardHand[p * 5 + slot];
+        MomCardSynScore[p * 5 + slot] = 0;
+        if (c >= 1) {
+            if (c <= 78) {
+                if (c <= 22) {
+                    if (c == 3 || c == 9 || c == 14 || c == 17 || c == 21) { cSph = 1; }
+                    elseif (c == 1 || c == 5 || c == 7 || c == 18 || c == 20) { cSph = 2; }
+                    elseif (c == 2 || c == 6 || c == 10 || c == 19 || c == 22) { cSph = 3; }
+                    elseif (c == 12 || c == 13 || c == 15) { cSph = 4; }
+                    else { cSph = 5; }
+                    baseRank = 9;
+                } elseif (c <= 36) {
+                    cSph = 5;
+                    mRank = ((c - 23) % 14) + 1;
+                    if (mRank == 1 || mRank == 11) { baseRank = 5; }
+                    elseif (mRank == 12 || mRank == 13) { baseRank = 6; }
+                    elseif (mRank == 14) { baseRank = 7; }
+                    else { baseRank = (mRank + 1) / 2; }
+                } elseif (c <= 50) {
+                    cSph = 1;
+                    mRank = ((c - 23) % 14) + 1;
+                    if (mRank == 1 || mRank == 11) { baseRank = 5; }
+                    elseif (mRank == 12 || mRank == 13) { baseRank = 6; }
+                    elseif (mRank == 14) { baseRank = 7; }
+                    else { baseRank = (mRank + 1) / 2; }
+                } elseif (c <= 64) {
+                    cSph = 3;
+                    mRank = ((c - 23) % 14) + 1;
+                    if (mRank == 1 || mRank == 11) { baseRank = 5; }
+                    elseif (mRank == 12 || mRank == 13) { baseRank = 6; }
+                    elseif (mRank == 14) { baseRank = 7; }
+                    else { baseRank = (mRank + 1) / 2; }
+                } else {
+                    cSph = 2;
+                    mRank = ((c - 23) % 14) + 1;
+                    if (mRank == 1 || mRank == 11) { baseRank = 5; }
+                    elseif (mRank == 12 || mRank == 13) { baseRank = 6; }
+                    elseif (mRank == 14) { baseRank = 7; }
+                    else { baseRank = (mRank + 1) / 2; }
+                }
+
+                aff = 0;
+                if (anchor >= 1) {
+                    if (anchor <= 5) {
+                        if (cSph == anchor) {
+                            aff = 10;
+                        } elseif (anchor == 1) {
+                            if (cSph == 2) { aff = 4; }
+                            elseif (cSph == 4) { aff = -3; }
+                        } elseif (anchor == 2) {
+                            if (cSph == 1 || cSph == 3) { aff = 4; }
+                            elseif (cSph == 5) { aff = -3; }
+                        } elseif (anchor == 3) {
+                            if (cSph == 2 || cSph == 5) { aff = 4; }
+                        } elseif (anchor == 4) {
+                            if (cSph == 5) { aff = 4; }
+                            elseif (cSph == 1) { aff = -3; }
+                        } elseif (anchor == 5) {
+                            if (cSph == 3 || cSph == 4) { aff = 4; }
+                            elseif (cSph == 2) { aff = -3; }
+                        }
+                    }
+                }
+                isRev = MomTarotReversed[c - 1];
+                pol = 0;
+                if (anchor == 4) {
+                    if (isRev == 1) { pol = 2; }
+                } else {
+                    if (isRev == 0) { pol = 2; }
+                }
+                score = baseRank + aff + pol;
+                if (score < 1) { score = 1; }
+                MomCardSynScore[p * 5 + slot] = score;
+            }
+        }
+    }
+
+    // Flush the lowest-ranked 2 cards into the Abyssal Omen Pool and bias next Age's draw.
+    for (pass = 0; pass < 2; pass = pass + 1) {
+        lowSlot = -1;
+        lowScore = 999999;
+        for (slot = 0; slot < 5; slot = slot + 1) {
+            c = MomCardHand[p * 5 + slot];
+            if (c >= 1) {
+                if (c <= 78) {
+                    score = MomCardSynScore[p * 5 + slot];
+                    if (score <= lowScore) {
+                        lowScore = score;
+                        lowSlot = slot;
+                    }
+                }
+            }
+        }
+        if (lowSlot >= 0) {
+            c = MomCardHand[p * 5 + lowSlot];
+            MomCardHand[p * 5 + lowSlot] = 0;
+            MomCardState[p * 5 + lowSlot] = 0;
+            MomCardSynScore[p * 5 + lowSlot] = 0;
+            if (c >= 1) {
+                if (c <= 78) {
+                    if (c <= 22) {
+                        if (c == 3 || c == 9 || c == 14 || c == 17 || c == 21) { cSph = 1; }
+                        elseif (c == 1 || c == 5 || c == 7 || c == 18 || c == 20) { cSph = 2; }
+                        elseif (c == 2 || c == 6 || c == 10 || c == 19 || c == 22) { cSph = 3; }
+                        elseif (c == 12 || c == 13 || c == 15) { cSph = 4; }
+                        else { cSph = 5; }
+                    } elseif (c <= 36) { cSph = 5; }
+                    elseif (c <= 50) { cSph = 1; }
+                    elseif (c <= 64) { cSph = 3; }
+                    else { cSph = 2; }
+
+                    MomTarotNextBias[p] = cSph;
+                    if (MomAbyssOmenCount < 78) {
+                        MomOmenPool[MomOmenTail] = c;
+                        MomOmenTail = (MomOmenTail + 1) % 78;
+                        MomAbyssOmenCount = MomAbyssOmenCount + 1;
+                        if (MomTarotReversed[c - 1] == 1) {
+                            MomTarotNooShd = MomTarotNooShd + 3;
+                            MomTarotNooLum = MomTarotNooLum - 3;
+                        } elseif (c <= 22 || (c >= 51 && c <= 64)) {
+                            MomTarotNooGno = MomTarotNooGno + 3;
+                        } else {
+                            MomTarotNooLum = MomTarotNooLum + 3;
+                            MomTarotNooShd = MomTarotNooShd - 3;
+                        }
+                        if (MomTarotNooLum < 0) { MomTarotNooLum = 0; }
+                        if (MomTarotNooLum > 100) { MomTarotNooLum = 100; }
+                        if (MomTarotNooShd < 0) { MomTarotNooShd = 0; }
+                        if (MomTarotNooShd > 100) { MomTarotNooShd = 100; }
+                        if (MomTarotNooGno < 0) { MomTarotNooGno = 0; }
+                        if (MomTarotNooGno > 100) { MomTarotNooGno = 100; }
+                    }
+                }
+            }
+        }
+    }
+
+    // Reset Seal for the new Age so surviving cards stay Dormant until first activation.
+    MomTarotAnchor[p] = 0;
+    for (slot = 0; slot < 5; slot = slot + 1) {
+        MomCardState[p * 5 + slot] = 0;
+    }
+    for (k = 1; k <= 5; k = k + 1) {
+        MomTarotEnsWeight[p * 6 + k] = 0;
+        MomTarotEnsLevel[p * 6 + k] = 0;
+    }
+}
+
+void_f MomApplyTarotAuras(int_t p)
+{
+    int_t savedP;
+    int_t curRound;
+    int_t hasCap;
+    int_t numU;
+    int_t uIdx;
+    int_t curHP;
+    int_t maxHP;
+    int_t uType;
+    int_t isItem;
+    int_t lvl1;
+    int_t lvl2;
+    int_t lvl3;
+    int_t lvl4;
+    int_t lvl5;
+    int_t mvBonus;
+    int_t bSph;
+    city_t capC;
+    location_t capLoc;
+    unit_t u;
+
+    if (p < 1) { return 0; }
+    if (p > 5) { return 0; }
+
+    curRound = GetCurrentRound();
+    savedP = player[0];
+    player[0] = p;
+
+    hasCap = 0;
+    if (player[0].cities > 0) {
+        GetCityByIndex(p, 0, capC);
+        if (CityIsValid(capC)) {
+            hasCap = 1;
+            capLoc = capC.location;
+        }
+    }
+
+    // 1. Soft Passive Ensemble auras (strictly 0 while Seal is unbroken / Anchor == 0).
+    if (MomTarotAnchor[p] >= 1) {
+        if (MomTarotAnchor[p] <= 5) {
+            lvl1 = MomTarotEnsLevel[p * 6 + 1];
+            lvl2 = MomTarotEnsLevel[p * 6 + 2];
+            lvl3 = MomTarotEnsLevel[p * 6 + 3];
+            lvl4 = MomTarotEnsLevel[p * 6 + 4];
+            lvl5 = MomTarotEnsLevel[p * 6 + 5];
+
+            if (lvl1 > 0) {
+                if (hasCap == 1) {
+                    numU = player[0].units;
+                    for (uIdx = 0; uIdx < numU; uIdx = uIdx + 1) {
+                        GetUnitByIndex(p, uIdx, u);
+                        if (u.valid) {
+                            if (Distance(u.location, capLoc) <= 4) {
+                                curHP = GetUnitHP(u);
+                                maxHP = GetUnitMaxHP(u);
+                                if (curHP > 0) {
+                                    if (curHP < maxHP) {
+                                        HealUnit(u, lvl1 * 2);
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+                if ((curRound % 5) == 0) {
+                    ChangeGlobalRegard(p, lvl1 * 2, ID_MOM_MSG_CARD_ENVOY_REGARD, 1);
+                }
+            }
+            if (lvl2 > 0) {
+                AddGold(p, lvl2 * 4);
+            }
+            if (lvl3 > 0) {
+                MomMagicCur[p] = MomMagicCur[p] + (lvl3 * 2);
+            }
+            if (lvl4 > 0) {
+                AddGold(p, lvl4 * 2);
+                MomMagicCur[p] = MomMagicCur[p] + lvl4;
+            }
+            if (lvl5 > 0) {
+                if (hasCap == 1) {
+                    mvBonus = 100;
+                    if (lvl5 >= 3) { mvBonus = 200; }
+                    numU = player[0].units;
+                    for (uIdx = 0; uIdx < numU; uIdx = uIdx + 1) {
+                        GetUnitByIndex(p, uIdx, u);
+                        if (u.valid) {
+                            if (Distance(u.location, capLoc) <= 4) {
+                                uType = u.type;
+                                isItem = 0;
+                                if (uType == UnitDB(UNIT_RING_MIGHT) || uType == UnitDB(UNIT_WAND_FIREBALLS) || uType == UnitDB(UNIT_POTION_HEALING)) { isItem = 1; }
+                                if (uType == UnitDB(UNIT_SCROLL_FIREBALL) || uType == UnitDB(UNIT_SCROLL_LIGHTNING) || uType == UnitDB(UNIT_POTION_TORCH)) { isItem = 1; }
+                                if (isItem == 0) {
+                                    AddMovement(u, mvBonus);
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    // 2. Active Exhaust Burst (125%+ empire-wide spike for 25 turns).
+    if (MomTarotBurstTurns[p] > 0) {
+        bSph = MomTarotBurstSphere[p];
+        if (bSph == 1) {
+            numU = player[0].units;
+            for (uIdx = 0; uIdx < numU; uIdx = uIdx + 1) {
+                GetUnitByIndex(p, uIdx, u);
+                if (u.valid) {
+                    curHP = GetUnitHP(u);
+                    maxHP = GetUnitMaxHP(u);
+                    if (curHP > 0) {
+                        if (curHP < maxHP) {
+                            HealUnit(u, 10);
+                        }
+                    }
+                }
+            }
+            if ((curRound % 5) == 0) {
+                ChangeGlobalRegard(p, 10, ID_MOM_MSG_CARD_ENVOY_REGARD, 1);
+            }
+        } elseif (bSph == 2) {
+            AddGold(p, 20);
+        } elseif (bSph == 3) {
+            MomMagicCur[p] = MomMagicCur[p] + 10;
+        } elseif (bSph == 4) {
+            AddGold(p, 10);
+            MomMagicCur[p] = MomMagicCur[p] + 5;
+        } elseif (bSph == 5) {
+            numU = player[0].units;
+            for (uIdx = 0; uIdx < numU; uIdx = uIdx + 1) {
+                GetUnitByIndex(p, uIdx, u);
+                if (u.valid) {
+                    uType = u.type;
+                    isItem = 0;
+                    if (uType == UnitDB(UNIT_RING_MIGHT) || uType == UnitDB(UNIT_WAND_FIREBALLS) || uType == UnitDB(UNIT_POTION_HEALING)) { isItem = 1; }
+                    if (uType == UnitDB(UNIT_SCROLL_FIREBALL) || uType == UnitDB(UNIT_SCROLL_LIGHTNING) || uType == UnitDB(UNIT_POTION_TORCH)) { isItem = 1; }
+                    if (isItem == 0) {
+                        AddMovement(u, 300);
+                    }
+                }
+            }
+        }
+        MomTarotBurstTurns[p] = MomTarotBurstTurns[p] - 1;
+        if (MomTarotBurstTurns[p] <= 0) {
+            MomTarotBurstTurns[p] = 0;
+            MomTarotBurstSphere[p] = 0;
+            MomTarotBurstCard[p] = 0;
+            MomTarotBurstRev[p] = 0;
+        }
+    }
+
+    if (MomMagicCur[p] > MomMagicMax[p]) { MomMagicCur[p] = MomMagicMax[p]; }
+    if (MomMagicCur[p] < 0) { MomMagicCur[p] = 0; }
+    player[0] = savedP;
+}
+
+void_f MomPrepPreview(int_t p, int_t slot)
+{
+    int_t c;
+    int_t cSph;
+
+    MomCardPreviewSlot = -1;
+    MomCardPreviewId = 0;
+    MomCardPreviewRev = 0;
+    MomCardPreviewSphere = 0;
+    MomCardPreviewState = 0;
+    MomCardPreviewScore = 0;
+    MomCardPreviewAnchor = 0;
+
+    if (p < 1) { return 0; }
+    if (p > 5) { return 0; }
+    if (slot < 0) { return 0; }
+    if (slot > 4) { return 0; }
+
+    c = MomCardHand[p * 5 + slot];
+    if (c < 1) { return 0; }
+    if (c > 78) { return 0; }
+
+    if (c <= 22) {
+        if (c == 3 || c == 9 || c == 14 || c == 17 || c == 21) { cSph = 1; }
+        elseif (c == 1 || c == 5 || c == 7 || c == 18 || c == 20) { cSph = 2; }
+        elseif (c == 2 || c == 6 || c == 10 || c == 19 || c == 22) { cSph = 3; }
+        elseif (c == 12 || c == 13 || c == 15) { cSph = 4; }
+        else { cSph = 5; }
+    } elseif (c <= 36) { cSph = 5; }
+    elseif (c <= 50) { cSph = 1; }
+    elseif (c <= 64) { cSph = 3; }
+    else { cSph = 2; }
+
+    MomCardPreviewSlot = slot;
+    MomCardPreviewId = c;
+    MomCardPreviewRev = MomTarotReversed[c - 1];
+    MomCardPreviewSphere = cSph;
+    MomCardPreviewState = MomCardState[p * 5 + slot];
+    MomCardPreviewScore = MomCardSynScore[p * 5 + slot];
+    MomCardPreviewAnchor = MomTarotAnchor[p];
 }
 
 // Redirect for dungeons/towers: cleanses 1 Reversed card in hand instead of extra draws.
@@ -756,6 +1490,20 @@ void_f MomSyncCardDisp(int_t p)
         MomTarotFinalDisp = MomTarotFinalMinor;
         MomLastEventDisp = MomLastEventId;
         MomEventTurnDisp = MomEventLastRound;
+        MomTarotEnsLifeDisp = MomTarotEnsLevel[p * 6 + 1];
+        MomTarotEnsNatureDisp = MomTarotEnsLevel[p * 6 + 2];
+        MomTarotEnsSorceryDisp = MomTarotEnsLevel[p * 6 + 3];
+        MomTarotEnsDeathDisp = MomTarotEnsLevel[p * 6 + 4];
+        MomTarotEnsChaosDisp = MomTarotEnsLevel[p * 6 + 5];
+        MomTarotBurstTurnsDisp = MomTarotBurstTurns[p];
+        MomTarotPassiveCntDisp = 0;
+        MomTarotReserveCntDisp = 0;
+        for (pi = 0; pi < 5; pi = pi + 1) {
+            if (MomCardHand[p * 5 + pi] > 0) {
+                if (MomCardState[p * 5 + pi] == 1) { MomTarotPassiveCntDisp = MomTarotPassiveCntDisp + 1; }
+                elseif (MomCardState[p * 5 + pi] == 2) { MomTarotReserveCntDisp = MomTarotReserveCntDisp + 1; }
+            }
+        }
     }
 }
 
@@ -1543,6 +2291,9 @@ HandleEvent(BeginTurn) 'MomEventsAndCardsTick' post {
     int_t aiSuit;
     int_t aiRank;
     int_t aiIsRev;
+    int_t aiBestSph;
+    int_t aiCanExhaust;
+    int_t aiCandSph;
     int_t evDir;
     int_t evFound;
     int_t evGiftRoll;
@@ -1576,6 +2327,13 @@ HandleEvent(BeginTurn) 'MomEventsAndCardsTick' post {
         prevLastAge = MomCardLastAge[p];
         decreeFired = 0;
         for (aIter = prevLastAge + 1; aIter <= curAge && aIter <= 7; aIter = aIter + 1) {
+            // Flush previous Age's lowest-ranked 2 cards (Abyssal Omen Reserve) to Omen Pool
+            // and reset Seal (Anchor = 0) before dealing the new Age's cards.
+            if (prevLastAge >= 1) {
+                if (aIter == prevLastAge + 1) {
+                    MomRolloverReserve(p);
+                }
+            }
             if (aIter == 1 && MomDecreeAge == 0) {
                 MomTriggerAbyssDecree(1);
                 if (MomDmLastAge < 1) { MomDmLastAge = 1; }
@@ -1602,6 +2360,31 @@ HandleEvent(BeginTurn) 'MomEventsAndCardsTick' post {
                     MomDecreeCardDisp = MomDecreeCardId;
                     MomDecreeRevDisp = MomDecreeRev;
                     MomTarotFinalDisp = MomTarotFinalMinor;
+                    if (MomDecreeCardId == 1) { SetString(0, ID_MOM_TAROT_MAJ_1); }
+                    elseif (MomDecreeCardId == 2) { SetString(0, ID_MOM_TAROT_MAJ_2); }
+                    elseif (MomDecreeCardId == 3) { SetString(0, ID_MOM_TAROT_MAJ_3); }
+                    elseif (MomDecreeCardId == 4) { SetString(0, ID_MOM_TAROT_MAJ_4); }
+                    elseif (MomDecreeCardId == 5) { SetString(0, ID_MOM_TAROT_MAJ_5); }
+                    elseif (MomDecreeCardId == 6) { SetString(0, ID_MOM_TAROT_MAJ_6); }
+                    elseif (MomDecreeCardId == 7) { SetString(0, ID_MOM_TAROT_MAJ_7); }
+                    elseif (MomDecreeCardId == 8) { SetString(0, ID_MOM_TAROT_MAJ_8); }
+                    elseif (MomDecreeCardId == 9) { SetString(0, ID_MOM_TAROT_MAJ_9); }
+                    elseif (MomDecreeCardId == 10) { SetString(0, ID_MOM_TAROT_MAJ_10); }
+                    elseif (MomDecreeCardId == 11) { SetString(0, ID_MOM_TAROT_MAJ_11); }
+                    elseif (MomDecreeCardId == 12) { SetString(0, ID_MOM_TAROT_MAJ_12); }
+                    elseif (MomDecreeCardId == 13) { SetString(0, ID_MOM_TAROT_MAJ_13); }
+                    elseif (MomDecreeCardId == 14) { SetString(0, ID_MOM_TAROT_MAJ_14); }
+                    elseif (MomDecreeCardId == 15) { SetString(0, ID_MOM_TAROT_MAJ_15); }
+                    elseif (MomDecreeCardId == 16) { SetString(0, ID_MOM_TAROT_MAJ_16); }
+                    elseif (MomDecreeCardId == 17) { SetString(0, ID_MOM_TAROT_MAJ_17); }
+                    elseif (MomDecreeCardId == 18) { SetString(0, ID_MOM_TAROT_MAJ_18); }
+                    elseif (MomDecreeCardId == 19) { SetString(0, ID_MOM_TAROT_MAJ_19); }
+                    elseif (MomDecreeCardId == 20) { SetString(0, ID_MOM_TAROT_MAJ_20); }
+                    elseif (MomDecreeCardId == 21) { SetString(0, ID_MOM_TAROT_MAJ_21); }
+                    elseif (MomDecreeCardId == 22) { SetString(0, ID_MOM_TAROT_MAJ_22); }
+                    else { SetString(0, ID_MOM_TAROT_NONE); }
+                    if (MomDecreeRev == 1) { SetString(1, ID_MOM_TAROT_POL_REV); }
+                    else { SetString(1, ID_MOM_TAROT_POL_UP); }
                     PrintText(ID_MOM_MSG_TAROT_DECREE);
                     decreeFired = 1;
                 }
@@ -1622,6 +2405,7 @@ HandleEvent(BeginTurn) 'MomEventsAndCardsTick' post {
                 MomDrawCardForPlayer(p);
             }
         }
+        MomRecomputeHandEnsemble(p);
         MomCardLastAge[p] = curAge;
         if (IsHumanPlayer(g.player)) {
             MomSyncCardDisp(g.player);
@@ -1683,74 +2467,132 @@ HandleEvent(BeginTurn) 'MomEventsAndCardsTick' post {
         if (MomMagicCur[p] > MomMagicMax[p]) { MomMagicCur[p] = MomMagicMax[p]; }
     }
 
-    // 3. AI pacing: play at most 1 meaningful card every 5 rounds from round 8+
-    //    (rank-aware, never raw card ID; preserves held Kings unless hand is full)
-    if (IsHumanPlayer(p) == 0 && curRound >= 8 && (curRound - MomCardAiLastRound[p]) >= 5) {
+    // 3. AI parity with the 3-State Resonance Loop:
+    //    - Seal Break (round 3+): pick best sphere anchor so Passive Ensemble activates.
+    //    - Exhaust Burst (round 8+): periodically exhaust 1 card for a 25t empire-wide burst.
+    if (IsHumanPlayer(p) == 0) {
         aiHandCnt = 0;
         for (slot = 0; slot < 5; slot = slot + 1) {
             if (MomCardHand[p * 5 + slot] > 0) { aiHandCnt = aiHandCnt + 1; }
         }
         if (aiHandCnt > 0) {
-            aiAtWar = 0;
-            for (pi = 1; pi <= 5; pi = pi + 1) {
-                if (pi != p && IsPlayerAlive(pi) && AtWarWith(p, pi)) { aiAtWar = 1; }
-            }
-            aiHasWounded = 0;
-            savedP = player[0];
-            player[0] = p;
-            numU = player[0].units;
-            for (uIdx = 0; uIdx < numU && aiHasWounded == 0; uIdx = uIdx + 1) {
-                GetUnitByIndex(p, uIdx, u);
-                if (u.valid) {
-                    curHP = GetUnitHP(u);
-                    maxHP = GetUnitMaxHP(u);
-                    if (curHP > 0 && curHP < maxHP) { aiHasWounded = 1; }
+            aiCanExhaust = 0;
+            if (curRound >= 8) {
+                if (MomTarotBurstTurns[p] == 0) {
+                    if ((curRound - MomTarotAiBurstRound[p]) >= 8) { aiCanExhaust = 1; }
+                } elseif (aiHandCnt >= 5) {
+                    if ((curRound - MomCardAiLastRound[p]) >= 5) { aiCanExhaust = 1; }
                 }
             }
-            player[0] = savedP;
-
-            aiPickSlot = -1;
-            aiPickScore = 0;
-            for (slot = 0; slot < 5; slot = slot + 1) {
-                c = MomCardHand[p * 5 + slot];
-                if (c >= 1 && c <= 78) {
-                    aiIsRev = MomTarotReversed[c - 1];
-                    aiCandScore = 0;
-                    if (c <= 22) {
-                        if (aiAtWar == 1 || MomAbyssPressure >= 20 || aiHandCnt >= 4) {
-                            aiCandScore = 30;
+            if ((MomTarotAnchor[p] == 0 && curRound >= 3) || aiCanExhaust == 1) {
+                aiAtWar = 0;
+                for (pi = 1; pi <= 5; pi = pi + 1) {
+                    if (pi != p) {
+                        if (IsPlayerAlive(pi)) {
+                            if (AtWarWith(p, pi)) { aiAtWar = 1; }
                         }
-                    } else {
-                        aiSuit = ((c - 23) / 14) + 1;
-                        aiRank = ((c - 23) % 14) + 1;
-                        if (aiRank == 14 && aiHandCnt < 5) {
+                    }
+                }
+                aiHasWounded = 0;
+                savedP = player[0];
+                player[0] = p;
+                numU = player[0].units;
+                for (uIdx = 0; uIdx < numU && aiHasWounded == 0; uIdx = uIdx + 1) {
+                    GetUnitByIndex(p, uIdx, u);
+                    if (u.valid) {
+                        curHP = GetUnitHP(u);
+                        maxHP = GetUnitMaxHP(u);
+                        if (curHP > 0) {
+                            if (curHP < maxHP) { aiHasWounded = 1; }
+                        }
+                    }
+                }
+                player[0] = savedP;
+
+                aiPickSlot = -1;
+                aiPickScore = 0;
+                aiBestSph = 0;
+                for (slot = 0; slot < 5; slot = slot + 1) {
+                    c = MomCardHand[p * 5 + slot];
+                    if (c >= 1) {
+                        if (c <= 78) {
+                            aiIsRev = MomTarotReversed[c - 1];
                             aiCandScore = 0;
-                        } else {
-                            // Base score favors lowest actual Minor rank when freeing space
-                            aiCandScore = 15 - aiRank;
-                            if (aiCandScore < 1) { aiCandScore = 1; }
-                            if (aiSuit == 4 && PlayerGold(p) < 120) { aiCandScore = aiCandScore + 20; }
-                            if (aiSuit == 3 && MomMagicCur[p] < (MomMagicMax[p] / 2)) { aiCandScore = aiCandScore + 20; }
-                            if (aiSuit == 2 && aiHasWounded == 1) { aiCandScore = aiCandScore + 18; }
-                            if (aiSuit == 1 && aiAtWar == 1) { aiCandScore = aiCandScore + 22; }
-                            if (aiIsRev == 0) { aiCandScore = aiCandScore + 5; }
+                            if (c <= 22) {
+                                if (c == 3 || c == 9 || c == 14 || c == 17 || c == 21) { aiCandSph = 1; }
+                                elseif (c == 1 || c == 5 || c == 7 || c == 18 || c == 20) { aiCandSph = 2; }
+                                elseif (c == 2 || c == 6 || c == 10 || c == 19 || c == 22) { aiCandSph = 3; }
+                                elseif (c == 12 || c == 13 || c == 15) { aiCandSph = 4; }
+                                else { aiCandSph = 5; }
+                                if (aiAtWar == 1 || MomAbyssPressure >= 20 || aiHandCnt >= 4 || MomTarotAnchor[p] == 0) {
+                                    aiCandScore = 30;
+                                }
+                            } else {
+                                aiSuit = ((c - 23) / 14) + 1;
+                                aiRank = ((c - 23) % 14) + 1;
+                                if (aiSuit == 1) { aiCandSph = 5; }
+                                elseif (aiSuit == 2) { aiCandSph = 1; }
+                                elseif (aiSuit == 3) { aiCandSph = 3; }
+                                else { aiCandSph = 2; }
+                                if (aiRank == 14 && aiHandCnt < 5 && MomTarotAnchor[p] > 0) {
+                                    aiCandScore = 0;
+                                } else {
+                                    aiCandScore = 15 - aiRank;
+                                    if (aiCandScore < 1) { aiCandScore = 1; }
+                                    if (aiSuit == 4 && PlayerGold(p) < 120) { aiCandScore = aiCandScore + 20; }
+                                    if (aiSuit == 3 && MomMagicCur[p] < (MomMagicMax[p] / 2)) { aiCandScore = aiCandScore + 20; }
+                                    if (aiSuit == 2 && aiHasWounded == 1) { aiCandScore = aiCandScore + 18; }
+                                    if (aiSuit == 1 && aiAtWar == 1) { aiCandScore = aiCandScore + 22; }
+                                    if (aiIsRev == 0) { aiCandScore = aiCandScore + 5; }
+                                }
+                            }
+                            if (aiCandScore > aiPickScore) {
+                                aiPickScore = aiCandScore;
+                                aiPickSlot = slot;
+                                aiBestSph = aiCandSph;
+                            }
                         }
                     }
-                    if (aiCandScore > aiPickScore) {
-                        aiPickScore = aiCandScore;
-                        aiPickSlot = slot;
+                }
+
+                // First activation of the Age breaks the Seal and anchors AI's sphere.
+                if (MomTarotAnchor[p] == 0) {
+                    if (aiBestSph >= 1) {
+                        if (aiBestSph <= 5) {
+                            MomTarotAnchor[p] = aiBestSph;
+                            MomRecomputeHandEnsemble(p);
+                        }
                     }
                 }
-            }
 
-            if (aiPickSlot >= 0 && (aiPickScore >= 18 || aiHandCnt >= 4)) {
-                c = MomCardHand[p * 5 + aiPickSlot];
-                MomCardHand[p * 5 + aiPickSlot] = 0;
-                MomCardAiLastRound[p] = curRound;
-                MomApplyCardEffect(p, c);
+                if (aiCanExhaust == 1) {
+                    if (aiPickSlot >= 0) {
+                        if (aiPickScore >= 18 || aiHandCnt >= 4) {
+                            c = MomCardHand[p * 5 + aiPickSlot];
+                            if (c >= 1) {
+                                if (c <= 78) {
+                                    MomCardHand[p * 5 + aiPickSlot] = 0;
+                                    MomCardState[p * 5 + aiPickSlot] = 0;
+                                    MomCardSynScore[p * 5 + aiPickSlot] = 0;
+                                    MomTarotBurstSphere[p] = aiBestSph;
+                                    MomTarotBurstTurns[p] = 25;
+                                    MomTarotBurstCard[p] = c;
+                                    MomTarotBurstRev[p] = MomTarotReversed[c - 1];
+                                    MomCardAiLastRound[p] = curRound;
+                                    MomTarotAiBurstRound[p] = curRound;
+                                    MomApplyCardEffect(p, c);
+                                    MomRecomputeHandEnsemble(p);
+                                }
+                            }
+                        }
+                    }
+                }
             }
         }
     }
+
+    // Apply soft log-additive Passive Ensemble auras + active 25t empire-wide Exhaust Burst.
+    MomApplyTarotAuras(p);
 
     if (IsHumanPlayer(p)) {
         MomSyncCardDisp(p);
@@ -1775,6 +2617,31 @@ HandleEvent(BeginTurn) 'MomEventsAndCardsTick' post {
             MomDecreeCardDisp = MomDecreeCardId;
             MomDecreeRevDisp = MomDecreeRev;
             MomTarotFinalDisp = MomTarotFinalMinor;
+            if (MomDecreeCardId == 1) { SetString(0, ID_MOM_TAROT_MAJ_1); }
+            elseif (MomDecreeCardId == 2) { SetString(0, ID_MOM_TAROT_MAJ_2); }
+            elseif (MomDecreeCardId == 3) { SetString(0, ID_MOM_TAROT_MAJ_3); }
+            elseif (MomDecreeCardId == 4) { SetString(0, ID_MOM_TAROT_MAJ_4); }
+            elseif (MomDecreeCardId == 5) { SetString(0, ID_MOM_TAROT_MAJ_5); }
+            elseif (MomDecreeCardId == 6) { SetString(0, ID_MOM_TAROT_MAJ_6); }
+            elseif (MomDecreeCardId == 7) { SetString(0, ID_MOM_TAROT_MAJ_7); }
+            elseif (MomDecreeCardId == 8) { SetString(0, ID_MOM_TAROT_MAJ_8); }
+            elseif (MomDecreeCardId == 9) { SetString(0, ID_MOM_TAROT_MAJ_9); }
+            elseif (MomDecreeCardId == 10) { SetString(0, ID_MOM_TAROT_MAJ_10); }
+            elseif (MomDecreeCardId == 11) { SetString(0, ID_MOM_TAROT_MAJ_11); }
+            elseif (MomDecreeCardId == 12) { SetString(0, ID_MOM_TAROT_MAJ_12); }
+            elseif (MomDecreeCardId == 13) { SetString(0, ID_MOM_TAROT_MAJ_13); }
+            elseif (MomDecreeCardId == 14) { SetString(0, ID_MOM_TAROT_MAJ_14); }
+            elseif (MomDecreeCardId == 15) { SetString(0, ID_MOM_TAROT_MAJ_15); }
+            elseif (MomDecreeCardId == 16) { SetString(0, ID_MOM_TAROT_MAJ_16); }
+            elseif (MomDecreeCardId == 17) { SetString(0, ID_MOM_TAROT_MAJ_17); }
+            elseif (MomDecreeCardId == 18) { SetString(0, ID_MOM_TAROT_MAJ_18); }
+            elseif (MomDecreeCardId == 19) { SetString(0, ID_MOM_TAROT_MAJ_19); }
+            elseif (MomDecreeCardId == 20) { SetString(0, ID_MOM_TAROT_MAJ_20); }
+            elseif (MomDecreeCardId == 21) { SetString(0, ID_MOM_TAROT_MAJ_21); }
+            elseif (MomDecreeCardId == 22) { SetString(0, ID_MOM_TAROT_MAJ_22); }
+            else { SetString(0, ID_MOM_TAROT_NONE); }
+            if (MomDecreeRev == 1) { SetString(1, ID_MOM_TAROT_POL_REV); }
+            else { SetString(1, ID_MOM_TAROT_POL_UP); }
             PrintText(ID_MOM_MSG_TAROT_DECREE);
             dmPeriodicFired = 2;
         }
@@ -1803,6 +2670,7 @@ HandleEvent(BeginTurn) 'MomEventsAndCardsTick' post {
                         if (IsPlayerAlive(pi)) {
                             reacted = MomTriggerAstrologyReaction(pi, ev);
                             if (reacted == 1) {
+                                MomRecomputeHandEnsemble(pi);
                                 if (IsHumanPlayer(pi)) {
                                     Message(pi, 'MomMsgAstrologyReaction');
                                 }
@@ -1853,6 +2721,7 @@ HandleEvent(BeginTurn) 'MomEventsAndCardsTick' post {
                     if (IsPlayerAlive(targetP)) {
                         reacted = MomTriggerAstrologyReaction(targetP, ev);
                         if (reacted == 1) {
+                            MomRecomputeHandEnsemble(targetP);
                             if (IsHumanPlayer(targetP)) {
                                 Message(targetP, 'MomMsgAstrologyReaction');
                             }
@@ -2053,6 +2922,177 @@ alertbox 'MomRelicsHub' {
 // Tarot Hand Menu (Page 1: Close + Slots 1..3 + More [4..5], max 5 arms)
 //-----------------------------------------------------------------------------
 alertbox 'MomFateCardsMenu' {
+    int_t fcP;
+    int_t fcInit;
+    int_t fcIdx;
+    int_t fcBase;
+    int_t fcSlotO;
+    int_t fcCard;
+    int_t fcSuit;
+    int_t fcRank;
+    int_t fcState;
+    int_t fcAnchor;
+    int_t fcBurst;
+    int_t fcDec;
+    int_t fcNext;
+
+    for (fcInit = 0; fcInit < 17; fcInit = fcInit + 1) {
+        SetString(fcInit, ID_MOM_TAROT_EMPTY_SUIT);
+    }
+
+    fcP = player[0];
+    if (fcP >= 1) {
+        if (fcP <= 5) {
+            for (fcIdx = 0; fcIdx < 3; fcIdx = fcIdx + 1) {
+                fcBase = fcIdx * 4;
+                fcCard = MomCardHand[fcP * 5 + fcIdx];
+                if (fcCard < 1 || fcCard > 78) {
+                    SetString(fcBase, ID_MOM_TAROT_NONE);
+                    fcSlotO = fcBase + 1;
+                    SetString(fcSlotO, ID_MOM_TAROT_EMPTY_SUIT);
+                    fcSlotO = fcBase + 2;
+                    SetString(fcSlotO, ID_MOM_TAROT_DASH);
+                    fcSlotO = fcBase + 3;
+                    SetString(fcSlotO, ID_MOM_TAROT_DASH);
+                } else {
+                    if (fcCard <= 22) {
+                        if (fcCard == 1) { SetString(fcBase, ID_MOM_TAROT_MAJ_1); }
+                        elseif (fcCard == 2) { SetString(fcBase, ID_MOM_TAROT_MAJ_2); }
+                        elseif (fcCard == 3) { SetString(fcBase, ID_MOM_TAROT_MAJ_3); }
+                        elseif (fcCard == 4) { SetString(fcBase, ID_MOM_TAROT_MAJ_4); }
+                        elseif (fcCard == 5) { SetString(fcBase, ID_MOM_TAROT_MAJ_5); }
+                        elseif (fcCard == 6) { SetString(fcBase, ID_MOM_TAROT_MAJ_6); }
+                        elseif (fcCard == 7) { SetString(fcBase, ID_MOM_TAROT_MAJ_7); }
+                        elseif (fcCard == 8) { SetString(fcBase, ID_MOM_TAROT_MAJ_8); }
+                        elseif (fcCard == 9) { SetString(fcBase, ID_MOM_TAROT_MAJ_9); }
+                        elseif (fcCard == 10) { SetString(fcBase, ID_MOM_TAROT_MAJ_10); }
+                        elseif (fcCard == 11) { SetString(fcBase, ID_MOM_TAROT_MAJ_11); }
+                        elseif (fcCard == 12) { SetString(fcBase, ID_MOM_TAROT_MAJ_12); }
+                        elseif (fcCard == 13) { SetString(fcBase, ID_MOM_TAROT_MAJ_13); }
+                        elseif (fcCard == 14) { SetString(fcBase, ID_MOM_TAROT_MAJ_14); }
+                        elseif (fcCard == 15) { SetString(fcBase, ID_MOM_TAROT_MAJ_15); }
+                        elseif (fcCard == 16) { SetString(fcBase, ID_MOM_TAROT_MAJ_16); }
+                        elseif (fcCard == 17) { SetString(fcBase, ID_MOM_TAROT_MAJ_17); }
+                        elseif (fcCard == 18) { SetString(fcBase, ID_MOM_TAROT_MAJ_18); }
+                        elseif (fcCard == 19) { SetString(fcBase, ID_MOM_TAROT_MAJ_19); }
+                        elseif (fcCard == 20) { SetString(fcBase, ID_MOM_TAROT_MAJ_20); }
+                        elseif (fcCard == 21) { SetString(fcBase, ID_MOM_TAROT_MAJ_21); }
+                        else { SetString(fcBase, ID_MOM_TAROT_MAJ_22); }
+                        fcSlotO = fcBase + 1;
+                        SetString(fcSlotO, ID_MOM_TAROT_EMPTY_SUIT);
+                    } else {
+                        fcSuit = ((fcCard - 23) / 14) + 1;
+                        fcRank = ((fcCard - 23) % 14) + 1;
+                        if (fcRank == 1) { SetString(fcBase, ID_MOM_TAROT_RANK_1); }
+                        elseif (fcRank == 2) { SetString(fcBase, ID_MOM_TAROT_RANK_2); }
+                        elseif (fcRank == 3) { SetString(fcBase, ID_MOM_TAROT_RANK_3); }
+                        elseif (fcRank == 4) { SetString(fcBase, ID_MOM_TAROT_RANK_4); }
+                        elseif (fcRank == 5) { SetString(fcBase, ID_MOM_TAROT_RANK_5); }
+                        elseif (fcRank == 6) { SetString(fcBase, ID_MOM_TAROT_RANK_6); }
+                        elseif (fcRank == 7) { SetString(fcBase, ID_MOM_TAROT_RANK_7); }
+                        elseif (fcRank == 8) { SetString(fcBase, ID_MOM_TAROT_RANK_8); }
+                        elseif (fcRank == 9) { SetString(fcBase, ID_MOM_TAROT_RANK_9); }
+                        elseif (fcRank == 10) { SetString(fcBase, ID_MOM_TAROT_RANK_10); }
+                        elseif (fcRank == 11) { SetString(fcBase, ID_MOM_TAROT_RANK_11); }
+                        elseif (fcRank == 12) { SetString(fcBase, ID_MOM_TAROT_RANK_12); }
+                        elseif (fcRank == 13) { SetString(fcBase, ID_MOM_TAROT_RANK_13); }
+                        else { SetString(fcBase, ID_MOM_TAROT_RANK_14); }
+                        fcSlotO = fcBase + 1;
+                        if (fcSuit == 1) { SetString(fcSlotO, ID_MOM_TAROT_SUIT_1); }
+                        elseif (fcSuit == 2) { SetString(fcSlotO, ID_MOM_TAROT_SUIT_2); }
+                        elseif (fcSuit == 3) { SetString(fcSlotO, ID_MOM_TAROT_SUIT_3); }
+                        else { SetString(fcSlotO, ID_MOM_TAROT_SUIT_4); }
+                    }
+                    fcSlotO = fcBase + 2;
+                    if (MomTarotReversed[fcCard - 1] == 1) {
+                        SetString(fcSlotO, ID_MOM_TAROT_POL_REV_SHORT);
+                    } else {
+                        SetString(fcSlotO, ID_MOM_TAROT_POL_UP_SHORT);
+                    }
+                    fcSlotO = fcBase + 3;
+                    fcState = MomCardState[fcP * 5 + fcIdx];
+                    if (fcState == 1) { SetString(fcSlotO, ID_MOM_TAROT_ROLE_ENS_S); }
+                    elseif (fcState == 2) { SetString(fcSlotO, ID_MOM_TAROT_ROLE_RES_S); }
+                    else { SetString(fcSlotO, ID_MOM_TAROT_ROLE_DRM_S); }
+                }
+            }
+
+            fcAnchor = MomTarotAnchor[fcP];
+            if (fcAnchor == 1) { SetString(12, ID_MOM_TAROT_SPH_1); }
+            elseif (fcAnchor == 2) { SetString(12, ID_MOM_TAROT_SPH_2); }
+            elseif (fcAnchor == 3) { SetString(12, ID_MOM_TAROT_SPH_3); }
+            elseif (fcAnchor == 4) { SetString(12, ID_MOM_TAROT_SPH_4); }
+            elseif (fcAnchor == 5) { SetString(12, ID_MOM_TAROT_SPH_5); }
+            else { SetString(12, ID_MOM_TAROT_SPH_0); }
+
+            fcBurst = 0;
+            if (MomTarotBurstTurns[fcP] > 0) { fcBurst = MomTarotBurstSphere[fcP]; }
+            if (fcBurst == 1) { SetString(13, ID_MOM_TAROT_SPH_1); }
+            elseif (fcBurst == 2) { SetString(13, ID_MOM_TAROT_SPH_2); }
+            elseif (fcBurst == 3) { SetString(13, ID_MOM_TAROT_SPH_3); }
+            elseif (fcBurst == 4) { SetString(13, ID_MOM_TAROT_SPH_4); }
+            elseif (fcBurst == 5) { SetString(13, ID_MOM_TAROT_SPH_5); }
+            else { SetString(13, ID_MOM_TAROT_NO_BURST); }
+        }
+    }
+
+    fcDec = MomDecreeCardId;
+    if (fcDec == 1) { SetString(14, ID_MOM_TAROT_MAJ_1); }
+    elseif (fcDec == 2) { SetString(14, ID_MOM_TAROT_MAJ_2); }
+    elseif (fcDec == 3) { SetString(14, ID_MOM_TAROT_MAJ_3); }
+    elseif (fcDec == 4) { SetString(14, ID_MOM_TAROT_MAJ_4); }
+    elseif (fcDec == 5) { SetString(14, ID_MOM_TAROT_MAJ_5); }
+    elseif (fcDec == 6) { SetString(14, ID_MOM_TAROT_MAJ_6); }
+    elseif (fcDec == 7) { SetString(14, ID_MOM_TAROT_MAJ_7); }
+    elseif (fcDec == 8) { SetString(14, ID_MOM_TAROT_MAJ_8); }
+    elseif (fcDec == 9) { SetString(14, ID_MOM_TAROT_MAJ_9); }
+    elseif (fcDec == 10) { SetString(14, ID_MOM_TAROT_MAJ_10); }
+    elseif (fcDec == 11) { SetString(14, ID_MOM_TAROT_MAJ_11); }
+    elseif (fcDec == 12) { SetString(14, ID_MOM_TAROT_MAJ_12); }
+    elseif (fcDec == 13) { SetString(14, ID_MOM_TAROT_MAJ_13); }
+    elseif (fcDec == 14) { SetString(14, ID_MOM_TAROT_MAJ_14); }
+    elseif (fcDec == 15) { SetString(14, ID_MOM_TAROT_MAJ_15); }
+    elseif (fcDec == 16) { SetString(14, ID_MOM_TAROT_MAJ_16); }
+    elseif (fcDec == 17) { SetString(14, ID_MOM_TAROT_MAJ_17); }
+    elseif (fcDec == 18) { SetString(14, ID_MOM_TAROT_MAJ_18); }
+    elseif (fcDec == 19) { SetString(14, ID_MOM_TAROT_MAJ_19); }
+    elseif (fcDec == 20) { SetString(14, ID_MOM_TAROT_MAJ_20); }
+    elseif (fcDec == 21) { SetString(14, ID_MOM_TAROT_MAJ_21); }
+    elseif (fcDec == 22) { SetString(14, ID_MOM_TAROT_MAJ_22); }
+    else { SetString(14, ID_MOM_TAROT_NONE); }
+
+    if (fcDec >= 1) {
+        if (MomDecreeRev == 1) { SetString(15, ID_MOM_TAROT_POL_REV_SHORT); }
+        else { SetString(15, ID_MOM_TAROT_POL_UP_SHORT); }
+    } else {
+        SetString(15, ID_MOM_TAROT_DASH);
+    }
+
+    fcNext = MomNextDecreePeekDisp;
+    if (fcNext == 1) { SetString(16, ID_MOM_TAROT_MAJ_1); }
+    elseif (fcNext == 2) { SetString(16, ID_MOM_TAROT_MAJ_2); }
+    elseif (fcNext == 3) { SetString(16, ID_MOM_TAROT_MAJ_3); }
+    elseif (fcNext == 4) { SetString(16, ID_MOM_TAROT_MAJ_4); }
+    elseif (fcNext == 5) { SetString(16, ID_MOM_TAROT_MAJ_5); }
+    elseif (fcNext == 6) { SetString(16, ID_MOM_TAROT_MAJ_6); }
+    elseif (fcNext == 7) { SetString(16, ID_MOM_TAROT_MAJ_7); }
+    elseif (fcNext == 8) { SetString(16, ID_MOM_TAROT_MAJ_8); }
+    elseif (fcNext == 9) { SetString(16, ID_MOM_TAROT_MAJ_9); }
+    elseif (fcNext == 10) { SetString(16, ID_MOM_TAROT_MAJ_10); }
+    elseif (fcNext == 11) { SetString(16, ID_MOM_TAROT_MAJ_11); }
+    elseif (fcNext == 12) { SetString(16, ID_MOM_TAROT_MAJ_12); }
+    elseif (fcNext == 13) { SetString(16, ID_MOM_TAROT_MAJ_13); }
+    elseif (fcNext == 14) { SetString(16, ID_MOM_TAROT_MAJ_14); }
+    elseif (fcNext == 15) { SetString(16, ID_MOM_TAROT_MAJ_15); }
+    elseif (fcNext == 16) { SetString(16, ID_MOM_TAROT_MAJ_16); }
+    elseif (fcNext == 17) { SetString(16, ID_MOM_TAROT_MAJ_17); }
+    elseif (fcNext == 18) { SetString(16, ID_MOM_TAROT_MAJ_18); }
+    elseif (fcNext == 19) { SetString(16, ID_MOM_TAROT_MAJ_19); }
+    elseif (fcNext == 20) { SetString(16, ID_MOM_TAROT_MAJ_20); }
+    elseif (fcNext == 21) { SetString(16, ID_MOM_TAROT_MAJ_21); }
+    elseif (fcNext == 22) { SetString(16, ID_MOM_TAROT_MAJ_22); }
+    else { SetString(16, ID_MOM_TAROT_DASH); }
+
     Show();
     VerticalButtons();
     UniformButtonWidth();
@@ -2063,74 +3103,32 @@ alertbox 'MomFateCardsMenu' {
     }
 
     Button(ID_MOM_MSG_BTN_CARD_1) {
-        MomCardTmpId = MomCardHand[g.player * 5 + 0];
+        MomPrepPreview(g.player, 0);
         Kill();
-        if (MomCardTmpId == 0) {
+        if (MomCardPreviewId == 0) {
             Message(g.player, 'MomMsgCardEmpty');
         } else {
-            MomCardHand[g.player * 5 + 0] = 0;
-            MomApplyCardEffect(g.player, MomCardTmpId);
-            MomSyncCardDisp(g.player);
-            if (MomCardTmpId == 1) { Message(g.player, 'MomCardView_1'); }
-            elseif (MomCardTmpId == 2) { Message(g.player, 'MomCardView_2'); }
-            elseif (MomCardTmpId == 3) { Message(g.player, 'MomCardView_3'); }
-            elseif (MomCardTmpId == 4) { Message(g.player, 'MomCardView_4'); }
-            elseif (MomCardTmpId == 5) { Message(g.player, 'MomCardView_5'); }
-            elseif (MomCardTmpId == 6) { Message(g.player, 'MomCardView_6'); }
-            elseif (MomCardTmpId == 7) { Message(g.player, 'MomCardView_7'); }
-            elseif (MomCardTmpId == 8) { Message(g.player, 'MomCardView_8'); }
-            elseif (MomCardTmpId == 9) { Message(g.player, 'MomCardView_9'); }
-            elseif (MomCardTmpId == 10) { Message(g.player, 'MomCardView_10'); }
-            elseif (MomCardTmpId <= 22) { Message(g.player, 'MomCardView_Major'); }
-            else { Message(g.player, 'MomCardView_Minor'); }
+            Message(g.player, 'MomCardPreview');
         }
     }
 
     Button(ID_MOM_MSG_BTN_CARD_2) {
-        MomCardTmpId = MomCardHand[g.player * 5 + 1];
+        MomPrepPreview(g.player, 1);
         Kill();
-        if (MomCardTmpId == 0) {
+        if (MomCardPreviewId == 0) {
             Message(g.player, 'MomMsgCardEmpty');
         } else {
-            MomCardHand[g.player * 5 + 1] = 0;
-            MomApplyCardEffect(g.player, MomCardTmpId);
-            MomSyncCardDisp(g.player);
-            if (MomCardTmpId == 1) { Message(g.player, 'MomCardView_1'); }
-            elseif (MomCardTmpId == 2) { Message(g.player, 'MomCardView_2'); }
-            elseif (MomCardTmpId == 3) { Message(g.player, 'MomCardView_3'); }
-            elseif (MomCardTmpId == 4) { Message(g.player, 'MomCardView_4'); }
-            elseif (MomCardTmpId == 5) { Message(g.player, 'MomCardView_5'); }
-            elseif (MomCardTmpId == 6) { Message(g.player, 'MomCardView_6'); }
-            elseif (MomCardTmpId == 7) { Message(g.player, 'MomCardView_7'); }
-            elseif (MomCardTmpId == 8) { Message(g.player, 'MomCardView_8'); }
-            elseif (MomCardTmpId == 9) { Message(g.player, 'MomCardView_9'); }
-            elseif (MomCardTmpId == 10) { Message(g.player, 'MomCardView_10'); }
-            elseif (MomCardTmpId <= 22) { Message(g.player, 'MomCardView_Major'); }
-            else { Message(g.player, 'MomCardView_Minor'); }
+            Message(g.player, 'MomCardPreview');
         }
     }
 
     Button(ID_MOM_MSG_BTN_CARD_3) {
-        MomCardTmpId = MomCardHand[g.player * 5 + 2];
+        MomPrepPreview(g.player, 2);
         Kill();
-        if (MomCardTmpId == 0) {
+        if (MomCardPreviewId == 0) {
             Message(g.player, 'MomMsgCardEmpty');
         } else {
-            MomCardHand[g.player * 5 + 2] = 0;
-            MomApplyCardEffect(g.player, MomCardTmpId);
-            MomSyncCardDisp(g.player);
-            if (MomCardTmpId == 1) { Message(g.player, 'MomCardView_1'); }
-            elseif (MomCardTmpId == 2) { Message(g.player, 'MomCardView_2'); }
-            elseif (MomCardTmpId == 3) { Message(g.player, 'MomCardView_3'); }
-            elseif (MomCardTmpId == 4) { Message(g.player, 'MomCardView_4'); }
-            elseif (MomCardTmpId == 5) { Message(g.player, 'MomCardView_5'); }
-            elseif (MomCardTmpId == 6) { Message(g.player, 'MomCardView_6'); }
-            elseif (MomCardTmpId == 7) { Message(g.player, 'MomCardView_7'); }
-            elseif (MomCardTmpId == 8) { Message(g.player, 'MomCardView_8'); }
-            elseif (MomCardTmpId == 9) { Message(g.player, 'MomCardView_9'); }
-            elseif (MomCardTmpId == 10) { Message(g.player, 'MomCardView_10'); }
-            elseif (MomCardTmpId <= 22) { Message(g.player, 'MomCardView_Major'); }
-            else { Message(g.player, 'MomCardView_Minor'); }
+            Message(g.player, 'MomCardPreview');
         }
     }
 
@@ -2144,6 +3142,158 @@ alertbox 'MomFateCardsMenu' {
 // Tarot Hand Menu (Page 2: Close + Slots 4..5 + Inspect + Back, max 5 arms)
 //-----------------------------------------------------------------------------
 alertbox 'MomFateCardsMenu2' {
+    int_t fc2P;
+    int_t fc2Init;
+    int_t fc2Idx;
+    int_t fc2Base;
+    int_t fc2SlotO;
+    int_t fc2Card;
+    int_t fc2Suit;
+    int_t fc2Rank;
+    int_t fc2State;
+    int_t fc2Anchor;
+    int_t fc2Burst;
+    int_t fc2Bias;
+    int_t fc2Fin;
+
+    for (fc2Init = 0; fc2Init < 13; fc2Init = fc2Init + 1) {
+        SetString(fc2Init, ID_MOM_TAROT_EMPTY_SUIT);
+    }
+
+    fc2P = player[0];
+    if (fc2P >= 1) {
+        if (fc2P <= 5) {
+            for (fc2Idx = 0; fc2Idx < 2; fc2Idx = fc2Idx + 1) {
+                fc2Base = fc2Idx * 4;
+                fc2Card = MomCardHand[fc2P * 5 + 3 + fc2Idx];
+                if (fc2Card < 1 || fc2Card > 78) {
+                    SetString(fc2Base, ID_MOM_TAROT_NONE);
+                    fc2SlotO = fc2Base + 1;
+                    SetString(fc2SlotO, ID_MOM_TAROT_EMPTY_SUIT);
+                    fc2SlotO = fc2Base + 2;
+                    SetString(fc2SlotO, ID_MOM_TAROT_DASH);
+                    fc2SlotO = fc2Base + 3;
+                    SetString(fc2SlotO, ID_MOM_TAROT_DASH);
+                } else {
+                    if (fc2Card <= 22) {
+                        if (fc2Card == 1) { SetString(fc2Base, ID_MOM_TAROT_MAJ_1); }
+                        elseif (fc2Card == 2) { SetString(fc2Base, ID_MOM_TAROT_MAJ_2); }
+                        elseif (fc2Card == 3) { SetString(fc2Base, ID_MOM_TAROT_MAJ_3); }
+                        elseif (fc2Card == 4) { SetString(fc2Base, ID_MOM_TAROT_MAJ_4); }
+                        elseif (fc2Card == 5) { SetString(fc2Base, ID_MOM_TAROT_MAJ_5); }
+                        elseif (fc2Card == 6) { SetString(fc2Base, ID_MOM_TAROT_MAJ_6); }
+                        elseif (fc2Card == 7) { SetString(fc2Base, ID_MOM_TAROT_MAJ_7); }
+                        elseif (fc2Card == 8) { SetString(fc2Base, ID_MOM_TAROT_MAJ_8); }
+                        elseif (fc2Card == 9) { SetString(fc2Base, ID_MOM_TAROT_MAJ_9); }
+                        elseif (fc2Card == 10) { SetString(fc2Base, ID_MOM_TAROT_MAJ_10); }
+                        elseif (fc2Card == 11) { SetString(fc2Base, ID_MOM_TAROT_MAJ_11); }
+                        elseif (fc2Card == 12) { SetString(fc2Base, ID_MOM_TAROT_MAJ_12); }
+                        elseif (fc2Card == 13) { SetString(fc2Base, ID_MOM_TAROT_MAJ_13); }
+                        elseif (fc2Card == 14) { SetString(fc2Base, ID_MOM_TAROT_MAJ_14); }
+                        elseif (fc2Card == 15) { SetString(fc2Base, ID_MOM_TAROT_MAJ_15); }
+                        elseif (fc2Card == 16) { SetString(fc2Base, ID_MOM_TAROT_MAJ_16); }
+                        elseif (fc2Card == 17) { SetString(fc2Base, ID_MOM_TAROT_MAJ_17); }
+                        elseif (fc2Card == 18) { SetString(fc2Base, ID_MOM_TAROT_MAJ_18); }
+                        elseif (fc2Card == 19) { SetString(fc2Base, ID_MOM_TAROT_MAJ_19); }
+                        elseif (fc2Card == 20) { SetString(fc2Base, ID_MOM_TAROT_MAJ_20); }
+                        elseif (fc2Card == 21) { SetString(fc2Base, ID_MOM_TAROT_MAJ_21); }
+                        else { SetString(fc2Base, ID_MOM_TAROT_MAJ_22); }
+                        fc2SlotO = fc2Base + 1;
+                        SetString(fc2SlotO, ID_MOM_TAROT_EMPTY_SUIT);
+                    } else {
+                        fc2Suit = ((fc2Card - 23) / 14) + 1;
+                        fc2Rank = ((fc2Card - 23) % 14) + 1;
+                        if (fc2Rank == 1) { SetString(fc2Base, ID_MOM_TAROT_RANK_1); }
+                        elseif (fc2Rank == 2) { SetString(fc2Base, ID_MOM_TAROT_RANK_2); }
+                        elseif (fc2Rank == 3) { SetString(fc2Base, ID_MOM_TAROT_RANK_3); }
+                        elseif (fc2Rank == 4) { SetString(fc2Base, ID_MOM_TAROT_RANK_4); }
+                        elseif (fc2Rank == 5) { SetString(fc2Base, ID_MOM_TAROT_RANK_5); }
+                        elseif (fc2Rank == 6) { SetString(fc2Base, ID_MOM_TAROT_RANK_6); }
+                        elseif (fc2Rank == 7) { SetString(fc2Base, ID_MOM_TAROT_RANK_7); }
+                        elseif (fc2Rank == 8) { SetString(fc2Base, ID_MOM_TAROT_RANK_8); }
+                        elseif (fc2Rank == 9) { SetString(fc2Base, ID_MOM_TAROT_RANK_9); }
+                        elseif (fc2Rank == 10) { SetString(fc2Base, ID_MOM_TAROT_RANK_10); }
+                        elseif (fc2Rank == 11) { SetString(fc2Base, ID_MOM_TAROT_RANK_11); }
+                        elseif (fc2Rank == 12) { SetString(fc2Base, ID_MOM_TAROT_RANK_12); }
+                        elseif (fc2Rank == 13) { SetString(fc2Base, ID_MOM_TAROT_RANK_13); }
+                        else { SetString(fc2Base, ID_MOM_TAROT_RANK_14); }
+                        fc2SlotO = fc2Base + 1;
+                        if (fc2Suit == 1) { SetString(fc2SlotO, ID_MOM_TAROT_SUIT_1); }
+                        elseif (fc2Suit == 2) { SetString(fc2SlotO, ID_MOM_TAROT_SUIT_2); }
+                        elseif (fc2Suit == 3) { SetString(fc2SlotO, ID_MOM_TAROT_SUIT_3); }
+                        else { SetString(fc2SlotO, ID_MOM_TAROT_SUIT_4); }
+                    }
+                    fc2SlotO = fc2Base + 2;
+                    if (MomTarotReversed[fc2Card - 1] == 1) {
+                        SetString(fc2SlotO, ID_MOM_TAROT_POL_REV_SHORT);
+                    } else {
+                        SetString(fc2SlotO, ID_MOM_TAROT_POL_UP_SHORT);
+                    }
+                    fc2SlotO = fc2Base + 3;
+                    fc2State = MomCardState[fc2P * 5 + 3 + fc2Idx];
+                    if (fc2State == 1) { SetString(fc2SlotO, ID_MOM_TAROT_ROLE_ENS_S); }
+                    elseif (fc2State == 2) { SetString(fc2SlotO, ID_MOM_TAROT_ROLE_RES_S); }
+                    else { SetString(fc2SlotO, ID_MOM_TAROT_ROLE_DRM_S); }
+                }
+            }
+
+            fc2Anchor = MomTarotAnchor[fc2P];
+            if (fc2Anchor == 1) { SetString(8, ID_MOM_TAROT_SPH_1); }
+            elseif (fc2Anchor == 2) { SetString(8, ID_MOM_TAROT_SPH_2); }
+            elseif (fc2Anchor == 3) { SetString(8, ID_MOM_TAROT_SPH_3); }
+            elseif (fc2Anchor == 4) { SetString(8, ID_MOM_TAROT_SPH_4); }
+            elseif (fc2Anchor == 5) { SetString(8, ID_MOM_TAROT_SPH_5); }
+            else { SetString(8, ID_MOM_TAROT_SPH_0); }
+
+            fc2Burst = 0;
+            if (MomTarotBurstTurns[fc2P] > 0) { fc2Burst = MomTarotBurstSphere[fc2P]; }
+            if (fc2Burst == 1) { SetString(9, ID_MOM_TAROT_SPH_1); }
+            elseif (fc2Burst == 2) { SetString(9, ID_MOM_TAROT_SPH_2); }
+            elseif (fc2Burst == 3) { SetString(9, ID_MOM_TAROT_SPH_3); }
+            elseif (fc2Burst == 4) { SetString(9, ID_MOM_TAROT_SPH_4); }
+            elseif (fc2Burst == 5) { SetString(9, ID_MOM_TAROT_SPH_5); }
+            else { SetString(9, ID_MOM_TAROT_NO_BURST); }
+
+            fc2Bias = MomTarotNextBias[fc2P];
+            if (fc2Bias == 1) { SetString(10, ID_MOM_TAROT_SPH_1); }
+            elseif (fc2Bias == 2) { SetString(10, ID_MOM_TAROT_SPH_2); }
+            elseif (fc2Bias == 3) { SetString(10, ID_MOM_TAROT_SPH_3); }
+            elseif (fc2Bias == 4) { SetString(10, ID_MOM_TAROT_BIAS_4); }
+            elseif (fc2Bias == 5) { SetString(10, ID_MOM_TAROT_SPH_5); }
+            else { SetString(10, ID_MOM_TAROT_BIAS_0); }
+        }
+    }
+
+    fc2Fin = MomTarotFinalMinor;
+    if (fc2Fin >= 23) {
+        if (fc2Fin <= 78) {
+            fc2Suit = ((fc2Fin - 23) / 14) + 1;
+            fc2Rank = ((fc2Fin - 23) % 14) + 1;
+            if (fc2Rank == 1) { SetString(11, ID_MOM_TAROT_RANK_1); }
+            elseif (fc2Rank == 2) { SetString(11, ID_MOM_TAROT_RANK_2); }
+            elseif (fc2Rank == 3) { SetString(11, ID_MOM_TAROT_RANK_3); }
+            elseif (fc2Rank == 4) { SetString(11, ID_MOM_TAROT_RANK_4); }
+            elseif (fc2Rank == 5) { SetString(11, ID_MOM_TAROT_RANK_5); }
+            elseif (fc2Rank == 6) { SetString(11, ID_MOM_TAROT_RANK_6); }
+            elseif (fc2Rank == 7) { SetString(11, ID_MOM_TAROT_RANK_7); }
+            elseif (fc2Rank == 8) { SetString(11, ID_MOM_TAROT_RANK_8); }
+            elseif (fc2Rank == 9) { SetString(11, ID_MOM_TAROT_RANK_9); }
+            elseif (fc2Rank == 10) { SetString(11, ID_MOM_TAROT_RANK_10); }
+            elseif (fc2Rank == 11) { SetString(11, ID_MOM_TAROT_RANK_11); }
+            elseif (fc2Rank == 12) { SetString(11, ID_MOM_TAROT_RANK_12); }
+            elseif (fc2Rank == 13) { SetString(11, ID_MOM_TAROT_RANK_13); }
+            else { SetString(11, ID_MOM_TAROT_RANK_14); }
+            if (fc2Suit == 1) { SetString(12, ID_MOM_TAROT_SUIT_1); }
+            elseif (fc2Suit == 2) { SetString(12, ID_MOM_TAROT_SUIT_2); }
+            elseif (fc2Suit == 3) { SetString(12, ID_MOM_TAROT_SUIT_3); }
+            else { SetString(12, ID_MOM_TAROT_SUIT_4); }
+        } else {
+            SetString(11, ID_MOM_TAROT_DASH);
+        }
+    } else {
+        SetString(11, ID_MOM_TAROT_DASH);
+    }
+
     Show();
     VerticalButtons();
     UniformButtonWidth();
@@ -2154,91 +3304,403 @@ alertbox 'MomFateCardsMenu2' {
     }
 
     Button(ID_MOM_MSG_BTN_CARD_4) {
-        MomCardTmpId = MomCardHand[g.player * 5 + 3];
+        MomPrepPreview(g.player, 3);
         Kill();
-        if (MomCardTmpId == 0) {
+        if (MomCardPreviewId == 0) {
             Message(g.player, 'MomMsgCardEmpty');
         } else {
-            MomCardHand[g.player * 5 + 3] = 0;
-            MomApplyCardEffect(g.player, MomCardTmpId);
-            MomSyncCardDisp(g.player);
-            if (MomCardTmpId == 1) { Message(g.player, 'MomCardView_1'); }
-            elseif (MomCardTmpId == 2) { Message(g.player, 'MomCardView_2'); }
-            elseif (MomCardTmpId == 3) { Message(g.player, 'MomCardView_3'); }
-            elseif (MomCardTmpId == 4) { Message(g.player, 'MomCardView_4'); }
-            elseif (MomCardTmpId == 5) { Message(g.player, 'MomCardView_5'); }
-            elseif (MomCardTmpId == 6) { Message(g.player, 'MomCardView_6'); }
-            elseif (MomCardTmpId == 7) { Message(g.player, 'MomCardView_7'); }
-            elseif (MomCardTmpId == 8) { Message(g.player, 'MomCardView_8'); }
-            elseif (MomCardTmpId == 9) { Message(g.player, 'MomCardView_9'); }
-            elseif (MomCardTmpId == 10) { Message(g.player, 'MomCardView_10'); }
-            elseif (MomCardTmpId <= 22) { Message(g.player, 'MomCardView_Major'); }
-            else { Message(g.player, 'MomCardView_Minor'); }
+            Message(g.player, 'MomCardPreview');
         }
     }
 
     Button(ID_MOM_MSG_BTN_CARD_5) {
-        MomCardTmpId = MomCardHand[g.player * 5 + 4];
+        MomPrepPreview(g.player, 4);
         Kill();
-        if (MomCardTmpId == 0) {
+        if (MomCardPreviewId == 0) {
             Message(g.player, 'MomMsgCardEmpty');
         } else {
-            MomCardHand[g.player * 5 + 4] = 0;
-            MomApplyCardEffect(g.player, MomCardTmpId);
-            MomSyncCardDisp(g.player);
-            if (MomCardTmpId == 1) { Message(g.player, 'MomCardView_1'); }
-            elseif (MomCardTmpId == 2) { Message(g.player, 'MomCardView_2'); }
-            elseif (MomCardTmpId == 3) { Message(g.player, 'MomCardView_3'); }
-            elseif (MomCardTmpId == 4) { Message(g.player, 'MomCardView_4'); }
-            elseif (MomCardTmpId == 5) { Message(g.player, 'MomCardView_5'); }
-            elseif (MomCardTmpId == 6) { Message(g.player, 'MomCardView_6'); }
-            elseif (MomCardTmpId == 7) { Message(g.player, 'MomCardView_7'); }
-            elseif (MomCardTmpId == 8) { Message(g.player, 'MomCardView_8'); }
-            elseif (MomCardTmpId == 9) { Message(g.player, 'MomCardView_9'); }
-            elseif (MomCardTmpId == 10) { Message(g.player, 'MomCardView_10'); }
-            elseif (MomCardTmpId <= 22) { Message(g.player, 'MomCardView_Major'); }
-            else { Message(g.player, 'MomCardView_Minor'); }
+            Message(g.player, 'MomCardPreview');
         }
     }
 
     Button(ID_MOM_MSG_BTN_CARD_INSPECT) {
         int_t iTry;
         int_t iSlot;
-        int_t iFound;
-        iFound = 0;
-        for (iTry = 0; iTry < 5 && iFound == 0; iTry = iTry + 1) {
-            iSlot = (MomCardInspectSlot[g.player] + iTry) % 5;
-            if (MomCardHand[g.player * 5 + iSlot] > 0) {
-                iFound = MomCardHand[g.player * 5 + iSlot];
-                MomCardInspectSlot[g.player] = (iSlot + 1) % 5;
+        int_t iPick;
+        iPick = -1;
+        if (g.player >= 1) {
+            if (g.player <= 5) {
+                for (iTry = 0; iTry < 5 && iPick == -1; iTry = iTry + 1) {
+                    iSlot = (MomCardInspectSlot[g.player] + iTry) % 5;
+                    if (MomCardHand[g.player * 5 + iSlot] > 0) {
+                        iPick = iSlot;
+                        MomCardInspectSlot[g.player] = (iSlot + 1) % 5;
+                    }
+                }
             }
         }
         Kill();
-        if (iFound == 0) {
+        if (iPick == -1) {
             Message(g.player, 'MomMsgCardEmpty');
         } else {
-            MomLastCardPlayedDisp = iFound;
-            MomCardRevDisp = MomTarotReversed[iFound - 1];
-            if (iFound >= 23) {
-                MomCardMinorSuitDisp = ((iFound - 23) / 14) + 1;
-                MomCardMinorRankDisp = ((iFound - 23) % 14) + 1;
+            MomPrepPreview(g.player, iPick);
+            if (MomCardPreviewId == 0) {
+                Message(g.player, 'MomMsgCardEmpty');
             } else {
-                MomCardMinorSuitDisp = 0;
-                MomCardMinorRankDisp = 0;
+                Message(g.player, 'MomCardPreview');
             }
-            if (iFound == 1) { Message(g.player, 'MomCardView_1'); }
-            elseif (iFound == 2) { Message(g.player, 'MomCardView_2'); }
-            elseif (iFound == 3) { Message(g.player, 'MomCardView_3'); }
-            elseif (iFound == 4) { Message(g.player, 'MomCardView_4'); }
-            elseif (iFound == 5) { Message(g.player, 'MomCardView_5'); }
-            elseif (iFound == 6) { Message(g.player, 'MomCardView_6'); }
-            elseif (iFound == 7) { Message(g.player, 'MomCardView_7'); }
-            elseif (iFound == 8) { Message(g.player, 'MomCardView_8'); }
-            elseif (iFound == 9) { Message(g.player, 'MomCardView_9'); }
-            elseif (iFound == 10) { Message(g.player, 'MomCardView_10'); }
-            elseif (iFound <= 22) { Message(g.player, 'MomCardView_Major'); }
-            else { Message(g.player, 'MomCardView_Minor'); }
         }
+    }
+
+    Button(ID_MOM_MSG_BTN_CARD_BACK) {
+        Kill();
+        Message(g.player, 'MomFateCardsMenu');
+    }
+}
+
+//-----------------------------------------------------------------------------
+// Tarot Card Readable Preview ([Keep] / [Exhaust Now], max 4 arms <= 5)
+//-----------------------------------------------------------------------------
+alertbox 'MomCardPreview' {
+    int_t pvInit;
+    int_t pvCard;
+    int_t pvSuit;
+    int_t pvRank;
+    int_t pvSph;
+
+    for (pvInit = 0; pvInit < 9; pvInit = pvInit + 1) {
+        SetString(pvInit, ID_MOM_TAROT_EMPTY_SUIT);
+    }
+
+    pvCard = MomCardPreviewId;
+    if (pvCard >= 1) {
+        if (pvCard <= 22) {
+            if (pvCard == 1) { SetString(0, ID_MOM_TAROT_MAJ_1); SetString(7, ID_MOM_TAROT_EFF_MAJ_1); }
+            elseif (pvCard == 2) { SetString(0, ID_MOM_TAROT_MAJ_2); SetString(7, ID_MOM_TAROT_EFF_MAJ_2); }
+            elseif (pvCard == 3) { SetString(0, ID_MOM_TAROT_MAJ_3); SetString(7, ID_MOM_TAROT_EFF_MAJ_3); }
+            elseif (pvCard == 4) { SetString(0, ID_MOM_TAROT_MAJ_4); SetString(7, ID_MOM_TAROT_EFF_MAJ_4); }
+            elseif (pvCard == 5) { SetString(0, ID_MOM_TAROT_MAJ_5); SetString(7, ID_MOM_TAROT_EFF_MAJ_5); }
+            elseif (pvCard == 6) { SetString(0, ID_MOM_TAROT_MAJ_6); SetString(7, ID_MOM_TAROT_EFF_MAJ_6); }
+            elseif (pvCard == 7) { SetString(0, ID_MOM_TAROT_MAJ_7); SetString(7, ID_MOM_TAROT_EFF_MAJ_7); }
+            elseif (pvCard == 8) { SetString(0, ID_MOM_TAROT_MAJ_8); SetString(7, ID_MOM_TAROT_EFF_MAJ_8); }
+            elseif (pvCard == 9) { SetString(0, ID_MOM_TAROT_MAJ_9); SetString(7, ID_MOM_TAROT_EFF_MAJ_9); }
+            elseif (pvCard == 10) { SetString(0, ID_MOM_TAROT_MAJ_10); SetString(7, ID_MOM_TAROT_EFF_MAJ_10); }
+            elseif (pvCard == 11) { SetString(0, ID_MOM_TAROT_MAJ_11); SetString(7, ID_MOM_TAROT_EFF_MAJ_11); }
+            elseif (pvCard == 12) { SetString(0, ID_MOM_TAROT_MAJ_12); SetString(7, ID_MOM_TAROT_EFF_MAJ_12); }
+            elseif (pvCard == 13) { SetString(0, ID_MOM_TAROT_MAJ_13); SetString(7, ID_MOM_TAROT_EFF_MAJ_13); }
+            elseif (pvCard == 14) { SetString(0, ID_MOM_TAROT_MAJ_14); SetString(7, ID_MOM_TAROT_EFF_MAJ_14); }
+            elseif (pvCard == 15) { SetString(0, ID_MOM_TAROT_MAJ_15); SetString(7, ID_MOM_TAROT_EFF_MAJ_15); }
+            elseif (pvCard == 16) { SetString(0, ID_MOM_TAROT_MAJ_16); SetString(7, ID_MOM_TAROT_EFF_MAJ_16); }
+            elseif (pvCard == 17) { SetString(0, ID_MOM_TAROT_MAJ_17); SetString(7, ID_MOM_TAROT_EFF_MAJ_17); }
+            elseif (pvCard == 18) { SetString(0, ID_MOM_TAROT_MAJ_18); SetString(7, ID_MOM_TAROT_EFF_MAJ_18); }
+            elseif (pvCard == 19) { SetString(0, ID_MOM_TAROT_MAJ_19); SetString(7, ID_MOM_TAROT_EFF_MAJ_19); }
+            elseif (pvCard == 20) { SetString(0, ID_MOM_TAROT_MAJ_20); SetString(7, ID_MOM_TAROT_EFF_MAJ_20); }
+            elseif (pvCard == 21) { SetString(0, ID_MOM_TAROT_MAJ_21); SetString(7, ID_MOM_TAROT_EFF_MAJ_21); }
+            else { SetString(0, ID_MOM_TAROT_MAJ_22); SetString(7, ID_MOM_TAROT_EFF_MAJ_22); }
+            SetString(1, ID_MOM_TAROT_EMPTY_SUIT);
+        } elseif (pvCard <= 78) {
+            pvSuit = ((pvCard - 23) / 14) + 1;
+            pvRank = ((pvCard - 23) % 14) + 1;
+            if (pvRank == 1) { SetString(0, ID_MOM_TAROT_RANK_1); }
+            elseif (pvRank == 2) { SetString(0, ID_MOM_TAROT_RANK_2); }
+            elseif (pvRank == 3) { SetString(0, ID_MOM_TAROT_RANK_3); }
+            elseif (pvRank == 4) { SetString(0, ID_MOM_TAROT_RANK_4); }
+            elseif (pvRank == 5) { SetString(0, ID_MOM_TAROT_RANK_5); }
+            elseif (pvRank == 6) { SetString(0, ID_MOM_TAROT_RANK_6); }
+            elseif (pvRank == 7) { SetString(0, ID_MOM_TAROT_RANK_7); }
+            elseif (pvRank == 8) { SetString(0, ID_MOM_TAROT_RANK_8); }
+            elseif (pvRank == 9) { SetString(0, ID_MOM_TAROT_RANK_9); }
+            elseif (pvRank == 10) { SetString(0, ID_MOM_TAROT_RANK_10); }
+            elseif (pvRank == 11) { SetString(0, ID_MOM_TAROT_RANK_11); }
+            elseif (pvRank == 12) { SetString(0, ID_MOM_TAROT_RANK_12); }
+            elseif (pvRank == 13) { SetString(0, ID_MOM_TAROT_RANK_13); }
+            else { SetString(0, ID_MOM_TAROT_RANK_14); }
+            if (pvSuit == 1) { SetString(1, ID_MOM_TAROT_SUIT_1); SetString(7, ID_MOM_TAROT_EFF_SUIT_1); }
+            elseif (pvSuit == 2) { SetString(1, ID_MOM_TAROT_SUIT_2); SetString(7, ID_MOM_TAROT_EFF_SUIT_2); }
+            elseif (pvSuit == 3) { SetString(1, ID_MOM_TAROT_SUIT_3); SetString(7, ID_MOM_TAROT_EFF_SUIT_3); }
+            else { SetString(1, ID_MOM_TAROT_SUIT_4); SetString(7, ID_MOM_TAROT_EFF_SUIT_4); }
+        }
+    }
+
+    if (MomCardPreviewRev == 1) { SetString(2, ID_MOM_TAROT_POL_REV); }
+    else { SetString(2, ID_MOM_TAROT_POL_UP); }
+
+    pvSph = MomCardPreviewSphere;
+    if (pvSph == 1) {
+        SetString(3, ID_MOM_TAROT_SPH_1);
+        SetString(5, ID_MOM_TAROT_PAURA_1);
+        SetString(6, ID_MOM_TAROT_BURST_1);
+    } elseif (pvSph == 2) {
+        SetString(3, ID_MOM_TAROT_SPH_2);
+        SetString(5, ID_MOM_TAROT_PAURA_2);
+        SetString(6, ID_MOM_TAROT_BURST_2);
+    } elseif (pvSph == 3) {
+        SetString(3, ID_MOM_TAROT_SPH_3);
+        SetString(5, ID_MOM_TAROT_PAURA_3);
+        SetString(6, ID_MOM_TAROT_BURST_3);
+    } elseif (pvSph == 4) {
+        SetString(3, ID_MOM_TAROT_SPH_4);
+        SetString(5, ID_MOM_TAROT_PAURA_4);
+        SetString(6, ID_MOM_TAROT_BURST_4);
+    } else {
+        SetString(3, ID_MOM_TAROT_SPH_5);
+        SetString(5, ID_MOM_TAROT_PAURA_5);
+        SetString(6, ID_MOM_TAROT_BURST_5);
+    }
+
+    if (MomCardPreviewState == 1) { SetString(4, ID_MOM_TAROT_ROLE_PASSIVE); }
+    elseif (MomCardPreviewState == 2) { SetString(4, ID_MOM_TAROT_ROLE_RESERVE); }
+    else { SetString(4, ID_MOM_TAROT_ROLE_DORMANT); }
+
+    if (MomCardPreviewAnchor == 0) { SetString(8, ID_MOM_TAROT_SEAL_HINT_0); }
+    else { SetString(8, ID_MOM_TAROT_SEAL_HINT_1); }
+
+    Show();
+    VerticalButtons();
+    UniformButtonWidth();
+    Text(ID_MOM_MSG_CARD_PREVIEW);
+
+    Button(ID_BUTTON_CLOSE) {
+        Kill();
+    }
+
+    Button(ID_MOM_MSG_BTN_CARD_KEEP) {
+        Kill();
+        if (g.player >= 1) {
+            if (g.player <= 5) {
+                if (MomCardPreviewSlot >= 0) {
+                    if (MomCardPreviewSlot <= 4) {
+                        if (MomCardHand[g.player * 5 + MomCardPreviewSlot] == MomCardPreviewId) {
+                            if (MomTarotAnchor[g.player] == 0) {
+                                MomTarotAnchor[g.player] = MomCardPreviewSphere;
+                                MomCardSealJustBroken = 1;
+                            } else {
+                                MomCardSealJustBroken = 0;
+                            }
+                            MomRecomputeHandEnsemble(g.player);
+                            MomSyncCardDisp(g.player);
+                            Message(g.player, 'MomCardKeepDone');
+                        } else {
+                            Message(g.player, 'MomMsgCardEmpty');
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    Button(ID_MOM_MSG_BTN_CARD_EXHAUST) {
+        Kill();
+        if (g.player >= 1) {
+            if (g.player <= 5) {
+                if (MomCardPreviewSlot >= 0) {
+                    if (MomCardPreviewSlot <= 4) {
+                        if (MomCardPreviewId >= 1) {
+                            if (MomCardPreviewId <= 78) {
+                                if (MomCardHand[g.player * 5 + MomCardPreviewSlot] == MomCardPreviewId) {
+                                    if (MomTarotAnchor[g.player] == 0) {
+                                        MomTarotAnchor[g.player] = MomCardPreviewSphere;
+                                        MomCardSealJustBroken = 1;
+                                    } else {
+                                        MomCardSealJustBroken = 0;
+                                    }
+                                    MomCardHand[g.player * 5 + MomCardPreviewSlot] = 0;
+                                    MomCardState[g.player * 5 + MomCardPreviewSlot] = 0;
+                                    MomCardSynScore[g.player * 5 + MomCardPreviewSlot] = 0;
+                                    MomTarotBurstSphere[g.player] = MomCardPreviewSphere;
+                                    MomTarotBurstTurns[g.player] = 25;
+                                    MomTarotBurstCard[g.player] = MomCardPreviewId;
+                                    MomTarotBurstRev[g.player] = MomCardPreviewRev;
+                                    MomCardLastBurstSphere = MomCardPreviewSphere;
+                                    MomCardLastBurstCard = MomCardPreviewId;
+                                    MomCardLastBurstRev = MomCardPreviewRev;
+                                    MomApplyCardEffect(g.player, MomCardPreviewId);
+                                    MomRecomputeHandEnsemble(g.player);
+                                    MomSyncCardDisp(g.player);
+                                    Message(g.player, 'MomCardExhaustDone');
+                                } else {
+                                    Message(g.player, 'MomMsgCardEmpty');
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    Button(ID_MOM_MSG_BTN_CARD_BACK) {
+        Kill();
+        Message(g.player, 'MomFateCardsMenu');
+    }
+}
+
+alertbox 'MomCardKeepDone' {
+    int_t kdInit;
+    int_t kdCard;
+    int_t kdSuit;
+    int_t kdRank;
+    int_t kdAnchor;
+
+    for (kdInit = 0; kdInit < 4; kdInit = kdInit + 1) {
+        SetString(kdInit, ID_MOM_TAROT_EMPTY_SUIT);
+    }
+
+    kdCard = MomCardPreviewId;
+    if (kdCard >= 1) {
+        if (kdCard <= 22) {
+            if (kdCard == 1) { SetString(0, ID_MOM_TAROT_MAJ_1); }
+            elseif (kdCard == 2) { SetString(0, ID_MOM_TAROT_MAJ_2); }
+            elseif (kdCard == 3) { SetString(0, ID_MOM_TAROT_MAJ_3); }
+            elseif (kdCard == 4) { SetString(0, ID_MOM_TAROT_MAJ_4); }
+            elseif (kdCard == 5) { SetString(0, ID_MOM_TAROT_MAJ_5); }
+            elseif (kdCard == 6) { SetString(0, ID_MOM_TAROT_MAJ_6); }
+            elseif (kdCard == 7) { SetString(0, ID_MOM_TAROT_MAJ_7); }
+            elseif (kdCard == 8) { SetString(0, ID_MOM_TAROT_MAJ_8); }
+            elseif (kdCard == 9) { SetString(0, ID_MOM_TAROT_MAJ_9); }
+            elseif (kdCard == 10) { SetString(0, ID_MOM_TAROT_MAJ_10); }
+            elseif (kdCard == 11) { SetString(0, ID_MOM_TAROT_MAJ_11); }
+            elseif (kdCard == 12) { SetString(0, ID_MOM_TAROT_MAJ_12); }
+            elseif (kdCard == 13) { SetString(0, ID_MOM_TAROT_MAJ_13); }
+            elseif (kdCard == 14) { SetString(0, ID_MOM_TAROT_MAJ_14); }
+            elseif (kdCard == 15) { SetString(0, ID_MOM_TAROT_MAJ_15); }
+            elseif (kdCard == 16) { SetString(0, ID_MOM_TAROT_MAJ_16); }
+            elseif (kdCard == 17) { SetString(0, ID_MOM_TAROT_MAJ_17); }
+            elseif (kdCard == 18) { SetString(0, ID_MOM_TAROT_MAJ_18); }
+            elseif (kdCard == 19) { SetString(0, ID_MOM_TAROT_MAJ_19); }
+            elseif (kdCard == 20) { SetString(0, ID_MOM_TAROT_MAJ_20); }
+            elseif (kdCard == 21) { SetString(0, ID_MOM_TAROT_MAJ_21); }
+            else { SetString(0, ID_MOM_TAROT_MAJ_22); }
+            SetString(1, ID_MOM_TAROT_EMPTY_SUIT);
+        } elseif (kdCard <= 78) {
+            kdSuit = ((kdCard - 23) / 14) + 1;
+            kdRank = ((kdCard - 23) % 14) + 1;
+            if (kdRank == 1) { SetString(0, ID_MOM_TAROT_RANK_1); }
+            elseif (kdRank == 2) { SetString(0, ID_MOM_TAROT_RANK_2); }
+            elseif (kdRank == 3) { SetString(0, ID_MOM_TAROT_RANK_3); }
+            elseif (kdRank == 4) { SetString(0, ID_MOM_TAROT_RANK_4); }
+            elseif (kdRank == 5) { SetString(0, ID_MOM_TAROT_RANK_5); }
+            elseif (kdRank == 6) { SetString(0, ID_MOM_TAROT_RANK_6); }
+            elseif (kdRank == 7) { SetString(0, ID_MOM_TAROT_RANK_7); }
+            elseif (kdRank == 8) { SetString(0, ID_MOM_TAROT_RANK_8); }
+            elseif (kdRank == 9) { SetString(0, ID_MOM_TAROT_RANK_9); }
+            elseif (kdRank == 10) { SetString(0, ID_MOM_TAROT_RANK_10); }
+            elseif (kdRank == 11) { SetString(0, ID_MOM_TAROT_RANK_11); }
+            elseif (kdRank == 12) { SetString(0, ID_MOM_TAROT_RANK_12); }
+            elseif (kdRank == 13) { SetString(0, ID_MOM_TAROT_RANK_13); }
+            else { SetString(0, ID_MOM_TAROT_RANK_14); }
+            if (kdSuit == 1) { SetString(1, ID_MOM_TAROT_SUIT_1); }
+            elseif (kdSuit == 2) { SetString(1, ID_MOM_TAROT_SUIT_2); }
+            elseif (kdSuit == 3) { SetString(1, ID_MOM_TAROT_SUIT_3); }
+            else { SetString(1, ID_MOM_TAROT_SUIT_4); }
+        }
+    }
+
+    kdAnchor = MomCardPreviewAnchor;
+    if (kdAnchor == 0) { kdAnchor = MomCardPreviewSphere; }
+    if (kdAnchor == 1) { SetString(2, ID_MOM_TAROT_SPH_1); }
+    elseif (kdAnchor == 2) { SetString(2, ID_MOM_TAROT_SPH_2); }
+    elseif (kdAnchor == 3) { SetString(2, ID_MOM_TAROT_SPH_3); }
+    elseif (kdAnchor == 4) { SetString(2, ID_MOM_TAROT_SPH_4); }
+    elseif (kdAnchor == 5) { SetString(2, ID_MOM_TAROT_SPH_5); }
+    else { SetString(2, ID_MOM_TAROT_SPH_0); }
+
+    if (MomCardSealJustBroken == 1) { SetString(3, ID_MOM_TAROT_SEAL_NEW); }
+    else { SetString(3, ID_MOM_TAROT_SEAL_KEPT); }
+
+    Show();
+    VerticalButtons();
+    UniformButtonWidth();
+    Text(ID_MOM_MSG_CARD_KEEP_DONE);
+
+    Button(ID_BUTTON_CLOSE) {
+        Kill();
+    }
+
+    Button(ID_MOM_MSG_BTN_CARD_BACK) {
+        Kill();
+        Message(g.player, 'MomFateCardsMenu');
+    }
+}
+
+alertbox 'MomCardExhaustDone' {
+    int_t exInit;
+    int_t exCard;
+    int_t exSuit;
+    int_t exRank;
+    int_t exSph;
+
+    for (exInit = 0; exInit < 5; exInit = exInit + 1) {
+        SetString(exInit, ID_MOM_TAROT_EMPTY_SUIT);
+    }
+
+    exCard = MomCardLastBurstCard;
+    if (exCard >= 1) {
+        if (exCard <= 22) {
+            if (exCard == 1) { SetString(0, ID_MOM_TAROT_MAJ_1); }
+            elseif (exCard == 2) { SetString(0, ID_MOM_TAROT_MAJ_2); }
+            elseif (exCard == 3) { SetString(0, ID_MOM_TAROT_MAJ_3); }
+            elseif (exCard == 4) { SetString(0, ID_MOM_TAROT_MAJ_4); }
+            elseif (exCard == 5) { SetString(0, ID_MOM_TAROT_MAJ_5); }
+            elseif (exCard == 6) { SetString(0, ID_MOM_TAROT_MAJ_6); }
+            elseif (exCard == 7) { SetString(0, ID_MOM_TAROT_MAJ_7); }
+            elseif (exCard == 8) { SetString(0, ID_MOM_TAROT_MAJ_8); }
+            elseif (exCard == 9) { SetString(0, ID_MOM_TAROT_MAJ_9); }
+            elseif (exCard == 10) { SetString(0, ID_MOM_TAROT_MAJ_10); }
+            elseif (exCard == 11) { SetString(0, ID_MOM_TAROT_MAJ_11); }
+            elseif (exCard == 12) { SetString(0, ID_MOM_TAROT_MAJ_12); }
+            elseif (exCard == 13) { SetString(0, ID_MOM_TAROT_MAJ_13); }
+            elseif (exCard == 14) { SetString(0, ID_MOM_TAROT_MAJ_14); }
+            elseif (exCard == 15) { SetString(0, ID_MOM_TAROT_MAJ_15); }
+            elseif (exCard == 16) { SetString(0, ID_MOM_TAROT_MAJ_16); }
+            elseif (exCard == 17) { SetString(0, ID_MOM_TAROT_MAJ_17); }
+            elseif (exCard == 18) { SetString(0, ID_MOM_TAROT_MAJ_18); }
+            elseif (exCard == 19) { SetString(0, ID_MOM_TAROT_MAJ_19); }
+            elseif (exCard == 20) { SetString(0, ID_MOM_TAROT_MAJ_20); }
+            elseif (exCard == 21) { SetString(0, ID_MOM_TAROT_MAJ_21); }
+            else { SetString(0, ID_MOM_TAROT_MAJ_22); }
+            SetString(1, ID_MOM_TAROT_EMPTY_SUIT);
+        } elseif (exCard <= 78) {
+            exSuit = ((exCard - 23) / 14) + 1;
+            exRank = ((exCard - 23) % 14) + 1;
+            if (exRank == 1) { SetString(0, ID_MOM_TAROT_RANK_1); }
+            elseif (exRank == 2) { SetString(0, ID_MOM_TAROT_RANK_2); }
+            elseif (exRank == 3) { SetString(0, ID_MOM_TAROT_RANK_3); }
+            elseif (exRank == 4) { SetString(0, ID_MOM_TAROT_RANK_4); }
+            elseif (exRank == 5) { SetString(0, ID_MOM_TAROT_RANK_5); }
+            elseif (exRank == 6) { SetString(0, ID_MOM_TAROT_RANK_6); }
+            elseif (exRank == 7) { SetString(0, ID_MOM_TAROT_RANK_7); }
+            elseif (exRank == 8) { SetString(0, ID_MOM_TAROT_RANK_8); }
+            elseif (exRank == 9) { SetString(0, ID_MOM_TAROT_RANK_9); }
+            elseif (exRank == 10) { SetString(0, ID_MOM_TAROT_RANK_10); }
+            elseif (exRank == 11) { SetString(0, ID_MOM_TAROT_RANK_11); }
+            elseif (exRank == 12) { SetString(0, ID_MOM_TAROT_RANK_12); }
+            elseif (exRank == 13) { SetString(0, ID_MOM_TAROT_RANK_13); }
+            else { SetString(0, ID_MOM_TAROT_RANK_14); }
+            if (exSuit == 1) { SetString(1, ID_MOM_TAROT_SUIT_1); }
+            elseif (exSuit == 2) { SetString(1, ID_MOM_TAROT_SUIT_2); }
+            elseif (exSuit == 3) { SetString(1, ID_MOM_TAROT_SUIT_3); }
+            else { SetString(1, ID_MOM_TAROT_SUIT_4); }
+        }
+    }
+
+    if (MomCardLastBurstRev == 1) { SetString(2, ID_MOM_TAROT_POL_REV); }
+    else { SetString(2, ID_MOM_TAROT_POL_UP); }
+
+    exSph = MomCardLastBurstSphere;
+    if (exSph == 1) { SetString(3, ID_MOM_TAROT_SPH_1); SetString(4, ID_MOM_TAROT_BURST_1); }
+    elseif (exSph == 2) { SetString(3, ID_MOM_TAROT_SPH_2); SetString(4, ID_MOM_TAROT_BURST_2); }
+    elseif (exSph == 3) { SetString(3, ID_MOM_TAROT_SPH_3); SetString(4, ID_MOM_TAROT_BURST_3); }
+    elseif (exSph == 4) { SetString(3, ID_MOM_TAROT_SPH_4); SetString(4, ID_MOM_TAROT_BURST_4); }
+    else { SetString(3, ID_MOM_TAROT_SPH_5); SetString(4, ID_MOM_TAROT_BURST_5); }
+
+    Show();
+    VerticalButtons();
+    UniformButtonWidth();
+    Text(ID_MOM_MSG_CARD_EXHAUST_DONE);
+
+    Button(ID_BUTTON_CLOSE) {
+        Kill();
     }
 
     Button(ID_MOM_MSG_BTN_CARD_BACK) {
@@ -2257,9 +3719,106 @@ messagebox 'MomCardView_7' { Show(); Text(ID_MOM_MSG_TAROT_7); Button(ID_BUTTON_
 messagebox 'MomCardView_8' { Show(); Text(ID_MOM_MSG_TAROT_8); Button(ID_BUTTON_CLOSE) { Kill(); } }
 messagebox 'MomCardView_9' { Show(); Text(ID_MOM_MSG_TAROT_9); Button(ID_BUTTON_CLOSE) { Kill(); } }
 messagebox 'MomCardView_10' { Show(); Text(ID_MOM_MSG_TAROT_10); Button(ID_BUTTON_CLOSE) { Kill(); } }
-messagebox 'MomCardView_Major' { Show(); Text(ID_MOM_MSG_TAROT_MAJOR); Button(ID_BUTTON_CLOSE) { Kill(); } }
-messagebox 'MomCardView_Minor' { Show(); Text(ID_MOM_MSG_TAROT_MINOR); Button(ID_BUTTON_CLOSE) { Kill(); } }
-messagebox 'MomCardView_Decree' { Show(); Text(ID_MOM_MSG_TAROT_DECREE); Button(ID_BUTTON_CLOSE) { Kill(); } }
+
+messagebox 'MomCardView_Major' {
+    int_t mjInit;
+    int_t mjC;
+    for (mjInit = 0; mjInit < 8; mjInit = mjInit + 1) { SetString(mjInit, ID_MOM_TAROT_EMPTY_SUIT); }
+    mjC = MomLastCardPlayedDisp;
+    if (mjC == 1) { SetString(0, ID_MOM_TAROT_MAJ_1); SetString(3, ID_MOM_TAROT_SPH_2); SetString(7, ID_MOM_TAROT_EFF_MAJ_1); }
+    elseif (mjC == 2) { SetString(0, ID_MOM_TAROT_MAJ_2); SetString(3, ID_MOM_TAROT_SPH_3); SetString(7, ID_MOM_TAROT_EFF_MAJ_2); }
+    elseif (mjC == 3) { SetString(0, ID_MOM_TAROT_MAJ_3); SetString(3, ID_MOM_TAROT_SPH_1); SetString(7, ID_MOM_TAROT_EFF_MAJ_3); }
+    elseif (mjC == 4) { SetString(0, ID_MOM_TAROT_MAJ_4); SetString(3, ID_MOM_TAROT_SPH_5); SetString(7, ID_MOM_TAROT_EFF_MAJ_4); }
+    elseif (mjC == 5) { SetString(0, ID_MOM_TAROT_MAJ_5); SetString(3, ID_MOM_TAROT_SPH_2); SetString(7, ID_MOM_TAROT_EFF_MAJ_5); }
+    elseif (mjC == 6) { SetString(0, ID_MOM_TAROT_MAJ_6); SetString(3, ID_MOM_TAROT_SPH_3); SetString(7, ID_MOM_TAROT_EFF_MAJ_6); }
+    elseif (mjC == 7) { SetString(0, ID_MOM_TAROT_MAJ_7); SetString(3, ID_MOM_TAROT_SPH_2); SetString(7, ID_MOM_TAROT_EFF_MAJ_7); }
+    elseif (mjC == 8) { SetString(0, ID_MOM_TAROT_MAJ_8); SetString(3, ID_MOM_TAROT_SPH_5); SetString(7, ID_MOM_TAROT_EFF_MAJ_8); }
+    elseif (mjC == 9) { SetString(0, ID_MOM_TAROT_MAJ_9); SetString(3, ID_MOM_TAROT_SPH_1); SetString(7, ID_MOM_TAROT_EFF_MAJ_9); }
+    elseif (mjC == 10) { SetString(0, ID_MOM_TAROT_MAJ_10); SetString(3, ID_MOM_TAROT_SPH_3); SetString(7, ID_MOM_TAROT_EFF_MAJ_10); }
+    elseif (mjC == 11) { SetString(0, ID_MOM_TAROT_MAJ_11); SetString(3, ID_MOM_TAROT_SPH_5); SetString(7, ID_MOM_TAROT_EFF_MAJ_11); }
+    elseif (mjC == 12) { SetString(0, ID_MOM_TAROT_MAJ_12); SetString(3, ID_MOM_TAROT_SPH_4); SetString(7, ID_MOM_TAROT_EFF_MAJ_12); }
+    elseif (mjC == 13) { SetString(0, ID_MOM_TAROT_MAJ_13); SetString(3, ID_MOM_TAROT_SPH_4); SetString(7, ID_MOM_TAROT_EFF_MAJ_13); }
+    elseif (mjC == 14) { SetString(0, ID_MOM_TAROT_MAJ_14); SetString(3, ID_MOM_TAROT_SPH_1); SetString(7, ID_MOM_TAROT_EFF_MAJ_14); }
+    elseif (mjC == 15) { SetString(0, ID_MOM_TAROT_MAJ_15); SetString(3, ID_MOM_TAROT_SPH_4); SetString(7, ID_MOM_TAROT_EFF_MAJ_15); }
+    elseif (mjC == 16) { SetString(0, ID_MOM_TAROT_MAJ_16); SetString(3, ID_MOM_TAROT_SPH_5); SetString(7, ID_MOM_TAROT_EFF_MAJ_16); }
+    elseif (mjC == 17) { SetString(0, ID_MOM_TAROT_MAJ_17); SetString(3, ID_MOM_TAROT_SPH_1); SetString(7, ID_MOM_TAROT_EFF_MAJ_17); }
+    elseif (mjC == 18) { SetString(0, ID_MOM_TAROT_MAJ_18); SetString(3, ID_MOM_TAROT_SPH_2); SetString(7, ID_MOM_TAROT_EFF_MAJ_18); }
+    elseif (mjC == 19) { SetString(0, ID_MOM_TAROT_MAJ_19); SetString(3, ID_MOM_TAROT_SPH_3); SetString(7, ID_MOM_TAROT_EFF_MAJ_19); }
+    elseif (mjC == 20) { SetString(0, ID_MOM_TAROT_MAJ_20); SetString(3, ID_MOM_TAROT_SPH_2); SetString(7, ID_MOM_TAROT_EFF_MAJ_20); }
+    elseif (mjC == 21) { SetString(0, ID_MOM_TAROT_MAJ_21); SetString(3, ID_MOM_TAROT_SPH_1); SetString(7, ID_MOM_TAROT_EFF_MAJ_21); }
+    elseif (mjC == 22) { SetString(0, ID_MOM_TAROT_MAJ_22); SetString(3, ID_MOM_TAROT_SPH_3); SetString(7, ID_MOM_TAROT_EFF_MAJ_22); }
+    else { SetString(0, ID_MOM_TAROT_NONE); }
+    if (MomCardRevDisp == 1) { SetString(2, ID_MOM_TAROT_POL_REV); }
+    else { SetString(2, ID_MOM_TAROT_POL_UP); }
+    Show();
+    Text(ID_MOM_MSG_TAROT_MAJOR);
+    Button(ID_BUTTON_CLOSE) { Kill(); }
+}
+
+messagebox 'MomCardView_Minor' {
+    int_t mnInit;
+    int_t mnS;
+    int_t mnR;
+    for (mnInit = 0; mnInit < 8; mnInit = mnInit + 1) { SetString(mnInit, ID_MOM_TAROT_EMPTY_SUIT); }
+    mnS = MomCardMinorSuitDisp;
+    mnR = MomCardMinorRankDisp;
+    if (mnR == 1) { SetString(0, ID_MOM_TAROT_RANK_1); }
+    elseif (mnR == 2) { SetString(0, ID_MOM_TAROT_RANK_2); }
+    elseif (mnR == 3) { SetString(0, ID_MOM_TAROT_RANK_3); }
+    elseif (mnR == 4) { SetString(0, ID_MOM_TAROT_RANK_4); }
+    elseif (mnR == 5) { SetString(0, ID_MOM_TAROT_RANK_5); }
+    elseif (mnR == 6) { SetString(0, ID_MOM_TAROT_RANK_6); }
+    elseif (mnR == 7) { SetString(0, ID_MOM_TAROT_RANK_7); }
+    elseif (mnR == 8) { SetString(0, ID_MOM_TAROT_RANK_8); }
+    elseif (mnR == 9) { SetString(0, ID_MOM_TAROT_RANK_9); }
+    elseif (mnR == 10) { SetString(0, ID_MOM_TAROT_RANK_10); }
+    elseif (mnR == 11) { SetString(0, ID_MOM_TAROT_RANK_11); }
+    elseif (mnR == 12) { SetString(0, ID_MOM_TAROT_RANK_12); }
+    elseif (mnR == 13) { SetString(0, ID_MOM_TAROT_RANK_13); }
+    else { SetString(0, ID_MOM_TAROT_RANK_14); }
+    if (mnS == 1) { SetString(1, ID_MOM_TAROT_SUIT_1); SetString(3, ID_MOM_TAROT_SPH_5); SetString(7, ID_MOM_TAROT_EFF_SUIT_1); }
+    elseif (mnS == 2) { SetString(1, ID_MOM_TAROT_SUIT_2); SetString(3, ID_MOM_TAROT_SPH_1); SetString(7, ID_MOM_TAROT_EFF_SUIT_2); }
+    elseif (mnS == 3) { SetString(1, ID_MOM_TAROT_SUIT_3); SetString(3, ID_MOM_TAROT_SPH_3); SetString(7, ID_MOM_TAROT_EFF_SUIT_3); }
+    else { SetString(1, ID_MOM_TAROT_SUIT_4); SetString(3, ID_MOM_TAROT_SPH_2); SetString(7, ID_MOM_TAROT_EFF_SUIT_4); }
+    if (MomCardRevDisp == 1) { SetString(2, ID_MOM_TAROT_POL_REV); }
+    else { SetString(2, ID_MOM_TAROT_POL_UP); }
+    Show();
+    Text(ID_MOM_MSG_TAROT_MINOR);
+    Button(ID_BUTTON_CLOSE) { Kill(); }
+}
+
+messagebox 'MomCardView_Decree' {
+    int_t dcC;
+    dcC = MomDecreeCardId;
+    if (dcC == 1) { SetString(0, ID_MOM_TAROT_MAJ_1); }
+    elseif (dcC == 2) { SetString(0, ID_MOM_TAROT_MAJ_2); }
+    elseif (dcC == 3) { SetString(0, ID_MOM_TAROT_MAJ_3); }
+    elseif (dcC == 4) { SetString(0, ID_MOM_TAROT_MAJ_4); }
+    elseif (dcC == 5) { SetString(0, ID_MOM_TAROT_MAJ_5); }
+    elseif (dcC == 6) { SetString(0, ID_MOM_TAROT_MAJ_6); }
+    elseif (dcC == 7) { SetString(0, ID_MOM_TAROT_MAJ_7); }
+    elseif (dcC == 8) { SetString(0, ID_MOM_TAROT_MAJ_8); }
+    elseif (dcC == 9) { SetString(0, ID_MOM_TAROT_MAJ_9); }
+    elseif (dcC == 10) { SetString(0, ID_MOM_TAROT_MAJ_10); }
+    elseif (dcC == 11) { SetString(0, ID_MOM_TAROT_MAJ_11); }
+    elseif (dcC == 12) { SetString(0, ID_MOM_TAROT_MAJ_12); }
+    elseif (dcC == 13) { SetString(0, ID_MOM_TAROT_MAJ_13); }
+    elseif (dcC == 14) { SetString(0, ID_MOM_TAROT_MAJ_14); }
+    elseif (dcC == 15) { SetString(0, ID_MOM_TAROT_MAJ_15); }
+    elseif (dcC == 16) { SetString(0, ID_MOM_TAROT_MAJ_16); }
+    elseif (dcC == 17) { SetString(0, ID_MOM_TAROT_MAJ_17); }
+    elseif (dcC == 18) { SetString(0, ID_MOM_TAROT_MAJ_18); }
+    elseif (dcC == 19) { SetString(0, ID_MOM_TAROT_MAJ_19); }
+    elseif (dcC == 20) { SetString(0, ID_MOM_TAROT_MAJ_20); }
+    elseif (dcC == 21) { SetString(0, ID_MOM_TAROT_MAJ_21); }
+    elseif (dcC == 22) { SetString(0, ID_MOM_TAROT_MAJ_22); }
+    else { SetString(0, ID_MOM_TAROT_NONE); }
+    if (MomDecreeRev == 1) { SetString(1, ID_MOM_TAROT_POL_REV); }
+    else { SetString(1, ID_MOM_TAROT_POL_UP); }
+    Show();
+    Text(ID_MOM_MSG_TAROT_DECREE);
+    Button(ID_BUTTON_CLOSE) { Kill(); }
+}
 
 messagebox 'MomMsgCardDrawn' {
     Show();

@@ -38,6 +38,7 @@ HandleEvent(BeginTurn) 'MomAbyssStageTick' post {
     int_t d;
     int_t placed;
     int_t hp;
+    int_t dayChip;
     int_t fSlot;
     int_t fateWarded;
     city_t capC;
@@ -241,6 +242,45 @@ HandleEvent(BeginTurn) 'MomAbyssStageTick' post {
                 }
             }
         }
+    }
+
+    // Gaia daylight chip: outside Abyss/Dead terrain (TerrainType != 17) and outside
+    // "28 Days of Night" (MomAbyssNightActive == 0), Vampires take 2 HP/round and Liches
+    // (Hades) take 1 HP/round (clamped to leave >= 1 HP). Note: CTP2 SLIC exposes no
+    // location.plane or GetUnitPlane accessor (SlicBuiltin.cpp SlicStruct_Location only
+    // defines location/x/y), so TerrainType(u.location) == 17 matches the repo-wide
+    // Abyss/Dead-lands proxy used in mom_abyss_curses.slc, mom_spellbook_cast.slc,
+    // and mom_turns.slc.
+    if (MomAbyssNightActive == 0) {
+        savedP = player[0];
+        for (p = 0; p <= 7; p = p + 1) {
+            if (IsPlayerAlive(p)) {
+                player[0] = p;
+                uCnt = player[0].units;
+                for (ui = 0; ui < uCnt; ui = ui + 1) {
+                    GetUnitByIndex(p, ui, ou);
+                    if (ou.valid) {
+                        if (TerrainType(ou.location) != 17) {
+                            dayChip = 0;
+                            if (ou.type == UnitDB(UNIT_VAMPIRE)) {
+                                dayChip = 2;
+                            } elseif (ou.type == UnitDB(UNIT_LICH)) {
+                                dayChip = 1;
+                            }
+                            if (dayChip > 0) {
+                                hp = GetUnitHP(ou);
+                                if (hp > dayChip) {
+                                    DamageUnit(ou, dayChip);
+                                } elseif (hp > 1) {
+                                    DamageUnit(ou, hp - 1);
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        player[0] = savedP;
     }
 }
 
