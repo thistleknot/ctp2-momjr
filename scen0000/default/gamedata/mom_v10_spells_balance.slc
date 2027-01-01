@@ -87,10 +87,12 @@ int_f MomV10CastBonusSpell(int_t p, int_t code)
         uCnt = player[0].units;
         for (ui = 0; ui < uCnt && found == 0; ui = ui + 1) {
             GetUnitByIndex(0, ui, u);
-            if (u.valid && u.type == UnitDB(UNIT_WEREWOLF)) {
-                tgt = u;
-                spawnLoc = u.location;
-                found = 1;
+            if (u.valid) {
+                if (u.type == UnitDB(UNIT_WEREWOLF)) {
+                    tgt = u;
+                    spawnLoc = u.location;
+                    found = 1;
+                }
             }
         }
         player[0] = savedP;
@@ -101,7 +103,7 @@ int_f MomV10CastBonusSpell(int_t p, int_t code)
             MomLycanCtrlDisp = MomLycanCtrlDisp + 1;
         }
     } elseif (code == 6) {
-        // Death: Blood Tithe (25m) -> +15 mana net, +1 Abyss pressure
+        // Death: Blood Tithe (requires 25m, debits 10m net) -> +1 Abyss pressure
         if (MomMagicCur[p] < 25) { return 0; }
         MomMagicCur[p] = MomMagicCur[p] - 10;
         MomAbyssPressure = MomAbyssPressure + 1;
@@ -165,7 +167,7 @@ int_f MomV10CastBonusSpell(int_t p, int_t code)
         }
         player[0] = savedP;
     } elseif (code == 11) {
-        // Death: Abyssal Pact (50m) -> +25 mana & +2 Abyss pressure
+        // Death: Abyssal Pact (requires 50m, debits 25m net) -> +2 Abyss pressure
         if (MomMagicCur[p] < 50) { return 0; }
         MomMagicCur[p] = MomMagicCur[p] - 25;
         MomAbyssPressure = MomAbyssPressure + 2;
@@ -178,7 +180,7 @@ int_f MomV10CastBonusSpell(int_t p, int_t code)
         MomMagicCur[p] = MomMagicCur[p] - 45;
         found = 1;
     } elseif (code == 13) {
-        // Chaos: Wildfire (30m) -> +15 mana surge, +1 Abyss pressure
+        // Chaos: Wildfire (requires 30m, debits 15m net) -> +1 Abyss pressure
         if (MomMagicCur[p] < 30) { return 0; }
         MomMagicCur[p] = MomMagicCur[p] - 15;
         MomAbyssPressure = MomAbyssPressure + 1;

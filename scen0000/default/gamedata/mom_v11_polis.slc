@@ -86,6 +86,10 @@ int_t MomValkyrieOwner[8];
 int_t MomValkyrieEarned[8];
 int_t MomValkyrieCooldown[8];
 int_t MomValkyrieGlobalCnt;
+int_t MomMetatronActive;
+int_t MomMetatronCooldown;
+// Write-only marker (reserved / telemetry); active oath-break penalty uses
+// MomGraceMutedUntil[breaker] (6t mute) + spawned UNIT_FURIES.
 int_t MomFuriesCurseEnd[8];
 int_t MomActiveFate;
 int_t MomActiveZodiac;
@@ -1287,6 +1291,7 @@ HandleEvent(BeginTurn) 'MomV11PolisTick' post {
     int_t gCapReq;
     int_t gUnitT;
     int_t mUnitT;
+    int_t mPicked;
     int_t hasMelp;
     int_t furySpawnCnt;
     int_t graceMuted;
@@ -1565,7 +1570,7 @@ HandleEvent(BeginTurn) 'MomV11PolisTick' post {
 
             player[0] = p;
             uScanCap = player[0].units;
-            if (uScanCap > 200) { uScanCap = 200; }
+            if (uScanCap > 512) { uScanCap = 512; }
             for (ui = 0; ui < uScanCap; ui = ui + 1) {
                 GetUnitByIndex(p, ui, mu);
                 if (mu.valid) {
@@ -1683,24 +1688,39 @@ HandleEvent(BeginTurn) 'MomV11PolisTick' post {
             MomGracesOwner[p] = pGraceCnt;
             MomValkyrieOwner[p] = pValkCnt;
             MomValkyrieGlobalCnt = MomValkyrieGlobalCnt + pValkCnt;
+            if (MomValkyrieEarned[p] == 1 && MomValkyrieOwner[p] == 0) {
+                if (curRound >= MomValkyrieCooldown[p]) {
+                    MomValkyrieCooldown[p] = curRound + 12;
+                    MomValkyrieEarned[p] = 0;
+                }
+            }
             MomMuseLiveCnt[p] = pMuseCnt;
             MomMuseChoirCount = MomMuseChoirCount + pMuseCnt;
             if (MomOracleSilence[p] == 0) {
                 MomMuseOwner[p] = pMuseCnt;
                 if (pMuseCnt > 0) {
                     MomMagicCur[p] = MomMagicCur[p] + (3 * pMuseCnt);
-                    // Choral Harmony: Grace + Muse together on active Arete
-                    if (pGraceCnt > 0) {
+                    // Choral Harmony: Grace + Muse together on active Arete (unmuted)
+                    if (pGraceCnt > 0 && graceMuted == 0) {
                         MomMagicCur[p] = MomMagicCur[p] + 2;
                     }
                     if (MomMagicMax[p] > 0 && MomMagicCur[p] > MomMagicMax[p]) {
                         MomMagicCur[p] = MomMagicMax[p];
+                    }
+                    if (IsHumanPlayer(p) == 1) {
+                        MomMagicCurDisp = MomMagicCur[p];
                     }
                 }
             } else {
                 MomMuseOwner[p] = 0;
             }
         }
+    }
+
+    // Metatron loss cooldown (24t) once the previously active Metatron is gone.
+    if (MomMetatronActive == 1 && metatronCnt == 0) {
+        MomMetatronCooldown = curRound + 24;
+        MomMetatronActive = 0;
     }
 
     // Reclaim dead Graces / Muses back to the unclaimed pool ONLY during Atropos Cut (phase 8..11).
@@ -1804,6 +1824,7 @@ HandleEvent(BeginTurn) 'MomV11PolisTick' post {
             }
             if (shouldGrantMuse == 1) {
                 mUnitT = 0;
+                mPicked = -1;
                 for (mSlot = 0; mSlot < 9 && mUnitT == 0; mSlot = mSlot + 1) {
                     if (MomMuseClaimed[mSlot] == 0) {
                         if (mSlot == 0) { mUnitT = UnitDB(UNIT_MUSE_CALLIOPE); }
@@ -1816,17 +1837,18 @@ HandleEvent(BeginTurn) 'MomV11PolisTick' post {
                         elseif (mSlot == 7) { mUnitT = UnitDB(UNIT_MUSE_THALIA); }
                         elseif (mSlot == 8) { mUnitT = UnitDB(UNIT_MUSE_URANIA); }
                         if (mUnitT != 0) {
-                            MomMuseClaimed[mSlot] = p;
-                            MomMuseLiveSlot[mSlot] = p;
+                            mPicked = mSlot;
                         }
                     }
                 }
-                if (mUnitT != 0) {
+                if (mUnitT != 0 && mPicked >= 0) {
                     player[0] = p;
                     if (player[0].cities > 0) {
                         GetCityByIndex(p, 0, capC);
                         if (CityIsValid(capC)) {
                             MomPolisSpawnNearCity(p, mUnitT, capC, 1);
+                            MomMuseClaimed[mPicked] = p;
+                            MomMuseLiveSlot[mPicked] = p;
                             MomMuseLiveCnt[p] = MomMuseLiveCnt[p] + 1;
                             MomMuseOwner[p] = MomMuseOwner[p] + 1;
                             MomMuseChoirCount = MomMuseChoirCount + 1;
@@ -1852,15 +1874,15 @@ HandleEvent(BeginTurn) 'MomV11PolisTick' post {
                         MomValkyrieOwner[p] = 1;
                         MomValkyrieGlobalCnt = MomValkyrieGlobalCnt + 1;
                         MomValkyrieEarned[p] = 1;
-                        MomValkyrieCooldown[p] = curRound + 12;
                     }
                 }
                 player[0] = savedP;
             }
 
             // Metatron (Tribes of Life apex Agathodaimon): global cap 1, Life only,
-            // Age 5+, Arete == 3, Oracle Silence off, 120 mana (clamped, 100% AI parity).
-            if (metatronCnt == 0 && MomSphere[p] == 1 && MomOracleSilence[p] == 0
+            // Age 5+, Arete == 3, Oracle Silence off, 120 mana, 24t loss cooldown.
+            if (metatronCnt == 0 && MomMetatronActive == 0 && curRound >= MomMetatronCooldown
+                && MomSphere[p] == 1 && MomOracleSilence[p] == 0
                 && MomArete[p] == 3 && GetPlayerAge(p) >= 5 && MomMagicCur[p] >= 120) {
                 player[0] = p;
                 if (player[0].cities > 0) {
@@ -1873,6 +1895,7 @@ HandleEvent(BeginTurn) 'MomV11PolisTick' post {
                         }
                         MomPolisSpawnNearCity(p, metaType, capC, 1);
                         metatronCnt = 1;
+                        MomMetatronActive = 1;
                     }
                 }
                 player[0] = savedP;
@@ -1886,6 +1909,9 @@ HandleEvent(BeginTurn) 'MomV11PolisTick' post {
                     if (MomMagicMax[p] > 0 && MomMagicCur[p] > MomMagicMax[p]) {
                         MomMagicCur[p] = MomMagicMax[p];
                     }
+                    if (IsHumanPlayer(p) == 1) {
+                        MomMagicCurDisp = MomMagicCur[p];
+                    }
                 }
             } elseif (MomActiveFate == 2) {
                 // Atropos (Mutable -- Cut): sharpens Oracle Silence (Arete == 0).
@@ -1893,6 +1919,9 @@ HandleEvent(BeginTurn) 'MomV11PolisTick' post {
                     MomMagicCur[p] = MomMagicCur[p] - 4;
                     if (MomMagicCur[p] < 0) {
                         MomMagicCur[p] = 0;
+                    }
+                    if (IsHumanPlayer(p) == 1) {
+                        MomMagicCurDisp = MomMagicCur[p];
                     }
                 }
             }
@@ -1932,7 +1961,7 @@ HandleEvent(BeginTurn) 'MomV11PolisTick' post {
         MomWildSirenCnt = 0;
         player[0] = 0;
         uScanCap = player[0].units;
-        if (uScanCap > 200) { uScanCap = 200; }
+        if (uScanCap > 512) { uScanCap = 512; }
         for (ui = 0; ui < uScanCap; ui = ui + 1) {
             GetUnitByIndex(0, ui, mu);
             if (mu.valid) {
@@ -1995,7 +2024,7 @@ HandleEvent(BeginTurn) 'MomV11PolisTick' post {
                     MomPolisClampGoldDebit(breaker, 10);
                 }
                 MomStyxBreakCount[breaker] = MomStyxBreakCount[breaker] + 1;
-                // Targeted Fury curse + 6-turn Grace mute on the oath-breaker.
+                // Targeted Fury curse (write-only marker) + 6-turn Grace mute on the oath-breaker.
                 MomFuriesCurseEnd[breaker] = curRound + 12;
                 MomGraceMutedUntil[breaker] = curRound + 6;
                 furySpawnCnt = 2;
@@ -2006,6 +2035,9 @@ HandleEvent(BeginTurn) 'MomV11PolisTick' post {
                     MomMagicCur[breaker] = MomMagicCur[breaker] + 8;
                     if (MomMagicMax[breaker] > 0 && MomMagicCur[breaker] > MomMagicMax[breaker]) {
                         MomMagicCur[breaker] = MomMagicMax[breaker];
+                    }
+                    if (IsHumanPlayer(breaker) == 1) {
+                        MomMagicCurDisp = MomMagicCur[breaker];
                     }
                 }
 
@@ -2024,6 +2056,9 @@ HandleEvent(BeginTurn) 'MomV11PolisTick' post {
                 if (MomMagicMax[betrayed] > 0 && MomMagicCur[betrayed] > MomMagicMax[betrayed]) {
                     MomMagicCur[betrayed] = MomMagicMax[betrayed];
                 }
+                if (IsHumanPlayer(betrayed) == 1) {
+                    MomMagicCurDisp = MomMagicCur[betrayed];
+                }
             } else {
                 if (p >= 1 && p <= 7) {
                     if (IsPlayerAlive(p) == 1) {
@@ -2039,9 +2074,15 @@ HandleEvent(BeginTurn) 'MomV11PolisTick' post {
                 if (MomMagicMax[p] > 0 && MomMagicCur[p] > MomMagicMax[p]) {
                     MomMagicCur[p] = MomMagicMax[p];
                 }
+                if (IsHumanPlayer(p) == 1) {
+                    MomMagicCurDisp = MomMagicCur[p];
+                }
                 MomMagicCur[q] = MomMagicCur[q] + 4;
                 if (MomMagicMax[q] > 0 && MomMagicCur[q] > MomMagicMax[q]) {
                     MomMagicCur[q] = MomMagicMax[q];
+                }
+                if (IsHumanPlayer(q) == 1) {
+                    MomMagicCurDisp = MomMagicCur[q];
                 }
             }
         }
@@ -3997,10 +4038,12 @@ HandleEvent(BattleAftermath) 'MomV11ValkyrieReclaim' post {
     int_t wTerr;
     int_t wIdx;
     int_t wHeal;
+    int_t curRound;
     unit_t winHeroU;
     unit_t winLeadU;
     unit_t winWoundU;
 
+    curRound = GetCurrentRound();
     defLoc = location[0];
     valkType = UnitDB(UNIT_VALKYRIE);
     vAtkOwner = 0;
@@ -4082,11 +4125,11 @@ HandleEvent(BattleAftermath) 'MomV11ValkyrieReclaim' post {
         }
     }
 
-    // Life/Nature Bloodied victory earn (Age 3+, Arete == 3, cap 1/civ).
+    // Cross-Sphere Bloodied victory earn (Age 3+, Arete == 3, cap 1/civ, 2 global, 12t loss cooldown).
     if (hasBloodied == 1 && bOwner >= 1 && bOwner <= 7) {
         if (MomOracleSilence[bOwner] == 0 && MomValkyrieOwner[bOwner] == 0
-            && MomArete[bOwner] == 3 && (MomSphere[bOwner] == 1 || MomSphere[bOwner] == 2)
-            && GetPlayerAge(bOwner) >= 3) {
+            && MomValkyrieGlobalCnt < 2 && curRound >= MomValkyrieCooldown[bOwner]
+            && MomArete[bOwner] == 3 && GetPlayerAge(bOwner) >= 3) {
             defHasEnemy = 0;
             for (i = 0; i < dCnt && defHasEnemy == 0; i = i + 1) {
                 GetUnitFromCell(defLoc, i, u);
@@ -4104,6 +4147,7 @@ HandleEvent(BattleAftermath) 'MomV11ValkyrieReclaim' post {
                     if (CityIsValid(capC)) {
                         MomPolisSpawnNearCity(bOwner, valkType, capC, 1);
                         MomValkyrieOwner[bOwner] = 1;
+                        MomValkyrieGlobalCnt = MomValkyrieGlobalCnt + 1;
                         MomValkyrieEarned[bOwner] = 1;
                     }
                 }

@@ -9,6 +9,35 @@ noise is not a change.
 
 ---
 
+## [11.0.6] — 2026-12-31 — Audit Stabilization, Metatron Rebalance & 18 Dedicated FRPS Unit Sprites
+
+**Patch.** Applies stabilization and hygiene fixes from the Opus & Astra blind audits, rebalances `UNIT_METATRON`, cleanly separates Death (`4`) vs. Chaos (`5`) truce checks, and wires `18` staged `FRPS` `84`-slot unit sprites (`GU238..GU266`).
+
+### Fixed
+- **`mom_v11_polis.slc` (Valkyrie, Metatron, Muses, Graces & HUD sync):**
+  - Opened `MomV11ValkyrieReclaim` (`BattleAftermath`) to all `5` spheres with `MomValkyrieGlobalCnt < 2` and `curRound >= MomValkyrieCooldown[bOwner]`, incrementing `MomValkyrieGlobalCnt` and setting `MomValkyrieEarned[bOwner] = 1` (added `curRound = GetCurrentRound()`).
+  - Moved Valkyrie `12t` cooldown from spawn to **loss detection** (`MomValkyrieEarned[p] == 1 && MomValkyrieOwner[p] == 0`, resetting `MomValkyrieEarned[p] = 0` to prevent deadlock).
+  - Added `MomMetatronActive` + `MomMetatronCooldown` (`24t` loss cooldown) to stop instant turn-after-turn `UNIT_METATRON` reprinting.
+  - Moved `MomMuseClaimed` / `MomMuseLiveSlot` assignment inside `if (CityIsValid(capC))` via `mPicked` so invalid capitals never orphan a Muse slot.
+  - Gated Choral Harmony (`+2 mana/t`) on `graceMuted == 0`.
+  - Raised unique/wild `uScanCap` from `200` → `512` (Graces/Muses/Valkyries/Metatron scan and Player 0 Cyclops/Siren scan).
+  - Synced `MomMagicCurDisp = MomMagicCur[p]` for human players across Muse/Choral, Clotho, Atropos, Melpomene, and Stygian mana updates.
+  - Documented `MomFuriesCurseEnd` as a write-only marker (active penalty is `MomGraceMutedUntil` + `UNIT_FURIES`).
+- **`mom_death_pact.slc` (`FinishAttack` + `Battle`):** Split `hitsDeath` (sphere `4` only — nomadic `P0` stand-down & `MomDeathSacrifices`) from `hitsBroker` (spheres `4 || 5`, both cities and units — transactional Dark Queen broker truce when `MomMistPactBroken == 0`).
+- **`mom_v10_spells_balance.slc`:** Nested the non-short-circuit `u.valid && u.type` guard on L90 (`Control Lycanthrope`) and reconciled inverted comments on `Blood Tithe` (`-10m`), `Abyssal Pact` (`-25m`), and `Wildfire` (`-15m`) to match actual code debits (no mana math changed).
+
+### Changed
+- **`Units.txt` (`UNIT_METATRON`):** Rebalanced from `Attack 62 / Defense 68 / Firepower 3 / Armor 2 / MaxHP 90` → **`Attack 56 / Defense 62 / Firepower 2 / Armor 2 / MaxHP 74`** (`UNIT_HELL_HOUNDS` preserved intact).
+- **`README.md`:** Fixed stale `v11.0.1` body/download links → `v11.0.6`.
+
+### Added
+- **18 Dedicated `FRPS` `84`-Slot Unit Sprites (`GU238..GU266`, `newsprite.txt`, `Units.txt`):** Installed and wired `GU238` (`SPRITE_HERO_NITOCRIS`), `GU242` (`SPRITE_HERO_PERSEUS`), `GU244` (`SPRITE_HERO_LYSANDER`), `GU247` (`SPRITE_FURIES`), `GU251` (`SPRITE_CHIMERA` v5), `GU252` (`SPRITE_SCYLLA`), `GU255..GU257` (3 Charites), and `GU258..GU266` (9 Olympian Muses, `Calliope = 266`).
+
+### All Incorporated Features *(Running Signature)*
+- [README.md — Key Features](https://github.com/thistleknot/ctp2-momjr/blob/v11.0.6/README.md#key-features) · [QUICKSTART.md](QUICKSTART.md) · [CHANGELOG.md](CHANGELOG.md)
+
+---
+
 ## [11.0.5] — 2026-12-31 — Greek-Mythic Pantheon Overhaul (Graces, Muses, Moirai, Furies, Valkyries)
 
 **Minor patch.** Overhauls the five interlocking Aegean mythic entities into one cohesive, zero-sum, AI-parity ecosystem (incorporating independent Opus & Astra design reviews):

@@ -187,6 +187,8 @@ HandleEvent(FinishAttack) 'MomBarbNoAtkDeath' pre {
     location_t uLoc;
     int_t hitsDeath;
     int_t deathTargetP;
+    int_t hitsBroker;
+    int_t brokerTargetP;
     int_t queenVsDeath;
     unit_t u;
     unit_t leadU;
@@ -228,12 +230,19 @@ HandleEvent(FinishAttack) 'MomBarbNoAtkDeath' pre {
 
     hitsDeath = 0;
     deathTargetP = 0;
+    hitsBroker = 0;
+    brokerTargetP = 0;
     queenVsDeath = 0;
     if (GetCityByLocation(defLoc, defCity)) {
         if (defCity.valid && defCity.owner >= 1 && defCity.owner <= 30) {
             if (MomSphere[defCity.owner] == 4) {
                 hitsDeath = 1;
                 deathTargetP = defCity.owner;
+                hitsBroker = 1;
+                brokerTargetP = defCity.owner;
+            } elseif (MomSphere[defCity.owner] == 5) {
+                hitsBroker = 1;
+                brokerTargetP = defCity.owner;
             }
         }
     }
@@ -241,9 +250,16 @@ HandleEvent(FinishAttack) 'MomBarbNoAtkDeath' pre {
     for (i = 0; i < cnt; i = i + 1) {
         GetUnitFromCell(defLoc, i, u);
         if (u.valid) {
-            if (u.owner >= 1 && u.owner <= 30 && (MomSphere[u.owner] == 4 || MomSphere[u.owner] == 5)) {
-                hitsDeath = 1;
-                deathTargetP = u.owner;
+            if (u.owner >= 1 && u.owner <= 30) {
+                if (MomSphere[u.owner] == 4) {
+                    hitsDeath = 1;
+                    deathTargetP = u.owner;
+                    hitsBroker = 1;
+                    brokerTargetP = u.owner;
+                } elseif (MomSphere[u.owner] == 5) {
+                    hitsBroker = 1;
+                    brokerTargetP = u.owner;
+                }
             }
             if (u.type == UnitDB(UNIT_DARK_QUEEN) && atkArmy.owner >= 1 && atkArmy.owner <= 30) {
                 if (MomSphere[atkArmy.owner] == 4 || MomSphere[atkArmy.owner] == 5) {
@@ -253,8 +269,8 @@ HandleEvent(FinishAttack) 'MomBarbNoAtkDeath' pre {
         }
     }
 
-    if (hasDarkQueen == 1 && hitsDeath == 1 && deathTargetP >= 1 && deathTargetP <= 30) {
-        if (MomMistPactBroken[deathTargetP] == 0) {
+    if (hasDarkQueen == 1 && hitsBroker == 1 && brokerTargetP >= 1 && brokerTargetP <= 30) {
+        if (MomMistPactBroken[brokerTargetP] == 0) {
             if (leadU.valid) { ClearOrders(leadU); }
             return STOP;
         }
@@ -295,6 +311,8 @@ HandleEvent(Battle) 'MomBarbNoBattleDeath' pre {
     location_t uLoc;
     int_t hitsDeath;
     int_t deathTargetP;
+    int_t hitsBroker;
+    int_t brokerTargetP;
     int_t queenVsDeath;
     unit_t u;
     unit_t leadU;
@@ -336,12 +354,19 @@ HandleEvent(Battle) 'MomBarbNoBattleDeath' pre {
 
     hitsDeath = 0;
     deathTargetP = 0;
+    hitsBroker = 0;
+    brokerTargetP = 0;
     queenVsDeath = 0;
     if (GetCityByLocation(defLoc, defCity)) {
         if (defCity.valid && defCity.owner >= 1 && defCity.owner <= 30) {
             if (MomSphere[defCity.owner] == 4) {
                 hitsDeath = 1;
                 deathTargetP = defCity.owner;
+                hitsBroker = 1;
+                brokerTargetP = defCity.owner;
+            } elseif (MomSphere[defCity.owner] == 5) {
+                hitsBroker = 1;
+                brokerTargetP = defCity.owner;
             }
         }
     }
@@ -349,9 +374,16 @@ HandleEvent(Battle) 'MomBarbNoBattleDeath' pre {
     for (i = 0; i < cnt; i = i + 1) {
         GetUnitFromCell(defLoc, i, u);
         if (u.valid) {
-            if (u.owner >= 1 && u.owner <= 30 && (MomSphere[u.owner] == 4 || MomSphere[u.owner] == 5)) {
-                hitsDeath = 1;
-                deathTargetP = u.owner;
+            if (u.owner >= 1 && u.owner <= 30) {
+                if (MomSphere[u.owner] == 4) {
+                    hitsDeath = 1;
+                    deathTargetP = u.owner;
+                    hitsBroker = 1;
+                    brokerTargetP = u.owner;
+                } elseif (MomSphere[u.owner] == 5) {
+                    hitsBroker = 1;
+                    brokerTargetP = u.owner;
+                }
             }
             if (u.type == UnitDB(UNIT_DARK_QUEEN) && atkArmy.owner >= 1 && atkArmy.owner <= 30) {
                 if (MomSphere[atkArmy.owner] == 4 || MomSphere[atkArmy.owner] == 5) {
@@ -361,8 +393,8 @@ HandleEvent(Battle) 'MomBarbNoBattleDeath' pre {
         }
     }
 
-    if (hasDarkQueen == 1 && hitsDeath == 1 && deathTargetP >= 1 && deathTargetP <= 30) {
-        if (MomMistPactBroken[deathTargetP] == 0) {
+    if (hasDarkQueen == 1 && hitsBroker == 1 && brokerTargetP >= 1 && brokerTargetP <= 30) {
+        if (MomMistPactBroken[brokerTargetP] == 0) {
             if (leadU.valid) { ClearOrders(leadU); }
             return STOP;
         }

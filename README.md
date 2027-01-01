@@ -1,16 +1,16 @@
 # Masters of Mystras - Hellas Campaign — Call to Power 2 Total Conversion
 
-**Masters of Mystras - Hellas Campaign (`v11.0.5`)** is an unofficial fan-made fantasy total conversion for *Call to Power 2: Apolyton Edition*, fusing classic *Master of Magic* 5-sphere strategy with the Orphic/Aegean **Hellas** campaign. Found cities across **Arcanus** and the **Abyss (Hades)**, pick one of five wizard spheres, balance Mana against summon and item upkeep as Ages darken into the Long Eclipse, and gather all five Wonder-forged Highlander Rings — or slay the Dark Queen and seal the Abyssal Portal beneath **Mystras** (our Palanthas echo above Sparta) — to win. *(There is no solo **Spell of Mastery** victory.)*
+**Masters of Mystras - Hellas Campaign (`v11.0.6`)** is an unofficial fan-made fantasy total conversion for *Call to Power 2: Apolyton Edition*, fusing classic *Master of Magic* 5-sphere strategy with the Orphic/Aegean **Hellas** campaign. Found cities across **Arcanus** and the **Abyss (Hades)**, pick one of five wizard spheres, balance Mana against summon and item upkeep as Ages darken into the Long Eclipse, and gather all five Wonder-forged Highlander Rings — or slay the Dark Queen and seal the Abyssal Portal beneath **Mystras** (our Palanthas echo above Sparta) — to win. *(There is no solo **Spell of Mastery** victory.)*
 
-[Quickstart & Full Install](QUICKSTART.md) · [Download `v11.0.1`](https://github.com/thistleknot/ctp2-momjr/releases/tag/v11.0.1) · [Art & Spritesheets](#art--spritesheets) · [Changelog](CHANGELOG.md) · [Contributing](docs/contributing.md)
+[Quickstart & Full Install](QUICKSTART.md) · [Download `v11.0.6`](https://github.com/thistleknot/ctp2-momjr/releases/tag/v11.0.6) · [Art & Spritesheets](#art--spritesheets) · [Changelog](CHANGELOG.md) · [Contributing](docs/contributing.md)
 
 ---
 
-## Current Release (`v11.0.1`)
+## Current Release (`v11.0.6`)
 
 > **Engine binary pending:** `mom.zip` contains scenario data **only** — not `ctp2.exe`. Dual Maps, the `j` Spellbook hotkey, and mirrored Abyss/Aegean map generation require a custom MoM-compatible Apolyton Edition binary whose **public download link is pending (not yet published)**. Technical status is tracked in [civctp2/civctp2#471](https://github.com/civctp2/civctp2/issues/471).
 
-Download **`mom.zip`** from the [**`v11.0.1` GitHub Release**](https://github.com/thistleknot/ctp2-momjr/releases/tag/v11.0.1) and follow **[QUICKSTART.md](QUICKSTART.md)** for full install steps, controls, opening turns, and rules. Always start a new game after updating.
+Download **`mom.zip`** from the [**`v11.0.6` GitHub Release**](https://github.com/thistleknot/ctp2-momjr/releases/tag/v11.0.6) and follow **[QUICKSTART.md](QUICKSTART.md)** for full install steps, controls, opening turns, and rules. Always start a new game after updating.
 
 ---
 
@@ -24,7 +24,7 @@ Download **`mom.zip`** from the [**`v11.0.1` GitHub Release**](https://github.co
 - **20 HeroQuest Artifact Cards & 5 Highlander Rings:** Equip Hero-bound Wave 2 Artifacts with Sphere Polarity (`100/50/0%`), Purify/Corrupt, and Heirloom Vault, and forge/capture the 5 Wonder-forged Highlander Rings to shatter the Dark Queen.
 - **78-Card Tarot Fate Deck & Abyssal Omen Pool:** Draft from **22 Major** and **56 Minor Arcana** (`j` → **Heroes** → **Fate Cards**); discarded cards feed the deterministic DM Omen Pool alongside a 3-card Overlord Threat Deck.
 - **Cut Scenes (`98/98` AVIs):** Wonder/Ring movies (including revamped `MOM_RING_NATURE.avi` wood/vines and `MOM_RING_SORCERY.avi` lapis/silver astrolabe), the 3-part **Plethon / Lich Hades / Thera** Age 6–7 arc (`MOM_PLETHON_THERA_DUEL.avi`, `MOM_PLETHON_ARRIVES.avi`, `MOM_PLETHON_DEPARTS.avi`), `MOM_RUNE_OF_RULERSHIP.avi`, and the **Dark Queen fade-in** `MOM_ABYSS_ECLIPSE.avi` (original preserved in `videos/legacy/`).
-- **`197/197` Custom Icons & `60/60` Cream-Matched `WATER_BEACH` Tiles:** Dedicated RGB555 portraits for **Perseus**, **Lysander**, **Nitocris**, **Furies**, **Scylla**, and **Chimera** alongside `UNIT_HERO_PLETHON`, Dark Queen + Lich Hades portraits, `GU246` Valkyrie / `GU250` Sphinx / `GU251` Chimera `84`-slot SF3D sprites, 4 new city improvement icons (`LONG_WALLS`, `OPUS_CAEMENTICIUM`, `OUTER_PORT`, `SEA_WALL`), and `100%` mod art across all 9 dimensions.
+- **`197/197` Custom Icons & `60/60` Cream-Matched `WATER_BEACH` Tiles:** Dedicated RGB555 portraits for **Perseus**, **Lysander**, **Nitocris**, **Furies**, **Scylla**, and **Chimera** alongside `UNIT_HERO_PLETHON`, Dark Queen + Lich Hades portraits, `18` newly wired `84`-slot `FRPS` sprites (`GU238..GU266` — 3 Charites, 9 Muses, Nitocris, Perseus, Lysander, Furies, Chimera v5, Scylla) alongside `GU246` Valkyrie / `GU250` Sphinx, 4 new city improvement icons (`LONG_WALLS`, `OPUS_CAEMENTICIUM`, `OUTER_PORT`, `SEA_WALL`), and `100%` mod art across all 9 dimensions.
 
 ---
 
