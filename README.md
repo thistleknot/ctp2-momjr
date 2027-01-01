@@ -1,79 +1,65 @@
 # Masters of Mystras - Hellas Campaign
 
-An unofficial spinoff of the *Master of Magic* mod and original 4X game, built as a total conversion for *Call to Power 2: Apolyton Edition* with a slew of other inspirations — *Magic: The Gathering*, *Mage Knight*, *Dwarf Fortress*, *SimCity*, *Heroes of Might and Magic*, *The Sims*, classical Greek myth & history, and the Tarot.
+> Unofficial *Master of Magic* spin-off mod meeting Greek myth in a total-conversion 4X for **Call to Power 2: Apolyton Edition**. Lead one of five magic spheres across a Bronze-Age world and the underworld below - raise hoplites and triremes, recruit legendary heroes, bargain for forbidden power, and seal or unleash the Abyss.
 
-[Quickstart](QUICKSTART.md) · [Latest Release (`v11.3.0`)](https://github.com/thistleknot/ctp2-momjr/releases/tag/v11.3.0) · [Art & Spritesheets](#art--spritesheets) · [Inspirations](inspirations.md) · [Changelog](CHANGELOG.md)
-
----
-
-## Release & Requirements
-
-> **Engine binary pending:** `mom.zip` contains scenario data only — not `ctp2.exe`. Dual planes, the `j` spellbook hotkey, and custom Aegean/Abyss map generation require a compatible Apolyton Edition binary tracked in [civctp2/civctp2#471](https://github.com/civctp2/civctp2/issues/471).
-
-Download **`mom.zip`** from the [**`v11.3.0` Release**](https://github.com/thistleknot/ctp2-momjr/releases/tag/v11.3.0) and see **[QUICKSTART.md](QUICKSTART.md)** for installation, controls, and opening turns. Always start a new game after updating.
+**Quick links:** [QUICKSTART.md](QUICKSTART.md) | [CHANGELOG.md](CHANGELOG.md) | [Future Features](docs/future_features.md)
 
 ---
 
-## Features & Where They Come From
+## Five Magic Spheres & Leaders
 
-- **Five-Sphere Magic, Summons & Mana Upkeep** *(Master of Magic, Magic: The Gathering)* — Choose **Life**, **Nature**, **Sorcery**, **Death**, or **Chaos**, each with its own tech ladder, spellbook, summon roster, city-cap curve, and signature Wonder. Spells and summons unlock through advances in a unified Age-based tech tree, with ongoing mana upkeep capped against income.
-- **Two Linked Planes & Night Cycles** *(Master of Magic, Ravenloft / Hades myth)* — Switch between **Gaia** and the **Abyss (Hades)** across paired portals. Longer nights cycle against daytime recovery, blight veins creep outward from the portal, and creatures of night suffer different daylight penalties on Gaia than in the Abyss.
-- **Strategic Materials, Crafting & Forged Relics** *(Dwarf Fortress, Diablo / ARPG itemization)* — Cities tie recipes and guild unlocks to contested resources (**Mana Crystals**, **Mithril**, **Adamantium**, **Iron**, **Silver**, **Wizard's Leaf**, **Pitch**). Hero-bound Artifacts and the five **Sphere Rings** carry zero upkeep and roll traits by slot, tier, and alignment polarity.
-- **Dungeons, Fame Milestones & Combined-Arms Morale** *(Mage Knight, Lord of the Rings / Underdark)* — Explore Underdark dungeons and enemy towers with optional expedition gear, earn Fame rewards, and stack distinct unit types for combat morale.
-- **Empire Growth, Unrest & Civic Infrastructure** *(SimCity, Cradle / Ages of Man)* — Soft city-cap curves, banking/fiat stimulus risks, resource-linked trade, and city improvements reward planning your empire layout instead of mindless sprawl.
-- **78-Card Tarot Fate Deck & Omen Pool** *(Tarot / A.E. Waite LWB, Mage Knight, Hierocles)* — Each Age deals from a full 78-card deck. Cards stay dormant until your first play sets your sphere anchor, preview their passive and exhaust effects before you commit, stack subtle hand bonuses, and feed your lowest unspent cards into the **Abyssal Omen Pool** on rollover.
-- **Named Heroes, Traits & Cosmology** *(Classical Greece & Byzantium, The Sims, HoMM)* — Command heroes, mythic beasts, and a three-tier arcane caster ladder with class lanes, macro traits, and deterministic counters — framed across an Aegean/Mediterranean campaign of Sparta, Athens, Mystras, Thera, and Hades.
-- **Full Custom Art & Cut Scenes** *(Original)* — Custom artwork across all nine asset dimensions, animated directional sprites, and campaign cut scenes.
-
----
-
-## Art & Spritesheets
-
-All player-facing art is compiled from `Scenarios/mom/scen0000/` and audited with `tools/dimension_sheets.py` (`0` stock art, `0` placeholders, `0` missing):
-
-| Category | Shown | Custom Art | Hidden |
-|---|---:|---:|---:|
-| Units | 222 | 222 | 2 |
-| Advances | 85 | 85 | 60 |
-| Buildings | 25 | 25 | 0 |
-| Wonders | 24 | 24 | 0 |
-| Arcanus tileset | 25 | 25 | 0 |
-| Abyss tileset | 26 | 26 | 0 |
-| Governments *(collapsed)* | 4 | 4 | 0 |
-| Terrain *(collapsed)* | 23 | 23 | 3 |
-| Tile improvements *(collapsed)* | 23 | 23 | 2 |
-
-### Units
-![All 222 unit icons](docs/img/sheets/units.png)
-
-### Advances
-![All 85 advance icons](docs/img/sheets/advances.png)
-
-### Buildings
-![All 25 building icons](docs/img/sheets/buildings.png)
-
-### Wonders
-![All 24 wonder icons](docs/img/sheets/wonders.png)
-
-### Arcanus & Abyss Tilesets
-![Arcanus tileset](docs/img/sheets/arcanus_tileset.png)
-![Abyss tileset](docs/img/sheets/abyss_tileset.png)
-
-<details>
-<summary><strong>Governments, Terrain &amp; Tile Improvements</strong></summary>
-
-#### Governments
-![All 4 government icons](docs/img/sheets/governments.png)
-
-#### Terrain
-![All 23 terrain icons](docs/img/sheets/terrain.png)
-
-#### Tile Improvements
-![All 23 tile improvement icons](docs/img/sheets/tile_improvements.png)
-</details>
+| Sphere | Civilization | Leader | Tone & Strength |
+|---|---|---|---|
+| **Life** | Tribes of Life | **Sophia** | Civic order, healing, blessings, phalanx discipline |
+| **Nature** | Tribes of Gaia | **Europa** | Living land, sea-striders, beasts, seasonal growth |
+| **Sorcery** | Tribes of Sorcery | **Proclus** | Divination, artifacts, sky-works, engineered rites |
+| **Death** | Tribes of Death | **Minos** | Underworld pacts, shades, blight, relentless endurance |
+| **Chaos** | Tribes of Chaos | **Hephaestus** | Volcanic forge, wild power, ambition, storm warfare |
 
 ---
 
-## Disclaimer
+## Four Pillars (and Source Inspirations)
 
-This is an **unofficial, non-commercial fan mod** for *Call to Power 2*. It is not affiliated with, endorsed by, or sponsored by any rights holder. All third-party titles, settings, and trademarks cited here or in [`inspirations.md`](inspirations.md) remain the property of their respective owners.
+| Pillar | What You Play | Sources & Inspirations |
+|---|---|---|
+| **1. Two Planes of War** | Surface Mediterranean realm (*Gaia*) and the darkened underworld below (*Abyss*), linked by the Abyssal Portal, blight veins, and a shifting day-night clock. | *Master of Magic*, *Lord of the Rings* / Underdark |
+| **2. Bronze-Age Combined Arms & Heroes** | `232` custom-painted units and heroes: hoplites, Spartan phalanxes, phalangites, legions, ballistas, triremes, quinqueremes, mythic beasts, and legendary champions (*Achilles, Leonidas, Jason, Alexander, Icarus, Heracles, Artemis*). | Classical Greece, Frank Miller's *300*, Ray Harryhausen, Michael Gibson & Giovanni Caselli |
+| **3. Five-Sphere Magic, Rings & Bargains** | Three casting modes (**Primal** wild splash, **Measured** divination, **Engineered** theurgy), `33` summonable creatures with portrait/stat previews, forged Sphere Rings, scrolls, wands, potions, **Anamnesis** soul-fusion, and high-risk Titan bargains. | *Magic: The Gathering*, *D&D Basic Red Box*, *Dragonlance*, Tarot |
+| **4. Living Myths & Choices With Cost** | Universal laws (Arete, Oracle Silence, Xenia, Ostracism, Delphi sanctuary vault, Salamis naval refits, reversible 1-Age hero setbacks) and 7-Age campaign arcs paired with bounded Red-Box adventures - shared with every AI civ. | Hesiod, Homer, *Dwarf Fortress*, *Mage Knight*, *King of Dragon Pass*, *SimCity* |
+
+---
+
+## Total-Conversion Art
+
+Every visible unit, advance, building, wonder, government, terrain tile, and diplomacy leader uses custom oil-painted art matched to a warm bronze, olive, and terracotta palette.
+
+| Asset Set | Count | Preview |
+|---|---:|---|
+| Units & Heroes | `232 / 232` | [units.png](docs/img/sheets/units.png) |
+| Advances | `85 / 85` | [advances.png](docs/img/sheets/advances.png) |
+| Buildings | `26 / 26` | [buildings.png](docs/img/sheets/buildings.png) |
+| Wonders | `24 / 24` | [wonders.png](docs/img/sheets/wonders.png) |
+| Goods (`GG*.SPR`) | `54 / 54` | `100%` custom Caselli map resources |
+| Governments | `4 / 4` | [governments.png](docs/img/sheets/governments.png) |
+| Gaia Tileset | `25` | [arcanus_tileset.png](docs/img/sheets/arcanus_tileset.png) |
+| Abyss Tileset | `26` | [abyss_tileset.png](docs/img/sheets/abyss_tileset.png) |
+| Tile Improvements | `23` | [tile_improvements.png](docs/img/sheets/tile_improvements.png) |
+| Tech & Summon Charts | - | [tech_tree_infographic.png](docs/img/sheets/tech_tree_infographic.png) · [summon_tech_infographic.png](docs/img/sheets/summon_tech_infographic.png) |
+
+---
+
+## Install (60 Seconds)
+
+1. Install **Call to Power 2: Apolyton Edition** (`civctp2`).
+2. Extract the release archive into `Scenarios/mom/` (so `Scenarios/mom/packlist.txt` sits directly inside `mom/`).
+3. Launch CTP2 → **Single Player** → **Scenario** → **Masters of Mystras - Hellas Campaign** → pick a sphere leader and start.
+
+See **[QUICKSTART.md](QUICKSTART.md)** for Turn 1–30 tips, magic shortcuts, and hotkeys.
+
+---
+
+## Credits & Notes
+
+- Built on the community-maintained **CTP2 Apolyton Edition** (`civctp2`).
+- Unofficial fan project inspired by *Master of Magic* and classical Mediterranean myth.
+- Change history: [CHANGELOG.md](CHANGELOG.md). Planned ideas: [docs/future_features.md](docs/future_features.md).

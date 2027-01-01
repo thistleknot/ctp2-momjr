@@ -234,16 +234,20 @@ HandleEvent(BeginTurn) 'MomCampaignV116Tick' post {
     // -----------------------------------------------------------------------
     if (MomPromBoundActive[p] == 1 && MomPromBoundSlot1[p] > 0) {
         bSlot = MomPromBoundSlot1[p] - 1;
-        if (bSlot >= 0 && bSlot < 64 && MomHeroLostUntilAge[bSlot] <= 0) {
-            MomHeroLostUntilAge[bSlot] = curAge + 1;
-            MomHeroSetbackCount[p] = MomHeroSetbackCount[p] + 1;
+        if (bSlot >= 0 && bSlot < 64) {
+            if (MomHeroLostUntilAge[bSlot] <= 0) {
+                MomHeroLostUntilAge[bSlot] = curAge + 1;
+                MomHeroSetbackCount[p] = MomHeroSetbackCount[p] + 1;
+            }
         }
     }
     if (MomOstracHeroSlot1[p] > 0 && curRound < MomOstracExileUntil[p]) {
         oSlot = MomOstracHeroSlot1[p] - 1;
-        if (oSlot >= 0 && oSlot < 64 && MomHeroLostUntilAge[oSlot] <= 0) {
-            MomHeroLostUntilAge[oSlot] = curAge + 1;
-            MomHeroSetbackCount[p] = MomHeroSetbackCount[p] + 1;
+        if (oSlot >= 0 && oSlot < 64) {
+            if (MomHeroLostUntilAge[oSlot] <= 0) {
+                MomHeroLostUntilAge[oSlot] = curAge + 1;
+                MomHeroSetbackCount[p] = MomHeroSetbackCount[p] + 1;
+            }
         }
     }
 

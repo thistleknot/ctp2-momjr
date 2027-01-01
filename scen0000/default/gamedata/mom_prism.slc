@@ -387,37 +387,39 @@ HandleEvent(BeginTurn) 'MomPrismTick' post {
     // unrelated stat, reset step = 0, mark MomAnamUsed[h] = 1, grant Tier 4 slot).
     // High-magic Arete gate: blocked during Oracle Silence (Arete == 0) until
     // Delphi Atonement or Last-Resource Grace restores Arete >= 1.
-    if (MomAnamStep[p] == 7 && MomOracleSilence[p] == 0 && MomArete[p] >= 1
-        && liveHeroSlot >= 0 && liveHeroU.valid && deadSlot >= 0 && deadSlot != liveHeroSlot
-        && MomHeroLostUntilAge[liveHeroSlot] <= curAge) {
-        atk = GetUnitOffense(liveHeroU);
-        def = GetUnitDefense(liveHeroU);
-        if (atk >= def) {
-            dPri = (MomAnamDeadAttack[deadSlot] * 25) / 100;
-            if (dPri < 1) { dPri = 1; }
-            ModifyUnitStat(liveHeroU, 0, dPri);
-            if (def > 1) {
-                dLow = (def * 125) / 1000;
-                if (dLow < 1) { dLow = 1; }
-                if (dLow >= def) { dLow = def - 1; }
-                ModifyUnitStat(liveHeroU, 1, -dLow);
-            }
-        } else {
-            dPri = (MomAnamDeadDefense[deadSlot] * 25) / 100;
-            if (dPri < 1) { dPri = 1; }
-            ModifyUnitStat(liveHeroU, 1, dPri);
-            if (atk > 1) {
-                dLow = (atk * 125) / 1000;
-                if (dLow < 1) { dLow = 1; }
-                if (dLow >= atk) { dLow = atk - 1; }
-                ModifyUnitStat(liveHeroU, 0, -dLow);
+    if (MomAnamStep[p] == 7 && MomOracleSilence[p] == 0 && MomArete[p] >= 1) {
+        if (liveHeroSlot >= 0 && liveHeroSlot < 64 && liveHeroU.valid && deadSlot >= 0 && deadSlot != liveHeroSlot) {
+            if (MomHeroLostUntilAge[liveHeroSlot] <= curAge) {
+                atk = GetUnitOffense(liveHeroU);
+                def = GetUnitDefense(liveHeroU);
+                if (atk >= def) {
+                    dPri = (MomAnamDeadAttack[deadSlot] * 25) / 100;
+                    if (dPri < 1) { dPri = 1; }
+                    ModifyUnitStat(liveHeroU, 0, dPri);
+                    if (def > 1) {
+                        dLow = (def * 125) / 1000;
+                        if (dLow < 1) { dLow = 1; }
+                        if (dLow >= def) { dLow = def - 1; }
+                        ModifyUnitStat(liveHeroU, 1, -dLow);
+                    }
+                } else {
+                    dPri = (MomAnamDeadDefense[deadSlot] * 25) / 100;
+                    if (dPri < 1) { dPri = 1; }
+                    ModifyUnitStat(liveHeroU, 1, dPri);
+                    if (atk > 1) {
+                        dLow = (atk * 125) / 1000;
+                        if (dLow < 1) { dLow = 1; }
+                        if (dLow >= atk) { dLow = atk - 1; }
+                        ModifyUnitStat(liveHeroU, 0, -dLow);
+                    }
+                }
+                SetVeteran(liveHeroU);
+                MomAnamUsed[liveHeroSlot] = 1;
+                MomAnamSlot[liveHeroSlot] = 1;
+                MomAnamStep[p] = 0;
+                MomAnamCompleteCount = MomAnamCompleteCount + 1;
             }
         }
-        SetVeteran(liveHeroU);
-        MomAnamUsed[liveHeroSlot] = 1;
-        MomAnamSlot[liveHeroSlot] = 1;
-        MomAnamStep[p] = 0;
-        MomAnamCompleteCount = MomAnamCompleteCount + 1;
     }
 
     if (IsHumanPlayer(p)) {
