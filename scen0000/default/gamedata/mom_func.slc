@@ -683,6 +683,8 @@ int_f MomIsSpellcaster(unit_t u)
     || u.type == UnitDB(UNIT_HERO_VALANA_THE_BARD)
     || u.type == UnitDB(UNIT_HERO_YRAMRAG_THE_WARLOCK)
     || u.type == UnitDB(UNIT_HERO_ZALDRON_THE_SAGE)
+    || u.type == UnitDB(UNIT_HERO_PERICLES)
+    || u.type == UnitDB(UNIT_HERO_NITOCRIS)
     || u.type == UnitDB(UNIT_HERO_PLETHON)
     || u.type == UnitDB(UNIT_LICH)) {
         return 1;
@@ -718,6 +720,8 @@ int_f MomCasterTier(unit_t u)
     || ut == UnitDB(UNIT_HERO_VALANA_THE_BARD)
     || ut == UnitDB(UNIT_HERO_YRAMRAG_THE_WARLOCK)
     || ut == UnitDB(UNIT_HERO_ZALDRON_THE_SAGE)
+    || ut == UnitDB(UNIT_HERO_PERICLES)
+    || ut == UnitDB(UNIT_HERO_NITOCRIS)
     || ut == UnitDB(UNIT_HERO_PLETHON)) {
         return 3;
     }
@@ -736,7 +740,7 @@ int_f MomCasterTier(unit_t u)
 
 // Hoisted from mom_heroes.slc so mom_items.slc (included earlier in scenario.slc)
 // and mom_heroes.slc share per-body lethal-save state and hero slot lookup.
-int_t MomHeroSaved[50]; // 1/lifetime lethal save flag per hero body (indices 0..44 active)
+int_t MomHeroSaved[64]; // 1/lifetime lethal save flag per hero body (indices 0..44 active)
 
 int_f MomHeroSlotOf(unit_t hu)
 {
@@ -788,7 +792,7 @@ int_f MomHeroSlotOf(unit_t hu)
     elseif (ht == UnitDB(UNIT_HERO_PERSEUS)) { return 42; }
     elseif (ht == UnitDB(UNIT_HERO_ACHILLES)) { return 43; }
     elseif (ht == UnitDB(UNIT_HERO_LYSANDER)) { return 44; }
-    // Slots 45..49 reserved for future v11.0.0 heroes.
+    // Slots 45..63 reserved for future heroes.
     return -1;
 }
 

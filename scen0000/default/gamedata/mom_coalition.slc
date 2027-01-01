@@ -50,6 +50,8 @@ HandleEvent(BeginTurn) 'MomAbyssCoalitionTick' post {
     int_t allies;
     int_t excessCities;
     int_t tribUnits;
+    int_t deathDrain;
+    int_t deathGold;
 
     curRound = GetCurrentRound();
 
@@ -188,9 +190,16 @@ HandleEvent(BeginTurn) 'MomAbyssCoalitionTick' post {
     // Asymmetric Death discipline: mild gold drain when Death exceeds 6 cities
     // (Death focuses on undead/abyss power rather than wide settler empires).
     for (p = 1; p <= 7; p = p + 1) {
-        if (IsPlayerAlive(p) && MomSphere[p] == 4) {
-            if (MomCityRaceOwnerCount[p] > 6) {
-                AddGold(p, -((MomCityRaceOwnerCount[p] - 6) * 4));
+        if (IsPlayerAlive(p)) {
+            if (MomSphere[p] == 4) {
+                if (MomCityRaceOwnerCount[p] > 6) {
+                    deathDrain = (MomCityRaceOwnerCount[p] - 6) * 4;
+                    deathGold = PlayerGold(p);
+                    if (deathDrain > deathGold) { deathDrain = deathGold; }
+                    if (deathDrain > 0) {
+                        AddGold(p, -deathDrain);
+                    }
+                }
             }
         }
     }

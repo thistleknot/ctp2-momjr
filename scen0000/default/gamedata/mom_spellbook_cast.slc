@@ -3337,7 +3337,7 @@ int_f MomCastSpell(int_t p, int_t spellId)
         // Raise Volcano (instant_damage) - cost 20
         if (tgtFound == 1) {
             MomMagicCur[p] = MomMagicCur[p] - 20;
-            Terraform(tgtLoc, 5);
+            Terraform(tgtLoc, 8);
             Message(p, 'MomSpellCast');
         } else {
             Message(p, 'MomNoTargetInRange');

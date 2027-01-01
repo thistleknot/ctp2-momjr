@@ -255,3 +255,13 @@ IMPROVE_LONG_WALLS {
 	DefendersPercent 20
 	PreventConversion 0.4
 }
+
+IMPROVE_CITADEL_FOUNDRY {
+	DefaultIcon ICON_IMPROVE_MECHANICIANS_GUILD
+	Description DESCRIPTION_IMPROVE_CITADEL_FOUNDRY
+	EnableAdvance ADVANCE_THAUMATURGY
+	ProductionCost 1600
+	Upkeep 3
+	DefendersPercent 15
+	ProductionPercent 0.1
+}

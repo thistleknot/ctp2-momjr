@@ -423,13 +423,16 @@ void_f MomPolisClaimWreck(int_t p, int_t wIdx, unit_t u)
     }
 }
 
-// Mirrors MomCasterTier == 3 inline (int_t arg) to keep call depth strictly 0.
+// Mirrors MomIsSpellcaster inline (int_t arg) to keep call depth strictly 0.
 int_f MomPolisIsCasterUnit(int_t uType)
 {
     if (uType == UnitDB(UNIT_APPRENTICE)
         || uType == UnitDB(UNIT_MAGE)
+        || uType == UnitDB(UNIT_WAR_MAGE)
+        || uType == UnitDB(UNIT_WARLOCK)
         || uType == UnitDB(UNIT_ARCH_MAGE)
         || uType == UnitDB(UNIT_PRIEST)
+        || uType == UnitDB(UNIT_DRUID)
         || uType == UnitDB(UNIT_LICH)
         || uType == UnitDB(UNIT_HERO_AERIE_THE_ILLUSIONIST)
         || uType == UnitDB(UNIT_HERO_ELANA_THE_PRIESTESS)
@@ -443,7 +446,10 @@ int_f MomPolisIsCasterUnit(int_t uType)
         || uType == UnitDB(UNIT_HERO_SERENA_THE_HEALER)
         || uType == UnitDB(UNIT_HERO_VALANA_THE_BARD)
         || uType == UnitDB(UNIT_HERO_YRAMRAG_THE_WARLOCK)
-        || uType == UnitDB(UNIT_HERO_ZALDRON_THE_SAGE)) {
+        || uType == UnitDB(UNIT_HERO_ZALDRON_THE_SAGE)
+        || uType == UnitDB(UNIT_HERO_PERICLES)
+        || uType == UnitDB(UNIT_HERO_NITOCRIS)
+        || uType == UnitDB(UNIT_HERO_PLETHON)) {
         return 1;
     }
     return 0;

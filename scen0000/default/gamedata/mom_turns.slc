@@ -212,7 +212,8 @@ HandleEvent(BeginTurn) 'MomSphereTurnBlessings' post {
                     if (MomPlayerHasDeadSupply[p] == 1) {
                         AddGold(p, 15);
                     } else {
-                        AddGold(p, -10);
+                        if (PlayerGold(p) >= 10) { AddGold(p, -10); }
+                        elseif (PlayerGold(p) > 0) { AddGold(p, -PlayerGold(p)); }
                     }
                 }
             }

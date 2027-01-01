@@ -145,7 +145,7 @@ int_f mod_CanCityBuildUnit(city_t theCity, int_t theUnit)
         || theUnit == UnitDB(UNIT_UNICORN)
         ) { return 0; }
     }
-    // NATURE -- 19 block(s)
+    // NATURE -- 20 block(s)
     if (cSphere != 2) {
         if (theUnit == UnitDB(UNIT_ALORRA)
         || theUnit == UnitDB(UNIT_BEHEMOTH)
@@ -162,13 +162,14 @@ int_f mod_CanCityBuildUnit(city_t theCity, int_t theUnit)
         || theUnit == UnitDB(UNIT_HERO_MARCUS_THE_RANGER)
         || theUnit == UnitDB(UNIT_HERO_RAKIR_THE_BEASTMASTER)
         || theUnit == UnitDB(UNIT_HERO_SHURI_THE_HUNTRESS)
+        || theUnit == UnitDB(UNIT_MAENAD)
         || theUnit == UnitDB(UNIT_MERFOLK)
         || theUnit == UnitDB(UNIT_TREANT)
         || theUnit == UnitDB(UNIT_WARBEARS)
         || theUnit == UnitDB(UNIT_WYVERN)
         ) { return 0; }
     }
-    // SORCERY -- 26 block(s)
+    // SORCERY -- 27 block(s)
     if (cSphere != 3) {
         if (theUnit == UnitDB(UNIT_AIR_ELEMENTAL)
         || theUnit == UnitDB(UNIT_APPRENTICE)
@@ -195,6 +196,7 @@ int_f mod_CanCityBuildUnit(city_t theCity, int_t theUnit)
         || theUnit == UnitDB(UNIT_PHANTOM_WARRIORS)
         || theUnit == UnitDB(UNIT_STORM_DRAKE)
         || theUnit == UnitDB(UNIT_STORM_GIANT)
+        || theUnit == UnitDB(UNIT_TELCHINES)
         || theUnit == UnitDB(UNIT_WARLOCK)
         ) { return 0; }
     }

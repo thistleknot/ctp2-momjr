@@ -63,13 +63,13 @@ HandleEvent(BeginTurn) 'MomAbyssPortalTick' post {
                 MomAbyssPortalPending = 0;
                 MomAbyssGuardianAlive = 1;
                 // Dramatic Age 2 Caldera Unveiling: raise a volcanic mountain ring
-                // around the portal (reusing spell 126 Raise Volcano Terraform(..., 5))
+                // around the portal (reusing spell 126 Raise Volcano Terraform(..., 8))
                 // and seed a mixed-blessing Mana Stone deposit on one adjacent tile.
                 plantedMana = 0;
                 for (calDir = 0; calDir < 8; calDir = calDir + 1) {
                     if (GetNeighbor(portalLoc, calDir, tryLoc)) {
                         if (!IsWater(tryLoc)) {
-                            Terraform(tryLoc, 5);
+                            Terraform(tryLoc, 8);
                             if (plantedMana == 0 && HasGood(tryLoc) < 0) {
                                 PlantSpecificGood(tryLoc, 1);
                                 plantedMana = 1;

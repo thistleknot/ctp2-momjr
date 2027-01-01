@@ -786,7 +786,7 @@ UNIT_ELVEN_ARCHERS {
    Category UNIT_CATEGORY_ATTACK
    Attack 19
    Defense 10
-   ZBRangeAttack 0
+   ZBRangeAttack 2
    Firepower 1
    Armor 1
    MaxHP 10
@@ -818,6 +818,7 @@ UNIT_ELVEN_ARCHERS {
    SoundDeath SOUND_DEATH_WARRIOR
 
    CanAttack: Land
+   CanAttack: Air
    CanAttack: Mountain
    CanSee: Standard
    MovementType: Land
@@ -981,12 +982,12 @@ UNIT_PALADINS {
    DefaultIcon ICON_UNIT_PALADINS
    DefaultSprite SPRITE_PALADINS
    Category UNIT_CATEGORY_ATTACK
-   Attack 49
-   Defense 11
+   Attack 52
+   Defense 38
    ZBRangeAttack 0
-   Firepower 1
+   Firepower 2
    Armor 1
-   MaxHP 20
+   MaxHP 42
    ShieldCost 1420
    PowerPoints 710
    ShieldHunger 1
@@ -1139,10 +1140,10 @@ UNIT_CATAPULT {
    Category UNIT_CATEGORY_ATTACK
    Attack 49
    Defense 10
-   ZBRangeAttack 0
+   ZBRangeAttack 2
    Firepower 1
    Armor 1
-   MaxHP 10
+   MaxHP 18
    ShieldCost 460
    PowerPoints 230
    ShieldHunger 1
@@ -1150,6 +1151,8 @@ UNIT_CATAPULT {
    FoodHunger 0
    MaxMovePoints 100
    VisionRange 2
+   BombardRange 1
+   BombRounds 2
    EnableAdvance ADVANCE_MATHEMATICS
    ActiveDefenseRange 0
    LossMoveToDmgNone
@@ -1171,6 +1174,8 @@ UNIT_CATAPULT {
    SoundDeath SOUND_DEATH_WARRIOR
 
    CanAttack: Land
+   CanBombard: Land
+   CanBombard: Mountain
    CanAttack: Mountain
    CanSee: Standard
    MovementType: Land
@@ -1190,10 +1195,10 @@ UNIT_STEAM_CANNON {
    Category UNIT_CATEGORY_ATTACK
    Attack 81
    Defense 11
-   ZBRangeAttack 0
+   ZBRangeAttack 3
    Firepower 2
    Armor 1
-   MaxHP 20
+   MaxHP 32
    ShieldCost 3440
    PowerPoints 1720
    ShieldHunger 2
@@ -1201,6 +1206,8 @@ UNIT_STEAM_CANNON {
    FoodHunger 0
    MaxMovePoints 100
    VisionRange 2
+   BombardRange 2
+   BombRounds 3
    EnableAdvance ADVANCE_ARTIFICING
    ActiveDefenseRange 0
    LossMoveToDmgNone
@@ -1222,6 +1229,8 @@ UNIT_STEAM_CANNON {
    SoundDeath SOUND_DEATH_WARRIOR
 
    CanAttack: Land
+   CanBombard: Land
+   CanBombard: Mountain
    CanAttack: Mountain
    CanSee: Standard
    MovementType: Land
@@ -1464,9 +1473,14 @@ UNIT_GALLEY {
    CanAttack: ShallowWater
    CanSee: Standard
    MovementType: Sea
+   CanCarry: SmallLand
+   CanCarry: MedLand
    MovementType: ShallowWater
    Size: Small
    VisionClass: Standard
+   CargoData {
+      MaxCargo 2
+   }
 }
 
 UNIT_WARSHIP {
@@ -1508,9 +1522,14 @@ UNIT_WARSHIP {
    CanAttack: ShallowWater
    CanSee: Standard
    MovementType: Sea
+   CanCarry: SmallLand
+   CanCarry: MedLand
    MovementType: ShallowWater
    Size: Small
    VisionClass: Standard
+   CargoData {
+      MaxCargo 3
+   }
 }
 
 UNIT_HYDRA {
@@ -1604,8 +1623,13 @@ UNIT_AIRSHIP {
    CanAttack: Air
    CanSee: Standard
    MovementType: Air
+   CanCarry: SmallLand
+   CanCarry: MedLand
    Size: Small
    VisionClass: Standard
+   CargoData {
+      MaxCargo 4
+   }
 }
 
 UNIT_MINOTAUR_WARRIOR {
@@ -2739,7 +2763,7 @@ UNIT_DEATH_KNIGHT {
    FoodHunger 0
    MaxMovePoints 200
    VisionRange 2
-   EnableAdvance ADVANCE_MYSTICISM
+   EnableAdvance ADVANCE_DEATH_ADEPT
    ActiveDefenseRange 0
    LossMoveToDmgNone
    MaxFuel 0
@@ -3061,6 +3085,7 @@ UNIT_DWARF_CROSSBOW {
    SoundDeath SOUND_DEATH_WARRIOR
 
    CanAttack: Land
+   CanAttack: Air
    CanAttack: Mountain
    CanSee: Standard
    MovementType: Land
@@ -3933,6 +3958,7 @@ UNIT_CENTAUR_BOWMAN {
    SoundDeath SOUND_DEATH_WARRIOR
 
    CanAttack: Land
+   CanAttack: Air
    CanAttack: Mountain
    CanSee: Standard
    MovementType: Land
@@ -3985,6 +4011,7 @@ UNIT_MINOTAUR_CROSSBOW {
    SoundDeath SOUND_DEATH_WARRIOR
 
    CanAttack: Land
+   CanAttack: Air
    CanAttack: Mountain
    CanSee: Standard
    MovementType: Land
@@ -4723,6 +4750,7 @@ UNIT_DARK_DWARF_CROSSBOW {
    SoundDeath SOUND_DEATH_WARRIOR
 
    CanAttack: Land
+   CanAttack: Air
    CanAttack: Mountain
    CanSee: Standard
    MovementType: Land
@@ -8627,6 +8655,7 @@ UNIT_HERO_ARTEMIS {
    SoundDeath SOUND_DEATH_WARRIOR
 
    CanAttack: Land
+   CanAttack: Air
    CanAttack: Mountain
    CanSee: Standard
    MovementType: Land
@@ -10636,7 +10665,7 @@ UNIT_NYX {
    SoundAttack SOUND_ATTACK_FIGHTER
    SoundWork SOUND_WORK_FIGHTER
    SoundVictory SOUND_VICTORY_FIGHTER
-   SoundDeath SOUND_DEATH_WARRIOR
+   SoundDeath SOUND_DEATH_FIGHTER
 
    CanAttack: Land
    CanAttack: Mountain

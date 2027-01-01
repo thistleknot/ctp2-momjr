@@ -1,0 +1,1366 @@
+// ===========================================================================
+// mom_hellas_laws.slc -- Hellas Mythic & Civic Laws (v11.4, pure SLIC).
+//
+// Zero new UNIT_/IMPROVE_/WONDER_/ADVANCE_ records; zero alertboxes/popups;
+// zero scen_str/gl_str edits; 100% AI parity.
+// Strict SLIC laws:
+//   - PURE ASCII ONLY.
+//   - Call depth <= 1 (every user helper strictly depth 0, builtins only;
+//     handlers call existing depth-0 helpers as siblings).
+//   - Flat int_t / int_t[] globals ONLY (zero unit_t[] / city_t[] globals).
+//   - NO short-circuit && on player/unit/city/wonder checks (nested ifs).
+//   - NO bare return; (return 0; in functions, return CONTINUE; in events).
+//   - NO KillUnit calls; clamped non-lethal HP attrition (>= 2 HP floor).
+//
+// Laws (11):
+//   1. Delphi Sanctuary Treasury (MomDelphiVault, starts 250g)
+//   2. Delian / Capital Vault Echo & Goose/Golden Eggs over-extraction freeze
+//   3. Homeric Kleos vs. Nostos (Distance >= 12 away vs. Bloodied <= 1 home)
+//   4. Homeric Xenia (Guest-Right healing/exchange & Suitor Stain violation)
+//   5. Orphic Lethe vs. Mnemosyne Twin Springs (with Charon's Obol counter)
+//   6. Aesop Boy Who Cried Wolf (MomCriedWolf[8] pretext debt)
+//   7. Hesiod Two Strifes (Good Eris vs. Bad Eris, 12-round cycle)
+//   8. Hesiod Ant & Grasshopper / Lenaion Winter Hearth Clock (Granary)
+//   9. Poseidon's Sea-Curse (slaying UNIT_CYCLOPS) + UNIT_PROTEUS counter
+//  10. Split the Egg (UNIT_PHANES + UNIT_NYX once per campaign)
+//  11. UNIT_MAENAD + Sappho (UNIT_HERO_VALANA_THE_BARD) morale aura
+// ===========================================================================
+
+int_t MomHellasInitDone;
+int_t MomHellasLastRound;
+
+// 1. Delphi Sanctuary Treasury (starts 250g)
+int_t MomDelphiVault;
+int_t MomDelphiOwner;
+int_t MomDelphiConsultCD[8];
+int_t MomDelphiLocValid;
+int_t MomDelphiLocX;
+int_t MomDelphiLocY;
+int_t MomDelphiCapArmed;
+int_t MomDelphiCapVictim;
+int_t MomDelphiCapAttacker;
+int_t MomDelphiCapX;
+int_t MomDelphiCapY;
+int_t MomDelphiSeizures;
+
+// 2. Delian / Capital Vault Echo & Goose / Golden Eggs
+int_t MomGooseKilled[8];
+int_t MomGooseCooldown[8];
+int_t MomGooseAbuseCount[8];
+int_t MomEggPrevBurstSphere[8];
+int_t MomEggPrevBurstActive[8];
+int_t MomEggPrevBurstTurns[8];
+int_t MomEggStreakCount[8];
+int_t MomEggFreezeTurns[8];
+
+// 3. Homeric Kleos vs. Nostos
+int_t MomHeroAwayTurns[64];
+int_t MomNostosReturns[8];
+
+// 4. Homeric Xenia (Guest-Right & Suitor Stain)
+int_t MomXeniaCD[64];
+int_t MomXeniaViolations[8];
+int_t MomXeniaGifts;
+
+// 5. Orphic Lethe vs. Mnemosyne Twin Springs & Charon's Obol
+int_t MomCharonObol[8];
+int_t MomLethePurges[8];
+int_t MomMnemosynePurges[8];
+
+// 6. Aesop Boy Who Cried Wolf (Pretext Debt)
+int_t MomCriedWolf[8];
+int_t MomPretextPrevState[8];
+int_t MomPretextCombatSeen[8];
+int_t MomWolfLastThreat;
+int_t MomWolfPenalties;
+
+// 7. Hesiod Two Strifes (Good Eris vs. Bad Eris)
+int_t MomErisGoodCount[8];
+int_t MomErisBadCount[8];
+
+// 8. Hesiod Ant & Grasshopper / Lenaion Winter Hearth Clock
+int_t MomGrainStore[8];
+
+// 9. Poseidon's Sea-Curse + UNIT_PROTEUS Role
+int_t MomSeaCurseTurns[8];
+
+// 10. Split the Egg (UNIT_PHANES + UNIT_NYX)
+int_t MomEggSplitDone;
+int_t MomEggSplitRound;
+
+// 11. Maenad + Sappho Morale Aura telemetry
+int_t MomMaenadAuraCount;
+int_t MomSapphoAuraCount;
+
+// ---------------------------------------------------------------------------
+// Depth-0 Helpers (builtins only; never call another user function)
+// ---------------------------------------------------------------------------
+int_f MomHellasIsOracleVisitor(int_t uType)
+{
+    if (uType == UnitDB(UNIT_PRIEST)) { return 1; }
+    if (uType == UnitDB(UNIT_MUSE)) { return 1; }
+    if (uType == UnitDB(UNIT_MUSE_CALLIOPE)) { return 1; }
+    if (uType == UnitDB(UNIT_MUSE_CLIO)) { return 1; }
+    if (uType == UnitDB(UNIT_MUSE_ERATO)) { return 1; }
+    if (uType == UnitDB(UNIT_MUSE_EUTERPE)) { return 1; }
+    if (uType == UnitDB(UNIT_MUSE_MELPOMENE)) { return 1; }
+    if (uType == UnitDB(UNIT_MUSE_POLYHYMNIA)) { return 1; }
+    if (uType == UnitDB(UNIT_MUSE_TERPSICHORE)) { return 1; }
+    if (uType == UnitDB(UNIT_MUSE_THALIA)) { return 1; }
+    if (uType == UnitDB(UNIT_MUSE_URANIA)) { return 1; }
+    return 0;
+}
+
+int_f MomHellasIsGuestUnit(int_t uType)
+{
+    if (uType == UnitDB(UNIT_CARAVAN)) { return 1; }
+    if (uType == UnitDB(UNIT_PRIEST)) { return 1; }
+    if (uType == UnitDB(UNIT_SETTLER)) { return 1; }
+    if (uType == UnitDB(UNIT_PEASANTS)) { return 1; }
+    if (uType == UnitDB(UNIT_MAENAD)) { return 1; }
+    if (uType == UnitDB(UNIT_HERO_VALANA_THE_BARD)) { return 1; }
+    if (uType == UnitDB(UNIT_MUSE)) { return 1; }
+    if (uType == UnitDB(UNIT_MUSE_CALLIOPE)) { return 1; }
+    if (uType == UnitDB(UNIT_MUSE_CLIO)) { return 1; }
+    if (uType == UnitDB(UNIT_MUSE_ERATO)) { return 1; }
+    if (uType == UnitDB(UNIT_MUSE_EUTERPE)) { return 1; }
+    if (uType == UnitDB(UNIT_MUSE_MELPOMENE)) { return 1; }
+    if (uType == UnitDB(UNIT_MUSE_POLYHYMNIA)) { return 1; }
+    if (uType == UnitDB(UNIT_MUSE_TERPSICHORE)) { return 1; }
+    if (uType == UnitDB(UNIT_MUSE_THALIA)) { return 1; }
+    if (uType == UnitDB(UNIT_MUSE_URANIA)) { return 1; }
+    return 0;
+}
+
+int_f MomHellasIsOpenSea(location_t loc)
+{
+    int_t tType;
+
+    if (!IsWater(loc)) { return 0; }
+    tType = TerrainType(loc);
+    if (tType == 11) { return 1; }
+    if (tType == 15) { return 1; }
+    if (tType == 16) { return 1; }
+    return 0;
+}
+
+// ---------------------------------------------------------------------------
+// Law 1b + 2a + 6b: CaptureCity pre (Delphi arm, Capital Vault, Wolf loss)
+// ---------------------------------------------------------------------------
+HandleEvent(CaptureCity) 'MomHellasCapturePre' pre {
+    city_t cc;
+    city_t capC;
+    location_t delphiLoc;
+    int_t victim;
+    int_t attacker;
+    int_t curRound;
+    int_t isCap;
+    int_t vGold;
+    int_t loot;
+    int_t savedP;
+
+    cc = city[0];
+    if (!CityIsValid(cc)) { return CONTINUE; }
+    victim = cc.owner;
+    attacker = player[0];
+    if (victim < 1) { return CONTINUE; }
+    if (victim > 7) { return CONTINUE; }
+    if (attacker < 1) { return CONTINUE; }
+    if (attacker > 7) { return CONTINUE; }
+    if (victim == attacker) { return CONTINUE; }
+
+    curRound = GetCurrentRound();
+
+    // Law 1b: Arm Delphi Sanctuary seizure if victim currently holds WONDER_ORACLE.
+    if (PlayerHasWonder(victim, WonderDB(WONDER_ORACLE))) {
+        MomDelphiCapArmed = 1;
+        MomDelphiCapVictim = victim;
+        MomDelphiCapAttacker = attacker;
+        delphiLoc = cc.location;
+        MomDelphiCapX = delphiLoc.x;
+        MomDelphiCapY = delphiLoc.y;
+    } else {
+        MomDelphiCapArmed = 0;
+    }
+
+    // Law 6b: Aesop Boy Who Cried Wolf crisis penalty on city loss.
+    if (MomCriedWolf[victim] > 0) {
+        MomAreteAdjust(victim, -1);
+        MomCriedWolf[victim] = 0;
+        MomWolfPenalties = MomWolfPenalties + 1;
+    }
+
+    // Law 2a: Delian / Capital Vault Echo (Goose & Golden Eggs).
+    isCap = 0;
+    savedP = player[0];
+    player[0] = victim;
+    if (player[0].cities > 0) {
+        GetCityByIndex(victim, 0, capC);
+        if (CityIsValid(capC)) {
+            if (capC.location == cc.location) {
+                isCap = 1;
+            }
+        }
+    }
+    player[0] = savedP;
+
+    if (isCap == 1) {
+        MomGooseKilled[victim] = 1;
+        if (curRound >= MomGooseCooldown[attacker]) {
+            if (IsPlayerAlive(victim) == 1) {
+                vGold = PlayerGold(victim);
+                loot = vGold / 2;
+                if (loot > 120) { loot = 120; }
+                if (loot > 0) {
+                    MomPolisClampGoldDebit(victim, loot);
+                    if (IsPlayerAlive(attacker) == 1) {
+                        AddGold(attacker, loot);
+                    }
+                }
+            }
+            MomGooseCooldown[attacker] = curRound + 24;
+            MomGooseAbuseCount[attacker] = 1;
+        } else {
+            // Repeated capital seizure during backlash freeze: no extra loot, Arete drop.
+            MomGooseCooldown[attacker] = curRound + 24;
+            MomGooseAbuseCount[attacker] = MomGooseAbuseCount[attacker] + 1;
+            MomAreteAdjust(attacker, -1);
+        }
+    }
+
+    return CONTINUE;
+}
+
+// ---------------------------------------------------------------------------
+// Law 1b: CaptureCity post (Delphi Vault loot + Sacred War backlash)
+// ---------------------------------------------------------------------------
+HandleEvent(CaptureCity) 'MomHellasCapturePost' post {
+    city_t cc;
+    int_t attacker;
+    int_t victim;
+    int_t loot;
+    int_t q;
+    int_t barbCnt;
+    int_t savedP;
+
+    if (MomDelphiCapArmed != 1) { return CONTINUE; }
+    MomDelphiCapArmed = 0;
+
+    attacker = MomDelphiCapAttacker;
+    victim = MomDelphiCapVictim;
+    if (attacker < 1) { return CONTINUE; }
+    if (attacker > 7) { return CONTINUE; }
+    if (!PlayerHasWonder(attacker, WonderDB(WONDER_ORACLE))) { return CONTINUE; }
+
+    // Confirmed: this captured city holds WONDER_ORACLE.
+    MomDelphiLocValid = 1;
+    MomDelphiLocX = MomDelphiCapX;
+    MomDelphiLocY = MomDelphiCapY;
+    MomDelphiOwner = attacker;
+
+    if (MomDelphiVault > 0) {
+        loot = MomDelphiVault;
+        MomDelphiVault = 0;
+        MomDelphiSeizures = MomDelphiSeizures + 1;
+        if (IsPlayerAlive(attacker) == 1) {
+            AddGold(attacker, loot);
+        }
+        MomAreteAdjust(attacker, -2);
+        for (q = 1; q <= 7; q = q + 1) {
+            if (q != attacker) {
+                if (IsPlayerAlive(q) == 1) {
+                    if (q == victim) {
+                        MomSympRecordGrudge(q, attacker, 45);
+                    } else {
+                        MomSympRecordGrudge(q, attacker, 25);
+                    }
+                }
+            }
+        }
+        cc = city[0];
+        if (CityIsValid(cc)) {
+            savedP = player[0];
+            player[0] = 0;
+            barbCnt = player[0].units;
+            player[0] = savedP;
+            if (barbCnt < 220) {
+                MomPolisSpawnNearCity(0, UnitDB(UNIT_FURIES), cc, 1);
+            }
+        }
+    }
+
+    return CONTINUE;
+}
+
+// ---------------------------------------------------------------------------
+// Law 1a: Delphi Peaceful Consult on MoveUnits post
+// ---------------------------------------------------------------------------
+HandleEvent(MoveUnits) 'MomHellasDelphiMove' post {
+    int_t p;
+    int_t curRound;
+    int_t dOwner;
+    int_t uCnt;
+    int_t ui;
+    int_t eligible;
+    int_t nearDelphi;
+    int_t goldBonus;
+    int_t savedP;
+    location_t dstLoc;
+    location_t delphiLoc;
+    city_t capC;
+    unit_t u;
+
+    if (!ArmyIsValid(army[0])) { return CONTINUE; }
+    if (army[0].size <= 0) { return CONTINUE; }
+    p = army[0].owner;
+    if (p < 1) { return CONTINUE; }
+    if (p > 7) { return CONTINUE; }
+    dOwner = MomDelphiOwner;
+    if (dOwner < 1) { return CONTINUE; }
+    if (dOwner > 7) { return CONTINUE; }
+    if (p == dOwner) { return CONTINUE; }
+    if (MomOracleSilence[p] != 0) { return CONTINUE; }
+
+    curRound = GetCurrentRound();
+    if (curRound < MomDelphiConsultCD[p]) { return CONTINUE; }
+    if (IsPlayerAlive(p) != 1) { return CONTINUE; }
+    if (PlayerGold(p) < 25) { return CONTINUE; }
+
+    dstLoc = location[1];
+    nearDelphi = 0;
+    if (MomDelphiLocValid == 1) {
+        MakeLocation(delphiLoc, MomDelphiLocX, MomDelphiLocY);
+        if (Distance(dstLoc, delphiLoc) <= 2) {
+            nearDelphi = 1;
+        }
+    } else {
+        savedP = player[0];
+        player[0] = dOwner;
+        if (player[0].cities > 0) {
+            GetCityByIndex(dOwner, 0, capC);
+            if (CityIsValid(capC)) {
+                if (Distance(dstLoc, capC.location) <= 2) {
+                    nearDelphi = 1;
+                }
+            }
+        }
+        player[0] = savedP;
+    }
+    if (nearDelphi == 0) { return CONTINUE; }
+
+    eligible = 0;
+    uCnt = army[0].size;
+    for (ui = 0; ui < uCnt; ui = ui + 1) {
+        if (eligible == 0) {
+            GetUnitFromArmy(army[0], ui, u);
+            if (u.valid) {
+                if (MomHellasIsOracleVisitor(u.type) == 1) {
+                    eligible = 1;
+                } elseif (MomIsHero(u) == 1) {
+                    eligible = 1;
+                }
+            }
+        }
+    }
+    if (eligible == 0) { return CONTINUE; }
+
+    MomPolisClampGoldDebit(p, 25);
+    MomDelphiVault = MomDelphiVault + 25;
+    if (MomDelphiVault > 2000) { MomDelphiVault = 2000; }
+    MomDelphiConsultCD[p] = curRound + 12;
+
+    // Prophecy reward: mana + gold echo + fame + decree peek for human.
+    MomMagicCur[p] = MomMagicCur[p] + 12;
+    if (MomMagicMax[p] > 0) {
+        if (MomMagicCur[p] > MomMagicMax[p]) {
+            MomMagicCur[p] = MomMagicMax[p];
+        }
+    }
+    goldBonus = 5;
+    if (MomArete[p] >= 2) { goldBonus = 10; }
+    AddGold(p, goldBonus);
+    MomFame[p] = MomFame[p] + 1;
+    if (IsHumanPlayer(p) == 1) {
+        MomMagicCurDisp = MomMagicCur[p];
+        if (MomTarotInitDone == 1) {
+            if (MomDecreeAge >= 0) {
+                if (MomDecreeAge < 7) {
+                    MomNextDecreePeekDisp = MomTarotOrder[15 + MomDecreeAge];
+                }
+            }
+        }
+    }
+
+    return CONTINUE;
+}
+
+// ---------------------------------------------------------------------------
+// Law 4b + 6a: FinishAttack pre (Xenia violation + Pretext combat seen)
+// ---------------------------------------------------------------------------
+HandleEvent(FinishAttack) 'MomHellasXeniaAndPretext' pre {
+    army_t atkArmy;
+    location_t defLoc;
+    unit_t defU;
+    city_t scanC;
+    city_t atkCap;
+    int_t atkOwner;
+    int_t defOwner;
+    int_t dCnt;
+    int_t di;
+    int_t ci;
+    int_t cCnt;
+    int_t isGuest;
+    int_t nearCity;
+    int_t violated;
+    int_t peacefulPair;
+    int_t curRound;
+    int_t barbCnt;
+    int_t savedP;
+
+    if (!ArmyIsValid(army[0])) { return CONTINUE; }
+    atkArmy = army[0];
+    defLoc = location[0];
+    atkOwner = atkArmy.owner;
+    curRound = GetCurrentRound();
+
+    if (atkOwner >= 1) {
+        if (atkOwner <= 7) {
+            MomPretextCombatSeen[atkOwner] = 1;
+        }
+    }
+
+    dCnt = GetUnitsAtLocation(defLoc);
+    if (dCnt <= 0) { return CONTINUE; }
+
+    // Record defender combat participation for Law 6 pretext check.
+    defOwner = 0;
+    for (di = 0; di < dCnt; di = di + 1) {
+        GetUnitFromCell(defLoc, di, defU);
+        if (defU.valid) {
+            if (defU.owner >= 1) {
+                if (defU.owner <= 7) {
+                    MomPretextCombatSeen[defU.owner] = 1;
+                    if (defOwner == 0) {
+                        defOwner = defU.owner;
+                    }
+                }
+            }
+        }
+    }
+
+    // Law 4b: Homeric Xenia violation (attacking peaceful guest/unarmed unit near city).
+    if (atkOwner < 1) { return CONTINUE; }
+    if (atkOwner > 7) { return CONTINUE; }
+
+    violated = 0;
+    for (di = 0; di < dCnt; di = di + 1) {
+        if (violated == 0) {
+            GetUnitFromCell(defLoc, di, defU);
+            if (defU.valid) {
+                defOwner = defU.owner;
+                if (defOwner >= 1) {
+                    if (defOwner <= 7) {
+                        if (defOwner != atkOwner) {
+                            isGuest = 0;
+                            if (MomHellasIsGuestUnit(defU.type) == 1) {
+                                isGuest = 1;
+                            } elseif (GetUnitOffense(defU) == 0) {
+                                if (GetUnitDefense(defU) == 0) {
+                                    isGuest = 1;
+                                }
+                            }
+                            if (isGuest == 1) {
+                                peacefulPair = 0;
+                                if (!AtWarWith(atkOwner, defOwner)) {
+                                    peacefulPair = 1;
+                                } elseif (MomXeniaCD[atkOwner * 8 + defOwner] > curRound) {
+                                    peacefulPair = 1;
+                                }
+                                if (peacefulPair == 1) {
+                                    nearCity = 0;
+                                    player[0] = defOwner;
+                                    cCnt = player[0].cities;
+                                    if (cCnt > 10) { cCnt = 10; }
+                                    for (ci = 0; ci < cCnt; ci = ci + 1) {
+                                        if (nearCity == 0) {
+                                            GetCityByIndex(defOwner, ci, scanC);
+                                            if (CityIsValid(scanC)) {
+                                                if (Distance(defLoc, scanC.location) <= 1) {
+                                                    nearCity = 1;
+                                                }
+                                            }
+                                        }
+                                    }
+                                    if (nearCity == 1) {
+                                        violated = 1;
+                                        MomAreteAdjust(atkOwner, -1);
+                                        MomSympRecordGrudge(defOwner, atkOwner, 40);
+                                        MomXeniaViolations[atkOwner] = MomXeniaViolations[atkOwner] + 1;
+                                        if (MomArete[atkOwner] == 0) {
+                                            player[0] = 0;
+                                            barbCnt = player[0].units;
+                                            if (barbCnt < 220) {
+                                                player[0] = atkOwner;
+                                                if (player[0].cities > 0) {
+                                                    GetCityByIndex(atkOwner, 0, atkCap);
+                                                    if (CityIsValid(atkCap)) {
+                                                        MomPolisSpawnNearCity(0, UnitDB(UNIT_FURIES), atkCap, 1);
+                                                    }
+                                                }
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    return CONTINUE;
+}
+
+// ---------------------------------------------------------------------------
+// Law 9a: Poseidon's Sea-Curse on slaying UNIT_CYCLOPS
+// ---------------------------------------------------------------------------
+HandleEvent(KillUnit) 'MomHellasSeaCurseWatch' pre {
+    unit_t victim;
+    int_t killer;
+
+    if (!unit[0].valid) { return CONTINUE; }
+    victim = unit[0];
+    if (!victim.valid) { return CONTINUE; }
+    if (victim.type != UnitDB(UNIT_CYCLOPS)) { return CONTINUE; }
+
+    killer = player[0];
+    if (killer < 1) { return CONTINUE; }
+    if (killer > 7) { return CONTINUE; }
+    if (killer == victim.owner) { return CONTINUE; }
+
+    MomSeaCurseTurns[killer] = 12;
+    return CONTINUE;
+}
+
+// ---------------------------------------------------------------------------
+// Unified Once-Per-Round BeginTurn Tick (Laws 1a, 2b, 3, 4a, 5, 6a, 7, 8, 9b, 10, 11)
+// ---------------------------------------------------------------------------
+HandleEvent(BeginTurn) 'MomHellasLawsTick' post {
+    int_t curRound;
+    int_t savedP;
+    int_t p;
+    int_t q;
+    int_t i;
+    int_t ui;
+    int_t uCnt;
+    int_t uScanCap;
+    int_t ci;
+    int_t cCnt;
+    int_t cScanCap;
+    int_t cj;
+    int_t qCnt;
+    int_t dOwner;
+    int_t nearDelphi;
+    int_t delphiDone;
+    int_t goldBonus;
+    int_t curBurstT;
+    int_t curBurstS;
+    int_t isNewBurst;
+    int_t hSlot;
+    int_t distCap;
+    int_t pinchedCap;
+    int_t healAmt;
+    int_t curHP;
+    int_t maxHP;
+    int_t wDmg;
+    int_t isGuest;
+    int_t xeniaHit;
+    int_t cdIdx;
+    int_t base;
+    int_t hasCurse;
+    int_t shouldPurge;
+    int_t canMnemo;
+    int_t usedEleusis;
+    int_t atWarAny;
+    int_t warCnt;
+    int_t maxCities;
+    int_t threatHit;
+    int_t hasGranary;
+    int_t hearthHealed;
+    int_t seaHits;
+    int_t nearHarbor;
+    int_t hasProteus;
+    int_t seaDmg;
+    int_t lumP;
+    int_t lumScore;
+    int_t shdP;
+    int_t shdScore;
+    int_t pScore;
+    int_t auraBonus;
+    int_t auraHit;
+    int_t maenadUsed;
+    int_t sapphoUsed;
+    int_t uType;
+    int_t phanesType;
+    int_t nyxType;
+    int_t proteusType;
+    int_t islandType;
+    int_t maenadType;
+    int_t sapphoType;
+    location_t delphiLoc;
+    city_t capC;
+    city_t scanC;
+    city_t qCity;
+    city_t lumCap;
+    city_t shdCap;
+    unit_t u;
+    unit_t curseU;
+
+    curRound = GetCurrentRound();
+    if (curRound == MomHellasLastRound) { return CONTINUE; }
+    MomHellasLastRound = curRound;
+
+    if (MomHellasInitDone == 0) {
+        MomDelphiVault = 250;
+        MomWolfLastThreat = MomAbyssNextThreat;
+        MomHellasInitDone = 1;
+    }
+
+    savedP = player[0];
+    proteusType = UnitDB(UNIT_PROTEUS);
+    islandType = UnitDB(UNIT_FLOATING_ISLAND);
+    maenadType = UnitDB(UNIT_MAENAD);
+    sapphoType = UnitDB(UNIT_HERO_VALANA_THE_BARD);
+
+    // Track current WONDER_ORACLE owner each round (Law 1).
+    dOwner = 0;
+    for (p = 1; p <= 7; p = p + 1) {
+        if (IsPlayerAlive(p) == 1) {
+            if (PlayerHasWonder(p, WonderDB(WONDER_ORACLE))) {
+                dOwner = p;
+            }
+        }
+    }
+    MomDelphiOwner = dOwner;
+
+    // Law 6a: Detect MomAbyssNextThreat advance (crisis fired).
+    threatHit = 0;
+    if (MomAbyssNextThreat > MomWolfLastThreat) {
+        if (MomWolfLastThreat > 0) {
+            threatHit = 1;
+        }
+        MomWolfLastThreat = MomAbyssNextThreat;
+    } elseif (MomWolfLastThreat == 0) {
+        if (MomAbyssNextThreat > 0) {
+            MomWolfLastThreat = MomAbyssNextThreat;
+        }
+    }
+
+    // Law 7 helper: max city count for Good Eris trailing check.
+    maxCities = 0;
+    for (p = 1; p <= 7; p = p + 1) {
+        if (IsPlayerAlive(p) == 1) {
+            if (MomCityRaceOwnerCount[p] > maxCities) {
+                maxCities = MomCityRaceOwnerCount[p];
+            }
+        }
+    }
+
+    // Main per-player sweep (1..7)
+    for (p = 1; p <= 7; p = p + 1) {
+        if (IsPlayerAlive(p) == 1) {
+            player[0] = p;
+            cCnt = player[0].cities;
+            cScanCap = cCnt;
+            if (cScanCap > 12) { cScanCap = 12; }
+            uCnt = player[0].units;
+            uScanCap = uCnt;
+            if (uScanCap > 60) { uScanCap = 60; }
+
+            // ---------------------------------------------------------------
+            // Law 2b: Goose & Golden Eggs (consecutive Tarot Exhaust Bursts)
+            // ---------------------------------------------------------------
+            curBurstT = MomTarotBurstTurns[p];
+            curBurstS = MomTarotBurstSphere[p];
+            isNewBurst = 0;
+            if (curBurstT > 0) {
+                if (MomEggPrevBurstActive[p] == 0) {
+                    isNewBurst = 1;
+                } elseif (curBurstT > MomEggPrevBurstTurns[p]) {
+                    isNewBurst = 1;
+                }
+            }
+            if (isNewBurst == 1) {
+                if (curBurstS > 0) {
+                    if (curBurstS == MomEggPrevBurstSphere[p]) {
+                        MomEggFreezeTurns[p] = 12;
+                        MomEggStreakCount[p] = MomEggStreakCount[p] + 1;
+                    }
+                }
+                MomEggPrevBurstSphere[p] = curBurstS;
+                MomEggPrevBurstActive[p] = 1;
+            } elseif (curBurstT == 0) {
+                MomEggPrevBurstActive[p] = 0;
+            }
+            MomEggPrevBurstTurns[p] = curBurstT;
+
+            if (MomEggFreezeTurns[p] > 0) {
+                MomEggFreezeTurns[p] = MomEggFreezeTurns[p] - 1;
+                if (MomMagicCur[p] > 2) {
+                    MomMagicCur[p] = MomMagicCur[p] - 2;
+                    if (IsHumanPlayer(p) == 1) {
+                        MomMagicCurDisp = MomMagicCur[p];
+                    }
+                }
+                if (MomTarotBurstTurns[p] > 1) {
+                    MomTarotBurstTurns[p] = MomTarotBurstTurns[p] - 1;
+                }
+            }
+
+            // ---------------------------------------------------------------
+            // Law 6a: Aesop Boy Who Cried Wolf (pretext expiry & crisis debt)
+            // ---------------------------------------------------------------
+            atWarAny = 0;
+            warCnt = 0;
+            for (q = 1; q <= 7; q = q + 1) {
+                if (q != p) {
+                    if (IsPlayerAlive(q) == 1) {
+                        if (AtWarWith(p, q)) {
+                            atWarAny = 1;
+                            warCnt = warCnt + 1;
+                        }
+                    }
+                }
+            }
+            if (MomPretextPrevState[p] > 0) {
+                if (MomPretextState[p] == 0) {
+                    if (atWarAny == 0) {
+                        if (MomPretextCombatSeen[p] == 0) {
+                            MomCriedWolf[p] = MomCriedWolf[p] + 1;
+                        }
+                    }
+                    MomPretextCombatSeen[p] = 0;
+                }
+            } elseif (MomPretextState[p] > 0) {
+                MomPretextCombatSeen[p] = 0;
+            }
+            MomPretextPrevState[p] = MomPretextState[p];
+
+            if (threatHit == 1) {
+                if (MomCriedWolf[p] > 0) {
+                    MomAreteAdjust(p, -1);
+                    MomCriedWolf[p] = 0;
+                    MomWolfPenalties = MomWolfPenalties + 1;
+                }
+            }
+
+            // ---------------------------------------------------------------
+            // Law 7: Hesiod Two Strifes (Good Eris vs. Bad Eris, every 12t)
+            // ---------------------------------------------------------------
+            if (curRound > 0) {
+                if ((curRound % 12) == 0) {
+                    if (warCnt >= 2) {
+                        MomTarotNooShd = MomTarotNooShd + 4;
+                        if (MomTarotNooShd > 100) { MomTarotNooShd = 100; }
+                        MomNooShadow = MomNooShadow + 4;
+                        MomErisBadCount[p] = MomErisBadCount[p] + 1;
+                    } elseif (MomGrudgeCount[p] >= 3) {
+                        MomTarotNooShd = MomTarotNooShd + 4;
+                        if (MomTarotNooShd > 100) { MomTarotNooShd = 100; }
+                        MomNooShadow = MomNooShadow + 4;
+                        MomErisBadCount[p] = MomErisBadCount[p] + 1;
+                    } elseif (warCnt == 0) {
+                        if (MomCityRaceOwnerCount[p] < maxCities) {
+                            AddGold(p, 20);
+                            MomMagicCur[p] = MomMagicCur[p] + 8;
+                            if (MomMagicMax[p] > 0) {
+                                if (MomMagicCur[p] > MomMagicMax[p]) {
+                                    MomMagicCur[p] = MomMagicMax[p];
+                                }
+                            }
+                            if (IsHumanPlayer(p) == 1) {
+                                MomMagicCurDisp = MomMagicCur[p];
+                            }
+                            MomErisGoodCount[p] = MomErisGoodCount[p] + 1;
+                        }
+                    }
+                }
+            }
+
+            // ---------------------------------------------------------------
+            // Law 5: Charon's Obol minting + Lethe vs. Mnemosyne Twin Springs
+            // ---------------------------------------------------------------
+            if (curRound > 0) {
+                if ((curRound % 12) == (p % 12)) {
+                    if (MomPlayerHasSilver[p] == 1) {
+                        if (MomCharonObol[p] < 3) {
+                            MomCharonObol[p] = MomCharonObol[p] + 1;
+                        }
+                    }
+                }
+            }
+
+            hasCurse = 0;
+            shouldPurge = 0;
+            if (MomOmenCurseActive[p] == 1) {
+                hasCurse = 1;
+                if (MomOmenCurseUnit[p].valid) {
+                    if (MomOmenCurseSilenced[p] == 1) {
+                        if (TerrainType(MomOmenCurseUnit[p].location) != 17) {
+                            // Abyss exit trigger!
+                            shouldPurge = 1;
+                        }
+                    }
+                    if (shouldPurge == 0) {
+                        if (MomOmenCurseTurns[p] > 0) {
+                            if (MomOmenCurseTurns[p] <= 3) {
+                                shouldPurge = 1;
+                            }
+                        }
+                    }
+                }
+            }
+            if (MomCityCurseTurns[p] > 0) {
+                hasCurse = 1;
+                if (MomCityCurseTurns[p] == 1) {
+                    shouldPurge = 1;
+                }
+            }
+            if (hasCurse == 1) {
+                if (shouldPurge == 1) {
+                    canMnemo = 0;
+                    usedEleusis = 0;
+                    if ((MomCultFlags[p] % 2) == 1) {
+                        if (MomArete[p] >= 2) {
+                            canMnemo = 1;
+                            usedEleusis = 1;
+                        }
+                    }
+                    if (canMnemo == 0) {
+                        if (MomCharonObol[p] >= 1) {
+                            canMnemo = 1;
+                        }
+                    }
+                    curseU = MomOmenCurseUnit[p];
+                    MomOmenCurseActive[p] = 0;
+                    MomOmenCurseTurns[p] = 0;
+                    MomOmenCurseSilenced[p] = 0;
+                    MomCityCurseTurns[p] = 0;
+                    MomSeaCurseTurns[p] = 0;
+
+                    if (canMnemo == 1) {
+                        if (usedEleusis == 0) {
+                            MomCharonObol[p] = MomCharonObol[p] - 1;
+                        }
+                        if (curseU.valid) {
+                            SetVeteran(curseU);
+                            curHP = GetUnitHP(curseU);
+                            maxHP = GetUnitMaxHP(curseU);
+                            if (curHP > 0) {
+                                healAmt = maxHP - curHP;
+                                if (healAmt > 3) { healAmt = 3; }
+                                if (healAmt > 0) { HealUnit(curseU, healAmt); }
+                            }
+                        }
+                        MomTarotNooShd = MomTarotNooShd + 3;
+                        if (MomTarotNooShd > 100) { MomTarotNooShd = 100; }
+                        MomMnemosynePurges[p] = MomMnemosynePurges[p] + 1;
+                    } else {
+                        // Lethe: clears curse + halves grudge, cost UnsetVeteran / -1 Kleos.
+                        base = p * 8;
+                        for (i = 0; i < 8; i = i + 1) {
+                            if (MomGrudgeScore[base + i] > 0) {
+                                MomGrudgeScore[base + i] = MomGrudgeScore[base + i] / 2;
+                                if (MomGrudgeScore[base + i] <= 0) {
+                                    MomGrudgeScore[base + i] = 0;
+                                    MomGrudgeTarget[base + i] = 0;
+                                    if (MomGrudgeCount[p] > 0) {
+                                        MomGrudgeCount[p] = MomGrudgeCount[p] - 1;
+                                    }
+                                }
+                            }
+                        }
+                        if (curseU.valid) {
+                            UnsetVeteran(curseU);
+                        }
+                        if (MomCivKleos[p] > 0) {
+                            MomCivKleos[p] = MomCivKleos[p] - 1;
+                        }
+                        MomLethePurges[p] = MomLethePurges[p] + 1;
+                    }
+                }
+            }
+
+            // ---------------------------------------------------------------
+            // Law 8a: Hesiod Ant & Grasshopper / Lenaion Winter Hearth Clock
+            // ---------------------------------------------------------------
+            hasGranary = 0;
+            for (ci = 0; ci < cScanCap; ci = ci + 1) {
+                if (hasGranary == 0) {
+                    GetCityByIndex(p, ci, scanC);
+                    if (CityIsValid(scanC)) {
+                        if (CityHasBuilding(scanC, "IMPROVE_GRANARY")) {
+                            hasGranary = 1;
+                        }
+                    }
+                }
+            }
+            hearthHealed = 0;
+            if (MomAbyssNightActive == 0) {
+                if (hasGranary == 1) {
+                    if (MomGrainStore[p] < 6) {
+                        MomGrainStore[p] = MomGrainStore[p] + 1;
+                    }
+                }
+            } else {
+                if (MomGrainStore[p] > 0) {
+                    MomGrainStore[p] = MomGrainStore[p] - 1;
+                    MomMagicCur[p] = MomMagicCur[p] + 2;
+                    if (MomMagicMax[p] > 0) {
+                        if (MomMagicCur[p] > MomMagicMax[p]) {
+                            MomMagicCur[p] = MomMagicMax[p];
+                        }
+                    }
+                    if (IsHumanPlayer(p) == 1) {
+                        MomMagicCurDisp = MomMagicCur[p];
+                    }
+                    AddGold(p, 3);
+                } else {
+                    hearthHealed = 1;
+                }
+            }
+
+            // Prepare Delphi sanctuary location check (Law 1a resting consult)
+            delphiDone = 0;
+            if (dOwner >= 1) {
+                if (dOwner <= 7) {
+                    if (p != dOwner) {
+                        if (MomOracleSilence[p] == 0) {
+                            if (curRound >= MomDelphiConsultCD[p]) {
+                                if (PlayerGold(p) >= 25) {
+                                    if (MomDelphiLocValid == 1) {
+                                        MakeLocation(delphiLoc, MomDelphiLocX, MomDelphiLocY);
+                                    } else {
+                                        player[0] = dOwner;
+                                        if (player[0].cities > 0) {
+                                            GetCityByIndex(dOwner, 0, qCity);
+                                            if (CityIsValid(qCity)) {
+                                                delphiLoc = qCity.location;
+                                            } else {
+                                                delphiDone = 1;
+                                            }
+                                        } else {
+                                            delphiDone = 1;
+                                        }
+                                        player[0] = p;
+                                    }
+                                } else {
+                                    delphiDone = 1;
+                                }
+                            } else {
+                                delphiDone = 1;
+                            }
+                        } else {
+                            delphiDone = 1;
+                        }
+                    } else {
+                        delphiDone = 1;
+                    }
+                } else {
+                    delphiDone = 1;
+                }
+            } else {
+                delphiDone = 1;
+            }
+
+            // Grab capital once for Law 3 (Kleos vs. Nostos)
+            if (cCnt > 0) {
+                GetCityByIndex(p, 0, capC);
+            }
+
+            // Single bounded unit pass: Laws 1a, 3, 4a, 8b, 9b, 11
+            pinchedCap = 0;
+            seaHits = 0;
+            hasProteus = 0;
+            maenadUsed = 0;
+            sapphoUsed = 0;
+            for (ui = 0; ui < uScanCap; ui = ui + 1) {
+                GetUnitByIndex(p, ui, u);
+                if (u.valid) {
+                    if (u.owner == p) {
+                        curHP = GetUnitHP(u);
+                        maxHP = GetUnitMaxHP(u);
+                        uType = u.type;
+                        if (curHP > 0) {
+                            // Law 9b detection: live UNIT_PROTEUS clears sea-curse.
+                            if (uType == proteusType) {
+                                hasProteus = 1;
+                            }
+
+                            // Citadel Foundry: in-place Floating Island upgrade (no KillUnit, 0 cargo loss).
+                            // Uses maxHP < 80 (base 47 -> 80) because all UnitUserFlag bits 1..32 are occupied
+                            // (1..7,9..32 in mom_spellbook_cast.slc; 8 in mom_heroes.slc) and maxHP persists
+                            // across save/reload unlike runtime-only user flags.
+                            if (uType == islandType) {
+                                if (maxHP < 80) {
+                                    if (PlayerGold(p) >= 150) {
+                                        if (MomMagicCur[p] >= 60) {
+                                            if (GetCityByLocation(u.location, scanC)) {
+                                                if (CityIsValid(scanC)) {
+                                                    if (scanC.owner == p) {
+                                                        if (CityHasBuilding(scanC, "IMPROVE_CITADEL_FOUNDRY")) {
+                                                            MomPolisClampGoldDebit(p, 150);
+                                                            MomMagicCur[p] = MomMagicCur[p] - 60;
+                                                            if (IsHumanPlayer(p) == 1) {
+                                                                MomMagicCurDisp = MomMagicCur[p];
+                                                            }
+                                                            ModifyUnitStat(u, 0, 14);
+                                                            ModifyUnitStat(u, 1, 24);
+                                                            ModifyUnitStat(u, 2, 33);
+                                                            HealUnit(u, 33);
+                                                            maxHP = maxHP + 33;
+                                                            curHP = curHP + 33;
+                                                        }
+                                                    }
+                                                }
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+
+                            // Law 8a: Lenaion hearth mend (+2 HP to 1 wounded unit).
+                            if (MomAbyssNightActive == 1) {
+                                if (hearthHealed == 0) {
+                                    if (curHP < maxHP) {
+                                        healAmt = maxHP - curHP;
+                                        if (healAmt > 2) { healAmt = 2; }
+                                        if (healAmt > 0) {
+                                            HealUnit(u, healAmt);
+                                            hearthHealed = 1;
+                                        }
+                                    }
+                                }
+                            }
+
+                            // Law 1a: Delphi resting consult (Oracle/Priest/Muse/Hero <= 2 tiles)
+                            if (delphiDone == 0) {
+                                nearDelphi = 0;
+                                if (MomHellasIsOracleVisitor(uType) == 1) {
+                                    nearDelphi = 1;
+                                } elseif (MomIsHero(u) == 1) {
+                                    nearDelphi = 1;
+                                }
+                                if (nearDelphi == 1) {
+                                    if (Distance(u.location, delphiLoc) <= 2) {
+                                        MomPolisClampGoldDebit(p, 25);
+                                        MomDelphiVault = MomDelphiVault + 25;
+                                        if (MomDelphiVault > 2000) { MomDelphiVault = 2000; }
+                                        MomDelphiConsultCD[p] = curRound + 12;
+                                        MomMagicCur[p] = MomMagicCur[p] + 12;
+                                        if (MomMagicMax[p] > 0) {
+                                            if (MomMagicCur[p] > MomMagicMax[p]) {
+                                                MomMagicCur[p] = MomMagicMax[p];
+                                            }
+                                        }
+                                        goldBonus = 5;
+                                        if (MomArete[p] >= 2) { goldBonus = 10; }
+                                        AddGold(p, goldBonus);
+                                        MomFame[p] = MomFame[p] + 1;
+                                        if (IsHumanPlayer(p) == 1) {
+                                            MomMagicCurDisp = MomMagicCur[p];
+                                            if (MomTarotInitDone == 1) {
+                                                if (MomDecreeAge >= 0) {
+                                                    if (MomDecreeAge < 7) {
+                                                        MomNextDecreePeekDisp = MomTarotOrder[15 + MomDecreeAge];
+                                                    }
+                                                }
+                                            }
+                                        }
+                                        delphiDone = 1;
+                                    }
+                                }
+                            }
+
+                            // Law 3: Homeric Kleos vs. Nostos (map-geometry fork)
+                            if (cCnt > 0) {
+                                if (CityIsValid(capC)) {
+                                    if (MomIsHero(u) == 1) {
+                                        hSlot = MomHeroSlotOf(u);
+                                        if (hSlot >= 0) {
+                                            if (hSlot < 64) {
+                                                distCap = Distance(u.location, capC.location);
+                                                if (distCap >= 12) {
+                                                    MomHeroAwayTurns[hSlot] = MomHeroAwayTurns[hSlot] + 1;
+                                                    if (MomHeroAwayTurns[hSlot] == 12) {
+                                                        MomFame[p] = MomFame[p] + 1;
+                                                    }
+                                                    if (MomHeroAwayTurns[hSlot] > 12) {
+                                                        if (pinchedCap == 0) {
+                                                            MomPolisClampGoldDebit(p, 3);
+                                                            Event:AddHappyTimer(capC, 1, -1, 14);
+                                                            pinchedCap = 1;
+                                                        }
+                                                    }
+                                                } elseif (distCap <= 1) {
+                                                    if (MomHeroAwayTurns[hSlot] > 0) {
+                                                        if (MomIsBloodied(u) == 1) {
+                                                            MomHeroAwayTurns[hSlot] = 0;
+                                                            healAmt = maxHP - curHP;
+                                                            if (healAmt > 0) { HealUnit(u, healAmt); }
+                                                            MomAreteAdjust(p, 1);
+                                                            Event:AddHappyTimer(capC, 4, 2, 14);
+                                                            MomNostosReturns[p] = MomNostosReturns[p] + 1;
+                                                        }
+                                                    }
+                                                }
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+
+                            // Law 4a: Homeric Xenia (peaceful guest <= 1 tile of rival city)
+                            isGuest = 0;
+                            if (curHP < maxHP) {
+                                isGuest = 1;
+                            } elseif (MomHellasIsGuestUnit(uType) == 1) {
+                                isGuest = 1;
+                            }
+                            if (isGuest == 1) {
+                                xeniaHit = 0;
+                                for (q = 1; q <= 7; q = q + 1) {
+                                    if (xeniaHit == 0) {
+                                        if (q != p) {
+                                            if (IsPlayerAlive(q) == 1) {
+                                                if (!AtWarWith(p, q)) {
+                                                    cdIdx = p * 8 + q;
+                                                    if (curRound >= MomXeniaCD[cdIdx]) {
+                                                        player[0] = q;
+                                                        qCnt = player[0].cities;
+                                                        if (qCnt > 10) { qCnt = 10; }
+                                                        for (cj = 0; cj < qCnt; cj = cj + 1) {
+                                                            if (xeniaHit == 0) {
+                                                                GetCityByIndex(q, cj, qCity);
+                                                                if (CityIsValid(qCity)) {
+                                                                    if (Distance(u.location, qCity.location) <= 1) {
+                                                                        if (curHP < maxHP) {
+                                                                            healAmt = maxHP - curHP;
+                                                                            if (healAmt > 4) { healAmt = 4; }
+                                                                            if (healAmt > 0) { HealUnit(u, healAmt); }
+                                                                        }
+                                                                        AddGold(p, 8);
+                                                                        AddGold(q, 8);
+                                                                        MomXeniaCD[cdIdx] = curRound + 12;
+                                                                        MomXeniaGifts = MomXeniaGifts + 1;
+                                                                        xeniaHit = 1;
+                                                                    }
+                                                                }
+                                                            }
+                                                        }
+                                                        player[0] = p;
+                                                    }
+                                                }
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+
+                            // Law 8b: Open-sea ship winter chip when MomGrainStore == 0 at Night
+                            if (MomAbyssNightActive == 1) {
+                                if (MomGrainStore[p] == 0) {
+                                    if (seaHits < 2) {
+                                        if (curHP > 2) {
+                                            if (MomHellasIsOpenSea(u.location) == 1) {
+                                                nearHarbor = 0;
+                                                for (ci = 0; ci < cScanCap; ci = ci + 1) {
+                                                    if (nearHarbor == 0) {
+                                                        GetCityByIndex(p, ci, scanC);
+                                                        if (CityIsValid(scanC)) {
+                                                            if (Distance(u.location, scanC.location) <= 3) {
+                                                                if (CityHasBuilding(scanC, "IMPROVE_HARBOR")) {
+                                                                    nearHarbor = 1;
+                                                                } elseif (CityHasBuilding(scanC, "IMPROVE_PORT")) {
+                                                                    nearHarbor = 1;
+                                                                } elseif (CityHasBuilding(scanC, "IMPROVE_OUTER_PORT")) {
+                                                                    nearHarbor = 1;
+                                                                }
+                                                            }
+                                                        }
+                                                    }
+                                                }
+                                                if (nearHarbor == 0) {
+                                                    wDmg = 1;
+                                                    if ((curHP - wDmg) < 2) { wDmg = curHP - 2; }
+                                                    if (wDmg > 0) {
+                                                        DamageUnit(u, wDmg);
+                                                        seaHits = seaHits + 1;
+                                                    }
+                                                }
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+
+                            // Law 11: UNIT_MAENAD (+1) + Sappho/VALANA (+2) morale aura (+1 Night)
+                            auraBonus = 0;
+                            if (uType == maenadType) {
+                                if (maenadUsed < 2) { auraBonus = 1; }
+                            } elseif (uType == sapphoType) {
+                                if (sapphoUsed == 0) { auraBonus = 2; }
+                            }
+                            if (auraBonus > 0) {
+                                if (MomAbyssNightActive == 1) {
+                                    auraBonus = auraBonus + 1;
+                                }
+                                auraHit = 0;
+                                for (ci = 0; ci < cScanCap; ci = ci + 1) {
+                                    if (auraHit == 0) {
+                                        GetCityByIndex(p, ci, scanC);
+                                        if (CityIsValid(scanC)) {
+                                            if (Distance(u.location, scanC.location) <= 1) {
+                                                Event:AddHappyTimer(scanC, 1, auraBonus, 14);
+                                                auraHit = 1;
+                                                if (uType == maenadType) {
+                                                    maenadUsed = maenadUsed + 1;
+                                                    MomMaenadAuraCount = MomMaenadAuraCount + 1;
+                                                } else {
+                                                    sapphoUsed = 1;
+                                                    MomSapphoAuraCount = MomSapphoAuraCount + 1;
+                                                }
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+
+            // ---------------------------------------------------------------
+            // Law 9b: Poseidon's Sea-Curse tick (PROTEUS clears; Samothrace halves)
+            // ---------------------------------------------------------------
+            if (MomSeaCurseTurns[p] > 0) {
+                if (hasProteus == 1) {
+                    MomSeaCurseTurns[p] = 0;
+                } elseif (((MomCultFlags[p] / 2) % 2) == 1) {
+                    MomSeaCurseTurns[p] = MomSeaCurseTurns[p] / 2;
+                }
+                if (MomSeaCurseTurns[p] > 0) {
+                    seaHits = 0;
+                    for (ui = 0; ui < uScanCap; ui = ui + 1) {
+                        if (seaHits < 2) {
+                            GetUnitByIndex(p, ui, u);
+                            if (u.valid) {
+                                if (u.owner == p) {
+                                    curHP = GetUnitHP(u);
+                                    if (curHP > 2) {
+                                        if (MomHellasIsOpenSea(u.location) == 1) {
+                                            seaDmg = 1;
+                                            if (curHP >= 6) { seaDmg = 2; }
+                                            if ((curHP - seaDmg) < 2) { seaDmg = curHP - 2; }
+                                            if (seaDmg > 0) {
+                                                DamageUnit(u, seaDmg);
+                                                seaHits = seaHits + 1;
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                    MomSeaCurseTurns[p] = MomSeaCurseTurns[p] - 1;
+                }
+            }
+        }
+    }
+
+    // -----------------------------------------------------------------------
+    // Law 10: Split the Egg (UNIT_PHANES + UNIT_NYX, once per campaign)
+    // -----------------------------------------------------------------------
+    if (MomEggSplitDone == 0) {
+        if (MomNooFlipCount >= 1) {
+            isNewBurst = 1;
+        } elseif (MomAbyssStage >= 4) {
+            isNewBurst = 1;
+        } else {
+            isNewBurst = 0;
+        }
+        if (isNewBurst == 1) {
+            lumP = 0;
+            lumScore = -1;
+            shdP = 0;
+            shdScore = -1;
+            for (p = 1; p <= 7; p = p + 1) {
+                if (IsPlayerAlive(p) == 1) {
+                    player[0] = p;
+                    if (player[0].cities > 0) {
+                        pScore = MomCityRaceOwnerCount[p];
+                        if (MomSphere[p] == 1) { pScore = pScore + 30; }
+                        elseif (MomSphere[p] == 2) { pScore = pScore + 20; }
+                        if (pScore > lumScore) {
+                            lumScore = pScore;
+                            lumP = p;
+                        }
+                        if (MomSphere[p] == 4) {
+                            pScore = MomCityRaceOwnerCount[p] + 30;
+                            if (pScore > shdScore) {
+                                shdScore = pScore;
+                                shdP = p;
+                            }
+                        } elseif (MomSphere[p] == 5) {
+                            pScore = MomCityRaceOwnerCount[p] + 20;
+                            if (pScore > shdScore) {
+                                shdScore = pScore;
+                                shdP = p;
+                            }
+                        }
+                    }
+                }
+            }
+            if (lumP >= 1) {
+                phanesType = UnitDB(UNIT_PHANES);
+                nyxType = UnitDB(UNIT_NYX);
+                player[0] = lumP;
+                GetCityByIndex(lumP, 0, lumCap);
+                if (CityIsValid(lumCap)) {
+                    MomPolisSpawnNearCity(lumP, phanesType, lumCap, 1);
+                    if (shdP >= 1) {
+                        if (shdP != lumP) {
+                            player[0] = shdP;
+                            GetCityByIndex(shdP, 0, shdCap);
+                            if (CityIsValid(shdCap)) {
+                                MomPolisSpawnNearCity(shdP, nyxType, shdCap, 1);
+                            } else {
+                                MomPolisSpawnNearCity(0, nyxType, lumCap, 1);
+                            }
+                        } else {
+                            MomPolisSpawnNearCity(0, nyxType, lumCap, 1);
+                        }
+                    } else {
+                        player[0] = 0;
+                        if (player[0].cities > 0) {
+                            GetCityByIndex(0, 0, shdCap);
+                            if (CityIsValid(shdCap)) {
+                                MomPolisSpawnNearCity(0, nyxType, shdCap, 1);
+                            } else {
+                                MomPolisSpawnNearCity(0, nyxType, lumCap, 1);
+                            }
+                        } else {
+                            MomPolisSpawnNearCity(0, nyxType, lumCap, 1);
+                        }
+                    }
+                    MomEggSplitDone = 1;
+                    MomEggSplitRound = curRound;
+                }
+            }
+        }
+    }
+
+    player[0] = savedP;
+    return CONTINUE;
+}

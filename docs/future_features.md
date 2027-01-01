@@ -339,3 +339,104 @@ Incompatible with CTP2's C++ stack-combat resolver as shipped — revisit **only
   2. **Readable preview (`[Keep]` / `[Exhaust Now]`):** Every card displays **Name · Upright/Reversed · Passive Aura · Exhaust Burst · Duration** before consumption.
   3. **Passive Ensemble (all but lowest `2`):** Synergizing unspent cards stack **soft, local auras** via **log-additive integer summation** (e.g., `+1` move near capital), avoiding multiplicative runaway in SLIC. The **lowest-ranked `2` cards** stay dormant as the **Abyssal Omen Reserve** and, on Age rollover, feed the Omen Pool and bias **next Age's draw**.
   4. **Exhaust Burst (`125%` spike for `>= 1/10` of Age turns):** Exhausting a card swaps its soft passive for a **temporary empire-wide burst** (e.g., `+3` move empire-wide for `25` turns). Once exhausted, the card and its passive are removed while the remaining hand keeps stacking its soft auras.
+
+
+## Queued Hero: **Jason** (`UNIT_HERO_JASON` — Captain of the Argo)
+
+- **Status:** Design captured `2027-01-01` (ready to wire after `145c6b31` finishes current batch).
+- **Sphere / Culture:** `Sorcery` (or `Nature ∩ Sorcery` coastal/Aegean) · **Class-Lane:** Hybrid (`Warrior / Captain`, *Argo* expedition leader).
+- **Target Stats (matching `v11.3.0` Hero HP bands):** `ATK 44 / DEF 40 / RNG 1 / FP 2 / ARM 1 / HP 42 / MOV 3 / Vis 2` (fast expedition leader, balanced under `ACHILLES`/`HERACLES`).
+- **Signature Verb — *Golden Fleece / Argonauts*:** Grants embarkation/naval-raiding speed bonus along coastal/sea lanes and links directly to the **Golden Fleece** campaign relic (Colchis arc) and **Orphic crew** (*Phineus / Harpies / Symplegades*).
+- **Deterministic Counter / Cost:** Loses full command aura far inland away from coast/river hexes or without allied escort; tied to **Medea** / *Argo* oath-break Hubris risk.
+- **Art Direction:** Young Greek Bronze-Age captain, golden-trimmed **Iolcus bronze cuirass**, weathered **sea-blue & crimson chlamys cloak**, **Argonaut bronze sword/xiphos**, **leather Greek sandals**, single **golden ram-fleece shoulder mantle**, lean `~7.5`-head proportions matching `PERSEUS` / `LYSANDER` / `ACHILLES`.
+
+
+## Queued Creature: **Cercopes** (`UNIT_CERCOPES` — Twin Tricksters)
+
+- **Status:** Design captured `2027-01-01` (ready to wire after `145c6b31` finishes current batch).
+- **Sphere / Culture:** `Chaos` (or `Nature ∩ Chaos` R1 trickster/scout).
+- **Target Stats:** `ATK 8 / DEF 10 / FP 1 / ARM 0 / HP 18 / MOV 3 / Vis 3` (`CantBuild` summon/wild encounter).
+- **Lore Hook:** Mischievous twin trickster spirits of classical Greek folklore who stole from **Heracles** before being caught hanging upside-down from his shoulder pole (*"beware the Black-Bottomed One"*).
+- **Art Direction:** Pair of wiry, grinning Bronze-Age Aegean twin trickster spirits (satyr/monkey-nimble stance, ragged leather tunics, bronze trinkets/daggers, mischievous eyes, pure `#000000`, locked MoM painterly style).
+
+
+## Queued Hero: **Icarus** (`UNIT_HERO_ICARUS` — Winged Scout of Crete)
+
+- **Status:** Design captured `2027-01-01` (ready to wire after `145c6b31` finishes current batch).
+- **Sphere / Culture:** `Sorcery` (or `Nature ∩ Sorcery` airborne scout; Minoan/Crete heritage via **Daedalus**).
+- **Target Stats (matching `v11.3.0` Hero HP bands):** `ATK 28 / DEF 26 / RNG 0 / FP 2 / ARM 0 / HP 34 / MOV 4 / Vis 4` (**Air**, fast recon specialist — fragile in melee).
+- **Signature Verb — *Wax & Feathers (Hubris)*:** Long-range airborne vision (`Vis 4`, `MOV 4`) crossing mountains and straits. **Cost:** flying too aggressively during high solar/daylight turns (**`MomAbyssNightActive == 0`**, or repeating max-move flights without resting) risks **wing-melt chip damage** and raises **Hubris**!
+- **Deterministic Counter / Cost:** Fragile (`HP 34`, `ARM 0`), hard-countered by ranged archers/flyers and daylight overextension; safe during `MomAbyssNightActive == 1` or when resting inside friendly city borders.
+- **Art Direction:** Lean athletic young Greek youth of Crete, billowing **feathered wings bound with honey-amber beeswax & leather straps** across bare shoulders, simple ivory **Minoan linen chiton**, bronze bracers, leather sandals, pure `#000000`, `~7.5`-head painterly style matching `PERSEUS` / `LYSANDER` / `ACHILLES`.
+
+
+## Queued Tier-3 Alexandria Arch-Mages (`Sorcery`)
+
+- **Status:** Design captured `2027-01-01`.
+- **`Hypatia of Alexandria`** (`UNIT_HERO_HYPATIA`): Classical Neoplatonist mathematician, astronomer, and `Sorcery` Arch-Mage (`ATK 24 / DEF 40 / RNG 2 / FP 2 / ARM 1 / HP 36 / MOV 2 / Vis 3`). Bonus to research/divination & astrolabe wards; fragile in melee, symbolic martyr against zealot mobs.
+- **`Heracles / Hierocles of Alexandria`** (`UNIT_HERO_HIEROCLES`): Late-antique Alexandrian Neoplatonist & Tarot-dialectic Arch-Mage (echoes the *Hierocles* Omen-Pool dialectic already anchored in `AGENTS.md`; `ATK 24 / DEF 42 / RNG 2 / FP 2 / ARM 1 / HP 36 / MOV 2 / Vis 2`). Interacts with **Abyssal Omen Pool** / `Mnemosyne` foresight.
+- **Note on `Gunther the Barbarian`:** Currently shared as alias by `UNIT_HERO_HERACLES`; either relabel `Gunther` → **`Ajax`** / **`Diomedes`** (keeping `Heracles` unique) or **`Hercules`** if kept distinct.
+- **Athenian Academy Trio (Tier-3 `Sorcery` / `Life` Arch-Mages):**
+  - **`Socrates`** (`UNIT_HERO_SOCRATES`): *Elenchus* — strips rival `Pretext` / raises `Arete` checks inside allied territory (`ATK 14 / DEF 32 / HP 32 / MOV 2 / Vis 2`). **Cost:** outspoken gadfly risks unrest/hemlock trial if `Arete == 0`.
+  - **`Platon the Philosopher`** (`UNIT_HERO_PLATO`): *Academy / Forms* — boosts **Tarot** Passive Ensemble resonance & `Mnemosyne` foresight near the capital (`ATK 18 / DEF 38 / RNG 1 / HP 36 / MOV 2 / Vis 2`). **Cost:** civic bonus weakens when pulled far from the capital.
+  - **`Aristotle`** (`UNIT_HERO_ARISTOTLE`): *Lyceum / Empiricism* — boosts natural-resource/building discovery & **Milesian Physics** craft output; pairs with `Heracles`/military tutoring (`ATK 20 / DEF 38 / RNG 1 / HP 36 / MOV 2 / Vis 3`). **Cost:** zero mysticism/mana spike bonus vs. pure casters.
+- **`Alexander the Great`** (`UNIT_HERO_ALEXANDER`): `Chaos ∩ Life` conquering commander (tutored by **`Aristotle`**, echoing **Achilles**; `ATK 52 / DEF 46 / RNG 0 / FP 2 / ARM 2 / HP 50 / MOV 3 / Vis 3`). **Verb — *Gordian Thrust*:** shock/mobility momentum when pushing past `Distance >= 12` from capital (`Kleos` multiplier). **Cost:** severe `Nostos` / overextension unrest & succession strain after sustained conquest without returning home or pausing.
+
+
+## Queued Classical Greek Infantry Duo (`Athenian Hoplite` & `Spartan Phalanx`)
+
+- **Status:** Design captured `2027-01-01` (ready to wire after `145c6b31` finishes current batch).
+- **`UNIT_HOPLITE` (`Athenian Hoplite`):** Civic citizen-soldier (`Sorcery` / shared early-classical advance). Balanced `ATK 18 / DEF 24 / FP 1 / ARM 1 / HP 26 / MOV 2`. Linothorax cuirass, Attic/Corinthian bronze helm, **painted owl/olive-branch bronze aspis**, *dory* spear & *xiphos*.
+- **`UNIT_SPARTAN_PHALANX` (`Spartan Phalanx`):** Elite Doric shield-wall (`Life` / `ADVANCE_WARRIOR_CODE`+`TACTICS`). Heavy `ATK 20 / DEF 34 / FP 1 / ARM 2 / HP 34 / MOV 1` — interlocked crimson **lambda (`Λ`) bronze aspis shield wall**, **chokepoint/defense bonus**, pairs cleanly with **`Leonidas`** (*Thermopylae*).
+
+
+## Queued Abyss Invasion Combined-Arms Ladder & `Floating Island → Flying Citadel` Upgrade
+
+- **Status:** Design captured `2027-01-01` (`v11.4.0` military & siege milestone).
+- **Heavy Classical/Hellenistic Infantry Progression:**
+  - `Hoplite` *(Athenian civic frontline)* → `Spartan Phalanx` *(lambda shield wall)* → **`Phalangite`** (`UNIT_PHALANGITE`, Macedonian long-*sarissa* pike block) → **`Legion`** (`UNIT_LEGION`, late-stage armored Abyss expeditionary cohort with entrench/siege utility).
+- **Siege Support:** `Catapult` + **`Ballista`** (`UNIT_BALLISTA`, precision torsion artillery strong vs. heavy monsters, wardens, and fortified approaches).
+- **Two-Stage `Floating Island → Flying Citadel` Upgrade:**
+  - **Stage 1:** Summon `UNIT_FLOATING_ISLAND` (Sorcery R3 airborne transport platform).
+  - **Stage 2:** Build a dedicated city improvement (**`IMPROVE_CITADEL_FOUNDRY`** / *Sky-Citadel Works*, parallel to *City Walls* for airborne rock). Moving a `Floating Island` to a city holding that building promotes it into a fortified **`UNIT_FLYING_CITADEL`** (armored bombardment carrier — the flagship for crossing the volcanic Abyss caldera ring!).
+
+
+## Queued Sub-Faction Flavor: **Troy (`Wilusa / Ilion`)** — Late Bronze Age Anatolia
+
+- **Status:** Design captured `2027-01-01`.
+- **Sphere Placement:** **Sorcery (Ionian-Anatolian geography)** — Troy sits directly on the northwest Anatolian/Hellespont coast, while sharing **Doric (`Life`) honor/defense cousin resonance** (*high-`Arete` city-wall defense*, **Hector**, **Aeneas**).
+- **Era & Gear (Late Bronze Age, ~13th–12th c. BCE — *500 years before Classical hoplites!*):**
+  - Chariot-supported bronze infantry blending **Anatolian (Hittite)** and **Aegean (Mycenaean)** gear: **scaled bronze corselet**, **figure-8 / tower oxhide shield**, **crested Mycenaean boar-tusk or bronze helm**, **bronze-tipped thrusting spears & khopesh/sickle blades**, and **two-horse Anatolian war chariots** carrying driver + archer/lancer.
+- **Candidate Unit:** **`Trojan Chariot`** (`UNIT_TROJAN_CHARIOT`, Bronze Age mobile shock/archer chariot, pairing cleanly alongside **`Hector`**).
+
+
+## Queued Specialist Tier: **Pre-Socratic / Milesian & Diviner Advisors** (Non-Combat / Decree Tier)
+
+- **Status:** Design captured `2027-01-01` (keeps the 5-hero war cap crisp — implement as **2nd/3rd-order Advisors / Oracle Patrons / Cult Lenses** rather than extra combat bodies!).
+- **`Apollonius of Tyana`:** Already live as relabel of **`UNIT_HERO_MALLEUS_THE_MAGICIAN`**.
+- **Milesian Physics Trio** *(already anchored in `AGENTS.md`)*:
+  - **`Thales of Miletus`** (*all is water*): coastal/harbor/river yield & `Sea-Curse` / eclipse prediction.
+  - **`Heraclitus of Ephesus`** (*panta rhei / fire*): flux, `Noosphere` `Enantiodromia`, and `Two Strifes` timing.
+  - **`Anaximander`** *(over `Anaximenes` for cartography & *apeiron* cosmology; `Anaximenes` = optional *pneuma* / `Aetherial` resonance)*.
+- **`Parmenides of Elea`** (*unchanging Being*): `Mnemosyne` / stability anchor resisting blight & chaos flux.
+- **`Pausanias`** (*geographer & diviner*): Delphi / Panhellenic sanctuary bonus & ruin/dungeon discovery.
+
+- **3-Layer Philosophy → Magic Projection** *(the prism model — not strictly tied to separate Age bands)*:
+  1. **Milesian / Pre-Socratic (*Primal / Wild — The Prism / Principle Substrate*):** *Thales, Anaximander, Anaximenes, Heraclitus, Parmenides* — raw elemental specialist magic with **wild-magic variance** (analogous to an *AD&D 2e* elementalist/wild-mage vs. an engineered theurgist): foundational world-laws (water, *apeiron*/stars, *pneuma*/aether, flux/`Enantiodromia`, Being/`Stasis`).
+  2. **Athenian Classical (*Measured — Analyzing the Projections*):** *Socrates, Plato, Aristotle* — crowds knowledge work in the center (busy measuring the spectrum; **biggest expansion into *Divination***): civic law, dialectic, taxonomy, Tarot resonance, empirical crafting, `Pretext`/`Arete` checks, and *telos*. *(**Archimedes** sits right on the **Measured → Engineered cusp**.)*
+  3. **Middle / Neoplatonic (*Engineered — Reified Magic / Causal Telos*):** *Apollonius of Tyana, Hypatia, Hierocles of Alexandria, Dionysius, Plethon of Mystra* — precision **engineered** *theurgy* (**spinoff of *Divination***), reverse-engineering Aristotle's *telos* into a **causal telos** by manipulating the **inputs entering the prism** (e.g., not merely summoning "the dead," but summoning/beseeching a **specific named soul**; Omen-Pool dialectic; Abyss/Planar rituals).
+  - **Core Balance Trade-off:** **Raw unbridled blast radius & potential power** (*Milesian / Primal*, e.g., *Fireball*) ↔ **hyper-specific targeted precision & control** (*Neoplatonic / Engineered*, e.g., *Flaming Sword*). Neither strictly dominates the other.
+
+
+## Converged 3-Layer Prism Magic Contract (`Astra 6691e8ba` + `Opus 54ce2434`, `2027-01-01`)
+
+- **Status:** Design converged & queued for **`v11.4.0` Magic Overlay** (0 new DB records, 0 `UnitUserFlag` bits — all `32/32` occupied!).
+- **State (`mom_prism.slc`, flat `int_t[8]` only):**
+  - `MomPrismMode[8]`: `0 = Primal` (*Milesian / Wild*), `1 = Measured` (*Athenian / Divination*), `2 = Engineered` (*Neoplatonic / Theurgy*).
+  - `MomDivined[8]` (`0..2` charges): **fueled by `Delphi`, `Arcane Sight`, `Chrono Ward`, and `Measured` casts**; **spent by `Engineered` / *Theurgy*** (hard-blocked by `MomOracleSilence != 0`), making *Theurgy* a true mechanical spinoff of *Divination*.
+- **Triangle Trade-Off (neither strictly dominates):**
+  - **`Primal`:** `-25%` cost, splashes up to `3` enemies (`50..150%` wild roll), cross-sphere wild summon drift, small clamped recoil (`>= 2 HP`).
+  - **`Measured`:** `100%` deterministic, `0%` recoil, generates **`+1 MomDivined[p]`** + `+1 SP` echo.
+  - **`Engineered`:** Spends **`1 MomDivined[p]`** + `+25%` cost → single-target `1.5×` pierce (ignores Resist Magic flag `29`), exact pick + `SetVeteran`, flip 1 Reversed Tarot card Upright, zero mana forfeit on `BOUND` casts, and **Named-Soul Beseeching** (`MomHeroOwner`/`MomHeroSeen` + `MomOmenPool`).
+- **UI (`MomSpellsCategoryHub`, `5/5` arms, `CLOSE` first):** Replace the 3 fake category redirects with `[Close]`, `[Summon]`, `[Primal]`, `[Measured / Divination]`, `[Engineered / Theurgy]`.
+- **Live Bugs Caught by Both Auditors (Fix Alongside):** `Fireball (#121)`/`Lightning Bolt (#125)` `10` vs `20`/`30` text drift; `Call the Void (#131)` `killCount` loop collision; `pi < 6` on 8 Very-Rare mana-drain spells; `mom_ai_magic.slc` `p <= 5` cap + retiring legacy `MomSpellAICast`; wiring dead `MomTarotBurstRev[p]`; `4` non-Sorcery hubs skipping `*_COMMON_A1`; `BOUND` mana forfeiture on `MomNoRequiredUnit`.

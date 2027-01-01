@@ -177,7 +177,7 @@ HandleEvent(BeginTurn) 'MomAbyssCurseTick' post {
                 }
             }
         }
-    } elseif (GetPlayerAge(p) >= 3 && IsHumanPlayer(p) && Random(100) < 2) {
+    } elseif (GetPlayerAge(p) >= 3 && Random(100) < 2) {
         int_t uCnt;
         uCnt = player[0].units;
         if (uCnt > 0) {
@@ -191,7 +191,9 @@ HandleEvent(BeginTurn) 'MomAbyssCurseTick' post {
                         MomOmenCurseSilenced[p] = 0;
                         MomOmenCurseUnit[p] = targetU;
                         MomOmenCurseTurnsDisp[p] = 8;
-                        Message(p, 'MomMsgDarkOmenCurse');
+                        if (IsHumanPlayer(p)) {
+                            Message(p, 'MomMsgDarkOmenCurse');
+                        }
                     }
                 }
             }

@@ -112,7 +112,7 @@ HandleEvent(BeginTurn) 'MomHeroAdvisorTick' post {
                     && uType != UnitDB(UNIT_DEATH_KNIGHT)) {
                     hSlot = MomHeroSlotOf(u);
                     if (hSlot >= 0) {
-                        if (hSlot < 50) {
+                        if (hSlot < 64) {
                             if (MomHeroSaved[hSlot] == 1) {
                                 alive = 1;
                             }
@@ -508,7 +508,8 @@ HandleEvent(BattleAftermath) 'MomTrialByFire' post {
     } elseif (sph == 2) {
         if (arch == 3) { heroDB = UnitDB(UNIT_HERO_GREYFAIRER_THE_DRUID); }
         elseif (arch == 2) {
-            if (Random(2) == 0) { heroDB = UnitDB(UNIT_HERO_ARTEMIS); }
+            if (Random(3) == 0) { heroDB = UnitDB(UNIT_HERO_ARTEMIS); }
+            elseif (Random(2) == 0) { heroDB = UnitDB(UNIT_HERO_SHURI_THE_HUNTRESS); }
             else { heroDB = UnitDB(UNIT_HERO_MARCUS_THE_RANGER); }
         }
         elseif (Random(2) == 0) { heroDB = UnitDB(UNIT_HERO_HERACLES); }
@@ -533,7 +534,6 @@ HandleEvent(BattleAftermath) 'MomTrialByFire' post {
         else { heroDB = UnitDB(UNIT_HERO_MORTU_THE_BLACK_KNIGHT); }
     } elseif (sph == 5) {
         if (arch == 3) { heroDB = UnitDB(UNIT_HERO_YRAMRAG_THE_WARLOCK); }
-        elseif (arch == 2) { heroDB = UnitDB(UNIT_HERO_SHURI_THE_HUNTRESS); }
         elseif (Random(3) == 0) { heroDB = UnitDB(UNIT_HERO_ALCIBIADES); }
         elseif (Random(2) == 0) { heroDB = UnitDB(UNIT_HERO_ACHILLES); }
         else { heroDB = UnitDB(UNIT_HERO_BAHGTRU_THE_ORC_WARRIOR); }
@@ -627,7 +627,7 @@ messagebox 'MomMsgTrialByFire' {
 // ===========================================================================
 // Per-Hero Milestone Feats (1 + 2 + 3 = 6 Ages curve)
 //
-// Each of the 50 hero slots (35 active + 15 reserved for v11.0.0) tracks its own arrival Age and earned tier
+// Each of the 64 hero slots (45 active + 19 reserved) tracks its own arrival Age and earned tier
 // in plain save/load-safe int_t arrays (zero unit_t[] globals, zero C++ PR,
 // zero KillUnit clones):
 //   - agesHeld >= 1 (+1 Age):      0 -> I Proficient (1)
@@ -642,12 +642,12 @@ messagebox 'MomMsgTrialByFire' {
 // per prompt so early survivors become Legends while late arrivals stay lower.
 // UNIT_STAT_MODIFIER: 0=ATTACK, 1=DEFENSE, 2=HP_MAX, 3=MOVE.
 // ===========================================================================
-int_t MomHeroSpawnAge[50];
-int_t MomHeroTier[50];
-int_t MomHeroGearMask[50]; // bitmask: 1=Weapon, 2=Armor, 4=Focus, 8=Accessory
-int_t MomHeroOwner[50];
-int_t MomHeroSeen[50];
-// MomHeroSaved[50] and MomHeroSlotOf(unit_t) hoisted to mom_func.slc so mom_items.slc shares them.
+int_t MomHeroSpawnAge[64];
+int_t MomHeroTier[64];
+int_t MomHeroGearMask[64]; // bitmask: 1=Weapon, 2=Armor, 4=Focus, 8=Accessory
+int_t MomHeroOwner[64];
+int_t MomHeroSeen[64];
+// MomHeroSaved[64] and MomHeroSlotOf(unit_t) hoisted to mom_func.slc so mom_items.slc shares them.
 int_t MomHeroPendingSlot[8];
 int_t MomHeroPendingTier[8];
 int_t MomHeroPendingTierDisp;
@@ -758,7 +758,7 @@ HandleEvent(BeginTurn) 'MomHeroFeatTick' post {
     // Free dead heroes' rows owned by fp and derive per-turn Focus mana only
     // from currently living heroes owned by fp carrying the Focus bit (4).
     fFocusMana = 0;
-    for (fs = 0; fs < 50; fs = fs + 1) {
+    for (fs = 0; fs < 64; fs = fs + 1) {
         if (MomHeroOwner[fs] == fp && MomHeroSeen[fs] != curRound) {
             MomHeroOwner[fs] = 0;
             MomHeroSpawnAge[fs] = 0;

@@ -227,7 +227,10 @@ HandleEvent(BeginTurn) 'MomAbyssStageTick' post {
                                     }
                                 }
                                 player[0] = savedP;
-                                if (placed == 0) { AddGold(p, -20); }
+                                if (placed == 0) {
+                                    if (PlayerGold(p) >= 20) { AddGold(p, -20); }
+                                    elseif (PlayerGold(p) > 0) { AddGold(p, -PlayerGold(p)); }
+                                }
                             }
                             if (IsHumanPlayer(p) && p == g.player) { Message(p, 'MomOverlordAmbush'); }
                         } else {

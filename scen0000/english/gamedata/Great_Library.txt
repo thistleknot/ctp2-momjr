@@ -3946,7 +3946,7 @@ Food Hunger: {UnitDB(UnitRecord[0]).FoodHunger}
 [END]
 
 [UNIT_DEMON_HISTORICAL]
-<c:245,240,225><h:0,0,0>In classical cosmology, Agathodaimon (Upright/Life), the Bound Daimon or Djinn (Neutral/Sorcery-Nature, tethered to a bronze vessel or lamp), and Kakodaimon (Reversed/Chaos-Death) are one equal metaphysical rank divided purely by ternary polarity: Upright / Bound / Reversed.
+<c:245,240,225><h:0,0,0>A Demon (kakodaimon) is an evil, Abyss-corrupted subclass of <L:DATABASE_UNITS,UNIT_DAIMON>Daimon<e>. Whereas Daimons are generally neutral winged guides tethered to hearth or companion, Demons fall into the reversed polarity of Chaos and Death.
 [END]
 
 [UNIT_CARAVAN_PREREQ]
@@ -14602,7 +14602,7 @@ Food Hunger: {UnitDB(UnitRecord[0]).FoodHunger}
 [END]
 
 [UNIT_HARPY_HISTORICAL]
-<c:245,240,225><h:0,0,0>Storm-wind snatchers who tormented blind King Phineus by fouling and carrying off every meal until the winged sons of Boreas drove them over the sea.
+<c:245,240,225><h:0,0,0>Near-immortal storm-wind bird-women caught between monster, avenger, and carrion steward. They punished King Phineus for blinding his sons until the sons of Boreas drove them over the sea, and old tales say they deliver oathbreakers straight to the <L:DATABASE_UNITS,UNIT_FURIES>Furies<e> (Erinyes).
 [END]
 
 [UNIT_SPHINX_PREREQ]
@@ -15059,7 +15059,7 @@ Food Hunger: {UnitDB(UnitRecord[0]).FoodHunger}
 [END]
 
 [UNIT_DAIMON_HISTORICAL]
-<c:245,240,225><h:0,0,0>Neither wholly mortal nor wholly fiend, a Syracusan hearth-daimon serves only where civic fire or a mortal companion anchors it to the waking world.
+<c:245,240,225><h:0,0,0>A generally neutral winged guardian spirit (Socratic daimonion / agathodaimon) serving only where civic hearth-fire or a mortal companion anchors it to the waking world. <L:DATABASE_UNITS,UNIT_DEMON>Demons<e> (kakodaimones) are their evil, Abyss-corrupted subclass.
 [END]
 
 [UNIT_DAIMON_SUMMARY]
@@ -15160,4 +15160,21 @@ Food Hunger: {UnitDB(UnitRecord[0]).FoodHunger}
 
 [UNIT_NYX_SUMMARY]
 <c:245,240,225><h:0,0,0>Attack 60 / Defense 76 / Ranged 2 / 80 HP / Move 3 / Vision 3. Unique primordial deity.
+[END]
+
+[IMPROVE_CITADEL_FOUNDRY_GAMEPLAY]
+<c:245,240,225><h:0,0,0>Citadel Foundry costs 1600 production to build and 3 gold per turn to maintain. It becomes available with <L:DATABASE_ADVANCES,ADVANCE_THAUMATURGY>Thaumaturgy<e>. In the city that builds it, increases defense by 15% and production by 10%. At the start of each turn, any un-upgraded allied <L:DATABASE_UNITS,UNIT_FLOATING_ISLAND>Floating Island<e> stationed on the city tile (Max HP below 80) is refitted in place for 150 gold and 60 mana, gaining +14 Attack, +24 Defense, +33 Max HP, and +33 healing with zero cargo loss.
+[END]
+
+[IMPROVE_CITADEL_FOUNDRY_HISTORICAL]
+<c:245,240,225><h:0,0,0>Sky-docked masonry works where runic smiths sheath summoned floating citadels in bronze and basalt plating without grounding their garrison.
+[END]
+
+[IMPROVE_CITADEL_FOUNDRY_PREREQ]
+<c:245,240,225><h:0,0,0>Requires:
+<L:DATABASE_ADVANCES,ADVANCE_THAUMATURGY>Thaumaturgy<e>
+[END]
+
+[IMPROVE_CITADEL_FOUNDRY_STATISTICS]
+<c:245,240,225><h:0,0,0><L:DATABASE_BUILDINGS,IMPROVE_CITADEL_FOUNDRY>Citadel Foundry<e>
 [END]
