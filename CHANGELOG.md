@@ -9,6 +9,16 @@ noise is not a change.
 
 ---
 
+## [12.1.1] — 2027-01-01 — Restore Custom Towers (`imp 79`, `imp 82`), Refined `10:30–1:30` Hypatia Picker Art & README Cleanup
+
+**Patch release.**
+
+- **Tileset (`gtset555.til` → `gtset565.til`):** Restored both custom imported towers byte-exact from `v12.0.0` (`imp 79` `TILEIMP_PLANE_PORTAL` `1,530` B, `imp 82` `TILEIMP_FORTIFICATIONS` `1,590` B; `3,368,110` B, `counts=(290, 221, 407, 31, 167)`). All other `42` `v12.1.0` tileimp updates (`8`, `17`, `23`, `62`, `64`, `73`, `ROAD 200..217`, `MINE TRACKS 300..317`) remain intact.
+- **Scenario Picker Art (`packicon.tga`, `scen0000/scenicon.tga`):** Tightened the 5 translucent Caselli leader portraits across the trimmed Hypatia backdrop into a balanced **`10:30, 11:15, 12:00, 12:45, 1:30`** arc (*Hephaestus · Minos · Sophia · Europa · Proclus*), leaving the School of Athens and Hypatia unobstructed (`160×120` 16-bit RGB555, `38,418` B).
+- **Docs (`README.md`):** Merged the duplicate `Tile Improvements` table rows into one (`[V12_1_TILEIMPS_SHEET.png] · [tile_improvements.png]`).
+
+---
+
 ## [12.1.0] — 2027-01-01 — 44 Custom Tile Improvements, Age 2–5 Chokepoints, 12 Mythic Units & Vessels, Knossos Labyrinth & Neoplatonism Pack
 
 **Minor release.** Closes remaining map/audio seams, populates Ages 2–5 of the 7-Age campaign engine, adds 12 mythic units/vessels + Knossos Labyrinth Wonder, and integrates the 5-part Neoplatonism-inspired mechanics pack:
