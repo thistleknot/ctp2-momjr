@@ -41,6 +41,44 @@ int_t MomPrismLastV10Count;
 int_t MomPrismBeseechCount[8];
 int_t MomPrismFlipCount[8];
 int_t MomAnamCompleteCount;
+// Light Theurgy hook cooldown/round latches (no duplicate progression meters).
+int_t MomAttuneLastRound[8];
+int_t MomOfferCD[8];
+int_t MomAttuneNotified[8];
+int_t MomOfferNotified[8];
+
+// Depth-0 sphere-to-terrain affinity check (terrain.txt TilesetIndex values).
+//   1 Life: Plains (1), Grassland (4)
+//   2 Nature/Gaia: Swamp (6), Jungle (7), Water Shallow/Beach (10,13), Forest (22)
+//   3 Sorcery: Swamp (6), Water (10,11,13,14,15,16,23,24)
+//   4 Death: Dead/Blight (17)
+//   5 Chaos: Mountains/Hills/Volcano (8,9,12,18,19,20,21)
+int_f MomPrismTerrainMatch(int_t sphere, int_t tType)
+{
+    if (sphere == 1) {
+        if (tType == 1 || tType == 4) { return 1; }
+        return 0;
+    }
+    if (sphere == 2) {
+        if (tType == 6 || tType == 7 || tType == 10 || tType == 13 || tType == 22) { return 1; }
+        return 0;
+    }
+    if (sphere == 3) {
+        if (tType == 6 || tType == 10 || tType == 11 || tType == 13 || tType == 14) { return 1; }
+        if (tType == 15 || tType == 16 || tType == 23 || tType == 24) { return 1; }
+        return 0;
+    }
+    if (sphere == 4) {
+        if (tType == 17) { return 1; }
+        return 0;
+    }
+    if (sphere == 5) {
+        if (tType == 8 || tType == 9 || tType == 12 || tType == 18 || tType == 19) { return 1; }
+        if (tType == 20 || tType == 21) { return 1; }
+        return 0;
+    }
+    return 0;
+}
 
 // Capture the donor before the engine invalidates the killed unit handle.
 // Guard on UnitUserFlag 8 first: only living registered heroes carry flag 8,
@@ -78,6 +116,14 @@ HandleEvent(BeginTurn) 'MomPrismTick' post {
     int_t foundSage;
     int_t foundSoil;
     int_t foundTarget;
+    int_t foundAttune;
+    int_t foundGood;
+    int_t cCnt;
+    int_t uTerr;
+    int_t attuneMana;
+    int_t offerCost;
+    int_t offerMana;
+    int_t offerReady;
     int_t ni;
     int_t nc;
     int_t d;
@@ -99,7 +145,9 @@ HandleEvent(BeginTurn) 'MomPrismTick' post {
     unit_t bu;
     unit_t liveHeroU;
     unit_t buffU;
+    city_t capC;
     location_t uLoc;
+    location_t capLoc;
     location_t nbrLoc;
 
     // One-time global initialization: default mode is 1 (Measured).
@@ -117,6 +165,10 @@ HandleEvent(BeginTurn) 'MomPrismTick' post {
             MomPrismPrevDelphiCD[i] = 0;
             MomPrismBeseechCount[i] = 0;
             MomPrismFlipCount[i] = 0;
+            MomAttuneLastRound[i] = -1;
+            MomOfferCD[i] = 0;
+            MomAttuneNotified[i] = 0;
+            MomOfferNotified[i] = 0;
         }
         for (i = 0; i < 64; i = i + 1) {
             MomAnamUsed[i] = 0;
@@ -176,10 +228,13 @@ HandleEvent(BeginTurn) 'MomPrismTick' post {
     // Snapshot currently living heroes (0..63) so dead seen heroes stay tracked
     // even after mom_heroes.slc clears MomHeroOwner[s] on death.
     uCnt = player[0].units;
+    cCnt = player[0].cities;
     liveHeroSlot = -1;
     foundSage = 0;
     foundSoil = 0;
     foundTarget = 0;
+    foundAttune = 0;
+    foundGood = 0;
     slotMana = 0;
     for (ui = 0; ui < uCnt; ui = ui + 1) {
         GetUnitByIndex(p, ui, u);
@@ -195,8 +250,17 @@ HandleEvent(BeginTurn) 'MomPrismTick' post {
                     foundTarget = 1;
                 }
                 uLoc = u.location;
-                if (TerrainType(uLoc) == 22) {
+                uTerr = TerrainType(uLoc);
+                if (uTerr == 22) {
                     foundSoil = 1;
+                }
+                if (foundAttune == 0) {
+                    if (MomPrismTerrainMatch(MomSphere[p], uTerr) == 1) {
+                        foundAttune = 1;
+                    }
+                }
+                if (foundGood == 0 && HasGood(uLoc) >= 0) {
+                    foundGood = 1;
                 }
             }
             hSlot = MomHeroSlotOf(u);
@@ -422,6 +486,89 @@ HandleEvent(BeginTurn) 'MomPrismTick' post {
         }
     }
 
+    // -------------------------------------------------------------------------
+    // Light Theurgy Hooks (no duplicate meters; reuses MomPrismMode/MomDivined)
+    // -------------------------------------------------------------------------
+    if (MomAttuneLastRound[p] != curRound) {
+        MomAttuneLastRound[p] = curRound;
+
+        // Capital serves as secondary ritual anchor if no combat unit matched.
+        if (cCnt > 0 && (foundAttune == 0 || foundGood == 0)) {
+            if (GetCityByIndex(p, 0, capC)) {
+                capLoc = capC.location;
+                if (foundAttune == 0) {
+                    if (MomPrismTerrainMatch(MomSphere[p], TerrainType(capLoc)) == 1) {
+                        foundAttune = 1;
+                    }
+                }
+                if (foundGood == 0 && HasGood(capLoc) >= 0) {
+                    foundGood = 1;
+                }
+            }
+        }
+
+        // Hook 1: Terrain Attunement (bounded mana + periodic Skill SP on matched ground)
+        if (foundAttune == 1) {
+            attuneMana = 2;
+            if (MomPrismMode[p] == 2 && MomOracleSilence[p] == 0) {
+                attuneMana = 3;
+            }
+            MomMagicCur[p] = MomMagicCur[p] + attuneMana;
+            if (MomMagicMax[p] > 0 && MomMagicCur[p] > MomMagicMax[p]) {
+                MomMagicCur[p] = MomMagicMax[p];
+            }
+            if (MomOracleSilence[p] == 0 && (curRound % 10) == 0) {
+                MomCastSkillSP[p] = MomCastSkillSP[p] + 1;
+            }
+            if (IsHumanPlayer(p) && MomAttuneNotified[p] == 0) {
+                MomAttuneNotified[p] = 1;
+                Message(p, 'MomPrismTerrainAttune');
+            }
+        }
+
+        // Hook 2: Offering Synthesis (surplus good/gold -> bounded mana or MomDivined pulse)
+        if (curRound >= MomOfferCD[p] && MomOracleSilence[p] == 0) {
+            offerReady = 0;
+            if (MomDivined[p] < 2 && MomPrismMode[p] >= 1) {
+                offerReady = 1;
+            } elseif (MomMagicMax[p] > 0 && MomMagicCur[p] < MomMagicMax[p]) {
+                offerReady = 1;
+            }
+            if (offerReady == 1) {
+                offerCost = 0;
+                if (foundGood == 1 && PlayerGold(p) >= 30) {
+                    offerCost = 30;
+                } elseif (PlayerGold(p) >= 120) {
+                    offerCost = 40;
+                }
+                if (offerCost > 0) {
+                    MomOfferCD[p] = curRound + 6;
+                    AddGold(p, -offerCost);
+                    if (MomDivined[p] < 2 && MomPrismMode[p] >= 1) {
+                        MomDivined[p] = MomDivined[p] + 1;
+                        offerMana = 6;
+                        if (foundGood == 1) {
+                            offerMana = 10;
+                        }
+                    } else {
+                        offerMana = 12;
+                        if (foundGood == 1) {
+                            offerMana = 16;
+                        }
+                    }
+                    MomMagicCur[p] = MomMagicCur[p] + offerMana;
+                    if (MomMagicMax[p] > 0 && MomMagicCur[p] > MomMagicMax[p]) {
+                        MomMagicCur[p] = MomMagicMax[p];
+                    }
+                    if (IsHumanPlayer(p) && MomOfferNotified[p] == 0) {
+                        MomOfferNotified[p] = 1;
+                        Message(p, 'MomPrismOfferingSynth');
+                    }
+                }
+            }
+        }
+    }
+
     if (IsHumanPlayer(p)) {
         MomPrismModeDisp = MomPrismMode[p];
         MomDivinedDisp = MomDivined[p];
@@ -453,3 +600,6 @@ alertbox 'MomPrismTheurgyLocked' {
     Text(ID_MOM_PRISM_THEURGY_LOCKED);
     Button(ID_BUTTON_CLOSE) { Kill(); }
 }
+
+messagebox 'MomPrismTerrainAttune' { Show(); Text(ID_MOM_PRISM_TERRAIN_ATTUNE); }
+messagebox 'MomPrismOfferingSynth' { Show(); Text(ID_MOM_PRISM_OFFERING_SYNTH); }

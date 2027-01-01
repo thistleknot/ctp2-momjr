@@ -50,6 +50,12 @@ int_t MomPandoraOpened[8];
 int_t MomElpisCD[8];
 int_t MomElpisSavedCount[8];
 
+// 3b. Named Heroic Chokepoints for Ages 2-5 (0=open, 1=choice A, 2=choice B, 3=Inaction)
+int_t MomChokeSymplegades[8];
+int_t MomChokeGorgon[8];
+int_t MomChokeLabyrinth[8];
+int_t MomChokeRivers[8];
+
 // 4. 2-Tier 7-Age Campaign <-> Red-Box 1d10 Adventure Engine
 int_t MomCampPath[8];
 int_t MomCampChoke[8];
@@ -185,6 +191,9 @@ HandleEvent(BeginTurn) 'MomCampaignV116Tick' post {
     int_t content;
     int_t hasTreas;
     int_t goldGain;
+    int_t bi;
+    int_t bIdx;
+    location_t bLoc;
     unit_t u;
     unit_t champU;
     unit_t alexU;
@@ -201,6 +210,10 @@ HandleEvent(BeginTurn) 'MomCampaignV116Tick' post {
             MomPandoraOpened[i] = 0;
             MomElpisCD[i] = 0;
             MomElpisSavedCount[i] = 0;
+            MomChokeSymplegades[i] = 0;
+            MomChokeGorgon[i] = 0;
+            MomChokeLabyrinth[i] = 0;
+            MomChokeRivers[i] = 0;
             MomCampPath[i] = 0;
             MomCampChoke[i] = 0;
             MomCampTags[i] = 0;
@@ -450,6 +463,218 @@ HandleEvent(BeginTurn) 'MomCampaignV116Tick' post {
         MomAdvResolveRound[p] = curRound;
     }
 
+    // -----------------------------------------------------------------------
+    // 3b. Named Heroic Chokepoints (Ages 2-5, 100% AI Parity, Zero KillUnit)
+    //     Each resolves once per player into Choice 1, Choice 2, or Inaction (3).
+    // -----------------------------------------------------------------------
+    // Age 2: Clashing Rocks (Symplegades / Golden Fleece)
+    if (MomChokeSymplegades[p] == 0 && curAge >= 2 && cCnt >= 1) {
+        if (foundChamp == 1 && MomMagicCur[p] >= 20 && (MomArete[p] >= 2 || MomPrismMode[p] == 0)) {
+            // 1: Risk passage (mana/gold/Arete trade)
+            MomChokeSymplegades[p] = 1;
+            MomMythosManaDelta(p, -20);
+            AddGold(p, 40);
+            if (MomCivKleos[p] < 3) {
+                MomCivKleos[p] = MomCivKleos[p] + 1;
+            }
+            if (MomArete[p] > 0) {
+                nextArete = MomArete[p] - 1;
+                MomArete[p] = nextArete;
+                if (nextArete == 0) {
+                    MomOracleSilence[p] = 1;
+                }
+            }
+            SetVeteran(champU);
+            MomMythosClampDmg(champU, 2);
+            if (IsHumanPlayer(p)) {
+                Message(p, 'MomChokeSymplegadesRisk');
+            }
+        } elseif (foundChamp == 1 && PlayerGold(p) >= 20) {
+            // 2: Sacrifice a scout/dove (reversible 1-Age setback, zero KillUnit)
+            MomChokeSymplegades[p] = 2;
+            AddGold(p, -20);
+            AddGold(p, 10);
+            if (champSlot >= 0 && champSlot < 64) {
+                if (MomHeroLostUntilAge[champSlot] <= 0) {
+                    MomHeroLostUntilAge[champSlot] = curAge + 1;
+                    MomHeroSetbackCount[p] = MomHeroSetbackCount[p] + 1;
+                }
+            }
+            MomMythosClampDmg(champU, 2);
+            if (MomOracleSilence[p] == 0 && MomDivined[p] < 2) {
+                MomDivined[p] = MomDivined[p] + 1;
+            }
+            if (IsHumanPlayer(p)) {
+                Message(p, 'MomChokeSymplegadesScout');
+            }
+        } else {
+            // 3: Inaction (anchor outside the strait)
+            MomChokeSymplegades[p] = 3;
+            AddGold(p, 5);
+            MomAdvResolveRound[p] = curRound + 2;
+            if (IsHumanPlayer(p)) {
+                Message(p, 'MomChokeSymplegadesInaction');
+            }
+        }
+    }
+
+    // Age 3: Gorgon's Mirror & Grey Sisters
+    if (MomChokeGorgon[p] == 0 && curAge >= 3 && cCnt >= 1) {
+        if (MomOracleSilence[p] == 0 && (MomDivined[p] >= 1 || MomPrismMode[p] == 1) && PlayerGold(p) >= 25) {
+            // 1: Borrow the Eye / mirror craft
+            MomChokeGorgon[p] = 1;
+            AddGold(p, -25);
+            MomMythosManaDelta(p, 15);
+            if (MomDivined[p] < 2) {
+                MomDivined[p] = MomDivined[p] + 1;
+            }
+            if (MomArete[p] < 3) {
+                MomArete[p] = MomArete[p] + 1;
+            }
+            MomCastSkillSP[p] = MomCastSkillSP[p] + 1;
+            if (IsHumanPlayer(p)) {
+                Message(p, 'MomChokeGorgonMirror');
+            }
+        } elseif (foundChamp == 1 && (atWar == 1 || MomPrismMode[p] == 0 || MomMagicCur[p] >= 25)) {
+            // 2: Force passage
+            MomChokeGorgon[p] = 2;
+            MomMythosManaDelta(p, -15);
+            MomMythosClampDmg(champU, 3);
+            AddGold(p, 35);
+            if (MomCivKleos[p] < 3) {
+                MomCivKleos[p] = MomCivKleos[p] + 1;
+            }
+            SetVeteran(champU);
+            if (MomArete[p] > 0) {
+                nextArete = MomArete[p] - 1;
+                MomArete[p] = nextArete;
+                if (nextArete == 0) {
+                    MomOracleSilence[p] = 1;
+                }
+            }
+            MomMythosPushOmen(14);
+            if (IsHumanPlayer(p)) {
+                Message(p, 'MomChokeGorgonForce');
+            }
+        } else {
+            // 3: Inaction (turn aside from the cavern)
+            MomChokeGorgon[p] = 3;
+            MomMythosManaDelta(p, 5);
+            MomAdvResolveRound[p] = curRound + 2;
+            if (IsHumanPlayer(p)) {
+                Message(p, 'MomChokeGorgonInaction');
+            }
+        }
+    }
+
+    // Age 4: Thread of the Labyrinth
+    if (MomChokeLabyrinth[p] == 0 && curAge >= 4 && cCnt >= 1) {
+        if (PlayerGold(p) >= 35 && MomMagicCur[p] >= 20) {
+            // 1: Aid Ariadne / spend resource for boon
+            MomChokeLabyrinth[p] = 1;
+            AddGold(p, -35);
+            MomMythosManaDelta(p, -20);
+            if (foundWounded == 1) {
+                MomMythosClampHeal(woundedU, 4);
+            } elseif (foundChamp == 1) {
+                SetVeteran(champU);
+            }
+            if (MomArete[p] < 3) {
+                MomArete[p] = MomArete[p] + 1;
+            }
+            if (MomOracleSilence[p] == 0 && MomDivined[p] < 2) {
+                MomDivined[p] = MomDivined[p] + 1;
+            }
+            if (MomCivKleos[p] < 3) {
+                MomCivKleos[p] = MomCivKleos[p] + 1;
+            }
+            if (IsHumanPlayer(p)) {
+                Message(p, 'MomChokeLabyrinthAid');
+            }
+        } elseif (foundChamp == 1 && (atWar == 1 || MomArete[p] <= 1 || MomPrismMode[p] == 0)) {
+            // 2: Abandon the labyrinth
+            MomChokeLabyrinth[p] = 2;
+            AddGold(p, 30);
+            MomMythosManaDelta(p, 15);
+            if (MomCivKleos[p] > 0) {
+                MomCivKleos[p] = MomCivKleos[p] - 1;
+            }
+            MomMythosPushOmen(15);
+            if (IsHumanPlayer(p)) {
+                Message(p, 'MomChokeLabyrinthAbandon');
+            }
+        } else {
+            // 3: Inaction (remain at the outer harbor wall)
+            MomChokeLabyrinth[p] = 3;
+            AddGold(p, 10);
+            MomAdvResolveRound[p] = curRound + 2;
+            if (IsHumanPlayer(p)) {
+                Message(p, 'MomChokeLabyrinthInaction');
+            }
+        }
+    }
+
+    // Age 5: Divert the Rivers
+    if (MomChokeRivers[p] == 0 && curAge >= 5 && cCnt >= 1) {
+        if (PlayerGold(p) >= 50 && (MomBlightCount > 0 || MomAbyssPressure > 0 || MomPrismMode[p] == 2 || MomArete[p] >= 2)) {
+            // 1: Engineering labor/gold to cleanse blight
+            MomChokeRivers[p] = 1;
+            AddGold(p, -50);
+            for (bi = 0; bi < 2; bi = bi + 1) {
+                if (MomBlightCount > 0) {
+                    bIdx = MomBlightCount - 1;
+                    if (bIdx >= 0 && bIdx < 32) {
+                        MakeLocation(bLoc, MomBlightX[bIdx], MomBlightY[bIdx]);
+                        Terraform(bLoc, MomBlightOrig[bIdx]);
+                        MomBlightCount = bIdx;
+                    }
+                }
+            }
+            MomAbyssPressure = MomAbyssPressure - 2;
+            if (MomAbyssPressure < 0) {
+                MomAbyssPressure = 0;
+            }
+            if (MomArete[p] < 3) {
+                MomArete[p] = MomArete[p] + 1;
+            }
+            if (MomCivKleos[p] < 3) {
+                MomCivKleos[p] = MomCivKleos[p] + 1;
+            }
+            MomMythosManaDelta(p, 20);
+            if (IsHumanPlayer(p)) {
+                Message(p, 'MomChokeRiversCleanse');
+            }
+        } elseif (foundChamp == 1 && (atWar == 1 || MomCampPath[p] == 2 || MomPrismMode[p] == 0)) {
+            // 2: Burn/pillage bypass
+            MomChokeRivers[p] = 2;
+            AddGold(p, 60);
+            MomMythosManaDelta(p, 15);
+            SetVeteran(champU);
+            if (MomAbyssSealed == 0) {
+                MomAbyssPressure = MomAbyssPressure + 1;
+            }
+            MomMythosPushOmen(16);
+            if (MomArete[p] > 0) {
+                nextArete = MomArete[p] - 1;
+                MomArete[p] = nextArete;
+                if (nextArete == 0) {
+                    MomOracleSilence[p] = 1;
+                }
+            }
+            if (IsHumanPlayer(p)) {
+                Message(p, 'MomChokeRiversBurn');
+            }
+        } else {
+            // 3: Inaction (leave the banks fouled)
+            MomChokeRivers[p] = 3;
+            MomMythosManaDelta(p, 5);
+            MomAdvResolveRound[p] = curRound + 2;
+            if (IsHumanPlayer(p)) {
+                Message(p, 'MomChokeRiversInaction');
+            }
+        }
+    }
+
     // Two-Roll Stocking (d6 Content x d6 Treasure) across up to 4 chokepoints per Age
     if (cCnt >= 1 && foundChamp == 1 && MomCampChoke[p] < 4 && curRound >= MomAdvResolveRound[p]) {
         cRoll = (MomCampHash(MomCampSeed, p, effAge, MomCampChoke[p], 31) % 6) + 1;
@@ -522,3 +747,17 @@ HandleEvent(BeginTurn) 'MomCampaignV116Tick' post {
 
     return CONTINUE;
 }
+
+// Non-modal human notification messageboxes for Ages 2-5 heroic chokepoints.
+messagebox 'MomChokeSymplegadesRisk' { Show(); Text(ID_MOM_CHOKE_SYMPLEGADES_RISK); }
+messagebox 'MomChokeSymplegadesScout' { Show(); Text(ID_MOM_CHOKE_SYMPLEGADES_SCOUT); }
+messagebox 'MomChokeSymplegadesInaction' { Show(); Text(ID_MOM_CHOKE_SYMPLEGADES_INACTION); }
+messagebox 'MomChokeGorgonMirror' { Show(); Text(ID_MOM_CHOKE_GORGON_MIRROR); }
+messagebox 'MomChokeGorgonForce' { Show(); Text(ID_MOM_CHOKE_GORGON_FORCE); }
+messagebox 'MomChokeGorgonInaction' { Show(); Text(ID_MOM_CHOKE_GORGON_INACTION); }
+messagebox 'MomChokeLabyrinthAid' { Show(); Text(ID_MOM_CHOKE_LABYRINTH_AID); }
+messagebox 'MomChokeLabyrinthAbandon' { Show(); Text(ID_MOM_CHOKE_LABYRINTH_ABANDON); }
+messagebox 'MomChokeLabyrinthInaction' { Show(); Text(ID_MOM_CHOKE_LABYRINTH_INACTION); }
+messagebox 'MomChokeRiversCleanse' { Show(); Text(ID_MOM_CHOKE_RIVERS_CLEANSE); }
+messagebox 'MomChokeRiversBurn' { Show(); Text(ID_MOM_CHOKE_RIVERS_BURN); }
+messagebox 'MomChokeRiversInaction' { Show(); Text(ID_MOM_CHOKE_RIVERS_INACTION); }

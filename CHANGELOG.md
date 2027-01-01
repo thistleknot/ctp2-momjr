@@ -9,6 +9,22 @@ noise is not a change.
 
 ---
 
+## [12.1.0] — 2027-01-01 — 44 Custom Tile Improvements, Age 2–5 Chokepoints, 12 Mythic Units & Vessels, Knossos Labyrinth & Neoplatonism Pack
+
+**Minor release.** Closes remaining map/audio seams, populates Ages 2–5 of the 7-Age campaign engine, adds 12 mythic units/vessels + Knossos Labyrinth Wonder, and integrates the 5-part Neoplatonism-inspired mechanics pack:
+
+- **44 Live Tile Improvements (`gtset555.til` → `gtset565.til`, `V12_1_TILEIMPS_SHEET.png`):** Baked `8` bronze/Caselli Klein structures (`PLANE_PORTAL 79`, `FORTIFICATIONS 82`, `ADV FARMS 8`, `ADV MINES 17`, `TRADING_POST 23`, `NETS 62`, `FISHERIES 64`, `PORT 73`) plus `18` `ROAD` (`200..217`, fixing the giant grey slab bug) and `18` `MINE TRACKS` (`300..317`) — byte-exact `3,373,816` B, keeping `FARM 5`, `MINES 14`, and `NATURE_PRESERVE 27` intact. Replaced `SOUND_ID_ELEPHANT` → `SOUND_ID_CREATE_PARKS` (`GXXX05.WAV`) and `SOUND_ID_SCIFI_SCREEN` → `SOUND_ID_CAN_SOOTHSAY` (`GXXX12.WAV`) in `tileimp.txt`.
+- **Age 2–5 Campaign Chokepoints & Light Theurgy (`mom_campaign_v116.slc`, `mom_prism.slc`, `scen_str.txt`):** Added *Clashing Rocks*, *Gorgon's Mirror & Grey Sisters*, *Thread of the Labyrinth*, and *Divert the Rivers* (each with 2 choices + `Inaction`, 100% AI parity, `12` strings), plus `Terrain Attunement` and `Offering Synthesis` (zero duplicate meters, `2` strings).
+- **12 Mythic Units/Vessels + `WONDER_KNOSSOS_LABYRINTH` (`Units.txt`, `Wonder.txt`, `WonderBuildLists.txt`, `mom_mythos_v121.slc`):** Added `UNIT_SPARTOI`, `UNIT_CETUS`, `UNIT_CALYDONIAN_BOAR`, `UNIT_GRAEAE`, `UNIT_STYMPHALIAN_FLOCK`, `UNIT_CATOBLEPAS`, `UNIT_KHALKOTAUROI`, `UNIT_MARES_OF_DIOMEDES`, `UNIT_HELM_OF_HADES`, `UNIT_PALLADIUM`, `UNIT_KIBISIS_GORGONEION`, `UNIT_APPLE_OF_DISCORD` (on `# TEMP_PROXY_V121` sprites), and `WONDER_KNOSSOS_LABYRINTH` (added to `WONDER_BUILD_LIST_DEFENSE`). Fixed `MomMythosV121KillPre` (`ORDER_SETTLE` `-1` player index crash) via inline `vType` short-circuit.
+- **Neoplatonism-Inspired Mechanics Pack (`mom_neoplatonism_v116.slc`, `scenario.slc`):** Added *The Return Debt*, *The Balanced Scale*, *Latent Memory Seeds*, *The Wild Tide*, and *The Unspent Well & Hero Calling* (`0` new DB records, `0` `UnitUserFlag` bits, `0` modals, `0` `KillUnit`, `100%` AI parity, `MomDeriveSeed(12)/(13)`, `>= 2 HP` floor).
+- **Docs & Inventory:** Added Greek Myth Reference Index to `docs/future_features.md`; refreshed `mom_dimension_inventory.xlsx` (`sheets=62`) and `docs/img/sheets/*.png` (`9/9` dimensions `100%` mod art, `units: 244/244`, `wonders: 25/25`, `tile_improvements: 23/23`).
+
+### Verification
+- `tools/ctpedit.py sync-check`: `ALL PASS` (Gates 1–34 + `test_mom_slic.py`)
+- `v12_1_0_final_1x100x1_r7` (`--ai-p1`, `100t`): `1/1 PASS` (`730.7s`, `slic_err=0`, `crashes=0`, `unexp_asserts=0`, `plane_ok=1/1`; `P1:11, Gaia:10, Sorcery:11, Death:8, Chaos:11`)
+
+---
+
 ## [12.0.0] — 2027-01-01 — Hellas Total-Conversion Overhaul: 5 Caselli Leaders, 54/54 Goods, 232 Units/Heroes, Prism Magic, Anamnesis & 7-Age Campaign Engine
 
 **Major release.** Full classical Aegean overhaul across art, magic, civic laws, combined-arms warfare, and replayable storytelling:

@@ -15465,3 +15465,372 @@ Costs: {UnitDB(UnitRecord[0]).ShieldCost}
 [UNIT_HERO_JASON_SUMMARY]
 <c:245,240,225><h:0,0,0>ATK 44/DEF 40/RNG 1/FP 2/ARM 1/HP 42/MOV 3. Nature Captain Hero.
 [END]
+
+[UNIT_SPARTOI_PREREQ]
+<c:245,240,225><h:0,0,0>Requires:
+Spawned from cleared beast tiles (cannot be built in cities).
+[END]
+
+[UNIT_SPARTOI_STATISTICS]
+<c:245,240,225><h:0,0,0>Attack: {UnitDB(UnitRecord[0]).Attack / 100}
+Ranged: {UnitDB(UnitRecord[0]).ZBRangeAttack}
+Defense: {UnitDB(UnitRecord[0]).Defense / 100}
+Armor: {UnitDB(UnitRecord[0]).Armor / 100}
+Damage: {UnitDB(UnitRecord[0]).Firepower}
+Vision: {UnitDB(UnitRecord[0]).VisionRange}
+Movement: {UnitDB(UnitRecord[0]).MaxMovePoints / 10000}
+Max HP: {UnitDB(UnitRecord[0]).MaxHP}
+Costs: {UnitDB(UnitRecord[0]).ShieldCost}
+[END]
+
+[UNIT_SPARTOI_GAMEPLAY]
+<c:245,240,225><h:0,0,0>Spartoi (Life Vanguard): ATK 36, DEF 28, FP 2, ARM 1, 40 HP, MOV 2. Emerges when heroes clear mythic beast tiles if space permits. Turns fratricidal (>= 2 HP floor) at Arete 0 unless pacified by Divination.
+[END]
+
+[UNIT_SPARTOI_HISTORICAL]
+<c:245,240,225><h:0,0,0>Warriors sprung from dragon teeth sown in blood-soaked earth, turning their bronze spears on one another whenever no steady mind directs their fury.
+[END]
+
+[UNIT_SPARTOI_SUMMARY]
+<c:245,240,225><h:0,0,0>ATK 36/DEF 28/FP 2/ARM 1/HP 40/MOV 2. Beast-tile spawn; Arete-0 frenzy.
+[END]
+
+[UNIT_CETUS_PREREQ]
+<c:245,240,225><h:0,0,0>Requires:
+Gaia coastal encounter (cannot be built in cities).
+[END]
+
+[UNIT_CETUS_STATISTICS]
+<c:245,240,225><h:0,0,0>Attack: {UnitDB(UnitRecord[0]).Attack / 100}
+Ranged: {UnitDB(UnitRecord[0]).ZBRangeAttack}
+Defense: {UnitDB(UnitRecord[0]).Defense / 100}
+Armor: {UnitDB(UnitRecord[0]).Armor / 100}
+Damage: {UnitDB(UnitRecord[0]).Firepower}
+Vision: {UnitDB(UnitRecord[0]).VisionRange}
+Movement: {UnitDB(UnitRecord[0]).MaxMovePoints / 10000}
+Max HP: {UnitDB(UnitRecord[0]).MaxHP}
+Costs: {UnitDB(UnitRecord[0]).ShieldCost}
+[END]
+
+[UNIT_CETUS_GAMEPLAY]
+<c:245,240,225><h:0,0,0>Cetus (Gaia Leviathan): ATK 54, DEF 44, RNG 1, Bombard 1x2, FP 2, ARM 2, 68 HP, MOV 3. Pressures rival coastal cities for tribute unless countered by Sea Walls or Perseus.
+[END]
+
+[UNIT_CETUS_HISTORICAL]
+<c:245,240,225><h:0,0,0>A ridge-backed sea beast sent against arrogant ports whenever kings forget their debt to the deep.
+[END]
+
+[UNIT_CETUS_SUMMARY]
+<c:245,240,225><h:0,0,0>ATK 54/DEF 44/RNG 1/FP 2/ARM 2/HP 68/MOV 3. Naval siege leviathan.
+[END]
+
+[UNIT_CALYDONIAN_BOAR_PREREQ]
+<c:245,240,225><h:0,0,0>Requires:
+Gaia wild spawn near low-Arete borders (cannot be built in cities).
+[END]
+
+[UNIT_CALYDONIAN_BOAR_STATISTICS]
+<c:245,240,225><h:0,0,0>Attack: {UnitDB(UnitRecord[0]).Attack / 100}
+Ranged: {UnitDB(UnitRecord[0]).ZBRangeAttack}
+Defense: {UnitDB(UnitRecord[0]).Defense / 100}
+Armor: {UnitDB(UnitRecord[0]).Armor / 100}
+Damage: {UnitDB(UnitRecord[0]).Firepower}
+Vision: {UnitDB(UnitRecord[0]).VisionRange}
+Movement: {UnitDB(UnitRecord[0]).MaxMovePoints / 10000}
+Max HP: {UnitDB(UnitRecord[0]).MaxHP}
+Costs: {UnitDB(UnitRecord[0]).ShieldCost}
+[END]
+
+[UNIT_CALYDONIAN_BOAR_GAMEPLAY]
+<c:245,240,225><h:0,0,0>Calydonian Boar (Gaia Raider): ATK 34, DEF 22, FP 1, ARM 1, 42 HP, MOV 2, CanPillage. Raids border infrastructure near low-Arete empires until driven off by heroes.
+[END]
+
+[UNIT_CALYDONIAN_BOAR_HISTORICAL]
+<c:245,240,225><h:0,0,0>Bristled tusks born of neglected altars, tearing through orchards and dikes until huntsmen pay the blood price.
+[END]
+
+[UNIT_CALYDONIAN_BOAR_SUMMARY]
+<c:245,240,225><h:0,0,0>ATK 34/DEF 22/FP 1/ARM 1/HP 42/MOV 2. CanPillage wild raider.
+[END]
+
+[UNIT_GRAEAE_PREREQ]
+<c:245,240,225><h:0,0,0>Requires:
+Sorcery / Oracle sanctuary spawn (cap 3; cannot be built in cities).
+[END]
+
+[UNIT_GRAEAE_STATISTICS]
+<c:245,240,225><h:0,0,0>Attack: {UnitDB(UnitRecord[0]).Attack / 100}
+Ranged: {UnitDB(UnitRecord[0]).ZBRangeAttack}
+Defense: {UnitDB(UnitRecord[0]).Defense / 100}
+Armor: {UnitDB(UnitRecord[0]).Armor / 100}
+Damage: {UnitDB(UnitRecord[0]).Firepower}
+Vision: {UnitDB(UnitRecord[0]).VisionRange}
+Movement: {UnitDB(UnitRecord[0]).MaxMovePoints / 10000}
+Max HP: {UnitDB(UnitRecord[0]).MaxHP}
+Costs: {UnitDB(UnitRecord[0]).ShieldCost}
+[END]
+
+[UNIT_GRAEAE_GAMEPLAY]
+<c:245,240,225><h:0,0,0>Graeae (Sorcery Seer): ATK 0, DEF 10, FP 1, 16 HP, MOV 1, Vision 4. Cap 3 globally. Feeds +1 Divination when near the Oracle or a volcanic caldera; slaying one steals a peek.
+[END]
+
+[UNIT_GRAEAE_HISTORICAL]
+<c:245,240,225><h:0,0,0>Three grey-haired sisters passing one stolen eye between them beside smoking clefts of stone.
+[END]
+
+[UNIT_GRAEAE_SUMMARY]
+<c:245,240,225><h:0,0,0>ATK 0/DEF 10/HP 16/MOV 1/VIS 4. Sorcery seer (cap 3); Oracle/caldera diviner.
+[END]
+
+[UNIT_STYMPHALIAN_FLOCK_PREREQ]
+<c:245,240,225><h:0,0,0>Requires:
+Sorcery anti-air emergence (cannot be built in cities).
+[END]
+
+[UNIT_STYMPHALIAN_FLOCK_STATISTICS]
+<c:245,240,225><h:0,0,0>Attack: {UnitDB(UnitRecord[0]).Attack / 100}
+Ranged: {UnitDB(UnitRecord[0]).ZBRangeAttack}
+Defense: {UnitDB(UnitRecord[0]).Defense / 100}
+Armor: {UnitDB(UnitRecord[0]).Armor / 100}
+Damage: {UnitDB(UnitRecord[0]).Firepower}
+Vision: {UnitDB(UnitRecord[0]).VisionRange}
+Movement: {UnitDB(UnitRecord[0]).MaxMovePoints / 10000}
+Max HP: {UnitDB(UnitRecord[0]).MaxHP}
+Costs: {UnitDB(UnitRecord[0]).ShieldCost}
+[END]
+
+[UNIT_STYMPHALIAN_FLOCK_GAMEPLAY]
+<c:245,240,225><h:0,0,0>Stymphalian Flock (Sorcery Anti-Air): ATK 30, DEF 20, RNG 2, Bombard 1x2, FP 2, ARM 1, 30 HP, MOV 4, Air. Dedicated anti-air interceptor sweeping airborne foes with metallic volley damage.
+[END]
+
+[UNIT_STYMPHALIAN_FLOCK_HISTORICAL]
+<c:245,240,225><h:0,0,0>Bronze-pinioned marsh birds driven aloft by rattling castanets, raining razor quills on anything foolish enough to fly low.
+[END]
+
+[UNIT_STYMPHALIAN_FLOCK_SUMMARY]
+<c:245,240,225><h:0,0,0>ATK 30/DEF 20/RNG 2/FP 2/ARM 1/HP 30/MOV 4. Air/Bombard anti-air.
+[END]
+
+[UNIT_CATOBLEPAS_PREREQ]
+<c:245,240,225><h:0,0,0>Requires:
+Death / unsealed Abyss vanguard (cannot be built in cities).
+[END]
+
+[UNIT_CATOBLEPAS_STATISTICS]
+<c:245,240,225><h:0,0,0>Attack: {UnitDB(UnitRecord[0]).Attack / 100}
+Ranged: {UnitDB(UnitRecord[0]).ZBRangeAttack}
+Defense: {UnitDB(UnitRecord[0]).Defense / 100}
+Armor: {UnitDB(UnitRecord[0]).Armor / 100}
+Damage: {UnitDB(UnitRecord[0]).Firepower}
+Vision: {UnitDB(UnitRecord[0]).VisionRange}
+Movement: {UnitDB(UnitRecord[0]).MaxMovePoints / 10000}
+Max HP: {UnitDB(UnitRecord[0]).MaxHP}
+Costs: {UnitDB(UnitRecord[0]).ShieldCost}
+[END]
+
+[UNIT_CATOBLEPAS_GAMEPLAY]
+<c:245,240,225><h:0,0,0>Catoblepas (Death Vanguard): ATK 28, DEF 42, RNG 1, FP 2, ARM 2, 54 HP, MOV 1. Projects miasma chip (>= 2 HP floor) and suppresses enemy recovery within two tiles.
+[END]
+
+[UNIT_CATOBLEPAS_HISTORICAL]
+<c:245,240,225><h:0,0,0>Heavy-headed beast dragging its brow through ash, breathing fever across every line that tries to hold the portal.
+[END]
+
+[UNIT_CATOBLEPAS_SUMMARY]
+<c:245,240,225><h:0,0,0>ATK 28/DEF 42/RNG 1/FP 2/ARM 2/HP 54/MOV 1. Miasma anti-heal vanguard.
+[END]
+
+[UNIT_KHALKOTAUROI_PREREQ]
+<c:245,240,225><h:0,0,0>Requires:
+<L:DATABASE_ADVANCES,ADVANCE_CHAOS_LORE>Chaos Lore<e> (Buildable mid-Age Chaos siege unit).
+[END]
+
+[UNIT_KHALKOTAUROI_STATISTICS]
+<c:245,240,225><h:0,0,0>Attack: {UnitDB(UnitRecord[0]).Attack / 100}
+Ranged: {UnitDB(UnitRecord[0]).ZBRangeAttack}
+Defense: {UnitDB(UnitRecord[0]).Defense / 100}
+Armor: {UnitDB(UnitRecord[0]).Armor / 100}
+Damage: {UnitDB(UnitRecord[0]).Firepower}
+Vision: {UnitDB(UnitRecord[0]).VisionRange}
+Movement: {UnitDB(UnitRecord[0]).MaxMovePoints / 10000}
+Max HP: {UnitDB(UnitRecord[0]).MaxHP}
+Costs: {UnitDB(UnitRecord[0]).ShieldCost}
+[END]
+
+[UNIT_KHALKOTAUROI_GAMEPLAY]
+<c:245,240,225><h:0,0,0>Khalkotauroi (Chaos Buildable Siege): ATK 46, DEF 36, RNG 1, Bombard 1x1, FP 2, ARM 2, 48 HP, MOV 1, Cost 760, Upkeep 2. Fits Hephaestus's forge; overheats (>= 2 HP recoil) under Primal mode at Arete <= 1.
+[END]
+
+[UNIT_KHALKOTAUROI_HISTORICAL]
+<c:245,240,225><h:0,0,0>Bellows-chested bulls cast in bronze by furnace masters who prized unstoppable weight over cool temper.
+[END]
+
+[UNIT_KHALKOTAUROI_SUMMARY]
+<c:245,240,225><h:0,0,0>ATK 46/DEF 36/RNG 1/FP 2/ARM 2/HP 48/MOV 1. Buildable Chaos siege juggernaut.
+[END]
+
+[UNIT_MARES_OF_DIOMEDES_PREREQ]
+<c:245,240,225><h:0,0,0>Requires:
+Chaos raid emergence (cannot be built in cities).
+[END]
+
+[UNIT_MARES_OF_DIOMEDES_STATISTICS]
+<c:245,240,225><h:0,0,0>Attack: {UnitDB(UnitRecord[0]).Attack / 100}
+Ranged: {UnitDB(UnitRecord[0]).ZBRangeAttack}
+Defense: {UnitDB(UnitRecord[0]).Defense / 100}
+Armor: {UnitDB(UnitRecord[0]).Armor / 100}
+Damage: {UnitDB(UnitRecord[0]).Firepower}
+Vision: {UnitDB(UnitRecord[0]).VisionRange}
+Movement: {UnitDB(UnitRecord[0]).MaxMovePoints / 10000}
+Max HP: {UnitDB(UnitRecord[0]).MaxHP}
+Costs: {UnitDB(UnitRecord[0]).ShieldCost}
+[END]
+
+[UNIT_MARES_OF_DIOMEDES_GAMEPLAY]
+<c:245,240,225><h:0,0,0>Mares of Diomedes (Chaos Raid Cavalry): ATK 38, DEF 18, FP 2, ARM 1, 32 HP, MOV 3. Swift 300 MP border raiders; triggers feral handler recoil (>= 2 HP floor) if left idle for four turns.
+[END]
+
+[UNIT_MARES_OF_DIOMEDES_HISTORICAL]
+<c:245,240,225><h:0,0,0>Iron-bitted horses tethered to empty mangers; keep them running at the frontier or they turn on the stable.
+[END]
+
+[UNIT_MARES_OF_DIOMEDES_SUMMARY]
+<c:245,240,225><h:0,0,0>ATK 38/DEF 18/FP 2/ARM 1/HP 32/MOV 3. Fast raid cavalry; idle recoil.
+[END]
+
+[UNIT_HELM_OF_HADES_PREREQ]
+<c:245,240,225><h:0,0,0>Requires:
+Underworld Vessel encounter (cannot be built in cities).
+[END]
+
+[UNIT_HELM_OF_HADES_STATISTICS]
+<c:245,240,225><h:0,0,0>Attack: {UnitDB(UnitRecord[0]).Attack / 100}
+Ranged: {UnitDB(UnitRecord[0]).ZBRangeAttack}
+Defense: {UnitDB(UnitRecord[0]).Defense / 100}
+Armor: {UnitDB(UnitRecord[0]).Armor / 100}
+Damage: {UnitDB(UnitRecord[0]).Firepower}
+Vision: {UnitDB(UnitRecord[0]).VisionRange}
+Movement: {UnitDB(UnitRecord[0]).MaxMovePoints / 10000}
+Max HP: {UnitDB(UnitRecord[0]).MaxHP}
+Costs: {UnitDB(UnitRecord[0]).ShieldCost}
+[END]
+
+[UNIT_HELM_OF_HADES_GAMEPLAY]
+<c:245,240,225><h:0,0,0>Helm of Hades (Vessel): 0/0, MOV 3, Civilian. Grants a 6-turn underworld bypass with bonus mobility and mana while worn. Overstaying pulls the hero into a reversible 1-Age setback.
+[END]
+
+[UNIT_HELM_OF_HADES_HISTORICAL]
+<c:245,240,225><h:0,0,0>A cap of shadowed hide forged to slip past watchful eyes below; wear it too long and the surface forgets your face.
+[END]
+
+[UNIT_HELM_OF_HADES_SUMMARY]
+<c:245,240,225><h:0,0,0>Vessel 0/0/MOV 3. 6t bypass; overstay triggers 1-Age setback.
+[END]
+
+[UNIT_PALLADIUM_PREREQ]
+<c:245,240,225><h:0,0,0>Requires:
+Anchored civic Vessel (cannot be built in cities).
+[END]
+
+[UNIT_PALLADIUM_STATISTICS]
+<c:245,240,225><h:0,0,0>Attack: {UnitDB(UnitRecord[0]).Attack / 100}
+Ranged: {UnitDB(UnitRecord[0]).ZBRangeAttack}
+Defense: {UnitDB(UnitRecord[0]).Defense / 100}
+Armor: {UnitDB(UnitRecord[0]).Armor / 100}
+Damage: {UnitDB(UnitRecord[0]).Firepower}
+Vision: {UnitDB(UnitRecord[0]).VisionRange}
+Movement: {UnitDB(UnitRecord[0]).MaxMovePoints / 10000}
+Max HP: {UnitDB(UnitRecord[0]).MaxHP}
+Costs: {UnitDB(UnitRecord[0]).ShieldCost}
+[END]
+
+[UNIT_PALLADIUM_GAMEPLAY]
+<c:245,240,225><h:0,0,0>Palladium (Anchored Vessel): 0/0, MOV 0, Civilian. Blocks the first city capture attempt near its sanctuary. Stealable by an adjacent rival rogue hero.
+[END]
+
+[UNIT_PALLADIUM_HISTORICAL]
+<c:245,240,225><h:0,0,0>A carved wooden ward planted inside the citadel wall: as long as it stands unstolen, the gate refuses to fall.
+[END]
+
+[UNIT_PALLADIUM_SUMMARY]
+<c:245,240,225><h:0,0,0>Anchored Vessel 0/0/MOV 0. Blocks first capture; rogue-stealable.
+[END]
+
+[UNIT_KIBISIS_GORGONEION_PREREQ]
+<c:245,240,225><h:0,0,0>Requires:
+Spawns when Medusa is slain (cannot be built in cities).
+[END]
+
+[UNIT_KIBISIS_GORGONEION_STATISTICS]
+<c:245,240,225><h:0,0,0>Attack: {UnitDB(UnitRecord[0]).Attack / 100}
+Ranged: {UnitDB(UnitRecord[0]).ZBRangeAttack}
+Defense: {UnitDB(UnitRecord[0]).Defense / 100}
+Armor: {UnitDB(UnitRecord[0]).Armor / 100}
+Damage: {UnitDB(UnitRecord[0]).Firepower}
+Vision: {UnitDB(UnitRecord[0]).VisionRange}
+Movement: {UnitDB(UnitRecord[0]).MaxMovePoints / 10000}
+Max HP: {UnitDB(UnitRecord[0]).MaxHP}
+Costs: {UnitDB(UnitRecord[0]).ShieldCost}
+[END]
+
+[UNIT_KIBISIS_GORGONEION_GAMEPLAY]
+<c:245,240,225><h:0,0,0>Kibisis Gorgoneion (Vessel): 0/0, MOV 3, Civilian. Unleashes one petrify wave per Age against nearby enemies, locking movement and dealing clamped >= 2 HP chip.
+[END]
+
+[UNIT_KIBISIS_GORGONEION_HISTORICAL]
+<c:245,240,225><h:0,0,0>Even severed and wrapped in bronze-lined leather, a Gorgon's last glance leaves shields frozen in the dust.
+[END]
+
+[UNIT_KIBISIS_GORGONEION_SUMMARY]
+<c:245,240,225><h:0,0,0>Vessel 0/0/MOV 3. Spawns on Medusa death; 1x/Age petrify wave.
+[END]
+
+[UNIT_APPLE_OF_DISCORD_PREREQ]
+<c:245,240,225><h:0,0,0>Requires:
+Contestable trophy emergence (cannot be built in cities).
+[END]
+
+[UNIT_APPLE_OF_DISCORD_STATISTICS]
+<c:245,240,225><h:0,0,0>Attack: {UnitDB(UnitRecord[0]).Attack / 100}
+Ranged: {UnitDB(UnitRecord[0]).ZBRangeAttack}
+Defense: {UnitDB(UnitRecord[0]).Defense / 100}
+Armor: {UnitDB(UnitRecord[0]).Armor / 100}
+Damage: {UnitDB(UnitRecord[0]).Firepower}
+Vision: {UnitDB(UnitRecord[0]).VisionRange}
+Movement: {UnitDB(UnitRecord[0]).MaxMovePoints / 10000}
+Max HP: {UnitDB(UnitRecord[0]).MaxHP}
+Costs: {UnitDB(UnitRecord[0]).ShieldCost}
+[END]
+
+[UNIT_APPLE_OF_DISCORD_GAMEPLAY]
+<c:245,240,225><h:0,0,0>Apple of Discord (Contestable Trophy): 0/0, MOV 3, Civilian. Spikes mutual grudge whenever tossed between rivals; hoarding it for twelve turns backfires on the holder.
+[END]
+
+[UNIT_APPLE_OF_DISCORD_HISTORICAL]
+<c:245,240,225><h:0,0,0>One unmarked golden fruit rolled into a crowded hall is cheaper than an army and burns longer.
+[END]
+
+[UNIT_APPLE_OF_DISCORD_SUMMARY]
+<c:245,240,225><h:0,0,0>Trophy 0/0/MOV 3. Spikes grudge when tossed; 12t hold backfires.
+[END]
+
+[WONDER_KNOSSOS_LABYRINTH_GAMEPLAY]
+<c:245,240,225><h:0,0,0>Labyrinth of Knossos costs 3400 production and unlocks with <L:DATABASE_ADVANCES,ADVANCE_CONSTRUCTION>Construction<e>. Protects from barbarians, prevents conversion, locks war attackers within two tiles to 0 MP for 1 turn, and demands 1 population every 7 turns or unleashes a feral Minotaur.
+[END]
+
+[WONDER_KNOSSOS_LABYRINTH_HISTORICAL]
+<c:245,240,225><h:0,0,0>Daedalus built corridors meant to hold both a monster and a king's shame; every seven winters the walls demand a tether of blood.
+[END]
+
+[WONDER_KNOSSOS_LABYRINTH_PREREQ]
+<c:245,240,225><h:0,0,0>Requires:
+<L:DATABASE_ADVANCES,ADVANCE_CONSTRUCTION>Construction<e>
+
+Costs:
+{WonderDB(Wonder[0]).ProductionCost} <L:DATABASE_CONCEPTS,CONCEPT_PRODUCTION>Production<e>
+[END]
+
+[WONDER_KNOSSOS_LABYRINTH_STATISTICS]
+<c:245,240,225><h:0,0,0>Gives:
+<L:DATABASE_WONDERS,WONDER_KNOSSOS_LABYRINTH>Labyrinth of Knossos<e>
+[END]

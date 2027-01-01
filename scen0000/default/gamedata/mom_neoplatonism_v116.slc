@@ -1,0 +1,502 @@
+//=============================================================================
+// mom_neoplatonism_v116.slc -- v11.6 Neoplatonism-Inspired Mechanics Pack
+//=============================================================================
+// Pure ASCII SLIC, ZERO new DB records, ZERO UnitUserFlag bits (32/32 full),
+// ZERO modals, ZERO KillUnit, 100% AI parity, flat int_t arrays only.
+// Depth-0 helpers only (builtins only inside int_f / void_f).
+// Eager-&& safe: all bounds checks are nested ifs.
+// Non-lethal HP attrition clamped to >= 2 HP floor via MomNeoClampDmg.
+// Reuses free MomDeriveSeed(12) and MomDeriveSeed(13).
+//
+// Five mechanics (5-Verb Shared Ledger: Cost, Stain, Counter-Weight,
+// Threshold Flip, Parity Gate):
+//   V11.6-N1  The Return Debt       (MomVisionDebt/Turn/DriftCount)
+//   V11.6-N2  The Balanced Scale    (MomScaleStreak/Glass/ClearedOmens)
+//   V11.6-N3  Latent Memory Seeds   (MomSeedMask/Type, seed tag 12)
+//   V11.6-N4  The Wild Tide         (MomTidePhase/LastSync/LastStreak/StormCount, seed tag 13)
+//   V11.6-N5  Unspent Well & Calling (MomWellPool/HoardTurns/Contrib/AreteCD/HeroCalling)
+//=============================================================================
+
+int_t MomNeoInit;
+int_t MomNeoLastRound[8];
+int_t MomNeoSeed12;
+int_t MomNeoSeed13;
+int_t MomNeoPrevMode[8];
+int_t MomNeoPrevAnam[8];
+int_t MomNeoPrevBurst[8];
+int_t MomNeoPrevCities[8];
+int_t MomNeoPrevAdvRound[8];
+int_t MomNeoPrevDelphiCD[8];
+
+// V11.6-N1: The Return Debt (24 ints)
+int_t MomVisionDebt[8];
+int_t MomVisionTurn[8];
+int_t MomVisionDriftCount[8];
+
+// V11.6-N2: The Balanced Scale (24 ints)
+int_t MomScaleStreak[8];
+int_t MomScaleGlass[8];
+int_t MomScaleClearedOmens[8];
+
+// V11.6-N3: Latent Memory Seeds (128 ints)
+int_t MomSeedMask[64];
+int_t MomSeedType[64];
+
+// V11.6-N4: The Wild Tide (11 ints)
+int_t MomTidePhase;
+int_t MomTideLastSync;
+int_t MomTideLastStreak;
+int_t MomTideStormCount[8];
+
+// V11.6-N5: The Unspent Well & Hero Calling (89 ints)
+int_t MomWellPool;
+int_t MomHoardTurns[8];
+int_t MomWellContrib[8];
+int_t MomWellAreteCD[8];
+int_t MomHeroCalling[64];
+
+//-----------------------------------------------------------------------------
+// Depth-0 helpers
+//-----------------------------------------------------------------------------
+int_f MomNeoClampDmg(unit_t u, int_t dmg)
+{
+    int_t hp;
+    int_t take;
+    if (!u.valid) { return 0; }
+    if (dmg <= 0) { return 0; }
+    hp = u.hp;
+    if (hp <= 2) { return 0; }
+    take = dmg;
+    if (hp - take < 2) { take = hp - 2; }
+    if (take > 0) { DamageUnit(u, take); }
+    return take;
+}
+
+int_f MomNeoClampHeal(unit_t u, int_t amt)
+{
+    int_t hp;
+    if (!u.valid) { return 0; }
+    if (amt <= 0) { return 0; }
+    hp = u.hp;
+    if (hp <= 0) { return 0; }
+    HealUnit(u, amt);
+    return amt;
+}
+
+int_f MomNeoAddMana(int_t p, int_t delta)
+{
+    int_t cur;
+    int_t mx;
+    if (p < 1 || p >= 8) { return 0; }
+    cur = MomMagicCur[p] + delta;
+    mx = MomMagicMax[p];
+    if (cur < 0) { cur = 0; }
+    if (mx > 0 && cur > mx) { cur = mx; }
+    MomMagicCur[p] = cur;
+    return cur;
+}
+
+int_f MomNeoPopOmen()
+{
+    if (MomAbyssOmenCount <= 0) { return 0; }
+    MomAbyssOmenCount = MomAbyssOmenCount - 1;
+    MomOmenHead = (MomOmenHead + 1) % 78;
+    return 1;
+}
+
+int_f MomNeoAbs(int_t v)
+{
+    if (v < 0) { return 0 - v; }
+    return v;
+}
+
+void_f MomNeoInitAll()
+{
+    int_t i;
+    MomNeoInit = 1;
+    MomNeoSeed12 = MomDeriveSeed(12);
+    MomNeoSeed13 = MomDeriveSeed(13);
+    if (MomNeoSeed12 < 0) { MomNeoSeed12 = 0 - MomNeoSeed12; }
+    if (MomNeoSeed13 < 0) { MomNeoSeed13 = 0 - MomNeoSeed13; }
+    MomTidePhase = 0;
+    MomTideLastSync = 0;
+    MomTideLastStreak = 0;
+    MomWellPool = 0;
+    for (i = 0; i < 8; i = i + 1) {
+        MomNeoLastRound[i] = -1;
+        MomNeoPrevMode[i] = 1;
+        MomNeoPrevAnam[i] = 0;
+        MomNeoPrevBurst[i] = 0;
+        MomNeoPrevCities[i] = 0;
+        MomNeoPrevAdvRound[i] = 0;
+        MomNeoPrevDelphiCD[i] = 0;
+        MomVisionDebt[i] = 0;
+        MomVisionTurn[i] = 0;
+        MomVisionDriftCount[i] = 0;
+        MomScaleStreak[i] = 0;
+        MomScaleGlass[i] = 0;
+        MomScaleClearedOmens[i] = 0;
+        MomTideStormCount[i] = 0;
+        MomHoardTurns[i] = 0;
+        MomWellContrib[i] = 0;
+        MomWellAreteCD[i] = 0;
+    }
+    for (i = 0; i < 64; i = i + 1) {
+        MomSeedMask[i] = 0;
+        MomSeedType[i] = 0;
+        MomHeroCalling[i] = 0;
+    }
+}
+
+int_f MomNeoTickReturnDebt(int_t p, int_t curRound)
+{
+    int_t modeNow;
+    int_t anamNow;
+    int_t burstNow;
+    int_t citiesNow;
+    int_t advNow;
+    int_t delphiNow;
+    int_t ground;
+    int_t curG;
+    int_t dropG;
+    if (p < 1 || p >= 8) { return 0; }
+
+    // Accrual triggers: Engineered switch, Anamnesis fusion step, or Exhaust Burst start
+    modeNow = MomPrismMode[p];
+    anamNow = MomAnamStep[p];
+    burstNow = MomTarotBurstTurns[p];
+
+    if (modeNow == 2 && MomNeoPrevMode[p] != 2) {
+        if (MomVisionDebt[p] < 3) {
+            if (MomVisionDebt[p] == 0) { MomVisionTurn[p] = curRound; }
+            MomVisionDebt[p] = MomVisionDebt[p] + 1;
+        }
+    }
+    if (anamNow > MomNeoPrevAnam[p] && anamNow >= 4) {
+        if (MomVisionDebt[p] < 3) {
+            if (MomVisionDebt[p] == 0) { MomVisionTurn[p] = curRound; }
+            MomVisionDebt[p] = MomVisionDebt[p] + 1;
+        }
+    }
+    if (burstNow > 0 && MomNeoPrevBurst[p] == 0) {
+        if (MomVisionDebt[p] < 3) {
+            if (MomVisionDebt[p] == 0) { MomVisionTurn[p] = curRound; }
+            MomVisionDebt[p] = MomVisionDebt[p] + 1;
+        }
+    }
+    MomNeoPrevMode[p] = modeNow;
+    MomNeoPrevAnam[p] = anamNow;
+    MomNeoPrevBurst[p] = burstNow;
+
+    // Grounding deeds: new city, Red-Box chokepoint cleared, or Delphi consultation
+    ground = 0;
+    citiesNow = PlayerCityCount(p);
+    advNow = MomAdvResolveRound[p];
+    delphiNow = MomDelphiConsultCD[p];
+    if (citiesNow > MomNeoPrevCities[p]) { ground = 1; }
+    if (advNow > MomNeoPrevAdvRound[p] && curRound >= advNow) { ground = 1; }
+    if (delphiNow > MomNeoPrevDelphiCD[p]) { ground = 1; }
+    MomNeoPrevCities[p] = citiesNow;
+    MomNeoPrevAdvRound[p] = advNow;
+    MomNeoPrevDelphiCD[p] = delphiNow;
+
+    if (ground == 1 && MomVisionDebt[p] > 0) {
+        MomVisionDebt[p] = MomVisionDebt[p] - 1;
+        MomVisionTurn[p] = curRound;
+        MomAltarDeeds[p] = MomAltarDeeds[p] + 1;
+        AddGold(p, 15);
+        if (MomArete[p] < 1) { MomArete[p] = 1; }
+    }
+
+    // Threshold flip: 3 ungrounded visions for 8+ turns -> Drift
+    if (MomVisionDebt[p] >= 3 && (curRound - MomVisionTurn[p]) >= 8) {
+        MomVisionDebt[p] = 1;
+        MomVisionTurn[p] = curRound;
+        MomVisionDriftCount[p] = MomVisionDriftCount[p] + 1;
+        if (MomDivined[p] > 0) {
+            MomDivined[p] = MomDivined[p] - 1;
+        } else {
+            curG = PlayerGold(p);
+            dropG = curG / 10;
+            if (dropG > 0) { AddGold(p, 0 - dropG); }
+        }
+        if (MomPrismMode[p] == 2) { MomPrismMode[p] = 0; }
+        if ((MomVisionDriftCount[p] % 2) == 0) {
+            MomNooShadow = MomNooShadow + 2;
+        }
+    }
+    return 0;
+}
+
+int_f MomNeoTickBalancedScale(int_t p)
+{
+    int_t tot;
+    int_t diff;
+    if (p < 1 || p >= 8) { return 0; }
+
+    // Cost: holding Measured with 0 Burst and Neutral/Inaction camp path
+    if (MomPrismMode[p] == 1 && MomTarotBurstTurns[p] == 0 && MomCampPath[p] == 0) {
+        MomScaleStreak[p] = MomScaleStreak[p] + 1;
+    } else {
+        MomScaleStreak[p] = 0;
+        return 0;
+    }
+
+    // Counter-Weight every 6 rounds of stillness
+    if (MomScaleStreak[p] >= 6 && (MomScaleStreak[p] % 6) == 0) {
+        if (MomCriedWolf[p] > 0) { MomCriedWolf[p] = MomCriedWolf[p] - 1; }
+        if (MomNooEventTilt > 3) { MomNooEventTilt = MomNooEventTilt - 3; }
+        elseif (MomNooEventTilt < -3) { MomNooEventTilt = MomNooEventTilt + 3; }
+        else { MomNooEventTilt = 0; }
+        if (MomDivined[p] < 2) { MomDivined[p] = MomDivined[p] + 1; }
+
+        // Threshold Flip: Clear Glass when Luminance & Shadow are within 15% of total
+        tot = MomNooLuminance + MomNooShadow;
+        if (tot > 0) {
+            diff = MomNeoAbs(MomNooLuminance - MomNooShadow);
+            if ((diff * 100) <= (tot * 15)) {
+                MomScaleGlass[p] = 1;
+                if (MomNeoPopOmen() == 1) {
+                    MomScaleClearedOmens[p] = MomScaleClearedOmens[p] + 1;
+                }
+                if (MomArete[p] < 1) { MomArete[p] = 1; }
+            }
+        }
+    }
+    return 0;
+}
+
+int_f MomNeoTickSeedsAndCalling(int_t p, int_t curRound, int_t numU)
+{
+    int_t i;
+    int_t slot;
+    int_t mask;
+    int_t lit;
+    int_t stype;
+    int_t tType;
+    int_t hp;
+    int_t go;
+    unit_t u;
+    location_t loc;
+    if (p < 1 || p >= 8) { return 0; }
+
+    for (i = 0; i < numU; i = i + 1) {
+        GetUnitByIndex(p, i, u);
+        if (u.valid) {
+            slot = i;
+            if (slot >= 0 && slot < 64) {
+                // Deterministic seed archetype & hero calling (tag 12)
+                if (MomSeedType[slot] == 0) {
+                    stype = ((MomNeoSeed12 + slot * 7 + p * 3) % 3) + 1;
+                    MomSeedType[slot] = stype;
+                }
+                if (MomHeroCalling[slot] == 0) {
+                    // 1=Guide, 2=Seeker, 3=Debt-Bound (clears on grounding/Red-Box)
+                    MomHeroCalling[slot] = ((MomNeoSeed12 + slot * 11 + p * 5) % 3) + 1;
+                }
+                if (MomHeroCalling[slot] == 3 && MomVisionDebt[p] == 0 && MomAdvResolveRound[p] > 0) {
+                    MomHeroCalling[slot] = 1;
+                }
+
+                // Exile / bound recovery dims 1 seed back to dormant
+                go = 1;
+                if (MomHeroLostUntilAge[slot] > 0) {
+                    mask = MomSeedMask[slot];
+                    if ((mask % 2) == 1) { MomSeedMask[slot] = mask - 1; }
+                    go = 0;
+                }
+
+                // Only advance dormant bits (bit 3 = 8 marks completed Recollection)
+                if (go == 1) {
+                    mask = MomSeedMask[slot];
+                    if (mask < 8) {
+                        loc = u.location;
+                        tType = TerrainType(loc);
+                        // Bit 0: sphere terrain affinity
+                        if ((mask % 2) == 0) {
+                            if ((MomSphere[p] == 1 && (tType == 1 || tType == 4)) ||
+                                (MomSphere[p] == 2 && (tType == 6 || tType == 7 || tType == 22)) ||
+                                (MomSphere[p] == 3 && (tType == 10 || tType == 11 || tType == 13)) ||
+                                (MomSphere[p] == 4 && tType == 17) ||
+                                (MomSphere[p] == 5 && (tType == 8 || tType == 9 || tType == 18 || tType == 19))) {
+                                mask = mask + 1;
+                            }
+                        }
+                        // Bit 1: surviving combat wounded (<= 12 HP)
+                        if (((mask / 2) % 2) == 0) {
+                            hp = u.hp;
+                            if (hp > 0 && hp <= 12) {
+                                mask = mask + 2;
+                            }
+                        }
+                        // Bit 2: Delphi / Special room / long campaign seasoning
+                        if (((mask / 4) % 2) == 0) {
+                            if (MomAdvContent[p] == 3 || MomDelphiConsultCD[p] > curRound) {
+                                mask = mask + 4;
+                            }
+                        }
+                        MomSeedMask[slot] = mask;
+
+                        lit = (mask % 2) + ((mask / 2) % 2) + ((mask / 4) % 2);
+                        if (lit == 2 && (curRound % 12) == 0) {
+                            MomNeoClampHeal(u, 1);
+                        }
+                        if (lit >= 3) {
+                            MomSeedMask[slot] = mask + 8;
+                            SetVeteran(u);
+                            if (MomDivined[p] < 2) { MomDivined[p] = MomDivined[p] + 1; }
+                            if ((MomAnamStep[p] % 2) == 0) { MomAnamStep[p] = MomAnamStep[p] + 1; }
+                            MomMnemosynePurges[p] = MomMnemosynePurges[p] + 1;
+                            // Bitter stain if Recollection occurs at Arete == 0
+                            if (MomArete[p] == 0) {
+                                if (MomVisionDebt[p] < 3) { MomVisionDebt[p] = MomVisionDebt[p] + 1; }
+                                MomNeoClampDmg(u, 2);
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+    return 0;
+}
+
+int_f MomNeoTickWildTide(int_t p, int_t curRound, int_t numU)
+{
+    int_t syncFlip;
+    int_t streakFlip;
+    int_t i;
+    int_t healed;
+    unit_t u;
+    if (p < 1 || p >= 8) { return 0; }
+
+    syncFlip = 0;
+    streakFlip = 0;
+    if (MomSyncCriticals > MomTideLastSync) {
+        MomTideLastSync = MomSyncCriticals;
+        syncFlip = 1;
+    }
+    if (MomNooDominantStreak >= 5 && MomTideLastStreak < 5) {
+        streakFlip = 1;
+    }
+    MomTideLastStreak = MomNooDominantStreak;
+
+    if (syncFlip == 1 || streakFlip == 1) {
+        MomTidePhase = ((MomTidePhase + MomNeoSeed13 + curRound) % 2) + 1;
+    }
+
+    if (MomTidePhase == 1) {
+        // Nurturing tide: gentle Life/Nature mana & home heal pulse
+        if ((curRound % 6) == 0) {
+            if (MomSphere[p] == 1 || MomSphere[p] == 2) {
+                MomNeoAddMana(p, 8);
+            } else {
+                MomNeoAddMana(p, 4);
+            }
+            healed = 0;
+            for (i = 0; i < numU; i = i + 1) {
+                if (healed == 0) {
+                    GetUnitByIndex(p, i, u);
+                    if (u.valid) {
+                        MomNeoClampHeal(u, 1);
+                        healed = 1;
+                    }
+                }
+            }
+        }
+    } elseif (MomTidePhase == 2) {
+        // Indifferent storm: minor clamp-safe attrition every 10 rounds
+        if ((curRound % 10) == 0) {
+            MomTideStormCount[p] = MomTideStormCount[p] + 1;
+            if (numU > 0) {
+                GetUnitByIndex(p, 0, u);
+                if (u.valid) {
+                    MomNeoClampDmg(u, 2);
+                }
+            }
+            if (MomArete[p] == 0) {
+                MomNeoAddMana(p, -12);
+            }
+        }
+    }
+    return 0;
+}
+
+int_f MomNeoTickUnspentWell(int_t p, int_t curRound)
+{
+    int_t mx;
+    int_t cur;
+    int_t spill;
+    int_t topP;
+    int_t lowP;
+    int_t lowM;
+    int_t i;
+    if (p < 1 || p >= 8) { return 0; }
+
+    mx = MomMagicMax[p];
+    cur = MomMagicCur[p];
+    if (mx <= 0) { return 0; }
+
+    if ((cur * 100) >= (mx * 90)) {
+        MomHoardTurns[p] = MomHoardTurns[p] + 1;
+        if (MomHoardTurns[p] >= 5) {
+            MomHoardTurns[p] = 0;
+            spill = cur / 10;
+            if (spill < 1) { spill = 1; }
+            MomNeoAddMana(p, 0 - spill);
+            MomNooShadow = MomNooShadow + 1;
+            MomWellPool = MomWellPool + spill;
+            if (MomWellPool > 200) { MomWellPool = 200; }
+            MomWellContrib[p] = MomWellContrib[p] + 1;
+            if ((MomWellContrib[p] % 3) == 0 && curRound >= MomWellAreteCD[p]) {
+                MomWellAreteCD[p] = curRound + 18;
+                if (MomArete[p] < 3) { MomArete[p] = MomArete[p] + 1; }
+            }
+        }
+    } else {
+        MomHoardTurns[p] = 0;
+    }
+
+    // Overflow burst at 100: gifts lowest-mana & top contributor
+    if (MomWellPool >= 100) {
+        MomWellPool = MomWellPool - 100;
+        topP = p;
+        lowP = p;
+        lowM = MomMagicCur[p];
+        for (i = 1; i < 6; i = i + 1) {
+            if (IsPlayerAlive(i)) {
+                if (MomWellContrib[i] > MomWellContrib[topP]) { topP = i; }
+                if (MomMagicCur[i] < lowM) {
+                    lowM = MomMagicCur[i];
+                    lowP = i;
+                }
+            }
+        }
+        MomNeoAddMana(topP, 20);
+        MomNeoAddMana(lowP, 20);
+        MomNooLuminance = MomNooLuminance + 4;
+        MomNeoPopOmen();
+    }
+    return 0;
+}
+
+HandleEvent(BeginTurn) 'MomNeoBeginTurn' post {
+    int_t p;
+    int_t curRound;
+    int_t uCnt;
+    p = g.player;
+    if (p < 1 || p >= 8) { return CONTINUE; }
+    if (!IsPlayerAlive(p)) { return CONTINUE; }
+    if (MomNeoInit == 0) { MomNeoInitAll(); }
+    curRound = GetCurrentRound();
+    if (curRound == MomNeoLastRound[p]) { return CONTINUE; }
+    MomNeoLastRound[p] = curRound;
+    uCnt = player[0].units;
+
+    MomNeoTickReturnDebt(p, curRound);
+    MomNeoTickBalancedScale(p);
+    MomNeoTickSeedsAndCalling(p, curRound, uCnt);
+    MomNeoTickWildTide(p, curRound, uCnt);
+    MomNeoTickUnspentWell(p, curRound);
+    return CONTINUE;
+}

@@ -1,0 +1,1420 @@
+//=============================================================================
+// mom_mythos_v121.slc -- v12.1 Mythic Units, Vessels & Knossos Labyrinth
+//=============================================================================
+// Pure ASCII SLIC, ZERO new UnitUserFlag bits (32/32 full), ZERO modals,
+// 100% AI parity, flat int_t / int_t[8] / int_t[64] arrays only.
+// Depth-0 helpers only (builtins only inside int_f / void_f).
+// Eager-&& safe: all bounds checks and validity checks are nested ifs.
+// Non-lethal HP attrition clamped to >= 2 HP floor via MomMythosClampDmg.
+//
+// Wires the 12 new DB units (GU304..GU315 targets) + WONDER_KNOSSOS_LABYRINTH:
+//   1. UNIT_SPARTOI           Life shock infantry; spawns on cleared beast tile
+//                             if space; Arete==0 frenzy unless MomDivined > 0
+//   2. UNIT_CETUS             Gaia naval siege leviathan; coastal tribute
+//                             pressure countered by IMPROVE_SEA_WALL / Perseus
+//   3. UNIT_CALYDONIAN_BOAR   Gaia anti-infrastructure raider near low Arete
+//   4. UNIT_GRAEAE            Sorcery 0/10 seer (Vision 4, cap 3); Oracle or
+//                             caldera feeds +1 MomDivined; killing steals peek
+//   5. UNIT_STYMPHALIAN_FLOCK Sorcery dedicated anti-air bombard volley
+//   6. UNIT_CATOBLEPAS        Death slow Abyss anti-heal vanguard; miasma chip
+//   7. UNIT_KHALKOTAUROI      Chaos buildable bronze siege juggernaut; Primal
+//                             and Arete <= 1 overheat recoil
+//   8. UNIT_MARES_OF_DIOMEDES Chaos 300 MP raid cavalry; feral handler recoil
+//                             if idle for 4 turns
+//   9. UNIT_HELM_OF_HADES     Vessel: 6t underworld bypass; overstay pulls
+//                             bearer into MomHeroLostUntilAge (reversible)
+//  10. UNIT_PALLADIUM         Anchored Vessel (0 MP): blocks first capture;
+//                             stealable by adjacent rival rogue hero
+//  11. UNIT_KIBISIS_GORGONEION Vessel: spawns on UNIT_MEDUSA death; petrify
+//                              wave once per Age
+//  12. UNIT_APPLE_OF_DISCORD  Contestable trophy: spikes grudge when tossed;
+//                             12t hold backfires and tosses onward
+//  13. WONDER_KNOSSOS_LABYRINTH Containment trap: locks war attackers at 0 MP
+//                               for 1t; 1 pop / 7t upkeep or feral Minotaur
+//=============================================================================
+
+int_t MomV121Init;
+int_t MomV121LastRound[8];
+int_t MomV121Transferring;
+
+// 1. UNIT_SPARTOI
+int_t MomSpartoiCount[8];
+int_t MomSpartoiSpawnCD[8];
+int_t MomSpartoiFrenzyCD[8];
+
+// 2. UNIT_CETUS
+int_t MomCetusSpawnCD;
+int_t MomCetusActive;
+int_t MomCetusX[8];
+int_t MomCetusY[8];
+int_t MomCetusAlive[8];
+int_t MomCetusTributeCD[8];
+int_t MomCetusTributeCount[8];
+
+// 3. UNIT_CALYDONIAN_BOAR
+int_t MomBoarActive;
+int_t MomBoarSpawnCD[8];
+int_t MomBoarRaidCD[8];
+int_t MomBoarX[8];
+int_t MomBoarY[8];
+int_t MomBoarAlive[8];
+
+// 4. UNIT_GRAEAE
+int_t MomGraeaeGlobal;
+int_t MomGraeaeSpawned[8];
+int_t MomGraeaeCD[8];
+int_t MomGraeaeDivCD[8];
+
+// 5. UNIT_STYMPHALIAN_FLOCK
+int_t MomStymphSpawnCD[8];
+int_t MomStymphCD[8];
+
+// 6. UNIT_CATOBLEPAS
+int_t MomCatobGlobal;
+int_t MomCatobSpawnCD[8];
+int_t MomCatobX[8];
+int_t MomCatobY[8];
+int_t MomCatobAlive[8];
+int_t MomCatobMiasmaHit[8];
+
+// 7. UNIT_KHALKOTAUROI
+int_t MomKhalkoRecoilCD[8];
+int_t MomKhalkoHealCD[8];
+
+// 8. UNIT_MARES_OF_DIOMEDES
+int_t MomMaresSpawnCD[8];
+int_t MomMaresLastX[8];
+int_t MomMaresLastY[8];
+int_t MomMaresIdleTurns[8];
+int_t MomMaresPresent[8];
+int_t MomMaresRecoilCount[8];
+
+// 9. UNIT_HELM_OF_HADES
+int_t MomHelmSpawned;
+int_t MomHelmWearTurns[8];
+int_t MomHelmOverstayCount[8];
+
+// 10. UNIT_PALLADIUM
+int_t MomPalladiumSpawned;
+int_t MomPalladiumOwner;
+int_t MomPalladiumX;
+int_t MomPalladiumY;
+int_t MomPalladiumBlockUsed;
+int_t MomPalladiumStealCD;
+int_t MomPalladiumStolenCount;
+
+// 11. UNIT_KIBISIS_GORGONEION
+int_t MomKibisisSpawned;
+int_t MomKibisisOwner;
+int_t MomKibisisLastAge[8];
+
+// 12. UNIT_APPLE_OF_DISCORD
+int_t MomAppleSpawned;
+int_t MomAppleOwner;
+int_t MomAppleHoldTurns;
+int_t MomAppleTossCount;
+int_t MomAppleBackfireCount;
+
+// 13. WONDER_KNOSSOS_LABYRINTH
+int_t MomKnossosBuilt;
+int_t MomKnossosOwner;
+int_t MomKnossosX;
+int_t MomKnossosY;
+int_t MomKnossosNextUpkeep;
+int_t MomKnossosTrapCD[8];
+int_t MomKnossosTrapCount;
+int_t MomKnossosMinotaurs;
+
+// ---------------------------------------------------------------------------
+// Depth-0 Helpers (builtins only; never call another user function)
+// ---------------------------------------------------------------------------
+int_f MomV121IsBeastType(int_t uType)
+{
+    if (uType == UnitDB(UNIT_CALYDONIAN_BOAR)) { return 1; }
+    if (uType == UnitDB(UNIT_MINOTAUR_WARRIOR)) { return 1; }
+    if (uType == UnitDB(UNIT_HYDRA)) { return 1; }
+    if (uType == UnitDB(UNIT_CHARYBDIS)) { return 1; }
+    if (uType == UnitDB(UNIT_HARPY)) { return 1; }
+    if (uType == UnitDB(UNIT_CERBERUS)) { return 1; }
+    if (uType == UnitDB(UNIT_NEMEAN_LION)) { return 1; }
+    if (uType == UnitDB(UNIT_CATOBLEPAS)) { return 1; }
+    return 0;
+}
+
+int_f MomV121IsAirType(int_t uType)
+{
+    if (uType == UnitDB(UNIT_HARPY)) { return 1; }
+    if (uType == UnitDB(UNIT_PEGASUS)) { return 1; }
+    if (uType == UnitDB(UNIT_GRIFFIN)) { return 1; }
+    if (uType == UnitDB(UNIT_WYVERN)) { return 1; }
+    if (uType == UnitDB(UNIT_STORM_DRAKE)) { return 1; }
+    if (uType == UnitDB(UNIT_UNDEAD_DRAGON)) { return 1; }
+    if (uType == UnitDB(UNIT_AIR_ELEMENTAL)) { return 1; }
+    if (uType == UnitDB(UNIT_HERO_ICARUS)) { return 1; }
+    if (uType == UnitDB(UNIT_STYMPHALIAN_FLOCK)) { return 1; }
+    return 0;
+}
+
+int_f MomV121IsRogueHero(int_t uType)
+{
+    if (uType == UnitDB(UNIT_HERO_SPYDER_THE_ROGUE)) { return 1; }
+    if (uType == UnitDB(UNIT_HERO_THERIA_THE_THIEF)) { return 1; }
+    if (uType == UnitDB(UNIT_HERO_TUMU_THE_ASSASSIN)) { return 1; }
+    if (uType == UnitDB(UNIT_HERO_SHIN_BO_THE_NINJA)) { return 1; }
+    if (uType == UnitDB(UNIT_HERO_ALCIBIADES)) { return 1; }
+    if (uType == UnitDB(UNIT_HERO_JASON)) { return 1; }
+    return 0;
+}
+
+int_f MomV121IsCalderaTerrain(int_t tType)
+{
+    if (tType == 12) { return 1; }
+    if (tType == 8) { return 1; }
+    if (tType == 19) { return 1; }
+    if (tType == 21) { return 1; }
+    return 0;
+}
+
+int_f MomV121SpawnAdjEmpty(int_t owner, int_t uType, location_t centerLoc, int_t wantWater)
+{
+    int_t d;
+    int_t ok;
+    location_t tryLoc;
+    city_t dummyC;
+
+    for (d = 0; d < 8; d = d + 1) {
+        if (GetNeighbor(centerLoc, d, tryLoc)) {
+            if (!GetCityByLocation(tryLoc, dummyC)) {
+                if (GetUnitsAtLocation(tryLoc) == 0) {
+                    ok = 0;
+                    if (wantWater == 1) {
+                        if (IsWater(tryLoc)) { ok = 1; }
+                    } else {
+                        if (!IsWater(tryLoc)) { ok = 1; }
+                    }
+                    if (ok == 1) {
+                        CreateUnitFull(owner, uType, tryLoc, 100);
+                        return 1;
+                    }
+                }
+            }
+        }
+    }
+    return 0;
+}
+
+// ---------------------------------------------------------------------------
+// Init Helper (called inside handlers on first tick)
+// ---------------------------------------------------------------------------
+void_f MomV121EnsureInit()
+{
+    int_t i;
+
+    if (MomV121Init == 0) {
+        MomV121Init = 1;
+        MomV121Transferring = 0;
+        MomCetusSpawnCD = 6;
+        MomCetusActive = 0;
+        MomBoarActive = 0;
+        MomGraeaeGlobal = 0;
+        MomCatobGlobal = 0;
+        MomHelmSpawned = 0;
+        MomPalladiumSpawned = 0;
+        MomPalladiumOwner = 0;
+        MomPalladiumX = 0;
+        MomPalladiumY = 0;
+        MomPalladiumBlockUsed = 0;
+        MomPalladiumStealCD = 0;
+        MomPalladiumStolenCount = 0;
+        MomKibisisSpawned = 0;
+        MomKibisisOwner = 0;
+        MomAppleSpawned = 0;
+        MomAppleOwner = 0;
+        MomAppleHoldTurns = 0;
+        MomAppleTossCount = 0;
+        MomAppleBackfireCount = 0;
+        MomKnossosBuilt = 0;
+        MomKnossosOwner = 0;
+        MomKnossosX = 0;
+        MomKnossosY = 0;
+        MomKnossosNextUpkeep = 0;
+        MomKnossosTrapCount = 0;
+        MomKnossosMinotaurs = 0;
+        for (i = 0; i < 8; i = i + 1) {
+            MomV121LastRound[i] = -1;
+            MomSpartoiCount[i] = 0;
+            MomSpartoiSpawnCD[i] = 0;
+            MomSpartoiFrenzyCD[i] = 0;
+            MomCetusX[i] = 0;
+            MomCetusY[i] = 0;
+            MomCetusAlive[i] = 0;
+            MomCetusTributeCD[i] = 0;
+            MomCetusTributeCount[i] = 0;
+            MomBoarSpawnCD[i] = 0;
+            MomBoarRaidCD[i] = 0;
+            MomBoarX[i] = 0;
+            MomBoarY[i] = 0;
+            MomBoarAlive[i] = 0;
+            MomGraeaeSpawned[i] = 0;
+            MomGraeaeCD[i] = 0;
+            MomGraeaeDivCD[i] = 0;
+            MomStymphSpawnCD[i] = 0;
+            MomStymphCD[i] = 0;
+            MomCatobSpawnCD[i] = 0;
+            MomCatobX[i] = 0;
+            MomCatobY[i] = 0;
+            MomCatobAlive[i] = 0;
+            MomCatobMiasmaHit[i] = -10;
+            MomKhalkoRecoilCD[i] = 0;
+            MomKhalkoHealCD[i] = 0;
+            MomMaresSpawnCD[i] = 0;
+            MomMaresLastX[i] = -1;
+            MomMaresLastY[i] = -1;
+            MomMaresIdleTurns[i] = 0;
+            MomMaresPresent[i] = 0;
+            MomMaresRecoilCount[i] = 0;
+            MomHelmWearTurns[i] = 0;
+            MomHelmOverstayCount[i] = 0;
+            MomKibisisLastAge[i] = 0;
+            MomKnossosTrapCD[i] = -1;
+        }
+    }
+}
+
+// ---------------------------------------------------------------------------
+// Wonder Completion Tracker (WONDER_KNOSSOS_LABYRINTH)
+// ---------------------------------------------------------------------------
+HandleEvent(CreateWonder) 'MomMythosV121Wonder' post {
+    city_t cwCity;
+    location_t cwLoc;
+    int_t cwPlayer;
+    int_t wId;
+
+    MomV121EnsureInit();
+    wId = value[0];
+    if (wId != WonderDB(WONDER_KNOSSOS_LABYRINTH)) { return CONTINUE; }
+    cwCity = city[0];
+    if (!CityIsValid(cwCity)) { return CONTINUE; }
+    cwPlayer = cwCity.owner;
+    if (cwPlayer < 1) { return CONTINUE; }
+    if (cwPlayer > 7) { return CONTINUE; }
+    cwLoc = cwCity.location;
+
+    MomKnossosBuilt = 1;
+    MomKnossosOwner = cwPlayer;
+    MomKnossosX = cwLoc.x;
+    MomKnossosY = cwLoc.y;
+    MomKnossosNextUpkeep = GetCurrentRound() + 7;
+    return CONTINUE;
+}
+
+// ---------------------------------------------------------------------------
+// Palladium First-Capture Ward (CaptureCity pre)
+// ---------------------------------------------------------------------------
+HandleEvent(CaptureCity) 'MomMythosV121PalladiumPre' pre {
+    city_t cc;
+    location_t cLoc;
+    location_t pLoc;
+    int_t victim;
+    int_t attacker;
+
+    MomV121EnsureInit();
+    if (MomPalladiumSpawned == 0) { return CONTINUE; }
+    if (MomPalladiumBlockUsed == 1) { return CONTINUE; }
+
+    cc = city[0];
+    if (!CityIsValid(cc)) { return CONTINUE; }
+    victim = cc.owner;
+    attacker = player[0];
+    if (victim < 1) { return CONTINUE; }
+    if (victim > 7) { return CONTINUE; }
+    if (attacker < 1) { return CONTINUE; }
+    if (attacker > 7) { return CONTINUE; }
+    if (victim == attacker) { return CONTINUE; }
+    if (victim != MomPalladiumOwner) { return CONTINUE; }
+
+    cLoc = cc.location;
+    MakeLocation(pLoc, MomPalladiumX, MomPalladiumY);
+    if (Distance(cLoc, pLoc) <= 1) {
+        MomPalladiumBlockUsed = 1;
+        MomSympRecordGrudge(victim, attacker, 25);
+        return STOP;
+    }
+    return CONTINUE;
+}
+
+// ---------------------------------------------------------------------------
+// Death Triggers: Kibisis (Medusa), Spartoi (Beast clear), Graeae (Peek steal)
+// ---------------------------------------------------------------------------
+HandleEvent(KillUnit) 'MomMythosV121KillPre' pre {
+    unit_t victim;
+    location_t vLoc;
+    int_t vType;
+    int_t vOwner;
+    int_t killer;
+    int_t curRound;
+
+    if (MomV121Init == 0) { return CONTINUE; }
+    if (MomV121Transferring == 1) { return CONTINUE; }
+    if (!unit[0].valid) { return CONTINUE; }
+    victim = unit[0];
+    if (!victim.valid) { return CONTINUE; }
+
+    vType = victim.type;
+    // Inline check with ZERO user-function calls: ORDER_SETTLE passes player[0] == -1,
+    // which errors on any int_f/void_f call frame or player[0] read in KillUnit pre.
+    if (vType != UnitDB(UNIT_CETUS) &&
+        vType != UnitDB(UNIT_CALYDONIAN_BOAR) &&
+        vType != UnitDB(UNIT_GRAEAE) &&
+        vType != UnitDB(UNIT_CATOBLEPAS) &&
+        vType != UnitDB(UNIT_SPARTOI) &&
+        vType != UnitDB(UNIT_MEDUSA) &&
+        vType != UnitDB(UNIT_MINOTAUR_WARRIOR) &&
+        vType != UnitDB(UNIT_HYDRA) &&
+        vType != UnitDB(UNIT_CHARYBDIS) &&
+        vType != UnitDB(UNIT_HARPY) &&
+        vType != UnitDB(UNIT_CERBERUS) &&
+        vType != UnitDB(UNIT_NEMEAN_LION)) {
+        return CONTINUE;
+    }
+    vOwner = victim.owner;
+    vLoc = victim.location;
+    killer = player[0];
+    curRound = GetCurrentRound();
+
+    // Update live counters / coords on deaths.
+    if (vType == UnitDB(UNIT_CETUS)) {
+        if (MomCetusActive > 0) { MomCetusActive = MomCetusActive - 1; }
+        if (vOwner >= 0 && vOwner < 8) { MomCetusAlive[vOwner] = 0; }
+    } elseif (vType == UnitDB(UNIT_CALYDONIAN_BOAR)) {
+        if (MomBoarActive > 0) { MomBoarActive = MomBoarActive - 1; }
+        if (vOwner >= 0 && vOwner < 8) { MomBoarAlive[vOwner] = 0; }
+    } elseif (vType == UnitDB(UNIT_GRAEAE)) {
+        if (MomGraeaeGlobal > 0) { MomGraeaeGlobal = MomGraeaeGlobal - 1; }
+        // Killing a Graeae steals a divination peek.
+        if (killer >= 1 && killer <= 7) {
+            if (killer != vOwner) {
+                if (MomOracleSilence[killer] == 0) {
+                    if (MomDivined[killer] < 2) {
+                        MomDivined[killer] = MomDivined[killer] + 1;
+                    }
+                }
+                MomMythosManaDelta(killer, 10);
+                if (vOwner >= 1 && vOwner <= 7) {
+                    if (MomDivined[vOwner] > 0) {
+                        MomDivined[vOwner] = MomDivined[vOwner] - 1;
+                    }
+                    MomSympRecordGrudge(vOwner, killer, 10);
+                }
+            }
+        }
+    } elseif (vType == UnitDB(UNIT_CATOBLEPAS)) {
+        if (MomCatobGlobal > 0) { MomCatobGlobal = MomCatobGlobal - 1; }
+        if (vOwner >= 0 && vOwner < 8) { MomCatobAlive[vOwner] = 0; }
+    } elseif (vType == UnitDB(UNIT_SPARTOI)) {
+        if (vOwner >= 1 && vOwner <= 7) {
+            if (MomSpartoiCount[vOwner] > 0) {
+                MomSpartoiCount[vOwner] = MomSpartoiCount[vOwner] - 1;
+            }
+        }
+    }
+
+    // 11. UNIT_KIBISIS_GORGONEION spawns when UNIT_MEDUSA is slain.
+    if (vType == UnitDB(UNIT_MEDUSA)) {
+        if (MomKibisisSpawned == 0) {
+            MomKibisisSpawned = 1;
+            if (killer >= 1 && killer <= 7) {
+                MomKibisisOwner = killer;
+                CreateUnitFull(killer, UnitDB(UNIT_KIBISIS_GORGONEION), vLoc, 100);
+            } else {
+                MomKibisisOwner = 0;
+                CreateUnitFull(0, UnitDB(UNIT_KIBISIS_GORGONEION), vLoc, 100);
+            }
+        }
+    }
+
+    // 1. UNIT_SPARTOI spawns on cleared beast tile if space permits.
+    if (MomV121IsBeastType(vType) == 1) {
+        if (killer >= 1 && killer <= 7) {
+            if (killer != vOwner) {
+                if (!IsWater(vLoc)) {
+                    if (MomSpartoiCount[killer] < 3) {
+                        if (MomSphere[killer] == 1 || curRound >= MomSpartoiSpawnCD[killer]) {
+                            if (MomV121SpawnAdjEmpty(killer, UnitDB(UNIT_SPARTOI), vLoc, 0) == 1) {
+                                MomSpartoiCount[killer] = MomSpartoiCount[killer] + 1;
+                                MomSpartoiSpawnCD[killer] = curRound + 10;
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    return CONTINUE;
+}
+
+// ---------------------------------------------------------------------------
+// Main BeginTurn Hook (100% AI Parity, Zero Modals, Safe Transfers)
+// ---------------------------------------------------------------------------
+HandleEvent(BeginTurn) 'MomMythosV121Tick' post {
+    int_t p;
+    int_t q;
+    int_t curRound;
+    int_t curAge;
+    int_t uCnt;
+    int_t cCnt;
+    int_t ui;
+    int_t ci;
+    int_t uType;
+    int_t hSlot;
+    int_t hasCap;
+    int_t foundSpartoi;
+    int_t foundFrenzyVictim;
+    int_t foundGraeae;
+    int_t graeaeNearSite;
+    int_t stymphCount;
+    int_t foundStymph;
+    int_t foundKhalko;
+    int_t foundMares;
+    int_t foundMaresVictim;
+    int_t foundHelm;
+    int_t foundHelmHero;
+    int_t helmHeroSlot;
+    int_t foundRogueNearPal;
+    int_t foundKibisis;
+    int_t foundApple;
+    int_t foundPerseus;
+    int_t foundHeroNearBoar;
+    int_t hasCoastalCity;
+    int_t spartoiLive;
+    int_t catobLive;
+    int_t cetusLive;
+    int_t boarLive;
+    int_t dCnt;
+    int_t di;
+    int_t hits;
+    int_t pay;
+    int_t nextGold;
+    int_t tType;
+    int_t nearEnemy;
+    int_t doTransferPal;
+    int_t doTossApple;
+    int_t appleTarget;
+    int_t oldPalOwner;
+    int_t oldAppleOwner;
+    int_t pOff;
+    int_t pDef;
+    int_t eOff;
+    int_t eDef;
+    int_t nbr;
+    int_t dmg;
+    int_t mpLeft;
+    int_t topCities;
+    int_t topCiv;
+    int_t atWar;
+    int_t savedP;
+    int_t qcCnt;
+    int_t qi;
+    int_t kPop;
+    int_t foundKCity;
+    unit_t u;
+    unit_t spartoiU;
+    unit_t frenzyVictimU;
+    unit_t khalkoU;
+    unit_t maresU;
+    unit_t maresVictimU;
+    unit_t helmHeroU;
+    unit_t appleU;
+    unit_t eu;
+    unit_t pendingKillU;
+    city_t capC;
+    city_t sc;
+    city_t kc;
+    city_t coastC;
+    city_t targetCapC;
+    location_t uLoc;
+    location_t capLoc;
+    location_t cLoc;
+    location_t palLoc;
+    location_t helmLoc;
+    location_t kibLoc;
+    location_t kLoc;
+    location_t portalLoc;
+    location_t scanLoc;
+    location_t maresLoc;
+    location_t stymphLoc;
+    location_t spartoiLoc;
+    location_t nbrLoc;
+    location_t coastLoc;
+
+    MomV121EnsureInit();
+
+    p = player[0];
+    if (p < 1) { return CONTINUE; }
+    if (p > 7) { return CONTINUE; }
+    if (IsPlayerAlive(p) != 1) { return CONTINUE; }
+
+    curRound = GetCurrentRound();
+    if (curRound == MomV121LastRound[p]) { return CONTINUE; }
+    MomV121LastRound[p] = curRound;
+
+    curAge = GetPlayerAge(p);
+    cCnt = player[0].cities;
+    uCnt = player[0].units;
+
+    hasCap = 0;
+    hasCoastalCity = 0;
+    if (cCnt > 0) {
+        GetCityByIndex(p, 0, capC);
+        if (CityIsValid(capC)) {
+            capLoc = capC.location;
+            hasCap = 1;
+        }
+        for (ci = 0; ci < cCnt; ci = ci + 1) {
+            GetCityByIndex(p, ci, sc);
+            if (CityIsValid(sc)) {
+                cLoc = sc.location;
+                if (hasCoastalCity == 0) {
+                    for (nbr = 0; nbr < 8; nbr = nbr + 1) {
+                        if (GetNeighbor(cLoc, nbr, nbrLoc)) {
+                            if (IsWater(nbrLoc)) {
+                                hasCoastalCity = 1;
+                                coastC = sc;
+                                coastLoc = cLoc;
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    // Check active Knossos owner sync across conquest.
+    if (MomKnossosBuilt == 1) {
+        if (PlayerHasWonder(p, WonderDB(WONDER_KNOSSOS_LABYRINTH))) {
+            MomKnossosOwner = p;
+        }
+    }
+
+    // Clear stale per-civ live trackers before scanning p's own units.
+    spartoiLive = 0;
+    catobLive = 0;
+    cetusLive = 0;
+    boarLive = 0;
+    stymphCount = 0;
+    foundSpartoi = 0;
+    foundFrenzyVictim = 0;
+    foundGraeae = 0;
+    graeaeNearSite = 0;
+    foundStymph = 0;
+    foundKhalko = 0;
+    foundMares = 0;
+    foundMaresVictim = 0;
+    foundHelm = 0;
+    foundHelmHero = 0;
+    helmHeroSlot = -1;
+    foundRogueNearPal = 0;
+    foundKibisis = 0;
+    foundApple = 0;
+    foundPerseus = 0;
+    foundHeroNearBoar = 0;
+    doTransferPal = 0;
+    doTossApple = 0;
+    appleTarget = 0;
+
+    MakeLocation(palLoc, MomPalladiumX, MomPalladiumY);
+    MakeLocation(kLoc, MomKnossosX, MomKnossosY);
+    MakeLocation(portalLoc, MomAbyssPortalX, MomAbyssPortalY);
+
+    // Single pass over p's own units.
+    for (ui = 0; ui < uCnt; ui = ui + 1) {
+        GetUnitByIndex(p, ui, u);
+        if (u.valid) {
+            if (u.owner == p) {
+                uType = u.type;
+                uLoc = u.location;
+                pOff = GetUnitOffense(u);
+                pDef = GetUnitDefense(u);
+
+                if (uType == UnitDB(UNIT_SPARTOI)) {
+                    spartoiLive = spartoiLive + 1;
+                    if (foundSpartoi == 0) {
+                        foundSpartoi = 1;
+                        spartoiU = u;
+                        spartoiLoc = uLoc;
+                    }
+                } elseif (uType == UnitDB(UNIT_GRAEAE)) {
+                    foundGraeae = 1;
+                    tType = TerrainType(uLoc);
+                    if (MomV121IsCalderaTerrain(tType) == 1) {
+                        graeaeNearSite = 1;
+                    }
+                    if (MomAbyssPortalInit == 1) {
+                        if (Distance(uLoc, portalLoc) <= 3) {
+                            graeaeNearSite = 1;
+                        }
+                    }
+                    if (hasCap == 1) {
+                        if (PlayerHasWonder(p, WonderDB(WONDER_ORACLE))) {
+                            if (Distance(uLoc, capLoc) <= 2) {
+                                graeaeNearSite = 1;
+                            }
+                        }
+                    }
+                } elseif (uType == UnitDB(UNIT_STYMPHALIAN_FLOCK)) {
+                    stymphCount = stymphCount + 1;
+                    if (foundStymph == 0) {
+                        foundStymph = 1;
+                        stymphLoc = uLoc;
+                    }
+                } elseif (uType == UnitDB(UNIT_CATOBLEPAS)) {
+                    catobLive = catobLive + 1;
+                    MomCatobX[p] = uLoc.x;
+                    MomCatobY[p] = uLoc.y;
+                    MomCatobAlive[p] = 1;
+                } elseif (uType == UnitDB(UNIT_CETUS)) {
+                    cetusLive = cetusLive + 1;
+                    MomCetusX[p] = uLoc.x;
+                    MomCetusY[p] = uLoc.y;
+                    MomCetusAlive[p] = 1;
+                } elseif (uType == UnitDB(UNIT_CALYDONIAN_BOAR)) {
+                    boarLive = boarLive + 1;
+                    MomBoarX[p] = uLoc.x;
+                    MomBoarY[p] = uLoc.y;
+                    MomBoarAlive[p] = 1;
+                } elseif (uType == UnitDB(UNIT_KHALKOTAUROI)) {
+                    if (foundKhalko == 0) {
+                        foundKhalko = 1;
+                        khalkoU = u;
+                    }
+                } elseif (uType == UnitDB(UNIT_MARES_OF_DIOMEDES)) {
+                    if (foundMares == 0) {
+                        foundMares = 1;
+                        maresU = u;
+                        maresLoc = uLoc;
+                    }
+                } elseif (uType == UnitDB(UNIT_HELM_OF_HADES)) {
+                    foundHelm = 1;
+                    helmLoc = uLoc;
+                } elseif (uType == UnitDB(UNIT_PALLADIUM)) {
+                    MomPalladiumOwner = p;
+                    MomPalladiumX = uLoc.x;
+                    MomPalladiumY = uLoc.y;
+                } elseif (uType == UnitDB(UNIT_KIBISIS_GORGONEION)) {
+                    foundKibisis = 1;
+                    kibLoc = uLoc;
+                    MomKibisisOwner = p;
+                } elseif (uType == UnitDB(UNIT_APPLE_OF_DISCORD)) {
+                    foundApple = 1;
+                    appleU = u;
+                    MomAppleOwner = p;
+                } elseif (uType == UnitDB(UNIT_HERO_PERSEUS)) {
+                    foundPerseus = 1;
+                }
+
+                // Track hero presence / rogue thief proximity to Palladium.
+                hSlot = MomHeroSlotOf(u);
+                if (hSlot >= 0) {
+                    if (hSlot < 64) {
+                        if (MomPalladiumSpawned == 1) {
+                            if (MomPalladiumOwner != p) {
+                                if (MomV121IsRogueHero(uType) == 1) {
+                                    if (Distance(uLoc, palLoc) <= 1) {
+                                        foundRogueNearPal = 1;
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+
+                // 13. Knossos containment trap: lock war attackers within 2 tiles to 0 MP for 1t.
+                if (MomKnossosBuilt == 1) {
+                    if (p != MomKnossosOwner) {
+                        if (MomKnossosOwner >= 1) {
+                            if (MomKnossosOwner <= 7) {
+                                if (AtWarWith(p, MomKnossosOwner)) {
+                                    if (pOff > 0 || pDef > 0) {
+                                        if (Distance(uLoc, kLoc) <= 2) {
+                                            mpLeft = UnitMovementLeft(u);
+                                            if (mpLeft > 0) {
+                                                AddMovement(u, 0 - mpLeft);
+                                                MomKnossosTrapCount = MomKnossosTrapCount + 1;
+                                                MomKnossosTrapCD[p] = curRound;
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+
+                // 6. Catoblepas miasma chip (>= 2 HP floor) against hostile units within 2 tiles.
+                if (pOff > 0 || pDef > 0) {
+                    for (q = 0; q < 8; q = q + 1) {
+                        if (q != p) {
+                            if (MomCatobAlive[q] == 1) {
+                                MakeLocation(scanLoc, MomCatobX[q], MomCatobY[q]);
+                                if (Distance(uLoc, scanLoc) <= 2) {
+                                    MomMythosClampDmg(u, 2);
+                                    MomCatobMiasmaHit[p] = curRound;
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    // Reconcile per-civ live counts for spawned entities.
+    MomSpartoiCount[p] = spartoiLive;
+    if (catobLive == 0) { MomCatobAlive[p] = 0; }
+    if (cetusLive == 0) { MomCetusAlive[p] = 0; }
+    if (boarLive == 0) { MomBoarAlive[p] = 0; }
+
+    // Second short pass for co-located helpers (Helm bearer, Spartoi frenzy victim, Mares victim, Boar guard).
+    if (foundHelm == 1 || foundSpartoi == 1 || foundMares == 1 || MomBoarActive > 0) {
+        for (ui = 0; ui < uCnt; ui = ui + 1) {
+            GetUnitByIndex(p, ui, u);
+            if (u.valid) {
+                if (u.owner == p) {
+                    uType = u.type;
+                    uLoc = u.location;
+                    pOff = GetUnitOffense(u);
+                    pDef = GetUnitDefense(u);
+                    hSlot = MomHeroSlotOf(u);
+
+                    if (foundHelm == 1 && foundHelmHero == 0) {
+                        if (hSlot >= 0) {
+                            if (hSlot < 64) {
+                                if (Distance(uLoc, helmLoc) == 0) {
+                                    foundHelmHero = 1;
+                                    helmHeroU = u;
+                                    helmHeroSlot = hSlot;
+                                }
+                            }
+                        }
+                    }
+                    if (foundSpartoi == 1 && foundFrenzyVictim == 0) {
+                        if (uType != UnitDB(UNIT_SPARTOI)) {
+                            if (pOff > 0 || pDef > 0) {
+                                if (Distance(uLoc, spartoiLoc) <= 1) {
+                                    foundFrenzyVictim = 1;
+                                    frenzyVictimU = u;
+                                }
+                            }
+                        }
+                    }
+                    if (foundMares == 1 && foundMaresVictim == 0) {
+                        if (uType != UnitDB(UNIT_MARES_OF_DIOMEDES)) {
+                            if (pOff > 0 || pDef > 0) {
+                                if (Distance(uLoc, maresLoc) <= 1) {
+                                    foundMaresVictim = 1;
+                                    maresVictimU = u;
+                                }
+                            }
+                        }
+                    }
+                    if (hSlot >= 0 && hasCap == 1) {
+                        if (Distance(uLoc, capLoc) <= 2) {
+                            foundHeroNearBoar = 1;
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    // -----------------------------------------------------------------------
+    // 1. UNIT_SPARTOI: Arete == 0 fratricidal recoil unless MomDivined > 0
+    // -----------------------------------------------------------------------
+    if (foundSpartoi == 1) {
+        if (MomArete[p] == 0) {
+            if (MomDivined[p] == 0) {
+                if (curRound >= MomSpartoiFrenzyCD[p]) {
+                    MomSpartoiFrenzyCD[p] = curRound + 2;
+                    MomMythosClampDmg(spartoiU, 3);
+                    if (foundFrenzyVictim == 1) {
+                        MomMythosClampDmg(frenzyVictimU, 3);
+                    }
+                }
+            }
+        }
+    }
+
+    // -----------------------------------------------------------------------
+    // 2. UNIT_CETUS: Gaia naval siege leviathan spawn + coastal tribute
+    // -----------------------------------------------------------------------
+    if (curAge >= 2) {
+        if (hasCoastalCity == 1) {
+            if (MomCetusActive < 2) {
+                if (curRound >= MomCetusSpawnCD) {
+                    if (MomArete[p] <= 2) {
+                        if (MomV121SpawnAdjEmpty(0, UnitDB(UNIT_CETUS), coastLoc, 1) == 1) {
+                            MomCetusActive = MomCetusActive + 1;
+                            MomCetusAlive[0] = 1;
+                            MomCetusX[0] = coastLoc.x;
+                            MomCetusY[0] = coastLoc.y;
+                            MomCetusSpawnCD = curRound + 12;
+                        }
+                    }
+                }
+            }
+            if (curRound >= MomCetusTributeCD[p]) {
+                for (q = 0; q < 8; q = q + 1) {
+                    if (q != p) {
+                        if (MomCetusAlive[q] == 1) {
+                            MakeLocation(scanLoc, MomCetusX[q], MomCetusY[q]);
+                            if (Distance(coastLoc, scanLoc) <= 3) {
+                                MomCetusTributeCD[p] = curRound + 3;
+                                if (CityHasBuilding(coastC, "IMPROVE_SEA_WALL") || foundPerseus == 1) {
+                                    // Countered by Sea Wall or Perseus: repel pressure.
+                                    dCnt = GetUnitsAtLocation(scanLoc);
+                                    for (di = 0; di < dCnt; di = di + 1) {
+                                        GetUnitFromCell(scanLoc, di, eu);
+                                        if (eu.valid) {
+                                            if (eu.type == UnitDB(UNIT_CETUS)) {
+                                                MomMythosClampDmg(eu, 5);
+                                            }
+                                        }
+                                    }
+                                } else {
+                                    pay = 15;
+                                    nextGold = PlayerGold(p);
+                                    if (nextGold < pay) { pay = nextGold; }
+                                    if (pay > 0) {
+                                        AddGold(p, 0 - pay);
+                                        MomCetusTributeCount[p] = MomCetusTributeCount[p] + 1;
+                                    }
+                                    if (q >= 1 && q <= 7) {
+                                        MomSympRecordGrudge(p, q, 10);
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    // -----------------------------------------------------------------------
+    // 3. UNIT_CALYDONIAN_BOAR: wild anti-infrastructure raider near low Arete
+    // -----------------------------------------------------------------------
+    if (hasCap == 1) {
+        if (MomBoarActive < 3) {
+            if (MomArete[p] <= 1) {
+                if (curRound >= MomBoarSpawnCD[p]) {
+                    if (MomV121SpawnAdjEmpty(0, UnitDB(UNIT_CALYDONIAN_BOAR), capLoc, 0) == 1) {
+                        MomBoarActive = MomBoarActive + 1;
+                        MomBoarAlive[0] = 1;
+                        MomBoarX[0] = capLoc.x;
+                        MomBoarY[0] = capLoc.y;
+                        MomBoarSpawnCD[p] = curRound + 14;
+                    }
+                }
+            }
+        }
+        if (MomBoarAlive[0] == 1) {
+            if (curRound >= MomBoarRaidCD[p]) {
+                MakeLocation(scanLoc, MomBoarX[0], MomBoarY[0]);
+                if (Distance(capLoc, scanLoc) <= 2) {
+                    MomBoarRaidCD[p] = curRound + 3;
+                    if (foundHeroNearBoar == 1) {
+                        dCnt = GetUnitsAtLocation(scanLoc);
+                        for (di = 0; di < dCnt; di = di + 1) {
+                            GetUnitFromCell(scanLoc, di, eu);
+                            if (eu.valid) {
+                                if (eu.type == UnitDB(UNIT_CALYDONIAN_BOAR)) {
+                                    MomMythosClampDmg(eu, 4);
+                                }
+                            }
+                        }
+                    } else {
+                        pay = 12;
+                        nextGold = PlayerGold(p);
+                        if (nextGold < pay) { pay = nextGold; }
+                        if (pay > 0) {
+                            AddGold(p, 0 - pay);
+                        } else {
+                            MomMythosManaDelta(p, -1);
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    // -----------------------------------------------------------------------
+    // 4. UNIT_GRAEAE: Sorcery 0/10 seer (cap 3), Oracle/caldera -> +1 Divined
+    // -----------------------------------------------------------------------
+    if (curAge >= 2) {
+        if (hasCap == 1) {
+            if (MomGraeaeGlobal < 3) {
+                if (MomGraeaeSpawned[p] == 0) {
+                    if (curRound >= MomGraeaeCD[p]) {
+                        if (MomSphere[p] == 3 || PlayerHasWonder(p, WonderDB(WONDER_ORACLE))) {
+                            if (MomV121SpawnAdjEmpty(p, UnitDB(UNIT_GRAEAE), capLoc, 0) == 1) {
+                                MomGraeaeGlobal = MomGraeaeGlobal + 1;
+                                MomGraeaeSpawned[p] = 1;
+                                MomGraeaeCD[p] = curRound + 18;
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+    if (foundGraeae == 1) {
+        if (graeaeNearSite == 1) {
+            if (MomOracleSilence[p] == 0) {
+                if (curRound >= MomGraeaeDivCD[p]) {
+                    MomGraeaeDivCD[p] = curRound + 12;
+                    if (MomDivined[p] < 2) {
+                        MomDivined[p] = MomDivined[p] + 1;
+                    }
+                }
+            }
+        }
+    }
+
+    // -----------------------------------------------------------------------
+    // 5. UNIT_STYMPHALIAN_FLOCK: Sorcery anti-air spawn & intercept bombard
+    // -----------------------------------------------------------------------
+    if (curAge >= 2) {
+        if (hasCap == 1) {
+            if (MomSphere[p] == 3) {
+                if (stymphCount < 2) {
+                    if (curRound >= MomStymphSpawnCD[p]) {
+                        if (MomV121SpawnAdjEmpty(p, UnitDB(UNIT_STYMPHALIAN_FLOCK), capLoc, 0) == 1) {
+                            MomStymphSpawnCD[p] = curRound + 16;
+                        }
+                    }
+                }
+            }
+        }
+    }
+    if (foundStymph == 1) {
+        if (curRound >= MomStymphCD[p]) {
+            hits = 0;
+            dmg = 4;
+            if (MomDivined[p] > 0) {
+                dmg = 6;
+            }
+            for (nbr = 0; nbr < 8; nbr = nbr + 1) {
+                if (hits < 2) {
+                    if (GetNeighbor(stymphLoc, nbr, nbrLoc)) {
+                        dCnt = GetUnitsAtLocation(nbrLoc);
+                        for (di = 0; di < dCnt; di = di + 1) {
+                            if (hits < 2) {
+                                GetUnitFromCell(nbrLoc, di, eu);
+                                if (eu.valid) {
+                                    if (eu.owner != p) {
+                                        if (MomV121IsAirType(eu.type) == 1) {
+                                            MomMythosClampDmg(eu, dmg);
+                                            hits = hits + 1;
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+            if (hits > 0) {
+                MomStymphCD[p] = curRound + 3;
+            }
+        }
+    }
+
+    // -----------------------------------------------------------------------
+    // 6. UNIT_CATOBLEPAS: Abyss/Death slow anti-heal vanguard spawn
+    // -----------------------------------------------------------------------
+    if (curAge >= 2) {
+        if (MomCatobGlobal < 2) {
+            if (curRound >= MomCatobSpawnCD[p]) {
+                if (MomSphere[p] == 4) {
+                    if (hasCap == 1) {
+                        if (MomV121SpawnAdjEmpty(p, UnitDB(UNIT_CATOBLEPAS), capLoc, 0) == 1) {
+                            MomCatobGlobal = MomCatobGlobal + 1;
+                            MomCatobSpawnCD[p] = curRound + 18;
+                            MomCatobAlive[p] = 1;
+                            MomCatobX[p] = capLoc.x;
+                            MomCatobY[p] = capLoc.y;
+                        }
+                    }
+                } elseif (MomAbyssPortalInit == 1) {
+                    if (MomAbyssSealed == 0) {
+                        if (MomV121SpawnAdjEmpty(0, UnitDB(UNIT_CATOBLEPAS), portalLoc, 0) == 1) {
+                            MomCatobGlobal = MomCatobGlobal + 1;
+                            MomCatobSpawnCD[p] = curRound + 18;
+                            MomCatobAlive[0] = 1;
+                            MomCatobX[0] = portalLoc.x;
+                            MomCatobY[0] = portalLoc.y;
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    // -----------------------------------------------------------------------
+    // 7. UNIT_KHALKOTAUROI: buildable Chaos bronze siege; Primal/low-Arete recoil
+    // -----------------------------------------------------------------------
+    if (foundKhalko == 1) {
+        if (MomPrismMode[p] == 0) {
+            if (MomArete[p] <= 1) {
+                if (curRound >= MomKhalkoRecoilCD[p]) {
+                    MomKhalkoRecoilCD[p] = curRound + 2;
+                    MomMythosClampDmg(khalkoU, 3);
+                    if (MomAbyssSealed == 0) {
+                        if ((curRound % 6) == 0) {
+                            MomAbyssPressure = MomAbyssPressure + 1;
+                        }
+                    }
+                }
+            }
+        } else {
+            if (curRound >= MomKhalkoHealCD[p]) {
+                if (MomCatobMiasmaHit[p] != curRound) {
+                    MomKhalkoHealCD[p] = curRound + 4;
+                    MomMythosClampHeal(khalkoU, 1);
+                }
+            }
+        }
+    }
+
+    // -----------------------------------------------------------------------
+    // 8. UNIT_MARES_OF_DIOMEDES: Chaos 300 MP cavalry; feral recoil if idle 4t
+    // -----------------------------------------------------------------------
+    if (curAge >= 2) {
+        if (hasCap == 1) {
+            if (foundMares == 0) {
+                if (MomSphere[p] == 5) {
+                    if (curRound >= MomMaresSpawnCD[p]) {
+                        if (MomV121SpawnAdjEmpty(p, UnitDB(UNIT_MARES_OF_DIOMEDES), capLoc, 0) == 1) {
+                            MomMaresSpawnCD[p] = curRound + 20;
+                        }
+                    }
+                }
+            }
+        }
+    }
+    if (foundMares == 1) {
+        if (MomMaresPresent[p] == 1) {
+            if (maresLoc.x == MomMaresLastX[p]) {
+                if (maresLoc.y == MomMaresLastY[p]) {
+                    MomMaresIdleTurns[p] = MomMaresIdleTurns[p] + 1;
+                } else {
+                    MomMaresIdleTurns[p] = 0;
+                }
+            } else {
+                MomMaresIdleTurns[p] = 0;
+            }
+        } else {
+            MomMaresPresent[p] = 1;
+            MomMaresIdleTurns[p] = 0;
+        }
+        MomMaresLastX[p] = maresLoc.x;
+        MomMaresLastY[p] = maresLoc.y;
+        if (MomMaresIdleTurns[p] >= 4) {
+            MomMaresIdleTurns[p] = 0;
+            MomMaresRecoilCount[p] = MomMaresRecoilCount[p] + 1;
+            if (foundMaresVictim == 1) {
+                MomMythosClampDmg(maresVictimU, 4);
+            } else {
+                MomMythosClampDmg(maresU, 4);
+            }
+            pay = 5;
+            nextGold = PlayerGold(p);
+            if (nextGold < pay) { pay = nextGold; }
+            if (pay > 0) {
+                AddGold(p, 0 - pay);
+            }
+        }
+    } else {
+        MomMaresPresent[p] = 0;
+        MomMaresIdleTurns[p] = 0;
+    }
+
+    // -----------------------------------------------------------------------
+    // 9. UNIT_HELM_OF_HADES: 6t underworld bypass; overstay -> MomHeroLostUntilAge
+    // -----------------------------------------------------------------------
+    if (curAge >= 2) {
+        if (hasCap == 1) {
+            if (MomHelmSpawned == 0) {
+                if (MomSphere[p] == 4 || MomSphere[p] == 3) {
+                    if (MomV121SpawnAdjEmpty(p, UnitDB(UNIT_HELM_OF_HADES), capLoc, 0) == 1) {
+                        MomHelmSpawned = 1;
+                    }
+                }
+            }
+        }
+    }
+    if (foundHelm == 1 && foundHelmHero == 1) {
+        MomHelmWearTurns[p] = MomHelmWearTurns[p] + 1;
+        if (MomHelmWearTurns[p] <= 6) {
+            if (MomHelmWearTurns[p] == 1) {
+                AddMovement(helmHeroU, 100);
+            }
+            MomMythosManaDelta(p, 2);
+            if (MomCatobMiasmaHit[p] != curRound) {
+                MomMythosClampHeal(helmHeroU, 1);
+            }
+        } else {
+            // Overstay pulls the bearer into the existing reversible 1-Age setback.
+            if (helmHeroSlot >= 0) {
+                if (helmHeroSlot < 64) {
+                    MomHeroLostUntilAge[helmHeroSlot] = curAge + 1;
+                }
+            }
+            MomHelmWearTurns[p] = 0;
+            MomHelmOverstayCount[p] = MomHelmOverstayCount[p] + 1;
+        }
+    } else {
+        MomHelmWearTurns[p] = 0;
+    }
+
+    // -----------------------------------------------------------------------
+    // 10. UNIT_PALLADIUM: anchored vessel; spawn once, rogue hero steal
+    // -----------------------------------------------------------------------
+    if (curAge >= 2) {
+        if (hasCap == 1) {
+            if (MomPalladiumSpawned == 0) {
+                if (MomSphere[p] == 1 || cCnt >= 2) {
+                    MomPalladiumSpawned = 1;
+                    MomPalladiumOwner = p;
+                    MomPalladiumX = capLoc.x;
+                    MomPalladiumY = capLoc.y;
+                    MomPalladiumBlockUsed = 0;
+                    CreateUnitFull(p, UnitDB(UNIT_PALLADIUM), capLoc, 100);
+                }
+            }
+        }
+    }
+    if (foundRogueNearPal == 1) {
+        if (hasCap == 1) {
+            if (curRound >= MomPalladiumStealCD) {
+                doTransferPal = 1;
+                oldPalOwner = MomPalladiumOwner;
+            }
+        }
+    }
+
+    // -----------------------------------------------------------------------
+    // 11. UNIT_KIBISIS_GORGONEION: petrify wave once per Age
+    // -----------------------------------------------------------------------
+    if (foundKibisis == 1) {
+        if (MomKibisisLastAge[p] != curAge) {
+            nearEnemy = 0;
+            for (nbr = 0; nbr < 8; nbr = nbr + 1) {
+                if (nearEnemy < 3) {
+                    if (GetNeighbor(kibLoc, nbr, nbrLoc)) {
+                        dCnt = GetUnitsAtLocation(nbrLoc);
+                        for (di = 0; di < dCnt; di = di + 1) {
+                            if (nearEnemy < 3) {
+                                GetUnitFromCell(nbrLoc, di, eu);
+                                if (eu.valid) {
+                                    if (eu.owner != p) {
+                                        eOff = GetUnitOffense(eu);
+                                        eDef = GetUnitDefense(eu);
+                                        if (eOff > 0 || eDef > 0) {
+                                            mpLeft = UnitMovementLeft(eu);
+                                            if (mpLeft > 0) {
+                                                AddMovement(eu, 0 - mpLeft);
+                                            }
+                                            MomMythosClampDmg(eu, 4);
+                                            nearEnemy = nearEnemy + 1;
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+            if (nearEnemy > 0) {
+                MomKibisisLastAge[p] = curAge;
+            }
+        }
+    }
+
+    // -----------------------------------------------------------------------
+    // 12. UNIT_APPLE_OF_DISCORD: contestable trophy, grudge on toss, 12t backfire
+    // -----------------------------------------------------------------------
+    if (curAge >= 2) {
+        if (MomAppleSpawned == 0) {
+            topCities = -1;
+            topCiv = 0;
+            savedP = player[0];
+            for (q = 1; q <= 7; q = q + 1) {
+                if (IsPlayerAlive(q) == 1) {
+                    player[0] = q;
+                    qcCnt = player[0].cities;
+                    if (qcCnt > topCities) {
+                        topCities = qcCnt;
+                        topCiv = q;
+                    }
+                }
+            }
+            player[0] = savedP;
+            if (topCiv == p && hasCap == 1) {
+                MomAppleSpawned = 1;
+                MomAppleOwner = p;
+                MomAppleHoldTurns = 0;
+                CreateUnitFull(p, UnitDB(UNIT_APPLE_OF_DISCORD), capLoc, 100);
+                foundApple = 1;
+            }
+        }
+    }
+    if (foundApple == 1) {
+        if (MomAppleOwner == p) {
+            MomAppleHoldTurns = MomAppleHoldTurns + 1;
+            atWar = 0;
+            appleTarget = 0;
+            for (q = 1; q <= 7; q = q + 1) {
+                if (q != p) {
+                    if (IsPlayerAlive(q) == 1) {
+                        if (appleTarget == 0) {
+                            appleTarget = q;
+                        }
+                        if (AtWarWith(p, q)) {
+                            atWar = 1;
+                            appleTarget = q;
+                        }
+                    }
+                }
+            }
+            if (MomAppleHoldTurns >= 12) {
+                // Backfire after 12 turns of hoarding, then toss onward.
+                MomAppleBackfireCount = MomAppleBackfireCount + 1;
+                if (MomArete[p] > 0) {
+                    MomArete[p] = MomArete[p] - 1;
+                    if (MomArete[p] == 0) {
+                        MomOracleSilence[p] = 1;
+                    }
+                }
+                for (q = 1; q <= 7; q = q + 1) {
+                    if (q != p) {
+                        if (IsPlayerAlive(q) == 1) {
+                            MomSympRecordGrudge(q, p, 15);
+                        }
+                    }
+                }
+                MomMythosPushOmen(16);
+                if (appleTarget >= 1 && appleTarget <= 7) {
+                    doTossApple = 1;
+                    oldAppleOwner = p;
+                }
+                MomAppleHoldTurns = 0;
+            } elseif (atWar == 1 && MomAppleHoldTurns >= 4) {
+                if (MomArete[p] >= 2) {
+                    if (appleTarget >= 1 && appleTarget <= 7) {
+                        doTossApple = 1;
+                        oldAppleOwner = p;
+                        MomAppleHoldTurns = 0;
+                    }
+                }
+            }
+        }
+    }
+
+    // -----------------------------------------------------------------------
+    // 13. WONDER_KNOSSOS_LABYRINTH: 1 pop / 7t upkeep or feral Minotaur
+    // -----------------------------------------------------------------------
+    if (MomKnossosBuilt == 1) {
+        if (p == MomKnossosOwner) {
+            if (curRound >= MomKnossosNextUpkeep) {
+                MomKnossosNextUpkeep = curRound + 7;
+                foundKCity = 0;
+                if (GetCityByLocation(kLoc, kc)) {
+                    if (CityIsValid(kc)) {
+                        if (kc.owner == p) {
+                            foundKCity = 1;
+                        }
+                    }
+                }
+                if (foundKCity == 0 && hasCap == 1) {
+                    kc = capC;
+                    foundKCity = 1;
+                }
+                if (foundKCity == 1) {
+                    kPop = kc.population;
+                    if (kPop >= 2) {
+                        Event:KillPop(kc);
+                    } else {
+                        cLoc = kc.location;
+                        if (MomV121SpawnAdjEmpty(0, UnitDB(UNIT_MINOTAUR_WARRIOR), cLoc, 0) == 1) {
+                            MomKnossosMinotaurs = MomKnossosMinotaurs + 1;
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    // -----------------------------------------------------------------------
+    // Deferred post-loop custody transfers (never KillUnit inside loops!)
+    // -----------------------------------------------------------------------
+    if (doTransferPal == 1) {
+        if (oldPalOwner >= 1 && oldPalOwner <= 7) {
+            savedP = player[0];
+            player[0] = oldPalOwner;
+            qcCnt = player[0].units;
+            ui = 0;
+            for (qi = 0; qi < qcCnt; qi = qi + 1) {
+                GetUnitByIndex(oldPalOwner, qi, u);
+                if (u.valid) {
+                    if (u.type == UnitDB(UNIT_PALLADIUM)) {
+                        pendingKillU = u;
+                        ui = 1;
+                    }
+                }
+            }
+            player[0] = savedP;
+            if (ui == 1) {
+                MomV121Transferring = 1;
+                KillUnit(pendingKillU);
+                MomV121Transferring = 0;
+            }
+            MomSympRecordGrudge(oldPalOwner, p, 30);
+        }
+        MomPalladiumOwner = p;
+        MomPalladiumX = capLoc.x;
+        MomPalladiumY = capLoc.y;
+        MomPalladiumBlockUsed = 0;
+        MomPalladiumStealCD = curRound + 12;
+        MomPalladiumStolenCount = MomPalladiumStolenCount + 1;
+        CreateUnitFull(p, UnitDB(UNIT_PALLADIUM), capLoc, 100);
+    }
+
+    if (doTossApple == 1) {
+        savedP = player[0];
+        player[0] = appleTarget;
+        qcCnt = player[0].cities;
+        if (qcCnt > 0) {
+            GetCityByIndex(appleTarget, 0, targetCapC);
+            if (CityIsValid(targetCapC)) {
+                cLoc = targetCapC.location;
+                player[0] = savedP;
+                MomV121Transferring = 1;
+                KillUnit(appleU);
+                MomV121Transferring = 0;
+                CreateUnitFull(appleTarget, UnitDB(UNIT_APPLE_OF_DISCORD), cLoc, 100);
+                MomAppleOwner = appleTarget;
+                MomAppleTossCount = MomAppleTossCount + 1;
+                MomSympRecordGrudge(oldAppleOwner, appleTarget, 25);
+                MomSympRecordGrudge(appleTarget, oldAppleOwner, 15);
+            } else {
+                player[0] = savedP;
+            }
+        } else {
+            player[0] = savedP;
+        }
+    }
+
+    return CONTINUE;
+}

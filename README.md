@@ -23,7 +23,7 @@
 | Pillar | What You Play | Sources & Inspirations |
 |---|---|---|
 | **1. Two Planes of War** | Surface Mediterranean realm (*Gaia*) and the darkened underworld below (*Abyss*), linked by the Abyssal Portal, blight veins, and a shifting day-night clock. | *Master of Magic*, *Lord of the Rings* / Underdark |
-| **2. Bronze-Age Combined Arms & Heroes** | `232` custom-painted units and heroes: hoplites, Spartan phalanxes, phalangites, legions, ballistas, triremes, quinqueremes, mythic beasts, and legendary champions (*Achilles, Leonidas, Jason, Alexander, Icarus, Heracles, Artemis*). | Classical Greece, Frank Miller's *300*, Ray Harryhausen, Michael Gibson & Giovanni Caselli |
+| **2. Bronze-Age Combined Arms & Heroes** | `244` custom-painted units and heroes: hoplites, Spartan phalanxes, phalangites, legions, ballistas, triremes, quinqueremes, mythic beasts, and legendary champions (*Achilles, Leonidas, Jason, Alexander, Icarus, Heracles, Artemis*). | Classical Greece, Frank Miller's *300*, Ray Harryhausen, Michael Gibson & Giovanni Caselli |
 | **3. Five-Sphere Magic, Rings & Bargains** | Three casting modes (**Primal** wild splash, **Measured** divination, **Engineered** theurgy), `33` summonable creatures with portrait/stat previews, forged Sphere Rings, scrolls, wands, potions, **Anamnesis** soul-fusion, and high-risk Titan bargains. | *Magic: The Gathering*, *D&D Basic Red Box*, *Dragonlance*, Tarot |
 | **4. Living Myths & Choices With Cost** | Universal laws (Arete, Oracle Silence, Xenia, Ostracism, Delphi sanctuary vault, Salamis naval refits, reversible 1-Age hero setbacks) and 7-Age campaign arcs paired with bounded Red-Box adventures - shared with every AI civ. | Hesiod, Homer, *Dwarf Fortress*, *Mage Knight*, *King of Dragon Pass*, *SimCity* |
 
@@ -35,11 +35,12 @@ Every visible unit, advance, building, wonder, government, terrain tile, and dip
 
 | Asset Set | Count | Preview |
 |---|---:|---|
-| Units & Heroes | `232 / 232` | [units.png](docs/img/sheets/units.png) |
+| Units & Heroes | `244 / 244` | [units.png](docs/img/sheets/units.png) |
 | Advances | `85 / 85` | [advances.png](docs/img/sheets/advances.png) |
 | Buildings | `26 / 26` | [buildings.png](docs/img/sheets/buildings.png) |
-| Wonders | `24 / 24` | [wonders.png](docs/img/sheets/wonders.png) |
+| Wonders | `25 / 25` | [wonders.png](docs/img/sheets/wonders.png) |
 | Goods (`GG*.SPR`) | `54 / 54` | `100%` custom Caselli map resources |
+| Tile Improvements | `23 / 23` | [V12_1_TILEIMPS_SHEET.png](docs/img/sheets/V12_1_TILEIMPS_SHEET.png) |
 | Governments | `4 / 4` | [governments.png](docs/img/sheets/governments.png) |
 | Gaia Tileset | `25` | [arcanus_tileset.png](docs/img/sheets/arcanus_tileset.png) |
 | Abyss Tileset | `26` | [abyss_tileset.png](docs/img/sheets/abyss_tileset.png) |
