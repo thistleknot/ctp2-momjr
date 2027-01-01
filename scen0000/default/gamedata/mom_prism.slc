@@ -32,6 +32,7 @@ int_t MomAnamUsed[64];
 int_t MomAnamSlot[64];
 int_t MomHeroEverSeen[64];
 int_t MomHeroLastOwner[64];
+int_t MomHeroLostUntilAge[64];
 int_t MomAnamDeadAttack[64];
 int_t MomAnamDeadDefense[64];
 int_t MomAnamConfirmedDead[64];
@@ -63,6 +64,7 @@ HandleEvent(BeginTurn) 'MomPrismTick' post {
     int_t p;
     int_t i;
     int_t curRound;
+    int_t curAge;
     int_t uCnt;
     int_t ui;
     int_t hSlot;
@@ -121,6 +123,7 @@ HandleEvent(BeginTurn) 'MomPrismTick' post {
             MomAnamSlot[i] = 0;
             MomHeroEverSeen[i] = 0;
             MomHeroLastOwner[i] = 0;
+            MomHeroLostUntilAge[i] = 0;
         }
         MomPrismModeDisp = 1;
         MomDivinedDisp = 0;
@@ -132,6 +135,7 @@ HandleEvent(BeginTurn) 'MomPrismTick' post {
     if (!IsPlayerAlive(p)) { return CONTINUE; }
 
     curRound = GetCurrentRound();
+    curAge = GetPlayerAge(p);
 
     // Sync Oracle Silence mirror for upstream files (mom_msg / mom_spellbook_cast / mom_ai_magic).
     if (MomOracleSilence[p] != 0) {
@@ -199,7 +203,7 @@ HandleEvent(BeginTurn) 'MomPrismTick' post {
             if (hSlot >= 0 && hSlot < 64) {
                 MomHeroEverSeen[hSlot] = 1;
                 MomHeroLastOwner[hSlot] = p;
-                if (liveHeroSlot < 0 && MomAnamUsed[hSlot] == 0) {
+                if (liveHeroSlot < 0 && MomAnamUsed[hSlot] == 0 && MomHeroLostUntilAge[hSlot] <= curAge) {
                     liveHeroSlot = hSlot;
                     liveHeroU = u;
                 }
@@ -384,7 +388,8 @@ HandleEvent(BeginTurn) 'MomPrismTick' post {
     // High-magic Arete gate: blocked during Oracle Silence (Arete == 0) until
     // Delphi Atonement or Last-Resource Grace restores Arete >= 1.
     if (MomAnamStep[p] == 7 && MomOracleSilence[p] == 0 && MomArete[p] >= 1
-        && liveHeroSlot >= 0 && liveHeroU.valid && deadSlot >= 0 && deadSlot != liveHeroSlot) {
+        && liveHeroSlot >= 0 && liveHeroU.valid && deadSlot >= 0 && deadSlot != liveHeroSlot
+        && MomHeroLostUntilAge[liveHeroSlot] <= curAge) {
         atk = GetUnitOffense(liveHeroU);
         def = GetUnitDefense(liveHeroU);
         if (atk >= def) {

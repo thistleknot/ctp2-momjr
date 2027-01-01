@@ -1,0 +1,520 @@
+//=============================================================================
+// mom_campaign_v116.slc -- V11.5-M2 Reversible Setbacks, Gordian Knot,
+//                          Pandora's Box & 2-Tier 7-Age / Red-Box 1d10 Engine
+//=============================================================================
+// Pure ASCII SLIC, zero new DB records, zero UnitUserFlag bits, zero modals,
+// zero KillUnit calls, 100% AI parity. Included LAST in scenario.slc so all
+// upstream arrays and helpers (MomHeroLostUntilAge in mom_prism.slc,
+// MomMythos* depth-0 helpers in mom_mythos_v115.slc, MomDeriveSeed in
+// mom_city_race.slc) are already loaded.
+//
+// Systems:
+//   1. Reversible 1-Age Minimum Setbacks (MomHeroLostUntilAge[64] in mom_prism.slc):
+//      Bound/chained/exiled/estranged heroes are stamped curAge + 1 (never
+//      permanently erased). Once GetPlayerAge(p) >= MomHeroLostUntilAge[slot],
+//      recovery grants bounded +2 HP, SetVeteran, +1 MomArete (cap 3), and clears
+//      the setback flag.
+//   2. Gordian Knot (reuses WONDER_ORACLE / empire state, 0 new DB):
+//      Resolves once at Age >= 3 (or WONDER_ORACLE or cities >= 4).
+//        - Cut (2): fielding UNIT_HERO_ALEXANDER or (at war && Arete <= 1).
+//          +25 mana, +40g, +1 MomCivKleos (cap 3), -1 Arete (if >0), SetVeteran.
+//        - Measured/Patient (1): otherwise.
+//          +1 MomDivined (cap 2), +1 MomArete (cap 3), +15g.
+//   3. Pandora's Box (Antikythera / Lament Cube, 0 new DB) + Elpis Grace Floor:
+//      Opens once at Age >= 3 && (Chaos || Primal) && (AltarTier >= 1 || Pressure >= 10).
+//      Spills 1 reversed card into MomOmenPool + +1 Abyss pressure (if unsealed),
+//      while granting +30 clamped mana, +30g, +1 MomDivined (cap 2).
+//      Elpis prevents total despair once per 20 rounds when Arete == 0 & low res.
+//   4. 2-Tier 7-Age Campaign <-> Red-Box 1d10 Adventure Engine:
+//      Outer Layer tracks MomCampPath[8], MomCampChoke[8], MomCampTags[8],
+//      and MomCampAgeSeen[8].
+//      Inner Layer derives seed via MomDeriveSeed(11), rolls MomAdvScenario[8]
+//      (1..10 filtered by active MomCampTags), and resolves Two-Roll Stocking
+//      (d6 Content x d6 Treasure: 1-2 Monster/50%, 3 Trap/33%, 4 Special/Oracle,
+//      5-6 Empty/17%) on up to 4 chokepoints per Age.
+//=============================================================================
+
+int_t MomCampInit;
+int_t MomCampSeed;
+int_t MomCampLastRound[8];
+
+// 1. Reversible 1-Age minimum setback telemetry (MomHeroLostUntilAge[64] in mom_prism.slc)
+int_t MomHeroSetbackCount[8];
+int_t MomHeroRecoverCount[8];
+
+// 2. Gordian Knot wonder logic (0=open, 1=Measured/Patient, 2=Alexander Cut)
+int_t MomGordianResolved[8];
+
+// 3. Pandora's Box wonder logic + Elpis Grace Floor
+int_t MomPandoraOpened[8];
+int_t MomElpisCD[8];
+int_t MomElpisSavedCount[8];
+
+// 4. 2-Tier 7-Age Campaign <-> Red-Box 1d10 Adventure Engine
+int_t MomCampPath[8];
+int_t MomCampChoke[8];
+int_t MomCampTags[8];
+int_t MomCampAgeSeen[8];
+int_t MomAdvScenario[8];
+int_t MomAdvContent[8];
+int_t MomAdvTreasure[8];
+int_t MomAdvResolveRound[8];
+int_t MomAdvTotalCleared[8];
+
+// ---------------------------------------------------------------------------
+// Depth-0 Helpers (builtins only; never call another user function)
+// ---------------------------------------------------------------------------
+int_f MomCampHash(int_t seedVal, int_t p, int_t age, int_t step, int_t salt)
+{
+    int_t x;
+    int_t h;
+
+    x = (seedVal % 65521) + (p * 997) + (age * 353) + (step * 101) + (salt * 59) + 1;
+    if (x < 0) { x = 0 - x; }
+    h = ((x % 30011) * 16807) + ((x / 30011) * 48271) + (salt * 313);
+    if (h < 0) { h = 0 - h; }
+    return (h % 65521) + 1;
+}
+
+// Red-Box 1d10 scenario archetypes filtered by MomCampTags bitmask:
+//   tag 1  (bit 0): 1=Border Keep, 2=Sunken Tribute Wreck     (War-Debt)
+//   tag 2  (bit 1): 3=Stolen-Fire Foundry, 4=Ash-Crown Trial  (Forbidden-Fire)
+//   tag 4  (bit 2): 5=Exile Camp, 6=Broken-Oath Sanctuary     (Exiled-Champion)
+//   tag 8  (bit 3): 7=Cursed Banquet, 8=Blind Seer Crossroads (Broken-Xenia)
+//   tag 16 (bit 4): 9=Abyssal Reliquary, 10=Portal Bastion    (Open-Portal)
+int_f MomCampRollAdv(int_t hashVal, int_t tags, int_t age)
+{
+    int_t base;
+    int_t b0;
+    int_t b1;
+    int_t b2;
+    int_t b3;
+    int_t b4;
+    int_t nTags;
+    int_t pick;
+    int_t seen;
+    int_t variant;
+
+    base = hashVal + (age * 37) + (tags * 13);
+    if (base < 0) { base = 0 - base; }
+
+    b0 = tags % 2;
+    b1 = (tags / 2) % 2;
+    b2 = (tags / 4) % 2;
+    b3 = (tags / 8) % 2;
+    b4 = (tags / 16) % 2;
+    nTags = b0 + b1 + b2 + b3 + b4;
+
+    if (nTags == 0) {
+        return (base % 10) + 1;
+    }
+
+    pick = base % nTags;
+    variant = (base / 7) % 2;
+    seen = 0;
+    if (b0 == 1) {
+        if (seen == pick) { return 1 + variant; }
+        seen = seen + 1;
+    }
+    if (b1 == 1) {
+        if (seen == pick) { return 3 + variant; }
+        seen = seen + 1;
+    }
+    if (b2 == 1) {
+        if (seen == pick) { return 5 + variant; }
+        seen = seen + 1;
+    }
+    if (b3 == 1) {
+        if (seen == pick) { return 7 + variant; }
+        seen = seen + 1;
+    }
+    return 9 + variant;
+}
+
+// Red-Box d6 Content: 1-2 Monster (1), 3 Trap (2), 4 Special/Oracle (3), 5-6 Empty (4)
+int_f MomCampStockContent(int_t roll6)
+{
+    if (roll6 <= 2) { return 1; }
+    if (roll6 == 3) { return 2; }
+    if (roll6 == 4) { return 3; }
+    return 4;
+}
+
+// Red-Box d6 Treasure chance by content: Monster 50%, Trap 33%, Special 0%, Empty 17%
+int_f MomCampHasTreasure(int_t content, int_t roll6)
+{
+    if (content == 1 && roll6 <= 3) { return 1; }
+    if (content == 2 && roll6 <= 2) { return 1; }
+    if (content == 4 && roll6 == 1) { return 1; }
+    return 0;
+}
+
+// ---------------------------------------------------------------------------
+// Main BeginTurn Hook (100% AI Parity, Zero Modals, Zero KillUnit)
+// ---------------------------------------------------------------------------
+HandleEvent(BeginTurn) 'MomCampaignV116Tick' post {
+    int_t p;
+    int_t i;
+    int_t q;
+    int_t curRound;
+    int_t curAge;
+    int_t effAge;
+    int_t uCnt;
+    int_t cCnt;
+    int_t ui;
+    int_t hSlot;
+    int_t uType;
+    int_t offVal;
+    int_t defVal;
+    int_t curHP;
+    int_t maxHP;
+    int_t foundChamp;
+    int_t champSlot;
+    int_t hasAlex;
+    int_t foundWounded;
+    int_t atWar;
+    int_t bSlot;
+    int_t oSlot;
+    int_t nextArete;
+    int_t cardId;
+    int_t gordianReady;
+    int_t tags;
+    int_t advHash;
+    int_t cRoll;
+    int_t tRoll;
+    int_t content;
+    int_t hasTreas;
+    int_t goldGain;
+    unit_t u;
+    unit_t champU;
+    unit_t alexU;
+    unit_t woundedU;
+
+    if (MomCampInit == 0) {
+        MomCampInit = 1;
+        MomCampSeed = MomDeriveSeed(11);
+        for (i = 0; i < 8; i = i + 1) {
+            MomCampLastRound[i] = -1;
+            MomHeroSetbackCount[i] = 0;
+            MomHeroRecoverCount[i] = 0;
+            MomGordianResolved[i] = 0;
+            MomPandoraOpened[i] = 0;
+            MomElpisCD[i] = 0;
+            MomElpisSavedCount[i] = 0;
+            MomCampPath[i] = 0;
+            MomCampChoke[i] = 0;
+            MomCampTags[i] = 0;
+            MomCampAgeSeen[i] = 0;
+            MomAdvScenario[i] = 0;
+            MomAdvContent[i] = 0;
+            MomAdvTreasure[i] = 0;
+            MomAdvResolveRound[i] = 0;
+            MomAdvTotalCleared[i] = 0;
+        }
+    }
+
+    p = player[0];
+    if (p < 1 || p > 7) { return CONTINUE; }
+    if (IsPlayerAlive(p) != 1) { return CONTINUE; }
+
+    curRound = GetCurrentRound();
+    if (curRound == MomCampLastRound[p]) { return CONTINUE; }
+    MomCampLastRound[p] = curRound;
+
+    curAge = GetPlayerAge(p);
+    effAge = curAge;
+    if (effAge < 1) { effAge = 1; }
+    if (effAge > 7) { effAge = 7; }
+
+    cCnt = player[0].cities;
+    uCnt = player[0].units;
+
+    // -----------------------------------------------------------------------
+    // 1. Reversible 1-Age Minimum Setbacks (mark bound/exiled hero slots)
+    // -----------------------------------------------------------------------
+    if (MomPromBoundActive[p] == 1 && MomPromBoundSlot1[p] > 0) {
+        bSlot = MomPromBoundSlot1[p] - 1;
+        if (bSlot >= 0 && bSlot < 64 && MomHeroLostUntilAge[bSlot] <= 0) {
+            MomHeroLostUntilAge[bSlot] = curAge + 1;
+            MomHeroSetbackCount[p] = MomHeroSetbackCount[p] + 1;
+        }
+    }
+    if (MomOstracHeroSlot1[p] > 0 && curRound < MomOstracExileUntil[p]) {
+        oSlot = MomOstracHeroSlot1[p] - 1;
+        if (oSlot >= 0 && oSlot < 64 && MomHeroLostUntilAge[oSlot] <= 0) {
+            MomHeroLostUntilAge[oSlot] = curAge + 1;
+            MomHeroSetbackCount[p] = MomHeroSetbackCount[p] + 1;
+        }
+    }
+
+    // Single bounded scan of living units for setbacks, recovery, Alexander, and targets.
+    foundChamp = 0;
+    champSlot = -1;
+    hasAlex = 0;
+    foundWounded = 0;
+    for (ui = 0; ui < uCnt; ui = ui + 1) {
+        GetUnitByIndex(p, ui, u);
+        if (u.valid) {
+            if (u.owner == p) {
+                offVal = GetUnitOffense(u);
+                defVal = GetUnitDefense(u);
+                if (offVal > 0 || defVal > 0) {
+                    uType = u.type;
+                    curHP = GetUnitHP(u);
+                    maxHP = GetUnitMaxHP(u);
+                    hSlot = MomHeroSlotOf(u);
+
+                    if (hSlot >= 0 && hSlot < 64) {
+                        // Mark estranged/torn/bearing heroes (e.g. Nostos >= 12 turns away).
+                        if (MomHeroAwayTurns[hSlot] >= 12 && MomHeroLostUntilAge[hSlot] <= 0) {
+                            MomHeroLostUntilAge[hSlot] = curAge + 1;
+                            MomHeroSetbackCount[p] = MomHeroSetbackCount[p] + 1;
+                        }
+                        // Recover eligible hero once GetPlayerAge(p) >= MomHeroLostUntilAge[slot].
+                        if (MomHeroLostUntilAge[hSlot] > 0 && curAge >= MomHeroLostUntilAge[hSlot]) {
+                            MomMythosClampHeal(u, 2);
+                            SetVeteran(u);
+                            if (MomArete[p] < 3) {
+                                MomArete[p] = MomArete[p] + 1;
+                            }
+                            MomHeroLostUntilAge[hSlot] = 0;
+                            MomHeroRecoverCount[p] = MomHeroRecoverCount[p] + 1;
+                        }
+                        if (hSlot == 46 || uType == UnitDB(UNIT_HERO_ALEXANDER)) {
+                            hasAlex = 1;
+                            alexU = u;
+                        }
+                    }
+
+                    if (foundChamp == 0) {
+                        foundChamp = 1;
+                        champU = u;
+                        champSlot = hSlot;
+                    } elseif (champSlot < 0 && hSlot >= 0 && hSlot < 64) {
+                        champU = u;
+                        champSlot = hSlot;
+                    }
+
+                    if (foundWounded == 0 && curHP > 0 && curHP < maxHP) {
+                        foundWounded = 1;
+                        woundedU = u;
+                    }
+                }
+            }
+        }
+    }
+
+    // Active war check (shared by Gordian Knot).
+    atWar = 0;
+    for (q = 1; q <= 7 && atWar == 0; q = q + 1) {
+        if (q != p && IsPlayerAlive(q) == 1) {
+            if (AtWarWith(p, q)) {
+                atWar = 1;
+            }
+        }
+    }
+
+    // -----------------------------------------------------------------------
+    // 2. Gordian Knot Wonder Logic (reuses WONDER_ORACLE / empire state)
+    // -----------------------------------------------------------------------
+    if (MomGordianResolved[p] == 0) {
+        gordianReady = 0;
+        if (curAge >= 3 || cCnt >= 4 || PlayerHasWonder(p, WonderDB(WONDER_ORACLE))) {
+            gordianReady = 1;
+        }
+        if (gordianReady == 1) {
+            if (hasAlex == 1 || (atWar == 1 && MomArete[p] <= 1)) {
+                // Alexander Cut (2)
+                MomGordianResolved[p] = 2;
+                MomMythosManaDelta(p, 25);
+                AddGold(p, 40);
+                if (MomCivKleos[p] < 3) {
+                    MomCivKleos[p] = MomCivKleos[p] + 1;
+                }
+                if (MomArete[p] > 0) {
+                    nextArete = MomArete[p] - 1;
+                    MomArete[p] = nextArete;
+                    if (nextArete == 0) {
+                        MomOracleSilence[p] = 1;
+                    }
+                }
+                if (hasAlex == 1) {
+                    SetVeteran(alexU);
+                } elseif (foundChamp == 1) {
+                    SetVeteran(champU);
+                }
+            } else {
+                // Measured / Patient (1)
+                MomGordianResolved[p] = 1;
+                if (MomOracleSilence[p] == 0 && MomDivined[p] < 2) {
+                    MomDivined[p] = MomDivined[p] + 1;
+                }
+                if (MomArete[p] < 3) {
+                    MomArete[p] = MomArete[p] + 1;
+                }
+                AddGold(p, 15);
+            }
+        }
+    }
+
+    // -----------------------------------------------------------------------
+    // 3. Pandora's Box Wonder Logic + Elpis (Hope) Grace Floor
+    // -----------------------------------------------------------------------
+    if (MomPandoraOpened[p] == 0 && curAge >= 3) {
+        if (MomSphere[p] == 5 || MomPrismMode[p] == 0) {
+            if (MomAltarTier[p] >= 1 || MomAbyssPressure >= 10) {
+                MomPandoraOpened[p] = 1;
+                cardId = 15;
+                if (MomSphere[p] == 5) {
+                    cardId = 16;
+                }
+                MomMythosPushOmen(cardId);
+                if (MomAbyssSealed == 0) {
+                    MomAbyssPressure = MomAbyssPressure + 1;
+                }
+                MomMythosManaDelta(p, 30);
+                AddGold(p, 30);
+                if (MomOracleSilence[p] == 0 && MomDivined[p] < 2) {
+                    MomDivined[p] = MomDivined[p] + 1;
+                }
+            }
+        }
+    }
+
+    if (MomPandoraOpened[p] == 1 && MomArete[p] == 0 && curRound >= MomElpisCD[p]) {
+        if (PlayerGold(p) < 60 || MomMagicCur[p] < 30) {
+            MomElpisCD[p] = curRound + 20;
+            MomArete[p] = 1;
+            MomOracleSilence[p] = 0;
+            if (foundWounded == 1) {
+                MomMythosClampHeal(woundedU, 2);
+            }
+            MomElpisSavedCount[p] = MomElpisSavedCount[p] + 1;
+        }
+    }
+
+    // -----------------------------------------------------------------------
+    // 4. 2-Tier 7-Age Campaign <-> Red-Box 1d10 Adventure Engine
+    // -----------------------------------------------------------------------
+    // Compounding geopolitical tag bitmask (arithmetic bit checks; zero bitwise ops)
+    tags = MomCampTags[p];
+    if ((tags % 2) == 0) {
+        if (MomStyxBreakCount[p] > 0 || MomPolisTruceBroke[p] > 0 || MomPersianUsed[p] > 0) {
+            tags = tags + 1;
+        }
+    }
+    if (((tags / 2) % 2) == 0) {
+        if (MomPromTaken[p] == 1) {
+            tags = tags + 2;
+        }
+    }
+    if (((tags / 4) % 2) == 0) {
+        if (MomOstracCount[p] > 0 || MomOstracExileUntil[p] > curRound
+            || MomPromBoundActive[p] == 1 || MomHeroSetbackCount[p] > 0) {
+            tags = tags + 4;
+        }
+    }
+    if (((tags / 8) % 2) == 0) {
+        if (MomXeniaViolations[p] > 0 || MomGooseAbuseCount[p] > 0) {
+            tags = tags + 8;
+        }
+    }
+    if (((tags / 16) % 2) == 0) {
+        if (MomAbyssSealed == 0 && MomAbyssPressure >= 10) {
+            tags = tags + 16;
+        }
+    }
+    MomCampTags[p] = tags;
+
+    // Campaign path: 0=Inaction, 1=Honor/Oath, 2=Ambition/Hubris
+    if (MomGordianResolved[p] == 2 || MomStyxBreakCount[p] > 0
+        || MomPolisTruceBroke[p] > 0 || MomXeniaViolations[p] > 0
+        || (MomPandoraOpened[p] == 1 && MomArete[p] <= 1)) {
+        MomCampPath[p] = 2;
+    } elseif (MomArete[p] >= 2 || MomGordianResolved[p] == 1 || MomCivKleos[p] >= 1) {
+        MomCampPath[p] = 1;
+    } else {
+        MomCampPath[p] = 0;
+    }
+
+    // Roll new Red-Box 1d10 adventure scenario on each campaign Age transition (1..7)
+    if (effAge != MomCampAgeSeen[p]) {
+        MomCampAgeSeen[p] = effAge;
+        MomCampChoke[p] = 0;
+        advHash = MomCampHash(MomCampSeed, p, effAge, 0, 11);
+        MomAdvScenario[p] = MomCampRollAdv(advHash, tags, effAge);
+        MomAdvResolveRound[p] = curRound;
+    }
+
+    // Two-Roll Stocking (d6 Content x d6 Treasure) across up to 4 chokepoints per Age
+    if (cCnt >= 1 && foundChamp == 1 && MomCampChoke[p] < 4 && curRound >= MomAdvResolveRound[p]) {
+        cRoll = (MomCampHash(MomCampSeed, p, effAge, MomCampChoke[p], 31) % 6) + 1;
+        tRoll = (MomCampHash(MomCampSeed, p, effAge, MomCampChoke[p], 53) % 6) + 1;
+        content = MomCampStockContent(cRoll);
+        hasTreas = MomCampHasTreasure(content, tRoll);
+
+        MomAdvContent[p] = content;
+        MomAdvTreasure[p] = hasTreas;
+        MomCampChoke[p] = MomCampChoke[p] + 1;
+        MomAdvTotalCleared[p] = MomAdvTotalCleared[p] + 1;
+        MomAdvResolveRound[p] = curRound + 3;
+
+        if (content == 1) {
+            // Monster (50% treasure)
+            MomMythosClampDmg(champU, 2);
+            if (MomCampPath[p] == 2) {
+                MomMythosManaDelta(p, 10);
+            }
+            if (hasTreas == 1) {
+                goldGain = 15 + ((MomAdvScenario[p] % 10) * 2);
+                AddGold(p, goldGain);
+                MomMythosManaDelta(p, 8);
+                if (MomCampPath[p] == 1) {
+                    SetVeteran(champU);
+                }
+            } else {
+                MomMythosManaDelta(p, 5);
+            }
+        } elseif (content == 2) {
+            // Trap (33% treasure)
+            if (MomCampPath[p] != 1 || MomDivined[p] == 0) {
+                MomMythosClampDmg(champU, 1);
+            }
+            if (hasTreas == 1) {
+                goldGain = 12 + MomAdvScenario[p];
+                AddGold(p, goldGain);
+                MomMythosManaDelta(p, 6);
+            } elseif (MomAdvScenario[p] >= 7) {
+                MomMythosPushOmen(15);
+            }
+        } elseif (content == 3) {
+            // Special / Oracle
+            if (MomOracleSilence[p] == 0 && MomDivined[p] < 2) {
+                MomDivined[p] = MomDivined[p] + 1;
+            }
+            if (foundWounded == 1) {
+                MomMythosClampHeal(woundedU, 3);
+            } else {
+                MomMythosManaDelta(p, 12);
+            }
+            AddGold(p, 10);
+            if (MomAdvScenario[p] >= 9) {
+                MomMythosPushOmen(16);
+            }
+        } else {
+            // Empty (17% treasure)
+            if (foundWounded == 1) {
+                MomMythosClampHeal(woundedU, 2);
+            }
+            if (hasTreas == 1) {
+                goldGain = 10 + MomAdvScenario[p];
+                AddGold(p, goldGain);
+                MomMythosManaDelta(p, 5);
+            } else {
+                MomMythosManaDelta(p, 3);
+            }
+        }
+    }
+
+    return CONTINUE;
+}
