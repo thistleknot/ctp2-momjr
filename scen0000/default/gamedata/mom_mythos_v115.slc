@@ -1,0 +1,726 @@
+//=============================================================================
+// mom_mythos_v115.slc -- V11.5-M1 Astra's 5-Verb Shared Ledger (pure SLIC)
+//=============================================================================
+// Five interlocking mythic laws sharing the existing engine ledger:
+//   Verbs: Cost | Stain | Counter-Weight | Threshold Flip | Parity Gate
+//
+// Constraints:
+//   - PURE ASCII ONLY (0 non-ASCII bytes).
+//   - ZERO new DB records, ZERO unit user-flag writes, ZERO modals or popups.
+//   - 100% AI parity (no human-only gates).
+//   - Flat int_t / int_t[8] / int_t[64] globals ONLY.
+//   - Depth-0 helpers ONLY (builtins only inside int_f / void_f).
+//   - Non-lethal HP attrition only, strictly clamped to >= 2 HP floor.
+//   - Explicit return values (int_f returns int, handlers return CONTINUE; void_f omits return).
+//   - NO chained dot access (assign loc = u.location; first).
+//   - Strict nested validity guards before .owner / .type / .location / DB reads.
+//   - Included LAST in scenario.slc so every upstream array is already loaded.
+//
+// Laws:
+//   1. Theft at Mecone (Prometheus): Primal/Age>=2+Arete>=2 fire boon (12r)
+//      + in-place binding (Eagle -2 HP Day >=2 floor, +2 HP Night; cleared
+//      by Arete==3 or Heracles / ranged unit near capital -> SetVeteran + Kleos).
+//   2. Pandora's Jar: collateral omen spill pushed into MomOmenPool on every
+//      Prometheus theft so dread reaches all civs via the existing Omen loop.
+//   3. Persephone: Nature (2) vs Death (4) structural enmity + seasonal flip
+//      pulse tied to MomAbyssNightActive (Night +4 Death mana, Day +2 Nature HP).
+//   4. Boon of Typhon: high-risk Chaos/Primal war/Abyss surge (24r CD),
+//      +20 mana + non-stacking +4 attack buff for -1 Arete (or -4 HP >=2 floor),
+//      +1 Abyss pressure, and +1 Omen spill.
+//   5. Altar of World Relics: evolving philosopher wonders (10 patrons across
+//      Primal 1..3 / Measured 4..6 / Engineered 7..10), 3-step closed loop
+//      (Doctrine -> Maturity 1/3/6 -> Excess Cosmic Foil at Tier>=2 & Arete==0).
+//=============================================================================
+
+// Core init & round/phase guards
+int_t MomMythosInit;
+int_t MomMythosLastRound[8];
+int_t MomMythosLastNight;
+
+// 1. Theft at Mecone (Prometheus)
+int_t MomPromTaken[8];
+int_t MomPromFireEnd[8];
+int_t MomPromBoundSlot1[8];
+int_t MomPromBoundActive[8];
+int_t MomPromFreed[8];
+
+// 2. Pandora's Jar (collateral omen spill telemetry)
+int_t MomPandoraSpills;
+
+// 3. Persephone (Nature vs Death structural enmity + season clock)
+int_t MomPersEnmityActive;
+int_t MomPersSeasonCD[8];
+int_t MomPersLastRound;
+
+// 4. Boon of Typhon (high-risk surge; non-stacking attack tracking)
+int_t MomTyphonCD[8];
+int_t MomTyphonHeroBuffed[64];
+int_t MomTyphonNonHeroUsed[8];
+
+// 5. Altar of World Relics (10 Philosopher patrons, 3-step closed loop)
+int_t MomAltarPatron[8];
+int_t MomAltarDeeds[8];
+int_t MomAltarTier[8];
+int_t MomAltarFoilCD[8];
+int_t MomAltarPrevDivined[8];
+int_t MomAltarLastDeedRound[8];
+
+// ---------------------------------------------------------------------------
+// Depth-0 Helpers (builtins only; never call another user function)
+// ---------------------------------------------------------------------------
+int_f MomMythosIsRangedType(int_t uType)
+{
+    if (uType == UnitDB(UNIT_ELVEN_ARCHERS)) { return 1; }
+    if (uType == UnitDB(UNIT_CENTAUR_BOWMAN)) { return 1; }
+    if (uType == UnitDB(UNIT_MINOTAUR_CROSSBOW)) { return 1; }
+    if (uType == UnitDB(UNIT_CATAPULT)) { return 1; }
+    if (uType == UnitDB(UNIT_BALLISTA)) { return 1; }
+    if (uType == UnitDB(UNIT_HERO_ALORRA_THE_ELVEN_ARCHER)) { return 1; }
+    if (uType == UnitDB(UNIT_HERO_MARCUS_THE_RANGER)) { return 1; }
+    if (uType == UnitDB(UNIT_HERO_ARTEMIS)) { return 1; }
+    if (uType == UnitDB(UNIT_HERO_SHURI_THE_HUNTRESS)) { return 1; }
+    return 0;
+}
+
+int_f MomMythosIsMtnOrHill(int_t tType)
+{
+    if (tType == 8) { return 1; }
+    if (tType == 9) { return 1; }
+    if (tType == 18) { return 1; }
+    if (tType == 19) { return 1; }
+    if (tType == 20) { return 1; }
+    if (tType == 21) { return 1; }
+    return 0;
+}
+
+void_f MomMythosClampDmg(unit_t u, int_t amt)
+{
+    int_t curHP;
+    int_t dmg;
+
+    if (amt > 0) {
+        if (u.valid) {
+            curHP = GetUnitHP(u);
+            if (curHP > 2) {
+                dmg = amt;
+                if (dmg > curHP - 2) {
+                    dmg = curHP - 2;
+                }
+                if (dmg > 0) {
+                    DamageUnit(u, dmg);
+                }
+            }
+        }
+    }
+}
+
+void_f MomMythosClampHeal(unit_t u, int_t amt)
+{
+    int_t curHP;
+    int_t maxHP;
+    int_t healAmt;
+
+    if (amt > 0) {
+        if (u.valid) {
+            curHP = GetUnitHP(u);
+            if (curHP > 0) {
+                maxHP = GetUnitMaxHP(u);
+                if (curHP < maxHP) {
+                    healAmt = amt;
+                    if (curHP + healAmt > maxHP) {
+                        healAmt = maxHP - curHP;
+                    }
+                    if (healAmt > 0) {
+                        HealUnit(u, healAmt);
+                    }
+                }
+            }
+        }
+    }
+}
+
+void_f MomMythosPushOmen(int_t cardId)
+{
+    if (cardId >= 1 && cardId <= 78) {
+        if (MomAbyssOmenCount < 78) {
+            MomOmenPool[MomOmenTail] = cardId;
+            MomOmenTail = (MomOmenTail + 1) % 78;
+            MomAbyssOmenCount = MomAbyssOmenCount + 1;
+        }
+    }
+}
+
+void_f MomMythosManaDelta(int_t p, int_t delta)
+{
+    int_t nextVal;
+
+    if (p >= 1 && p <= 7) {
+        nextVal = MomMagicCur[p] + delta;
+        if (nextVal < 0) {
+            nextVal = 0;
+        }
+        if (MomMagicMax[p] > 0) {
+            if (nextVal > MomMagicMax[p]) {
+                nextVal = MomMagicMax[p];
+            }
+        }
+        MomMagicCur[p] = nextVal;
+    }
+}
+
+// Patron IDs:
+//   Primal (0):     1=Thales, 2=Heraclitus, 3=Anaximander
+//   Measured (1):   4=Socrates, 5=Plato, 6=Aristotle
+//   Engineered (2): 7=Plotinus, 8=Iamblichus, 9=Hypatia, 10=Posidonius
+int_f MomMythosPickPatron(int_t p, int_t sphere, int_t mode)
+{
+    if (mode == 0) {
+        if (sphere == 2) { return 1; }
+        if (sphere == 5) { return 2; }
+        return 3;
+    }
+    if (mode == 2) {
+        if (sphere == 1) { return 7; }
+        if (sphere == 4) { return 8; }
+        if (sphere == 3) { return 9; }
+        return 10;
+    }
+    // Measured default mode: preserve full 10-patron diversity across AI & human.
+    if (sphere == 5) { return 2; }
+    if (sphere == 4) { return 8; }
+    if (sphere == 3) {
+        if (MomDivined[p] > 0) { return 9; }
+        return 6;
+    }
+    if (sphere == 1) {
+        if ((p % 2) == 1) { return 4; }
+        return 5;
+    }
+    if (sphere == 2) {
+        if ((p % 2) == 0) { return 1; }
+        return 6;
+    }
+    return 4 + ((p + sphere) % 3);
+}
+
+int_f MomMythosPatronMode(int_t patron)
+{
+    if (patron >= 1 && patron <= 3) { return 0; }
+    if (patron >= 4 && patron <= 6) { return 1; }
+    if (patron >= 7 && patron <= 10) { return 2; }
+    return -1;
+}
+
+// ---------------------------------------------------------------------------
+// Main BeginTurn Hook (100% AI Parity, Zero Modals)
+// ---------------------------------------------------------------------------
+HandleEvent(BeginTurn) 'MomMythosV115Tick' post {
+    int_t p;
+    int_t i;
+    int_t q;
+    int_t curRound;
+    int_t savedP;
+    int_t pAge;
+    int_t uCnt;
+    int_t cCnt;
+    int_t ui;
+    int_t ci;
+    int_t hSlot;
+    int_t uType;
+    int_t curHP;
+    int_t maxHP;
+    int_t offVal;
+    int_t defVal;
+    int_t isCombat;
+    int_t hasHero;
+    int_t firstHeroSlot;
+    int_t foundBound;
+    int_t foundChamp;
+    int_t champSlot;
+    int_t foundWounded;
+    int_t foundShelteredWounded;
+    int_t foundFreer;
+    int_t hasCap;
+    int_t inCity;
+    int_t tType;
+    int_t isNight;
+    int_t atWar;
+    int_t abyssHot;
+    int_t promTrigger;
+    int_t typhonReady;
+    int_t hasNatAlive;
+    int_t hasDthAlive;
+    int_t qi;
+    int_t quCnt;
+    int_t qHealed;
+    int_t qOff;
+    int_t qDef;
+    int_t qHP;
+    int_t qMax;
+    int_t deedEarned;
+    int_t patronMode;
+    int_t cardId;
+    int_t nextArete;
+    unit_t u;
+    unit_t firstHeroU;
+    unit_t boundU;
+    unit_t champU;
+    unit_t woundedU;
+    unit_t shelteredWoundedU;
+    unit_t freerU;
+    unit_t qu;
+    city_t capC;
+    city_t scanC;
+    location_t uLoc;
+    location_t capLoc;
+    location_t cLoc;
+
+    // One-time flat array initialization.
+    if (MomMythosInit == 0) {
+        MomMythosInit = 1;
+        MomMythosLastNight = MomAbyssNightActive;
+        MomPandoraSpills = 0;
+        MomPersEnmityActive = 0;
+        MomPersLastRound = -1;
+        for (i = 0; i < 8; i = i + 1) {
+            MomMythosLastRound[i] = -1;
+            MomPromTaken[i] = 0;
+            MomPromFireEnd[i] = 0;
+            MomPromBoundSlot1[i] = 0;
+            MomPromBoundActive[i] = 0;
+            MomPromFreed[i] = 0;
+            MomPersSeasonCD[i] = 0;
+            MomTyphonCD[i] = 0;
+            MomTyphonNonHeroUsed[i] = 0;
+            MomAltarPatron[i] = 0;
+            MomAltarDeeds[i] = 0;
+            MomAltarTier[i] = 0;
+            MomAltarFoilCD[i] = 0;
+            MomAltarPrevDivined[i] = 0;
+            MomAltarLastDeedRound[i] = -10;
+        }
+        for (i = 0; i < 64; i = i + 1) {
+            MomTyphonHeroBuffed[i] = 0;
+        }
+    }
+
+    p = player[0];
+    if (p < 1 || p > 7) { return CONTINUE; }
+    if (IsPlayerAlive(p) != 1) { return CONTINUE; }
+
+    curRound = GetCurrentRound();
+
+    // -----------------------------------------------------------------------
+    // Law 3: Persephone (Nature vs Death Enmity + Season Flip Clock)
+    // Evaluated globally once per round across all alive civs (1..7).
+    // -----------------------------------------------------------------------
+    if (curRound != MomPersLastRound) {
+        MomPersLastRound = curRound;
+        hasNatAlive = 0;
+        hasDthAlive = 0;
+        for (q = 1; q <= 7; q = q + 1) {
+            if (IsPlayerAlive(q) == 1) {
+                if (MomSphere[q] == 2) { hasNatAlive = 1; }
+                if (MomSphere[q] == 4) { hasDthAlive = 1; }
+            }
+        }
+        if (hasNatAlive == 1 && hasDthAlive == 1) {
+            MomPersEnmityActive = 1;
+        } else {
+            MomPersEnmityActive = 0;
+        }
+
+        if (MomAbyssNightActive != MomMythosLastNight) {
+            MomMythosLastNight = MomAbyssNightActive;
+            if (MomPersEnmityActive == 1) {
+                // Reinforce structural tension via Noosphere shadow (safe, no Xenia stain).
+                MomTarotNooShd = MomTarotNooShd + 2;
+                if (MomTarotNooShd > 100) { MomTarotNooShd = 100; }
+                MomNooShadow = MomNooShadow + 2;
+
+                savedP = player[0];
+                for (q = 1; q <= 7; q = q + 1) {
+                    if (IsPlayerAlive(q) == 1) {
+                        if (MomSphere[q] == 2 || MomSphere[q] == 4) {
+                            if (curRound >= MomPersSeasonCD[q]) {
+                                MomPersSeasonCD[q] = curRound + 4;
+                                if (MomAbyssNightActive == 1 && MomSphere[q] == 4) {
+                                    MomMythosManaDelta(q, 4);
+                                } elseif (MomAbyssNightActive == 0 && MomSphere[q] == 2) {
+                                    player[0] = q;
+                                    quCnt = player[0].units;
+                                    qHealed = 0;
+                                    for (qi = 0; qi < quCnt && qHealed == 0; qi = qi + 1) {
+                                        GetUnitByIndex(q, qi, qu);
+                                        if (qu.valid) {
+                                            if (qu.owner == q) {
+                                                qOff = GetUnitOffense(qu);
+                                                qDef = GetUnitDefense(qu);
+                                                if (qOff > 0 || qDef > 0) {
+                                                    qHP = GetUnitHP(qu);
+                                                    qMax = GetUnitMaxHP(qu);
+                                                    if (qHP > 0 && qHP < qMax) {
+                                                        MomMythosClampHeal(qu, 2);
+                                                        qHealed = 1;
+                                                    }
+                                                }
+                                            }
+                                        }
+                                    }
+                                    player[0] = savedP;
+                                }
+                            }
+                        }
+                    }
+                }
+                player[0] = savedP;
+            }
+        }
+    }
+
+    // Per-civ once-per-round guard.
+    if (curRound == MomMythosLastRound[p]) { return CONTINUE; }
+    MomMythosLastRound[p] = curRound;
+
+    pAge = GetPlayerAge(p);
+    cCnt = player[0].cities;
+    uCnt = player[0].units;
+
+    hasCap = 0;
+    if (cCnt > 0) {
+        GetCityByIndex(p, 0, capC);
+        if (CityIsValid(capC)) {
+            capLoc = capC.location;
+            hasCap = 1;
+        }
+    }
+
+    // Single unit scan for Prometheus, Typhon, and Altar actions.
+    hasHero = 0;
+    firstHeroSlot = -1;
+    foundBound = 0;
+    foundChamp = 0;
+    champSlot = -1;
+    foundWounded = 0;
+    foundShelteredWounded = 0;
+    foundFreer = 0;
+
+    for (ui = 0; ui < uCnt; ui = ui + 1) {
+        GetUnitByIndex(p, ui, u);
+        if (u.valid) {
+            if (u.owner == p) {
+                offVal = GetUnitOffense(u);
+                defVal = GetUnitDefense(u);
+                isCombat = 0;
+                if (offVal > 0 || defVal > 0) {
+                    isCombat = 1;
+                }
+                if (isCombat == 1) {
+                    uType = u.type;
+                    uLoc = u.location;
+                    curHP = GetUnitHP(u);
+                    maxHP = GetUnitMaxHP(u);
+                    hSlot = MomHeroSlotOf(u);
+
+                    if (hSlot >= 0 && hSlot < 64) {
+                        if (hasHero == 0) {
+                            hasHero = 1;
+                            firstHeroSlot = hSlot;
+                            firstHeroU = u;
+                        }
+                        if (MomPromBoundActive[p] == 1 && MomPromBoundSlot1[p] == hSlot + 1) {
+                            foundBound = 1;
+                            boundU = u;
+                        }
+                    }
+
+                    // Pick champion (prefer living hero, else first combat unit).
+                    if (foundChamp == 0) {
+                        foundChamp = 1;
+                        champU = u;
+                        champSlot = hSlot;
+                    } elseif (champSlot < 0 && hSlot >= 0 && hSlot < 64) {
+                        champU = u;
+                        champSlot = hSlot;
+                    }
+
+                    if (curHP > 0 && curHP < maxHP) {
+                        if (foundWounded == 0) {
+                            foundWounded = 1;
+                            woundedU = u;
+                        }
+                        if (foundShelteredWounded == 0) {
+                            tType = TerrainType(uLoc);
+                            if (MomMythosIsMtnOrHill(tType) == 1) {
+                                foundShelteredWounded = 1;
+                                shelteredWoundedU = u;
+                            } else {
+                                inCity = 0;
+                                for (ci = 0; ci < cCnt && inCity == 0; ci = ci + 1) {
+                                    GetCityByIndex(p, ci, scanC);
+                                    if (CityIsValid(scanC)) {
+                                        cLoc = scanC.location;
+                                        if (Distance(uLoc, cLoc) == 0) {
+                                            inCity = 1;
+                                        }
+                                    }
+                                }
+                                if (inCity == 1) {
+                                    foundShelteredWounded = 1;
+                                    shelteredWoundedU = u;
+                                }
+                            }
+                        }
+                    }
+
+                    // Check Prometheus release agent: Heracles (slot 41) or ranged near capital.
+                    if (foundFreer == 0) {
+                        if (hSlot == 41 || uType == UnitDB(UNIT_HERO_HERACLES)) {
+                            foundFreer = 1;
+                            freerU = u;
+                        } elseif (hasCap == 1) {
+                            if (MomMythosIsRangedType(uType) == 1) {
+                                if (Distance(uLoc, capLoc) <= 2) {
+                                    foundFreer = 1;
+                                    freerU = u;
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    // -----------------------------------------------------------------------
+    // Law 1: Theft at Mecone (Prometheus) + Law 2: Pandora's Jar
+    // -----------------------------------------------------------------------
+    if (MomPromTaken[p] == 0) {
+        promTrigger = 0;
+        if (MomPrismMode[p] == 0) {
+            promTrigger = 1;
+        } elseif (pAge >= 2 && MomArete[p] >= 2 && MomOracleSilence[p] == 0) {
+            promTrigger = 1;
+        }
+        if (promTrigger == 1) {
+            MomPromTaken[p] = 1;
+            MomPromFireEnd[p] = curRound + 12;
+            MomPromBoundActive[p] = 1;
+            if (hasHero == 1) {
+                MomPromBoundSlot1[p] = firstHeroSlot + 1;
+                foundBound = 1;
+                boundU = firstHeroU;
+            } else {
+                MomPromBoundSlot1[p] = -1;
+            }
+
+            // Law 2: Pandora's Jar -- collateral omen spill touches every civ
+            // through the existing Abyssal Omen loop (zero custom modals).
+            if (MomAbyssOmenCount < 78) {
+                cardId = 15 + (p % 2);
+                MomMythosPushOmen(cardId);
+                MomPandoraSpills = MomPandoraSpills + 1;
+            }
+        }
+    }
+
+    // Fire Boon (12 rounds / 1 Eris cycle)
+    if (MomPromTaken[p] == 1 && curRound <= MomPromFireEnd[p]) {
+        if (MomPrismMode[p] == 0) {
+            MomMythosManaDelta(p, 10);
+            if (foundShelteredWounded == 1) {
+                MomMythosClampHeal(shelteredWoundedU, 2);
+            }
+        }
+    }
+
+    // Binding (chained in place, never abducted)
+    if (MomPromBoundActive[p] == 1) {
+        if (MomArete[p] == 3 || foundFreer == 1) {
+            MomPromBoundActive[p] = 0;
+            MomPromFreed[p] = 1;
+            if (MomCivKleos[p] < 3) {
+                MomCivKleos[p] = MomCivKleos[p] + 1;
+            }
+            if (foundFreer == 1) {
+                SetVeteran(freerU);
+            } elseif (foundBound == 1) {
+                SetVeteran(boundU);
+            } elseif (foundChamp == 1) {
+                SetVeteran(champU);
+            }
+        } else {
+            isNight = 0;
+            if (MomAbyssNightActive == 1 || (curRound % 12) >= 6) {
+                isNight = 1;
+            }
+            if (foundBound == 1) {
+                if (isNight == 1) {
+                    MomMythosClampHeal(boundU, 2);
+                } else {
+                    MomMythosClampDmg(boundU, 2);
+                }
+            } elseif (foundChamp == 1) {
+                if (isNight == 1) {
+                    MomMythosClampHeal(champU, 2);
+                } else {
+                    MomMythosClampDmg(champU, 2);
+                }
+            }
+        }
+    }
+
+    // -----------------------------------------------------------------------
+    // Law 4: Boon of Typhon (High-Risk Chaos/Primal War or Abyss Surge)
+    // -----------------------------------------------------------------------
+    if (curRound >= MomTyphonCD[p] && foundChamp == 1) {
+        atWar = 0;
+        for (q = 1; q <= 7 && atWar == 0; q = q + 1) {
+            if (q != p) {
+                if (IsPlayerAlive(q) == 1) {
+                    if (AtWarWith(p, q)) {
+                        atWar = 1;
+                    }
+                }
+            }
+        }
+        abyssHot = 0;
+        if (MomAbyssSealed == 0 && MomAbyssPressure >= 15) {
+            abyssHot = 1;
+        }
+        typhonReady = 0;
+        if (atWar == 1 || abyssHot == 1) {
+            if (MomSphere[p] == 5) {
+                typhonReady = 1;
+            } elseif (MomPrismMode[p] == 0 && MomMagicCur[p] >= 40 && MomArete[p] >= 1) {
+                typhonReady = 1;
+            }
+        }
+        if (typhonReady == 1) {
+            MomTyphonCD[p] = curRound + 24;
+            MomMythosManaDelta(p, 20);
+            // Non-stacking +4 attack buff per hero slot (or once per civ non-hero fallback).
+            if (champSlot >= 0 && champSlot < 64) {
+                if (MomTyphonHeroBuffed[champSlot] == 0) {
+                    ModifyUnitStat(champU, 0, 4);
+                    MomTyphonHeroBuffed[champSlot] = 1;
+                }
+            } elseif (MomTyphonNonHeroUsed[p] == 0) {
+                ModifyUnitStat(champU, 0, 4);
+                MomTyphonNonHeroUsed[p] = 1;
+            }
+            // Price: -1 Arete (or clamped -4 HP recoil >= 2 HP floor).
+            if (MomArete[p] > 0) {
+                nextArete = MomArete[p] - 1;
+                MomArete[p] = nextArete;
+                if (nextArete == 0) {
+                    MomOracleSilence[p] = 1;
+                }
+            } else {
+                MomMythosClampDmg(champU, 4);
+            }
+            if (MomAbyssSealed == 0) {
+                MomAbyssPressure = MomAbyssPressure + 1;
+            }
+            MomMythosPushOmen(16);
+        }
+    }
+
+    // -----------------------------------------------------------------------
+    // Law 5: Altar of World Relics (Evolving Philosopher Wonders)
+    // -----------------------------------------------------------------------
+    // Step 1: Doctrine -> Action (auto-select patron once cities >= 2)
+    if (cCnt >= 2 && MomAltarPatron[p] == 0) {
+        MomAltarPatron[p] = MomMythosPickPatron(p, MomSphere[p], MomPrismMode[p]);
+    }
+
+    // Step 2: Action -> Maturity (1 -> 3 -> 6)
+    if (MomAltarPatron[p] > 0) {
+        deedEarned = 0;
+        patronMode = MomMythosPatronMode(MomAltarPatron[p]);
+        // Immediate deed on a fresh Divination charge gain.
+        if (MomDivined[p] > MomAltarPrevDivined[p]) {
+            deedEarned = 1;
+        }
+        MomAltarPrevDivined[p] = MomDivined[p];
+
+        // Sustained deeds throttled to once per 4 rounds for steady campaign pacing.
+        if (deedEarned == 0 && curRound >= MomAltarLastDeedRound[p] + 4) {
+            if (MomPrismMode[p] == 0 && MomMagicCur[p] >= 10) {
+                deedEarned = 1;
+            } elseif (MomDivined[p] > 0 && MomOracleSilence[p] == 0) {
+                deedEarned = 1;
+            } elseif (MomArete[p] >= 2 && MomStyxBreakCount[p] == 0) {
+                deedEarned = 1;
+            } elseif (patronMode >= 0 && MomPrismMode[p] == patronMode && MomArete[p] >= 1) {
+                deedEarned = 1;
+            } elseif (MomCultFlags[p] > 0 && MomArete[p] >= 1) {
+                deedEarned = 1;
+            }
+        }
+
+        if (deedEarned == 1) {
+            MomAltarLastDeedRound[p] = curRound;
+            MomAltarDeeds[p] = MomAltarDeeds[p] + 1;
+        }
+
+        // One-shot bounded tier promotions at 1 / 3 / 6 deeds.
+        if (MomAltarDeeds[p] >= 1 && MomAltarTier[p] < 1) {
+            MomAltarTier[p] = 1;
+            MomMythosManaDelta(p, 10);
+            AddGold(p, 15);
+        } elseif (MomAltarDeeds[p] >= 3 && MomAltarTier[p] < 2) {
+            MomAltarTier[p] = 2;
+            MomMythosManaDelta(p, 15);
+            AddGold(p, 25);
+            if (foundWounded == 1) {
+                MomMythosClampHeal(woundedU, 3);
+            }
+        } elseif (MomAltarDeeds[p] >= 6 && MomAltarTier[p] < 3) {
+            MomAltarTier[p] = 3;
+            MomMythosManaDelta(p, 20);
+            AddGold(p, 40);
+            if (foundWounded == 1) {
+                MomMythosClampHeal(woundedU, 5);
+            }
+            if (MomOracleSilence[p] == 0 && MomDivined[p] < 2) {
+                MomDivined[p] = MomDivined[p] + 1;
+            }
+        }
+
+        // Step 3: Excess -> Cosmic Foil (Tier >= 2 && Arete == 0, 18r CD)
+        if (MomAltarTier[p] >= 2 && MomArete[p] == 0 && curRound >= MomAltarFoilCD[p]) {
+            MomAltarFoilCD[p] = curRound + 18;
+            if (patronMode == 0) {
+                // Primal recoil: mana loss, clamped -4 HP recoil, +1 Omen spill.
+                MomMythosManaDelta(p, -10);
+                if (foundChamp == 1) {
+                    MomMythosClampDmg(champU, 4);
+                }
+                MomMythosPushOmen(16);
+            } elseif (patronMode == 1) {
+                // Socrates Hemlock check: mana loss, clamped -3 HP on hero/champ, -1 Divined.
+                MomMythosManaDelta(p, -12);
+                if (hasHero == 1) {
+                    MomMythosClampDmg(firstHeroU, 3);
+                } elseif (foundChamp == 1) {
+                    MomMythosClampDmg(champU, 3);
+                }
+                if (MomDivined[p] > 0) {
+                    MomDivined[p] = MomDivined[p] - 1;
+                }
+            } else {
+                // Engineered Oracle Silence echo: lock Engineered mode, clear Divined, Omen spill.
+                MomOracleSilence[p] = 1;
+                if (MomPrismMode[p] == 2) {
+                    MomPrismMode[p] = 1;
+                }
+                MomDivined[p] = 0;
+                MomMythosManaDelta(p, -10);
+                MomMythosPushOmen(2);
+            }
+        }
+    }
+
+    return CONTINUE;
+}
