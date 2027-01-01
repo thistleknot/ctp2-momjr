@@ -766,7 +766,7 @@ int_f MomCastSpell(int_t p, int_t spellId)
         if (MomEnchantStack[29] < 3) {
             MomEnchantStack[29] = MomEnchantStack[29] + 1;
         }
-        for (pi = 1; pi < 6; pi = pi + 1) {
+        for (pi = 1; pi < 8; pi = pi + 1) {
             if (pi != p) {
                 MomMagicCur[pi] = MomMagicCur[pi] - 20 * MomEnchantStack[29];
                 if (MomMagicCur[pi] < 0) { MomMagicCur[pi] = 0; }
@@ -779,7 +779,7 @@ int_f MomCastSpell(int_t p, int_t spellId)
         if (MomEnchantStack[30] < 3) {
             MomEnchantStack[30] = MomEnchantStack[30] + 1;
         }
-        for (pi = 1; pi < 6; pi = pi + 1) {
+        for (pi = 1; pi < 8; pi = pi + 1) {
             if (pi != p) {
                 MomMagicCur[pi] = MomMagicCur[pi] - 15 * MomEnchantStack[30];
                 if (MomMagicCur[pi] < 0) { MomMagicCur[pi] = 0; }
@@ -1426,7 +1426,7 @@ int_f MomCastSpell(int_t p, int_t spellId)
         if (MomEnchantStack[61] < 3) {
             MomEnchantStack[61] = MomEnchantStack[61] + 1;
         }
-        for (pi = 1; pi < 6; pi = pi + 1) {
+        for (pi = 1; pi < 8; pi = pi + 1) {
             if (pi != p) {
                 MomMagicCur[pi] = MomMagicCur[pi] - 20 * MomEnchantStack[61];
                 if (MomMagicCur[pi] < 0) { MomMagicCur[pi] = 0; }
@@ -2329,7 +2329,7 @@ int_f MomCastSpell(int_t p, int_t spellId)
         if (MomEnchantStack[87] < 3) {
             MomEnchantStack[87] = MomEnchantStack[87] + 1;
         }
-        for (pi = 1; pi < 6; pi = pi + 1) {
+        for (pi = 1; pi < 8; pi = pi + 1) {
             if (pi != p) {
                 MomMagicCur[pi] = MomMagicCur[pi] - 25 * MomEnchantStack[87];
                 if (MomMagicCur[pi] < 0) { MomMagicCur[pi] = 0; }
@@ -3016,7 +3016,7 @@ int_f MomCastSpell(int_t p, int_t spellId)
         if (MomEnchantStack[110] < 3) {
             MomEnchantStack[110] = MomEnchantStack[110] + 1;
         }
-        for (pi = 1; pi < 6; pi = pi + 1) {
+        for (pi = 1; pi < 8; pi = pi + 1) {
             if (pi != p) {
                 MomMagicCur[pi] = MomMagicCur[pi] - 20 * MomEnchantStack[110];
                 if (MomMagicCur[pi] < 0) { MomMagicCur[pi] = 0; }
@@ -3029,7 +3029,7 @@ int_f MomCastSpell(int_t p, int_t spellId)
         if (MomEnchantStack[111] < 3) {
             MomEnchantStack[111] = MomEnchantStack[111] + 1;
         }
-        for (pi = 1; pi < 6; pi = pi + 1) {
+        for (pi = 1; pi < 8; pi = pi + 1) {
             if (pi != p) {
                 MomMagicCur[pi] = MomMagicCur[pi] - 15 * MomEnchantStack[111];
                 if (MomMagicCur[pi] < 0) { MomMagicCur[pi] = 0; }
@@ -3398,7 +3398,7 @@ int_f MomCastSpell(int_t p, int_t spellId)
         if (MomEnchantStack[130] < 3) {
             MomEnchantStack[130] = MomEnchantStack[130] + 1;
         }
-        for (pi = 1; pi < 6; pi = pi + 1) {
+        for (pi = 1; pi < 8; pi = pi + 1) {
             if (pi != p) {
                 MomMagicCur[pi] = MomMagicCur[pi] - 30 * MomEnchantStack[130];
                 if (MomMagicCur[pi] < 0) { MomMagicCur[pi] = 0; }
@@ -3722,7 +3722,7 @@ int_f MomCastSpell(int_t p, int_t spellId)
         if (MomEnchantStack[135] < 3) {
             MomEnchantStack[135] = MomEnchantStack[135] + 1;
         }
-        for (pi = 1; pi < 6; pi = pi + 1) {
+        for (pi = 1; pi < 8; pi = pi + 1) {
             if (pi != p) {
                 MomMagicCur[pi] = MomMagicCur[pi] - 30 * MomEnchantStack[135];
                 if (MomMagicCur[pi] < 0) { MomMagicCur[pi] = 0; }

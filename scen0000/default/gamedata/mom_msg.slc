@@ -549,6 +549,7 @@ alertbox 'MomSpellsCategoryHub' {
 	}
 
 	Button(ID_MOM_MSG_BTN_CAT_DIVINATION) {
+		MomPrismMode[g.player] = 1;
 		Kill();
 		if (MomSphere[g.player] == 5) { Message(g.player, 'MomSpellHub_chaos'); }
 		elseif (MomSphere[g.player] == 4) { Message(g.player, 'MomSpellHub_death'); }
@@ -558,6 +559,7 @@ alertbox 'MomSpellsCategoryHub' {
 	}
 
 	Button(ID_MOM_MSG_BTN_CAT_ATTACK) {
+		MomPrismMode[g.player] = 0;
 		Kill();
 		if (MomSphere[g.player] == 5) { Message(g.player, 'MomSpellHub_chaos'); }
 		elseif (MomSphere[g.player] == 4) { Message(g.player, 'MomSpellHub_death'); }
@@ -567,12 +569,19 @@ alertbox 'MomSpellsCategoryHub' {
 	}
 
 	Button(ID_MOM_MSG_BTN_CAT_PROTECTION) {
-		Kill();
-		if (MomSphere[g.player] == 5) { Message(g.player, 'MomSpellHub_chaos'); }
-		elseif (MomSphere[g.player] == 4) { Message(g.player, 'MomSpellHub_death'); }
-		elseif (MomSphere[g.player] == 3) { Message(g.player, 'MomSpellHub_sorcery'); }
-		elseif (MomSphere[g.player] == 2) { Message(g.player, 'MomSpellHub_nature'); }
-		else { Message(g.player, 'MomSpellHub_life'); }
+		if (MomDivined[g.player] < 1 || MomPrismBlocked[g.player] != 0) {
+			MomPrismMode[g.player] = 1;
+			Kill();
+			Message(g.player, 'MomPrismTheurgyLocked');
+		} else {
+			MomPrismMode[g.player] = 2;
+			Kill();
+			if (MomSphere[g.player] == 5) { Message(g.player, 'MomSpellHub_chaos'); }
+			elseif (MomSphere[g.player] == 4) { Message(g.player, 'MomSpellHub_death'); }
+			elseif (MomSphere[g.player] == 3) { Message(g.player, 'MomSpellHub_sorcery'); }
+			elseif (MomSphere[g.player] == 2) { Message(g.player, 'MomSpellHub_nature'); }
+			else { Message(g.player, 'MomSpellHub_life'); }
+		}
 	}
 }
 

@@ -351,6 +351,10 @@ Incompatible with CTP2's C++ stack-combat resolver as shipped — revisit **only
 - **Art Direction:** Young Greek Bronze-Age captain, golden-trimmed **Iolcus bronze cuirass**, weathered **sea-blue & crimson chlamys cloak**, **Argonaut bronze sword/xiphos**, **leather Greek sandals**, single **golden ram-fleece shoulder mantle**, lean `~7.5`-head proportions matching `PERSEUS` / `LYSANDER` / `ACHILLES`.
 
 
+## Phase C disposition (2027-01-01)
+
+Use existing identities for Plato (`ZALDRON`), Hierocles (`UNIT_ARCH_MAGE`), Hypatia (`MUSE_URANIA`/`AERIE`), Aristotle (`REYWIND`/`MALLEUS`), Orpheus (artifact/Muse), and Odysseus (`SPYDER`/`MARCUS`). Socrates remains an event or decree rather than a unit. Defer Cercopes until a distinct pilfer action is established. Defer the separate Flying Citadel unit swap until a cargo-safe engine operation exists. These are planned aliases and dispositions, not claims that all player-facing names already changed.
+
 ## Queued Creature: **Cercopes** (`UNIT_CERCOPES` — Twin Tricksters)
 
 - **Status:** Design captured `2027-01-01` (ready to wire after `145c6b31` finishes current batch).
@@ -440,3 +444,24 @@ Incompatible with CTP2's C++ stack-combat resolver as shipped — revisit **only
   - **`Engineered`:** Spends **`1 MomDivined[p]`** + `+25%` cost → single-target `1.5×` pierce (ignores Resist Magic flag `29`), exact pick + `SetVeteran`, flip 1 Reversed Tarot card Upright, zero mana forfeit on `BOUND` casts, and **Named-Soul Beseeching** (`MomHeroOwner`/`MomHeroSeen` + `MomOmenPool`).
 - **UI (`MomSpellsCategoryHub`, `5/5` arms, `CLOSE` first):** Replace the 3 fake category redirects with `[Close]`, `[Summon]`, `[Primal]`, `[Measured / Divination]`, `[Engineered / Theurgy]`.
 - **Live Bugs Caught by Both Auditors (Fix Alongside):** `Fireball (#121)`/`Lightning Bolt (#125)` `10` vs `20`/`30` text drift; `Call the Void (#131)` `killCount` loop collision; `pi < 6` on 8 Very-Rare mana-drain spells; `mom_ai_magic.slc` `p <= 5` cap + retiring legacy `MomSpellAICast`; wiring dead `MomTarotBurstRev[p]`; `4` non-Sorcery hubs skipping `*_COMMON_A1`; `BOUND` mana forfeiture on `MomNoRequiredUnit`.
+
+### Spell: *Anamnesis* — Soul-Fusion Ritual (Trill / Raistlin & Fistandantilus, 2027-01-01)
+- **Locked until all 3 precursor steps are completed** (steps listed explicitly in the spell's description/tooltip; **100% AI parity** — AI civs know how to fulfill the 3-step objective too).
+- **Target requirement:** Must bind a **prior dead hero** (from `MomHeroOwner` / `MomHeroSeen` / `OmenPool`), never an arbitrary unit.
+- **3-Step Self-Rewarding Precursor Chain (`0` new DB records, `0` `UnitUserFlag` bits):**
+  - *AI-design principle:* Every step grants an **intrinsically valuable buff on its own**, so AIs climb the chain naturally without needing multi-step lookahead planning.
+  1. ***Esoteric Knowledge* — Contact Neutral `DAIMON` (general buff):** *Summoning* a `DAIMON` stays `Chaos`-exclusive (or supplied by Chaos), while **contacting** one is fair game for **all civs**. Reward by itself: general knowledge/research/mana bonus.
+  2. ***Speak with Dead* — Shade Seance (targeted buff):** Directly castable by **`Chaos` & `Death`/Necromancy**; other civs can obtain it via **found Scrolls, Wands, or Potions** in towers/ruins (**NOT Rings — Rings must be forged!**). Reward by itself: targeted knowledge buff (e.g., unlocks a random next adjacent available technology). Reuses **`mom_prism.slc` Mode 2 (`Engineered / Theurgy`)**.
+  3. **Gaia *Transmigration* (`Life` / `Nature` sphere — also findable as a Scroll):** Reward by itself: restores/fortifies a living unit while opening the soul-fusion vessel.
+- **Final Unlock — *Anamnesis* (All Civs, One-Time Charge, Once per Hero):**
+  - Available to **every civ**, **only** after all 3 steps are complete (otherwise hidden/locked).
+  - **One-time charge:** casting consumes the ritual state — repeat all 3 steps to cast again.
+  - **Once per hero:** no hero can receive *Anamnesis* twice (tracked in the widened `[64]` flat hero ledger — zero `UnitUserFlag` bits).
+  - Pick a **prior dead hero** to fuse into a living **existing hero**.
+- **Exact Stat Trade-off (Raistlin Deal — higher ceiling, real cost):**
+  - **`+25%` delta** on the dead hero's strength/primary stats (via `ModifyUnitStat` + `SetVeteran`), raising the host's upper ceiling above normal limits.
+  - **`-12.5%` penalty** on a **single unrelated / lowest stat** of the host (the Raistlin sacrifice — aggregate net gain stays positive, never free).
+- **Synergy Bonus — 2nd Spell Slot (New 4th Hero Tier):**
+  - The interplay of the two fused souls unlocks a **thematically appropriate bonus spell** (Raistlin's "seeing decay in real time" — separate from artifacts).
+  - Granted **in addition to** any spell the hero already knows → **up to `2` spell slots per hero, each usable once per encounter**, effectively creating a **Tier 4 hero class** above the existing 3 levels.
+  - Tracked via flat `int_t` arrays — zero DB bloat.

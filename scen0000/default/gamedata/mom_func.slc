@@ -652,6 +652,9 @@ int_f MomIsHero(unit_t u)
     || u.type == UnitDB(UNIT_HERO_PERSEUS)
     || u.type == UnitDB(UNIT_HERO_ACHILLES)
     || u.type == UnitDB(UNIT_HERO_LYSANDER)
+    || u.type == UnitDB(UNIT_HERO_ICARUS)
+    || u.type == UnitDB(UNIT_HERO_ALEXANDER)
+    || u.type == UnitDB(UNIT_HERO_JASON)
     || u.type == UnitDB(UNIT_VAMPIRE)
     || u.type == UnitDB(UNIT_LICH)
     || u.type == UnitDB(UNIT_DEATH_KNIGHT)) {
@@ -792,7 +795,10 @@ int_f MomHeroSlotOf(unit_t hu)
     elseif (ht == UnitDB(UNIT_HERO_PERSEUS)) { return 42; }
     elseif (ht == UnitDB(UNIT_HERO_ACHILLES)) { return 43; }
     elseif (ht == UnitDB(UNIT_HERO_LYSANDER)) { return 44; }
-    // Slots 45..63 reserved for future heroes.
+    elseif (ht == UnitDB(UNIT_HERO_ICARUS)) { return 45; }
+    elseif (ht == UnitDB(UNIT_HERO_ALEXANDER)) { return 46; }
+    elseif (ht == UnitDB(UNIT_HERO_JASON)) { return 47; }
+    // Slots 48..63 reserved for future heroes.
     return -1;
 }
 

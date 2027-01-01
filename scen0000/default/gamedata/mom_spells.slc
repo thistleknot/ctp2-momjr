@@ -302,23 +302,12 @@ trigger 'MomOpenSpellbook' on "ControlPanelWindow.ControlPanel.ShortcutPad.Spell
     Message(g.player, 'MagicMenu');
 }
 
-// AI spellcasting (the momjr original gated at 75% of max but its targeting
-// was a placeholder that never found a target): at >= 75% pool the AI casts
-// for real -- Chaos AIs prefer Demon Strike, everyone else Flame Strike.
+// Legacy AI spellcasting RETIRED (V11.4-MB #4): MomCastDemonStrike and
+// MomCastFlameStrike bypassed upkeep sustainability, MomSummonPrep countdowns,
+// and Prism casting modes. mom_ai_magic.slc (MomAiMagicTick) is the single
+// authoritative AI magic brain with fail-closed sustainability guards.
 HandleEvent(BeginTurn) 'MomSpellAICast' post {
-    int_t p;
-
-    p = player[0];
-    if (p >= 1 && p <= 7 && IsHumanPlayer(p) == 0 && MomMagicMax[p] > 0 && player[0].cities > 0) {
-        if (MomMagicCur[p] * 4 >= MomMagicMax[p] * 3) {
-            // Inlined chaos test -- see MomSpellShowBook for the nested-call crash.
-            if (MomSphere[p] == 5 && MomMagicCur[p] >= 100) {
-                MomCastDemonStrike(p);
-            } elseif (MomMagicCur[p] >= 50) {
-                MomCastFlameStrike(p);
-            }
-        }
-    }
+    return CONTINUE;
 }
 
 // ---------------------------------------------------------------------------

@@ -16,6 +16,9 @@
 //
 // Every ident below was filtered against the live generated DB at emit time, so
 // a typo cannot survive here (mom-db-error-class).
+// Phase B shared buildable units (intentionally unwalled):
+//   UNIT_HOPLITE, UNIT_SPARTAN_PHALANX (Life-preferred/shared), UNIT_PHALANGITE,
+//   UNIT_LEGION, UNIT_BALLISTA, UNIT_QUINQUEREME, UNIT_TROJAN_CHARIOT (Sorcery/Life flavor).
 
 int_f mod_CanPlayerHaveAdvance(int_t thePlayer, int_t theAdvance)
 {

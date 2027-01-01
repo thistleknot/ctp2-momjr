@@ -162,6 +162,16 @@ int_t MomShoreFlipY[64];
 int_t MomShoreFlipCount;
 int_t MomShoreFlipHead;
 
+// Wave 9: Salamis Naval Loop (Themistocles / Laurion Silver) & Ostracism Tooth
+int_t MomSalamisCD[8];
+int_t MomSalamisRefits[8];
+int_t MomSalamisVicCD[8];
+int_t MomOstracExileUntil[8];
+int_t MomOstracCount[8];
+int_t MomOstracHeroSlot1[8];
+int_t MomOstracAtkPen[8];
+int_t MomOstracDefPen[8];
+
 // ---------------------------------------------------------------------------
 // Depth-0 Helpers (builtins only; never call another user function)
 // ---------------------------------------------------------------------------
@@ -1353,6 +1363,16 @@ HandleEvent(BeginTurn) 'MomV11PolisTick' post {
     int_t isCoast;
     int_t tsRes;
     int_t heldAny;
+    int_t oSlot;
+    int_t oFound;
+    int_t oAtk;
+    int_t oDef;
+    int_t oAtkPen;
+    int_t oDefPen;
+    int_t salRefit;
+    int_t salHeal;
+    int_t salSilver;
+    int_t salCoast;
     location_t muLoc;
     location_t capLoc;
     location_t scanLoc;
@@ -2564,11 +2584,41 @@ HandleEvent(BeginTurn) 'MomV11PolisTick' post {
     }
 
     // -----------------------------------------------------------------------
-    // Wave 6: Kleos Threshold (Panhellenic Monument vs Choregia/Ostracism)
+    // Wave 6+9: Kleos Threshold (Panhellenic Monument vs Choregia/Ostracism)
     // -----------------------------------------------------------------------
     for (p = 1; p <= 7; p = p + 1) {
         if (p >= 1 && p <= 7) {
             if (IsPlayerAlive(p) == 1) {
+                // Restore temporary Ostracism hero stat chill once sentence expires.
+                if (MomOstracHeroSlot1[p] > 0 && curRound >= MomOstracExileUntil[p]) {
+                    oSlot = MomOstracHeroSlot1[p] - 1;
+                    player[0] = p;
+                    uScanCap = player[0].units;
+                    if (uScanCap > 200) { uScanCap = 200; }
+                    oFound = 0;
+                    for (ui = 0; ui < uScanCap && oFound == 0; ui = ui + 1) {
+                        GetUnitByIndex(p, ui, mu);
+                        if (mu.valid) {
+                            if (mu.owner == p && GetUnitHP(mu) > 0 && MomHeroSlotOf(mu) == oSlot) {
+                                if (MomOstracAtkPen[p] > 0) {
+                                    ModifyUnitStat(mu, 0, MomOstracAtkPen[p]);
+                                }
+                                if (MomOstracDefPen[p] > 0) {
+                                    ModifyUnitStat(mu, 1, MomOstracDefPen[p]);
+                                }
+                                oFound = 1;
+                            }
+                        }
+                    }
+                    player[0] = savedP;
+                    MomOstracHeroSlot1[p] = 0;
+                    MomOstracAtkPen[p] = 0;
+                    MomOstracDefPen[p] = 0;
+                }
+                // Active exile suppresses public honor accumulation.
+                if (curRound < MomOstracExileUntil[p] && MomCivKleos[p] > 0) {
+                    MomCivKleos[p] = 0;
+                }
                 if (MomCivKleos[p] >= 3) {
                     MomCivKleos[p] = 0;
                     if (MomArete[p] >= 2) {
@@ -2593,6 +2643,140 @@ HandleEvent(BeginTurn) 'MomV11PolisTick' post {
                                 MomMagicCurDisp = MomMagicCur[p];
                             }
                         }
+                        // Real Ostracism tooth: 6-turn exile sentence with reversible
+                        // hero stat chill, clamped HP chill (>= 2 HP), Grace mute,
+                        // and capital unrest (zero KillUnit, zero OOB risk).
+                        if (curRound >= MomOstracExileUntil[p]) {
+                            MomOstracExileUntil[p] = curRound + 6;
+                            MomOstracCount[p] = MomOstracCount[p] + 1;
+                            if (MomGraceMutedUntil[p] < (curRound + 3)) {
+                                MomGraceMutedUntil[p] = curRound + 3;
+                            }
+                            player[0] = p;
+                            uScanCap = player[0].units;
+                            if (uScanCap > 200) { uScanCap = 200; }
+                            oFound = 0;
+                            for (ui = 0; ui < uScanCap && oFound == 0; ui = ui + 1) {
+                                GetUnitByIndex(p, ui, mu);
+                                if (mu.valid) {
+                                    curHP = GetUnitHP(mu);
+                                    if (mu.owner == p && curHP > 0 && MomIsHero(mu) == 1) {
+                                        oSlot = MomHeroSlotOf(mu);
+                                        if (oSlot >= 0 && oSlot < 64) {
+                                            oAtk = GetUnitOffense(mu);
+                                            oDef = GetUnitDefense(mu);
+                                            oAtkPen = 4;
+                                            if (oAtk <= 4) { oAtkPen = oAtk - 1; }
+                                            if (oAtkPen < 0) { oAtkPen = 0; }
+                                            oDefPen = 4;
+                                            if (oDef <= 4) { oDefPen = oDef - 1; }
+                                            if (oDefPen < 0) { oDefPen = 0; }
+                                            if (oAtkPen > 0) {
+                                                ModifyUnitStat(mu, 0, -oAtkPen);
+                                            }
+                                            if (oDefPen > 0) {
+                                                ModifyUnitStat(mu, 1, -oDefPen);
+                                            }
+                                            MomOstracHeroSlot1[p] = oSlot + 1;
+                                            MomOstracAtkPen[p] = oAtkPen;
+                                            MomOstracDefPen[p] = oDefPen;
+                                        }
+                                        if (curHP > 2) {
+                                            wDmg = 4;
+                                            if ((curHP - wDmg) < 2) { wDmg = curHP - 2; }
+                                            if (wDmg > 0) {
+                                                DamageUnit(mu, wDmg);
+                                            }
+                                        }
+                                        oFound = 1;
+                                    }
+                                }
+                            }
+                            if (player[0].cities > 0) {
+                                GetCityByIndex(p, 0, capC);
+                                if (CityIsValid(capC)) {
+                                    Event:AddHappyTimer(capC, 3, -2, 14);
+                                }
+                            }
+                            player[0] = savedP;
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    // -----------------------------------------------------------------------
+    // Wave 9: Salamis Naval Loop (Themistocles / ADVANCE_SEAFARING / Silver)
+    //   Coastal UNIT_WARSHIP (Trireme) readiness, periodic repair, and
+    //   idempotent Laurion refit guarded by maxHP < 24 (base 20 -> 24).
+    // -----------------------------------------------------------------------
+    if (curRound > 0 && (curRound % 4) == 0) {
+        warshipType = UnitDB(UNIT_WARSHIP);
+        for (p = 1; p <= 7; p = p + 1) {
+            if (IsPlayerAlive(p) == 1) {
+                if (HasAdvance(p, AdvanceDB(ADVANCE_SEAFARING))) {
+                    salSilver = MomPlayerHasSilver[p];
+                    salRefit = 0;
+                    salHeal = 0;
+                    salCoast = 0;
+                    player[0] = p;
+                    uScanCap = player[0].units;
+                    if (uScanCap > 200) { uScanCap = 200; }
+                    for (ui = 0; ui < uScanCap; ui = ui + 1) {
+                        GetUnitByIndex(p, ui, mu);
+                        if (mu.valid) {
+                            if (mu.owner == p && mu.type == warshipType) {
+                                curHP = GetUnitHP(mu);
+                                maxHP = GetUnitMaxHP(mu);
+                                if (curHP > 0) {
+                                    muLoc = mu.location;
+                                    tType = TerrainType(muLoc);
+                                    isCoastWater = 0;
+                                    if (tType == 10 || tType == 13 || tType == 14) {
+                                        isCoastWater = 1;
+                                    } elseif (IsWater(muLoc)) {
+                                        for (d = 0; d < 8 && isCoastWater == 0; d = d + 1) {
+                                            if (GetNeighbor(muLoc, d, nbrLoc)) {
+                                                if (!IsWater(nbrLoc)) {
+                                                    isCoastWater = 1;
+                                                }
+                                            }
+                                        }
+                                    }
+                                    if (isCoastWater == 1) {
+                                        salCoast = 1;
+                                        if (salHeal < 2 && curHP < maxHP) {
+                                            healAmt = 2;
+                                            if (salSilver == 1) { healAmt = 4; }
+                                            if (healAmt > (maxHP - curHP)) {
+                                                healAmt = maxHP - curHP;
+                                            }
+                                            if (healAmt > 0) {
+                                                HealUnit(mu, healAmt);
+                                                curHP = curHP + healAmt;
+                                                salHeal = salHeal + 1;
+                                            }
+                                        }
+                                        if (salRefit == 0 && salSilver == 1 && maxHP < 24
+                                            && curRound >= MomSalamisCD[p] && MomSalamisRefits[p] < 6) {
+                                            ModifyUnitStat(mu, 0, 4);
+                                            ModifyUnitStat(mu, 1, 2);
+                                            ModifyUnitStat(mu, 2, 4);
+                                            HealUnit(mu, 4);
+                                            SetVeteran(mu);
+                                            MomSalamisCD[p] = curRound + 6;
+                                            MomSalamisRefits[p] = MomSalamisRefits[p] + 1;
+                                            salRefit = 1;
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                    player[0] = savedP;
+                    if (salCoast == 1 && salSilver == 1 && MomArete[p] >= 2) {
+                        AddGold(p, 4);
                     }
                 }
             }
@@ -4062,6 +4246,9 @@ HandleEvent(BattleAftermath) 'MomV11ValkyrieReclaim' post {
     int_t wIdx;
     int_t wHeal;
     int_t curRound;
+    int_t salCoastVic;
+    int_t salVicDone;
+    int_t warshipType;
     unit_t winHeroU;
     unit_t winLeadU;
     unit_t winWoundU;
@@ -4330,6 +4517,49 @@ HandleEvent(BattleAftermath) 'MomV11ValkyrieReclaim' post {
                     MomPolisClaimWreck(vicOwner, wIdx, winWoundU);
                 } elseif (winLeadFound == 1) {
                     MomPolisClaimWreck(vicOwner, wIdx, winLeadU);
+                }
+            }
+        }
+
+        // Hook 5 (Wave 9): Salamis Coastal Naval Victory (SetVeteran + spoils).
+        if (IsPlayerAlive(vicOwner) == 1) {
+            if (HasAdvance(vicOwner, AdvanceDB(ADVANCE_SEAFARING))) {
+                salCoastVic = 0;
+                if (wTerr == 10 || wTerr == 13 || wTerr == 14) {
+                    salCoastVic = 1;
+                } elseif (IsWater(defLoc)) {
+                    for (d = 0; d < 8 && salCoastVic == 0; d = d + 1) {
+                        if (GetNeighbor(defLoc, d, nbrLoc)) {
+                            if (!IsWater(nbrLoc)) {
+                                salCoastVic = 1;
+                            }
+                        }
+                    }
+                }
+                if (salCoastVic == 1) {
+                    warshipType = UnitDB(UNIT_WARSHIP);
+                    salVicDone = 0;
+                    for (i = 0; i < scanMax && salVicDone == 0; i = i + 1) {
+                        if (winSide == 1) {
+                            GetUnitFromArmy(army[0], i, u);
+                        } else {
+                            GetUnitFromCell(defLoc, i, u);
+                        }
+                        if (u.valid) {
+                            if (u.owner == vicOwner && GetUnitHP(u) > 0 && u.type == warshipType) {
+                                SetVeteran(u);
+                                salVicDone = 1;
+                            }
+                        }
+                    }
+                    if (salVicDone == 1 && curRound >= MomSalamisVicCD[vicOwner]) {
+                        MomSalamisVicCD[vicOwner] = curRound + 6;
+                        if (MomPlayerHasSilver[vicOwner] == 1 || MomArete[vicOwner] >= 2) {
+                            AddGold(vicOwner, 12);
+                            MomCivKleos[vicOwner] = MomCivKleos[vicOwner] + 1;
+                            if (MomCivKleos[vicOwner] > 3) { MomCivKleos[vicOwner] = 3; }
+                        }
+                    }
                 }
             }
         }

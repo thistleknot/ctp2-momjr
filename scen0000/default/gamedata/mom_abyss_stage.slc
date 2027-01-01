@@ -269,6 +269,9 @@ HandleEvent(BeginTurn) 'MomAbyssStageTick' post {
                                 dayChip = 2;
                             } elseif (ou.type == UnitDB(UNIT_LICH)) {
                                 dayChip = 1;
+                            } elseif (ou.type == UnitDB(UNIT_HERO_ICARUS)) {
+                                hp = GetUnitHP(ou);
+                                if (hp > 2) { DamageUnit(ou, 1); }
                             }
                             if (dayChip > 0) {
                                 hp = GetUnitHP(ou);

@@ -72,6 +72,17 @@ int_t MomRingBudget[5];
 int_t MomRingInspCurveDisp;
 int_t MomRingInspBudgetDisp;
 unit_t MomDarkQueenUnit;
+// V11.4-PM Prism casting modes (hoisted here so mom_msg, mom_spellbook_cast,
+// mom_ai_magic, and mom_prism share one earliest-loading declaration).
+int_t MomPrismInit;
+int_t MomPrismMode[8];       // 0=Primal, 1=Measured (default), 2=Engineered
+int_t MomDivined[8];         // 0..2 Divination charges (spent by Engineered)
+int_t MomPrismBlocked[8];    // synced mirror of MomOracleSilence[p]
+int_t MomPrismVetNext[8];    // 1 = next non-item summoned unit gets SetVeteran
+int_t MomPrismPierceUsed[8]; // 1 = Engineered pierce/charge already spent this cast
+int_t MomPrismModeDisp;
+int_t MomDivinedDisp;
+int_t MomAnamStepDisp;
 
 HandleEvent(BeginTurn) 'MomSphereTurnBlessings' post {
     int_t p;

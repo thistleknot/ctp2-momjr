@@ -92,6 +92,24 @@ int_t MomEggSplitRound;
 int_t MomMaenadAuraCount;
 int_t MomSapphoAuraCount;
 
+// 12. UNIT_HERO_JASON (Argo / Golden Fleece / Samothrace synergy)
+int_t MomJasonBuffOn[8];
+int_t MomJasonBuffAtk[8];
+int_t MomJasonBuffMove[8];
+int_t MomJasonAuraCount;
+
+// 13. UNIT_HERO_ALEXANDER (Forced-March Shock beyond capital radius 6)
+int_t MomAlexBuffOn[8];
+int_t MomAlexBuffAtk[8];
+int_t MomAlexBuffMove[8];
+int_t MomAlexShockCount;
+
+// 14. Delphi Atonement & Last-Resource Grace
+int_t MomDelphiAtoneCD[8];
+int_t MomDelphiAtoneCount[8];
+int_t MomLastGraceCD[8];
+int_t MomLastGraceCount[8];
+
 // ---------------------------------------------------------------------------
 // Depth-0 Helpers (builtins only; never call another user function)
 // ---------------------------------------------------------------------------
@@ -334,9 +352,7 @@ HandleEvent(MoveUnits) 'MomHellasDelphiMove' post {
             nearDelphi = 1;
         }
     } else {
-        savedP = player[0];
-        player[0] = dOwner;
-        if (player[0].cities > 0) {
+        if (IsPlayerAlive(dOwner) == 1) {
             GetCityByIndex(dOwner, 0, capC);
             if (CityIsValid(capC)) {
                 if (Distance(dstLoc, capC.location) <= 2) {
@@ -344,7 +360,6 @@ HandleEvent(MoveUnits) 'MomHellasDelphiMove' post {
                 }
             }
         }
-        player[0] = savedP;
     }
     if (nearDelphi == 0) { return CONTINUE; }
 
@@ -608,7 +623,21 @@ HandleEvent(BeginTurn) 'MomHellasLawsTick' post {
     int_t islandType;
     int_t maenadType;
     int_t sapphoType;
+    int_t jasonType;
+    int_t alexType;
+    int_t jasonSeen;
+    int_t alexSeen;
+    int_t nearWater;
+    int_t nearOwnCity;
+    int_t samoActive;
+    int_t jasonActive;
+    int_t jHealCnt;
+    int_t dNbr;
+    int_t cellCnt;
+    int_t cellI;
     location_t delphiLoc;
+    location_t uLocTmp;
+    location_t nbrLocTmp;
     city_t capC;
     city_t scanC;
     city_t qCity;
@@ -616,6 +645,7 @@ HandleEvent(BeginTurn) 'MomHellasLawsTick' post {
     city_t shdCap;
     unit_t u;
     unit_t curseU;
+    unit_t mateU;
 
     curRound = GetCurrentRound();
     if (curRound == MomHellasLastRound) { return CONTINUE; }
@@ -632,6 +662,8 @@ HandleEvent(BeginTurn) 'MomHellasLawsTick' post {
     islandType = UnitDB(UNIT_FLOATING_ISLAND);
     maenadType = UnitDB(UNIT_MAENAD);
     sapphoType = UnitDB(UNIT_HERO_VALANA_THE_BARD);
+    jasonType = UnitDB(UNIT_HERO_JASON);
+    alexType = UnitDB(UNIT_HERO_ALEXANDER);
 
     // Track current WONDER_ORACLE owner each round (Law 1).
     dOwner = 0;
@@ -752,6 +784,55 @@ HandleEvent(BeginTurn) 'MomHellasLawsTick' post {
                     MomAreteAdjust(p, -1);
                     MomCriedWolf[p] = 0;
                     MomWolfPenalties = MomWolfPenalties + 1;
+                }
+            }
+
+            // ---------------------------------------------------------------
+            // Law 14a: Explicit Delphi Atonement (Oracle Silence -> Arete 1)
+            //   100g deposit to Delphi Vault, clears silence, 18t cooldown.
+            // ---------------------------------------------------------------
+            if (MomArete[p] == 0) {
+                if (curRound >= MomDelphiAtoneCD[p]) {
+                    if (PlayerGold(p) >= 100) {
+                        MomPolisClampGoldDebit(p, 100);
+                        MomDelphiVault = MomDelphiVault + 100;
+                        if (MomDelphiVault > 2000) {
+                            MomDelphiVault = 2000;
+                        }
+                        MomAreteAdjust(p, 1);
+                        MomOracleSilence[p] = 0;
+                        MomDelphiAtoneCD[p] = curRound + 18;
+                        MomDelphiAtoneCount[p] = MomDelphiAtoneCount[p] + 1;
+                    }
+                }
+            }
+
+            // ---------------------------------------------------------------
+            // Law 14b: Last-Resource Grace (crisis + Xenia / oath-keeping)
+            //   Rare +1 Arete (capped at 3), 24t cooldown, 100% AI parity.
+            // ---------------------------------------------------------------
+            if (curRound > 0) {
+                if (curRound >= MomLastGraceCD[p]) {
+                    if (MomArete[p] < 3) {
+                        if (PlayerGold(p) < 50) {
+                            if (MomMagicCur[p] < 25) {
+                                if (warCnt == 0) {
+                                    if (MomXeniaViolations[p] == 0) {
+                                        if (MomStyxBreakCount[p] == 0) {
+                                            if (MomPolisTruceBroke[p] == 0) {
+                                                MomAreteAdjust(p, 1);
+                                                if (MomArete[p] > 0) {
+                                                    MomOracleSilence[p] = 0;
+                                                }
+                                                MomLastGraceCD[p] = curRound + 24;
+                                                MomLastGraceCount[p] = MomLastGraceCount[p] + 1;
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
                 }
             }
 
@@ -979,12 +1060,18 @@ HandleEvent(BeginTurn) 'MomHellasLawsTick' post {
                 GetCityByIndex(p, 0, capC);
             }
 
-            // Single bounded unit pass: Laws 1a, 3, 4a, 8b, 9b, 11
+            // Single bounded unit pass: Laws 1a, 3, 4a, 8b, 9b, 11, 12, 13
             pinchedCap = 0;
             seaHits = 0;
             hasProteus = 0;
             maenadUsed = 0;
             sapphoUsed = 0;
+            jasonSeen = 0;
+            alexSeen = 0;
+            samoActive = 0;
+            if (((MomCultFlags[p] / 2) % 2) == 1) {
+                samoActive = 1;
+            }
             for (ui = 0; ui < uScanCap; ui = ui + 1) {
                 GetUnitByIndex(p, ui, u);
                 if (u.valid) {
@@ -1236,8 +1323,155 @@ HandleEvent(BeginTurn) 'MomHellasLawsTick' post {
                                     }
                                 }
                             }
+
+                            // Law 12: UNIT_HERO_JASON (Argo / Golden Fleece / Samothrace)
+                            if (uType == jasonType) {
+                                jasonSeen = 1;
+                                uLocTmp = u.location;
+                                nearWater = 0;
+                                if (IsWater(uLocTmp)) {
+                                    nearWater = 1;
+                                } else {
+                                    for (dNbr = 0; dNbr < 8; dNbr = dNbr + 1) {
+                                        if (nearWater == 0) {
+                                            if (GetNeighbor(uLocTmp, dNbr, nbrLocTmp)) {
+                                                if (IsWater(nbrLocTmp)) {
+                                                    nearWater = 1;
+                                                }
+                                            }
+                                        }
+                                    }
+                                }
+                                nearOwnCity = 0;
+                                if (samoActive == 1) {
+                                    for (ci = 0; ci < cScanCap; ci = ci + 1) {
+                                        if (nearOwnCity == 0) {
+                                            GetCityByIndex(p, ci, scanC);
+                                            if (CityIsValid(scanC)) {
+                                                if (Distance(uLocTmp, scanC.location) <= 3) {
+                                                    nearOwnCity = 1;
+                                                }
+                                            }
+                                        }
+                                    }
+                                }
+                                jasonActive = 0;
+                                if (nearWater == 1) {
+                                    jasonActive = 1;
+                                } elseif (samoActive == 1) {
+                                    if (nearOwnCity == 1) {
+                                        jasonActive = 1;
+                                    }
+                                }
+                                if (jasonActive == 1) {
+                                    if ((curRound % 2) == 0) {
+                                        if (curHP < maxHP) {
+                                            healAmt = 3;
+                                            if (samoActive == 1) { healAmt = 5; }
+                                            if (healAmt > (maxHP - curHP)) {
+                                                healAmt = maxHP - curHP;
+                                            }
+                                            if (healAmt > 0) {
+                                                HealUnit(u, healAmt);
+                                                curHP = curHP + healAmt;
+                                            }
+                                        }
+                                        jHealCnt = 0;
+                                        cellCnt = GetUnitsAtLocation(uLocTmp);
+                                        for (cellI = 0; cellI < cellCnt; cellI = cellI + 1) {
+                                            if (jHealCnt == 0) {
+                                                GetUnitFromCell(uLocTmp, cellI, mateU);
+                                                if (mateU.valid) {
+                                                    if (mateU.owner == p) {
+                                                        if (mateU.type != jasonType) {
+                                                            if (GetUnitHP(mateU) > 0) {
+                                                                if (GetUnitHP(mateU) < GetUnitMaxHP(mateU)) {
+                                                                    healAmt = GetUnitMaxHP(mateU) - GetUnitHP(mateU);
+                                                                    if (healAmt > 2) { healAmt = 2; }
+                                                                    if (healAmt > 0) {
+                                                                        HealUnit(mateU, healAmt);
+                                                                        jHealCnt = 1;
+                                                                    }
+                                                                }
+                                                            }
+                                                        }
+                                                    }
+                                                }
+                                            }
+                                        }
+                                    }
+                                    if (MomJasonBuffOn[p] == 0) {
+                                        ModifyUnitStat(u, 0, 4);
+                                        ModifyUnitStat(u, 3, 100);
+                                        MomJasonBuffOn[p] = 1;
+                                        MomJasonBuffAtk[p] = 4;
+                                        MomJasonBuffMove[p] = 100;
+                                        MomJasonAuraCount = MomJasonAuraCount + 1;
+                                    } elseif (samoActive == 1) {
+                                        if (MomJasonBuffAtk[p] < 6) {
+                                            ModifyUnitStat(u, 0, 2);
+                                            MomJasonBuffAtk[p] = 6;
+                                        }
+                                    }
+                                } else {
+                                    if (MomJasonBuffOn[p] == 1) {
+                                        ModifyUnitStat(u, 0, -MomJasonBuffAtk[p]);
+                                        ModifyUnitStat(u, 3, -MomJasonBuffMove[p]);
+                                        MomJasonBuffOn[p] = 0;
+                                        MomJasonBuffAtk[p] = 0;
+                                        MomJasonBuffMove[p] = 0;
+                                    }
+                                }
+                            }
+
+                            // Law 13: UNIT_HERO_ALEXANDER (Forced-March Shock, dist >= 6)
+                            if (uType == alexType) {
+                                alexSeen = 1;
+                                if (cCnt > 0) {
+                                    if (CityIsValid(capC)) {
+                                        distCap = Distance(u.location, capC.location);
+                                        if (distCap >= 6) {
+                                            if (MomAlexBuffOn[p] == 0) {
+                                                ModifyUnitStat(u, 0, 6);
+                                                ModifyUnitStat(u, 3, 100);
+                                                MomAlexBuffOn[p] = 1;
+                                                MomAlexBuffAtk[p] = 6;
+                                                MomAlexBuffMove[p] = 100;
+                                                MomAlexShockCount = MomAlexShockCount + 1;
+                                            } elseif (distCap >= 12) {
+                                                if (MomAlexBuffAtk[p] < 8) {
+                                                    ModifyUnitStat(u, 0, 2);
+                                                    MomAlexBuffAtk[p] = 8;
+                                                }
+                                            }
+                                        } else {
+                                            if (MomAlexBuffOn[p] == 1) {
+                                                ModifyUnitStat(u, 0, -MomAlexBuffAtk[p]);
+                                                ModifyUnitStat(u, 3, -MomAlexBuffMove[p]);
+                                                MomAlexBuffOn[p] = 0;
+                                                MomAlexBuffAtk[p] = 0;
+                                                MomAlexBuffMove[p] = 0;
+                                            }
+                                        }
+                                    }
+                                }
+                            }
                         }
                     }
+                }
+            }
+
+            // Clear hero aura flags if unit scan was complete and hero is absent.
+            if (uCnt <= uScanCap) {
+                if (jasonSeen == 0) {
+                    MomJasonBuffOn[p] = 0;
+                    MomJasonBuffAtk[p] = 0;
+                    MomJasonBuffMove[p] = 0;
+                }
+                if (alexSeen == 0) {
+                    MomAlexBuffOn[p] = 0;
+                    MomAlexBuffAtk[p] = 0;
+                    MomAlexBuffMove[p] = 0;
                 }
             }
 

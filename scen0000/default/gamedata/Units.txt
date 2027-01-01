@@ -1501,7 +1501,7 @@ UNIT_WARSHIP {
    FoodHunger 0
    MaxMovePoints 400
    VisionRange 2
-   EnableAdvance ADVANCE_SEA_MASTERY
+   EnableAdvance ADVANCE_SEAFARING
    ActiveDefenseRange 0
    LossMoveToDmgNone
    MaxFuel 0
@@ -8828,7 +8828,7 @@ UNIT_HERO_NITOCRIS {
 UNIT_MEDUSA {
    Description DESCRIPTION_UNIT_MEDUSA
    DefaultIcon ICON_UNIT_MEDUSA
-   DefaultSprite SPRITE_COCKATRICE
+   DefaultSprite SPRITE_MEDUSA
    Category UNIT_CATEGORY_ATTACK
    Attack 48
    Defense 50
@@ -8925,7 +8925,7 @@ UNIT_HERO_CYNISCA {
 UNIT_HERO_HERACLES {
    Description DESCRIPTION_UNIT_HERO_HERACLES
    DefaultIcon ICON_UNIT_HERO_HERACLES
-   DefaultSprite SPRITE_HERO_GUNTHER
+   DefaultSprite SPRITE_HERO_HERACLES
    Category UNIT_CATEGORY_ATTACK
    Attack 54
    Defense 48
@@ -10674,4 +10674,516 @@ UNIT_NYX {
    MovementType: Air
    Size: Large
    VisionClass: Standard
+}
+
+UNIT_HOPLITE {
+   Description DESCRIPTION_UNIT_HOPLITE
+   DefaultIcon ICON_UNIT_HOPLITE
+   DefaultSprite SPRITE_HOPLITE
+   Category UNIT_CATEGORY_ATTACK
+   Attack 18
+   Defense 24
+   ZBRangeAttack 0
+   Firepower 1
+   Armor 1
+   MaxHP 22
+   ShieldCost 260
+   PowerPoints 130
+   ShieldHunger 1
+   GoldHunger 0
+   FoodHunger 0
+   MaxMovePoints 100
+   VisionRange 2
+   EnableAdvance ADVANCE_CODE_OF_LAWS
+   ActiveDefenseRange 0
+   LossMoveToDmgNone
+   MaxFuel 0
+   CanEntrench
+   CanExpel
+   CanPillage
+   CanPirate
+   ExertsMartialLaw
+   DeathEffectsHappy
+   SoundSelect1 SOUND_SELECT1_WARRIOR
+   SoundSelect2 SOUND_SELECT2_WARRIOR
+   SoundMove SOUND_MOVE_WARRIOR
+   SoundAcknowledge SOUND_ACKNOWLEDGE_WARRIOR
+   SoundCantMove SOUND_CANTMOVE_WARRIOR
+   SoundAttack SOUND_ATTACK_WARRIOR
+   SoundWork SOUND_WORK_WARRIOR
+   SoundVictory SOUND_VICTORY_WARRIOR
+   SoundDeath SOUND_DEATH_WARRIOR
+
+   CanAttack: Land
+   CanAttack: Mountain
+   CanSee: Standard
+   MovementType: Land
+   MovementType: Mountain
+   Size: Small
+   VisionClass: Standard
+   CanReform {
+      Sound SOUND_ID_REFORM_CITY
+      Effect SPECEFFECT_REFORMCITY
+   }
+}
+
+UNIT_SPARTAN_PHALANX {
+   Description DESCRIPTION_UNIT_SPARTAN_PHALANX
+   DefaultIcon ICON_UNIT_SPARTAN_PHALANX
+   DefaultSprite SPRITE_SPARTAN_PHALANX
+   Category UNIT_CATEGORY_ATTACK
+   Attack 20
+   Defense 34
+   ZBRangeAttack 0
+   Firepower 1
+   Armor 2
+   MaxHP 34
+   ShieldCost 420
+   PowerPoints 210
+   ShieldHunger 2
+   GoldHunger 0
+   FoodHunger 0
+   MaxMovePoints 100
+   VisionRange 2
+   EnableAdvance ADVANCE_IRON_WORKING
+   ActiveDefenseRange 0
+   LossMoveToDmgNone
+   MaxFuel 0
+   CanEntrench
+   CanExpel
+   CanPillage
+   CanPirate
+   ExertsMartialLaw
+   DeathEffectsHappy
+   SoundSelect1 SOUND_SELECT1_WARRIOR
+   SoundSelect2 SOUND_SELECT2_WARRIOR
+   SoundMove SOUND_MOVE_WARRIOR
+   SoundAcknowledge SOUND_ACKNOWLEDGE_WARRIOR
+   SoundCantMove SOUND_CANTMOVE_WARRIOR
+   SoundAttack SOUND_ATTACK_WARRIOR
+   SoundWork SOUND_WORK_WARRIOR
+   SoundVictory SOUND_VICTORY_WARRIOR
+   SoundDeath SOUND_DEATH_WARRIOR
+
+   CanAttack: Land
+   CanAttack: Mountain
+   CanSee: Standard
+   MovementType: Land
+   MovementType: Mountain
+   Size: Small
+   VisionClass: Standard
+   CanReform {
+      Sound SOUND_ID_REFORM_CITY
+      Effect SPECEFFECT_REFORMCITY
+   }
+}
+
+UNIT_PHALANGITE {
+   Description DESCRIPTION_UNIT_PHALANGITE
+   DefaultIcon ICON_UNIT_PHALANGITE
+   DefaultSprite SPRITE_PHALANGITE
+   Category UNIT_CATEGORY_ATTACK
+   Attack 28
+   Defense 38
+   ZBRangeAttack 0
+   Firepower 2
+   Armor 1
+   MaxHP 40
+   ShieldCost 480
+   PowerPoints 240
+   ShieldHunger 2
+   GoldHunger 0
+   FoodHunger 0
+   MaxMovePoints 100
+   VisionRange 2
+   EnableAdvance ADVANCE_IRON_WORKING
+   ActiveDefenseRange 0
+   LossMoveToDmgNone
+   MaxFuel 0
+   CanEntrench
+   CanExpel
+   CanPillage
+   CanPirate
+   ExertsMartialLaw
+   DeathEffectsHappy
+   SoundSelect1 SOUND_SELECT1_WARRIOR
+   SoundSelect2 SOUND_SELECT2_WARRIOR
+   SoundMove SOUND_MOVE_WARRIOR
+   SoundAcknowledge SOUND_ACKNOWLEDGE_WARRIOR
+   SoundCantMove SOUND_CANTMOVE_WARRIOR
+   SoundAttack SOUND_ATTACK_WARRIOR
+   SoundWork SOUND_WORK_WARRIOR
+   SoundVictory SOUND_VICTORY_WARRIOR
+   SoundDeath SOUND_DEATH_WARRIOR
+
+   CanAttack: Land
+   CanAttack: Mountain
+   CanSee: Standard
+   MovementType: Land
+   MovementType: Mountain
+   Size: Medium
+   VisionClass: Standard
+   CanReform {
+      Sound SOUND_ID_REFORM_CITY
+      Effect SPECEFFECT_REFORMCITY
+   }
+}
+
+UNIT_LEGION {
+   Description DESCRIPTION_UNIT_LEGION
+   DefaultIcon ICON_UNIT_LEGION
+   DefaultSprite SPRITE_LEGION
+   Category UNIT_CATEGORY_ATTACK
+   Attack 38
+   Defense 44
+   ZBRangeAttack 0
+   Firepower 2
+   Armor 2
+   MaxHP 48
+   ShieldCost 640
+   PowerPoints 320
+   ShieldHunger 2
+   GoldHunger 0
+   FoodHunger 0
+   MaxMovePoints 200
+   VisionRange 2
+   EnableAdvance ADVANCE_BRIDGE_BUILDING
+   ActiveDefenseRange 0
+   LossMoveToDmgNone
+   MaxFuel 0
+   CanEntrench
+   CanExpel
+   CanPillage
+   CanPirate
+   ExertsMartialLaw
+   DeathEffectsHappy
+   SoundSelect1 SOUND_SELECT1_WARRIOR
+   SoundSelect2 SOUND_SELECT2_WARRIOR
+   SoundMove SOUND_MOVE_WARRIOR
+   SoundAcknowledge SOUND_ACKNOWLEDGE_WARRIOR
+   SoundCantMove SOUND_CANTMOVE_WARRIOR
+   SoundAttack SOUND_ATTACK_WARRIOR
+   SoundWork SOUND_WORK_WARRIOR
+   SoundVictory SOUND_VICTORY_WARRIOR
+   SoundDeath SOUND_DEATH_WARRIOR
+
+   CanAttack: Land
+   CanAttack: Mountain
+   CanSee: Standard
+   MovementType: Land
+   MovementType: Mountain
+   Size: Medium
+   VisionClass: Standard
+   CanReform {
+      Sound SOUND_ID_REFORM_CITY
+      Effect SPECEFFECT_REFORMCITY
+   }
+}
+
+UNIT_BALLISTA {
+   Description DESCRIPTION_UNIT_BALLISTA
+   DefaultIcon ICON_UNIT_BALLISTA
+   DefaultSprite SPRITE_BALLISTA
+   Category UNIT_CATEGORY_ATTACK
+   Attack 32
+   Defense 12
+   ZBRangeAttack 2
+   Firepower 2
+   Armor 1
+   MaxHP 20
+   ShieldCost 440
+   PowerPoints 220
+   ShieldHunger 1
+   GoldHunger 0
+   FoodHunger 0
+   MaxMovePoints 100
+   VisionRange 2
+   BombardRange 1
+   BombRounds 2
+   EnableAdvance ADVANCE_CONSTRUCTION
+   ActiveDefenseRange 0
+   LossMoveToDmgNone
+   MaxFuel 0
+   CanEntrench
+   CanExpel
+   CanPillage
+   CanPirate
+   ExertsMartialLaw
+   DeathEffectsHappy
+   SoundSelect1 SOUND_SELECT1_WARRIOR
+   SoundSelect2 SOUND_SELECT2_WARRIOR
+   SoundMove SOUND_MOVE_WARRIOR
+   SoundAcknowledge SOUND_ACKNOWLEDGE_WARRIOR
+   SoundCantMove SOUND_CANTMOVE_WARRIOR
+   SoundAttack SOUND_ATTACK_WARRIOR
+   SoundWork SOUND_WORK_WARRIOR
+   SoundVictory SOUND_VICTORY_WARRIOR
+   SoundDeath SOUND_DEATH_WARRIOR
+
+   CanAttack: Land
+   CanAttack: Mountain
+   CanAttack: Air
+   CanBombard: Land
+   CanBombard: Mountain
+   CanSee: Standard
+   MovementType: Land
+   MovementType: Mountain
+   Size: Small
+   VisionClass: Standard
+   CanReform {
+      Sound SOUND_ID_REFORM_CITY
+      Effect SPECEFFECT_REFORMCITY
+   }
+}
+
+UNIT_QUINQUEREME {
+   Description DESCRIPTION_UNIT_QUINQUEREME
+   DefaultIcon ICON_UNIT_QUINQUEREME
+   DefaultSprite SPRITE_QUINQUEREME
+   Category UNIT_CATEGORY_NAVAL
+   Attack 66
+   Defense 26
+   ZBRangeAttack 1
+   Firepower 2
+   Armor 1
+   MaxHP 40
+   ShieldCost 980
+   PowerPoints 490
+   ShieldHunger 2
+   GoldHunger 0
+   FoodHunger 0
+   MaxMovePoints 400
+   VisionRange 2
+   BombardRange 1
+   BombRounds 1
+   EnableAdvance ADVANCE_SEA_MASTERY
+   ActiveDefenseRange 0
+   LossMoveToDmgNone
+   MaxFuel 0
+   CanPirate
+   CantCaptureCity
+   DeathEffectsHappy
+   SoundSelect1 SOUND_SELECT1_WARRIOR
+   SoundSelect2 SOUND_SELECT2_WARRIOR
+   SoundMove SOUND_MOVE_WARRIOR
+   SoundAcknowledge SOUND_ACKNOWLEDGE_WARRIOR
+   SoundCantMove SOUND_CANTMOVE_WARRIOR
+   SoundAttack SOUND_ATTACK_WARRIOR
+   SoundWork SOUND_WORK_WARRIOR
+   SoundVictory SOUND_VICTORY_WARRIOR
+   SoundDeath SOUND_DEATH_WARRIOR
+
+   CanAttack: Sea
+   CanAttack: ShallowWater
+   CanBombard: Land
+   CanBombard: Water
+   CanSee: Standard
+   MovementType: Sea
+   CanCarry: SmallLand
+   CanCarry: MedLand
+   MovementType: ShallowWater
+   Size: Medium
+   VisionClass: Standard
+   CargoData {
+      MaxCargo 5
+   }
+}
+
+UNIT_TROJAN_CHARIOT {
+   Description DESCRIPTION_UNIT_TROJAN_CHARIOT
+   DefaultIcon ICON_UNIT_TROJAN_CHARIOT
+   DefaultSprite SPRITE_TROJAN_CHARIOT
+   Category UNIT_CATEGORY_ATTACK
+   Attack 22
+   Defense 16
+   ZBRangeAttack 1
+   Firepower 1
+   Armor 1
+   MaxHP 24
+   ShieldCost 320
+   PowerPoints 160
+   ShieldHunger 1
+   GoldHunger 0
+   FoodHunger 0
+   MaxMovePoints 200
+   VisionRange 2
+   EnableAdvance ADVANCE_BRONZE_WORKING
+   ActiveDefenseRange 0
+   LossMoveToDmgNone
+   MaxFuel 0
+   CanEntrench
+   CanExpel
+   CanPillage
+   CanPirate
+   ExertsMartialLaw
+   DeathEffectsHappy
+   SoundSelect1 SOUND_SELECT1_WARRIOR
+   SoundSelect2 SOUND_SELECT2_WARRIOR
+   SoundMove SOUND_MOVE_WARRIOR
+   SoundAcknowledge SOUND_ACKNOWLEDGE_WARRIOR
+   SoundCantMove SOUND_CANTMOVE_WARRIOR
+   SoundAttack SOUND_ATTACK_WARRIOR
+   SoundWork SOUND_WORK_WARRIOR
+   SoundVictory SOUND_VICTORY_WARRIOR
+   SoundDeath SOUND_DEATH_WARRIOR
+
+   CanAttack: Land
+   CanAttack: Mountain
+   CanSee: Standard
+   MovementType: Land
+   MovementType: Mountain
+   Size: Medium
+   VisionClass: Standard
+   CanReform {
+      Sound SOUND_ID_REFORM_CITY
+      Effect SPECEFFECT_REFORMCITY
+   }
+}
+
+UNIT_HERO_ICARUS {
+   Description DESCRIPTION_UNIT_HERO_ICARUS
+   DefaultIcon ICON_UNIT_HERO_ICARUS
+   DefaultSprite SPRITE_HERO_ICARUS
+   Category UNIT_CATEGORY_AERIAL
+   Attack 28
+   Defense 26
+   ZBRangeAttack 0
+   Firepower 2
+   Armor 1
+   MaxHP 34
+   ShieldCost 540
+   PowerPoints 270
+   ShieldHunger 3
+   GoldHunger 0
+   FoodHunger 0
+   MaxMovePoints 400
+   VisionRange 4
+   EnableAdvance ADVANCE_SORCERY_WIZARD
+   ActiveDefenseRange 0
+   LossMoveToDmgNone
+   MaxFuel 0
+   ExertsMartialLaw
+   DeathEffectsHappy
+   SoundSelect1 SOUND_SELECT1_FIGHTER
+   SoundSelect2 SOUND_SELECT2_FIGHTER
+   SoundMove SOUND_MOVE_FIGHTER
+   SoundAcknowledge SOUND_ACKNOWLEDGE_FIGHTER
+   SoundCantMove SOUND_CANTMOVE_FIGHTER
+   SoundAttack SOUND_ATTACK_FIGHTER
+   SoundWork SOUND_WORK_FIGHTER
+   SoundVictory SOUND_VICTORY_FIGHTER
+   SoundDeath SOUND_DEATH_FIGHTER
+
+   CanAttack: Land
+   CanAttack: Mountain
+   CanAttack: Air
+   CanSee: Standard
+   MovementType: Air
+   Size: Small
+   VisionClass: Standard
+   CantBuild
+}
+
+UNIT_HERO_ALEXANDER {
+   Description DESCRIPTION_UNIT_HERO_ALEXANDER
+   DefaultIcon ICON_UNIT_HERO_ALEXANDER
+   DefaultSprite SPRITE_HERO_ALEXANDER
+   Category UNIT_CATEGORY_ATTACK
+   Attack 52
+   Defense 46
+   ZBRangeAttack 0
+   Firepower 2
+   Armor 1
+   MaxHP 50
+   ShieldCost 740
+   PowerPoints 370
+   ShieldHunger 5
+   GoldHunger 0
+   FoodHunger 0
+   MaxMovePoints 300
+   VisionRange 3
+   EnableAdvance ADVANCE_CHAOS_WIZARD
+   ActiveDefenseRange 0
+   LossMoveToDmgNone
+   MaxFuel 0
+   CanEntrench
+   CanExpel
+   CanPillage
+   CanPirate
+   ExertsMartialLaw
+   DeathEffectsHappy
+   SoundSelect1 SOUND_SELECT1_WARRIOR
+   SoundSelect2 SOUND_SELECT2_WARRIOR
+   SoundMove SOUND_MOVE_WARRIOR
+   SoundAcknowledge SOUND_ACKNOWLEDGE_WARRIOR
+   SoundCantMove SOUND_CANTMOVE_WARRIOR
+   SoundAttack SOUND_ATTACK_WARRIOR
+   SoundWork SOUND_WORK_WARRIOR
+   SoundVictory SOUND_VICTORY_WARRIOR
+   SoundDeath SOUND_DEATH_WARRIOR
+
+   CanAttack: Land
+   CanAttack: Mountain
+   CanSee: Standard
+   MovementType: Land
+   MovementType: Mountain
+   Size: Medium
+   VisionClass: Standard
+   CanReform {
+      Sound SOUND_ID_REFORM_CITY
+      Effect SPECEFFECT_REFORMCITY
+   }
+   CantBuild
+}
+
+UNIT_HERO_JASON {
+   Description DESCRIPTION_UNIT_HERO_JASON
+   DefaultIcon ICON_UNIT_HERO_JASON
+   DefaultSprite SPRITE_HERO_JASON
+   Category UNIT_CATEGORY_ATTACK
+   Attack 44
+   Defense 40
+   ZBRangeAttack 1
+   Firepower 2
+   Armor 1
+   MaxHP 42
+   ShieldCost 620
+   PowerPoints 310
+   ShieldHunger 4
+   GoldHunger 0
+   FoodHunger 0
+   MaxMovePoints 300
+   VisionRange 2
+   EnableAdvance ADVANCE_NATURE_WIZARD
+   ActiveDefenseRange 0
+   LossMoveToDmgNone
+   MaxFuel 0
+   CanEntrench
+   CanExpel
+   CanPillage
+   CanPirate
+   ExertsMartialLaw
+   DeathEffectsHappy
+   SoundSelect1 SOUND_SELECT1_WARRIOR
+   SoundSelect2 SOUND_SELECT2_WARRIOR
+   SoundMove SOUND_MOVE_WARRIOR
+   SoundAcknowledge SOUND_ACKNOWLEDGE_WARRIOR
+   SoundCantMove SOUND_CANTMOVE_WARRIOR
+   SoundAttack SOUND_ATTACK_WARRIOR
+   SoundWork SOUND_WORK_WARRIOR
+   SoundVictory SOUND_VICTORY_WARRIOR
+   SoundDeath SOUND_DEATH_WARRIOR
+
+   CanAttack: Land
+   CanAttack: Mountain
+   CanSee: Standard
+   MovementType: Land
+   MovementType: Mountain
+   Size: Medium
+   VisionClass: Standard
+   CanReform {
+      Sound SOUND_ID_REFORM_CITY
+      Effect SPECEFFECT_REFORMCITY
+   }
+   CantBuild
 }

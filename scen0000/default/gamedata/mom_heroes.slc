@@ -512,14 +512,18 @@ HandleEvent(BattleAftermath) 'MomTrialByFire' post {
             elseif (Random(2) == 0) { heroDB = UnitDB(UNIT_HERO_SHURI_THE_HUNTRESS); }
             else { heroDB = UnitDB(UNIT_HERO_MARCUS_THE_RANGER); }
         }
-        elseif (Random(2) == 0) { heroDB = UnitDB(UNIT_HERO_HERACLES); }
+        elseif (Random(3) == 0) { heroDB = UnitDB(UNIT_HERO_HERACLES); }
+        elseif (Random(2) == 0) { heroDB = UnitDB(UNIT_HERO_JASON); }
         else { heroDB = UnitDB(UNIT_HERO_RAKIR_THE_BEASTMASTER); }
     } elseif (sph == 3) {
         if (arch == 3) {
             if (Random(2) == 0) { heroDB = UnitDB(UNIT_HERO_PERICLES); }
             else { heroDB = UnitDB(UNIT_HERO_ZALDRON_THE_SAGE); }
         }
-        elseif (arch == 2) { heroDB = UnitDB(UNIT_HERO_JAER_THE_WIND_MAGE); }
+        elseif (arch == 2) {
+            if (Random(2) == 0) { heroDB = UnitDB(UNIT_HERO_ICARUS); }
+            else { heroDB = UnitDB(UNIT_HERO_JAER_THE_WIND_MAGE); }
+        }
         elseif (Random(2) == 0) { heroDB = UnitDB(UNIT_HERO_PERSEUS); }
         else { heroDB = UnitDB(UNIT_HERO_REYWIND_THE_WARRIOR_MAGE); }
     } elseif (sph == 4) {
@@ -534,6 +538,7 @@ HandleEvent(BattleAftermath) 'MomTrialByFire' post {
         else { heroDB = UnitDB(UNIT_HERO_MORTU_THE_BLACK_KNIGHT); }
     } elseif (sph == 5) {
         if (arch == 3) { heroDB = UnitDB(UNIT_HERO_YRAMRAG_THE_WARLOCK); }
+        elseif (Random(4) == 0) { heroDB = UnitDB(UNIT_HERO_ALEXANDER); }
         elseif (Random(3) == 0) { heroDB = UnitDB(UNIT_HERO_ALCIBIADES); }
         elseif (Random(2) == 0) { heroDB = UnitDB(UNIT_HERO_ACHILLES); }
         else { heroDB = UnitDB(UNIT_HERO_BAHGTRU_THE_ORC_WARRIOR); }
@@ -627,7 +632,9 @@ messagebox 'MomMsgTrialByFire' {
 // ===========================================================================
 // Per-Hero Milestone Feats (1 + 2 + 3 = 6 Ages curve)
 //
-// Each of the 64 hero slots (45 active + 19 reserved) tracks its own arrival Age and earned tier
+// Each of the 64 hero slots (48 active + 16 reserved; slots 45=ICARUS,
+// 46=ALEXANDER, 47=JASON in MomHeroSlotOf in mom_func.slc)
+// tracks its own arrival Age and earned tier
 // in plain save/load-safe int_t arrays (zero unit_t[] globals, zero C++ PR,
 // zero KillUnit clones):
 //   - agesHeld >= 1 (+1 Age):      0 -> I Proficient (1)
@@ -799,7 +806,8 @@ HandleEvent(BeginTurn) 'MomHeroFeatTick' post {
     } elseif (fReadySlot == 1 || fReadySlot == 13 || fReadySlot == 23
         || fReadySlot == 24 || fReadySlot == 26 || fReadySlot == 28
         || fReadySlot == 30 || fReadySlot == 36 || fReadySlot == 38
-        || fReadySlot == 42 || fReadySlot == 44) {
+        || fReadySlot == 42 || fReadySlot == 44 || fReadySlot == 45
+        || fReadySlot == 47) {
         wAcc = wAcc + 35; wWep = wWep + 15;
     } else {
         wWep = wWep + 25; wArm = wArm + 25;

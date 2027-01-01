@@ -3622,7 +3622,7 @@ Food Hunger: {UnitDB(UnitRecord[0]).FoodHunger}
 
 [UNIT_WARSHIP_PREREQ]
 <c:245,240,225><h:0,0,0>Requires:
-<L:DATABASE_ADVANCES,ADVANCE_SEA_MASTERY>Sea Mastery<e>
+<L:DATABASE_ADVANCES,ADVANCE_SEAFARING>Seafaring<e>
 [END]
 
 [UNIT_WARSHIP_STATISTICS]
@@ -3640,7 +3640,7 @@ Food Hunger: {UnitDB(UnitRecord[0]).FoodHunger}
 [END]
 
 [UNIT_WARSHIP_GAMEPLAY]
-<c:245,240,225><h:0,0,0>Warship: attack 58, defense 13, 20 hit points, firepower 1. Moves 4 tiles per turn and sees 2 tiles. Costs 820 production to build. Requires <L:DATABASE_ADVANCES,ADVANCE_SEA_MASTERY>Sea Mastery<e>. This unit can raid trade routes.
+<c:245,240,225><h:0,0,0>Trireme (Warship): attack 58, defense 13, 20 hit points, firepower 1. Moves 4 tiles per turn and sees 2 tiles. Costs 820 production to build. Requires <L:DATABASE_ADVANCES,ADVANCE_SEAFARING>Seafaring<e>. This unit can raid trade routes.
 [END]
 
 [UNIT_WARSHIP_HISTORICAL]
@@ -4515,7 +4515,7 @@ Strategic Caster: enables city-targeted spells at range 2 (artillery reach).
 [END]
 
 [UNIT_ARCH_MAGE_HISTORICAL]
-<c:245,240,225><h:0,0,0>This unit is part of the Master of Magic roster.
+<c:245,240,225><h:0,0,0>Hierocles of Alexandria (Hierocles = UNIT_ARCH_MAGE), late-antique Neoplatonist keeper of the Omen-Pool dialectic. Hypatia of Alexandria is tracked as an Alexandrian scholar alias/event lens under this Tier-3 arch-mage seat rather than a duplicate unit.
 [END]
 
 [UNIT_DWARF_WARRIOR_PREREQ]
@@ -6458,7 +6458,7 @@ Food Hunger: {UnitDB(UnitRecord[0]).FoodHunger}
 [END]
 
 [UNIT_HERO_ZALDRON_THE_SAGE_HISTORICAL]
-<c:245,240,225><h:0,0,0>This unit is part of the Master of Magic roster.
+<c:245,240,225><h:0,0,0>Platon the Philosopher (Platon = ZALDRON), founder of the Academy of Forms. Phase C alias/defer sync: Aristotle (Lyceum tutor/empiricist lens), Orpheus (Argonaut lyric alias), and Odysseus (Aegean trickster alias) share existing seats; Socrates is event-only (Elenchus/Arete advisor, no combat unit); Cercopes are deferred (not instantiated).
 [END]
 
 [ADVANCE_AGE_OF_REASON_PREREQ]
@@ -14306,7 +14306,7 @@ Food Hunger: {UnitDB(UnitRecord[0]).FoodHunger}
 [END]
 
 [UNIT_HERO_HERACLES_HISTORICAL]
-<c:245,240,225><h:0,0,0>From Tyre to the western pillars, sailors knew the same lion-clad giant under different oaths. Every labor clears one beast from the borderland and plants another debt at the hero's door; strength never pardons the blood price.
+<c:245,240,225><h:0,0,0>From Tyre to the western pillars, sailors knew the same lion-clad giant under different oaths. Every labor clears one beast from the borderland and plants another debt at the hero's door; strength never pardons the blood price. (Twin tricksters Cercopes remain deferred rather than added as extra combat bloat.)
 [END]
 
 [UNIT_HERO_PERSEUS_PREREQ]
@@ -15177,4 +15177,291 @@ Food Hunger: {UnitDB(UnitRecord[0]).FoodHunger}
 
 [IMPROVE_CITADEL_FOUNDRY_STATISTICS]
 <c:245,240,225><h:0,0,0><L:DATABASE_BUILDINGS,IMPROVE_CITADEL_FOUNDRY>Citadel Foundry<e>
+[END]
+
+[UNIT_HOPLITE_PREREQ]
+<c:245,240,225><h:0,0,0>Requires:
+<L:DATABASE_ADVANCES,ADVANCE_CODE_OF_LAWS>Code of Laws<e>
+[END]
+
+[UNIT_HOPLITE_STATISTICS]
+<c:245,240,225><h:0,0,0>Attack: {UnitDB(UnitRecord[0]).Attack / 100}
+Defense: {UnitDB(UnitRecord[0]).Defense / 100}
+Armor: {UnitDB(UnitRecord[0]).Armor / 100}
+Damage: {UnitDB(UnitRecord[0]).Firepower}
+Vision: {UnitDB(UnitRecord[0]).VisionRange}
+Movement: {UnitDB(UnitRecord[0]).MaxMovePoints / 10000}
+Max HP: {UnitDB(UnitRecord[0]).MaxHP}
+Costs: {UnitDB(UnitRecord[0]).ShieldCost}
+[END]
+
+[UNIT_HOPLITE_GAMEPLAY]
+<c:245,240,225><h:0,0,0>Athenian Hoplite: ATK 18, DEF 24, FP 1, ARM 1, 22 HP, MOV 1, Cost 260. Shared Age 2 frontline infantry unlocked by <L:DATABASE_ADVANCES,ADVANCE_CODE_OF_LAWS>Code of Laws<e>.
+[END]
+
+[UNIT_HOPLITE_HISTORICAL]
+<c:245,240,225><h:0,0,0>Citizen spearman of the classical polis standing shoulder-to-shoulder behind an owl-painted bronze aspis and linothorax corselet.
+[END]
+
+[UNIT_HOPLITE_SUMMARY]
+<c:245,240,225><h:0,0,0>ATK 18/DEF 24/FP 1/ARM 1/HP 22/MOV 1. Req: Code of Laws.
+[END]
+
+[UNIT_SPARTAN_PHALANX_PREREQ]
+<c:245,240,225><h:0,0,0>Requires:
+<L:DATABASE_ADVANCES,ADVANCE_IRON_WORKING>Iron Working<e>
+[END]
+
+[UNIT_SPARTAN_PHALANX_STATISTICS]
+<c:245,240,225><h:0,0,0>Attack: {UnitDB(UnitRecord[0]).Attack / 100}
+Defense: {UnitDB(UnitRecord[0]).Defense / 100}
+Armor: {UnitDB(UnitRecord[0]).Armor / 100}
+Damage: {UnitDB(UnitRecord[0]).Firepower}
+Vision: {UnitDB(UnitRecord[0]).VisionRange}
+Movement: {UnitDB(UnitRecord[0]).MaxMovePoints / 10000}
+Max HP: {UnitDB(UnitRecord[0]).MaxHP}
+Costs: {UnitDB(UnitRecord[0]).ShieldCost}
+[END]
+
+[UNIT_SPARTAN_PHALANX_GAMEPLAY]
+<c:245,240,225><h:0,0,0>Spartan Phalanx: ATK 20, DEF 34, FP 1, ARM 2, 34 HP, MOV 1, Cost 420. Life-preferred shared Age 3 heavy shield-wall unlocked by <L:DATABASE_ADVANCES,ADVANCE_IRON_WORKING>Iron Working<e>.
+[END]
+
+[UNIT_SPARTAN_PHALANX_HISTORICAL]
+<c:245,240,225><h:0,0,0>Crimson-cloaked Doric hoplites interlocking lambda-blazoned shields to seal mountain passes against overwhelming numbers.
+[END]
+
+[UNIT_SPARTAN_PHALANX_SUMMARY]
+<c:245,240,225><h:0,0,0>ATK 20/DEF 34/FP 1/ARM 2/HP 34/MOV 1. Req: Iron Working.
+[END]
+
+[UNIT_PHALANGITE_PREREQ]
+<c:245,240,225><h:0,0,0>Requires:
+<L:DATABASE_ADVANCES,ADVANCE_IRON_WORKING>Iron Working<e>
+[END]
+
+[UNIT_PHALANGITE_STATISTICS]
+<c:245,240,225><h:0,0,0>Attack: {UnitDB(UnitRecord[0]).Attack / 100}
+Defense: {UnitDB(UnitRecord[0]).Defense / 100}
+Armor: {UnitDB(UnitRecord[0]).Armor / 100}
+Damage: {UnitDB(UnitRecord[0]).Firepower}
+Vision: {UnitDB(UnitRecord[0]).VisionRange}
+Movement: {UnitDB(UnitRecord[0]).MaxMovePoints / 10000}
+Max HP: {UnitDB(UnitRecord[0]).MaxHP}
+Costs: {UnitDB(UnitRecord[0]).ShieldCost}
+[END]
+
+[UNIT_PHALANGITE_GAMEPLAY]
+<c:245,240,225><h:0,0,0>Phalangite: ATK 28, DEF 38, FP 2, ARM 1, 40 HP, MOV 1, Cost 480. Macedonian sarissa pike block unlocked by <L:DATABASE_ADVANCES,ADVANCE_IRON_WORKING>Iron Working<e>.
+[END]
+
+[UNIT_PHALANGITE_HISTORICAL]
+<c:245,240,225><h:0,0,0>Drilled Hellenistic pikemen lowering eighteen-foot sarissas in tiered ranks to hold the anvil while companion shock columns strike.
+[END]
+
+[UNIT_PHALANGITE_SUMMARY]
+<c:245,240,225><h:0,0,0>ATK 28/DEF 38/FP 2/ARM 1/HP 40/MOV 1. Req: Iron Working.
+[END]
+
+[UNIT_LEGION_PREREQ]
+<c:245,240,225><h:0,0,0>Requires:
+<L:DATABASE_ADVANCES,ADVANCE_BRIDGE_BUILDING>Bridge Building<e>
+[END]
+
+[UNIT_LEGION_STATISTICS]
+<c:245,240,225><h:0,0,0>Attack: {UnitDB(UnitRecord[0]).Attack / 100}
+Defense: {UnitDB(UnitRecord[0]).Defense / 100}
+Armor: {UnitDB(UnitRecord[0]).Armor / 100}
+Damage: {UnitDB(UnitRecord[0]).Firepower}
+Vision: {UnitDB(UnitRecord[0]).VisionRange}
+Movement: {UnitDB(UnitRecord[0]).MaxMovePoints / 10000}
+Max HP: {UnitDB(UnitRecord[0]).MaxHP}
+Costs: {UnitDB(UnitRecord[0]).ShieldCost}
+[END]
+
+[UNIT_LEGION_GAMEPLAY]
+<c:245,240,225><h:0,0,0>Legion: ATK 38, DEF 44, FP 2, ARM 2, 48 HP, MOV 2, Cost 640. Age 4 armored Abyss vanguard cohort unlocked by <L:DATABASE_ADVANCES,ADVANCE_BRIDGE_BUILDING>Bridge Building<e>.
+[END]
+
+[UNIT_LEGION_HISTORICAL]
+<c:245,240,225><h:0,0,0>Heavy engineering infantry built to bridge volcanic chasms, entrench nightly camps, and carry disciplined steel into the Abyss.
+[END]
+
+[UNIT_LEGION_SUMMARY]
+<c:245,240,225><h:0,0,0>ATK 38/DEF 44/FP 2/ARM 2/HP 48/MOV 2. Req: Bridge Building.
+[END]
+
+[UNIT_BALLISTA_PREREQ]
+<c:245,240,225><h:0,0,0>Requires:
+<L:DATABASE_ADVANCES,ADVANCE_CONSTRUCTION>Construction<e>
+[END]
+
+[UNIT_BALLISTA_STATISTICS]
+<c:245,240,225><h:0,0,0>Attack: {UnitDB(UnitRecord[0]).Attack / 100}
+Ranged: {UnitDB(UnitRecord[0]).ZBRangeAttack}
+Defense: {UnitDB(UnitRecord[0]).Defense / 100}
+Armor: {UnitDB(UnitRecord[0]).Armor / 100}
+Damage: {UnitDB(UnitRecord[0]).Firepower}
+Vision: {UnitDB(UnitRecord[0]).VisionRange}
+Movement: {UnitDB(UnitRecord[0]).MaxMovePoints / 10000}
+Max HP: {UnitDB(UnitRecord[0]).MaxHP}
+Costs: {UnitDB(UnitRecord[0]).ShieldCost}
+[END]
+
+[UNIT_BALLISTA_GAMEPLAY]
+<c:245,240,225><h:0,0,0>Ballista: ATK 32, DEF 12, Ranged 2, FP 2, ARM 1, 20 HP, MOV 1, Cost 440. Can attack Air and Bombard (Range 1, 2 rounds). Unlocked by <L:DATABASE_ADVANCES,ADVANCE_CONSTRUCTION>Construction<e>.
+[END]
+
+[UNIT_BALLISTA_HISTORICAL]
+<c:245,240,225><h:0,0,0>Torsion bolt-engine of classical siegecraft driving heavy iron darts through aerial threats, monsters, and fortress parapets.
+[END]
+
+[UNIT_BALLISTA_SUMMARY]
+<c:245,240,225><h:0,0,0>ATK 32/DEF 12/RNG 2/FP 2/HP 20/MOV 1. Air/Bombard. Req: Construction.
+[END]
+
+[UNIT_QUINQUEREME_PREREQ]
+<c:245,240,225><h:0,0,0>Requires:
+<L:DATABASE_ADVANCES,ADVANCE_SEA_MASTERY>Sea Mastery<e>
+[END]
+
+[UNIT_QUINQUEREME_STATISTICS]
+<c:245,240,225><h:0,0,0>Attack: {UnitDB(UnitRecord[0]).Attack / 100}
+Ranged: {UnitDB(UnitRecord[0]).ZBRangeAttack}
+Defense: {UnitDB(UnitRecord[0]).Defense / 100}
+Armor: {UnitDB(UnitRecord[0]).Armor / 100}
+Damage: {UnitDB(UnitRecord[0]).Firepower}
+Vision: {UnitDB(UnitRecord[0]).VisionRange}
+Movement: {UnitDB(UnitRecord[0]).MaxMovePoints / 10000}
+Max HP: {UnitDB(UnitRecord[0]).MaxHP}
+Costs: {UnitDB(UnitRecord[0]).ShieldCost}
+[END]
+
+[UNIT_QUINQUEREME_GAMEPLAY]
+<c:245,240,225><h:0,0,0>Quinquereme: ATK 66, DEF 26, Ranged 1, FP 2, ARM 1, 40 HP, MOV 4, Cargo 5, Cost 980. Heavy bombard warship unlocked by <L:DATABASE_ADVANCES,ADVANCE_SEA_MASTERY>Sea Mastery<e>.
+[END]
+
+[UNIT_QUINQUEREME_HISTORICAL]
+<c:245,240,225><h:0,0,0>Five-rowed flagship of the Hellenistic Mediterranean, mounting deck artillery and armored marines over broad oars.
+[END]
+
+[UNIT_QUINQUEREME_SUMMARY]
+<c:245,240,225><h:0,0,0>ATK 66/DEF 26/RNG 1/FP 2/HP 40/MOV 4/CRG 5. Bombard. Req: Sea Mastery.
+[END]
+
+[UNIT_TROJAN_CHARIOT_PREREQ]
+<c:245,240,225><h:0,0,0>Requires:
+<L:DATABASE_ADVANCES,ADVANCE_BRONZE_WORKING>Bronze Working<e>
+[END]
+
+[UNIT_TROJAN_CHARIOT_STATISTICS]
+<c:245,240,225><h:0,0,0>Attack: {UnitDB(UnitRecord[0]).Attack / 100}
+Ranged: {UnitDB(UnitRecord[0]).ZBRangeAttack}
+Defense: {UnitDB(UnitRecord[0]).Defense / 100}
+Armor: {UnitDB(UnitRecord[0]).Armor / 100}
+Damage: {UnitDB(UnitRecord[0]).Firepower}
+Vision: {UnitDB(UnitRecord[0]).VisionRange}
+Movement: {UnitDB(UnitRecord[0]).MaxMovePoints / 10000}
+Max HP: {UnitDB(UnitRecord[0]).MaxHP}
+Costs: {UnitDB(UnitRecord[0]).ShieldCost}
+[END]
+
+[UNIT_TROJAN_CHARIOT_GAMEPLAY]
+<c:245,240,225><h:0,0,0>Trojan Chariot: ATK 22, DEF 16, Ranged 1, FP 1, ARM 1, 24 HP, MOV 2, Cost 320. Shared Late Bronze Age skirmisher (Sorcery/Life cousin flavor) unlocked by <L:DATABASE_ADVANCES,ADVANCE_BRONZE_WORKING>Bronze Working<e>.
+[END]
+
+[UNIT_TROJAN_CHARIOT_HISTORICAL]
+<c:245,240,225><h:0,0,0>Two-horse Anatolian-Mycenaean chariot blending Hittite scale armor and crested Aegean helms across the plains of Wilusa.
+[END]
+
+[UNIT_TROJAN_CHARIOT_SUMMARY]
+<c:245,240,225><h:0,0,0>ATK 22/DEF 16/RNG 1/FP 1/HP 24/MOV 2. Req: Bronze Working.
+[END]
+
+[UNIT_HERO_ICARUS_PREREQ]
+<c:245,240,225><h:0,0,0>Requires:
+<L:DATABASE_ADVANCES,ADVANCE_SORCERY_WIZARD>Sorcery Wizard<e>
+Cannot be built in cities (Trial by Fire, event, or special hero).
+[END]
+
+[UNIT_HERO_ICARUS_STATISTICS]
+<c:245,240,225><h:0,0,0>Attack: {UnitDB(UnitRecord[0]).Attack / 100}
+Defense: {UnitDB(UnitRecord[0]).Defense / 100}
+Armor: {UnitDB(UnitRecord[0]).Armor / 100}
+Damage: {UnitDB(UnitRecord[0]).Firepower}
+Vision: {UnitDB(UnitRecord[0]).VisionRange}
+Movement: {UnitDB(UnitRecord[0]).MaxMovePoints / 10000}
+Max HP: {UnitDB(UnitRecord[0]).MaxHP}
+Costs: {UnitDB(UnitRecord[0]).ShieldCost}
+[END]
+
+[UNIT_HERO_ICARUS_GAMEPLAY]
+<c:245,240,225><h:0,0,0>Hero Icarus (Sorcery, Air Scout): ATK 28, DEF 26, FP 2, ARM 1, 34 HP, MOV 4, Vision 4. First airborne hero; keeps a >= 2 HP non-lethal wax-melt floor in daylight danger. Fragile against ranged air hunters.
+[END]
+
+[UNIT_HERO_ICARUS_HISTORICAL]
+<c:245,240,225><h:0,0,0>Son of Daedalus flying over the Cretan straits on beeswax and gull feathers -- brilliant sight bought at the edge of hubris.
+[END]
+
+[UNIT_HERO_ICARUS_SUMMARY]
+<c:245,240,225><h:0,0,0>ATK 28/DEF 26/FP 2/ARM 1/HP 34/MOV 4/VIS 4. Air Sorcery Scout Hero.
+[END]
+
+[UNIT_HERO_ALEXANDER_PREREQ]
+<c:245,240,225><h:0,0,0>Requires:
+<L:DATABASE_ADVANCES,ADVANCE_CHAOS_WIZARD>Chaos Wizard<e>
+Cannot be built in cities (Trial by Fire, event, or special hero).
+[END]
+
+[UNIT_HERO_ALEXANDER_STATISTICS]
+<c:245,240,225><h:0,0,0>Attack: {UnitDB(UnitRecord[0]).Attack / 100}
+Defense: {UnitDB(UnitRecord[0]).Defense / 100}
+Armor: {UnitDB(UnitRecord[0]).Armor / 100}
+Damage: {UnitDB(UnitRecord[0]).Firepower}
+Vision: {UnitDB(UnitRecord[0]).VisionRange}
+Movement: {UnitDB(UnitRecord[0]).MaxMovePoints / 10000}
+Max HP: {UnitDB(UnitRecord[0]).MaxHP}
+Costs: {UnitDB(UnitRecord[0]).ShieldCost}
+[END]
+
+[UNIT_HERO_ALEXANDER_GAMEPLAY]
+<c:245,240,225><h:0,0,0>Hero Alexander (Chaos, Commander): ATK 52, DEF 46, FP 2, ARM 1, 50 HP, MOV 3, Vision 3. Fast conquering hero linking Chaos momentum with Aristotle's tutoring lens.
+[END]
+
+[UNIT_HERO_ALEXANDER_HISTORICAL]
+<c:245,240,225><h:0,0,0>Heir of Macedon cutting every knot between the Hellespont and the eastern rivers, outrunning his own supply and succession.
+[END]
+
+[UNIT_HERO_ALEXANDER_SUMMARY]
+<c:245,240,225><h:0,0,0>ATK 52/DEF 46/FP 2/ARM 1/HP 50/MOV 3/VIS 3. Chaos Commander Hero.
+[END]
+
+[UNIT_HERO_JASON_PREREQ]
+<c:245,240,225><h:0,0,0>Requires:
+<L:DATABASE_ADVANCES,ADVANCE_NATURE_WIZARD>Nature Wizard<e>
+Cannot be built in cities (Trial by Fire, event, or special hero).
+[END]
+
+[UNIT_HERO_JASON_STATISTICS]
+<c:245,240,225><h:0,0,0>Attack: {UnitDB(UnitRecord[0]).Attack / 100}
+Ranged: {UnitDB(UnitRecord[0]).ZBRangeAttack}
+Defense: {UnitDB(UnitRecord[0]).Defense / 100}
+Armor: {UnitDB(UnitRecord[0]).Armor / 100}
+Damage: {UnitDB(UnitRecord[0]).Firepower}
+Vision: {UnitDB(UnitRecord[0]).VisionRange}
+Movement: {UnitDB(UnitRecord[0]).MaxMovePoints / 10000}
+Max HP: {UnitDB(UnitRecord[0]).MaxHP}
+Costs: {UnitDB(UnitRecord[0]).ShieldCost}
+[END]
+
+[UNIT_HERO_JASON_GAMEPLAY]
+<c:245,240,225><h:0,0,0>Hero Jason (Nature, Captain): ATK 44, DEF 40, Ranged 1, FP 2, ARM 1, 42 HP, MOV 3, Vision 2. Swift expedition captain of the Argo seeking the Golden Fleece.
+[END]
+
+[UNIT_HERO_JASON_HISTORICAL]
+<c:245,240,225><h:0,0,0>Prince of Iolcus who gathered the Argonauts for Colchis; Orpheus (lyric bard) and Odysseus (trickster) serve as crew/Aegean alias lenses rather than separate unit bloat.
+[END]
+
+[UNIT_HERO_JASON_SUMMARY]
+<c:245,240,225><h:0,0,0>ATK 44/DEF 40/RNG 1/FP 2/ARM 1/HP 42/MOV 3. Nature Captain Hero.
 [END]
