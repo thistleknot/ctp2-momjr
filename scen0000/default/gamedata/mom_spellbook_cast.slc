@@ -83,6 +83,11 @@ int_f MomCastSpell(int_t p, int_t spellId)
     int_t ai;
     int_t auraCount;
     int_t reqAdv;
+    int_t ngCi;
+    int_t ngDir;
+    int_t ngFound;
+    location_t ngLoc;
+    city_t ngCity;
     unit_t auraUnit;
     army_t tmpArmy;
 
@@ -1508,17 +1513,30 @@ int_f MomCastSpell(int_t p, int_t spellId)
             Message(MomCastPlayer, 'MomEnchDone');
         }
     } elseif (spellId == 65) {
-        // Nagas (summon) - cost 10
+        // Nagas (coastal sea summon) - cost 10: spawn near any owned city bordering water
         if (MomMagicCur[p] >= 10 && player[0].cities > 0) {
-            GetCityByIndex(p, 0, tmpCity);
-            if (CityIsValid(tmpCity)) {
-                MomCastSummonType = UnitDB(UNIT_MERFOLK);
-                MomCastSummonCost = 10;
+            ngFound = 0;
+            for (ngCi = 0; ngCi < player[0].cities && ngFound == 0; ngCi = ngCi + 1) {
+                GetCityByIndex(p, ngCi, ngCity);
+                if (CityIsValid(ngCity)) {
+                    for (ngDir = 0; ngDir < 8 && ngFound == 0; ngDir = ngDir + 1) {
+                        if (GetNeighbor(ngCity.location, ngDir, ngLoc)) {
+                            if (IsWater(ngLoc)) {
+                                ngFound = 1;
+                            }
+                        }
+                    }
+                }
+            }
+            if (ngFound == 1) {
+                MomMagicCur[p] = MomMagicCur[p] - 10;
+                CreateUnitFull(p, UnitDB(UNIT_MERFOLK), ngLoc, 100);
+                Message(p, 'MomSpellCast');
             } else {
-                Message(p, 'MomSpellUnavailable');
+                Message(p, 'MomNagasNoCoast');
             }
         } else {
-            Message(p, 'MomSpellUnavailable');
+            Message(p, 'MomNotEnoughMana');
         }
     } elseif (spellId == 66) {
         // Resist Magic (unit_enchant) - cost 10
@@ -3764,6 +3782,11 @@ messagebox 'MomSpellUnavailable' {
 messagebox 'MomSummonFailed' {
     Show();
     Text(ID_MOM_MSG_SUMMON_FAILED);
+}
+
+messagebox 'MomNagasNoCoast' {
+    Show();
+    Text(ID_MOM_MSG_NAGAS_NO_COAST);
 }
 
 messagebox 'MomNotEnoughMana' {
