@@ -697,19 +697,19 @@ STRATEGY_BARBARIAN {
     //
 
     Offensive {
-        AttackMatch   0.0 // ratio of army's attack strength to target's defense strength
-        DefenseMatch  0.0 // ratio of army's defense strength to target's attack strength
-        RangedMatch   0.0 // ratio of army's ranged strength to target's ranged strength
+        AttackMatch   1.25 // ratio of army's attack strength to target's defense strength
+        DefenseMatch  0.6 // ratio of army's defense strength to target's attack strength
+        RangedMatch   0.5 // ratio of army's ranged strength to target's ranged strength
         BombardMatch  0.0 // ratio of army's bombard strength to target's bombard strength
-        ValueMatch    0.0 // ratio of army's value to target's value
+        ValueMatch    0.8 // ratio of army's value to target's value
     }
 
     Harass {
-        AttackMatch   0.0
-        DefenseMatch  0.0
-        RangedMatch   0.0
+        AttackMatch   0.8
+        DefenseMatch  0.3
+        RangedMatch   0.3
         BombardMatch  0.0
-        ValueMatch    0.0
+        ValueMatch    0.5
     }
 
     Defensive {
