@@ -209,4 +209,14 @@ WONDER_CELESTIAL_BEACON {
    IncHappinessEmpire 3
 }
 
+WONDER_OIKOUMENE {
+   DefaultIcon ICON_WONDER_OIKOUMENE
+   Description DESCRIPTION_WONDER_OIKOUMENE
+   EnableAdvance ADVANCE_NAVIGATION
+   ProductionCost 3600
+   GoldPerWaterTradeRoute 12
+   IncreaseRegard 25
+   NoPollutionUnhappiness
+}
+
 

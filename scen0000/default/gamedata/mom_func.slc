@@ -25,6 +25,9 @@ int_t MomClimateRegimeDisp;
 int_t MomPolisAreteDisp;
 int_t MomSchoolEthosDisp;
 int_t MomOmenStanceDisp;
+int_t MomAgeDisp;
+int_t MomMoiraiDisp;
+int_t MomOathsDisp;
 // Bounded blight restore ring (max 32 tiles); hoisted from mom_climate.slc
 // so mom_abyss_queen.slc and mom_climate.slc share one ring.
 int_t MomBlightX[32];

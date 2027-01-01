@@ -74,18 +74,9 @@ HandleEvent(BeginTurn) 'MomAbyssStageTick' post {
         if (MomAbyssStage == 3) { step = 2; }
         if (MomAbyssStage >= 4) { step = 3; }
         MomAbyssPressure = MomAbyssPressure + step;
-        // Long Eclipse / 28 Days of Night mixed blessing: while the portal stands
-        // open under eclipse darkness, raw mana surges (+6/t, capped at Max).
-        if (MomAbyssNightActive == 1) {
-            for (p = 1; p <= 7; p = p + 1) {
-                if (IsPlayerAlive(p)) {
-                    MomMagicCur[p] = MomMagicCur[p] + 6;
-                    if (MomMagicMax[p] > 0 && MomMagicCur[p] > MomMagicMax[p]) {
-                        MomMagicCur[p] = MomMagicMax[p];
-                    }
-                }
-            }
-        }
+        // Persephone (Day/Spring, 0) <-> Hades (Full Moon/Night, 1) single mana rule:
+        // No +6/t night surge here; mom_v11_polis.slc owns the sole -2/t Full Moon
+        // drain (-1/t with Eleusinian Mysteries when Arete >= 1; 0/t during Day).
     }
 
     // Sync "28 Days of Night" cycle to exact max-player-Age schedule per 12 rounds:

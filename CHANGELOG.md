@@ -9,6 +9,32 @@ noise is not a change.
 
 ---
 
+## [11.1.0] — 2027-01-01 — Wave A Hellas Roster, Oikoumene Wonder & Persephone/Hades Hinge
+
+**Minor release.** Expands the Hellas Campaign with 7 Wave A units, the `Oikoumene` World Wonder, a unified Persephone (Day/Spring) ↔ Hades (Full Moon/Night) mana rule, a live `'j'` `MagicMenu` status line, and single-voice Hellas naming across player-facing docs. (`scenario.slc` remains at `45` modules; `UNIT_HELL_HOUNDS` and unified `Hades` remain intact; `Phanes` / `v11.2.0+` mechanics deferred.)
+
+### Added
+- **Wave A Roster (`7` units in `Units.txt`, `uniticon.txt`, `gl_str.txt`, `Great_Library.txt`) + real RGB555 `160×120` TGAs:**
+  - `UNIT_TALOS` (`ADVANCE_SORCERY_MAGE`, `CantBuild`, Land, `32/42 FP=2 ARM=2 HP=56`, `pwr=420`, `SPRITE_IRON_GOLEM`, `ICON_UNIT_TALOS.tga`).
+  - `UNIT_CHARYBDIS` (`ADVANCE_CHAOS_MAGE`, `CantBuild`, Sea, `30/38 FP=2 ARM=1 HP=58 MOV=100`, `pwr=394`, `SPRITE_SCYLLA`, `ICON_UNIT_CHARYBDIS.tga`).
+  - `UNIT_TELCHINES` (`ADVANCE_SORCERY_ADEPT`, buildable, Land, `16/22 FP=1 ARM=1 HP=28 Cost=240`, `SPRITE_DWARF_RUNESMITH`, `ICON_UNIT_TELCHINES.tga`).
+  - `UNIT_MAENAD` (`ADVANCE_NATURE_ADEPT`, buildable, Land, `22/14 FP=1 ARM=1 HP=26 Cost=220`, `SPRITE_DRUID`, `ICON_UNIT_MAENAD.tga`).
+  - `UNIT_TRITON` (`ADVANCE_LIFE_MAGE`, `CantBuild`, Sea, `24/28 FP=1 ARM=1 HP=42 MOV=300`, `SPRITE_MERFOLK`, `ICON_UNIT_TRITON.tga`).
+  - `UNIT_PROTEUS` (`ADVANCE_SORCERY_ADEPT`, `CantBuild`, Sea, `18/22 FP=1 ARM=1 HP=36 MOV=300 VIS=3`, `SPRITE_MERFOLK`, `ICON_UNIT_PROTEUS.tga`).
+  - `UNIT_CERBERUS` (`ADVANCE_DEATH_MASTER`, `CantBuild`, cap `1`, Land, `46/48 FP=2 ARM=1 HP=60 MOV=100`, `pwr=564`, `SPRITE_HELL_HOUNDS`, `ICON_UNIT_CERBERUS.tga`; separate from `UNIT_HELL_HOUNDS`).
+- **World Wonder `WONDER_OIKOUMENE` (`Wonder.txt`, `wondericon.txt`, `uniticon.txt`, `gl_str.txt`, `Great_Library.txt`, `mom_gating.slc`):** `ADVANCE_NAVIGATION`, `ProductionCost 3600`, `GoldPerWaterTradeRoute 12`, `IncreaseRegard 25`, `NoPollutionUnhappiness`, `+1` soft city-cap bonus in `MomCityCapFor`, real `ICON_WONDER_OIKOUMENE.TGA`.
+- **`'j'` `MagicMenu` live status line (`mom_func.slc`, `mom_magic.slc`, `mom_v11_polis.slc`, `mom_msg.slc`, `scen_str.txt`):** Shows `Age | Persephone/Day` vs. `Hades/Full Moon | Moirai | Arete | Blight | Oaths` using hoisted scalar display vars (`MomAgeDisp`, `MomMoiraiDisp`, `MomOathsDisp`), keeping exact `5` alertbox arms (`Close` first).
+- **Persephone Spring Event TGA:** Installed `MOM_EVENT_PERSEPHONE_SPRING.tga` (`160×120` RGB555) wired to `MOM_MSG_ABYSS_DAWN_BREAKS`.
+
+### Changed
+- **Single Persephone (Day/Spring) ↔ Hades (Full Moon/Night) mana rule (`mom_abyss_stage.slc`, `mom_v11_polis.slc`, `scen_str.txt`):** Removed the contradictory `+6 mana/t` Night surge in `mom_abyss_stage.slc`; `mom_v11_polis.slc` is now the sole mana authority (`-2/t` during Hades / Full Moon, `-1/t` with Eleusinian Mysteries when `Arete >= 1`, `0/t` during Persephone / Day / Spring).
+- **Single-voice Hellas naming (`README.md`, `QUICKSTART.md`, `scenario.txt`):** Replaced/softened franchise echoes (`Takhisis`, `Palanthas`, `Morgoth`, `Ravenloft`, `Highlander`, `Dracula`, `HeroQuest`) in player-facing docs in favor of `Tiamat` / Dark Queen, `Gaia`, `Mystras`, unified `Hades`, and `Kosmos`; `inspirations.md` retains attribution echoes.
+
+### All Incorporated Features *(Running Signature)*
+- [README.md — Key Features](https://github.com/thistleknot/ctp2-momjr/blob/v11.1.0/README.md#key-features) · [QUICKSTART.md](QUICKSTART.md) · [CHANGELOG.md](CHANGELOG.md)
+
+---
+
 ## [11.0.6] — 2026-12-31 — Audit Stabilization, Metatron Rebalance & 18 Dedicated FRPS Unit Sprites
 
 **Patch.** Applies stabilization and hygiene fixes from the Opus & Astra blind audits, rebalances `UNIT_METATRON`, cleanly separates Death (`4`) vs. Chaos (`5`) truce checks, and wires `18` staged `FRPS` `84`-slot unit sprites (`GU238..GU266`).

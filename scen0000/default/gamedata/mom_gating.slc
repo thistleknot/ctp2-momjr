@@ -554,6 +554,7 @@ int_f MomCityCapFor(int_t p)
         if (wonderBonus < 3) { if (PlayerHasWonder(p, WonderDB(WONDER_ENTROPY_ENGINE))) { wonderBonus = wonderBonus + 1; } }
         if (wonderBonus < 3) { if (PlayerHasWonder(p, WonderDB(WONDER_LEAGUE_OF_WIZARDS))) { wonderBonus = wonderBonus + 1; } }
         if (wonderBonus < 3) { if (PlayerHasWonder(p, WonderDB(WONDER_CELESTIAL_BEACON))) { wonderBonus = wonderBonus + 1; } }
+        if (wonderBonus < 3) { if (PlayerHasWonder(p, WonderDB(WONDER_OIKOUMENE))) { wonderBonus = wonderBonus + 1; } }
 
         if (cSphere == 4) {
             cityCnt = PlayerCityCount(p);

@@ -413,7 +413,11 @@ alertbox 'MagicMenu' {
 	Show();
 	VerticalButtons();
 	UniformButtonWidth();
-	Text(ID_MOM_MSG_MAGIC_MENU);
+	if (MomAbyssNightActive == 1) {
+		Text(ID_MOM_MSG_MAGIC_MENU_MOON);
+	} else {
+		Text(ID_MOM_MSG_MAGIC_MENU);
+	}
 
 	// CLOSE IS DECLARED FIRST (an alertbox renders at most FIVE arms, drops
 	// tail overflow silently, and paints survivors in reverse order).

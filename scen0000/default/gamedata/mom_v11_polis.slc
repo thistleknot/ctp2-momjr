@@ -1535,6 +1535,9 @@ HandleEvent(BeginTurn) 'MomV11PolisTick' post {
     }
     if (g.player >= 1 && g.player <= 7) {
         MomPolisAreteDisp = MomArete[g.player];
+        MomAgeDisp = GetPlayerAge(g.player);
+        MomMoiraiDisp = MomActiveFate;
+        MomOathsDisp = MomStyxBreakCount[g.player];
     }
 
     // -----------------------------------------------------------------------
@@ -3333,6 +3336,9 @@ HandleEvent(BeginTurn) 'MomV11PolisTick' post {
                 MomClimateRegimeDisp = MomClimateRegime;
                 MomSchoolEthosDisp = MomSchoolEthos[p];
                 MomOmenStanceDisp = MomOmenStance[p];
+                MomAgeDisp = curAge;
+                MomMoiraiDisp = MomActiveFate;
+                MomOathsDisp = MomStyxBreakCount[p];
             }
             // Eleusinian (bit 1): locked/cleared whenever Arete == 0.
             if (MomArete[p] == 0) {
@@ -3385,7 +3391,8 @@ HandleEvent(BeginTurn) 'MomV11PolisTick' post {
                 MomPolisClampGoldDebit(p, 3);
             }
 
-            // T7.4: Abyssal Mana Drain (-2/t, offset +1 by Eleusinian),
+            // T7.4: Sole Hades / Full Moon mana rule (-2/t during Night, offset +1
+            // by Eleusinian Mysteries when Arete >= 1; 0/t during Persephone / Day),
             // Spent Support Fallback (1x +3m / -1 Arete burn at 0m during war),
             // and Uncontrolled Elemental Backfire (no KillUnit inside loops).
             if (MomAbyssNightActive == 1 && MomMagicCur[p] > 0) {

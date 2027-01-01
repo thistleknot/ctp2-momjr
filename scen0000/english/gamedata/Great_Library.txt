@@ -14750,3 +14750,220 @@ Food Hunger: {UnitDB(UnitRecord[0]).FoodHunger}
 [UNIT_HERO_PLETHON_SUMMARY]
 <c:245,240,225><h:0,0,0>ATK 23/DEF 35/HP 73/MOV 2. Age 6-7 Night visitor.
 [END]
+
+[WONDER_OIKOUMENE_GAMEPLAY]
+<c:245,240,225><h:0,0,0>Oikoumene costs 3600 production and only one may exist in the world. It unlocks with <L:DATABASE_ADVANCES,ADVANCE_NAVIGATION>Navigation<e>, adds +12 Gold per water trade route, +25 diplomatic regard, removes pollution unhappiness, and contributes +1 toward your soft city cap.
+[END]
+
+[WONDER_OIKOUMENE_HISTORICAL]
+<c:245,240,225><h:0,0,0>The inhabited Aegean world conceived as a single living coastal household under Gaia, uniting Five-Sphere Purification and maritime commerce.
+[END]
+
+[WONDER_OIKOUMENE_PREREQ]
+<c:245,240,225><h:0,0,0>Requires:
+<L:DATABASE_ADVANCES,ADVANCE_NAVIGATION>Navigation<e>
+
+Costs:
+{WonderDB(Wonder[0]).ProductionCost} <L:DATABASE_CONCEPTS,CONCEPT_PRODUCTION>Production<e>
+[END]
+
+[WONDER_OIKOUMENE_STATISTICS]
+<c:245,240,225><h:0,0,0>Gives:
+<L:DATABASE_WONDERS,WONDER_OIKOUMENE>Oikoumene<e>
+[END]
+
+[UNIT_TALOS_PREREQ]
+<c:245,240,225><h:0,0,0>Requires:
+<L:DATABASE_ADVANCES,ADVANCE_SORCERY_MAGE>Sorcery Mage<e>
+Cannot be built in cities (Sorcery automaton guardian; sprite SPRITE_IRON_GOLEM).
+[END]
+
+[UNIT_TALOS_STATISTICS]
+<c:245,240,225><h:0,0,0>Attack: {UnitDB(UnitRecord[0]).Attack / 100}
+Defense: {UnitDB(UnitRecord[0]).Defense / 100}
+Armor: {UnitDB(UnitRecord[0]).Armor / 100}
+Damage: {UnitDB(UnitRecord[0]).Firepower}
+Vision: {UnitDB(UnitRecord[0]).VisionRange}
+Movement: {UnitDB(UnitRecord[0]).MaxMovePoints / 10000}
+Max HP: {UnitDB(UnitRecord[0]).MaxHP}
+[END]
+
+[UNIT_TALOS_GAMEPLAY]
+<c:245,240,225><h:0,0,0>Talos: ATK 32, DEF 42, FP 2, ARM 2, 56 HP, MOV 1 (CantBuild). Bronze Sorcery automaton built to guard island coasts.
+[END]
+
+[UNIT_TALOS_HISTORICAL]
+<c:245,240,225><h:0,0,0>Giant bronze sentinel of Crete who circled the shore thrice daily, casting boulders at hostile keels.
+[END]
+
+[UNIT_TALOS_SUMMARY]
+<c:245,240,225><h:0,0,0>ATK 32/DEF 42/FP 2/ARM 2/HP 56/MOV 1. Sorcery automaton (CantBuild).
+[END]
+
+[UNIT_CHARYBDIS_PREREQ]
+<c:245,240,225><h:0,0,0>Requires:
+<L:DATABASE_ADVANCES,ADVANCE_CHAOS_MAGE>Chaos Mage<e>
+Cannot be built in cities (Chaos sea monster; sprite SPRITE_SCYLLA).
+[END]
+
+[UNIT_CHARYBDIS_STATISTICS]
+<c:245,240,225><h:0,0,0>Attack: {UnitDB(UnitRecord[0]).Attack / 100}
+Defense: {UnitDB(UnitRecord[0]).Defense / 100}
+Armor: {UnitDB(UnitRecord[0]).Armor / 100}
+Damage: {UnitDB(UnitRecord[0]).Firepower}
+Vision: {UnitDB(UnitRecord[0]).VisionRange}
+Movement: {UnitDB(UnitRecord[0]).MaxMovePoints / 10000}
+Max HP: {UnitDB(UnitRecord[0]).MaxHP}
+[END]
+
+[UNIT_CHARYBDIS_GAMEPLAY]
+<c:245,240,225><h:0,0,0>Charybdis: ATK 30, DEF 38, FP 2, ARM 1, 58 HP, MOV 1 (CantBuild). Heavy Chaos sea leviathan anchored opposite Scylla.
+[END]
+
+[UNIT_CHARYBDIS_HISTORICAL]
+<c:245,240,225><h:0,0,0>Maelstrom horror of the Strait of Messina that gulps down the sea thrice a day and vomits shattered hulls back toward the sky.
+[END]
+
+[UNIT_CHARYBDIS_SUMMARY]
+<c:245,240,225><h:0,0,0>ATK 30/DEF 38/FP 2/ARM 1/HP 58/MOV 1. Chaos sea horror (CantBuild).
+[END]
+
+[UNIT_TELCHINES_PREREQ]
+<c:245,240,225><h:0,0,0>Requires:
+<L:DATABASE_ADVANCES,ADVANCE_SORCERY_ADEPT>Sorcery Adept<e>
+[END]
+
+[UNIT_TELCHINES_STATISTICS]
+<c:245,240,225><h:0,0,0>Attack: {UnitDB(UnitRecord[0]).Attack / 100}
+Defense: {UnitDB(UnitRecord[0]).Defense / 100}
+Armor: {UnitDB(UnitRecord[0]).Armor / 100}
+Damage: {UnitDB(UnitRecord[0]).Firepower}
+Vision: {UnitDB(UnitRecord[0]).VisionRange}
+Movement: {UnitDB(UnitRecord[0]).MaxMovePoints / 10000}
+Max HP: {UnitDB(UnitRecord[0]).MaxHP}
+Costs: {UnitDB(UnitRecord[0]).ShieldCost}
+[END]
+
+[UNIT_TELCHINES_GAMEPLAY]
+<c:245,240,225><h:0,0,0>Telchines: ATK 16, DEF 22, FP 1, ARM 1, 28 HP, MOV 1, Cost 240. Buildable Sorcery artificer infantry.
+[END]
+
+[UNIT_TELCHINES_HISTORICAL]
+<c:245,240,225><h:0,0,0>Original metalworkers of Rhodes whose sea-born sorcery tempered tridents, sickles, and living bronze.
+[END]
+
+[UNIT_TELCHINES_SUMMARY]
+<c:245,240,225><h:0,0,0>ATK 16/DEF 22/FP 1/ARM 1/HP 28/MOV 1. Buildable Sorcery artificer.
+[END]
+
+[UNIT_MAENAD_PREREQ]
+<c:245,240,225><h:0,0,0>Requires:
+<L:DATABASE_ADVANCES,ADVANCE_NATURE_ADEPT>Nature Adept<e>
+[END]
+
+[UNIT_MAENAD_STATISTICS]
+<c:245,240,225><h:0,0,0>Attack: {UnitDB(UnitRecord[0]).Attack / 100}
+Defense: {UnitDB(UnitRecord[0]).Defense / 100}
+Armor: {UnitDB(UnitRecord[0]).Armor / 100}
+Damage: {UnitDB(UnitRecord[0]).Firepower}
+Vision: {UnitDB(UnitRecord[0]).VisionRange}
+Movement: {UnitDB(UnitRecord[0]).MaxMovePoints / 10000}
+Max HP: {UnitDB(UnitRecord[0]).MaxHP}
+Costs: {UnitDB(UnitRecord[0]).ShieldCost}
+[END]
+
+[UNIT_MAENAD_GAMEPLAY]
+<c:245,240,225><h:0,0,0>Maenad: ATK 22, DEF 14, FP 1, ARM 1, 26 HP, MOV 2, Cost 220. Buildable swift Nature skirmisher.
+[END]
+
+[UNIT_MAENAD_HISTORICAL]
+<c:245,240,225><h:0,0,0>Thyrsus-bearing devotees of the mountain wilds whose ecstatic fury outpaces armored hoplites in rough country.
+[END]
+
+[UNIT_MAENAD_SUMMARY]
+<c:245,240,225><h:0,0,0>ATK 22/DEF 14/FP 1/ARM 1/HP 26/MOV 2. Buildable Nature skirmisher.
+[END]
+
+[UNIT_TRITON_PREREQ]
+<c:245,240,225><h:0,0,0>Requires:
+<L:DATABASE_ADVANCES,ADVANCE_LIFE_MAGE>Life Mage<e>
+Cannot be built in cities (Life sea guardian; sprite SPRITE_MERFOLK).
+[END]
+
+[UNIT_TRITON_STATISTICS]
+<c:245,240,225><h:0,0,0>Attack: {UnitDB(UnitRecord[0]).Attack / 100}
+Defense: {UnitDB(UnitRecord[0]).Defense / 100}
+Armor: {UnitDB(UnitRecord[0]).Armor / 100}
+Damage: {UnitDB(UnitRecord[0]).Firepower}
+Vision: {UnitDB(UnitRecord[0]).VisionRange}
+Movement: {UnitDB(UnitRecord[0]).MaxMovePoints / 10000}
+Max HP: {UnitDB(UnitRecord[0]).MaxHP}
+[END]
+
+[UNIT_TRITON_GAMEPLAY]
+<c:245,240,225><h:0,0,0>Triton: ATK 24, DEF 28, FP 1, ARM 1, 42 HP, MOV 3 (CantBuild). Life guardian of coastal shipping lanes.
+[END]
+
+[UNIT_TRITON_HISTORICAL]
+<c:245,240,225><h:0,0,0>Trumpeter of the Aegean tide whose twisted conch calms winter gales and drives Abyssal raiders from the shallows.
+[END]
+
+[UNIT_TRITON_SUMMARY]
+<c:245,240,225><h:0,0,0>ATK 24/DEF 28/FP 1/ARM 1/HP 42/MOV 3. Life sea guardian (CantBuild).
+[END]
+
+[UNIT_PROTEUS_PREREQ]
+<c:245,240,225><h:0,0,0>Requires:
+<L:DATABASE_ADVANCES,ADVANCE_SORCERY_ADEPT>Sorcery Adept<e>
+Cannot be built in cities (Sorcery sea seer; sprite SPRITE_MERFOLK).
+[END]
+
+[UNIT_PROTEUS_STATISTICS]
+<c:245,240,225><h:0,0,0>Attack: {UnitDB(UnitRecord[0]).Attack / 100}
+Defense: {UnitDB(UnitRecord[0]).Defense / 100}
+Armor: {UnitDB(UnitRecord[0]).Armor / 100}
+Damage: {UnitDB(UnitRecord[0]).Firepower}
+Vision: {UnitDB(UnitRecord[0]).VisionRange}
+Movement: {UnitDB(UnitRecord[0]).MaxMovePoints / 10000}
+Max HP: {UnitDB(UnitRecord[0]).MaxHP}
+[END]
+
+[UNIT_PROTEUS_GAMEPLAY]
+<c:245,240,225><h:0,0,0>Proteus: ATK 18, DEF 22, FP 1, ARM 1, 36 HP, MOV 3, Vision 3 (CantBuild). Long-sighted Sorcery sea scout and oracle.
+[END]
+
+[UNIT_PROTEUS_HISTORICAL]
+<c:245,240,225><h:0,0,0>Shape-shifting herdsman of seals who foretells true voyages to any mortal strong enough to hold him through every form.
+[END]
+
+[UNIT_PROTEUS_SUMMARY]
+<c:245,240,225><h:0,0,0>ATK 18/DEF 22/FP 1/ARM 1/HP 36/MOV 3/VIS 3. Sorcery sea seer (CantBuild).
+[END]
+
+[UNIT_CERBERUS_PREREQ]
+<c:245,240,225><h:0,0,0>Requires:
+<L:DATABASE_ADVANCES,ADVANCE_DEATH_MASTER>Death Master<e>
+Cannot be built in cities (Death unique cap 1; separate from Chaos UNIT_HELL_HOUNDS).
+[END]
+
+[UNIT_CERBERUS_STATISTICS]
+<c:245,240,225><h:0,0,0>Attack: {UnitDB(UnitRecord[0]).Attack / 100}
+Defense: {UnitDB(UnitRecord[0]).Defense / 100}
+Armor: {UnitDB(UnitRecord[0]).Armor / 100}
+Damage: {UnitDB(UnitRecord[0]).Firepower}
+Vision: {UnitDB(UnitRecord[0]).VisionRange}
+Movement: {UnitDB(UnitRecord[0]).MaxMovePoints / 10000}
+Max HP: {UnitDB(UnitRecord[0]).MaxHP}
+[END]
+
+[UNIT_CERBERUS_GAMEPLAY]
+<c:245,240,225><h:0,0,0>Cerberus: ATK 46, DEF 48, FP 2, ARM 1, 60 HP, MOV 1 (CantBuild, cap 1). Distinct Death threshold guardian; UNIT_HELL_HOUNDS remains intact for Chaos Rung-1 rolls.
+[END]
+
+[UNIT_CERBERUS_HISTORICAL]
+<c:245,240,225><h:0,0,0>Three-headed hound of Hades stationed at the cleft between Gaia and the Underworld so the living enter and shades remain.
+[END]
+
+[UNIT_CERBERUS_SUMMARY]
+<c:245,240,225><h:0,0,0>ATK 46/DEF 48/FP 2/ARM 1/HP 60/MOV 1. Death threshold guardian (cap 1).
+[END]

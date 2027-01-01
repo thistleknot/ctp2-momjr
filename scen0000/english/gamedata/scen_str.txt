@@ -20,7 +20,8 @@ MOM_MSG_BLESS_CHAOS		"Chaos magic floods your coffers with an unpredictable wind
 MOM_MSG_MAGIC_POWER		"Magic Power: {MomMagicCurDisp} / {MomMagicMaxDisp}  (+{MomMagicGenDisp} per turn)"
 
 # Interactive magic menu (hotkey 'j' -> keypress.cpp hook -> SLIC segment 'MagicMenu')
-MOM_MSG_MAGIC_MENU		"MAGIC STATUS  (Mana {MomMagicCurDisp}/{MomMagicMaxDisp}, Net {MomNetDisp}/t)\nRung {MomRungDisp}/5 | Spell Rarity {MomSpellRarityDisp}/4 | Summon {MomSummonCostDisp} | Prep {MomPrepDisp}t\nArtifacts: Rings {MomRingHeldDisp}/5 | Items: Wands {MomWandCountDisp}/2 | Scrolls {MomScrollCountDisp}/5 | Potions {MomPotionCountDisp}/5\n<g:MOM_SLIC_SPELLBOOK.tga>"
+MOM_MSG_MAGIC_MENU		"MAGIC STATUS  (Mana {MomMagicCurDisp}/{MomMagicMaxDisp}, Net {MomNetDisp}/t)\nRung {MomRungDisp}/5 | Spell Rarity {MomSpellRarityDisp}/4 | Summon {MomSummonCostDisp} | Prep {MomPrepDisp}t\nArtifacts: Rings {MomRingHeldDisp}/5 | Items: Wands {MomWandCountDisp}/2 | Scrolls {MomScrollCountDisp}/5 | Potions {MomPotionCountDisp}/5\nAge {MomAgeDisp} | Persephone/Day | Moirai {MomMoiraiDisp} | Arete {MomPolisAreteDisp} | Blight {MomBlightCount} | Oaths {MomOathsDisp}\n<g:MOM_SLIC_SPELLBOOK.tga>"
+MOM_MSG_MAGIC_MENU_MOON		"MAGIC STATUS  (Mana {MomMagicCurDisp}/{MomMagicMaxDisp}, Net {MomNetDisp}/t)\nRung {MomRungDisp}/5 | Spell Rarity {MomSpellRarityDisp}/4 | Summon {MomSummonCostDisp} | Prep {MomPrepDisp}t\nArtifacts: Rings {MomRingHeldDisp}/5 | Items: Wands {MomWandCountDisp}/2 | Scrolls {MomScrollCountDisp}/5 | Potions {MomPotionCountDisp}/5\nAge {MomAgeDisp} | Hades/Full Moon | Moirai {MomMoiraiDisp} | Arete {MomPolisAreteDisp} | Blight {MomBlightCount} | Oaths {MomOathsDisp}\n<g:MOM_SLIC_SPELLBOOK.tga>"
 # The 'Preparing' line REPLACED the standing "upkeep is charged per creature, by its
 # rung" note rather than being added under it, for the fixed-height reason below --
 # the rate is still discoverable from the Income/upkeep arithmetic on the line above.
@@ -704,8 +705,8 @@ MOM_MSG_CARD_WARD_REGARD		"Astral Ward"
 MOM_MSG_CARD_ENVOY_REGARD		"Diplomatic Envoy"
 MOM_MSG_ENCHANT_REGARD		"Active World Working"
 MOM_MSG_CITY_PLUNDER		"City Captured! Plundered {MomPlunderDisp} gold from its vaults. Your Wizard Fame is now {MomFameDisp}.\n<g:MOM_EVENT_CITY_PLUNDER.tga>"
-MOM_MSG_ABYSS_NIGHT_FALLS	"THE LONG ECLIPSE (28 Days of Night): A prolonged eclipse lingers over the Abyss! Raw mana surges (+6/t) from the open portal while Shadow, Vampire, and Death/Chaos forces awaken (+2 Atk/+2 Def).\n<g:MOM_OMEN_LONG_ECLIPSE.tga>"
-MOM_MSG_ABYSS_DAWN_BREAKS	"Dawn Breaks: The long Abyssal night recedes for a time.\n<g:MOM_EVENT_ABYSS_DAWN_BREAKS.tga>"
+MOM_MSG_ABYSS_NIGHT_FALLS	"HADES / FULL MOON (28 Days of Night): Gaia's moon darkens into eclipse! Hades drains -2 mana/t (-1 with Eleusinian Mysteries) while Shadow, Vampire, and Death/Chaos forces awaken (+2 Atk/+2 Def).\n<g:MOM_OMEN_LONG_ECLIPSE.tga>"
+MOM_MSG_ABYSS_DAWN_BREAKS	"PERSEPHONE / DAY (Spring Returns): Sunlight breaks Hades' eclipse; the -2 mana/t drain lifts as spring returns across Gaia.\n<g:MOM_EVENT_PERSEPHONE_SPRING.tga>"
 MOM_MSG_MAJOR_WISH		"Three-Wizard Major Wish: A cataclysmic Vesuvius eruption tears open a Domain of Dread near your borders!\n<g:MOM_EVENT_MAJOR_WISH.tga>"
 MOM_MSG_RESOURCE_EXHAUSTED	"Mine Exhausted: A worked strategic vein near your city has been depleted.\n<g:MOM_EVENT_RESOURCE_EXHAUSTED.tga>"
 MOM_MSG_RESOURCE_DISCOVERED	"Rich Vein Discovered: Miners have uncovered a fresh strategic resource deposit!\n<g:MOM_EVENT_RESOURCE_DISCOVERED.tga>"
