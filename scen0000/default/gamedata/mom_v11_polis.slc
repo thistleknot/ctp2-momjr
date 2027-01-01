@@ -1756,7 +1756,7 @@ HandleEvent(BeginTurn) 'MomV11PolisTick' post {
                             gHits = 0;
                             if (curRound >= 16 && MomStyxBreakCount[p] == 0 && MomArete[p] == 3) { gHits = gHits + 1; }
                             if (MomStyxPartner[p] > 0 && curRound >= 16) { gHits = gHits + 1; }
-                            if (player[0].gold >= 500) { gHits = gHits + 1; }
+                            if (PlayerGold(p) >= 500) { gHits = gHits + 1; }
                             if (player[0].cities >= 3 && MomCapitalUnrestCount[p] == 0 && curRound >= 16) { gHits = gHits + 1; }
                             if (gHits >= 2) {
                                 MomPolisSpawnNearCity(p, UnitDB(UNIT_GRACE_EUPHROSYNE), capC, 1);
@@ -1773,7 +1773,7 @@ HandleEvent(BeginTurn) 'MomV11PolisTick' post {
                             if (player[0].cities >= gCapReq) { gHits = gHits + 1; }
                             if (GetPlayerAge(p) >= 2 && player[0].cities >= 3) { gHits = gHits + 1; }
                             if (MomBlightCount == 0 && GetPlayerAge(p) >= 2 && player[0].cities >= 4) { gHits = gHits + 1; }
-                            if (player[0].gold >= 300 && GetPlayerAge(p) >= 2) { gHits = gHits + 1; }
+                            if (PlayerGold(p) >= 300 && GetPlayerAge(p) >= 2) { gHits = gHits + 1; }
                             if (gHits >= 2) {
                                 MomPolisSpawnNearCity(p, UnitDB(UNIT_GRACE_THALIA), capC, 1);
                                 MomGraceClaimed[2] = p;
