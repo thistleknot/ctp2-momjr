@@ -40,11 +40,10 @@ Every visible unit, advance, building, wonder, government, terrain tile, and dip
 | Buildings | `26 / 26` | [buildings.png](docs/img/sheets/buildings.png) |
 | Wonders | `25 / 25` | [wonders.png](docs/img/sheets/wonders.png) |
 | Goods (`GG*.SPR`) | `54 / 54` | `100%` custom Caselli map resources |
-| Tile Improvements | `23 / 23` | [V12_1_TILEIMPS_SHEET.png](docs/img/sheets/V12_1_TILEIMPS_SHEET.png) |
+| Tile Improvements | `23 / 23` | [V12_1_TILEIMPS_SHEET.png](docs/img/sheets/V12_1_TILEIMPS_SHEET.png) · [tile_improvements.png](docs/img/sheets/tile_improvements.png) |
 | Governments | `4 / 4` | [governments.png](docs/img/sheets/governments.png) |
 | Gaia Tileset | `25` | [arcanus_tileset.png](docs/img/sheets/arcanus_tileset.png) |
 | Abyss Tileset | `26` | [abyss_tileset.png](docs/img/sheets/abyss_tileset.png) |
-| Tile Improvements | `23` | [tile_improvements.png](docs/img/sheets/tile_improvements.png) |
 | Tech & Summon Charts | - | [tech_tree_infographic.png](docs/img/sheets/tech_tree_infographic.png) · [summon_tech_infographic.png](docs/img/sheets/summon_tech_infographic.png) |
 
 ---
