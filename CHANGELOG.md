@@ -9,6 +9,23 @@ noise is not a change.
 
 ---
 
+## [11.0.5] — 2026-12-31 — Greek-Mythic Pantheon Overhaul (Graces, Muses, Moirai, Furies, Valkyries)
+
+**Minor patch.** Overhauls the five interlocking Aegean mythic entities into one cohesive, zero-sum, AI-parity ecosystem (incorporating independent Opus & Astra design reviews):
+
+### Added & Changed
+- **3 Globally Unique Charites (`UNIT_GRACE_AGLAIA`, `UNIT_GRACE_EUPHROSYNE`, `UNIT_GRACE_THALIA`):** Dedicated `160×120` RGB555 portraits (`38,418` B each). Max `1/civ`, `3` total across `5` civs, won via balanced `2-of-5` domain milestones with rotating `sOff` tie-break (`Thalia` scaled to `MomCityCapFor(p)`), spawned only during **Clotho Spin**, reclaimed only during **Atropos Cut**. Distinct auras (muted at `Arete == 0` or `6t` Oath-break mute).
+- **9 Globally Unique Olympian Muses (`UNIT_MUSE_CALLIOPE` .. `UNIT_MUSE_URANIA`):** Dedicated `160×120` RGB555 portraits (`Calliope` temp until redraw after HTTP `429` reset). Replaces the `12`-Muse reused choir (`max 2/civ`, `9` global). Splits `MomMuseLiveCnt` from `MomMuseOwner` (fixes the `OracleSilence` cap-leak bug). `+3 mana/turn` baseline + domain passives using verified builtins (`Event:AddHappyTimer`, mana, gold, Kleos, Coalition cohesion, Zodiac resonance, Melpomene anti-Fury catharsis).
+- **Choral Harmony:** Holding `>= 1` Grace AND `>= 1` Muse alive on active `Arete` grants `+2 mana/turn`.
+- **Moirai's Loom (`MomFateOf`):** Replaced per-turn `m % 3` flicker with **3-phase 12-round cycle (`4` turns each):** `0..3` Clotho (Spin), `4..7` Lachesis (Measure), `8..11` Atropos (Cut). Live `MomActiveElement = MomActiveZodiac % 4` (`Fire/Earth/Air/Water`).
+- **Targeted Oath-Avenger Furies (`mom_death_pact.slc` + `mom_v11_polis.slc`):** Exempted `UNIT_FURIES` from `MomBarbNoAtkDeath` (`FinishAttack` + `Battle`) and `MomDeathSacrificeTribute` (`+10 mana` pinata fix). Added `MomFuriesCurseEnd[8]`, `MomGraceMutedUntil[8]` (`6t` mute on break), `3` Furies during Lachesis Measure, and Melpomene catharsis (`-1` Fury + `+8 mana`).
+- **Cross-Sphere Zero-Sum Valkyries:** Removed `Life/Nature` sphere lock → open to all `5` spheres, global cap `2`, `12t` loss cooldown, `MomValkyrieEarned[p]` tracked.
+
+### All Incorporated Features *(Running Signature)*
+- [README.md — Key Features](https://github.com/thistleknot/ctp2-momjr/blob/v11.0.5/README.md#key-features) · [QUICKSTART.md](https://github.com/thistleknot/ctp2-momjr/blob/v11.0.5/QUICKSTART.md) · [CHANGELOG.md](https://github.com/thistleknot/ctp2-momjr/blob/v11.0.5/CHANGELOG.md)
+
+---
+
 ## [11.0.4] — 2026-12-31 — Cross-Dimension Audit Fixes
 
 **Patch.** Fixes real mismatches surfaced by the post-`v11.0.3` cross-dimension audit across build lists, unit balance, tribe personalities, and non-short-circuit SLIC guards.

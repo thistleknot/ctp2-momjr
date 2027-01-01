@@ -70,14 +70,26 @@ int_t MomBlockadeCount[8];
 int_t MomCapitalUnrestCount[8];
 
 // Wave 5 Chorus, Fates & Winged Counterparts
+// 3 globally unique Charites (Aglaia=0, Euphrosyne=1, Thalia=2)
+// 9 globally unique Olympian Muses (Calliope=0 .. Urania=8)
 int_t MomMuseChoirCount;
 int_t MomMuseOwner[8];
+int_t MomMuseLiveCnt[8];
 int_t MomMuseWonderGranted[8];
+int_t MomMuseClaimed[9];
+int_t MomMuseLiveSlot[9];
+int_t MomGraceClaimed[3];
+int_t MomGraceLiveSlot[3];
+int_t MomGraceMutedUntil[8];
 int_t MomGracesOwner[8];
 int_t MomValkyrieOwner[8];
 int_t MomValkyrieEarned[8];
+int_t MomValkyrieCooldown[8];
+int_t MomValkyrieGlobalCnt;
+int_t MomFuriesCurseEnd[8];
 int_t MomActiveFate;
 int_t MomActiveZodiac;
+int_t MomActiveElement;
 int_t MomLastFateAge;
 
 // Classical Bestiary wild spawns + Metatron + RunCombat verbs
@@ -249,9 +261,13 @@ int_f MomFateOf(int_t r)
 {
     int_t m;
 
+    // Moirai's Loom: 3-phase 12-round cycle (4 turns each)
+    //   0 = Clotho   (Spin,    rounds 0..3)
+    //   1 = Lachesis (Measure, rounds 4..7)
+    //   2 = Atropos  (Cut,     rounds 8..11)
     m = r % 12;
     if (m < 0) { m = m + 12; }
-    return m % 3;
+    return m / 4;
 }
 
 int_f MomPolisHealNear(int_t owner, location_t centerLoc, int_t maxTargets, int_t healCap)
@@ -1263,6 +1279,17 @@ HandleEvent(BeginTurn) 'MomV11PolisTick' post {
     int_t valkType;
     int_t metaType;
     int_t metatronCnt;
+    int_t gSlot;
+    int_t mSlot;
+    int_t sOff;
+    int_t pRot;
+    int_t gHits;
+    int_t gCapReq;
+    int_t gUnitT;
+    int_t mUnitT;
+    int_t hasMelp;
+    int_t furySpawnCnt;
+    int_t graceMuted;
     int_t cyclopsType;
     int_t sirenType;
     int_t uTypeTmp;
@@ -1506,24 +1533,36 @@ HandleEvent(BeginTurn) 'MomV11PolisTick' post {
     }
 
     // -----------------------------------------------------------------------
-    // Three Graces (Charites), 12-Muse Global Choir, 3 Fates x 12 Zodiac,
-    // and Valkyrie Ekecheiria grants (AI parity; muted at Arete == 0).
+    // Three Globally Unique Charites (Aglaia, Euphrosyne, Thalia),
+    // Nine Globally Unique Olympian Muses (max 2/civ, 9 global),
+    // Moirai's Loom (4-turn phases x 4 Zodiac elements), and
+    // Cross-Sphere Valkyries (cap 2 global, 12t loss cooldown).
+    // All muted at Arete == 0 (Oracle Silence) with full AI parity.
     // -----------------------------------------------------------------------
-    graceType = UnitDB(UNIT_THREE_GRACES);
-    museType = UnitDB(UNIT_MUSE);
+    MomActiveElement = MomActiveZodiac % 4;
     valkType = UnitDB(UNIT_VALKYRIE);
     metaType = UnitDB(UNIT_METATRON);
     metatronCnt = 0;
     MomMuseChoirCount = 0;
+    MomValkyrieGlobalCnt = 0;
+
+    for (gSlot = 0; gSlot < 3; gSlot = gSlot + 1) { MomGraceLiveSlot[gSlot] = 0; }
+    for (mSlot = 0; mSlot < 9; mSlot = mSlot + 1) { MomMuseLiveSlot[mSlot] = 0; }
 
     for (p = 1; p <= 7; p = p + 1) {
         MomGracesOwner[p] = 0;
         MomMuseOwner[p] = 0;
+        MomMuseLiveCnt[p] = 0;
         MomValkyrieOwner[p] = 0;
         if (IsPlayerAlive(p)) {
             pGraceCnt = 0;
             pMuseCnt = 0;
             pValkCnt = 0;
+            hasMelp = 0;
+            graceMuted = 0;
+            if (MomOracleSilence[p] == 1) { graceMuted = 1; }
+            if (curRound < MomGraceMutedUntil[p]) { graceMuted = 1; }
+
             player[0] = p;
             uScanCap = player[0].units;
             if (uScanCap > 200) { uScanCap = 200; }
@@ -1532,20 +1571,105 @@ HandleEvent(BeginTurn) 'MomV11PolisTick' post {
                 if (mu.valid) {
                     if (GetUnitHP(mu) > 0) {
                         uTypeTmp = mu.type;
-                        if (uTypeTmp == graceType) {
+                        // Legacy UNIT_THREE_GRACES (save compatibility)
+                        if (uTypeTmp == UnitDB(UNIT_THREE_GRACES)) {
                             pGraceCnt = pGraceCnt + 1;
-                            if (MomOracleSilence[p] == 0) {
+                            if (graceMuted == 0) {
                                 MomPolisHealNear(p, mu.location, 2, 4);
                                 if (MomPolisTruceActive == 1 && curRound <= MomPolisTruceEndRound) {
-                                    if (p >= 1 && p <= 7) {
-                                        if (IsPlayerAlive(p) == 1) {
-                                            AddGold(p, 8);
-                                        }
-                                    }
+                                    AddGold(p, 8);
                                 }
                             }
-                        } elseif (uTypeTmp == museType) {
+                        } elseif (uTypeTmp == UnitDB(UNIT_GRACE_AGLAIA)) {
+                            MomGraceLiveSlot[0] = p;
+                            pGraceCnt = pGraceCnt + 1;
+                            if (graceMuted == 0) {
+                                MomPolisHealNear(p, mu.location, 1, 2);
+                                if (MomActiveElement == 0) { AddGold(p, 6); }
+                                else { AddGold(p, 4); }
+                            }
+                        } elseif (uTypeTmp == UnitDB(UNIT_GRACE_EUPHROSYNE)) {
+                            MomGraceLiveSlot[1] = p;
+                            pGraceCnt = pGraceCnt + 1;
+                            if (graceMuted == 0) {
+                                MomPolisHealNear(p, mu.location, 2, 4);
+                                if (MomPolisTruceActive == 1 && curRound <= MomPolisTruceEndRound) {
+                                    AddGold(p, 8);
+                                } else {
+                                    AddGold(p, 4);
+                                }
+                            }
+                        } elseif (uTypeTmp == UnitDB(UNIT_GRACE_THALIA)) {
+                            MomGraceLiveSlot[2] = p;
+                            pGraceCnt = pGraceCnt + 1;
+                            if (graceMuted == 0) {
+                                if (player[0].cities > 0) {
+                                    GetCityByIndex(p, 0, capC);
+                                    if (CityIsValid(capC)) {
+                                        Event:AddHappyTimer(capC, 2, 2, 14);
+                                    }
+                                }
+                                MomPolisHealNear(p, mu.location, 1, 3);
+                            }
+                        // Legacy UNIT_MUSE (save compatibility)
+                        } elseif (uTypeTmp == UnitDB(UNIT_MUSE)) {
                             pMuseCnt = pMuseCnt + 1;
+                        } elseif (uTypeTmp == UnitDB(UNIT_MUSE_CALLIOPE)) {
+                            MomMuseLiveSlot[0] = p;
+                            pMuseCnt = pMuseCnt + 1;
+                            if (MomOracleSilence[p] == 0 && (curRound % 8) == 0) {
+                                MomCivKleos[p] = MomCivKleos[p] + 1;
+                            }
+                        } elseif (uTypeTmp == UnitDB(UNIT_MUSE_CLIO)) {
+                            MomMuseLiveSlot[1] = p;
+                            pMuseCnt = pMuseCnt + 1;
+                            if (MomOracleSilence[p] == 0) {
+                                MomMagicCur[p] = MomMagicCur[p] + 2;
+                            }
+                        } elseif (uTypeTmp == UnitDB(UNIT_MUSE_ERATO)) {
+                            MomMuseLiveSlot[2] = p;
+                            pMuseCnt = pMuseCnt + 1;
+                            if (MomOracleSilence[p] == 0 && MomCoalActive == 1 && MomPolisTruceActive == 1) {
+                                MomCoalCohesion = MomCoalCohesion + 1;
+                                if (MomCoalCohesion > 100) { MomCoalCohesion = 100; }
+                            }
+                        } elseif (uTypeTmp == UnitDB(UNIT_MUSE_EUTERPE)) {
+                            MomMuseLiveSlot[3] = p;
+                            pMuseCnt = pMuseCnt + 1;
+                            if (MomOracleSilence[p] == 0 && player[0].cities > 0) {
+                                GetCityByIndex(p, 0, capC);
+                                if (CityIsValid(capC)) {
+                                    Event:AddHappyTimer(capC, 1, 2, 14);
+                                }
+                            }
+                        } elseif (uTypeTmp == UnitDB(UNIT_MUSE_MELPOMENE)) {
+                            MomMuseLiveSlot[4] = p;
+                            pMuseCnt = pMuseCnt + 1;
+                            hasMelp = 1;
+                        } elseif (uTypeTmp == UnitDB(UNIT_MUSE_POLYHYMNIA)) {
+                            MomMuseLiveSlot[5] = p;
+                            pMuseCnt = pMuseCnt + 1;
+                            if (MomOracleSilence[p] == 0 && MomArete[p] == 3) {
+                                MomMagicCur[p] = MomMagicCur[p] + 2;
+                            }
+                        } elseif (uTypeTmp == UnitDB(UNIT_MUSE_TERPSICHORE)) {
+                            MomMuseLiveSlot[6] = p;
+                            pMuseCnt = pMuseCnt + 1;
+                            if (MomOracleSilence[p] == 0) {
+                                MomPolisHealNear(p, mu.location, 2, 2);
+                            }
+                        } elseif (uTypeTmp == UnitDB(UNIT_MUSE_THALIA)) {
+                            MomMuseLiveSlot[7] = p;
+                            pMuseCnt = pMuseCnt + 1;
+                            if (MomOracleSilence[p] == 0) {
+                                AddGold(p, 5);
+                            }
+                        } elseif (uTypeTmp == UnitDB(UNIT_MUSE_URANIA)) {
+                            MomMuseLiveSlot[8] = p;
+                            pMuseCnt = pMuseCnt + 1;
+                            if (MomOracleSilence[p] == 0 && MomActiveElement == 2) {
+                                MomMagicCur[p] = MomMagicCur[p] + 2;
+                            }
                         } elseif (uTypeTmp == valkType) {
                             pValkCnt = pValkCnt + 1;
                         } elseif (uTypeTmp == metaType) {
@@ -1558,11 +1682,17 @@ HandleEvent(BeginTurn) 'MomV11PolisTick' post {
 
             MomGracesOwner[p] = pGraceCnt;
             MomValkyrieOwner[p] = pValkCnt;
+            MomValkyrieGlobalCnt = MomValkyrieGlobalCnt + pValkCnt;
+            MomMuseLiveCnt[p] = pMuseCnt;
             MomMuseChoirCount = MomMuseChoirCount + pMuseCnt;
             if (MomOracleSilence[p] == 0) {
                 MomMuseOwner[p] = pMuseCnt;
                 if (pMuseCnt > 0) {
                     MomMagicCur[p] = MomMagicCur[p] + (3 * pMuseCnt);
+                    // Choral Harmony: Grace + Muse together on active Arete
+                    if (pGraceCnt > 0) {
+                        MomMagicCur[p] = MomMagicCur[p] + 2;
+                    }
                     if (MomMagicMax[p] > 0 && MomMagicCur[p] > MomMagicMax[p]) {
                         MomMagicCur[p] = MomMagicMax[p];
                     }
@@ -1573,9 +1703,25 @@ HandleEvent(BeginTurn) 'MomV11PolisTick' post {
         }
     }
 
+    // Reclaim dead Graces / Muses back to the unclaimed pool ONLY during Atropos Cut (phase 8..11).
+    if (MomActiveFate == 2) {
+        for (gSlot = 0; gSlot < 3; gSlot = gSlot + 1) {
+            if (MomGraceClaimed[gSlot] > 0 && MomGraceLiveSlot[gSlot] == 0) {
+                MomGraceClaimed[gSlot] = 0;
+            }
+        }
+        for (mSlot = 0; mSlot < 9; mSlot = mSlot + 1) {
+            if (MomMuseClaimed[mSlot] > 0 && MomMuseLiveSlot[mSlot] == 0) {
+                MomMuseClaimed[mSlot] = 0;
+            }
+        }
+    }
+
     balancedFound = 0;
     hasArete3 = 0;
-    for (p = 1; p <= 7; p = p + 1) {
+    sOff = (MomPolisSeed + curRound) % 5;
+    for (pRot = 0; pRot < 5; pRot = pRot + 1) {
+        p = 1 + ((pRot + sOff) % 5);
         if (IsPlayerAlive(p)) {
             if (MomArete[p] >= 1 && MomArete[p] <= 2) {
                 balancedFound = 1;
@@ -1584,22 +1730,63 @@ HandleEvent(BeginTurn) 'MomV11PolisTick' post {
                 hasArete3 = 1;
             }
 
-            // Three Graces Epiphany: Arete == 3 during Ekecheiria Sacred Truce.
-            if (MomOracleSilence[p] == 0 && MomArete[p] == 3
-                && MomPolisTruceActive == 1 && curRound <= MomPolisTruceEndRound
-                && MomGracesOwner[p] == 0) {
+            // 3 Globally Unique Charites: Zero-sum 2-of-5 early race (only during Clotho Spin).
+            // Max 1 Grace per civ, 3 total across 5 civs.
+            if (MomActiveFate == 0 && MomOracleSilence[p] == 0 && MomGracesOwner[p] == 0) {
                 player[0] = p;
                 if (player[0].cities > 0) {
                     GetCityByIndex(p, 0, capC);
                     if (CityIsValid(capC)) {
-                        MomPolisSpawnNearCity(p, graceType, capC, 1);
-                        MomGracesOwner[p] = 1;
+                        // Slot 0: Aglaia (Radiance / Craft -- Hephaestus link)
+                        if (MomGraceClaimed[0] == 0 && MomGracesOwner[p] == 0) {
+                            gHits = 0;
+                            if (MomArete[p] == 3 && MomStyxBreakCount[p] == 0 && curRound >= 12) { gHits = gHits + 1; }
+                            if (MomRingVennMask[p] > 0) { gHits = gHits + 1; }
+                            if (PlayerHasWonder(p, WonderDB(WONDER_THE_PARTHENON)) || PlayerHasWonder(p, WonderDB(WONDER_BARDIC_COLLEGE))) { gHits = gHits + 1; }
+                            if (player[0].cities >= 3 && GetPlayerAge(p) >= 2) { gHits = gHits + 1; }
+                            if (gHits >= 2) {
+                                MomPolisSpawnNearCity(p, UnitDB(UNIT_GRACE_AGLAIA), capC, 1);
+                                MomGraceClaimed[0] = p;
+                                MomGraceLiveSlot[0] = p;
+                                MomGracesOwner[p] = 1;
+                            }
+                        }
+                        // Slot 1: Euphrosyne (Joy / Truce Harmony)
+                        if (MomGraceClaimed[1] == 0 && MomGracesOwner[p] == 0) {
+                            gHits = 0;
+                            if (curRound >= 16 && MomStyxBreakCount[p] == 0 && MomArete[p] == 3) { gHits = gHits + 1; }
+                            if (MomStyxPartner[p] > 0 && curRound >= 16) { gHits = gHits + 1; }
+                            if (player[0].gold >= 500) { gHits = gHits + 1; }
+                            if (player[0].cities >= 3 && MomCapitalUnrestCount[p] == 0 && curRound >= 16) { gHits = gHits + 1; }
+                            if (gHits >= 2) {
+                                MomPolisSpawnNearCity(p, UnitDB(UNIT_GRACE_EUPHROSYNE), capC, 1);
+                                MomGraceClaimed[1] = p;
+                                MomGraceLiveSlot[1] = p;
+                                MomGracesOwner[p] = 1;
+                            }
+                        }
+                        // Slot 2: Thalia (Bloom / Flourishing -- scaled to MomCityCapFor(p))
+                        if (MomGraceClaimed[2] == 0 && MomGracesOwner[p] == 0) {
+                            gHits = 0;
+                            gCapReq = MomCityCapFor(p) - 1;
+                            if (gCapReq < 4) { gCapReq = 4; }
+                            if (player[0].cities >= gCapReq) { gHits = gHits + 1; }
+                            if (GetPlayerAge(p) >= 2 && player[0].cities >= 3) { gHits = gHits + 1; }
+                            if (MomBlightCount == 0 && GetPlayerAge(p) >= 2 && player[0].cities >= 4) { gHits = gHits + 1; }
+                            if (player[0].gold >= 300 && GetPlayerAge(p) >= 2) { gHits = gHits + 1; }
+                            if (gHits >= 2) {
+                                MomPolisSpawnNearCity(p, UnitDB(UNIT_GRACE_THALIA), capC, 1);
+                                MomGraceClaimed[2] = p;
+                                MomGraceLiveSlot[2] = p;
+                                MomGracesOwner[p] = 1;
+                            }
+                        }
                     }
                 }
                 player[0] = savedP;
             }
 
-            // 12-Muse Global Choir grant (max 2/civ, 12 global, UNIT_MUSE reused).
+            // 9 Globally Unique Olympian Muses (max 2/civ, 9 global; uses MomMuseLiveCnt!).
             hasMuseWonder = 0;
             if (PlayerHasWonder(p, WonderDB(WONDER_THE_PARTHENON))) {
                 hasMuseWonder = 1;
@@ -1608,35 +1795,54 @@ HandleEvent(BeginTurn) 'MomV11PolisTick' post {
                 hasMuseWonder = 1;
             }
             shouldGrantMuse = 0;
-            if (MomOracleSilence[p] == 0 && MomMuseOwner[p] < 2 && MomMuseChoirCount < 12) {
+            if (MomOracleSilence[p] == 0 && MomMuseLiveCnt[p] < 2 && MomMuseChoirCount < 9) {
                 if (hasMuseWonder == 1 && MomMuseWonderGranted[p] == 0) {
                     shouldGrantMuse = 1;
-                } elseif (curRound > 0 && phase12 == 0 && MomArete[p] >= 2) {
-                    shouldGrantMuse = 1;
-                } elseif (hasMuseWonder == 1 && curRound > 0 && phase12 == 0) {
+                } elseif (MomActiveFate == 0 && phase12 == 0 && curRound > 0 && MomArete[p] >= 2) {
                     shouldGrantMuse = 1;
                 }
             }
             if (shouldGrantMuse == 1) {
-                player[0] = p;
-                if (player[0].cities > 0) {
-                    GetCityByIndex(p, 0, capC);
-                    if (CityIsValid(capC)) {
-                        MomPolisSpawnNearCity(p, museType, capC, 1);
-                        MomMuseOwner[p] = MomMuseOwner[p] + 1;
-                        MomMuseChoirCount = MomMuseChoirCount + 1;
-                        if (hasMuseWonder == 1) {
-                            MomMuseWonderGranted[p] = 1;
+                mUnitT = 0;
+                for (mSlot = 0; mSlot < 9 && mUnitT == 0; mSlot = mSlot + 1) {
+                    if (MomMuseClaimed[mSlot] == 0) {
+                        if (mSlot == 0) { mUnitT = UnitDB(UNIT_MUSE_CALLIOPE); }
+                        elseif (mSlot == 1) { mUnitT = UnitDB(UNIT_MUSE_CLIO); }
+                        elseif (mSlot == 2) { mUnitT = UnitDB(UNIT_MUSE_ERATO); }
+                        elseif (mSlot == 3) { mUnitT = UnitDB(UNIT_MUSE_EUTERPE); }
+                        elseif (mSlot == 4) { mUnitT = UnitDB(UNIT_MUSE_MELPOMENE); }
+                        elseif (mSlot == 5) { mUnitT = UnitDB(UNIT_MUSE_POLYHYMNIA); }
+                        elseif (mSlot == 6) { mUnitT = UnitDB(UNIT_MUSE_TERPSICHORE); }
+                        elseif (mSlot == 7) { mUnitT = UnitDB(UNIT_MUSE_THALIA); }
+                        elseif (mSlot == 8) { mUnitT = UnitDB(UNIT_MUSE_URANIA); }
+                        if (mUnitT != 0) {
+                            MomMuseClaimed[mSlot] = p;
+                            MomMuseLiveSlot[mSlot] = p;
                         }
                     }
                 }
-                player[0] = savedP;
+                if (mUnitT != 0) {
+                    player[0] = p;
+                    if (player[0].cities > 0) {
+                        GetCityByIndex(p, 0, capC);
+                        if (CityIsValid(capC)) {
+                            MomPolisSpawnNearCity(p, mUnitT, capC, 1);
+                            MomMuseLiveCnt[p] = MomMuseLiveCnt[p] + 1;
+                            MomMuseOwner[p] = MomMuseOwner[p] + 1;
+                            MomMuseChoirCount = MomMuseChoirCount + 1;
+                            if (hasMuseWonder == 1) {
+                                MomMuseWonderGranted[p] = 1;
+                            }
+                        }
+                    }
+                    player[0] = savedP;
+                }
             }
 
-            // Valkyrie grant for Life/Nature civs at Arete == 3 in Age 3+ during Ekecheiria.
-            if (MomOracleSilence[p] == 0 && MomValkyrieOwner[p] == 0
-                && MomArete[p] == 3 && (MomSphere[p] == 1 || MomSphere[p] == 2)
-                && GetPlayerAge(p) >= 3
+            // Cross-Sphere Zero-Sum Valkyrie grant: ALL 5 spheres, global cap 2, 12t loss cooldown.
+            if (MomOracleSilence[p] == 0 && MomValkyrieOwner[p] == 0 && MomValkyrieGlobalCnt < 2
+                && curRound >= MomValkyrieCooldown[p]
+                && MomArete[p] == 3 && GetPlayerAge(p) >= 3
                 && MomPolisTruceActive == 1 && curRound <= MomPolisTruceEndRound) {
                 player[0] = p;
                 if (player[0].cities > 0) {
@@ -1644,7 +1850,9 @@ HandleEvent(BeginTurn) 'MomV11PolisTick' post {
                     if (CityIsValid(capC)) {
                         MomPolisSpawnNearCity(p, valkType, capC, 1);
                         MomValkyrieOwner[p] = 1;
+                        MomValkyrieGlobalCnt = MomValkyrieGlobalCnt + 1;
                         MomValkyrieEarned[p] = 1;
+                        MomValkyrieCooldown[p] = curRound + 12;
                     }
                 }
                 player[0] = savedP;
@@ -1787,13 +1995,26 @@ HandleEvent(BeginTurn) 'MomV11PolisTick' post {
                     MomPolisClampGoldDebit(breaker, 10);
                 }
                 MomStyxBreakCount[breaker] = MomStyxBreakCount[breaker] + 1;
+                // Targeted Fury curse + 6-turn Grace mute on the oath-breaker.
+                MomFuriesCurseEnd[breaker] = curRound + 12;
+                MomGraceMutedUntil[breaker] = curRound + 6;
+                furySpawnCnt = 2;
+                if (MomActiveFate == 1) { furySpawnCnt = 3; }
+                // Melpomene (Muse of Tragedy) softens Erinyes wrath with catharsis mana.
+                if (MomMuseLiveSlot[4] == breaker) {
+                    furySpawnCnt = furySpawnCnt - 1;
+                    MomMagicCur[breaker] = MomMagicCur[breaker] + 8;
+                    if (MomMagicMax[breaker] > 0 && MomMagicCur[breaker] > MomMagicMax[breaker]) {
+                        MomMagicCur[breaker] = MomMagicMax[breaker];
+                    }
+                }
 
                 player[0] = breaker;
                 if (player[0].cities > 0) {
                     GetCityByIndex(breaker, 0, capC);
                     if (CityIsValid(capC)) {
                         erinyesType = UnitDB(UNIT_FURIES);
-                        MomPolisSpawnNearCity(0, erinyesType, capC, 2);
+                        MomPolisSpawnNearCity(0, erinyesType, capC, furySpawnCnt);
                     }
                 }
                 player[0] = savedP;

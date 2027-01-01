@@ -47,6 +47,8 @@ HandleEvent(KillUnit) 'MomDeathSacrificeTribute' pre {
     victim = unit[0];
     if (!victim.valid) { return CONTINUE; }
     if (victim.owner != 0) { return CONTINUE; }
+    // Erinyes (Furies) are oath-debt vengeance spirits, never sacrificial tribute.
+    if (victim.type == UnitDB(UNIT_FURIES)) { return CONTINUE; }
     killer = player[0];
     if (killer < 1 || killer > 7) { return CONTINUE; }
     if (MomSphere[killer] != 4) { return CONTINUE; }
@@ -203,6 +205,7 @@ HandleEvent(FinishAttack) 'MomBarbNoAtkDeath' pre {
         if (u.valid) {
             if (i == 0) { leadU = u; }
             if (u.type == UnitDB(UNIT_WEREWOLF)) { hasWerewolf = 1; }
+            if (u.type == UnitDB(UNIT_FURIES)) { hasWerewolf = 1; }
             if (u.type == UnitDB(UNIT_DARK_QUEEN)) { hasDarkQueen = 1; }
             if (atkArmy.owner == 0 && u.type == UnitDB(UNIT_SKELETONS)) {
                 uLoc = u.location;
@@ -310,6 +313,7 @@ HandleEvent(Battle) 'MomBarbNoBattleDeath' pre {
         if (u.valid) {
             if (i == 0) { leadU = u; }
             if (u.type == UnitDB(UNIT_WEREWOLF)) { hasWerewolf = 1; }
+            if (u.type == UnitDB(UNIT_FURIES)) { hasWerewolf = 1; }
             if (u.type == UnitDB(UNIT_DARK_QUEEN)) { hasDarkQueen = 1; }
             if (atkArmy.owner == 0 && u.type == UnitDB(UNIT_SKELETONS)) {
                 uLoc = u.location;
