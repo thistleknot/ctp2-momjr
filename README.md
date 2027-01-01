@@ -10,10 +10,10 @@
 
 | Sphere | Civilization | Leader | Tone & Strength |
 |---|---|---|---|
-| **Life** | Tribes of Life | **Sophia** | Civic order, healing, blessings, phalanx discipline |
+| **Life** | Tribes of Physis | **Sophia** | Civic order, healing, blessings, phalanx discipline |
 | **Nature** | Tribes of Gaia | **Europa** | Living land, sea-striders, beasts, seasonal growth |
-| **Sorcery** | Tribes of Sorcery | **Proclus** | Divination, artifacts, sky-works, engineered rites |
-| **Death** | Tribes of Death | **Minos** | Underworld pacts, shades, blight, relentless endurance |
+| **Sorcery** | Tribes of Theourgia | **Proclus** | Divination, artifacts, sky-works, engineered rites |
+| **Death** | Tribes of Erebus | **Minos** | Underworld pacts, shades, blight, relentless endurance |
 | **Chaos** | Tribes of Chaos | **Hephaestus** | Volcanic forge, wild power, ambition, storm warfare |
 
 ---
