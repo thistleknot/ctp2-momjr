@@ -1,29 +1,29 @@
-# Masters of Mystras — Hellas Campaign
+# Masters of Mystras - Hellas Campaign
 
-A fantasy total conversion for *Call to Power 2: Apolyton Edition*, pairing *Master of Magic*'s five-sphere magic strategy with a Mediterranean campaign set across **Gaia** and the **Abyss of Hades**.
+An unofficial spinoff of the *Master of Magic* mod and original 4X game, built as a total conversion for *Call to Power 2: Apolyton Edition* with a slew of other inspirations — *Magic: The Gathering*, *Mage Knight*, *Dwarf Fortress*, *SimCity*, *Heroes of Might and Magic*, *The Sims*, classical Greek myth & history, and the Tarot.
 
-Build an empire under one of five rival schools of magic, command heroes and mythic creatures across two linked planes, balance your mana economy against upkeep, and either forge the **Five Sphere Rings** or defeat the **Dark Queen** and seal the Abyssal Portal beneath **Mystras**.
-
-[Quickstart](QUICKSTART.md) · [Latest Release (`v11.3.0`)](https://github.com/thistleknot/ctp2-momjr/releases/tag/v11.3.0) · [Art & Spritesheets](#art--spritesheets) · [Changelog](CHANGELOG.md) · [Contributing](docs/contributing.md)
+[Quickstart](QUICKSTART.md) · [Latest Release (`v11.3.0`)](https://github.com/thistleknot/ctp2-momjr/releases/tag/v11.3.0) · [Art & Spritesheets](#art--spritesheets) · [Inspirations](inspirations.md) · [Changelog](CHANGELOG.md)
 
 ---
 
 ## Release & Requirements
 
-> **Engine binary pending:** `mom.zip` contains scenario data only — not `ctp2.exe`. Dual planes, the `j` spellbook hotkey, and custom Aegean/Abyss map generation require a compatible Apolyton Edition binary whose public download is tracked in [civctp2/civctp2#471](https://github.com/civctp2/civctp2/issues/471).
+> **Engine binary pending:** `mom.zip` contains scenario data only — not `ctp2.exe`. Dual planes, the `j` spellbook hotkey, and custom Aegean/Abyss map generation require a compatible Apolyton Edition binary tracked in [civctp2/civctp2#471](https://github.com/civctp2/civctp2/issues/471).
 
-Download **`mom.zip`** from the [**`v11.3.0` Release**](https://github.com/thistleknot/ctp2-momjr/releases/tag/v11.3.0) and see **[QUICKSTART.md](QUICKSTART.md)** for installation, controls, and your opening turns. Always start a new game after updating.
+Download **`mom.zip`** from the [**`v11.3.0` Release**](https://github.com/thistleknot/ctp2-momjr/releases/tag/v11.3.0) and see **[QUICKSTART.md](QUICKSTART.md)** for installation, controls, and opening turns. Always start a new game after updating.
 
 ---
 
-## What Makes It Different
+## Features & Where They Come From
 
-- **Five Spheres of Magic:** Choose **Life**, **Nature**, **Sorcery**, **Death**, or **Chaos**, each with its own tech ladder, spellbook, summon roster, city-cap curve, and signature Wonder. Spells and summons unlock strictly through advances inside a unified Age-based tech tree.
-- **Two Linked Planes:** Switch between **Gaia** and the **Abyss (Hades)** across paired portals. As the campaign escalates, longer nights cycle against daytime recovery, **blight veins** creep outward from the portal, and creatures of night answer differently to sunlight on Gaia than to the dark of the Abyss.
-- **Mana Economy & Real Trade-offs:** Summoned creatures, wands, scrolls, and potions draw ongoing mana upkeep capped against your income. Forged **Artifacts** and the five **Sphere Rings** carry zero upkeep, pushing expansion toward contested resources like **Mana Crystals**, **Mithril**, **Adamantium**, and **Wetlands (Pitch)**.
-- **Heroes, Relics & Mythic Campaigns:** Recruit classical and fantasy heroes with distinct class lanes, gear slots, and deterministic counters alongside mythic beasts, a three-tier arcane caster ladder, and an asymmetric **Death Pact** faction.
-- **78-Card Tarot Fate Deck:** Every Age deals from a full 78-card deck. Cards stay dormant until your first play sets your sphere anchor, offer full previews before you keep or exhaust them, stack subtle passive bonuses across your hand, and feed your lowest unspent cards into the **Abyssal Omen Pool** on rollover.
-- **Custom Art & Cut Scenes:** Complete custom artwork across all nine asset categories — units, advances, buildings, wonders, governments, terrain, tile improvements, and both tilesets — plus animated directional sprites and campaign cut scenes.
+- **Five-Sphere Magic, Summons & Mana Upkeep** *(Master of Magic, Magic: The Gathering)* — Choose **Life**, **Nature**, **Sorcery**, **Death**, or **Chaos**, each with its own tech ladder, spellbook, summon roster, city-cap curve, and signature Wonder. Spells and summons unlock through advances in a unified Age-based tech tree, with ongoing mana upkeep capped against income.
+- **Two Linked Planes & Night Cycles** *(Master of Magic, Ravenloft / Hades myth)* — Switch between **Gaia** and the **Abyss (Hades)** across paired portals. Longer nights cycle against daytime recovery, blight veins creep outward from the portal, and creatures of night suffer different daylight penalties on Gaia than in the Abyss.
+- **Strategic Materials, Crafting & Forged Relics** *(Dwarf Fortress, Diablo / ARPG itemization)* — Cities tie recipes and guild unlocks to contested resources (**Mana Crystals**, **Mithril**, **Adamantium**, **Iron**, **Silver**, **Wizard's Leaf**, **Pitch**). Hero-bound Artifacts and the five **Sphere Rings** carry zero upkeep and roll traits by slot, tier, and alignment polarity.
+- **Dungeons, Fame Milestones & Combined-Arms Morale** *(Mage Knight, Lord of the Rings / Underdark)* — Explore Underdark dungeons and enemy towers with optional expedition gear, earn Fame rewards, and stack distinct unit types for combat morale.
+- **Empire Growth, Unrest & Civic Infrastructure** *(SimCity, Cradle / Ages of Man)* — Soft city-cap curves, banking/fiat stimulus risks, resource-linked trade, and city improvements reward planning your empire layout instead of mindless sprawl.
+- **78-Card Tarot Fate Deck & Omen Pool** *(Tarot / A.E. Waite LWB, Mage Knight, Hierocles)* — Each Age deals from a full 78-card deck. Cards stay dormant until your first play sets your sphere anchor, preview their passive and exhaust effects before you commit, stack subtle hand bonuses, and feed your lowest unspent cards into the **Abyssal Omen Pool** on rollover.
+- **Named Heroes, Traits & Cosmology** *(Classical Greece & Byzantium, The Sims, HoMM)* — Command heroes, mythic beasts, and a three-tier arcane caster ladder with class lanes, macro traits, and deterministic counters — framed across an Aegean/Mediterranean campaign of Sparta, Athens, Mystras, Thera, and Hades.
+- **Full Custom Art & Cut Scenes** *(Original)* — Custom artwork across all nine asset dimensions, animated directional sprites, and campaign cut scenes.
 
 ---
 
@@ -71,17 +71,6 @@ All player-facing art is compiled from `Scenarios/mom/scen0000/` and audited wit
 #### Tile Improvements
 ![All 23 tile improvement icons](docs/img/sheets/tile_improvements.png)
 </details>
-
----
-
-## Credits & Origins
-
-| Area | Source |
-|---|---|
-| Five-sphere magic, mana economy, summons, dual planes | Inspired by *Master of Magic* & *Magic: The Gathering* ([`inspirations.md`](inspirations.md)) |
-| Dungeons, fame milestones, combined-arms morale | Inspired by *Mage Knight* & *LotR / Underdark* ([`inspirations.md`](inspirations.md)) |
-| Tarot Fate Deck, omen pool, relic slots | Inspired by *Mage Knight*, *Heroes of Might and Magic*, and classical sources ([`inspirations.md`](inspirations.md)) |
-| Aegean-Hellas cosmology, Sphere Rings, custom art & sprites | Original work for **Masters of Mystras** ([`inspirations.md`](inspirations.md)) |
 
 ---
 
