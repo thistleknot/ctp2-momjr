@@ -18,6 +18,7 @@
 // read by MomSummonRoll and mom_ai_magic.slc.
 int_t MomSphereRung[31];
 int_t MomSpawnResult;
+int_t MomSummonBack[31];
 
 // Rung attainment. A separate handler from mom_city_effects.slc's milestone
 // blessings on purpose: that one fires once per sphere root, this one must see
@@ -503,14 +504,9 @@ alertbox 'MomSummonPick_life_1' {
         Message(player[0], 'MomSpellsCategoryHub');
     }
     Button(ID_MOM_SPELL_BTN_1) {
-        if (MomSummonPrep[player[0]] > 0) {
-            Message(player[0], 'MomSummonBusy');
-        } elseif (MomMagicCur[player[0]] >= ((45 + 30 * 1) * MomSummonCivPct[player[0]]) / 100) {
-            MomSummonChoice[player[0]] = UnitDB(UNIT_GUARDIAN_SPIRIT);
-        } else {
-            Message(player[0], 'MomSummonNoMana');
-        }
+        MomSummonBack[player[0]] = 11;
         Kill();
+        Message(player[0], 'MomSummonConfirm_guardian_spirit');
     }
 }
 
@@ -526,24 +522,14 @@ alertbox 'MomSummonPick_life_2' {
         Message(player[0], 'MomSpellsCategoryHub');
     }
     Button(ID_MOM_SPELL_BTN_2) {
-        if (MomSummonPrep[player[0]] > 0) {
-            Message(player[0], 'MomSummonBusy');
-        } elseif (MomMagicCur[player[0]] >= ((45 + 30 * 2) * MomSummonCivPct[player[0]]) / 100) {
-            MomSummonChoice[player[0]] = UnitDB(UNIT_UNICORN);
-        } else {
-            Message(player[0], 'MomSummonNoMana');
-        }
+        MomSummonBack[player[0]] = 12;
         Kill();
+        Message(player[0], 'MomSummonConfirm_unicorn');
     }
     Button(ID_MOM_SPELL_BTN_1) {
-        if (MomSummonPrep[player[0]] > 0) {
-            Message(player[0], 'MomSummonBusy');
-        } elseif (MomMagicCur[player[0]] >= ((45 + 30 * 1) * MomSummonCivPct[player[0]]) / 100) {
-            MomSummonChoice[player[0]] = UnitDB(UNIT_GUARDIAN_SPIRIT);
-        } else {
-            Message(player[0], 'MomSummonNoMana');
-        }
+        MomSummonBack[player[0]] = 12;
         Kill();
+        Message(player[0], 'MomSummonConfirm_guardian_spirit');
     }
 }
 
@@ -559,34 +545,19 @@ alertbox 'MomSummonPick_life_3' {
         Message(player[0], 'MomSpellsCategoryHub');
     }
     Button(ID_MOM_SPELL_BTN_3) {
-        if (MomSummonPrep[player[0]] > 0) {
-            Message(player[0], 'MomSummonBusy');
-        } elseif (MomMagicCur[player[0]] >= ((45 + 30 * 3) * MomSummonCivPct[player[0]]) / 100) {
-            MomSummonChoice[player[0]] = UnitDB(UNIT_PEGASUS);
-        } else {
-            Message(player[0], 'MomSummonNoMana');
-        }
+        MomSummonBack[player[0]] = 13;
         Kill();
+        Message(player[0], 'MomSummonConfirm_pegasus');
     }
     Button(ID_MOM_SPELL_BTN_2) {
-        if (MomSummonPrep[player[0]] > 0) {
-            Message(player[0], 'MomSummonBusy');
-        } elseif (MomMagicCur[player[0]] >= ((45 + 30 * 2) * MomSummonCivPct[player[0]]) / 100) {
-            MomSummonChoice[player[0]] = UnitDB(UNIT_UNICORN);
-        } else {
-            Message(player[0], 'MomSummonNoMana');
-        }
+        MomSummonBack[player[0]] = 13;
         Kill();
+        Message(player[0], 'MomSummonConfirm_unicorn');
     }
     Button(ID_MOM_SPELL_BTN_1) {
-        if (MomSummonPrep[player[0]] > 0) {
-            Message(player[0], 'MomSummonBusy');
-        } elseif (MomMagicCur[player[0]] >= ((45 + 30 * 1) * MomSummonCivPct[player[0]]) / 100) {
-            MomSummonChoice[player[0]] = UnitDB(UNIT_GUARDIAN_SPIRIT);
-        } else {
-            Message(player[0], 'MomSummonNoMana');
-        }
+        MomSummonBack[player[0]] = 13;
         Kill();
+        Message(player[0], 'MomSummonConfirm_guardian_spirit');
     }
 }
 
@@ -598,44 +569,24 @@ alertbox 'MomSummonPick_life_4' {
         Kill();
     }
     Button(ID_MOM_SPELL_BTN_4) {
-        if (MomSummonPrep[player[0]] > 0) {
-            Message(player[0], 'MomSummonBusy');
-        } elseif (MomMagicCur[player[0]] >= ((45 + 30 * 4) * MomSummonCivPct[player[0]]) / 100) {
-            MomSummonChoice[player[0]] = UnitDB(UNIT_NEMEAN_LION);
-        } else {
-            Message(player[0], 'MomSummonNoMana');
-        }
+        MomSummonBack[player[0]] = 14;
         Kill();
+        Message(player[0], 'MomSummonConfirm_nemean_lion');
     }
     Button(ID_MOM_SPELL_BTN_3) {
-        if (MomSummonPrep[player[0]] > 0) {
-            Message(player[0], 'MomSummonBusy');
-        } elseif (MomMagicCur[player[0]] >= ((45 + 30 * 3) * MomSummonCivPct[player[0]]) / 100) {
-            MomSummonChoice[player[0]] = UnitDB(UNIT_PEGASUS);
-        } else {
-            Message(player[0], 'MomSummonNoMana');
-        }
+        MomSummonBack[player[0]] = 14;
         Kill();
+        Message(player[0], 'MomSummonConfirm_pegasus');
     }
     Button(ID_MOM_SPELL_BTN_2) {
-        if (MomSummonPrep[player[0]] > 0) {
-            Message(player[0], 'MomSummonBusy');
-        } elseif (MomMagicCur[player[0]] >= ((45 + 30 * 2) * MomSummonCivPct[player[0]]) / 100) {
-            MomSummonChoice[player[0]] = UnitDB(UNIT_UNICORN);
-        } else {
-            Message(player[0], 'MomSummonNoMana');
-        }
+        MomSummonBack[player[0]] = 14;
         Kill();
+        Message(player[0], 'MomSummonConfirm_unicorn');
     }
     Button(ID_MOM_SPELL_BTN_1) {
-        if (MomSummonPrep[player[0]] > 0) {
-            Message(player[0], 'MomSummonBusy');
-        } elseif (MomMagicCur[player[0]] >= ((45 + 30 * 1) * MomSummonCivPct[player[0]]) / 100) {
-            MomSummonChoice[player[0]] = UnitDB(UNIT_GUARDIAN_SPIRIT);
-        } else {
-            Message(player[0], 'MomSummonNoMana');
-        }
+        MomSummonBack[player[0]] = 14;
         Kill();
+        Message(player[0], 'MomSummonConfirm_guardian_spirit');
     }
 }
 
@@ -647,44 +598,24 @@ alertbox 'MomSummonPick_life_5' {
         Kill();
     }
     Button(ID_MOM_SPELL_BTN_4) {
-        if (MomSummonPrep[player[0]] > 0) {
-            Message(player[0], 'MomSummonBusy');
-        } elseif (MomMagicCur[player[0]] >= ((45 + 30 * 5) * MomSummonCivPct[player[0]]) / 100) {
-            MomSummonChoice[player[0]] = UnitDB(UNIT_ARCHANGEL);
-        } else {
-            Message(player[0], 'MomSummonNoMana');
-        }
+        MomSummonBack[player[0]] = 15;
         Kill();
+        Message(player[0], 'MomSummonConfirm_archangel');
     }
     Button(ID_MOM_SPELL_BTN_3) {
-        if (MomSummonPrep[player[0]] > 0) {
-            Message(player[0], 'MomSummonBusy');
-        } elseif (MomMagicCur[player[0]] >= ((45 + 30 * 4) * MomSummonCivPct[player[0]]) / 100) {
-            MomSummonChoice[player[0]] = UnitDB(UNIT_NEMEAN_LION);
-        } else {
-            Message(player[0], 'MomSummonNoMana');
-        }
+        MomSummonBack[player[0]] = 15;
         Kill();
+        Message(player[0], 'MomSummonConfirm_nemean_lion');
     }
     Button(ID_MOM_SPELL_BTN_2) {
-        if (MomSummonPrep[player[0]] > 0) {
-            Message(player[0], 'MomSummonBusy');
-        } elseif (MomMagicCur[player[0]] >= ((45 + 30 * 3) * MomSummonCivPct[player[0]]) / 100) {
-            MomSummonChoice[player[0]] = UnitDB(UNIT_PEGASUS);
-        } else {
-            Message(player[0], 'MomSummonNoMana');
-        }
+        MomSummonBack[player[0]] = 15;
         Kill();
+        Message(player[0], 'MomSummonConfirm_pegasus');
     }
     Button(ID_MOM_SPELL_BTN_1) {
-        if (MomSummonPrep[player[0]] > 0) {
-            Message(player[0], 'MomSummonBusy');
-        } elseif (MomMagicCur[player[0]] >= ((45 + 30 * 2) * MomSummonCivPct[player[0]]) / 100) {
-            MomSummonChoice[player[0]] = UnitDB(UNIT_UNICORN);
-        } else {
-            Message(player[0], 'MomSummonNoMana');
-        }
+        MomSummonBack[player[0]] = 15;
         Kill();
+        Message(player[0], 'MomSummonConfirm_unicorn');
     }
 }
 
@@ -696,44 +627,24 @@ alertbox 'MomSummonPick_nature_1' {
         Kill();
     }
     Button(ID_MOM_SPELL_BTN_4) {
-        if (MomSummonPrep[player[0]] > 0) {
-            Message(player[0], 'MomSummonBusy');
-        } elseif (MomMagicCur[player[0]] >= ((45 + 30 * 1) * MomSummonCivPct[player[0]]) / 100) {
-            MomSummonChoice[player[0]] = UnitDB(UNIT_WARBEARS);
-        } else {
-            Message(player[0], 'MomSummonNoMana');
-        }
+        MomSummonBack[player[0]] = 21;
         Kill();
+        Message(player[0], 'MomSummonConfirm_warbears');
     }
     Button(ID_MOM_SPELL_BTN_3) {
-        if (MomSummonPrep[player[0]] > 0) {
-            Message(player[0], 'MomSummonBusy');
-        } elseif (MomMagicCur[player[0]] >= ((45 + 30 * 1) * MomSummonCivPct[player[0]]) / 100) {
-            MomSummonChoice[player[0]] = UnitDB(UNIT_TREANT);
-        } else {
-            Message(player[0], 'MomSummonNoMana');
-        }
+        MomSummonBack[player[0]] = 21;
         Kill();
+        Message(player[0], 'MomSummonConfirm_treant');
     }
     Button(ID_MOM_SPELL_BTN_2) {
-        if (MomSummonPrep[player[0]] > 0) {
-            Message(player[0], 'MomSummonBusy');
-        } elseif (MomMagicCur[player[0]] >= ((45 + 30 * 1) * MomSummonCivPct[player[0]]) / 100) {
-            MomSummonChoice[player[0]] = UnitDB(UNIT_SPRITES);
-        } else {
-            Message(player[0], 'MomSummonNoMana');
-        }
+        MomSummonBack[player[0]] = 21;
         Kill();
+        Message(player[0], 'MomSummonConfirm_sprites');
     }
     Button(ID_MOM_SPELL_BTN_1) {
-        if (MomSummonPrep[player[0]] > 0) {
-            Message(player[0], 'MomSummonBusy');
-        } elseif (MomMagicCur[player[0]] >= ((45 + 30 * 1) * MomSummonCivPct[player[0]]) / 100) {
-            MomSummonChoice[player[0]] = UnitDB(UNIT_DRYAD);
-        } else {
-            Message(player[0], 'MomSummonNoMana');
-        }
+        MomSummonBack[player[0]] = 21;
         Kill();
+        Message(player[0], 'MomSummonConfirm_dryad');
     }
 }
 
@@ -745,44 +656,24 @@ alertbox 'MomSummonPick_nature_2' {
         Kill();
     }
     Button(ID_MOM_SPELL_BTN_4) {
-        if (MomSummonPrep[player[0]] > 0) {
-            Message(player[0], 'MomSummonBusy');
-        } elseif (MomMagicCur[player[0]] >= ((45 + 30 * 2) * MomSummonCivPct[player[0]]) / 100) {
-            MomSummonChoice[player[0]] = UnitDB(UNIT_COCKATRICE);
-        } else {
-            Message(player[0], 'MomSummonNoMana');
-        }
+        MomSummonBack[player[0]] = 22;
         Kill();
+        Message(player[0], 'MomSummonConfirm_cockatrice');
     }
     Button(ID_MOM_SPELL_BTN_3) {
-        if (MomSummonPrep[player[0]] > 0) {
-            Message(player[0], 'MomSummonBusy');
-        } elseif (MomMagicCur[player[0]] >= ((45 + 30 * 1) * MomSummonCivPct[player[0]]) / 100) {
-            MomSummonChoice[player[0]] = UnitDB(UNIT_WARBEARS);
-        } else {
-            Message(player[0], 'MomSummonNoMana');
-        }
+        MomSummonBack[player[0]] = 22;
         Kill();
+        Message(player[0], 'MomSummonConfirm_warbears');
     }
     Button(ID_MOM_SPELL_BTN_2) {
-        if (MomSummonPrep[player[0]] > 0) {
-            Message(player[0], 'MomSummonBusy');
-        } elseif (MomMagicCur[player[0]] >= ((45 + 30 * 1) * MomSummonCivPct[player[0]]) / 100) {
-            MomSummonChoice[player[0]] = UnitDB(UNIT_TREANT);
-        } else {
-            Message(player[0], 'MomSummonNoMana');
-        }
+        MomSummonBack[player[0]] = 22;
         Kill();
+        Message(player[0], 'MomSummonConfirm_treant');
     }
     Button(ID_MOM_SPELL_BTN_1) {
-        if (MomSummonPrep[player[0]] > 0) {
-            Message(player[0], 'MomSummonBusy');
-        } elseif (MomMagicCur[player[0]] >= ((45 + 30 * 1) * MomSummonCivPct[player[0]]) / 100) {
-            MomSummonChoice[player[0]] = UnitDB(UNIT_SPRITES);
-        } else {
-            Message(player[0], 'MomSummonNoMana');
-        }
+        MomSummonBack[player[0]] = 22;
         Kill();
+        Message(player[0], 'MomSummonConfirm_sprites');
     }
 }
 
@@ -794,44 +685,24 @@ alertbox 'MomSummonPick_nature_3' {
         Kill();
     }
     Button(ID_MOM_SPELL_BTN_4) {
-        if (MomSummonPrep[player[0]] > 0) {
-            Message(player[0], 'MomSummonBusy');
-        } elseif (MomMagicCur[player[0]] >= ((45 + 30 * 3) * MomSummonCivPct[player[0]]) / 100) {
-            MomSummonChoice[player[0]] = UnitDB(UNIT_BEHEMOTH);
-        } else {
-            Message(player[0], 'MomSummonNoMana');
-        }
+        MomSummonBack[player[0]] = 23;
         Kill();
+        Message(player[0], 'MomSummonConfirm_behemoth');
     }
     Button(ID_MOM_SPELL_BTN_3) {
-        if (MomSummonPrep[player[0]] > 0) {
-            Message(player[0], 'MomSummonBusy');
-        } elseif (MomMagicCur[player[0]] >= ((45 + 30 * 2) * MomSummonCivPct[player[0]]) / 100) {
-            MomSummonChoice[player[0]] = UnitDB(UNIT_COCKATRICE);
-        } else {
-            Message(player[0], 'MomSummonNoMana');
-        }
+        MomSummonBack[player[0]] = 23;
         Kill();
+        Message(player[0], 'MomSummonConfirm_cockatrice');
     }
     Button(ID_MOM_SPELL_BTN_2) {
-        if (MomSummonPrep[player[0]] > 0) {
-            Message(player[0], 'MomSummonBusy');
-        } elseif (MomMagicCur[player[0]] >= ((45 + 30 * 1) * MomSummonCivPct[player[0]]) / 100) {
-            MomSummonChoice[player[0]] = UnitDB(UNIT_WARBEARS);
-        } else {
-            Message(player[0], 'MomSummonNoMana');
-        }
+        MomSummonBack[player[0]] = 23;
         Kill();
+        Message(player[0], 'MomSummonConfirm_warbears');
     }
     Button(ID_MOM_SPELL_BTN_1) {
-        if (MomSummonPrep[player[0]] > 0) {
-            Message(player[0], 'MomSummonBusy');
-        } elseif (MomMagicCur[player[0]] >= ((45 + 30 * 1) * MomSummonCivPct[player[0]]) / 100) {
-            MomSummonChoice[player[0]] = UnitDB(UNIT_TREANT);
-        } else {
-            Message(player[0], 'MomSummonNoMana');
-        }
+        MomSummonBack[player[0]] = 23;
         Kill();
+        Message(player[0], 'MomSummonConfirm_treant');
     }
 }
 
@@ -843,44 +714,24 @@ alertbox 'MomSummonPick_nature_4' {
         Kill();
     }
     Button(ID_MOM_SPELL_BTN_4) {
-        if (MomSummonPrep[player[0]] > 0) {
-            Message(player[0], 'MomSummonBusy');
-        } elseif (MomMagicCur[player[0]] >= ((45 + 30 * 4) * MomSummonCivPct[player[0]]) / 100) {
-            MomSummonChoice[player[0]] = UnitDB(UNIT_NEMEAN_LION);
-        } else {
-            Message(player[0], 'MomSummonNoMana');
-        }
+        MomSummonBack[player[0]] = 24;
         Kill();
+        Message(player[0], 'MomSummonConfirm_nemean_lion');
     }
     Button(ID_MOM_SPELL_BTN_3) {
-        if (MomSummonPrep[player[0]] > 0) {
-            Message(player[0], 'MomSummonBusy');
-        } elseif (MomMagicCur[player[0]] >= ((45 + 30 * 3) * MomSummonCivPct[player[0]]) / 100) {
-            MomSummonChoice[player[0]] = UnitDB(UNIT_BEHEMOTH);
-        } else {
-            Message(player[0], 'MomSummonNoMana');
-        }
+        MomSummonBack[player[0]] = 24;
         Kill();
+        Message(player[0], 'MomSummonConfirm_behemoth');
     }
     Button(ID_MOM_SPELL_BTN_2) {
-        if (MomSummonPrep[player[0]] > 0) {
-            Message(player[0], 'MomSummonBusy');
-        } elseif (MomMagicCur[player[0]] >= ((45 + 30 * 2) * MomSummonCivPct[player[0]]) / 100) {
-            MomSummonChoice[player[0]] = UnitDB(UNIT_COCKATRICE);
-        } else {
-            Message(player[0], 'MomSummonNoMana');
-        }
+        MomSummonBack[player[0]] = 24;
         Kill();
+        Message(player[0], 'MomSummonConfirm_cockatrice');
     }
     Button(ID_MOM_SPELL_BTN_1) {
-        if (MomSummonPrep[player[0]] > 0) {
-            Message(player[0], 'MomSummonBusy');
-        } elseif (MomMagicCur[player[0]] >= ((45 + 30 * 1) * MomSummonCivPct[player[0]]) / 100) {
-            MomSummonChoice[player[0]] = UnitDB(UNIT_WARBEARS);
-        } else {
-            Message(player[0], 'MomSummonNoMana');
-        }
+        MomSummonBack[player[0]] = 24;
         Kill();
+        Message(player[0], 'MomSummonConfirm_warbears');
     }
 }
 
@@ -892,44 +743,24 @@ alertbox 'MomSummonPick_nature_5' {
         Kill();
     }
     Button(ID_MOM_SPELL_BTN_4) {
-        if (MomSummonPrep[player[0]] > 0) {
-            Message(player[0], 'MomSummonBusy');
-        } elseif (MomMagicCur[player[0]] >= ((45 + 30 * 5) * MomSummonCivPct[player[0]]) / 100) {
-            MomSummonChoice[player[0]] = UnitDB(UNIT_GREAT_WYRM);
-        } else {
-            Message(player[0], 'MomSummonNoMana');
-        }
+        MomSummonBack[player[0]] = 25;
         Kill();
+        Message(player[0], 'MomSummonConfirm_great_wyrm');
     }
     Button(ID_MOM_SPELL_BTN_3) {
-        if (MomSummonPrep[player[0]] > 0) {
-            Message(player[0], 'MomSummonBusy');
-        } elseif (MomMagicCur[player[0]] >= ((45 + 30 * 4) * MomSummonCivPct[player[0]]) / 100) {
-            MomSummonChoice[player[0]] = UnitDB(UNIT_NEMEAN_LION);
-        } else {
-            Message(player[0], 'MomSummonNoMana');
-        }
+        MomSummonBack[player[0]] = 25;
         Kill();
+        Message(player[0], 'MomSummonConfirm_nemean_lion');
     }
     Button(ID_MOM_SPELL_BTN_2) {
-        if (MomSummonPrep[player[0]] > 0) {
-            Message(player[0], 'MomSummonBusy');
-        } elseif (MomMagicCur[player[0]] >= ((45 + 30 * 3) * MomSummonCivPct[player[0]]) / 100) {
-            MomSummonChoice[player[0]] = UnitDB(UNIT_BEHEMOTH);
-        } else {
-            Message(player[0], 'MomSummonNoMana');
-        }
+        MomSummonBack[player[0]] = 25;
         Kill();
+        Message(player[0], 'MomSummonConfirm_behemoth');
     }
     Button(ID_MOM_SPELL_BTN_1) {
-        if (MomSummonPrep[player[0]] > 0) {
-            Message(player[0], 'MomSummonBusy');
-        } elseif (MomMagicCur[player[0]] >= ((45 + 30 * 2) * MomSummonCivPct[player[0]]) / 100) {
-            MomSummonChoice[player[0]] = UnitDB(UNIT_COCKATRICE);
-        } else {
-            Message(player[0], 'MomSummonNoMana');
-        }
+        MomSummonBack[player[0]] = 25;
         Kill();
+        Message(player[0], 'MomSummonConfirm_cockatrice');
     }
 }
 
@@ -945,14 +776,9 @@ alertbox 'MomSummonPick_sorcery_1' {
         Message(player[0], 'MomSpellsCategoryHub');
     }
     Button(ID_MOM_SPELL_BTN_1) {
-        if (MomSummonPrep[player[0]] > 0) {
-            Message(player[0], 'MomSummonBusy');
-        } elseif (MomMagicCur[player[0]] >= ((45 + 30 * 1) * MomSummonCivPct[player[0]]) / 100) {
-            MomSummonChoice[player[0]] = UnitDB(UNIT_PHANTOM_WARRIORS);
-        } else {
-            Message(player[0], 'MomSummonNoMana');
-        }
+        MomSummonBack[player[0]] = 31;
         Kill();
+        Message(player[0], 'MomSummonConfirm_phantom_warriors');
     }
 }
 
@@ -968,14 +794,9 @@ alertbox 'MomSummonPick_sorcery_e1' {
         Message(player[0], 'MomSpellsCategoryHub');
     }
     Button(ID_MOM_SPELL_BTN_1) {
-        if (MomSummonPrep[player[0]] > 0) {
-            Message(player[0], 'MomSummonBusy');
-        } elseif (MomMagicCur[player[0]] >= ((45 + 30 * 1) * MomSummonCivPct[player[0]]) / 100) {
-            MomSummonChoice[player[0]] = UnitDB(UNIT_PHANTOM_WARRIORS);
-        } else {
-            Message(player[0], 'MomSummonNoMana');
-        }
+        MomSummonBack[player[0]] = 131;
         Kill();
+        Message(player[0], 'MomSummonConfirm_phantom_warriors');
     }
 }
 
@@ -991,34 +812,19 @@ alertbox 'MomSummonPick_sorcery_2' {
         Message(player[0], 'MomSpellsCategoryHub');
     }
     Button(ID_MOM_SPELL_BTN_3) {
-        if (MomSummonPrep[player[0]] > 0) {
-            Message(player[0], 'MomSummonBusy');
-        } elseif (MomMagicCur[player[0]] >= ((45 + 30 * 2) * MomSummonCivPct[player[0]]) / 100) {
-            MomSummonChoice[player[0]] = UnitDB(UNIT_CRYSTAL_GOLEM);
-        } else {
-            Message(player[0], 'MomSummonNoMana');
-        }
+        MomSummonBack[player[0]] = 32;
         Kill();
+        Message(player[0], 'MomSummonConfirm_crystal_golem');
     }
     Button(ID_MOM_SPELL_BTN_2) {
-        if (MomSummonPrep[player[0]] > 0) {
-            Message(player[0], 'MomSummonBusy');
-        } elseif (MomMagicCur[player[0]] >= ((45 + 30 * 2) * MomSummonCivPct[player[0]]) / 100) {
-            MomSummonChoice[player[0]] = UnitDB(UNIT_AIR_ELEMENTAL);
-        } else {
-            Message(player[0], 'MomSummonNoMana');
-        }
+        MomSummonBack[player[0]] = 32;
         Kill();
+        Message(player[0], 'MomSummonConfirm_air_elemental');
     }
     Button(ID_MOM_SPELL_BTN_1) {
-        if (MomSummonPrep[player[0]] > 0) {
-            Message(player[0], 'MomSummonBusy');
-        } elseif (MomMagicCur[player[0]] >= ((45 + 30 * 1) * MomSummonCivPct[player[0]]) / 100) {
-            MomSummonChoice[player[0]] = UnitDB(UNIT_PHANTOM_WARRIORS);
-        } else {
-            Message(player[0], 'MomSummonNoMana');
-        }
+        MomSummonBack[player[0]] = 32;
         Kill();
+        Message(player[0], 'MomSummonConfirm_phantom_warriors');
     }
 }
 
@@ -1034,34 +840,19 @@ alertbox 'MomSummonPick_sorcery_e2' {
         Message(player[0], 'MomSpellsCategoryHub');
     }
     Button(ID_MOM_SPELL_BTN_3) {
-        if (MomSummonPrep[player[0]] > 0) {
-            Message(player[0], 'MomSummonBusy');
-        } elseif (MomMagicCur[player[0]] >= ((45 + 30 * 2) * MomSummonCivPct[player[0]]) / 100) {
-            MomSummonChoice[player[0]] = UnitDB(UNIT_CRYSTAL_GOLEM);
-        } else {
-            Message(player[0], 'MomSummonNoMana');
-        }
+        MomSummonBack[player[0]] = 132;
         Kill();
+        Message(player[0], 'MomSummonConfirm_crystal_golem');
     }
     Button(ID_MOM_SPELL_BTN_2) {
-        if (MomSummonPrep[player[0]] > 0) {
-            Message(player[0], 'MomSummonBusy');
-        } elseif (MomMagicCur[player[0]] >= ((45 + 30 * 2) * MomSummonCivPct[player[0]]) / 100) {
-            MomSummonChoice[player[0]] = UnitDB(UNIT_AIR_ELEMENTAL);
-        } else {
-            Message(player[0], 'MomSummonNoMana');
-        }
+        MomSummonBack[player[0]] = 132;
         Kill();
+        Message(player[0], 'MomSummonConfirm_air_elemental');
     }
     Button(ID_MOM_SPELL_BTN_1) {
-        if (MomSummonPrep[player[0]] > 0) {
-            Message(player[0], 'MomSummonBusy');
-        } elseif (MomMagicCur[player[0]] >= ((45 + 30 * 1) * MomSummonCivPct[player[0]]) / 100) {
-            MomSummonChoice[player[0]] = UnitDB(UNIT_PHANTOM_WARRIORS);
-        } else {
-            Message(player[0], 'MomSummonNoMana');
-        }
+        MomSummonBack[player[0]] = 132;
         Kill();
+        Message(player[0], 'MomSummonConfirm_phantom_warriors');
     }
 }
 
@@ -1073,44 +864,24 @@ alertbox 'MomSummonPick_sorcery_3' {
         Kill();
     }
     Button(ID_MOM_SPELL_BTN_4) {
-        if (MomSummonPrep[player[0]] > 0) {
-            Message(player[0], 'MomSummonBusy');
-        } elseif (MomMagicCur[player[0]] >= ((45 + 30 * 3) * MomSummonCivPct[player[0]]) / 100) {
-            MomSummonChoice[player[0]] = UnitDB(UNIT_STORM_GIANT);
-        } else {
-            Message(player[0], 'MomSummonNoMana');
-        }
+        MomSummonBack[player[0]] = 33;
         Kill();
+        Message(player[0], 'MomSummonConfirm_storm_giant');
     }
     Button(ID_MOM_SPELL_BTN_3) {
-        if (MomSummonPrep[player[0]] > 0) {
-            Message(player[0], 'MomSummonBusy');
-        } elseif (MomMagicCur[player[0]] >= ((45 + 30 * 3) * MomSummonCivPct[player[0]]) / 100) {
-            MomSummonChoice[player[0]] = UnitDB(UNIT_FLOATING_ISLAND);
-        } else {
-            Message(player[0], 'MomSummonNoMana');
-        }
+        MomSummonBack[player[0]] = 33;
         Kill();
+        Message(player[0], 'MomSummonConfirm_floating_island');
     }
     Button(ID_MOM_SPELL_BTN_2) {
-        if (MomSummonPrep[player[0]] > 0) {
-            Message(player[0], 'MomSummonBusy');
-        } elseif (MomMagicCur[player[0]] >= ((45 + 30 * 2) * MomSummonCivPct[player[0]]) / 100) {
-            MomSummonChoice[player[0]] = UnitDB(UNIT_CRYSTAL_GOLEM);
-        } else {
-            Message(player[0], 'MomSummonNoMana');
-        }
+        MomSummonBack[player[0]] = 33;
         Kill();
+        Message(player[0], 'MomSummonConfirm_crystal_golem');
     }
     Button(ID_MOM_SPELL_BTN_1) {
-        if (MomSummonPrep[player[0]] > 0) {
-            Message(player[0], 'MomSummonBusy');
-        } elseif (MomMagicCur[player[0]] >= ((45 + 30 * 2) * MomSummonCivPct[player[0]]) / 100) {
-            MomSummonChoice[player[0]] = UnitDB(UNIT_AIR_ELEMENTAL);
-        } else {
-            Message(player[0], 'MomSummonNoMana');
-        }
+        MomSummonBack[player[0]] = 33;
         Kill();
+        Message(player[0], 'MomSummonConfirm_air_elemental');
     }
 }
 
@@ -1122,44 +893,24 @@ alertbox 'MomSummonPick_sorcery_e3' {
         Kill();
     }
     Button(ID_MOM_SPELL_BTN_4) {
-        if (MomSummonPrep[player[0]] > 0) {
-            Message(player[0], 'MomSummonBusy');
-        } elseif (MomMagicCur[player[0]] >= ((45 + 30 * 3) * MomSummonCivPct[player[0]]) / 100) {
-            MomSummonChoice[player[0]] = UnitDB(UNIT_STORM_GIANT);
-        } else {
-            Message(player[0], 'MomSummonNoMana');
-        }
+        MomSummonBack[player[0]] = 133;
         Kill();
+        Message(player[0], 'MomSummonConfirm_storm_giant');
     }
     Button(ID_MOM_SPELL_BTN_3) {
-        if (MomSummonPrep[player[0]] > 0) {
-            Message(player[0], 'MomSummonBusy');
-        } elseif (MomMagicCur[player[0]] >= ((45 + 30 * 2) * MomSummonCivPct[player[0]]) / 100) {
-            MomSummonChoice[player[0]] = UnitDB(UNIT_CRYSTAL_GOLEM);
-        } else {
-            Message(player[0], 'MomSummonNoMana');
-        }
+        MomSummonBack[player[0]] = 133;
         Kill();
+        Message(player[0], 'MomSummonConfirm_crystal_golem');
     }
     Button(ID_MOM_SPELL_BTN_2) {
-        if (MomSummonPrep[player[0]] > 0) {
-            Message(player[0], 'MomSummonBusy');
-        } elseif (MomMagicCur[player[0]] >= ((45 + 30 * 2) * MomSummonCivPct[player[0]]) / 100) {
-            MomSummonChoice[player[0]] = UnitDB(UNIT_AIR_ELEMENTAL);
-        } else {
-            Message(player[0], 'MomSummonNoMana');
-        }
+        MomSummonBack[player[0]] = 133;
         Kill();
+        Message(player[0], 'MomSummonConfirm_air_elemental');
     }
     Button(ID_MOM_SPELL_BTN_1) {
-        if (MomSummonPrep[player[0]] > 0) {
-            Message(player[0], 'MomSummonBusy');
-        } elseif (MomMagicCur[player[0]] >= ((45 + 30 * 1) * MomSummonCivPct[player[0]]) / 100) {
-            MomSummonChoice[player[0]] = UnitDB(UNIT_PHANTOM_WARRIORS);
-        } else {
-            Message(player[0], 'MomSummonNoMana');
-        }
+        MomSummonBack[player[0]] = 133;
         Kill();
+        Message(player[0], 'MomSummonConfirm_phantom_warriors');
     }
 }
 
@@ -1171,44 +922,24 @@ alertbox 'MomSummonPick_sorcery_4' {
         Kill();
     }
     Button(ID_MOM_SPELL_BTN_4) {
-        if (MomSummonPrep[player[0]] > 0) {
-            Message(player[0], 'MomSummonBusy');
-        } elseif (MomMagicCur[player[0]] >= ((45 + 30 * 4) * MomSummonCivPct[player[0]]) / 100) {
-            MomSummonChoice[player[0]] = UnitDB(UNIT_DJINN);
-        } else {
-            Message(player[0], 'MomSummonNoMana');
-        }
+        MomSummonBack[player[0]] = 34;
         Kill();
+        Message(player[0], 'MomSummonConfirm_djinn');
     }
     Button(ID_MOM_SPELL_BTN_3) {
-        if (MomSummonPrep[player[0]] > 0) {
-            Message(player[0], 'MomSummonBusy');
-        } elseif (MomMagicCur[player[0]] >= ((45 + 30 * 3) * MomSummonCivPct[player[0]]) / 100) {
-            MomSummonChoice[player[0]] = UnitDB(UNIT_STORM_GIANT);
-        } else {
-            Message(player[0], 'MomSummonNoMana');
-        }
+        MomSummonBack[player[0]] = 34;
         Kill();
+        Message(player[0], 'MomSummonConfirm_storm_giant');
     }
     Button(ID_MOM_SPELL_BTN_2) {
-        if (MomSummonPrep[player[0]] > 0) {
-            Message(player[0], 'MomSummonBusy');
-        } elseif (MomMagicCur[player[0]] >= ((45 + 30 * 3) * MomSummonCivPct[player[0]]) / 100) {
-            MomSummonChoice[player[0]] = UnitDB(UNIT_FLOATING_ISLAND);
-        } else {
-            Message(player[0], 'MomSummonNoMana');
-        }
+        MomSummonBack[player[0]] = 34;
         Kill();
+        Message(player[0], 'MomSummonConfirm_floating_island');
     }
     Button(ID_MOM_SPELL_BTN_1) {
-        if (MomSummonPrep[player[0]] > 0) {
-            Message(player[0], 'MomSummonBusy');
-        } elseif (MomMagicCur[player[0]] >= ((45 + 30 * 2) * MomSummonCivPct[player[0]]) / 100) {
-            MomSummonChoice[player[0]] = UnitDB(UNIT_CRYSTAL_GOLEM);
-        } else {
-            Message(player[0], 'MomSummonNoMana');
-        }
+        MomSummonBack[player[0]] = 34;
         Kill();
+        Message(player[0], 'MomSummonConfirm_crystal_golem');
     }
 }
 
@@ -1220,44 +951,24 @@ alertbox 'MomSummonPick_sorcery_e4' {
         Kill();
     }
     Button(ID_MOM_SPELL_BTN_4) {
-        if (MomSummonPrep[player[0]] > 0) {
-            Message(player[0], 'MomSummonBusy');
-        } elseif (MomMagicCur[player[0]] >= ((45 + 30 * 4) * MomSummonCivPct[player[0]]) / 100) {
-            MomSummonChoice[player[0]] = UnitDB(UNIT_DJINN);
-        } else {
-            Message(player[0], 'MomSummonNoMana');
-        }
+        MomSummonBack[player[0]] = 134;
         Kill();
+        Message(player[0], 'MomSummonConfirm_djinn');
     }
     Button(ID_MOM_SPELL_BTN_3) {
-        if (MomSummonPrep[player[0]] > 0) {
-            Message(player[0], 'MomSummonBusy');
-        } elseif (MomMagicCur[player[0]] >= ((45 + 30 * 3) * MomSummonCivPct[player[0]]) / 100) {
-            MomSummonChoice[player[0]] = UnitDB(UNIT_STORM_GIANT);
-        } else {
-            Message(player[0], 'MomSummonNoMana');
-        }
+        MomSummonBack[player[0]] = 134;
         Kill();
+        Message(player[0], 'MomSummonConfirm_storm_giant');
     }
     Button(ID_MOM_SPELL_BTN_2) {
-        if (MomSummonPrep[player[0]] > 0) {
-            Message(player[0], 'MomSummonBusy');
-        } elseif (MomMagicCur[player[0]] >= ((45 + 30 * 2) * MomSummonCivPct[player[0]]) / 100) {
-            MomSummonChoice[player[0]] = UnitDB(UNIT_CRYSTAL_GOLEM);
-        } else {
-            Message(player[0], 'MomSummonNoMana');
-        }
+        MomSummonBack[player[0]] = 134;
         Kill();
+        Message(player[0], 'MomSummonConfirm_crystal_golem');
     }
     Button(ID_MOM_SPELL_BTN_1) {
-        if (MomSummonPrep[player[0]] > 0) {
-            Message(player[0], 'MomSummonBusy');
-        } elseif (MomMagicCur[player[0]] >= ((45 + 30 * 2) * MomSummonCivPct[player[0]]) / 100) {
-            MomSummonChoice[player[0]] = UnitDB(UNIT_AIR_ELEMENTAL);
-        } else {
-            Message(player[0], 'MomSummonNoMana');
-        }
+        MomSummonBack[player[0]] = 134;
         Kill();
+        Message(player[0], 'MomSummonConfirm_air_elemental');
     }
 }
 
@@ -1269,44 +980,24 @@ alertbox 'MomSummonPick_sorcery_5' {
         Kill();
     }
     Button(ID_MOM_SPELL_BTN_4) {
-        if (MomSummonPrep[player[0]] > 0) {
-            Message(player[0], 'MomSummonBusy');
-        } elseif (MomMagicCur[player[0]] >= ((45 + 30 * 5) * MomSummonCivPct[player[0]]) / 100) {
-            MomSummonChoice[player[0]] = UnitDB(UNIT_STORM_DRAKE);
-        } else {
-            Message(player[0], 'MomSummonNoMana');
-        }
+        MomSummonBack[player[0]] = 35;
         Kill();
+        Message(player[0], 'MomSummonConfirm_storm_drake');
     }
     Button(ID_MOM_SPELL_BTN_3) {
-        if (MomSummonPrep[player[0]] > 0) {
-            Message(player[0], 'MomSummonBusy');
-        } elseif (MomMagicCur[player[0]] >= ((45 + 30 * 4) * MomSummonCivPct[player[0]]) / 100) {
-            MomSummonChoice[player[0]] = UnitDB(UNIT_DJINN);
-        } else {
-            Message(player[0], 'MomSummonNoMana');
-        }
+        MomSummonBack[player[0]] = 35;
         Kill();
+        Message(player[0], 'MomSummonConfirm_djinn');
     }
     Button(ID_MOM_SPELL_BTN_2) {
-        if (MomSummonPrep[player[0]] > 0) {
-            Message(player[0], 'MomSummonBusy');
-        } elseif (MomMagicCur[player[0]] >= ((45 + 30 * 3) * MomSummonCivPct[player[0]]) / 100) {
-            MomSummonChoice[player[0]] = UnitDB(UNIT_STORM_GIANT);
-        } else {
-            Message(player[0], 'MomSummonNoMana');
-        }
+        MomSummonBack[player[0]] = 35;
         Kill();
+        Message(player[0], 'MomSummonConfirm_storm_giant');
     }
     Button(ID_MOM_SPELL_BTN_1) {
-        if (MomSummonPrep[player[0]] > 0) {
-            Message(player[0], 'MomSummonBusy');
-        } elseif (MomMagicCur[player[0]] >= ((45 + 30 * 3) * MomSummonCivPct[player[0]]) / 100) {
-            MomSummonChoice[player[0]] = UnitDB(UNIT_FLOATING_ISLAND);
-        } else {
-            Message(player[0], 'MomSummonNoMana');
-        }
+        MomSummonBack[player[0]] = 35;
         Kill();
+        Message(player[0], 'MomSummonConfirm_floating_island');
     }
 }
 
@@ -1318,44 +1009,24 @@ alertbox 'MomSummonPick_sorcery_e5' {
         Kill();
     }
     Button(ID_MOM_SPELL_BTN_4) {
-        if (MomSummonPrep[player[0]] > 0) {
-            Message(player[0], 'MomSummonBusy');
-        } elseif (MomMagicCur[player[0]] >= ((45 + 30 * 5) * MomSummonCivPct[player[0]]) / 100) {
-            MomSummonChoice[player[0]] = UnitDB(UNIT_STORM_DRAKE);
-        } else {
-            Message(player[0], 'MomSummonNoMana');
-        }
+        MomSummonBack[player[0]] = 135;
         Kill();
+        Message(player[0], 'MomSummonConfirm_storm_drake');
     }
     Button(ID_MOM_SPELL_BTN_3) {
-        if (MomSummonPrep[player[0]] > 0) {
-            Message(player[0], 'MomSummonBusy');
-        } elseif (MomMagicCur[player[0]] >= ((45 + 30 * 4) * MomSummonCivPct[player[0]]) / 100) {
-            MomSummonChoice[player[0]] = UnitDB(UNIT_DJINN);
-        } else {
-            Message(player[0], 'MomSummonNoMana');
-        }
+        MomSummonBack[player[0]] = 135;
         Kill();
+        Message(player[0], 'MomSummonConfirm_djinn');
     }
     Button(ID_MOM_SPELL_BTN_2) {
-        if (MomSummonPrep[player[0]] > 0) {
-            Message(player[0], 'MomSummonBusy');
-        } elseif (MomMagicCur[player[0]] >= ((45 + 30 * 3) * MomSummonCivPct[player[0]]) / 100) {
-            MomSummonChoice[player[0]] = UnitDB(UNIT_STORM_GIANT);
-        } else {
-            Message(player[0], 'MomSummonNoMana');
-        }
+        MomSummonBack[player[0]] = 135;
         Kill();
+        Message(player[0], 'MomSummonConfirm_storm_giant');
     }
     Button(ID_MOM_SPELL_BTN_1) {
-        if (MomSummonPrep[player[0]] > 0) {
-            Message(player[0], 'MomSummonBusy');
-        } elseif (MomMagicCur[player[0]] >= ((45 + 30 * 2) * MomSummonCivPct[player[0]]) / 100) {
-            MomSummonChoice[player[0]] = UnitDB(UNIT_CRYSTAL_GOLEM);
-        } else {
-            Message(player[0], 'MomSummonNoMana');
-        }
+        MomSummonBack[player[0]] = 135;
         Kill();
+        Message(player[0], 'MomSummonConfirm_crystal_golem');
     }
 }
 
@@ -1371,14 +1042,9 @@ alertbox 'MomSummonPick_death_1' {
         Message(player[0], 'MomSpellsCategoryHub');
     }
     Button(ID_MOM_SPELL_BTN_1) {
-        if (MomSummonPrep[player[0]] > 0) {
-            Message(player[0], 'MomSummonBusy');
-        } elseif (MomMagicCur[player[0]] >= ((45 + 30 * 1) * MomSummonCivPct[player[0]]) / 100) {
-            MomSummonChoice[player[0]] = UnitDB(UNIT_SHADE);
-        } else {
-            Message(player[0], 'MomSummonNoMana');
-        }
+        MomSummonBack[player[0]] = 41;
         Kill();
+        Message(player[0], 'MomSummonConfirm_shade');
     }
 }
 
@@ -1394,24 +1060,14 @@ alertbox 'MomSummonPick_death_2' {
         Message(player[0], 'MomSpellsCategoryHub');
     }
     Button(ID_MOM_SPELL_BTN_2) {
-        if (MomSummonPrep[player[0]] > 0) {
-            Message(player[0], 'MomSummonBusy');
-        } elseif (MomMagicCur[player[0]] >= ((45 + 30 * 2) * MomSummonCivPct[player[0]]) / 100) {
-            MomSummonChoice[player[0]] = UnitDB(UNIT_WRAITH);
-        } else {
-            Message(player[0], 'MomSummonNoMana');
-        }
+        MomSummonBack[player[0]] = 42;
         Kill();
+        Message(player[0], 'MomSummonConfirm_wraith');
     }
     Button(ID_MOM_SPELL_BTN_1) {
-        if (MomSummonPrep[player[0]] > 0) {
-            Message(player[0], 'MomSummonBusy');
-        } elseif (MomMagicCur[player[0]] >= ((45 + 30 * 1) * MomSummonCivPct[player[0]]) / 100) {
-            MomSummonChoice[player[0]] = UnitDB(UNIT_SHADE);
-        } else {
-            Message(player[0], 'MomSummonNoMana');
-        }
+        MomSummonBack[player[0]] = 42;
         Kill();
+        Message(player[0], 'MomSummonConfirm_shade');
     }
 }
 
@@ -1423,44 +1079,24 @@ alertbox 'MomSummonPick_death_3' {
         Kill();
     }
     Button(ID_MOM_SPELL_BTN_4) {
-        if (MomSummonPrep[player[0]] > 0) {
-            Message(player[0], 'MomSummonBusy');
-        } elseif (MomMagicCur[player[0]] >= ((45 + 30 * 3) * MomSummonCivPct[player[0]]) / 100) {
-            MomSummonChoice[player[0]] = UnitDB(UNIT_DEMON);
-        } else {
-            Message(player[0], 'MomSummonNoMana');
-        }
+        MomSummonBack[player[0]] = 43;
         Kill();
+        Message(player[0], 'MomSummonConfirm_demon');
     }
     Button(ID_MOM_SPELL_BTN_3) {
-        if (MomSummonPrep[player[0]] > 0) {
-            Message(player[0], 'MomSummonBusy');
-        } elseif (MomMagicCur[player[0]] >= ((45 + 30 * 3) * MomSummonCivPct[player[0]]) / 100) {
-            MomSummonChoice[player[0]] = UnitDB(UNIT_BONE_GOLEM);
-        } else {
-            Message(player[0], 'MomSummonNoMana');
-        }
+        MomSummonBack[player[0]] = 43;
         Kill();
+        Message(player[0], 'MomSummonConfirm_bone_golem');
     }
     Button(ID_MOM_SPELL_BTN_2) {
-        if (MomSummonPrep[player[0]] > 0) {
-            Message(player[0], 'MomSummonBusy');
-        } elseif (MomMagicCur[player[0]] >= ((45 + 30 * 2) * MomSummonCivPct[player[0]]) / 100) {
-            MomSummonChoice[player[0]] = UnitDB(UNIT_WRAITH);
-        } else {
-            Message(player[0], 'MomSummonNoMana');
-        }
+        MomSummonBack[player[0]] = 43;
         Kill();
+        Message(player[0], 'MomSummonConfirm_wraith');
     }
     Button(ID_MOM_SPELL_BTN_1) {
-        if (MomSummonPrep[player[0]] > 0) {
-            Message(player[0], 'MomSummonBusy');
-        } elseif (MomMagicCur[player[0]] >= ((45 + 30 * 1) * MomSummonCivPct[player[0]]) / 100) {
-            MomSummonChoice[player[0]] = UnitDB(UNIT_SHADE);
-        } else {
-            Message(player[0], 'MomSummonNoMana');
-        }
+        MomSummonBack[player[0]] = 43;
         Kill();
+        Message(player[0], 'MomSummonConfirm_shade');
     }
 }
 
@@ -1472,44 +1108,24 @@ alertbox 'MomSummonPick_death_4' {
         Kill();
     }
     Button(ID_MOM_SPELL_BTN_4) {
-        if (MomSummonPrep[player[0]] > 0) {
-            Message(player[0], 'MomSummonBusy');
-        } elseif (MomMagicCur[player[0]] >= ((45 + 30 * 4) * MomSummonCivPct[player[0]]) / 100) {
-            MomSummonChoice[player[0]] = UnitDB(UNIT_DRACOLICH);
-        } else {
-            Message(player[0], 'MomSummonNoMana');
-        }
+        MomSummonBack[player[0]] = 44;
         Kill();
+        Message(player[0], 'MomSummonConfirm_dracolich');
     }
     Button(ID_MOM_SPELL_BTN_3) {
-        if (MomSummonPrep[player[0]] > 0) {
-            Message(player[0], 'MomSummonBusy');
-        } elseif (MomMagicCur[player[0]] >= ((45 + 30 * 3) * MomSummonCivPct[player[0]]) / 100) {
-            MomSummonChoice[player[0]] = UnitDB(UNIT_DEMON);
-        } else {
-            Message(player[0], 'MomSummonNoMana');
-        }
+        MomSummonBack[player[0]] = 44;
         Kill();
+        Message(player[0], 'MomSummonConfirm_demon');
     }
     Button(ID_MOM_SPELL_BTN_2) {
-        if (MomSummonPrep[player[0]] > 0) {
-            Message(player[0], 'MomSummonBusy');
-        } elseif (MomMagicCur[player[0]] >= ((45 + 30 * 3) * MomSummonCivPct[player[0]]) / 100) {
-            MomSummonChoice[player[0]] = UnitDB(UNIT_BONE_GOLEM);
-        } else {
-            Message(player[0], 'MomSummonNoMana');
-        }
+        MomSummonBack[player[0]] = 44;
         Kill();
+        Message(player[0], 'MomSummonConfirm_bone_golem');
     }
     Button(ID_MOM_SPELL_BTN_1) {
-        if (MomSummonPrep[player[0]] > 0) {
-            Message(player[0], 'MomSummonBusy');
-        } elseif (MomMagicCur[player[0]] >= ((45 + 30 * 2) * MomSummonCivPct[player[0]]) / 100) {
-            MomSummonChoice[player[0]] = UnitDB(UNIT_WRAITH);
-        } else {
-            Message(player[0], 'MomSummonNoMana');
-        }
+        MomSummonBack[player[0]] = 44;
         Kill();
+        Message(player[0], 'MomSummonConfirm_wraith');
     }
 }
 
@@ -1521,44 +1137,24 @@ alertbox 'MomSummonPick_death_5' {
         Kill();
     }
     Button(ID_MOM_SPELL_BTN_4) {
-        if (MomSummonPrep[player[0]] > 0) {
-            Message(player[0], 'MomSummonBusy');
-        } elseif (MomMagicCur[player[0]] >= ((45 + 30 * 5) * MomSummonCivPct[player[0]]) / 100) {
-            MomSummonChoice[player[0]] = UnitDB(UNIT_UNDEAD_DRAGON);
-        } else {
-            Message(player[0], 'MomSummonNoMana');
-        }
+        MomSummonBack[player[0]] = 45;
         Kill();
+        Message(player[0], 'MomSummonConfirm_undead_dragon');
     }
     Button(ID_MOM_SPELL_BTN_3) {
-        if (MomSummonPrep[player[0]] > 0) {
-            Message(player[0], 'MomSummonBusy');
-        } elseif (MomMagicCur[player[0]] >= ((45 + 30 * 4) * MomSummonCivPct[player[0]]) / 100) {
-            MomSummonChoice[player[0]] = UnitDB(UNIT_DRACOLICH);
-        } else {
-            Message(player[0], 'MomSummonNoMana');
-        }
+        MomSummonBack[player[0]] = 45;
         Kill();
+        Message(player[0], 'MomSummonConfirm_dracolich');
     }
     Button(ID_MOM_SPELL_BTN_2) {
-        if (MomSummonPrep[player[0]] > 0) {
-            Message(player[0], 'MomSummonBusy');
-        } elseif (MomMagicCur[player[0]] >= ((45 + 30 * 3) * MomSummonCivPct[player[0]]) / 100) {
-            MomSummonChoice[player[0]] = UnitDB(UNIT_DEMON);
-        } else {
-            Message(player[0], 'MomSummonNoMana');
-        }
+        MomSummonBack[player[0]] = 45;
         Kill();
+        Message(player[0], 'MomSummonConfirm_demon');
     }
     Button(ID_MOM_SPELL_BTN_1) {
-        if (MomSummonPrep[player[0]] > 0) {
-            Message(player[0], 'MomSummonBusy');
-        } elseif (MomMagicCur[player[0]] >= ((45 + 30 * 3) * MomSummonCivPct[player[0]]) / 100) {
-            MomSummonChoice[player[0]] = UnitDB(UNIT_BONE_GOLEM);
-        } else {
-            Message(player[0], 'MomSummonNoMana');
-        }
+        MomSummonBack[player[0]] = 45;
         Kill();
+        Message(player[0], 'MomSummonConfirm_bone_golem');
     }
 }
 
@@ -1574,24 +1170,14 @@ alertbox 'MomSummonPick_chaos_1' {
         Message(player[0], 'MomSpellsCategoryHub');
     }
     Button(ID_MOM_SPELL_BTN_2) {
-        if (MomSummonPrep[player[0]] > 0) {
-            Message(player[0], 'MomSummonBusy');
-        } elseif (MomMagicCur[player[0]] >= ((45 + 30 * 1) * MomSummonCivPct[player[0]]) / 100) {
-            MomSummonChoice[player[0]] = UnitDB(UNIT_HELL_HOUNDS);
-        } else {
-            Message(player[0], 'MomSummonNoMana');
-        }
+        MomSummonBack[player[0]] = 51;
         Kill();
+        Message(player[0], 'MomSummonConfirm_hell_hounds');
     }
     Button(ID_MOM_SPELL_BTN_1) {
-        if (MomSummonPrep[player[0]] > 0) {
-            Message(player[0], 'MomSummonBusy');
-        } elseif (MomMagicCur[player[0]] >= ((45 + 30 * 1) * MomSummonCivPct[player[0]]) / 100) {
-            MomSummonChoice[player[0]] = UnitDB(UNIT_DAIMON);
-        } else {
-            Message(player[0], 'MomSummonNoMana');
-        }
+        MomSummonBack[player[0]] = 51;
         Kill();
+        Message(player[0], 'MomSummonConfirm_daimon');
     }
 }
 
@@ -1603,16 +1189,346 @@ alertbox 'MomSummonPick_chaos_2' {
         Kill();
     }
     Button(ID_MOM_SPELL_BTN_4) {
+        MomSummonBack[player[0]] = 52;
+        Kill();
+        Message(player[0], 'MomSummonConfirm_gargoyle');
+    }
+    Button(ID_MOM_SPELL_BTN_3) {
+        MomSummonBack[player[0]] = 52;
+        Kill();
+        Message(player[0], 'MomSummonConfirm_cyclops');
+    }
+    Button(ID_MOM_SPELL_BTN_2) {
+        MomSummonBack[player[0]] = 52;
+        Kill();
+        Message(player[0], 'MomSummonConfirm_hell_hounds');
+    }
+    Button(ID_MOM_SPELL_BTN_1) {
+        MomSummonBack[player[0]] = 52;
+        Kill();
+        Message(player[0], 'MomSummonConfirm_daimon');
+    }
+}
+
+alertbox 'MomSummonPick_chaos_3' {
+    Show();
+    Text(ID_MOM_SUMMON_PAGE_CHAOS_3);
+
+    Button(ID_MOM_SPELL_CLOSE) {
+        Kill();
+    }
+    Button(ID_MOM_SPELL_BTN_4) {
+        MomSummonBack[player[0]] = 53;
+        Kill();
+        Message(player[0], 'MomSummonConfirm_werewolf');
+    }
+    Button(ID_MOM_SPELL_BTN_3) {
+        MomSummonBack[player[0]] = 53;
+        Kill();
+        Message(player[0], 'MomSummonConfirm_efreet');
+    }
+    Button(ID_MOM_SPELL_BTN_2) {
+        MomSummonBack[player[0]] = 53;
+        Kill();
+        Message(player[0], 'MomSummonConfirm_gargoyle');
+    }
+    Button(ID_MOM_SPELL_BTN_1) {
+        MomSummonBack[player[0]] = 53;
+        Kill();
+        Message(player[0], 'MomSummonConfirm_cyclops');
+    }
+}
+
+alertbox 'MomSummonPick_chaos_4' {
+    Show();
+    Text(ID_MOM_SUMMON_PAGE_CHAOS_4);
+
+    Button(ID_MOM_SPELL_CLOSE) {
+        Kill();
+    }
+    Button(ID_MOM_SPELL_BTN_4) {
+        MomSummonBack[player[0]] = 54;
+        Kill();
+        Message(player[0], 'MomSummonConfirm_chimera');
+    }
+    Button(ID_MOM_SPELL_BTN_3) {
+        MomSummonBack[player[0]] = 54;
+        Kill();
+        Message(player[0], 'MomSummonConfirm_werewolf');
+    }
+    Button(ID_MOM_SPELL_BTN_2) {
+        MomSummonBack[player[0]] = 54;
+        Kill();
+        Message(player[0], 'MomSummonConfirm_efreet');
+    }
+    Button(ID_MOM_SPELL_BTN_1) {
+        MomSummonBack[player[0]] = 54;
+        Kill();
+        Message(player[0], 'MomSummonConfirm_gargoyle');
+    }
+}
+
+alertbox 'MomSummonPick_chaos_5' {
+    Show();
+    Text(ID_MOM_SUMMON_PAGE_CHAOS_5);
+
+    Button(ID_MOM_SPELL_CLOSE) {
+        Kill();
+    }
+    Button(ID_MOM_SPELL_BTN_4) {
+        MomSummonBack[player[0]] = 55;
+        Kill();
+        Message(player[0], 'MomSummonConfirm_hydra');
+    }
+    Button(ID_MOM_SPELL_BTN_3) {
+        MomSummonBack[player[0]] = 55;
+        Kill();
+        Message(player[0], 'MomSummonConfirm_chimera');
+    }
+    Button(ID_MOM_SPELL_BTN_2) {
+        MomSummonBack[player[0]] = 55;
+        Kill();
+        Message(player[0], 'MomSummonConfirm_werewolf');
+    }
+    Button(ID_MOM_SPELL_BTN_1) {
+        MomSummonBack[player[0]] = 55;
+        Kill();
+        Message(player[0], 'MomSummonConfirm_efreet');
+    }
+}
+
+// --- SUMMON CONFIRMATION PAGES (portrait, stats, Great Library, commit) ---
+alertbox 'MomSummonConfirm_air_elemental' {
+    Show();
+    Text(ID_MOM_SUMMON_DESC_AIR_ELEMENTAL);
+
+    Button(ID_MOM_SPELL_CLOSE) {
+        Kill();
+    }
+    Button(ID_MOM_MSG_BTN_BACK) {
+        Kill();
+        if (MomSummonBack[player[0]] == 32) { Message(player[0], 'MomSummonPick_sorcery_2'); }
+        elseif (MomSummonBack[player[0]] == 132) { Message(player[0], 'MomSummonPick_sorcery_e2'); }
+        elseif (MomSummonBack[player[0]] == 33) { Message(player[0], 'MomSummonPick_sorcery_3'); }
+        elseif (MomSummonBack[player[0]] == 133) { Message(player[0], 'MomSummonPick_sorcery_e3'); }
+        elseif (MomSummonBack[player[0]] == 134) { Message(player[0], 'MomSummonPick_sorcery_e4'); }
+        else { Message(player[0], 'MomSpellsCategoryHub'); }
+    }
+    Button(ID_MOM_SPELL_INFO) {
+        Kill();
+        LibraryUnit(UnitDB(UNIT_AIR_ELEMENTAL));
+    }
+    Button(ID_MOM_SPELL_BTN_1) {
         if (MomSummonPrep[player[0]] > 0) {
             Message(player[0], 'MomSummonBusy');
         } elseif (MomMagicCur[player[0]] >= ((45 + 30 * 2) * MomSummonCivPct[player[0]]) / 100) {
-            MomSummonChoice[player[0]] = UnitDB(UNIT_GARGOYLE);
+            MomSummonChoice[player[0]] = UnitDB(UNIT_AIR_ELEMENTAL);
         } else {
             Message(player[0], 'MomSummonNoMana');
         }
         Kill();
     }
-    Button(ID_MOM_SPELL_BTN_3) {
+}
+
+alertbox 'MomSummonConfirm_archangel' {
+    Show();
+    Text(ID_MOM_SUMMON_DESC_ARCHANGEL);
+
+    Button(ID_MOM_SPELL_CLOSE) {
+        Kill();
+    }
+    Button(ID_MOM_MSG_BTN_BACK) {
+        Kill();
+        Message(player[0], 'MomSummonPick_life_5');
+    }
+    Button(ID_MOM_SPELL_INFO) {
+        Kill();
+        LibraryUnit(UnitDB(UNIT_ARCHANGEL));
+    }
+    Button(ID_MOM_SPELL_BTN_1) {
+        if (MomSummonPrep[player[0]] > 0) {
+            Message(player[0], 'MomSummonBusy');
+        } elseif (MomMagicCur[player[0]] >= ((45 + 30 * 5) * MomSummonCivPct[player[0]]) / 100) {
+            MomSummonChoice[player[0]] = UnitDB(UNIT_ARCHANGEL);
+        } else {
+            Message(player[0], 'MomSummonNoMana');
+        }
+        Kill();
+    }
+}
+
+alertbox 'MomSummonConfirm_behemoth' {
+    Show();
+    Text(ID_MOM_SUMMON_DESC_BEHEMOTH);
+
+    Button(ID_MOM_SPELL_CLOSE) {
+        Kill();
+    }
+    Button(ID_MOM_MSG_BTN_BACK) {
+        Kill();
+        if (MomSummonBack[player[0]] == 23) { Message(player[0], 'MomSummonPick_nature_3'); }
+        elseif (MomSummonBack[player[0]] == 24) { Message(player[0], 'MomSummonPick_nature_4'); }
+        elseif (MomSummonBack[player[0]] == 25) { Message(player[0], 'MomSummonPick_nature_5'); }
+        else { Message(player[0], 'MomSpellsCategoryHub'); }
+    }
+    Button(ID_MOM_SPELL_INFO) {
+        Kill();
+        LibraryUnit(UnitDB(UNIT_BEHEMOTH));
+    }
+    Button(ID_MOM_SPELL_BTN_1) {
+        if (MomSummonPrep[player[0]] > 0) {
+            Message(player[0], 'MomSummonBusy');
+        } elseif (MomMagicCur[player[0]] >= ((45 + 30 * 3) * MomSummonCivPct[player[0]]) / 100) {
+            MomSummonChoice[player[0]] = UnitDB(UNIT_BEHEMOTH);
+        } else {
+            Message(player[0], 'MomSummonNoMana');
+        }
+        Kill();
+    }
+}
+
+alertbox 'MomSummonConfirm_bone_golem' {
+    Show();
+    Text(ID_MOM_SUMMON_DESC_BONE_GOLEM);
+
+    Button(ID_MOM_SPELL_CLOSE) {
+        Kill();
+    }
+    Button(ID_MOM_MSG_BTN_BACK) {
+        Kill();
+        if (MomSummonBack[player[0]] == 43) { Message(player[0], 'MomSummonPick_death_3'); }
+        elseif (MomSummonBack[player[0]] == 44) { Message(player[0], 'MomSummonPick_death_4'); }
+        elseif (MomSummonBack[player[0]] == 45) { Message(player[0], 'MomSummonPick_death_5'); }
+        else { Message(player[0], 'MomSpellsCategoryHub'); }
+    }
+    Button(ID_MOM_SPELL_INFO) {
+        Kill();
+        LibraryUnit(UnitDB(UNIT_BONE_GOLEM));
+    }
+    Button(ID_MOM_SPELL_BTN_1) {
+        if (MomSummonPrep[player[0]] > 0) {
+            Message(player[0], 'MomSummonBusy');
+        } elseif (MomMagicCur[player[0]] >= ((45 + 30 * 3) * MomSummonCivPct[player[0]]) / 100) {
+            MomSummonChoice[player[0]] = UnitDB(UNIT_BONE_GOLEM);
+        } else {
+            Message(player[0], 'MomSummonNoMana');
+        }
+        Kill();
+    }
+}
+
+alertbox 'MomSummonConfirm_chimera' {
+    Show();
+    Text(ID_MOM_SUMMON_DESC_CHIMERA);
+
+    Button(ID_MOM_SPELL_CLOSE) {
+        Kill();
+    }
+    Button(ID_MOM_MSG_BTN_BACK) {
+        Kill();
+        if (MomSummonBack[player[0]] == 54) { Message(player[0], 'MomSummonPick_chaos_4'); }
+        elseif (MomSummonBack[player[0]] == 55) { Message(player[0], 'MomSummonPick_chaos_5'); }
+        else { Message(player[0], 'MomSpellsCategoryHub'); }
+    }
+    Button(ID_MOM_SPELL_INFO) {
+        Kill();
+        LibraryUnit(UnitDB(UNIT_CHIMERA));
+    }
+    Button(ID_MOM_SPELL_BTN_1) {
+        if (MomSummonPrep[player[0]] > 0) {
+            Message(player[0], 'MomSummonBusy');
+        } elseif (MomMagicCur[player[0]] >= ((45 + 30 * 4) * MomSummonCivPct[player[0]]) / 100) {
+            MomSummonChoice[player[0]] = UnitDB(UNIT_CHIMERA);
+        } else {
+            Message(player[0], 'MomSummonNoMana');
+        }
+        Kill();
+    }
+}
+
+alertbox 'MomSummonConfirm_cockatrice' {
+    Show();
+    Text(ID_MOM_SUMMON_DESC_COCKATRICE);
+
+    Button(ID_MOM_SPELL_CLOSE) {
+        Kill();
+    }
+    Button(ID_MOM_MSG_BTN_BACK) {
+        Kill();
+        if (MomSummonBack[player[0]] == 22) { Message(player[0], 'MomSummonPick_nature_2'); }
+        elseif (MomSummonBack[player[0]] == 23) { Message(player[0], 'MomSummonPick_nature_3'); }
+        elseif (MomSummonBack[player[0]] == 24) { Message(player[0], 'MomSummonPick_nature_4'); }
+        elseif (MomSummonBack[player[0]] == 25) { Message(player[0], 'MomSummonPick_nature_5'); }
+        else { Message(player[0], 'MomSpellsCategoryHub'); }
+    }
+    Button(ID_MOM_SPELL_INFO) {
+        Kill();
+        LibraryUnit(UnitDB(UNIT_COCKATRICE));
+    }
+    Button(ID_MOM_SPELL_BTN_1) {
+        if (MomSummonPrep[player[0]] > 0) {
+            Message(player[0], 'MomSummonBusy');
+        } elseif (MomMagicCur[player[0]] >= ((45 + 30 * 2) * MomSummonCivPct[player[0]]) / 100) {
+            MomSummonChoice[player[0]] = UnitDB(UNIT_COCKATRICE);
+        } else {
+            Message(player[0], 'MomSummonNoMana');
+        }
+        Kill();
+    }
+}
+
+alertbox 'MomSummonConfirm_crystal_golem' {
+    Show();
+    Text(ID_MOM_SUMMON_DESC_CRYSTAL_GOLEM);
+
+    Button(ID_MOM_SPELL_CLOSE) {
+        Kill();
+    }
+    Button(ID_MOM_MSG_BTN_BACK) {
+        Kill();
+        if (MomSummonBack[player[0]] == 32) { Message(player[0], 'MomSummonPick_sorcery_2'); }
+        elseif (MomSummonBack[player[0]] == 132) { Message(player[0], 'MomSummonPick_sorcery_e2'); }
+        elseif (MomSummonBack[player[0]] == 33) { Message(player[0], 'MomSummonPick_sorcery_3'); }
+        elseif (MomSummonBack[player[0]] == 133) { Message(player[0], 'MomSummonPick_sorcery_e3'); }
+        elseif (MomSummonBack[player[0]] == 34) { Message(player[0], 'MomSummonPick_sorcery_4'); }
+        elseif (MomSummonBack[player[0]] == 134) { Message(player[0], 'MomSummonPick_sorcery_e4'); }
+        elseif (MomSummonBack[player[0]] == 135) { Message(player[0], 'MomSummonPick_sorcery_e5'); }
+        else { Message(player[0], 'MomSpellsCategoryHub'); }
+    }
+    Button(ID_MOM_SPELL_INFO) {
+        Kill();
+        LibraryUnit(UnitDB(UNIT_CRYSTAL_GOLEM));
+    }
+    Button(ID_MOM_SPELL_BTN_1) {
+        if (MomSummonPrep[player[0]] > 0) {
+            Message(player[0], 'MomSummonBusy');
+        } elseif (MomMagicCur[player[0]] >= ((45 + 30 * 2) * MomSummonCivPct[player[0]]) / 100) {
+            MomSummonChoice[player[0]] = UnitDB(UNIT_CRYSTAL_GOLEM);
+        } else {
+            Message(player[0], 'MomSummonNoMana');
+        }
+        Kill();
+    }
+}
+
+alertbox 'MomSummonConfirm_cyclops' {
+    Show();
+    Text(ID_MOM_SUMMON_DESC_CYCLOPS);
+
+    Button(ID_MOM_SPELL_CLOSE) {
+        Kill();
+    }
+    Button(ID_MOM_MSG_BTN_BACK) {
+        Kill();
+        if (MomSummonBack[player[0]] == 52) { Message(player[0], 'MomSummonPick_chaos_2'); }
+        elseif (MomSummonBack[player[0]] == 53) { Message(player[0], 'MomSummonPick_chaos_3'); }
+        else { Message(player[0], 'MomSpellsCategoryHub'); }
+    }
+    Button(ID_MOM_SPELL_INFO) {
+        Kill();
+        LibraryUnit(UnitDB(UNIT_CYCLOPS));
+    }
+    Button(ID_MOM_SPELL_BTN_1) {
         if (MomSummonPrep[player[0]] > 0) {
             Message(player[0], 'MomSummonBusy');
         } elseif (MomMagicCur[player[0]] >= ((45 + 30 * 2) * MomSummonCivPct[player[0]]) / 100) {
@@ -1622,15 +1538,24 @@ alertbox 'MomSummonPick_chaos_2' {
         }
         Kill();
     }
-    Button(ID_MOM_SPELL_BTN_2) {
-        if (MomSummonPrep[player[0]] > 0) {
-            Message(player[0], 'MomSummonBusy');
-        } elseif (MomMagicCur[player[0]] >= ((45 + 30 * 1) * MomSummonCivPct[player[0]]) / 100) {
-            MomSummonChoice[player[0]] = UnitDB(UNIT_HELL_HOUNDS);
-        } else {
-            Message(player[0], 'MomSummonNoMana');
-        }
+}
+
+alertbox 'MomSummonConfirm_daimon' {
+    Show();
+    Text(ID_MOM_SUMMON_DESC_DAIMON);
+
+    Button(ID_MOM_SPELL_CLOSE) {
         Kill();
+    }
+    Button(ID_MOM_MSG_BTN_BACK) {
+        Kill();
+        if (MomSummonBack[player[0]] == 51) { Message(player[0], 'MomSummonPick_chaos_1'); }
+        elseif (MomSummonBack[player[0]] == 52) { Message(player[0], 'MomSummonPick_chaos_2'); }
+        else { Message(player[0], 'MomSpellsCategoryHub'); }
+    }
+    Button(ID_MOM_SPELL_INFO) {
+        Kill();
+        LibraryUnit(UnitDB(UNIT_DAIMON));
     }
     Button(ID_MOM_SPELL_BTN_1) {
         if (MomSummonPrep[player[0]] > 0) {
@@ -1644,48 +1569,29 @@ alertbox 'MomSummonPick_chaos_2' {
     }
 }
 
-alertbox 'MomSummonPick_chaos_3' {
+alertbox 'MomSummonConfirm_demon' {
     Show();
-    Text(ID_MOM_SUMMON_PAGE_CHAOS_3);
+    Text(ID_MOM_SUMMON_DESC_DEMON);
 
     Button(ID_MOM_SPELL_CLOSE) {
         Kill();
     }
-    Button(ID_MOM_SPELL_BTN_4) {
-        if (MomSummonPrep[player[0]] > 0) {
-            Message(player[0], 'MomSummonBusy');
-        } elseif (MomMagicCur[player[0]] >= ((45 + 30 * 3) * MomSummonCivPct[player[0]]) / 100) {
-            MomSummonChoice[player[0]] = UnitDB(UNIT_WEREWOLF);
-        } else {
-            Message(player[0], 'MomSummonNoMana');
-        }
+    Button(ID_MOM_MSG_BTN_BACK) {
         Kill();
+        if (MomSummonBack[player[0]] == 43) { Message(player[0], 'MomSummonPick_death_3'); }
+        elseif (MomSummonBack[player[0]] == 44) { Message(player[0], 'MomSummonPick_death_4'); }
+        elseif (MomSummonBack[player[0]] == 45) { Message(player[0], 'MomSummonPick_death_5'); }
+        else { Message(player[0], 'MomSpellsCategoryHub'); }
     }
-    Button(ID_MOM_SPELL_BTN_3) {
-        if (MomSummonPrep[player[0]] > 0) {
-            Message(player[0], 'MomSummonBusy');
-        } elseif (MomMagicCur[player[0]] >= ((45 + 30 * 3) * MomSummonCivPct[player[0]]) / 100) {
-            MomSummonChoice[player[0]] = UnitDB(UNIT_EFREET);
-        } else {
-            Message(player[0], 'MomSummonNoMana');
-        }
+    Button(ID_MOM_SPELL_INFO) {
         Kill();
-    }
-    Button(ID_MOM_SPELL_BTN_2) {
-        if (MomSummonPrep[player[0]] > 0) {
-            Message(player[0], 'MomSummonBusy');
-        } elseif (MomMagicCur[player[0]] >= ((45 + 30 * 2) * MomSummonCivPct[player[0]]) / 100) {
-            MomSummonChoice[player[0]] = UnitDB(UNIT_GARGOYLE);
-        } else {
-            Message(player[0], 'MomSummonNoMana');
-        }
-        Kill();
+        LibraryUnit(UnitDB(UNIT_DEMON));
     }
     Button(ID_MOM_SPELL_BTN_1) {
         if (MomSummonPrep[player[0]] > 0) {
             Message(player[0], 'MomSummonBusy');
-        } elseif (MomMagicCur[player[0]] >= ((45 + 30 * 2) * MomSummonCivPct[player[0]]) / 100) {
-            MomSummonChoice[player[0]] = UnitDB(UNIT_CYCLOPS);
+        } elseif (MomMagicCur[player[0]] >= ((45 + 30 * 3) * MomSummonCivPct[player[0]]) / 100) {
+            MomSummonChoice[player[0]] = UnitDB(UNIT_DEMON);
         } else {
             Message(player[0], 'MomSummonNoMana');
         }
@@ -1693,34 +1599,112 @@ alertbox 'MomSummonPick_chaos_3' {
     }
 }
 
-alertbox 'MomSummonPick_chaos_4' {
+alertbox 'MomSummonConfirm_djinn' {
     Show();
-    Text(ID_MOM_SUMMON_PAGE_CHAOS_4);
+    Text(ID_MOM_SUMMON_DESC_DJINN);
 
     Button(ID_MOM_SPELL_CLOSE) {
         Kill();
     }
-    Button(ID_MOM_SPELL_BTN_4) {
+    Button(ID_MOM_MSG_BTN_BACK) {
+        Kill();
+        if (MomSummonBack[player[0]] == 34) { Message(player[0], 'MomSummonPick_sorcery_4'); }
+        elseif (MomSummonBack[player[0]] == 134) { Message(player[0], 'MomSummonPick_sorcery_e4'); }
+        elseif (MomSummonBack[player[0]] == 35) { Message(player[0], 'MomSummonPick_sorcery_5'); }
+        elseif (MomSummonBack[player[0]] == 135) { Message(player[0], 'MomSummonPick_sorcery_e5'); }
+        else { Message(player[0], 'MomSpellsCategoryHub'); }
+    }
+    Button(ID_MOM_SPELL_INFO) {
+        Kill();
+        LibraryUnit(UnitDB(UNIT_DJINN));
+    }
+    Button(ID_MOM_SPELL_BTN_1) {
         if (MomSummonPrep[player[0]] > 0) {
             Message(player[0], 'MomSummonBusy');
         } elseif (MomMagicCur[player[0]] >= ((45 + 30 * 4) * MomSummonCivPct[player[0]]) / 100) {
-            MomSummonChoice[player[0]] = UnitDB(UNIT_CHIMERA);
+            MomSummonChoice[player[0]] = UnitDB(UNIT_DJINN);
         } else {
             Message(player[0], 'MomSummonNoMana');
         }
         Kill();
     }
-    Button(ID_MOM_SPELL_BTN_3) {
+}
+
+alertbox 'MomSummonConfirm_dracolich' {
+    Show();
+    Text(ID_MOM_SUMMON_DESC_DRACOLICH);
+
+    Button(ID_MOM_SPELL_CLOSE) {
+        Kill();
+    }
+    Button(ID_MOM_MSG_BTN_BACK) {
+        Kill();
+        if (MomSummonBack[player[0]] == 44) { Message(player[0], 'MomSummonPick_death_4'); }
+        elseif (MomSummonBack[player[0]] == 45) { Message(player[0], 'MomSummonPick_death_5'); }
+        else { Message(player[0], 'MomSpellsCategoryHub'); }
+    }
+    Button(ID_MOM_SPELL_INFO) {
+        Kill();
+        LibraryUnit(UnitDB(UNIT_DRACOLICH));
+    }
+    Button(ID_MOM_SPELL_BTN_1) {
         if (MomSummonPrep[player[0]] > 0) {
             Message(player[0], 'MomSummonBusy');
-        } elseif (MomMagicCur[player[0]] >= ((45 + 30 * 3) * MomSummonCivPct[player[0]]) / 100) {
-            MomSummonChoice[player[0]] = UnitDB(UNIT_WEREWOLF);
+        } elseif (MomMagicCur[player[0]] >= ((45 + 30 * 4) * MomSummonCivPct[player[0]]) / 100) {
+            MomSummonChoice[player[0]] = UnitDB(UNIT_DRACOLICH);
         } else {
             Message(player[0], 'MomSummonNoMana');
         }
         Kill();
     }
-    Button(ID_MOM_SPELL_BTN_2) {
+}
+
+alertbox 'MomSummonConfirm_dryad' {
+    Show();
+    Text(ID_MOM_SUMMON_DESC_DRYAD);
+
+    Button(ID_MOM_SPELL_CLOSE) {
+        Kill();
+    }
+    Button(ID_MOM_MSG_BTN_BACK) {
+        Kill();
+        Message(player[0], 'MomSummonPick_nature_1');
+    }
+    Button(ID_MOM_SPELL_INFO) {
+        Kill();
+        LibraryUnit(UnitDB(UNIT_DRYAD));
+    }
+    Button(ID_MOM_SPELL_BTN_1) {
+        if (MomSummonPrep[player[0]] > 0) {
+            Message(player[0], 'MomSummonBusy');
+        } elseif (MomMagicCur[player[0]] >= ((45 + 30 * 1) * MomSummonCivPct[player[0]]) / 100) {
+            MomSummonChoice[player[0]] = UnitDB(UNIT_DRYAD);
+        } else {
+            Message(player[0], 'MomSummonNoMana');
+        }
+        Kill();
+    }
+}
+
+alertbox 'MomSummonConfirm_efreet' {
+    Show();
+    Text(ID_MOM_SUMMON_DESC_EFREET);
+
+    Button(ID_MOM_SPELL_CLOSE) {
+        Kill();
+    }
+    Button(ID_MOM_MSG_BTN_BACK) {
+        Kill();
+        if (MomSummonBack[player[0]] == 53) { Message(player[0], 'MomSummonPick_chaos_3'); }
+        elseif (MomSummonBack[player[0]] == 54) { Message(player[0], 'MomSummonPick_chaos_4'); }
+        elseif (MomSummonBack[player[0]] == 55) { Message(player[0], 'MomSummonPick_chaos_5'); }
+        else { Message(player[0], 'MomSpellsCategoryHub'); }
+    }
+    Button(ID_MOM_SPELL_INFO) {
+        Kill();
+        LibraryUnit(UnitDB(UNIT_EFREET));
+    }
+    Button(ID_MOM_SPELL_BTN_1) {
         if (MomSummonPrep[player[0]] > 0) {
             Message(player[0], 'MomSummonBusy');
         } elseif (MomMagicCur[player[0]] >= ((45 + 30 * 3) * MomSummonCivPct[player[0]]) / 100) {
@@ -1729,6 +1713,56 @@ alertbox 'MomSummonPick_chaos_4' {
             Message(player[0], 'MomSummonNoMana');
         }
         Kill();
+    }
+}
+
+alertbox 'MomSummonConfirm_floating_island' {
+    Show();
+    Text(ID_MOM_SUMMON_DESC_FLOATING_ISLAND);
+
+    Button(ID_MOM_SPELL_CLOSE) {
+        Kill();
+    }
+    Button(ID_MOM_MSG_BTN_BACK) {
+        Kill();
+        if (MomSummonBack[player[0]] == 33) { Message(player[0], 'MomSummonPick_sorcery_3'); }
+        elseif (MomSummonBack[player[0]] == 34) { Message(player[0], 'MomSummonPick_sorcery_4'); }
+        elseif (MomSummonBack[player[0]] == 35) { Message(player[0], 'MomSummonPick_sorcery_5'); }
+        else { Message(player[0], 'MomSpellsCategoryHub'); }
+    }
+    Button(ID_MOM_SPELL_INFO) {
+        Kill();
+        LibraryUnit(UnitDB(UNIT_FLOATING_ISLAND));
+    }
+    Button(ID_MOM_SPELL_BTN_1) {
+        if (MomSummonPrep[player[0]] > 0) {
+            Message(player[0], 'MomSummonBusy');
+        } elseif (MomMagicCur[player[0]] >= ((45 + 30 * 3) * MomSummonCivPct[player[0]]) / 100) {
+            MomSummonChoice[player[0]] = UnitDB(UNIT_FLOATING_ISLAND);
+        } else {
+            Message(player[0], 'MomSummonNoMana');
+        }
+        Kill();
+    }
+}
+
+alertbox 'MomSummonConfirm_gargoyle' {
+    Show();
+    Text(ID_MOM_SUMMON_DESC_GARGOYLE);
+
+    Button(ID_MOM_SPELL_CLOSE) {
+        Kill();
+    }
+    Button(ID_MOM_MSG_BTN_BACK) {
+        Kill();
+        if (MomSummonBack[player[0]] == 52) { Message(player[0], 'MomSummonPick_chaos_2'); }
+        elseif (MomSummonBack[player[0]] == 53) { Message(player[0], 'MomSummonPick_chaos_3'); }
+        elseif (MomSummonBack[player[0]] == 54) { Message(player[0], 'MomSummonPick_chaos_4'); }
+        else { Message(player[0], 'MomSpellsCategoryHub'); }
+    }
+    Button(ID_MOM_SPELL_INFO) {
+        Kill();
+        LibraryUnit(UnitDB(UNIT_GARGOYLE));
     }
     Button(ID_MOM_SPELL_BTN_1) {
         if (MomSummonPrep[player[0]] > 0) {
@@ -1742,14 +1776,109 @@ alertbox 'MomSummonPick_chaos_4' {
     }
 }
 
-alertbox 'MomSummonPick_chaos_5' {
+alertbox 'MomSummonConfirm_great_wyrm' {
     Show();
-    Text(ID_MOM_SUMMON_PAGE_CHAOS_5);
+    Text(ID_MOM_SUMMON_DESC_GREAT_WYRM);
 
     Button(ID_MOM_SPELL_CLOSE) {
         Kill();
     }
-    Button(ID_MOM_SPELL_BTN_4) {
+    Button(ID_MOM_MSG_BTN_BACK) {
+        Kill();
+        Message(player[0], 'MomSummonPick_nature_5');
+    }
+    Button(ID_MOM_SPELL_INFO) {
+        Kill();
+        LibraryUnit(UnitDB(UNIT_GREAT_WYRM));
+    }
+    Button(ID_MOM_SPELL_BTN_1) {
+        if (MomSummonPrep[player[0]] > 0) {
+            Message(player[0], 'MomSummonBusy');
+        } elseif (MomMagicCur[player[0]] >= ((45 + 30 * 5) * MomSummonCivPct[player[0]]) / 100) {
+            MomSummonChoice[player[0]] = UnitDB(UNIT_GREAT_WYRM);
+        } else {
+            Message(player[0], 'MomSummonNoMana');
+        }
+        Kill();
+    }
+}
+
+alertbox 'MomSummonConfirm_guardian_spirit' {
+    Show();
+    Text(ID_MOM_SUMMON_DESC_GUARDIAN_SPIRIT);
+
+    Button(ID_MOM_SPELL_CLOSE) {
+        Kill();
+    }
+    Button(ID_MOM_MSG_BTN_BACK) {
+        Kill();
+        if (MomSummonBack[player[0]] == 11) { Message(player[0], 'MomSummonPick_life_1'); }
+        elseif (MomSummonBack[player[0]] == 12) { Message(player[0], 'MomSummonPick_life_2'); }
+        elseif (MomSummonBack[player[0]] == 13) { Message(player[0], 'MomSummonPick_life_3'); }
+        elseif (MomSummonBack[player[0]] == 14) { Message(player[0], 'MomSummonPick_life_4'); }
+        else { Message(player[0], 'MomSpellsCategoryHub'); }
+    }
+    Button(ID_MOM_SPELL_INFO) {
+        Kill();
+        LibraryUnit(UnitDB(UNIT_GUARDIAN_SPIRIT));
+    }
+    Button(ID_MOM_SPELL_BTN_1) {
+        if (MomSummonPrep[player[0]] > 0) {
+            Message(player[0], 'MomSummonBusy');
+        } elseif (MomMagicCur[player[0]] >= ((45 + 30 * 1) * MomSummonCivPct[player[0]]) / 100) {
+            MomSummonChoice[player[0]] = UnitDB(UNIT_GUARDIAN_SPIRIT);
+        } else {
+            Message(player[0], 'MomSummonNoMana');
+        }
+        Kill();
+    }
+}
+
+alertbox 'MomSummonConfirm_hell_hounds' {
+    Show();
+    Text(ID_MOM_SUMMON_DESC_HELL_HOUNDS);
+
+    Button(ID_MOM_SPELL_CLOSE) {
+        Kill();
+    }
+    Button(ID_MOM_MSG_BTN_BACK) {
+        Kill();
+        if (MomSummonBack[player[0]] == 51) { Message(player[0], 'MomSummonPick_chaos_1'); }
+        elseif (MomSummonBack[player[0]] == 52) { Message(player[0], 'MomSummonPick_chaos_2'); }
+        else { Message(player[0], 'MomSpellsCategoryHub'); }
+    }
+    Button(ID_MOM_SPELL_INFO) {
+        Kill();
+        LibraryUnit(UnitDB(UNIT_HELL_HOUNDS));
+    }
+    Button(ID_MOM_SPELL_BTN_1) {
+        if (MomSummonPrep[player[0]] > 0) {
+            Message(player[0], 'MomSummonBusy');
+        } elseif (MomMagicCur[player[0]] >= ((45 + 30 * 1) * MomSummonCivPct[player[0]]) / 100) {
+            MomSummonChoice[player[0]] = UnitDB(UNIT_HELL_HOUNDS);
+        } else {
+            Message(player[0], 'MomSummonNoMana');
+        }
+        Kill();
+    }
+}
+
+alertbox 'MomSummonConfirm_hydra' {
+    Show();
+    Text(ID_MOM_SUMMON_DESC_HYDRA);
+
+    Button(ID_MOM_SPELL_CLOSE) {
+        Kill();
+    }
+    Button(ID_MOM_MSG_BTN_BACK) {
+        Kill();
+        Message(player[0], 'MomSummonPick_chaos_5');
+    }
+    Button(ID_MOM_SPELL_INFO) {
+        Kill();
+        LibraryUnit(UnitDB(UNIT_HYDRA));
+    }
+    Button(ID_MOM_SPELL_BTN_1) {
         if (MomSummonPrep[player[0]] > 0) {
             Message(player[0], 'MomSummonBusy');
         } elseif (MomMagicCur[player[0]] >= ((45 + 30 * 5) * MomSummonCivPct[player[0]]) / 100) {
@@ -1759,17 +1888,360 @@ alertbox 'MomSummonPick_chaos_5' {
         }
         Kill();
     }
-    Button(ID_MOM_SPELL_BTN_3) {
+}
+
+alertbox 'MomSummonConfirm_nemean_lion' {
+    Show();
+    Text(ID_MOM_SUMMON_DESC_NEMEAN_LION);
+
+    Button(ID_MOM_SPELL_CLOSE) {
+        Kill();
+    }
+    Button(ID_MOM_MSG_BTN_BACK) {
+        Kill();
+        if (MomSummonBack[player[0]] == 14) { Message(player[0], 'MomSummonPick_life_4'); }
+        elseif (MomSummonBack[player[0]] == 15) { Message(player[0], 'MomSummonPick_life_5'); }
+        elseif (MomSummonBack[player[0]] == 24) { Message(player[0], 'MomSummonPick_nature_4'); }
+        elseif (MomSummonBack[player[0]] == 25) { Message(player[0], 'MomSummonPick_nature_5'); }
+        else { Message(player[0], 'MomSpellsCategoryHub'); }
+    }
+    Button(ID_MOM_SPELL_INFO) {
+        Kill();
+        LibraryUnit(UnitDB(UNIT_NEMEAN_LION));
+    }
+    Button(ID_MOM_SPELL_BTN_1) {
         if (MomSummonPrep[player[0]] > 0) {
             Message(player[0], 'MomSummonBusy');
         } elseif (MomMagicCur[player[0]] >= ((45 + 30 * 4) * MomSummonCivPct[player[0]]) / 100) {
-            MomSummonChoice[player[0]] = UnitDB(UNIT_CHIMERA);
+            MomSummonChoice[player[0]] = UnitDB(UNIT_NEMEAN_LION);
         } else {
             Message(player[0], 'MomSummonNoMana');
         }
         Kill();
     }
-    Button(ID_MOM_SPELL_BTN_2) {
+}
+
+alertbox 'MomSummonConfirm_pegasus' {
+    Show();
+    Text(ID_MOM_SUMMON_DESC_PEGASUS);
+
+    Button(ID_MOM_SPELL_CLOSE) {
+        Kill();
+    }
+    Button(ID_MOM_MSG_BTN_BACK) {
+        Kill();
+        if (MomSummonBack[player[0]] == 13) { Message(player[0], 'MomSummonPick_life_3'); }
+        elseif (MomSummonBack[player[0]] == 14) { Message(player[0], 'MomSummonPick_life_4'); }
+        elseif (MomSummonBack[player[0]] == 15) { Message(player[0], 'MomSummonPick_life_5'); }
+        else { Message(player[0], 'MomSpellsCategoryHub'); }
+    }
+    Button(ID_MOM_SPELL_INFO) {
+        Kill();
+        LibraryUnit(UnitDB(UNIT_PEGASUS));
+    }
+    Button(ID_MOM_SPELL_BTN_1) {
+        if (MomSummonPrep[player[0]] > 0) {
+            Message(player[0], 'MomSummonBusy');
+        } elseif (MomMagicCur[player[0]] >= ((45 + 30 * 3) * MomSummonCivPct[player[0]]) / 100) {
+            MomSummonChoice[player[0]] = UnitDB(UNIT_PEGASUS);
+        } else {
+            Message(player[0], 'MomSummonNoMana');
+        }
+        Kill();
+    }
+}
+
+alertbox 'MomSummonConfirm_phantom_warriors' {
+    Show();
+    Text(ID_MOM_SUMMON_DESC_PHANTOM_WARRIORS);
+
+    Button(ID_MOM_SPELL_CLOSE) {
+        Kill();
+    }
+    Button(ID_MOM_MSG_BTN_BACK) {
+        Kill();
+        if (MomSummonBack[player[0]] == 31) { Message(player[0], 'MomSummonPick_sorcery_1'); }
+        elseif (MomSummonBack[player[0]] == 131) { Message(player[0], 'MomSummonPick_sorcery_e1'); }
+        elseif (MomSummonBack[player[0]] == 32) { Message(player[0], 'MomSummonPick_sorcery_2'); }
+        elseif (MomSummonBack[player[0]] == 132) { Message(player[0], 'MomSummonPick_sorcery_e2'); }
+        elseif (MomSummonBack[player[0]] == 133) { Message(player[0], 'MomSummonPick_sorcery_e3'); }
+        else { Message(player[0], 'MomSpellsCategoryHub'); }
+    }
+    Button(ID_MOM_SPELL_INFO) {
+        Kill();
+        LibraryUnit(UnitDB(UNIT_PHANTOM_WARRIORS));
+    }
+    Button(ID_MOM_SPELL_BTN_1) {
+        if (MomSummonPrep[player[0]] > 0) {
+            Message(player[0], 'MomSummonBusy');
+        } elseif (MomMagicCur[player[0]] >= ((45 + 30 * 1) * MomSummonCivPct[player[0]]) / 100) {
+            MomSummonChoice[player[0]] = UnitDB(UNIT_PHANTOM_WARRIORS);
+        } else {
+            Message(player[0], 'MomSummonNoMana');
+        }
+        Kill();
+    }
+}
+
+alertbox 'MomSummonConfirm_shade' {
+    Show();
+    Text(ID_MOM_SUMMON_DESC_SHADE);
+
+    Button(ID_MOM_SPELL_CLOSE) {
+        Kill();
+    }
+    Button(ID_MOM_MSG_BTN_BACK) {
+        Kill();
+        if (MomSummonBack[player[0]] == 41) { Message(player[0], 'MomSummonPick_death_1'); }
+        elseif (MomSummonBack[player[0]] == 42) { Message(player[0], 'MomSummonPick_death_2'); }
+        elseif (MomSummonBack[player[0]] == 43) { Message(player[0], 'MomSummonPick_death_3'); }
+        else { Message(player[0], 'MomSpellsCategoryHub'); }
+    }
+    Button(ID_MOM_SPELL_INFO) {
+        Kill();
+        LibraryUnit(UnitDB(UNIT_SHADE));
+    }
+    Button(ID_MOM_SPELL_BTN_1) {
+        if (MomSummonPrep[player[0]] > 0) {
+            Message(player[0], 'MomSummonBusy');
+        } elseif (MomMagicCur[player[0]] >= ((45 + 30 * 1) * MomSummonCivPct[player[0]]) / 100) {
+            MomSummonChoice[player[0]] = UnitDB(UNIT_SHADE);
+        } else {
+            Message(player[0], 'MomSummonNoMana');
+        }
+        Kill();
+    }
+}
+
+alertbox 'MomSummonConfirm_sprites' {
+    Show();
+    Text(ID_MOM_SUMMON_DESC_SPRITES);
+
+    Button(ID_MOM_SPELL_CLOSE) {
+        Kill();
+    }
+    Button(ID_MOM_MSG_BTN_BACK) {
+        Kill();
+        if (MomSummonBack[player[0]] == 21) { Message(player[0], 'MomSummonPick_nature_1'); }
+        elseif (MomSummonBack[player[0]] == 22) { Message(player[0], 'MomSummonPick_nature_2'); }
+        else { Message(player[0], 'MomSpellsCategoryHub'); }
+    }
+    Button(ID_MOM_SPELL_INFO) {
+        Kill();
+        LibraryUnit(UnitDB(UNIT_SPRITES));
+    }
+    Button(ID_MOM_SPELL_BTN_1) {
+        if (MomSummonPrep[player[0]] > 0) {
+            Message(player[0], 'MomSummonBusy');
+        } elseif (MomMagicCur[player[0]] >= ((45 + 30 * 1) * MomSummonCivPct[player[0]]) / 100) {
+            MomSummonChoice[player[0]] = UnitDB(UNIT_SPRITES);
+        } else {
+            Message(player[0], 'MomSummonNoMana');
+        }
+        Kill();
+    }
+}
+
+alertbox 'MomSummonConfirm_storm_drake' {
+    Show();
+    Text(ID_MOM_SUMMON_DESC_STORM_DRAKE);
+
+    Button(ID_MOM_SPELL_CLOSE) {
+        Kill();
+    }
+    Button(ID_MOM_MSG_BTN_BACK) {
+        Kill();
+        if (MomSummonBack[player[0]] == 35) { Message(player[0], 'MomSummonPick_sorcery_5'); }
+        elseif (MomSummonBack[player[0]] == 135) { Message(player[0], 'MomSummonPick_sorcery_e5'); }
+        else { Message(player[0], 'MomSpellsCategoryHub'); }
+    }
+    Button(ID_MOM_SPELL_INFO) {
+        Kill();
+        LibraryUnit(UnitDB(UNIT_STORM_DRAKE));
+    }
+    Button(ID_MOM_SPELL_BTN_1) {
+        if (MomSummonPrep[player[0]] > 0) {
+            Message(player[0], 'MomSummonBusy');
+        } elseif (MomMagicCur[player[0]] >= ((45 + 30 * 5) * MomSummonCivPct[player[0]]) / 100) {
+            MomSummonChoice[player[0]] = UnitDB(UNIT_STORM_DRAKE);
+        } else {
+            Message(player[0], 'MomSummonNoMana');
+        }
+        Kill();
+    }
+}
+
+alertbox 'MomSummonConfirm_storm_giant' {
+    Show();
+    Text(ID_MOM_SUMMON_DESC_STORM_GIANT);
+
+    Button(ID_MOM_SPELL_CLOSE) {
+        Kill();
+    }
+    Button(ID_MOM_MSG_BTN_BACK) {
+        Kill();
+        if (MomSummonBack[player[0]] == 33) { Message(player[0], 'MomSummonPick_sorcery_3'); }
+        elseif (MomSummonBack[player[0]] == 133) { Message(player[0], 'MomSummonPick_sorcery_e3'); }
+        elseif (MomSummonBack[player[0]] == 34) { Message(player[0], 'MomSummonPick_sorcery_4'); }
+        elseif (MomSummonBack[player[0]] == 134) { Message(player[0], 'MomSummonPick_sorcery_e4'); }
+        elseif (MomSummonBack[player[0]] == 35) { Message(player[0], 'MomSummonPick_sorcery_5'); }
+        elseif (MomSummonBack[player[0]] == 135) { Message(player[0], 'MomSummonPick_sorcery_e5'); }
+        else { Message(player[0], 'MomSpellsCategoryHub'); }
+    }
+    Button(ID_MOM_SPELL_INFO) {
+        Kill();
+        LibraryUnit(UnitDB(UNIT_STORM_GIANT));
+    }
+    Button(ID_MOM_SPELL_BTN_1) {
+        if (MomSummonPrep[player[0]] > 0) {
+            Message(player[0], 'MomSummonBusy');
+        } elseif (MomMagicCur[player[0]] >= ((45 + 30 * 3) * MomSummonCivPct[player[0]]) / 100) {
+            MomSummonChoice[player[0]] = UnitDB(UNIT_STORM_GIANT);
+        } else {
+            Message(player[0], 'MomSummonNoMana');
+        }
+        Kill();
+    }
+}
+
+alertbox 'MomSummonConfirm_treant' {
+    Show();
+    Text(ID_MOM_SUMMON_DESC_TREANT);
+
+    Button(ID_MOM_SPELL_CLOSE) {
+        Kill();
+    }
+    Button(ID_MOM_MSG_BTN_BACK) {
+        Kill();
+        if (MomSummonBack[player[0]] == 21) { Message(player[0], 'MomSummonPick_nature_1'); }
+        elseif (MomSummonBack[player[0]] == 22) { Message(player[0], 'MomSummonPick_nature_2'); }
+        elseif (MomSummonBack[player[0]] == 23) { Message(player[0], 'MomSummonPick_nature_3'); }
+        else { Message(player[0], 'MomSpellsCategoryHub'); }
+    }
+    Button(ID_MOM_SPELL_INFO) {
+        Kill();
+        LibraryUnit(UnitDB(UNIT_TREANT));
+    }
+    Button(ID_MOM_SPELL_BTN_1) {
+        if (MomSummonPrep[player[0]] > 0) {
+            Message(player[0], 'MomSummonBusy');
+        } elseif (MomMagicCur[player[0]] >= ((45 + 30 * 1) * MomSummonCivPct[player[0]]) / 100) {
+            MomSummonChoice[player[0]] = UnitDB(UNIT_TREANT);
+        } else {
+            Message(player[0], 'MomSummonNoMana');
+        }
+        Kill();
+    }
+}
+
+alertbox 'MomSummonConfirm_undead_dragon' {
+    Show();
+    Text(ID_MOM_SUMMON_DESC_UNDEAD_DRAGON);
+
+    Button(ID_MOM_SPELL_CLOSE) {
+        Kill();
+    }
+    Button(ID_MOM_MSG_BTN_BACK) {
+        Kill();
+        Message(player[0], 'MomSummonPick_death_5');
+    }
+    Button(ID_MOM_SPELL_INFO) {
+        Kill();
+        LibraryUnit(UnitDB(UNIT_UNDEAD_DRAGON));
+    }
+    Button(ID_MOM_SPELL_BTN_1) {
+        if (MomSummonPrep[player[0]] > 0) {
+            Message(player[0], 'MomSummonBusy');
+        } elseif (MomMagicCur[player[0]] >= ((45 + 30 * 5) * MomSummonCivPct[player[0]]) / 100) {
+            MomSummonChoice[player[0]] = UnitDB(UNIT_UNDEAD_DRAGON);
+        } else {
+            Message(player[0], 'MomSummonNoMana');
+        }
+        Kill();
+    }
+}
+
+alertbox 'MomSummonConfirm_unicorn' {
+    Show();
+    Text(ID_MOM_SUMMON_DESC_UNICORN);
+
+    Button(ID_MOM_SPELL_CLOSE) {
+        Kill();
+    }
+    Button(ID_MOM_MSG_BTN_BACK) {
+        Kill();
+        if (MomSummonBack[player[0]] == 12) { Message(player[0], 'MomSummonPick_life_2'); }
+        elseif (MomSummonBack[player[0]] == 13) { Message(player[0], 'MomSummonPick_life_3'); }
+        elseif (MomSummonBack[player[0]] == 14) { Message(player[0], 'MomSummonPick_life_4'); }
+        elseif (MomSummonBack[player[0]] == 15) { Message(player[0], 'MomSummonPick_life_5'); }
+        else { Message(player[0], 'MomSpellsCategoryHub'); }
+    }
+    Button(ID_MOM_SPELL_INFO) {
+        Kill();
+        LibraryUnit(UnitDB(UNIT_UNICORN));
+    }
+    Button(ID_MOM_SPELL_BTN_1) {
+        if (MomSummonPrep[player[0]] > 0) {
+            Message(player[0], 'MomSummonBusy');
+        } elseif (MomMagicCur[player[0]] >= ((45 + 30 * 2) * MomSummonCivPct[player[0]]) / 100) {
+            MomSummonChoice[player[0]] = UnitDB(UNIT_UNICORN);
+        } else {
+            Message(player[0], 'MomSummonNoMana');
+        }
+        Kill();
+    }
+}
+
+alertbox 'MomSummonConfirm_warbears' {
+    Show();
+    Text(ID_MOM_SUMMON_DESC_WARBEARS);
+
+    Button(ID_MOM_SPELL_CLOSE) {
+        Kill();
+    }
+    Button(ID_MOM_MSG_BTN_BACK) {
+        Kill();
+        if (MomSummonBack[player[0]] == 21) { Message(player[0], 'MomSummonPick_nature_1'); }
+        elseif (MomSummonBack[player[0]] == 22) { Message(player[0], 'MomSummonPick_nature_2'); }
+        elseif (MomSummonBack[player[0]] == 23) { Message(player[0], 'MomSummonPick_nature_3'); }
+        elseif (MomSummonBack[player[0]] == 24) { Message(player[0], 'MomSummonPick_nature_4'); }
+        else { Message(player[0], 'MomSpellsCategoryHub'); }
+    }
+    Button(ID_MOM_SPELL_INFO) {
+        Kill();
+        LibraryUnit(UnitDB(UNIT_WARBEARS));
+    }
+    Button(ID_MOM_SPELL_BTN_1) {
+        if (MomSummonPrep[player[0]] > 0) {
+            Message(player[0], 'MomSummonBusy');
+        } elseif (MomMagicCur[player[0]] >= ((45 + 30 * 1) * MomSummonCivPct[player[0]]) / 100) {
+            MomSummonChoice[player[0]] = UnitDB(UNIT_WARBEARS);
+        } else {
+            Message(player[0], 'MomSummonNoMana');
+        }
+        Kill();
+    }
+}
+
+alertbox 'MomSummonConfirm_werewolf' {
+    Show();
+    Text(ID_MOM_SUMMON_DESC_WEREWOLF);
+
+    Button(ID_MOM_SPELL_CLOSE) {
+        Kill();
+    }
+    Button(ID_MOM_MSG_BTN_BACK) {
+        Kill();
+        if (MomSummonBack[player[0]] == 53) { Message(player[0], 'MomSummonPick_chaos_3'); }
+        elseif (MomSummonBack[player[0]] == 54) { Message(player[0], 'MomSummonPick_chaos_4'); }
+        elseif (MomSummonBack[player[0]] == 55) { Message(player[0], 'MomSummonPick_chaos_5'); }
+        else { Message(player[0], 'MomSpellsCategoryHub'); }
+    }
+    Button(ID_MOM_SPELL_INFO) {
+        Kill();
+        LibraryUnit(UnitDB(UNIT_WEREWOLF));
+    }
+    Button(ID_MOM_SPELL_BTN_1) {
         if (MomSummonPrep[player[0]] > 0) {
             Message(player[0], 'MomSummonBusy');
         } elseif (MomMagicCur[player[0]] >= ((45 + 30 * 3) * MomSummonCivPct[player[0]]) / 100) {
@@ -1779,11 +2251,31 @@ alertbox 'MomSummonPick_chaos_5' {
         }
         Kill();
     }
+}
+
+alertbox 'MomSummonConfirm_wraith' {
+    Show();
+    Text(ID_MOM_SUMMON_DESC_WRAITH);
+
+    Button(ID_MOM_SPELL_CLOSE) {
+        Kill();
+    }
+    Button(ID_MOM_MSG_BTN_BACK) {
+        Kill();
+        if (MomSummonBack[player[0]] == 42) { Message(player[0], 'MomSummonPick_death_2'); }
+        elseif (MomSummonBack[player[0]] == 43) { Message(player[0], 'MomSummonPick_death_3'); }
+        elseif (MomSummonBack[player[0]] == 44) { Message(player[0], 'MomSummonPick_death_4'); }
+        else { Message(player[0], 'MomSpellsCategoryHub'); }
+    }
+    Button(ID_MOM_SPELL_INFO) {
+        Kill();
+        LibraryUnit(UnitDB(UNIT_WRAITH));
+    }
     Button(ID_MOM_SPELL_BTN_1) {
         if (MomSummonPrep[player[0]] > 0) {
             Message(player[0], 'MomSummonBusy');
-        } elseif (MomMagicCur[player[0]] >= ((45 + 30 * 3) * MomSummonCivPct[player[0]]) / 100) {
-            MomSummonChoice[player[0]] = UnitDB(UNIT_EFREET);
+        } elseif (MomMagicCur[player[0]] >= ((45 + 30 * 2) * MomSummonCivPct[player[0]]) / 100) {
+            MomSummonChoice[player[0]] = UnitDB(UNIT_WRAITH);
         } else {
             Message(player[0], 'MomSummonNoMana');
         }
