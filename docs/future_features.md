@@ -330,3 +330,12 @@ Incompatible with CTP2's C++ stack-combat resolver as shipped — revisit **only
 3. **Fortification Ambush (`p.8`):** `+1 DV` plus `1` free opening strike on adjacent enemy entry.
 4. **Lord Aura (`p.20`):** `+1` Hit/HP to the accompanying stack while the hero/lord remains alive.
 5. **Suit-as-Sphere Resonance (`p.20`):** Map suit/sphere resonance directly to stack modifiers (`Diamonds +AV`, `Spades +DV`, `Clubs +Dmg`, `Hearts +Hit`).
+
+## Tarot 3-State Resonance Loop (Dormant → Passive Ensemble → 125% Exhaust)
+
+- **Status:** Design captured 2026-12-31 (`v11.3.0` candidate; replaces generic index-slop Tarot UI in `mom_events.slc`).
+- **Core Loop (zero upfront discard modal, zero runaway multiplication):**
+  1. **Dormant until first play (Seal Break):** Dealt Age cards grant **zero** passive bonuses until the player activates their **first card** of the Age, which sets their **sphere-affinity anchor** (reranking the remaining hand by synergy).
+  2. **Readable preview (`[Keep]` / `[Exhaust Now]`):** Every card displays **Name · Upright/Reversed · Passive Aura · Exhaust Burst · Duration** before consumption.
+  3. **Passive Ensemble (all but lowest `2`):** Synergizing unspent cards stack **soft, local auras** via **log-additive integer summation** (e.g., `+1` move near capital), avoiding multiplicative runaway in SLIC. The **lowest-ranked `2` cards** stay dormant as the **Abyssal Omen Reserve** and, on Age rollover, feed the Omen Pool and bias **next Age's draw**.
+  4. **Exhaust Burst (`125%` spike for `>= 1/10` of Age turns):** Exhausting a card swaps its soft passive for a **temporary empire-wide burst** (e.g., `+3` move empire-wide for `25` turns). Once exhausted, the card and its passive are removed while the remaining hand keeps stacking its soft auras.
