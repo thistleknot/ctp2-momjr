@@ -1,6 +1,6 @@
-# Masters of Mystra - Hellas Campaign (`v11.0.5`) — Quickstart & Player's Guide
+# Masters of Mystras - Hellas Campaign (`v11.0.5`) — Quickstart & Player's Guide
 
-Welcome to **Masters of Mystra - Hellas Campaign** for *Call to Power 2: Apolyton Edition*. This guide is the authoritative player reference for installing the mod, surviving your opening turns, and navigating a full Age 1–7+ campaign.
+Welcome to **Masters of Mystras - Hellas Campaign** for *Call to Power 2: Apolyton Edition*. This guide is the authoritative player reference for installing the mod, surviving your opening turns, and navigating a full Age 1–7+ campaign.
 
 > **Version note (`v11.0.1`):** Download **`mom.zip`** from the [**`v11.0.1` GitHub Release**](https://github.com/thistleknot/ctp2-momjr/releases/tag/v11.0.1). Patch release adding **Fibonacci `φ` soft city caps**, **pulsing Abyssal blight veins & 5-Sphere Purification Pact** (`MomAbyssTier` `0..3`, `UNIT_INFERNAL_DEVICE`, `2×` blight healing, Skeleton pickets), buildable **Zombies/Skeletons**, **Dark Queen fade-in** `MOM_ABYSS_ECLIPSE.avi`, **Mine Tracks / Runic Shafts / Milesian Physics** Great Library & tip lore, **6 dedicated RGB555 unit portraits** (`Perseus`, `Lysander`, `Nitocris`, `Furies`, `Scylla`, `Chimera`), and SLIC/companion-engine stability fixes — building on all `v11.0.0` systems (**unified `'j'` `MagicMenu`**, **Tier 3 Caster Heroes**, **Plethon Age 6–7 arc**, **rounded-log mana upkeep `1, 1, 2, 2, 3` + `50%` cap**, **two-go night cycle `1/1`–`5/5`**, **20 Wave 2 Artifacts**, **`98/98` cut scenes**, **`30`-spell parity**, **Lilith & Vampire Court**, **`60/60` `WATER_BEACH` tiles**, **Aegean cosmology**, and **`Control Lycanthrope`**).
 
@@ -177,7 +177,7 @@ Each sphere has one iconic Wonder that forges one of the world's **5 unique High
 
 ### In-Game Display Names
 
-| Familiar CTP2 Term | In-Game Masters of Mystra Name |
+| Familiar CTP2 Term | In-Game Masters of Mystras Name |
 |---|---|
 | Grassland | **Prairie** |
 | Desert | **Sand Dunes** |

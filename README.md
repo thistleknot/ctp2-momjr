@@ -1,6 +1,6 @@
-# Masters of Mystra - Hellas Campaign — Call to Power 2 Total Conversion
+# Masters of Mystras - Hellas Campaign — Call to Power 2 Total Conversion
 
-**Masters of Mystra - Hellas Campaign (`v11.0.5`)** is an unofficial fan-made fantasy total conversion for *Call to Power 2: Apolyton Edition*, fusing classic *Master of Magic* 5-sphere strategy with the Orphic/Aegean **Hellas** campaign. Found cities across **Arcanus** and the **Abyss (Hades)**, pick one of five wizard spheres, balance Mana against summon and item upkeep as Ages darken into the Long Eclipse, and gather all five Wonder-forged Highlander Rings — or slay the Dark Queen and seal the Abyssal Portal beneath **Mystras** (our Palanthas echo above Sparta) — to win. *(There is no solo **Spell of Mastery** victory.)*
+**Masters of Mystras - Hellas Campaign (`v11.0.5`)** is an unofficial fan-made fantasy total conversion for *Call to Power 2: Apolyton Edition*, fusing classic *Master of Magic* 5-sphere strategy with the Orphic/Aegean **Hellas** campaign. Found cities across **Arcanus** and the **Abyss (Hades)**, pick one of five wizard spheres, balance Mana against summon and item upkeep as Ages darken into the Long Eclipse, and gather all five Wonder-forged Highlander Rings — or slay the Dark Queen and seal the Abyssal Portal beneath **Mystras** (our Palanthas echo above Sparta) — to win. *(There is no solo **Spell of Mastery** victory.)*
 
 [Quickstart & Full Install](QUICKSTART.md) · [Download `v11.0.1`](https://github.com/thistleknot/ctp2-momjr/releases/tag/v11.0.1) · [Art & Spritesheets](#art--spritesheets) · [Changelog](CHANGELOG.md) · [Contributing](docs/contributing.md)
 
@@ -82,7 +82,7 @@ Every icon and tileset shown to players is compiled from `Scenarios/mom/scen0000
 | 5-Sphere Magic, Enemy Pairs, Mana Economy, Summons, Dual Planes | Adapted from *Master of Magic* & *Magic: The Gathering* ([`inspirations.md`](inspirations.md)) |
 | Underdark Dungeons, Fame Milestones, Combined-Arms Morale | Adapted from *Mage Knight* & *LotR / Underdark* ([`inspirations.md`](inspirations.md)) |
 | Tarot Fate Deck, Utility-Multiplier Thesis, Overlord Threats, Item Slots | Adapted from *Mage Knight*, *HoMM*, *Hierocles* & *A.E. Waite LWB* ([`inspirations.md`](inspirations.md)) |
-| Highlander Rings, Desert Lamps/Shrines, Abyss Enrichment, Terrain Overlays, Custom Art | Original creations for **Masters of Mystra - Hellas Campaign** *(temporary HoMM2 Ghost placeholder for Shades)* |
+| Highlander Rings, Desert Lamps/Shrines, Abyss Enrichment, Terrain Overlays, Custom Art | Original creations for **Masters of Mystras - Hellas Campaign** *(temporary HoMM2 Ghost placeholder for Shades)* |
 
 ---
 
