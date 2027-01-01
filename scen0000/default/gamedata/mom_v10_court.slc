@@ -355,6 +355,11 @@ alertbox 'MomControlLycanthropeMenu' {
             Message(lcP, 'MomMsgLycanNoMana');
         }
     }
+
+    Button(ID_MOM_MSG_BTN_BACK) {
+        Kill();
+        Message(g.player, 'MomSpellsCategoryHub');
+    }
 }
 
 messagebox 'MomMsgVampLordArrives' {

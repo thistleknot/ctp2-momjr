@@ -1033,6 +1033,11 @@ alertbox 'MomArtifactsView' {
             Message(arP, 'MomArtifactsView');
         }
     }
+
+    Button(ID_MOM_MSG_BTN_BACK) {
+        Kill();
+        Message(g.player, 'MagicMenu');
+    }
 }
 
 messagebox 'MomArtMsgCorruptOk' {

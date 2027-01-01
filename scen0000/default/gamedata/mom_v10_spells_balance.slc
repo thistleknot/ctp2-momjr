@@ -400,6 +400,7 @@ alertbox 'MomLifeBonusSpells' {
     Text(ID_MOM_BONUS_LIFE_BODY);
     Button(ID_BUTTON_CLOSE) { Kill(); }
     Button(ID_MOM_BS_SEED_LIFE) { Kill(); if (MomV10CastBonusSpell(g.player, 16) == 1) { Message(g.player, 'MomSpellCast'); } else { Message(g.player, 'MomSpellUnavailable'); } }
+    Button(ID_MOM_MSG_BTN_BACK) { Kill(); Message(g.player, 'MomSpellsCategoryHub'); }
 }
 
 alertbox 'MomSorceryBonusSpells' {
