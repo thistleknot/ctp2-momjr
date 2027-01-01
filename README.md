@@ -10,7 +10,7 @@
 
 > **Engine binary pending:** `mom.zip` contains scenario data **only** — not `ctp2.exe`. Dual Maps, the `j` Spellbook hotkey, and mirrored Abyss/Aegean map generation require a custom MoM-compatible Apolyton Edition binary whose **public download link is pending (not yet published)**. Technical status is tracked in [civctp2/civctp2#471](https://github.com/civctp2/civctp2/issues/471).
 
-Latest published tag: [**`v11.2.0`**](https://github.com/thistleknot/ctp2-momjr/releases/tag/v11.2.0). Follow **[QUICKSTART.md](QUICKSTART.md)** for full install steps, controls, opening turns, and rules. Always start a new game after updating.
+Latest published release: [**`v11.3.0`**](https://github.com/thistleknot/ctp2-momjr/releases/tag/v11.3.0). Follow **[QUICKSTART.md](QUICKSTART.md)** for full install steps, controls, opening turns, and rules. Always start a new game after updating.
 
 ---
 

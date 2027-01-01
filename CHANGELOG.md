@@ -9,6 +9,24 @@ noise is not a change.
 
 ---
 
+## [11.3.0] — 2027-01-01 — Tarot 3-State Loop, Hero/Outlier Balance, Gaia Daylight Chip, `Back` Buttons & Nagas Icon
+
+**Minor release.** Includes all `v11.2.0` work (published tag `v11.2.0` had no GitHub Release asset) plus:
+- **Tarot 3-State Resonance Loop (`mom_events.slc`, `scen_str.txt`):** Readable `[Keep]` / `[Exhaust Now]` previews across all 78 cards, Dormant until Seal Break (`MomTarotAnchor`), log-additive Passive Ensembles (`floor(log2(1+w))`), lowest-2 Abyssal Omen Reserve rollover + bias, `125%` Exhaust Bursts (`25` turns), and AI parity. Fixed `15` bare `return;` statements (`return 0;`).
+- **Full Non-Summon Balance (`Units.txt`):** Rebalanced `5` Age-2/Vampire outliers (`INFERNAL_DEVICE`, `DEATH_KNIGHT`, `WARLOCK`, `WAR_TROLL`, `VAMPIRE` `46/48 HP50`) and all `46` `UNIT_HERO_*` into class HP bands (Warriors `46–54`, Hybrids `40–44`, Casters/Rogues `34–38`).
+- **Gaia Daylight Chip (`mom_abyss_stage.slc`):** Outside `TERRAIN_DEAD` (`17`) when `MomAbyssNightActive == 0`, `UNIT_VAMPIRE` takes `2` HP/round and `UNIT_LICH` (`Hades`) takes `1` HP/round (clamped `>= 1` HP).
+- **`Back` Buttons (`+147`):** Added across `MomSummonPick_*` (`10`) and `MomSpellConfirm_*` (`137`) alertboxes and upstream `tools/ctp2_generator.py`.
+- **Cosmology Lore & `[END]` Fix (`Great_Library.txt`):** Synced `DARK_QUEEN`, `LICH`, `SIRENA`/Lilith, `PHANES`, and `VAMPIRE` entries and restored `30` missing `[END]` delimiters (`UNIT_SHADE_*` through `UNIT_NYX_*`, fixing `greatlibrary.cpp:264` `k_MAX_GL_ENTRY` overflow).
+- **Art & Docs:** Dedicated sea-serpent `ICON_CONCEPT_SPELL_NAGAS.tga` (`uniticon.txt:656`), thematic mission statement in `scenario.txt`, refreshed `README.md`, `QUICKSTART.md`, and all `9/9` sprite sheets (`222/222` units, `0` stock, `0` missing).
+
+### Verification
+- `tools/ctpedit.py sync-check`: `ALL PASS` (Gates 1–34 clean)
+- `tools/dimension_sheets.py`: `9/9` dimensions `100%` mod art (`222/222` units)
+- `tools/ctpedit.py excel-sync`: `sheets=62`
+- `v11_3_0_ai_1x100x1_r3` (`--ai-p1`, `100t`): `1/1 PASS` (`rc=0`, `8m 54s`, `slic_err=0`, `crashes=0`, `P1:11, P2:11, P3:11, P4:8, P5:11`)
+
+---
+
 ## [11.2.0] — 2027-01-01 — 5-Sphere Spirit Roles, Phanes/Nyx, 5 Sphere Wands, Tray Icons & `Age -> Advance -> Unlock`
 
 **Minor release.** Adds 6 new units (`UNIT_SHADE`, `UNIT_DRYAD`, `UNIT_DAIMON`, dual-sphere `Life ∩ Nature` `UNIT_NEMEAN_LION`, `UNIT_PHANES`, `UNIT_NYX`), re-themes `UNIT_PHANTOM_WARRIORS` to **Aetherial Warriors** (`GU267`), splits `GU198.SPR` into **5 sphere-distinct Wands (`GU274..GU278`)** across all 15 wands, installs **`416` `32×24` / `24×18` RGB555 bottom-tray icons**, restores `v8.4.3` `DARK_QUEEN` & `LICH` portraits, restyles **`MUSE_CLIO`** (`muse_clio_v2`), remediates **`Age -> Advance -> Unlock`** across all 138 core spells / 16 v10 bonus spells / disaster counters / dead tech chains, and fixes `5/5` non-short-circuit `IsPlayerAlive && HasAdvance` guards in `mom_v11_polis.slc`.
