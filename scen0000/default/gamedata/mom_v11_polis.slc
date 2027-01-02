@@ -172,6 +172,14 @@ int_t MomOstracHeroSlot1[8];
 int_t MomOstracAtkPen[8];
 int_t MomOstracDefPen[8];
 
+// Wave 10: Sea Peoples (Bronze Age Collapse domino) & Homeguard Levy
+int_t MomSeaPeoplesActive;
+int_t MomSeaPeopleWaves;
+int_t MomSeaPeopleWarned[8];
+int_t MomSeaPeopleWarnRound[8];
+int_t MomSeaPeopleFired[8];
+int_t MomHomeguardLastRound[8];
+
 // ---------------------------------------------------------------------------
 // Depth-0 Helpers (builtins only; never call another user function)
 // ---------------------------------------------------------------------------
@@ -1226,6 +1234,117 @@ int_f MomPolisApplyTsunami(int_t targetP)
     return hasCoast;
 }
 
+// Wave 10: Sea Peoples bounded coastal vanguard spawn (depth 0, owner 0).
+// Uses existing Bronze-Age records (UNIT_WARSHIP, UNIT_HOPLITE, UNIT_SPEARMEN)
+// and empty non-city tiles within a 7x7 ring around baseCity.
+int_f MomPolisSpawnSeaPeoples(city_t baseCity)
+{
+    int_t mw;
+    int_t mh;
+    int_t cx;
+    int_t cy;
+    int_t dx;
+    int_t dy;
+    int_t tx;
+    int_t ty;
+    int_t shipSpawned;
+    int_t hopSpawned;
+    int_t spmSpawned;
+    location_t cLoc;
+    location_t tryLoc;
+    city_t dummyC;
+
+    if (!CityIsValid(baseCity)) {
+        return 0;
+    }
+    mw = GetMapWidth();
+    mh = GetMapHeight();
+    if (mw <= 4 || mh <= 8) {
+        return 0;
+    }
+    cLoc = baseCity.location;
+    cx = cLoc.x;
+    cy = cLoc.y;
+    shipSpawned = 0;
+    hopSpawned = 0;
+    spmSpawned = 0;
+
+    for (dy = -3; dy <= 3 && (shipSpawned == 0 || hopSpawned == 0 || spmSpawned == 0); dy = dy + 1) {
+        for (dx = -3; dx <= 3 && (shipSpawned == 0 || hopSpawned == 0 || spmSpawned == 0); dx = dx + 1) {
+            if (dx != 0 || dy != 0) {
+                tx = (cx + dx) % mw;
+                if (tx < 0) { tx = tx + mw; }
+                ty = cy + dy;
+                if (ty >= 2 && ty < (mh - 2)) {
+                    MakeLocation(tryLoc, tx, ty);
+                    if (!GetCityByLocation(tryLoc, dummyC)) {
+                        if (GetUnitsAtLocation(tryLoc) == 0) {
+                            if (IsWater(tryLoc)) {
+                                if (shipSpawned == 0) {
+                                    CreateUnitFull(0, UnitDB(UNIT_WARSHIP), tryLoc, 100);
+                                    shipSpawned = 1;
+                                }
+                            } else {
+                                if (hopSpawned == 0) {
+                                    CreateUnitFull(0, UnitDB(UNIT_HOPLITE), tryLoc, 100);
+                                    hopSpawned = 1;
+                                } elseif (spmSpawned == 0) {
+                                    CreateUnitFull(0, UnitDB(UNIT_SPEARMEN), tryLoc, 100);
+                                    spmSpawned = 1;
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+    if (shipSpawned > 0 || hopSpawned > 0 || spmSpawned > 0) {
+        return 1;
+    }
+    return 0;
+}
+
+// Wave 10: Award +1 Kleos (cap 3) to each living civ holding IMPROVE_SEA_WALL
+// when a Sea Peoples wave triggers (depth 0, restores player[0]).
+void_f MomPolisAwardSeaWallKleos()
+{
+    int_t savedP;
+    int_t r;
+    int_t cCnt;
+    int_t scCap;
+    int_t ci;
+    int_t hasSW;
+    city_t scanC;
+
+    savedP = player[0];
+    for (r = 1; r <= 7; r = r + 1) {
+        if (r >= 1 && r < 8) {
+            if (IsPlayerAlive(r) == 1) {
+                hasSW = 0;
+                player[0] = r;
+                cCnt = player[0].cities;
+                scCap = cCnt;
+                if (scCap > 12) { scCap = 12; }
+                for (ci = 0; ci < scCap && hasSW == 0; ci = ci + 1) {
+                    GetCityByIndex(r, ci, scanC);
+                    if (CityIsValid(scanC)) {
+                        if (CityHasBuilding(scanC, "IMPROVE_SEA_WALL")) {
+                            hasSW = 1;
+                        }
+                    }
+                }
+                if (hasSW == 1) {
+                    if (MomCivKleos[r] < 3) {
+                        MomCivKleos[r] = MomCivKleos[r] + 1;
+                    }
+                }
+            }
+        }
+    }
+    player[0] = savedP;
+}
+
 // ---------------------------------------------------------------------------
 // T5.4 CreateBuilding Hook: Auto-assign Hellenistic School Ethos on University
 // ---------------------------------------------------------------------------
@@ -1373,6 +1492,25 @@ HandleEvent(BeginTurn) 'MomV11PolisTick' post {
     int_t salHeal;
     int_t salSilver;
     int_t salCoast;
+    int_t seaStress;
+    int_t seaFailed;
+    int_t seaHasAny;
+    int_t seaHasCoast;
+    int_t seaHasUnwalledCoast;
+    int_t seaCityCoast;
+    int_t seaCityWalled;
+    int_t seaSpawned;
+    int_t hgTriggered;
+    int_t hgThreat;
+    int_t hgMw;
+    int_t hgMh;
+    int_t hgDx;
+    int_t hgDy;
+    int_t hgTx;
+    int_t hgTy;
+    int_t hgOwner;
+    location_t hgScanLoc;
+    city_t seaTargetC;
     location_t muLoc;
     location_t capLoc;
     location_t scanLoc;
@@ -3214,6 +3352,184 @@ HandleEvent(BeginTurn) 'MomV11PolisTick' post {
         }
     }
 
+    // 3b. Wave 10: Sea Peoples (Bronze Age Collapse) & Homeguard Levy
+    //     Hooks directly onto MomClimateRegime (1=Warming, 2=Mini Ice Age),
+    //     before step 4 decrements MomWeatherIceTurns / MomWeatherDroughtTurns.
+    if (curWorldAge >= 3 && (MomClimateRegime == 1 || MomClimateRegime == 2)) {
+        seaStress = 0;
+        if (MomWeatherIceTurns > 0 || MomWeatherDroughtTurns > 0
+            || MomClimateAnomaly <= -15 || MomClimateAnomaly >= 15) {
+            seaStress = 1;
+        }
+        for (p = 1; p <= 7; p = p + 1) {
+            if (p >= 1 && p < 8) {
+                // Historical Phoenician exception: Sea Peoples spare Tribes of Gaia (MomSphere == 2).
+                if (IsPlayerAlive(p) == 1 && MomSeaPeopleFired[p] == 0 && MomSphere[p] != 2) {
+                    seaFailed = 0;
+                    if (PlayerCityCount(p) <= 1) {
+                        seaFailed = 1;
+                    }
+                    if (MomAreteInit[p] == 1) {
+                        if (MomArete[p] == 0) {
+                            seaFailed = 1;
+                        }
+                    }
+                    if (MomSeaPeopleWarned[p] == 0) {
+                        if (seaStress == 1 && seaFailed == 1) {
+                            MomSeaPeopleWarned[p] = 1;
+                            MomSeaPeopleWarnRound[p] = curRound;
+                            MomEventTurnDisp = curRound;
+                            for (q = 1; q <= 7; q = q + 1) {
+                                if (IsPlayerAlive(q) == 1 && IsHumanPlayer(q) == 1) {
+                                    Message(q, 'MomMsgSeaPeoplesWarn');
+                                }
+                            }
+                        }
+                    } elseif (MomSeaPeopleWarned[p] == 1) {
+                        if (seaFailed == 0) {
+                            // Neighbor rescue or recovery averts collapse.
+                            MomSeaPeopleWarned[p] = 0;
+                            MomSeaPeopleWarnRound[p] = 0;
+                        } elseif (seaStress == 1 && (curRound - MomSeaPeopleWarnRound[p]) >= 2) {
+                            seaHasAny = 0;
+                            seaHasCoast = 0;
+                            seaHasUnwalledCoast = 0;
+                            player[0] = p;
+                            cCnt = player[0].cities;
+                            scCap = cCnt;
+                            if (scCap > 12) { scCap = 12; }
+                            for (ci = 0; ci < scCap; ci = ci + 1) {
+                                GetCityByIndex(p, ci, scanC);
+                                if (CityIsValid(scanC)) {
+                                    cLoc = scanC.location;
+                                    seaCityCoast = 0;
+                                    for (d = 0; d < 8 && seaCityCoast == 0; d = d + 1) {
+                                        if (GetNeighbor(cLoc, d, nbrLoc)) {
+                                            if (IsWater(nbrLoc)) {
+                                                seaCityCoast = 1;
+                                            }
+                                        }
+                                    }
+                                    seaCityWalled = 0;
+                                    if (CityHasBuilding(scanC, "IMPROVE_SEA_WALL")
+                                        || CityHasBuilding(scanC, "IMPROVE_CITY_WALLS")) {
+                                        seaCityWalled = 1;
+                                    }
+                                    if (seaHasUnwalledCoast == 0 && seaCityCoast == 1 && seaCityWalled == 0) {
+                                        seaTargetC = scanC;
+                                        seaHasAny = 1;
+                                        seaHasCoast = 1;
+                                        seaHasUnwalledCoast = 1;
+                                    } elseif (seaHasCoast == 0 && seaCityCoast == 1) {
+                                        seaTargetC = scanC;
+                                        seaHasAny = 1;
+                                        seaHasCoast = 1;
+                                    } elseif (seaHasAny == 0) {
+                                        seaTargetC = scanC;
+                                        seaHasAny = 1;
+                                    }
+                                }
+                            }
+                            player[0] = savedP;
+                            if (seaHasAny == 1) {
+                                seaSpawned = MomPolisSpawnSeaPeoples(seaTargetC);
+                                if (seaSpawned == 1) {
+                                    MomSeaPeopleFired[p] = 1;
+                                    MomSeaPeoplesActive = 1;
+                                    MomEventTurnDisp = curRound;
+                                    MomPolisAwardSeaWallKleos();
+                                    for (q = 1; q <= 7; q = q + 1) {
+                                        if (IsPlayerAlive(q) == 1 && IsHumanPlayer(q) == 1) {
+                                            Message(q, 'MomMsgSeaPeoplesLandfall');
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        player[0] = savedP;
+    }
+
+    // Homeguard levy (AI + human parity, 12-turn cooldown per civ).
+    if (MomSeaPeoplesActive == 1) {
+        hgMw = GetMapWidth();
+        hgMh = GetMapHeight();
+        for (q = 1; q <= 7; q = q + 1) {
+            if (q >= 1 && q < 8) {
+                if (IsPlayerAlive(q) == 1) {
+                    if (MomHomeguardLastRound[q] == 0 || (curRound - MomHomeguardLastRound[q]) >= 12) {
+                        hgTriggered = 0;
+                        player[0] = q;
+                        cCnt = player[0].cities;
+                        scCap = cCnt;
+                        if (scCap > 12) { scCap = 12; }
+                        for (ci = 0; ci < scCap && hgTriggered == 0; ci = ci + 1) {
+                            GetCityByIndex(q, ci, scanC);
+                            if (CityIsValid(scanC)) {
+                                cLoc = scanC.location;
+                                isCoast = 0;
+                                for (d = 0; d < 8 && isCoast == 0; d = d + 1) {
+                                    if (GetNeighbor(cLoc, d, nbrLoc)) {
+                                        if (IsWater(nbrLoc)) {
+                                            isCoast = 1;
+                                        }
+                                    }
+                                }
+                                if (isCoast == 1) {
+                                    if (!CityHasBuilding(scanC, "IMPROVE_SEA_WALL")
+                                        && !CityHasBuilding(scanC, "IMPROVE_CITY_WALLS")) {
+                                        hgThreat = 0;
+                                        for (hgDy = -2; hgDy <= 2 && hgThreat == 0; hgDy = hgDy + 1) {
+                                            for (hgDx = -2; hgDx <= 2 && hgThreat == 0; hgDx = hgDx + 1) {
+                                                if (hgMw > 4 && hgMh > 8) {
+                                                    hgTx = (cLoc.x + hgDx) % hgMw;
+                                                    if (hgTx < 0) { hgTx = hgTx + hgMw; }
+                                                    hgTy = cLoc.y + hgDy;
+                                                    if (hgTy >= 2 && hgTy < (hgMh - 2)) {
+                                                        MakeLocation(hgScanLoc, hgTx, hgTy);
+                                                        nbrCnt = GetUnitsAtLocation(hgScanLoc);
+                                                        if (nbrCnt > 4) { nbrCnt = 4; }
+                                                        for (ni = 0; ni < nbrCnt && hgThreat == 0; ni = ni + 1) {
+                                                            GetUnitFromCell(hgScanLoc, ni, nbrU);
+                                                            if (nbrU.valid) {
+                                                                hgOwner = nbrU.owner;
+                                                                if (hgOwner == 0) {
+                                                                    hgThreat = 1;
+                                                                } elseif (hgOwner >= 1 && hgOwner <= 7 && hgOwner != q) {
+                                                                    if (AtWarWith(q, hgOwner)) {
+                                                                        hgThreat = 1;
+                                                                    }
+                                                                }
+                                                            }
+                                                        }
+                                                    }
+                                                }
+                                            }
+                                        }
+                                        if (hgThreat == 1) {
+                                            MomHomeguardLastRound[q] = curRound;
+                                            CreateUnitFull(q, UnitDB(UNIT_SPEARMEN), cLoc, 100);
+                                            hgTriggered = 1;
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                        player[0] = savedP;
+                        if (hgTriggered == 1 && IsHumanPlayer(q) == 1) {
+                            MomEventTurnDisp = curRound;
+                            Message(q, 'MomMsgHomeguardLevy');
+                        }
+                    }
+                }
+            }
+        }
+        player[0] = savedP;
+    }
+
     // 4. Temporary harvest / food penalty tick & clean restore
     if (MomWeatherIceTurns > 0 || MomWeatherDroughtTurns > 0) {
         wFoodPen = -3;
@@ -4587,6 +4903,141 @@ messagebox 'MomMsgSeaWallHeld' { Show(); Text(ID_MOM_MSG_SEA_WALL_HELD); }
 messagebox 'MomMsgOmenFamine' { Show(); Text(ID_MOM_MSG_OMEN_FAMINE); }
 messagebox 'MomMsgHarborRetreat' { Show(); Text(ID_MOM_MSG_HARBOR_RETREAT); }
 messagebox 'MomPolisReqDone' { Show(); Text(ID_MOM_MSG_POLIS_REQ_DONE); }
+
+// ---------------------------------------------------------------------------
+// Wave 10: Sea Peoples Domino (CaptureCity post) & Non-modal Messageboxes
+// Pure ASCII, depth <= 1, zero KillUnit, zero modals.
+// ---------------------------------------------------------------------------
+HandleEvent(CaptureCity) 'MomSeaPeoplesDomino' post {
+    city_t cc;
+    city_t scanC;
+    city_t bestCoastC;
+    city_t bestAnyC;
+    location_t cLoc;
+    location_t nbrLoc;
+    location_t sLoc;
+    int_t newOwner;
+    int_t isCoast;
+    int_t hasWalls;
+    int_t d;
+    int_t mw;
+    int_t dx;
+    int_t dy;
+    int_t dist;
+    int_t bestCoastDist;
+    int_t bestAnyDist;
+    int_t hasBestCoast;
+    int_t hasBestAny;
+    int_t q;
+    int_t cCnt;
+    int_t scCap;
+    int_t ci;
+    int_t nbrCoast;
+    int_t savedP;
+    int_t spawned;
+    int_t curRound;
+
+    if (MomSeaPeoplesActive != 1) { return CONTINUE; }
+    if (MomSeaPeopleWaves >= 6) { return CONTINUE; }
+
+    cc = city[0];
+    if (!CityIsValid(cc)) { return CONTINUE; }
+    newOwner = cc.owner;
+    if (newOwner != 0) { return CONTINUE; }
+
+    cLoc = cc.location;
+    isCoast = 0;
+    for (d = 0; d < 8 && isCoast == 0; d = d + 1) {
+        if (GetNeighbor(cLoc, d, nbrLoc)) {
+            if (IsWater(nbrLoc)) {
+                isCoast = 1;
+            }
+        }
+    }
+    if (isCoast == 0) { return CONTINUE; }
+
+    hasWalls = 0;
+    if (CityHasBuilding(cc, "IMPROVE_SEA_WALL") || CityHasBuilding(cc, "IMPROVE_CITY_WALLS")) {
+        hasWalls = 1;
+    }
+    if (hasWalls == 1) { return CONTINUE; }
+
+    mw = GetMapWidth();
+    hasBestCoast = 0;
+    hasBestAny = 0;
+    bestCoastDist = 9999;
+    bestAnyDist = 9999;
+    savedP = player[0];
+
+    for (q = 1; q <= 7; q = q + 1) {
+        // Historical Phoenician exception: Sea Peoples spare Tribes of Gaia (MomSphere == 2).
+        if (IsPlayerAlive(q) == 1 && MomSphere[q] != 2) {
+            player[0] = q;
+            cCnt = player[0].cities;
+            scCap = cCnt;
+            if (scCap > 12) { scCap = 12; }
+            for (ci = 0; ci < scCap; ci = ci + 1) {
+                GetCityByIndex(q, ci, scanC);
+                if (CityIsValid(scanC)) {
+                    sLoc = scanC.location;
+                    dx = cLoc.x - sLoc.x;
+                    if (dx < 0) { dx = -dx; }
+                    if (mw > 0 && dx > (mw / 2)) { dx = mw - dx; }
+                    dy = cLoc.y - sLoc.y;
+                    if (dy < 0) { dy = -dy; }
+                    dist = dx + dy;
+                    nbrCoast = 0;
+                    for (d = 0; d < 8 && nbrCoast == 0; d = d + 1) {
+                        if (GetNeighbor(sLoc, d, nbrLoc)) {
+                            if (IsWater(nbrLoc)) {
+                                nbrCoast = 1;
+                            }
+                        }
+                    }
+                    if (nbrCoast == 1 && dist < bestCoastDist) {
+                        bestCoastDist = dist;
+                        bestCoastC = scanC;
+                        hasBestCoast = 1;
+                    }
+                    if (dist < bestAnyDist) {
+                        bestAnyDist = dist;
+                        bestAnyC = scanC;
+                        hasBestAny = 1;
+                    }
+                }
+            }
+        }
+    }
+    player[0] = savedP;
+
+    spawned = 0;
+    if (hasBestCoast == 1) {
+        spawned = MomPolisSpawnSeaPeoples(bestCoastC);
+    } elseif (hasBestAny == 1) {
+        spawned = MomPolisSpawnSeaPeoples(bestAnyC);
+    } else {
+        spawned = MomPolisSpawnSeaPeoples(cc);
+    }
+
+    if (spawned == 1) {
+        MomSeaPeopleWaves = MomSeaPeopleWaves + 1;
+        curRound = GetCurrentRound();
+        MomEventTurnDisp = curRound;
+        MomPolisAwardSeaWallKleos();
+        for (q = 1; q <= 7; q = q + 1) {
+            if (IsPlayerAlive(q) == 1 && IsHumanPlayer(q) == 1) {
+                Message(q, 'MomMsgSeaPeoplesDomino');
+            }
+        }
+    }
+
+    return CONTINUE;
+}
+
+messagebox 'MomMsgSeaPeoplesWarn' { Show(); Text(ID_MOM_MSG_SEA_PEOPLES_WARN); }
+messagebox 'MomMsgSeaPeoplesLandfall' { Show(); Text(ID_MOM_MSG_SEA_PEOPLES_LANDFALL); }
+messagebox 'MomMsgSeaPeoplesDomino' { Show(); Text(ID_MOM_MSG_SEA_PEOPLES_DOMINO); }
+messagebox 'MomMsgHomeguardLevy' { Show(); Text(ID_MOM_MSG_HOMEGUARD_LEVY); }
 
 // Human Polis & Climate Hub (5 arms <= 5, CLOSE first, depth 0).
 alertbox 'MomPolisHub' {

@@ -465,3 +465,24 @@ Alongside *Master of Magic*, *Ravenloft*, *MTG*, and *Pathfinder*, the Mediterra
 - **HeroQuest / Mage Knight / Skirmish games (companion floor):** Dungeon/lair breach encounters, meaningful item/relic slots, deck/hand-paced spell draws, and terrain-cost movement decisions.
 - **Pocket Battles (Paolo Mori / Francesco Sirocchi):** Compact army-formation deployment (Standard / Shield Wall / Wedge / Skirmish rock-paper-scissors triangle) giving players meaningful pre-battle doctrine choices without unit-by-unit combat micromanagement — planned upstream slice `ArmyData::m_formation`.
 - **Diablo 3 (Magic Generated Items):** Controlled-type random item generation over fixed affix/slot families — players craft a generic **Artifact** without picking the exact weapon/armor/staff, and a shaped normal-distribution roll (conditioned on civ state, open hero slots, and invested mana) determines both slot fill and stat roll.
+
+
+---
+
+## Classic RPG & Planar Supplements (Added 2027-01-01 — Wiki RPG Audit)
+
+Audited `C:\Users\user\Documents\wiki\rpg\` (`AGON_Campaign_Setting.md`, `hellas\`, `Manual of the Planes` [1987, TSR 2022], `Deities & Demigods` [1980, TSR 2013], `SilverTower_Crystallized.md`, `Silver_Tower_Adventure_Book_Crystallized.md`, and `UnearthedArcana_Crystallized.md`) against live `Scenarios\mom` SLIC/data to add only seam-closing mechanics (zero bloat, flat `int_t` arrays, 100% AI parity):
+
+- **Manual of the Planes (Jeff Grubb, 1987, TSR 2022):**
+  - *Planar Field Magic Asymmetry (`Need`):* single `MomIsDeepAbyss(loc)` check in `mom_prism.slc` governing home-court abjuration penalties against Abyss-natives, deterministic `Primal` alteration drift (`MomDeriveSeed`), and deep-tile egress/recall blocking unless anchored by a `TILEIMP_FORTIFICATIONS` portal fort.
+  - *Hades "Grey Gloom" Stay-Duration Fade & Portal-Fort Toll (`Need`):* escalating stay counter on `TERRAIN_DEAD (17)` leading to reversible entrapment, paired with iron-fortress portal control.
+- **Deities & Demigods (Lawrence Schick, 1980, TSR 2013):**
+  - *Silver-Cord Recall & Home-Plane Finality (`Need`):* slaying Abyssal lords/wardens (`DARK_QUEEN`, `LICH`, `VAMPIRE`, `MINOTAUR_WARRIOR` guardian) on Arcanus yanks them back into dormancy (quieting high-tier patron spells); slaying them on `TERRAIN_DEAD (17)` or inside the caldera is permanent final death.
+  - *Graduated Transgression → Penance → Excommunication (`Need`, with `AGON` Part 7 & `Hellas_v12_Rules` §XIII):* patron-matched Hubris omens across the 8 `MomCityGodId` archetypes plus `CaptureCity` shrine desecration requiring reconsecration (`Consecration` spell, Delphi atonement, or clearing a Red-Box chokepoint).
+  - *Cross-Alignment `Anamnesis` Friction (`Nice`):* opposed-sphere resurrection raises Hubris/grudge while fresh deaths (`<=3t`) lower mana cost.
+- **Silver Tower & Adventure Book:**
+  - *Amulet-Fragment Boss Dials (`Nice`):* flat `MomSealKeyMask[8]` letting each cleared Age chokepoint/sanctuary strip a specific `Dark Queen` / Warden / caldera buff.
+  - *Consequences of Destiny (`Nice`):* boon-or-bane mischief tax hooked into `mom_synchronicity.slc`'s ring buffer.
+- **Unearthed Arcana (1985) & Hellas v12 Rules:**
+  - *Homeric `Promachos` / `Vanquishing` Formal Duel (`Nice`):* extends `MomV11Promachos*` so non-lethal formal duels resolve at 25% real HP + ransom/honor swing.
+  - *Sacred Threshold (`katharsis`), 4-Node Oracle Fallback (`Dodona`/`Didyma`/`Claros`), & Post-KO `3d6` Injury/Hardened Roll (`Nice`):* lightweight hooks on `mom_abyss_dungeons.slc`, `mom_city_gods.slc`, and `mom_campaign_v116.slc`.

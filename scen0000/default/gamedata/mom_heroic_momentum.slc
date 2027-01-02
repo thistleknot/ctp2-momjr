@@ -1,0 +1,281 @@
+//=============================================================================
+// mom_heroic_momentum.slc -- v12.4.0 VictoryMoveOrder Kinetic Heroic Triggers
+//=============================================================================
+// Pure ASCII SLIC, LF line endings, ZERO new DB records, ZERO UnitUserFlag
+// bits, ZERO modals/Message(), ZERO KillUnit, 100% AI parity, flat int_t and
+// int_t[8] globals only, depth-0 helper reuse (MomMythosClampHeal), NO eager
+// logical-AND on bounds/validity checks.
+//
+// Designed to be included at the end of scenario.slc after mom_func.slc
+// (MomArete), mom_city_gods.slc (MomOracleSilence), mom_climate.slc
+// (MomAbyssBlightAnomaly), mom_v11_heroes.slc (MomV11AchillesUsed),
+// mom_v11_polis.slc (MomSeaPeoplesActive), mom_mythos_v115.slc
+// (MomMythosClampHeal), and mom_mythos_v121.slc (MomXenoRallyCD,
+// MomCatobMiasmaHit).
+//
+// Single VictoryMoveOrder post pass over army[0]:
+//   1. Achilles' Pelion Rage (players 1..7): UNIT_HERO_ACHILLES once/round
+//      grants +100 MP and SetVeteran; if MomV11AchillesUsed[p] == 1 and
+//      MomArete[p] > 0, costs 1 Arete and sets MomOracleSilence[p] = 1 at 0.
+//   2. Xenophon's Retreat Cohesion (players 1..7): UNIT_HERO_XENOPHON off
+//      MomXenoKinCD[p] while isolated (0 cities or min city distance >= 6)
+//      sets MomXenoKinCD[p] = curRound + 2, shortens MomXenoRallyCD[p] by 2
+//      (floor curRound), and if MomCatobMiasmaHit[p] != curRound heals up to
+//      2 wounded living combat stackmates by 2 HP (MomMythosClampHeal).
+//   3. Sea Peoples Reaver Momentum (player 0, MomSeaPeoplesActive == 1):
+//      coastal victory once/round increments MomSeaReaverMomentum; at >= 3,
+//      resets to 0, grants +100 MP to first valid combat raider in army[0],
+//      and ticks MomAbyssBlightAnomaly -1 (floor -60). Leaves wave count
+//      untouched.
+//=============================================================================
+
+int_t MomHeroicMomInit;
+int_t MomAchillesRageRound[8];
+int_t MomXenoKinCD[8];
+int_t MomSeaReaverMomentum;
+int_t MomSeaReaverLastRound;
+
+HandleEvent(VictoryMoveOrder) 'MomKineticHeroicMomentum' post {
+    army_t winArmy;
+    location_t winLoc;
+    location_t nbrLoc;
+    location_t cLoc;
+    city_t sc;
+    unit_t u;
+    unit_t achillesU;
+    unit_t xenoU;
+    unit_t mateA;
+    unit_t mateB;
+    unit_t raiderU;
+    int_t p;
+    int_t aSize;
+    int_t i;
+    int_t curRound;
+    int_t uType;
+    int_t uHP;
+    int_t uMaxHP;
+    int_t uOff;
+    int_t uDef;
+    int_t isCombat;
+    int_t hasAchilles;
+    int_t hasXeno;
+    int_t woundedCnt;
+    int_t hasRaider;
+    int_t savedP;
+    int_t cCnt;
+    int_t ci;
+    int_t minDist;
+    int_t dist;
+    int_t isIsolated;
+    int_t wTerr;
+    int_t isCoast;
+    int_t isOnWater;
+    int_t d;
+    int_t nextArete;
+    int_t newRallyCD;
+    int_t achillesType;
+    int_t xenoType;
+
+    if (MomHeroicMomInit == 0) {
+        MomHeroicMomInit = 1;
+        for (i = 0; i < 8; i = i + 1) {
+            MomAchillesRageRound[i] = -1;
+        }
+        MomSeaReaverLastRound = -1;
+    }
+
+    if (ArmyIsValid(army[0])) {
+        winArmy = army[0];
+        p = winArmy.owner;
+        aSize = winArmy.size;
+        winLoc = winArmy.location;
+        curRound = GetCurrentRound();
+
+        if (aSize > 0) {
+            if (p >= 0) {
+                if (p < 8) {
+                    hasAchilles = 0;
+                    hasXeno = 0;
+                    woundedCnt = 0;
+                    hasRaider = 0;
+                    achillesType = UnitDB(UNIT_HERO_ACHILLES);
+                    xenoType = UnitDB(UNIT_HERO_XENOPHON);
+
+                    // Single pass over victorious army[0] for all 3 triggers.
+                    for (i = 0; i < aSize; i = i + 1) {
+                        GetUnitFromArmy(winArmy, i, u);
+                        if (u.valid) {
+                            if (u.owner == p) {
+                                uHP = GetUnitHP(u);
+                                if (uHP > 0) {
+                                    uType = u.type;
+                                    uOff = GetUnitOffense(u);
+                                    uDef = GetUnitDefense(u);
+                                    isCombat = 0;
+                                    if (uOff > 0) { isCombat = 1; }
+                                    if (uDef > 0) { isCombat = 1; }
+
+                                    if (p >= 1) {
+                                        if (hasAchilles == 0) {
+                                            if (uType == achillesType) {
+                                                achillesU = u;
+                                                hasAchilles = 1;
+                                            }
+                                        }
+                                        if (hasXeno == 0) {
+                                            if (uType == xenoType) {
+                                                xenoU = u;
+                                                hasXeno = 1;
+                                            }
+                                        }
+                                        if (isCombat == 1) {
+                                            if (uType != xenoType) {
+                                                uMaxHP = GetUnitMaxHP(u);
+                                                if (uHP < uMaxHP) {
+                                                    if (woundedCnt == 0) {
+                                                        mateA = u;
+                                                        woundedCnt = 1;
+                                                    } elseif (woundedCnt == 1) {
+                                                        mateB = u;
+                                                        woundedCnt = 2;
+                                                    }
+                                                }
+                                            }
+                                        }
+                                    } else {
+                                        if (hasRaider == 0) {
+                                            if (isCombat == 1) {
+                                                raiderU = u;
+                                                hasRaider = 1;
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+
+                    // Civ triggers (players 1..7, full AI parity).
+                    if (p >= 1) {
+                        if (IsPlayerAlive(p) == 1) {
+                            // 1. Achilles' Pelion Rage (once per round).
+                            if (hasAchilles == 1) {
+                                if (MomAchillesRageRound[p] != curRound) {
+                                    MomAchillesRageRound[p] = curRound;
+                                    AddMovement(achillesU, 100);
+                                    SetVeteran(achillesU);
+                                    if (MomV11AchillesUsed[p] == 1) {
+                                        if (MomArete[p] > 0) {
+                                            nextArete = MomArete[p] - 1;
+                                            MomArete[p] = nextArete;
+                                            if (nextArete == 0) {
+                                                MomOracleSilence[p] = 1;
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+
+                            // 2. Xenophon's Retreat Cohesion (2t CD when isolated).
+                            if (hasXeno == 1) {
+                                if (curRound >= MomXenoKinCD[p]) {
+                                    savedP = player[0];
+                                    player[0] = p;
+                                    cCnt = player[0].cities;
+                                    isIsolated = 0;
+                                    if (cCnt == 0) {
+                                        isIsolated = 1;
+                                    } else {
+                                        minDist = 9999;
+                                        for (ci = 0; ci < cCnt; ci = ci + 1) {
+                                            GetCityByIndex(p, ci, sc);
+                                            if (CityIsValid(sc)) {
+                                                cLoc = sc.location;
+                                                dist = Distance(winLoc, cLoc);
+                                                if (dist < minDist) {
+                                                    minDist = dist;
+                                                }
+                                            }
+                                        }
+                                        if (minDist >= 6) {
+                                            isIsolated = 1;
+                                        }
+                                    }
+                                    player[0] = savedP;
+
+                                    if (isIsolated == 1) {
+                                        MomXenoKinCD[p] = curRound + 2;
+                                        newRallyCD = MomXenoRallyCD[p] - 2;
+                                        if (newRallyCD < curRound) {
+                                            newRallyCD = curRound;
+                                        }
+                                        MomXenoRallyCD[p] = newRallyCD;
+                                        if (MomCatobMiasmaHit[p] != curRound) {
+                                            if (woundedCnt >= 1) {
+                                                MomMythosClampHeal(mateA, 2);
+                                            }
+                                            if (woundedCnt >= 2) {
+                                                MomMythosClampHeal(mateB, 2);
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    } else {
+                        // 3. Sea Peoples Reaver Momentum (player 0, active only).
+                        if (MomSeaPeoplesActive == 1) {
+                            if (MomSeaReaverLastRound != curRound) {
+                                isCoast = 0;
+                                wTerr = TerrainType(winLoc);
+                                if (wTerr == 10) { isCoast = 1; }
+                                if (wTerr == 13) { isCoast = 1; }
+                                if (wTerr == 14) { isCoast = 1; }
+                                if (isCoast == 0) {
+                                    isOnWater = 0;
+                                    if (IsWater(winLoc)) {
+                                        isOnWater = 1;
+                                    }
+                                    for (d = 0; d < 8; d = d + 1) {
+                                        if (isCoast == 0) {
+                                            if (GetNeighbor(winLoc, d, nbrLoc)) {
+                                                if (isOnWater == 1) {
+                                                    if (!IsWater(nbrLoc)) {
+                                                        isCoast = 1;
+                                                    }
+                                                } else {
+                                                    if (IsWater(nbrLoc)) {
+                                                        isCoast = 1;
+                                                    }
+                                                }
+                                            }
+                                        }
+                                    }
+                                }
+
+                                if (isCoast == 1) {
+                                    MomSeaReaverLastRound = curRound;
+                                    MomSeaReaverMomentum = MomSeaReaverMomentum + 1;
+                                    if (MomSeaReaverMomentum >= 3) {
+                                        MomSeaReaverMomentum = 0;
+                                        if (hasRaider == 1) {
+                                            AddMovement(raiderU, 100);
+                                        }
+                                        if (MomAbyssBlightAnomaly > -60) {
+                                            MomAbyssBlightAnomaly = MomAbyssBlightAnomaly - 1;
+                                            if (MomAbyssBlightAnomaly < -60) {
+                                                MomAbyssBlightAnomaly = -60;
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    return CONTINUE;
+}

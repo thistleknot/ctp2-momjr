@@ -60,6 +60,16 @@ HandleEvent(BeginTurn) 'MomAbyssQueenTick' post {
     int_t targetDefBonus;
     int_t atkDelta;
     int_t defDelta;
+    int_t isNewRound;
+    int_t queenBlocked;
+    int_t sealMask;
+    int_t sealBit;
+    int_t sealB;
+    int_t pSealKeys;
+    int_t maxSealKeys;
+    int_t sealWaveExt;
+    int_t qStepCap;
+    int_t qPresReduce;
     unit_t u;
     location_t summonLoc;
 
@@ -101,7 +111,62 @@ HandleEvent(BeginTurn) 'MomAbyssQueenTick' post {
     if (curRound == MomQueenLastRound && MomDarkQueenState != 3) {
         return CONTINUE;
     }
+    isNewRound = 0;
+    if (curRound != MomQueenLastRound) {
+        isNewRound = 1;
+    }
     MomQueenLastRound = curRound;
+
+    // V12.5-S1: Dark Queen is blocked while permanently slain (bit 1) or dormant on Silver Cord.
+    queenBlocked = 0;
+    if ((MomLordFinalMask % 2) != 0 || MomLordDormantUntil[0] > curRound) {
+        queenBlocked = 1;
+    }
+
+    // V12.5-N1: scan 8-bit Amulet-Fragment seal key masks across alive players.
+    // Pure arithmetic popcount (no bitwise ops in SLIC).
+    maxSealKeys = 0;
+    for (p = 1; p <= 7; p = p + 1) {
+        if (IsPlayerAlive(p)) {
+            sealMask = MomSealKeyMask[p];
+            if (sealMask < 0) { sealMask = 0; }
+            pSealKeys = 0;
+            sealBit = 1;
+            for (sealB = 0; sealB < 8; sealB = sealB + 1) {
+                if ((sealMask / sealBit) % 2 == 1) {
+                    pSealKeys = pSealKeys + 1;
+                }
+                sealBit = sealBit * 2;
+            }
+            if (pSealKeys > maxSealKeys) {
+                maxSealKeys = pSealKeys;
+            }
+        }
+    }
+    sealWaveExt = maxSealKeys / 2;
+    if (sealWaveExt > 4) {
+        sealWaveExt = 4;
+    }
+    if (isNewRound == 1 && MomAbyssSealed == 0 && sealWaveExt > 0) {
+        qStepCap = 0;
+        if (MomAbyssStage == 2) { qStepCap = 1; }
+        if (MomAbyssStage == 3) { qStepCap = 2; }
+        if (MomAbyssStage >= 4) { qStepCap = 3; }
+        if (qStepCap > 0 && (MomLordDormantUntil[0] > curRound || MomLordDormantUntil[1] > curRound)) {
+            qStepCap = qStepCap - 1;
+        }
+        qPresReduce = sealWaveExt;
+        if (qPresReduce > qStepCap) {
+            qPresReduce = qStepCap;
+        }
+        if (qPresReduce > 0 && MomAbyssPressure > 0) {
+            if (MomAbyssPressure >= qPresReduce) {
+                MomAbyssPressure = MomAbyssPressure - qPresReduce;
+            } else {
+                MomAbyssPressure = 0;
+            }
+        }
+    }
 
     // Log-scaled Dark Queen power: 100 + 12 * floor(log2(1 + MomBlightCount)) percent.
     // Base UNIT_DARK_QUEEN stats in Units.txt: Attack 69, Defense 100.
@@ -118,7 +183,7 @@ HandleEvent(BeginTurn) 'MomAbyssQueenTick' post {
         }
     }
 
-    if (MomDarkQueenState == 0 && nonDeathAlive == 1 && MomSphere[g.player] != 4
+    if (MomDarkQueenState == 0 && queenBlocked == 0 && nonDeathAlive == 1 && MomSphere[g.player] != 4
         && (MomWardensDeadCount >= 4 || MomAbyssStage >= 4)) {
         MomDarkQueenState = 1;
         MomDarkQueenSummoned = 1;
@@ -174,7 +239,7 @@ HandleEvent(BeginTurn) 'MomAbyssQueenTick' post {
             MomQueenBlightAtkApplied = 0;
             MomQueenBlightDefApplied = 0;
         } elseif (MomDarkQueenState == 2 && foundQueen == 1) {
-            if (MomAbyssSealed == 0 && curRound - MomQueenLastWaveRound >= 5) {
+            if (queenBlocked == 0 && MomAbyssSealed == 0 && curRound - MomQueenLastWaveRound >= 5 + sealWaveExt) {
                 int_t qBarbUnits;
                 savedP = player[0];
                 player[0] = 0;

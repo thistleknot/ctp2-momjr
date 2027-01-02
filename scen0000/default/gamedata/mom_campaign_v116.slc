@@ -67,6 +67,10 @@ int_t MomAdvTreasure[8];
 int_t MomAdvResolveRound[8];
 int_t MomAdvTotalCleared[8];
 
+// 5. V12.3-GEOQUEST: 3-checkpoint Age mini geo-quest tracker
+// MomGeoQuestDone[8] hoisted to mom_func.slc so mom_gating.slc sees it.
+int_t MomGeoQuestStepsLeft[8];
+
 // ---------------------------------------------------------------------------
 // Depth-0 Helpers (builtins only; never call another user function)
 // ---------------------------------------------------------------------------
@@ -155,6 +159,56 @@ int_f MomCampHasTreasure(int_t content, int_t roll6)
     return 0;
 }
 
+// V12.5-S3 & V12.5-N1: Clear up to 1 desecrated shrine, step down penance,
+// and set an unused seal key bit (pure arithmetic, zero bitwise ops).
+void_f MomCampGrantReconsecrateAndSeal(int_t p, int_t effAge)
+{
+    int_t gSlot;
+    int_t cleared;
+    int_t bitVal;
+    int_t k;
+    int_t granted;
+
+    cleared = 0;
+    for (gSlot = 0; gSlot < MomCityGodCount; gSlot = gSlot + 1) {
+        if (cleared == 0 && gSlot < 256) {
+            if (MomCityGodOwner[gSlot] == p && MomCityGodDesecrated[gSlot] == 1) {
+                MomCityGodDesecrated[gSlot] = 0;
+                cleared = 1;
+            }
+        }
+    }
+    if (MomGodPenanceStep[p] > 0) {
+        MomGodPenanceStep[p] = MomGodPenanceStep[p] - 1;
+    }
+
+    bitVal = 1;
+    for (k = 1; k < effAge; k = k + 1) {
+        if (bitVal < 64) {
+            bitVal = bitVal * 2;
+        }
+    }
+    granted = 0;
+    if ((MomSealKeyMask[p] / bitVal) % 2 == 0) {
+        MomSealKeyMask[p] = MomSealKeyMask[p] + bitVal;
+        granted = 1;
+    }
+    if (granted == 0) {
+        bitVal = 1;
+        for (k = 0; k < 8; k = k + 1) {
+            if (granted == 0) {
+                if ((MomSealKeyMask[p] / bitVal) % 2 == 0) {
+                    MomSealKeyMask[p] = MomSealKeyMask[p] + bitVal;
+                    granted = 1;
+                }
+            }
+            if (k < 7) {
+                bitVal = bitVal * 2;
+            }
+        }
+    }
+}
+
 // ---------------------------------------------------------------------------
 // Main BeginTurn Hook (100% AI Parity, Zero Modals, Zero KillUnit)
 // ---------------------------------------------------------------------------
@@ -193,7 +247,16 @@ HandleEvent(BeginTurn) 'MomCampaignV116Tick' post {
     int_t goldGain;
     int_t bi;
     int_t bIdx;
+    int_t gqMask;
+    int_t gqCu;
+    int_t gqTin;
+    int_t gqBits;
+    int_t gqS1;
+    int_t gqS2;
+    int_t gqS3;
+    int_t gqCi;
     location_t bLoc;
+    city_t gqCity;
     unit_t u;
     unit_t champU;
     unit_t alexU;
@@ -223,6 +286,8 @@ HandleEvent(BeginTurn) 'MomCampaignV116Tick' post {
             MomAdvTreasure[i] = 0;
             MomAdvResolveRound[i] = 0;
             MomAdvTotalCleared[i] = 0;
+            MomGeoQuestDone[i] = 0;
+            MomGeoQuestStepsLeft[i] = 3;
         }
     }
 
@@ -458,9 +523,69 @@ HandleEvent(BeginTurn) 'MomCampaignV116Tick' post {
     if (effAge != MomCampAgeSeen[p]) {
         MomCampAgeSeen[p] = effAge;
         MomCampChoke[p] = 0;
+        MomGeoQuestDone[p] = 0;
+        MomGeoQuestStepsLeft[p] = 3;
         advHash = MomCampHash(MomCampSeed, p, effAge, 0, 11);
         MomAdvScenario[p] = MomCampRollAdv(advHash, tags, effAge);
         MomAdvResolveRound[p] = curRound;
+    }
+
+    // -----------------------------------------------------------------------
+    // 5. V12.3-GEOQUEST: 3-checkpoint Age mini geo-quest tracker (AI parity)
+    // -----------------------------------------------------------------------
+    if (MomGeoQuestDone[p] == 0) {
+        gqMask = MomSupplyMask[p];
+        gqCu = gqMask % 2;
+        gqTin = (gqMask / 32) % 2;
+        gqBits = gqCu + ((gqMask / 2) % 2) + ((gqMask / 4) % 2) + ((gqMask / 8) % 2)
+               + ((gqMask / 16) % 2) + gqTin + ((gqMask / 64) % 2) + ((gqMask / 128) % 2);
+        gqS1 = 0;
+        if (gqBits >= 2) { gqS1 = 1; }
+
+        gqS2 = 0;
+        if ((gqCu == 1 && gqTin == 1) || MomDivined[p] >= 1) {
+            gqS2 = 1;
+        } else {
+            for (gqCi = 0; gqCi < cCnt && gqS2 == 0; gqCi = gqCi + 1) {
+                GetCityByIndex(p, gqCi, gqCity);
+                if (CityIsValid(gqCity)) {
+                    if (CityHasBuilding(gqCity, "IMPROVE_MERCHANTS_GUILD")) {
+                        gqS2 = 1;
+                    }
+                }
+            }
+        }
+
+        gqS3 = 0;
+        if (MomArete[p] >= 2 || MomCampPath[p] != 0) {
+            gqS3 = 1;
+        } elseif (MomSeaPeoplesActive == 0 && curAge >= 3) {
+            gqS3 = 1;
+        }
+
+        int_t gqSteward;
+        gqSteward = 0;
+        if (MomLandGeoCredit[p] > 0) {
+            gqSteward = 1;
+        }
+        MomGeoQuestStepsLeft[p] = 3 - (gqS1 + gqS2 + gqS3 + gqSteward);
+        if (MomGeoQuestStepsLeft[p] < 0) {
+            MomGeoQuestStepsLeft[p] = 0;
+        }
+        if (MomGeoQuestStepsLeft[p] == 0) {
+            MomGeoQuestDone[p] = 1;
+            MomCampGrantReconsecrateAndSeal(p, effAge);
+            AddGold(p, 25);
+            if (MomCivKleos[p] < 3) {
+                MomCivKleos[p] = MomCivKleos[p] + 1;
+            }
+            if (MomDivined[p] < 2) {
+                MomDivined[p] = MomDivined[p] + 1;
+            }
+            if (IsHumanPlayer(p)) {
+                Message(p, 'MomMsgGeoQuestDone');
+            }
+        }
     }
 
     // -----------------------------------------------------------------------
@@ -686,6 +811,7 @@ HandleEvent(BeginTurn) 'MomCampaignV116Tick' post {
         MomAdvTreasure[p] = hasTreas;
         MomCampChoke[p] = MomCampChoke[p] + 1;
         MomAdvTotalCleared[p] = MomAdvTotalCleared[p] + 1;
+        MomCampGrantReconsecrateAndSeal(p, effAge);
         MomAdvResolveRound[p] = curRound + 3;
 
         if (content == 1) {
@@ -761,3 +887,4 @@ messagebox 'MomChokeLabyrinthInaction' { Show(); Text(ID_MOM_CHOKE_LABYRINTH_INA
 messagebox 'MomChokeRiversCleanse' { Show(); Text(ID_MOM_CHOKE_RIVERS_CLEANSE); }
 messagebox 'MomChokeRiversBurn' { Show(); Text(ID_MOM_CHOKE_RIVERS_BURN); }
 messagebox 'MomChokeRiversInaction' { Show(); Text(ID_MOM_CHOKE_RIVERS_INACTION); }
+messagebox 'MomMsgGeoQuestDone' { Show(); Text(ID_MOM_MSG_GEO_QUEST_DONE); }

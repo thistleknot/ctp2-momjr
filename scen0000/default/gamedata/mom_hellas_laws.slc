@@ -635,6 +635,7 @@ HandleEvent(BeginTurn) 'MomHellasLawsTick' post {
     int_t dNbr;
     int_t cellCnt;
     int_t cellI;
+    int_t gSlot;
     location_t delphiLoc;
     location_t uLocTmp;
     location_t nbrLocTmp;
@@ -801,6 +802,16 @@ HandleEvent(BeginTurn) 'MomHellasLawsTick' post {
                         }
                         MomAreteAdjust(p, 1);
                         MomOracleSilence[p] = 0;
+                        for (gSlot = 0; gSlot < MomCityGodCount; gSlot = gSlot + 1) {
+                            if (gSlot < 256) {
+                                if (MomCityGodOwner[gSlot] == p) {
+                                    MomCityGodDesecrated[gSlot] = 0;
+                                }
+                            }
+                        }
+                        if (MomGodPenanceStep[p] > 0) {
+                            MomGodPenanceStep[p] = MomGodPenanceStep[p] - 1;
+                        }
                         MomDelphiAtoneCD[p] = curRound + 18;
                         MomDelphiAtoneCount[p] = MomDelphiAtoneCount[p] + 1;
                     }

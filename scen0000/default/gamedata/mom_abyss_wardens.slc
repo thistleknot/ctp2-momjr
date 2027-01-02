@@ -15,6 +15,73 @@ unit_t MomWardenUnit[4];
 int_t MomAgeEscalationDone[8];
 int_t MomEscAgeDisp;
 
+// V12.5-S1: Silver-Cord Recall & Home-Plane Finality.
+// Slaying an Abyssal lord (owner 0) on TERRAIN_DEAD (17) or within Manhattan
+// distance 2 of the Abyss portal permanently sets its bit in MomLordFinalMask.
+// Slaying it on Arcanus yanks it back along the silver cord into 12-round dormancy.
+// Inline UnitDB(...) checks only; never reads player[0] (ORDER_SETTLE passes -1).
+HandleEvent(KillUnit) 'MomLordSilverCordWatch' pre {
+    unit_t victim;
+    location_t loc;
+    int_t vType;
+    int_t slot;
+    int_t bit;
+    int_t inAbyss;
+    int_t dx;
+    int_t dy;
+
+    victim = unit[0];
+    if (!victim.valid) {
+        return CONTINUE;
+    }
+    if (victim.owner != 0) {
+        return CONTINUE;
+    }
+
+    slot = -1;
+    bit = 0;
+    vType = victim.type;
+    if (vType == UnitDB(UNIT_DARK_QUEEN)) {
+        slot = 0;
+        bit = 1;
+    } elseif (vType == UnitDB(UNIT_LICH)) {
+        slot = 1;
+        bit = 2;
+    } elseif (vType == UnitDB(UNIT_VAMPIRE)) {
+        slot = 2;
+        bit = 4;
+    } elseif (vType == UnitDB(UNIT_MINOTAUR_WARRIOR)) {
+        slot = 3;
+        bit = 8;
+    }
+    if (slot < 0) {
+        return CONTINUE;
+    }
+
+    inAbyss = 0;
+    loc = victim.location;
+    if (TerrainType(loc) == 17) {
+        inAbyss = 1;
+    } elseif (MomAbyssPortalX > 0 || MomAbyssPortalY > 0) {
+        dx = loc.x - MomAbyssPortalX;
+        if (dx < 0) { dx = -dx; }
+        dy = loc.y - MomAbyssPortalY;
+        if (dy < 0) { dy = -dy; }
+        if (dx + dy <= 2) {
+            inAbyss = 1;
+        }
+    }
+
+    if (inAbyss == 1) {
+        if ((MomLordFinalMask / bit) % 2 == 0) {
+            MomLordFinalMask = MomLordFinalMask + bit;
+        }
+    } elseif ((MomLordFinalMask / bit) % 2 == 0) {
+        MomLordDormantUntil[slot] = GetCurrentRound() + 12;
+    }
+    return CONTINUE;
+}
+
 HandleEvent(BeginTurn) 'MomAbyssWardenTick' post {
     int_t w;
     int_t h;
@@ -142,7 +209,9 @@ HandleEvent(BeginTurn) 'MomAbyssWardenTick' post {
         if (eMaxAge >= 5 && MomAgeEscalationDone[5] == 0) {
             MomAgeEscalationDone[5] = 1;
             MomEscAgeDisp = 5;
-            CreateUnitFull(0, UnitDB(UNIT_VAMPIRE), portalLoc, 100);
+            if ((MomLordFinalMask / 4) % 2 == 0 && MomLordDormantUntil[2] <= curRound) {
+                CreateUnitFull(0, UnitDB(UNIT_VAMPIRE), portalLoc, 100);
+            }
             for (ehp = 1; ehp <= 7; ehp = ehp + 1) {
                 if (IsPlayerAlive(ehp)) {
                     if (IsHumanPlayer(ehp)) {
@@ -154,7 +223,9 @@ HandleEvent(BeginTurn) 'MomAbyssWardenTick' post {
         if (eMaxAge >= 6 && MomAgeEscalationDone[6] == 0) {
             MomAgeEscalationDone[6] = 1;
             MomEscAgeDisp = 6;
-            CreateUnitFull(0, UnitDB(UNIT_LICH), portalLoc, 100);
+            if ((MomLordFinalMask / 2) % 2 == 0 && MomLordDormantUntil[1] <= curRound) {
+                CreateUnitFull(0, UnitDB(UNIT_LICH), portalLoc, 100);
+            }
             for (ehp = 1; ehp <= 7; ehp = ehp + 1) {
                 if (IsPlayerAlive(ehp)) {
                     if (IsHumanPlayer(ehp)) {
@@ -207,9 +278,13 @@ HandleEvent(BeginTurn) 'MomAbyssWardenTick' post {
                 MakeLocation(siteLoc, MomWardenX[idx], MomWardenY[idx]);
                 MomWardenSpawnedTurn[idx] = curRound;
                 if (idx < 2) {
-                    CreateUnitFull(0, UnitDB(UNIT_LICH), siteLoc, 100);
+                    if ((MomLordFinalMask / 2) % 2 == 0 && MomLordDormantUntil[1] <= curRound) {
+                        CreateUnitFull(0, UnitDB(UNIT_LICH), siteLoc, 100);
+                    }
                 } else {
-                    CreateUnitFull(0, UnitDB(UNIT_VAMPIRE), siteLoc, 100);
+                    if ((MomLordFinalMask / 4) % 2 == 0 && MomLordDormantUntil[2] <= curRound) {
+                        CreateUnitFull(0, UnitDB(UNIT_VAMPIRE), siteLoc, 100);
+                    }
                 }
                 // Spawn 4 escorts per Warden site so Wardens require real armies
                 CreateUnitFull(0, UnitDB(UNIT_DEATH_KNIGHT), siteLoc, 100);

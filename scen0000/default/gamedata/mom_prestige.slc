@@ -1,0 +1,128 @@
+// mom_prestige.slc -- v12.4.0 Agora + Kleos + Delphi Soft Prestige Wonder Unlock
+//
+// Computes MomPolisPrestige[p] (0..6) on event edges (zero per-turn loops):
+//   +1 if (MomCraftReadyMask[p] % 2) == 1 or any city (<= 12) has IMPROVE_MERCHANTS_GUILD
+//   +1 if MomDelphiOwner == p
+//   +MomCivKleos[p] (clamped 0..3)
+//   +1 if MomWondersBuilt[p] >= 1
+//   -1 if MomXeniaViolations[p] > 0
+//
+// Reuses hoisted globals from mom_func.slc (MomPolisPrestige[8], MomCraftReadyMask[8]),
+// mom_hellas_laws.slc (MomDelphiOwner, MomXeniaViolations[8]), mom_v11_polis.slc
+// (MomCivKleos[8]), and mom_turns.slc (MomWondersBuilt[8]).
+// Depth-0 helper, flat global int_t[8] reuse, zero modals, pure ASCII, LF, 100% AI parity.
+
+int_f MomCalcPolisPrestige(int_t p)
+{
+    int_t score;
+    int_t hasAgora;
+    int_t cCnt;
+    int_t ci;
+    int_t kleos;
+    city_t sc;
+
+    if (p < 1) { return 0; }
+    if (p > 7) { return 0; }
+
+    score = 0;
+
+    hasAgora = 0;
+    if ((MomCraftReadyMask[p] % 2) == 1) {
+        hasAgora = 1;
+    }
+    if (hasAgora == 0) {
+        if (IsPlayerAlive(p)) {
+            cCnt = PlayerCityCount(p);
+            if (cCnt > 12) { cCnt = 12; }
+            for (ci = 0; ci < cCnt; ci = ci + 1) {
+                if (hasAgora == 0) {
+                    GetCityByIndex(p, ci, sc);
+                    if (CityIsValid(sc)) {
+                        if (CityHasBuilding(sc, "IMPROVE_MERCHANTS_GUILD")) {
+                            hasAgora = 1;
+                        }
+                    }
+                }
+            }
+        }
+    }
+    if (hasAgora == 1) {
+        score = score + 1;
+    }
+
+    if (MomDelphiOwner == p) {
+        score = score + 1;
+    }
+
+    kleos = MomCivKleos[p];
+    if (kleos < 0) { kleos = 0; }
+    if (kleos > 3) { kleos = 3; }
+    score = score + kleos;
+
+    if (MomWondersBuilt[p] >= 1) {
+        score = score + 1;
+    }
+
+    if (MomXeniaViolations[p] > 0) {
+        score = score - 1;
+    }
+
+    if (score < 0) { score = 0; }
+    if (score > 6) { score = 6; }
+    return score;
+}
+
+HandleEvent(CreateBuilding) 'MomPrestigeBuildEdge' post {
+    city_t cc;
+    int_t p;
+
+    cc = city[0];
+    if (!CityIsValid(cc)) { return CONTINUE; }
+    p = cc.owner;
+    if (p < 1) { return CONTINUE; }
+    if (p > 7) { return CONTINUE; }
+
+    MomPolisPrestige[p] = MomCalcPolisPrestige(p);
+    return CONTINUE;
+}
+
+HandleEvent(CreateWonder) 'MomPrestigeWonderEdge' post {
+    city_t cc;
+    int_t p;
+
+    cc = city[0];
+    if (!CityIsValid(cc)) { return CONTINUE; }
+    p = cc.owner;
+    if (p < 1) { return CONTINUE; }
+    if (p > 7) { return CONTINUE; }
+
+    MomPolisPrestige[p] = MomCalcPolisPrestige(p);
+    return CONTINUE;
+}
+
+HandleEvent(CaptureCity) 'MomPrestigeCaptureEdge' post {
+    city_t cc;
+    int_t cOwner;
+    int_t p0;
+
+    cOwner = -1;
+    cc = city[0];
+    if (CityIsValid(cc)) {
+        cOwner = cc.owner;
+        if (cOwner >= 1) {
+            if (cOwner <= 7) {
+                MomPolisPrestige[cOwner] = MomCalcPolisPrestige(cOwner);
+            }
+        }
+    }
+
+    p0 = player[0];
+    if (p0 >= 1) {
+        if (p0 <= 7) {
+            if (p0 != cOwner) {
+                MomPolisPrestige[p0] = MomCalcPolisPrestige(p0);
+            }
+        }
+    }
+    return CONTINUE;
+}

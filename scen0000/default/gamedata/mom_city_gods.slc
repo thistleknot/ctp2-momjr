@@ -48,6 +48,9 @@ int_t MomCityGodBonusPulses;
 int_t MomCityGodShrineUps;
 // Set to 1 by mom_v11_polis.slc when a civ's Arete hits 0 (Oracle Silence).
 int_t MomOracleSilence[8];
+// V12.5-S3: Per-civ cooldown and counter for patron-matched Hubris omens.
+int_t MomCityGodOmenCD[8];
+int_t MomCityGodOmenCount[8];
 
 int_f MomCityGodFindSlot(int_t cx, int_t cy)
 {
@@ -207,6 +210,11 @@ HandleEvent(CaptureCity) 'MomCityGodCapture' post {
     int_t isCoastal;
     int_t d;
     int_t godId;
+    int_t prevOwner;
+    int_t wasDesecrated;
+    int_t isOpposed;
+    int_t attSphere;
+    int_t defSphere;
 
     cc = city[0];
     if (!cc.valid) { return CONTINUE; }
@@ -215,8 +223,34 @@ HandleEvent(CaptureCity) 'MomCityGodCapture' post {
     loc = cc.location;
     slot = MomCityGodFindSlot(loc.x, loc.y);
     if (slot >= 0) {
+        prevOwner = MomCityGodOwner[slot];
+        wasDesecrated = MomCityGodDesecrated[slot];
         // Preserve the city's patron god across conquest; update owner only.
         MomCityGodOwner[slot] = owner;
+        if (prevOwner != owner) {
+            isOpposed = 0;
+            if (prevOwner >= 1 && prevOwner <= 7) {
+                attSphere = MomSphere[owner];
+                defSphere = MomSphere[prevOwner];
+                if ((attSphere == 1 && defSphere == 4)
+                    || (attSphere == 4 && defSphere == 1)
+                    || (attSphere == 2 && defSphere == 4)
+                    || (attSphere == 4 && defSphere == 2)) {
+                    isOpposed = 1;
+                }
+            }
+            if (MomArete[owner] == 0 || isOpposed == 1) {
+                if (wasDesecrated == 1) {
+                    // Repeated violation on an already-desecrated shrine: excommunication.
+                    MomGodPenanceStep[owner] = 3;
+                } else {
+                    MomCityGodDesecrated[slot] = 1;
+                    if (MomGodPenanceStep[owner] < 2) {
+                        MomGodPenanceStep[owner] = MomGodPenanceStep[owner] + 1;
+                    }
+                }
+            }
+        }
         return CONTINUE;
     }
     if (MomCityGodCount >= 256) { return CONTINUE; }
@@ -242,6 +276,13 @@ HandleEvent(CaptureCity) 'MomCityGodCapture' post {
     MomCityGodOwner[MomCityGodCount] = owner;
     MomCityGodId[MomCityGodCount] = godId;
     MomCityGodTier[MomCityGodCount] = 1;
+    MomCityGodDesecrated[MomCityGodCount] = 0;
+    if (MomArete[owner] == 0) {
+        MomCityGodDesecrated[MomCityGodCount] = 1;
+        if (MomGodPenanceStep[owner] < 2) {
+            MomGodPenanceStep[owner] = MomGodPenanceStep[owner] + 1;
+        }
+    }
     MomCityGodCount = MomCityGodCount + 1;
     MomCityGodTotals[godId] = MomCityGodTotals[godId] + 1;
     return CONTINUE;
@@ -295,6 +336,14 @@ HandleEvent(BeginTurn) 'MomCityGodTick' post {
     int_t tType;
     int_t isCoastal;
     int_t d;
+    int_t omenSlot;
+    int_t omenGodId;
+    int_t omenGold;
+    int_t omenMana;
+    int_t omenHap;
+    int_t omenTurns;
+    int_t curGold;
+    int_t omenCityFound;
     city_t sc;
     location_t loc;
     location_t nloc;
@@ -362,56 +411,184 @@ HandleEvent(BeginTurn) 'MomCityGodTick' post {
     for (i = 0; i < MomCityGodCount; i = i + 1) {
         owner = MomCityGodOwner[i];
         if (owner >= 1 && owner <= 7 && IsPlayerAlive(owner)) {
-            godId = MomCityGodId[i];
-            tier = MomCityGodTier[i];
-            if (tier < 1) { tier = 1; }
-            MomCityGodBlessings[owner] = MomCityGodBlessings[owner] + tier;
-            if (tier > MomCityGodBestTier[owner]) {
-                MomCityGodBestTier[owner] = tier;
-                MomCityGodPatron[owner] = godId;
-            }
-
-            if (curRound > 0 && (curRound % 8) == (i % 8)) {
-                goldB = 0;
-                manaB = 0;
-                if (godId == 1) {
-                    goldB = 6 * tier;
-                    manaB = 2 * tier;
-                } elseif (godId == 2) {
-                    goldB = 4 * tier;
-                    manaB = 2 * tier;
-                } elseif (godId == 3) {
-                    manaB = 5 * tier;
-                } elseif (godId == 4) {
-                    goldB = 3 * tier;
-                    manaB = 4 * tier;
-                } elseif (godId == 5) {
-                    goldB = 8 * tier;
-                    manaB = 2 * tier;
-                } elseif (godId == 6) {
-                    goldB = 9 * tier;
-                } elseif (godId == 7) {
-                    goldB = 5 * tier;
-                    manaB = 3 * tier;
-                } else {
-                    goldB = 4 * tier;
-                    manaB = 4 * tier;
+            if (MomCityGodDesecrated[i] == 0 && MomGodPenanceStep[owner] < 3) {
+                godId = MomCityGodId[i];
+                tier = MomCityGodTier[i];
+                if (tier < 1) { tier = 1; }
+                MomCityGodBlessings[owner] = MomCityGodBlessings[owner] + tier;
+                if (tier > MomCityGodBestTier[owner]) {
+                    MomCityGodBestTier[owner] = tier;
+                    MomCityGodPatron[owner] = godId;
                 }
 
-                if (MomOracleSilence[owner] == 0) {
-                    if (goldB > 0) {
-                        AddGold(owner, goldB);
+                if (curRound > 0 && (curRound % 8) == (i % 8)) {
+                    goldB = 0;
+                    manaB = 0;
+                    if (godId == 1) {
+                        goldB = 6 * tier;
+                        manaB = 2 * tier;
+                    } elseif (godId == 2) {
+                        goldB = 4 * tier;
+                        manaB = 2 * tier;
+                    } elseif (godId == 3) {
+                        manaB = 5 * tier;
+                    } elseif (godId == 4) {
+                        goldB = 3 * tier;
+                        manaB = 4 * tier;
+                    } elseif (godId == 5) {
+                        goldB = 8 * tier;
+                        manaB = 2 * tier;
+                    } elseif (godId == 6) {
+                        goldB = 9 * tier;
+                    } elseif (godId == 7) {
+                        goldB = 5 * tier;
+                        manaB = 3 * tier;
+                    } else {
+                        goldB = 4 * tier;
+                        manaB = 4 * tier;
                     }
-                    if (manaB > 0) {
-                        MomMagicCur[owner] = MomMagicCur[owner] + manaB;
-                        if (MomMagicMax[owner] > 0 && MomMagicCur[owner] > MomMagicMax[owner]) {
-                            MomMagicCur[owner] = MomMagicMax[owner];
+
+                    if (MomOracleSilence[owner] == 0) {
+                        if (goldB > 0) {
+                            AddGold(owner, goldB);
                         }
+                        if (manaB > 0) {
+                            MomMagicCur[owner] = MomMagicCur[owner] + manaB;
+                            if (MomMagicMax[owner] > 0 && MomMagicCur[owner] > MomMagicMax[owner]) {
+                                MomMagicCur[owner] = MomMagicMax[owner];
+                            }
+                        }
+                        MomCityGodBonusPulses = MomCityGodBonusPulses + 1;
                     }
-                    MomCityGodBonusPulses = MomCityGodBonusPulses + 1;
                 }
             }
         }
+    }
+
+    // V12.5-S3: Patron-matched Hubris omens at MomArete == 0 (modal-free, cooldown gated).
+    if (curRound > 0) {
+        savedP = player[0];
+        for (p = 1; p <= 7; p = p + 1) {
+            if (IsPlayerAlive(p)) {
+                if (MomArete[p] == 0 && MomGodPenanceStep[p] >= 1 && curRound >= MomCityGodOmenCD[p]) {
+                    omenSlot = -1;
+                    omenGodId = 0;
+                    for (i = 0; i < MomCityGodCount; i = i + 1) {
+                        if (omenSlot < 0 && MomCityGodOwner[i] == p && MomCityGodDesecrated[i] == 1) {
+                            omenSlot = i;
+                            omenGodId = MomCityGodId[i];
+                        }
+                    }
+                    if (omenGodId == 0) {
+                        omenGodId = MomCityGodPatron[p];
+                    }
+                    if (omenGodId == 0) {
+                        for (i = 0; i < MomCityGodCount; i = i + 1) {
+                            if (omenGodId == 0 && MomCityGodOwner[i] == p) {
+                                omenSlot = i;
+                                omenGodId = MomCityGodId[i];
+                            }
+                        }
+                    }
+                    if (omenGodId == 0) {
+                        if (MomSphere[p] >= 1 && MomSphere[p] <= 5) {
+                            omenGodId = MomSphere[p];
+                        } else {
+                            omenGodId = 8;
+                        }
+                    }
+
+                    omenGold = 0;
+                    omenMana = 0;
+                    omenHap = 0;
+                    omenTurns = 0;
+                    if (omenGodId == 1) {
+                        // Solara: withheld tithe + civic unrest
+                        omenGold = 8;
+                        omenHap = -2;
+                        omenTurns = 2;
+                    } elseif (omenGodId == 2) {
+                        // Sylva: blighted offering + mild unease (no ModifyCityFood write)
+                        omenGold = 5;
+                        omenMana = 6;
+                        omenHap = -1;
+                        omenTurns = 2;
+                    } elseif (omenGodId == 3) {
+                        // Aetheron: arcane static drain
+                        omenMana = 12;
+                    } elseif (omenGodId == 4) {
+                        // Morvath: pale dread
+                        omenMana = 8;
+                        omenHap = -2;
+                        omenTurns = 2;
+                    } elseif (omenGodId == 5) {
+                        // Ignar: cracked forge tax + unrest
+                        omenGold = 14;
+                        omenHap = -2;
+                        omenTurns = 1;
+                    } elseif (omenGodId == 6) {
+                        // Thalassa: storm-wrecked harbor toll
+                        omenGold = 16;
+                        omenMana = 4;
+                    } elseif (omenGodId == 7) {
+                        // Khazad: masonry toll + unease
+                        omenGold = 12;
+                        omenHap = -1;
+                        omenTurns = 1;
+                    } else {
+                        // Vespera: crossroads rumor loss
+                        omenGold = 10;
+                        omenMana = 8;
+                    }
+
+                    if (omenGold > 0) {
+                        curGold = PlayerGold(p);
+                        if (omenGold > curGold) { omenGold = curGold; }
+                        if (omenGold > 0) {
+                            AddGold(p, 0 - omenGold);
+                        }
+                    }
+                    if (omenMana > 0) {
+                        if (omenMana > MomMagicCur[p]) { omenMana = MomMagicCur[p]; }
+                        if (omenMana > 0) {
+                            MomMagicCur[p] = MomMagicCur[p] - omenMana;
+                            if (IsHumanPlayer(p) == 1) {
+                                MomMagicCurDisp = MomMagicCur[p];
+                            }
+                        }
+                    }
+                    if (omenHap < 0 && omenTurns > 0) {
+                        player[0] = p;
+                        cCnt = player[0].cities;
+                        omenCityFound = 0;
+                        if (omenSlot >= 0) {
+                            for (ci = 0; ci < cCnt; ci = ci + 1) {
+                                if (omenCityFound == 0) {
+                                    GetCityByIndex(p, ci, sc);
+                                    if (CityIsValid(sc)) {
+                                        loc = sc.location;
+                                        if (loc.x == MomCityGodX[omenSlot] && loc.y == MomCityGodY[omenSlot]) {
+                                            Event:AddHappyTimer(sc, omenTurns, omenHap, 14);
+                                            omenCityFound = 1;
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                        if (omenCityFound == 0 && cCnt > 0) {
+                            GetCityByIndex(p, 0, sc);
+                            if (CityIsValid(sc)) {
+                                Event:AddHappyTimer(sc, omenTurns, omenHap, 14);
+                            }
+                        }
+                    }
+
+                    MomCityGodOmenCD[p] = curRound + 8;
+                    MomCityGodOmenCount[p] = MomCityGodOmenCount[p] + 1;
+                }
+            }
+        }
+        player[0] = savedP;
     }
 
     return CONTINUE;

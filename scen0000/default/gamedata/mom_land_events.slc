@@ -1,0 +1,199 @@
+//=============================================================================
+// mom_land_events.slc -- V12.4.0 LOTRSL-Style Tile Improvement Events
+//=============================================================================
+// Pure ASCII SLIC, LF, ZERO new DB records, ZERO UnitUserFlag bits, ZERO
+// modals/Message(), ZERO KillUnit, depth-0 handlers, 100% AI parity.
+// Included after mom_func.slc, mom_turns.slc, mom_climate.slc,
+// mom_v11_polis.slc, and mom_hellas_laws.slc so hoisted MomLandGeoCredit[8],
+// MomCraftReadyMask[8], MomSupplyMask[8], MomMagicCur[31], MomMagicMax[31],
+// MomSeaPeoplesActive, MomXeniaViolations[8], and MomAbyssBlightAnomaly exist.
+//
+// Events:
+//   1. CreateImprovement 'MomLandCreateImp' post (cap 3 credits/civ/round):
+//        TILEIMP_TRADING_POST               -> bit 0 (1) + geo credit (cap 3)
+//        TILEIMP_MINES / ADVANCED_MINES     -> bit 1 (2) + geo credit (cap 3)
+//        TILEIMP_FORTIFICATIONS             -> bit 2 (4) + geo credit (cap 3)
+//        Newly added bit -> +2 clamped mana + 2t/+1 happy timer (reason 17)
+//        on first valid city via saved/restored player[0].
+//   2. CutImprovements 'MomLandCutImp' pre:
+//        Excludes TILEIMP_PLANE_PORTAL. Reads pillager from cell slot 0.
+//        Salvages PW baseCost / 6 (x2 when Fuel/Resin bit 6 of MomSupplyMask
+//        is set, clamped <= 150) using Scenarios/mom tileimp.txt costs.
+//        If (MomSeaPeoplesActive == 1 || MomXeniaViolations[p] > 0) and
+//        cooldown elapsed (3 rounds), shifts MomAbyssBlightAnomaly by -1
+//        (floor -60).
+//=============================================================================
+
+int_t MomLandInit;
+int_t MomLandImpLastRound[8];
+int_t MomLandImpCnt[8];
+int_t MomLandBlightCD[8];
+
+// ---------------------------------------------------------------------------
+// 1. CreateImprovement: Land Stewardship & Craft Readiness (cap 3/civ/round)
+// ---------------------------------------------------------------------------
+HandleEvent(CreateImprovement) 'MomLandCreateImp' post {
+    int_t impType;
+    int_t p;
+    int_t curRound;
+    int_t i;
+    int_t bitVal;
+    int_t mask;
+    int_t bitSet;
+    int_t nCities;
+    int_t ci;
+    int_t happyDone;
+    location_t impLoc;
+    city_t c;
+
+    impType = value[0];
+    impLoc = location[0];
+    p = CellOwner(impLoc);
+    if (p < 1 || p > 7) { return CONTINUE; }
+    if (IsPlayerAlive(p) != 1) { return CONTINUE; }
+
+    if (MomLandInit == 0) {
+        MomLandInit = 1;
+        for (i = 0; i < 8; i = i + 1) {
+            MomLandImpLastRound[i] = -1;
+            MomLandImpCnt[i] = 0;
+        }
+    }
+
+    curRound = GetCurrentRound();
+    if (curRound != MomLandImpLastRound[p]) {
+        MomLandImpLastRound[p] = curRound;
+        MomLandImpCnt[p] = 0;
+    }
+    if (MomLandImpCnt[p] >= 3) { return CONTINUE; }
+
+    bitVal = 0;
+    if (impType == TerrainImprovementDB(TILEIMP_TRADING_POST)) {
+        bitVal = 1;
+    } elseif (impType == TerrainImprovementDB(TILEIMP_MINES)) {
+        bitVal = 2;
+    } elseif (impType == TerrainImprovementDB(TILEIMP_ADVANCED_MINES)) {
+        bitVal = 2;
+    } elseif (impType == TerrainImprovementDB(TILEIMP_FORTIFICATIONS)) {
+        bitVal = 4;
+    }
+    if (bitVal == 0) { return CONTINUE; }
+
+    mask = MomCraftReadyMask[p];
+    bitSet = 0;
+    if (bitVal == 1) {
+        if ((mask % 2) == 1) { bitSet = 1; }
+    } elseif (bitVal == 2) {
+        if (((mask / 2) % 2) == 1) { bitSet = 1; }
+    } elseif (bitVal == 4) {
+        if (((mask / 4) % 2) == 1) { bitSet = 1; }
+    }
+
+    if (bitSet == 0) {
+        MomCraftReadyMask[p] = mask + bitVal;
+        MomMagicCur[p] = MomMagicCur[p] + 2;
+        if (MomMagicMax[p] > 0) {
+            if (MomMagicCur[p] > MomMagicMax[p]) {
+                MomMagicCur[p] = MomMagicMax[p];
+            }
+        }
+        nCities = PlayerCityCount(p);
+        happyDone = 0;
+        for (ci = 0; ci < nCities && happyDone == 0; ci = ci + 1) {
+            GetCityByIndex(p, ci, c);
+            if (CityIsValid(c)) {
+                Event:AddHappyTimer(c, 2, 1, 17);
+                happyDone = 1;
+            }
+        }
+    }
+
+    if (MomLandGeoCredit[p] < 3) {
+        MomLandGeoCredit[p] = MomLandGeoCredit[p] + 1;
+    }
+    MomLandImpCnt[p] = MomLandImpCnt[p] + 1;
+
+    return CONTINUE;
+}
+
+// ---------------------------------------------------------------------------
+// 2. CutImprovements: PW Salvage (baseCost / 6, x2 w/ Fuel) & Blight Shift
+// ---------------------------------------------------------------------------
+HandleEvent(CutImprovements) 'MomLandCutImp' pre {
+    location_t impLoc;
+    unit_t pillU;
+    int_t p;
+    int_t baseCost;
+    int_t refund;
+    int_t curPW;
+    int_t curRound;
+
+    impLoc = location[0];
+    if (TileHasImprovement(impLoc, TerrainImprovementDB(TILEIMP_PLANE_PORTAL))) {
+        return CONTINUE;
+    }
+
+    if (GetUnitsAtLocation(impLoc) <= 0) { return CONTINUE; }
+    GetUnitFromCell(impLoc, 0, pillU);
+    if (!pillU.valid) { return CONTINUE; }
+    p = pillU.owner;
+    if (p < 1 || p > 7) { return CONTINUE; }
+    if (IsPlayerAlive(p) != 1) { return CONTINUE; }
+
+    // Ordered highest-to-lowest ProductionCost from Scenarios/mom tileimp.txt.
+    baseCost = 0;
+    if (TileHasImprovement(impLoc, TerrainImprovementDB(TILEIMP_NATURE_PRESERVE))) {
+        baseCost = 1400;
+    } elseif (TileHasImprovement(impLoc, TerrainImprovementDB(TILEIMP_FORTIFICATIONS))) {
+        baseCost = 1000;
+    } elseif (TileHasImprovement(impLoc, TerrainImprovementDB(TILEIMP_ADVANCED_MINES))) {
+        baseCost = 800;
+    } elseif (TileHasImprovement(impLoc, TerrainImprovementDB(TILEIMP_ADVANCED_FARMS))) {
+        baseCost = 500;
+    } elseif (TileHasImprovement(impLoc, TerrainImprovementDB(TILEIMP_FISHERIES))) {
+        baseCost = 500;
+    } elseif (TileHasImprovement(impLoc, TerrainImprovementDB(TILEIMP_PORT))) {
+        baseCost = 350;
+    } elseif (TileHasImprovement(impLoc, TerrainImprovementDB(TILEIMP_MINES))) {
+        baseCost = 300;
+    } elseif (TileHasImprovement(impLoc, TerrainImprovementDB(TILEIMP_TRADING_POST))) {
+        baseCost = 250;
+    } elseif (TileHasImprovement(impLoc, TerrainImprovementDB(TILEIMP_FARMS))) {
+        baseCost = 200;
+    } elseif (TileHasImprovement(impLoc, TerrainImprovementDB(TILEIMP_NETS))) {
+        baseCost = 200;
+    } elseif (TileHasImprovement(impLoc, TerrainImprovementDB(TILEIMP_RAILROAD))) {
+        baseCost = 120;
+    } elseif (TileHasImprovement(impLoc, TerrainImprovementDB(TILEIMP_ROAD))) {
+        baseCost = 60;
+    }
+
+    if (baseCost > 0) {
+        refund = baseCost / 6;
+        if (((MomSupplyMask[p] / 64) % 2) == 1) {
+            refund = refund * 2;
+        }
+        if (refund > 150) {
+            refund = 150;
+        }
+        if (refund > 0) {
+            player[0] = p;
+            curPW = player[0].publicworkslevel;
+            if (curPW < 0) { curPW = 0; }
+            SetPW(p, curPW + refund);
+        }
+    }
+
+    curRound = GetCurrentRound();
+    if (curRound >= MomLandBlightCD[p]) {
+        if (MomSeaPeoplesActive == 1 || MomXeniaViolations[p] > 0) {
+            MomLandBlightCD[p] = curRound + 3;
+            MomAbyssBlightAnomaly = MomAbyssBlightAnomaly - 1;
+            if (MomAbyssBlightAnomaly < -60) {
+                MomAbyssBlightAnomaly = -60;
+            }
+        }
+    }
+
+    return CONTINUE;
+}

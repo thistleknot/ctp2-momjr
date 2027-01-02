@@ -68,6 +68,8 @@ HandleEvent(BeginTurn) 'MomAiMagicTick' post {
     int_t aiRecoilDmg;
     int_t aiRecoilDone;
     int_t aiDriftRoll;
+    int_t aiCurRound;
+    int_t aiDeathDormant;
     int_t goldCur;
     city_t tmpCity;
     unit_t scanU;
@@ -86,6 +88,15 @@ HandleEvent(BeginTurn) 'MomAiMagicTick' post {
         // Fail-closed guard: skip magic spend if seat has no assigned MoM sphere or pool.
         if (MomSphere[p] < 1 || MomSphere[p] > 5 || MomMagicMax[p] <= 0) {
             return CONTINUE;
+        }
+        // V12.5-S1 Silver-Cord dormancy spell gate (AI parity with MomCastSpell):
+        // block Rare/Very-Rare summons (pickRung >= 3) while either lord is dormant.
+        aiDeathDormant = 0;
+        if (MomSphere[p] == 4) {
+            aiCurRound = GetCurrentRound();
+            if (MomLordDormantUntil[0] > aiCurRound || MomLordDormantUntil[1] > aiCurRound) {
+                aiDeathDormant = 1;
+            }
         }
         // War state via AtWarWith(a, b) -- the predicate the whole mod corpus
         // uses (147 call sites across H:\games\ctp2). There is NO `.isAtWar`
@@ -140,6 +151,9 @@ HandleEvent(BeginTurn) 'MomAiMagicTick' post {
                 pick = MomSummonRoll(p);
                 pickRung = MomSummonRungOf(pick);
                 if (pickRung < 1) { pickRung = 1; }
+                if (aiDeathDormant == 1 && pickRung >= 3) {
+                    pick = 0;
+                }
                 pickCost = 1;
                 if (pickRung >= 5) { pickCost = 3; }
                 elseif (pickRung >= 3) { pickCost = 2; }
@@ -238,6 +252,9 @@ HandleEvent(BeginTurn) 'MomAiMagicTick' post {
             if (pickRung >= 5) { pickCost2 = 3; }
             elseif (pickRung >= 3) { pickCost2 = 2; }
             if (MomMagicPerTurn[p] - pickCost2 * MomUpkeepRate < 0) {
+                pick = 0;
+            }
+            if (aiDeathDormant == 1 && pickRung >= 3) {
                 pick = 0;
             }
             if (CityIsValid(tmpCity) && pick != 0) {

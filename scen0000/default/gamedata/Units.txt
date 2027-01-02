@@ -11744,3 +11744,55 @@ UNIT_APPLE_OF_DISCORD {
    SoundVictory SOUND_VICTORY_WARRIOR
    SoundDeath SOUND_DEATH_WARRIOR
 }
+
+UNIT_HERO_XENOPHON {
+   Description DESCRIPTION_UNIT_HERO_XENOPHON
+   DefaultIcon ICON_UNIT_HERO_XENOPHON
+   DefaultSprite SPRITE_HERO_XENOPHON
+   Category UNIT_CATEGORY_ATTACK
+   Attack 42
+   Defense 46
+   ZBRangeAttack 0
+   Firepower 2
+   Armor 1
+   MaxHP 46
+   ShieldCost 640
+   PowerPoints 320
+   ShieldHunger 4
+   GoldHunger 0
+   FoodHunger 0
+   MaxMovePoints 200
+   VisionRange 3
+   EnableAdvance ADVANCE_IRON_WORKING
+   ActiveDefenseRange 0
+   LossMoveToDmgNone
+   MaxFuel 0
+   CanEntrench
+   CanExpel
+   CanPillage
+   CanPirate
+   ExertsMartialLaw
+   DeathEffectsHappy
+   SoundSelect1 SOUND_SELECT1_WARRIOR
+   SoundSelect2 SOUND_SELECT2_WARRIOR
+   SoundMove SOUND_MOVE_WARRIOR
+   SoundAcknowledge SOUND_ACKNOWLEDGE_WARRIOR
+   SoundCantMove SOUND_CANTMOVE_WARRIOR
+   SoundAttack SOUND_ATTACK_WARRIOR
+   SoundWork SOUND_WORK_WARRIOR
+   SoundVictory SOUND_VICTORY_WARRIOR
+   SoundDeath SOUND_DEATH_WARRIOR
+
+   CanAttack: Land
+   CanAttack: Mountain
+   CanSee: Standard
+   MovementType: Land
+   MovementType: Mountain
+   Size: Medium
+   VisionClass: Standard
+   CanReform {
+      Sound SOUND_ID_REFORM_CITY
+      Effect SPECEFFECT_REFORMCITY
+   }
+   CantBuild
+}

@@ -80,6 +80,160 @@ int_f MomPrismTerrainMatch(int_t sphere, int_t tType)
     return 0;
 }
 
+// Depth-0 V12.5-S2 check: 1 if loc is TERRAIN_DEAD (17) or within Manhattan
+// distance <= 2 of the active Abyss portal (horizontal wrap aware).
+int_f MomIsDeepAbyss(location_t loc)
+{
+    int_t dx;
+    int_t dy;
+    int_t w;
+
+    if (TerrainType(loc) == 17) {
+        return 1;
+    }
+    if (MomAbyssPortalX > 0 || MomAbyssPortalY > 0) {
+        dx = loc.x - MomAbyssPortalX;
+        if (dx < 0) { dx = 0 - dx; }
+        w = GetMapWidth();
+        if (w > 0 && dx > w - dx) { dx = w - dx; }
+        dy = loc.y - MomAbyssPortalY;
+        if (dy < 0) { dy = 0 - dy; }
+        if (dx + dy <= 2) {
+            return 1;
+        }
+    }
+    return 0;
+}
+
+// Depth-0 V12.5-S2 check: 1 if player p holds a TILEIMP_FORTIFICATIONS tile
+// (owned by p or occupied by p's unit) within Manhattan <= 2 of the portal.
+int_f MomHasPortalFortAnchor(int_t p)
+{
+    int_t w;
+    int_t h;
+    int_t ox;
+    int_t oy;
+    int_t ax;
+    int_t ay;
+    int_t tx;
+    int_t ty;
+    location_t tryLoc;
+    unit_t fortU;
+
+    if (p < 1 || p >= 8) {
+        return 0;
+    }
+    if (MomAbyssPortalX <= 0 && MomAbyssPortalY <= 0) {
+        return 0;
+    }
+    w = GetMapWidth();
+    h = GetMapHeight();
+    if (w <= 0 || h <= 0) {
+        return 0;
+    }
+    for (ox = -2; ox <= 2; ox = ox + 1) {
+        ax = ox;
+        if (ax < 0) { ax = 0 - ax; }
+        for (oy = -2; oy <= 2; oy = oy + 1) {
+            ay = oy;
+            if (ay < 0) { ay = 0 - ay; }
+            if (ax + ay <= 2) {
+                tx = (MomAbyssPortalX + ox + w) % w;
+                ty = MomAbyssPortalY + oy;
+                if (ty >= 0 && ty < h) {
+                    MakeLocation(tryLoc, tx, ty);
+                    if (TileHasImprovement(tryLoc, TerrainImprovementDB(TILEIMP_FORTIFICATIONS))) {
+                        if (CellOwner(tryLoc) == p) {
+                            return 1;
+                        }
+                        if (GetUnitsAtLocation(tryLoc) > 0) {
+                            GetUnitFromCell(tryLoc, 0, fortU);
+                            if (fortU.valid && fortU.owner == p) {
+                                return 1;
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+    return 0;
+}
+
+// Depth-0 V12.5-S2 egress gate: 1 when deep-Abyss recall/egress is denied.
+// Inlines the deep-Abyss and fort-anchor checks so HandleEvent callers stay
+// at call depth 1 (a 2-level SLIC chain crashes with 0xC0000005).
+int_f MomAbyssEgressBlocked(int_t p, location_t loc)
+{
+    int_t isDeep;
+    int_t dx;
+    int_t dy;
+    int_t w;
+    int_t h;
+    int_t ox;
+    int_t oy;
+    int_t ax;
+    int_t ay;
+    int_t tx;
+    int_t ty;
+    location_t tryLoc;
+    unit_t fortU;
+
+    if (MomAbyssSealed == 1) {
+        return 0;
+    }
+    isDeep = 0;
+    if (TerrainType(loc) == 17) {
+        isDeep = 1;
+    } elseif (MomAbyssPortalX > 0 || MomAbyssPortalY > 0) {
+        dx = loc.x - MomAbyssPortalX;
+        if (dx < 0) { dx = 0 - dx; }
+        w = GetMapWidth();
+        if (w > 0 && dx > w - dx) { dx = w - dx; }
+        dy = loc.y - MomAbyssPortalY;
+        if (dy < 0) { dy = 0 - dy; }
+        if (dx + dy <= 2) {
+            isDeep = 1;
+        }
+    }
+    if (isDeep == 0) {
+        return 0;
+    }
+    if (p >= 1 && p < 8 && (MomAbyssPortalX > 0 || MomAbyssPortalY > 0)) {
+        w = GetMapWidth();
+        h = GetMapHeight();
+        if (w > 0 && h > 0) {
+            for (ox = -2; ox <= 2; ox = ox + 1) {
+                ax = ox;
+                if (ax < 0) { ax = 0 - ax; }
+                for (oy = -2; oy <= 2; oy = oy + 1) {
+                    ay = oy;
+                    if (ay < 0) { ay = 0 - ay; }
+                    if (ax + ay <= 2) {
+                        tx = (MomAbyssPortalX + ox + w) % w;
+                        ty = MomAbyssPortalY + oy;
+                        if (ty >= 0 && ty < h) {
+                            MakeLocation(tryLoc, tx, ty);
+                            if (TileHasImprovement(tryLoc, TerrainImprovementDB(TILEIMP_FORTIFICATIONS))) {
+                                if (CellOwner(tryLoc) == p) {
+                                    return 0;
+                                }
+                                if (GetUnitsAtLocation(tryLoc) > 0) {
+                                    GetUnitFromCell(tryLoc, 0, fortU);
+                                    if (fortU.valid && fortU.owner == p) {
+                                        return 0;
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+    return 1;
+}
+
 // Capture the donor before the engine invalidates the killed unit handle.
 // Guard on UnitUserFlag 8 first: only living registered heroes carry flag 8,
 // avoiding donor.owner / int_f(unit_t) calls on settling units in KillUnit pre.
@@ -118,6 +272,11 @@ HandleEvent(BeginTurn) 'MomPrismTick' post {
     int_t foundTarget;
     int_t foundAttune;
     int_t foundGood;
+    int_t foundDeepAbyss;
+    int_t deepHasUnit;
+    int_t twistSeed;
+    int_t twistRoll;
+    int_t deepHP;
     int_t cCnt;
     int_t uTerr;
     int_t attuneMana;
@@ -145,10 +304,12 @@ HandleEvent(BeginTurn) 'MomPrismTick' post {
     unit_t bu;
     unit_t liveHeroU;
     unit_t buffU;
+    unit_t deepAbyssU;
     city_t capC;
     location_t uLoc;
     location_t capLoc;
     location_t nbrLoc;
+    location_t deepLoc;
 
     // One-time global initialization: default mode is 1 (Measured).
     if (MomPrismInit == 0) {
@@ -235,6 +396,8 @@ HandleEvent(BeginTurn) 'MomPrismTick' post {
     foundTarget = 0;
     foundAttune = 0;
     foundGood = 0;
+    foundDeepAbyss = 0;
+    deepHasUnit = 0;
     slotMana = 0;
     for (ui = 0; ui < uCnt; ui = ui + 1) {
         GetUnitByIndex(p, ui, u);
@@ -261,6 +424,14 @@ HandleEvent(BeginTurn) 'MomPrismTick' post {
                 }
                 if (foundGood == 0 && HasGood(uLoc) >= 0) {
                     foundGood = 1;
+                }
+                if (foundDeepAbyss == 0) {
+                    if (MomIsDeepAbyss(uLoc) == 1) {
+                        foundDeepAbyss = 1;
+                        deepLoc = uLoc;
+                        deepAbyssU = u;
+                        deepHasUnit = 1;
+                    }
                 }
             }
             hSlot = MomHeroSlotOf(u);
@@ -493,7 +664,7 @@ HandleEvent(BeginTurn) 'MomPrismTick' post {
         MomAttuneLastRound[p] = curRound;
 
         // Capital serves as secondary ritual anchor if no combat unit matched.
-        if (cCnt > 0 && (foundAttune == 0 || foundGood == 0)) {
+        if (cCnt > 0 && (foundAttune == 0 || foundGood == 0 || foundDeepAbyss == 0)) {
             if (GetCityByIndex(p, 0, capC)) {
                 capLoc = capC.location;
                 if (foundAttune == 0) {
@@ -503,6 +674,12 @@ HandleEvent(BeginTurn) 'MomPrismTick' post {
                 }
                 if (foundGood == 0 && HasGood(capLoc) >= 0) {
                     foundGood = 1;
+                }
+                if (foundDeepAbyss == 0) {
+                    if (MomIsDeepAbyss(capLoc) == 1) {
+                        foundDeepAbyss = 1;
+                        deepLoc = capLoc;
+                    }
                 }
             }
         }
@@ -564,6 +741,37 @@ HandleEvent(BeginTurn) 'MomPrismTick' post {
                         MomOfferNotified[p] = 1;
                         Message(p, 'MomPrismOfferingSynth');
                     }
+                }
+            }
+        }
+
+        // Hook 3 (V12.5-S2): Deterministic Primal twist when ticking in deep Abyss.
+        if (MomPrismMode[p] == 0 && foundDeepAbyss == 1) {
+            twistSeed = MomDeriveSeed(125 + p) + curRound * 31 + deepLoc.x * 7 + deepLoc.y * 13;
+            if (twistSeed < 0) { twistSeed = 0 - twistSeed; }
+            twistRoll = twistSeed % 3;
+            if (twistRoll == 0) {
+                MomMagicCur[p] = MomMagicCur[p] + 4;
+                if (MomMagicMax[p] > 0 && MomMagicCur[p] > MomMagicMax[p]) {
+                    MomMagicCur[p] = MomMagicMax[p];
+                }
+            } elseif (twistRoll == 1) {
+                if (deepHasUnit == 1 && deepAbyssU.valid) {
+                    deepHP = GetUnitHP(deepAbyssU);
+                    if (deepHP > 2) {
+                        DamageUnit(deepAbyssU, 1);
+                    }
+                } elseif (MomMagicCur[p] >= 2) {
+                    MomMagicCur[p] = MomMagicCur[p] - 2;
+                }
+            } else {
+                if (MomMagicCur[p] >= 3) {
+                    MomMagicCur[p] = MomMagicCur[p] - 3;
+                } else {
+                    MomMagicCur[p] = 0;
+                }
+                if (MomOracleSilence[p] == 0) {
+                    MomCastSkillSP[p] = MomCastSkillSP[p] + 1;
                 }
             }
         }

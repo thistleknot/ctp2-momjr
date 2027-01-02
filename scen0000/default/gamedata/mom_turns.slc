@@ -83,6 +83,18 @@ int_t MomPrismPierceUsed[8]; // 1 = Engineered pierce/charge already spent this 
 int_t MomPrismModeDisp;
 int_t MomDivinedDisp;
 int_t MomAnamStepDisp;
+// V12.3-BUS per-player 8-bit strategic supply mask (refreshed each BeginTurn):
+//   bit0 (1):   Copper     (TERRAIN_BROWN_HILL_GOOD_ONE)
+//   bit1 (2):   Iron       (TERRAIN_BROWN_MOUNTAIN_GOOD_ONE/THREE)
+//   bit2 (4):   Silver     (TERRAIN_BROWN_HILL_GOOD_TWO, TERRAIN_BROWN_MOUNTAIN_GOOD_TWO/FOUR)
+//   bit3 (8):   Gold       (TERRAIN_MOUNTAIN_GOOD_FOUR)
+//   bit4 (16):  Dye        (TERRAIN_WATER_BEACH_GOOD_THREE -- Tyrian Purple/Murex)
+//   bit5 (32):  Tin        (TERRAIN_TUNDRA_GOOD_THREE; goods.txt comment still reads Caribou)
+//   bit6 (64):  Fuel/Resin (Coal: ARCTIC_MOUNTAIN_3/MOUNTAIN_3, Peat: SWAMP_4, Pitch: SWAMP_1)
+//   bit7 (128): Exotic     (Pearls: WATER_SHALLOW_2/BEACH_4, Rubies: ARCTIC_MOUNTAIN_1,
+//                           Emeralds: ARCTIC_MOUNTAIN_4/MOUNTAIN_2/WHITE_HILL_2..4,
+//                           Sapphires: WHITE_HILL_1, Amber: TUNDRA_2)
+int_t MomSupplyMask[8];
 
 HandleEvent(BeginTurn) 'MomSphereTurnBlessings' post {
     int_t p;
@@ -90,6 +102,14 @@ HandleEvent(BeginTurn) 'MomSphereTurnBlessings' post {
     int_t ci;
     int_t nCities;
     int_t agoraCount;
+    int_t sCopper;
+    int_t sIron;
+    int_t sSilver;
+    int_t sGold;
+    int_t sDye;
+    int_t sTin;
+    int_t sFuel;
+    int_t sExotic;
     int_t chSlot;
     int_t chIdx;
     int_t pbIdx;
@@ -167,14 +187,27 @@ HandleEvent(BeginTurn) 'MomSphereTurnBlessings' post {
         MomPlayerHasGold[p] = 0;
         MomPlayerHasDeadSupply[p] = 0;
         MomPlayerHasSilver[p] = 0;
+        MomSupplyMask[p] = 0;
+        sCopper = 0;
+        sIron = 0;
+        sSilver = 0;
+        sGold = 0;
+        sDye = 0;
+        sTin = 0;
+        sFuel = 0;
+        sExotic = 0;
         agoraCount = 0;
 
         nCities = player[0].cities;
         for (ci = 0; ci < nCities; ci = ci + 1) {
             GetCityByIndex(p, ci, sc);
             if (CityIsValid(sc)) {
+                if (CityCollectingGood(sc, ResourceDB(TERRAIN_BROWN_HILL_GOOD_ONE)) > 0) {
+                    sCopper = 1;
+                }
                 if (CityCollectingGood(sc, ResourceDB(TERRAIN_BROWN_MOUNTAIN_GOOD_ONE)) > 0 || CityCollectingGood(sc, ResourceDB(TERRAIN_BROWN_MOUNTAIN_GOOD_THREE)) > 0) {
                     MomPlayerHasIron[p] = 1;
+                    sIron = 1;
                 }
                 if (CityCollectingGood(sc, ResourceDB(TERRAIN_MOUNTAIN_GOOD_TWO)) > 0 || CityCollectingGood(sc, ResourceDB(TERRAIN_BROWN_MOUNTAIN_GOOD_TWO)) > 0 || CityCollectingGood(sc, ResourceDB(TERRAIN_BROWN_HILL_GOOD_ONE)) > 0 || CityHasBuilding(sc, "IMPROVE_XPOWER_PLANT")) {
                     MomPlayerHasMithril[p] = 1;
@@ -184,27 +217,55 @@ HandleEvent(BeginTurn) 'MomSphereTurnBlessings' post {
                 }
                 if (CityCollectingGood(sc, ResourceDB(TERRAIN_SWAMP_GOOD_FOUR)) > 0) {
                     MomPlayerHasNightshade[p] = 1;
+                    sFuel = 1;
                 }
                 if (CityCollectingGood(sc, ResourceDB(TERRAIN_SWAMP_GOOD_ONE)) > 0) {
                     MomPlayerHasPitch[p] = 1;
+                    sFuel = 1;
+                }
+                if (CityCollectingGood(sc, ResourceDB(TERRAIN_ARCTIC_MOUNTAIN_GOOD_THREE)) > 0 || CityCollectingGood(sc, ResourceDB(TERRAIN_MOUNTAIN_GOOD_THREE)) > 0) {
+                    sFuel = 1;
                 }
                 if (CityCollectingGood(sc, ResourceDB(TERRAIN_FOREST_GOOD_THREE)) > 0) {
                     MomPlayerHasLeaf[p] = 1;
                 }
                 if (CityCollectingGood(sc, ResourceDB(TERRAIN_MOUNTAIN_GOOD_FOUR)) > 0) {
                     MomPlayerHasGold[p] = 1;
+                    sGold = 1;
+                }
+                if (CityCollectingGood(sc, ResourceDB(TERRAIN_WATER_BEACH_GOOD_THREE)) > 0) {
+                    sDye = 1;
+                }
+                // goods.txt still labels TERRAIN_TUNDRA_GOOD_THREE as Caribou; mapped here as Tin per V12.3-BUS.
+                if (CityCollectingGood(sc, ResourceDB(TERRAIN_TUNDRA_GOOD_THREE)) > 0) {
+                    sTin = 1;
+                }
+                if (CityCollectingGood(sc, ResourceDB(TERRAIN_WATER_SHALLOW_GOOD_TWO)) > 0
+                    || CityCollectingGood(sc, ResourceDB(TERRAIN_WATER_BEACH_GOOD_FOUR)) > 0
+                    || CityCollectingGood(sc, ResourceDB(TERRAIN_ARCTIC_MOUNTAIN_GOOD_ONE)) > 0
+                    || CityCollectingGood(sc, ResourceDB(TERRAIN_ARCTIC_MOUNTAIN_GOOD_FOUR)) > 0
+                    || CityCollectingGood(sc, ResourceDB(TERRAIN_MOUNTAIN_GOOD_TWO)) > 0
+                    || CityCollectingGood(sc, ResourceDB(TERRAIN_WHITE_HILL_GOOD_ONE)) > 0
+                    || CityCollectingGood(sc, ResourceDB(TERRAIN_WHITE_HILL_GOOD_TWO)) > 0
+                    || CityCollectingGood(sc, ResourceDB(TERRAIN_WHITE_HILL_GOOD_THREE)) > 0
+                    || CityCollectingGood(sc, ResourceDB(TERRAIN_WHITE_HILL_GOOD_FOUR)) > 0
+                    || CityCollectingGood(sc, ResourceDB(TERRAIN_TUNDRA_GOOD_TWO)) > 0) {
+                    sExotic = 1;
                 }
                 if (CityCollectingGood(sc, ResourceDB(TERRAIN_TUNDRA_GOOD_FOUR)) > 0 || CityCollectingGood(sc, ResourceDB(TERRAIN_ARCTIC_MOUNTAIN_GOOD_THREE)) > 0 || CityCollectingGood(sc, ResourceDB(TERRAIN_FOREST_GOOD_ONE)) > 0) {
                     MomPlayerHasDeadSupply[p] = 1;
                 }
                 if (CityCollectingGood(sc, ResourceDB(TERRAIN_BROWN_HILL_GOOD_TWO)) > 0 || CityCollectingGood(sc, ResourceDB(TERRAIN_BROWN_MOUNTAIN_GOOD_TWO)) > 0 || CityCollectingGood(sc, ResourceDB(TERRAIN_BROWN_MOUNTAIN_GOOD_FOUR)) > 0) {
                     MomPlayerHasSilver[p] = 1;
+                    sSilver = 1;
                 }
                 if (CityHasBuilding(sc, "IMPROVE_MERCHANTS_GUILD")) {
                     agoraCount = agoraCount + 1;
                 }
             }
         }
+        MomSupplyMask[p] = sCopper + (sIron * 2) + (sSilver * 4) + (sGold * 8)
+                         + (sDye * 16) + (sTin * 32) + (sFuel * 64) + (sExotic * 128);
 
         // Pass 2: Asymmetric Dead-Land Sustenance & Undead Food Independence
         // Death thrives immediately on TERRAIN_DEAD (+15g, +16 food mod) and gets +10 base

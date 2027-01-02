@@ -1864,7 +1864,7 @@ Black powder is comprised of the solid ingredients saltpeter (potassium nitrate)
 
 The Mounted Archer unit utilizes the speed and range of a horse with the <L:DATABASE_ORDERS,ORDER_RANGED_ATTACK>Ranged Attack<e> of an Archer.
 
-The <L:DATABASE_TILE_IMPROVEMENTS,TILEIMP_TRADING_POST>Trading Post<e> is a <L:DATABASE_CONCEPTS,CONCEPT_TILE_IMPROVEMENTS>Tile Improvement<e> that enables increased <L:DATABASE_CONCEPTS,CONCEPT_COMMERCE>Commerce<e> in a <L:DATABASE_CONCEPTS,CONCEPT_CITY>city<e>.
+The <L:DATABASE_TILE_IMPROVEMENTS,TILEIMP_TRADING_POST>Agora<e> is a <L:DATABASE_CONCEPTS,CONCEPT_TILE_IMPROVEMENTS>Tile Improvement<e> that enables increased <L:DATABASE_CONCEPTS,CONCEPT_COMMERCE>Commerce<e> in a <L:DATABASE_CONCEPTS,CONCEPT_CITY>city<e>.
 [END]
 
 [ADVANCE_HORSE_RIDING_HISTORICAL]
@@ -6604,7 +6604,7 @@ Infantryman
 [ADVANCE_HORSE_RIDING_STATISTICS]
 <c:245,240,225><h:0,0,0>Gives:
 Mounted Archer
-<L:DATABASE_TILE_IMPROVEMENTS,TILEIMP_TRADING_POST>Trading Post<e>
+<L:DATABASE_TILE_IMPROVEMENTS,TILEIMP_TRADING_POST>Agora<e>
 [END]
 
 [ADVANCE_HULL_MAKING_PREREQ]
@@ -6784,7 +6784,7 @@ The efficiency of one's cities can mean the difference between victory and defea
 [CONCEPT_COMMERCE_GAMEPLAY]
 <c:245,240,225><h:0,0,0>Commerce is one of the basic resources of the game.  Commerce represents the activity of buying, selling and trading goods and services in a city.  It produces <L:DATABASE_CONCEPTS,CONCEPT_GOLD>Gold<e>, which pays for workers' <L:DATABASE_CONCEPTS,CONCEPT_WAGES>Wages<e> and funds <L:DATABASE_CONCEPTS,CONCEPT_SCIENCE>Science<e>.  Players can also use accumulated <L:DATABASE_CONCEPTS,CONCEPT_GOLD>Gold<e> to <L:DATABASE_CONCEPTS,CONCEPT_RUSH_BUY>Rush Buy<e> <L:DATABASE_CONCEPTS,CONCEPT_IMPROVEMENTS>Improvements<e> and <L:DATABASE_CONCEPTS,CONCEPT_WONDERS>Wonders<e>.
 
-Commerce is one of the three basic resources in Call To Power II.  All <L:DATABASE_CONCEPTS,CONCEPT_CITY>Cities<e> generate Commerce by working the tiles of land in and around the city.  The city limits (represented by a white dotted line drawn on the map) indicate from which tiles a city draws Commerce.  Terrain types have varying levels of Commerce, and certain <L:DATABASE_CONCEPTS,CONCEPT_TILE_IMPROVEMENTS>Tile Improvements<e>, like the <L:DATABASE_TILE_IMPROVEMENTS,TILEIMP_TRADING_POST>Trading Post<e> and , can help a city increase the amount of Commerce it creates. 
+Commerce is one of the three basic resources in Call To Power II.  All <L:DATABASE_CONCEPTS,CONCEPT_CITY>Cities<e> generate Commerce by working the tiles of land in and around the city.  The city limits (represented by a white dotted line drawn on the map) indicate from which tiles a city draws Commerce.  Terrain types have varying levels of Commerce, and certain <L:DATABASE_CONCEPTS,CONCEPT_TILE_IMPROVEMENTS>Tile Improvements<e>, like the <L:DATABASE_TILE_IMPROVEMENTS,TILEIMP_TRADING_POST>Agora<e> and , can help a city increase the amount of Commerce that city creates. 
 
 In order to discover <L:DATABASE_CONCEPTS,CONCEPT_ADVANCES>Advances<e>, one must fund scientific research.  Leaders may adjust the <L:DATABASE_CONCEPTS,CONCEPT_SCIENCE_SETTING>Science Setting<e>, which determines what percentage of total Commerce goes to research.
 
@@ -7597,7 +7597,7 @@ Work hours have an effect on overall <L:DATABASE_CONCEPTS,CONCEPT_HAPPINESS>Happ
 [END]
 
 [TERRAIN_TUNDRA_GOOD_ONE_GAMEPLAY]
-<c:245,240,225><h:0,0,0>Wild caribou live in <L:DATABASE_TERRAIN,TERRAIN_TUNDRA>Tundra<e>, and are hunted for food and skins.  Caribou are also herded on the tundra, with different yields; see Caribou (Herded).
+<c:245,240,225><h:0,0,0>Wild caribou live in <L:DATABASE_TERRAIN,TERRAIN_TUNDRA>Tundra<e>, and are hunted for food and skins.
 [END]
 
 [TERRAIN_TUNDRA_GOOD_ONE_HISTORICAL]
@@ -8067,11 +8067,11 @@ Work hours have an effect on overall <L:DATABASE_CONCEPTS,CONCEPT_HAPPINESS>Happ
 [END]
 
 [TERRAIN_TUNDRA_GOOD_THREE_GAMEPLAY]
-<c:245,240,225><h:0,0,0>Herded caribou, known in Europe and Asia as reindeer, are kept on the <L:DATABASE_TERRAIN,TERRAIN_TUNDRA>Tundra<e> by nomadic herders.  Besides meat and hides they give milk and pull sledges, so a herd yields more <L:DATABASE_CONCEPTS,CONCEPT_PRODUCTION>Production<e> but less <L:DATABASE_CONCEPTS,CONCEPT_COMMERCE>Commerce<e> than hunting Caribou (Wild).
+<c:245,240,225><h:0,0,0>Tin ore gathered from cold <L:DATABASE_TERRAIN,TERRAIN_TUNDRA>Tundra<e> seams supplies Cassiterides and Anatolian tin trades. Alloyed with Copper, tin ore yields true Bronze for early hoplite arms and forged tools.
 [END]
 
 [TERRAIN_TUNDRA_GOOD_THREE_HISTORICAL]
-<c:245,240,225><h:0,0,0>Reindeer and caribou are the same species, Rangifer tarandus. In Eurasia the animal was domesticated, probably within the last two to three thousand years, while in North America it remained wild. Arctic peoples such as the Sami of Scandinavia and the Nenets, Evenki and Chukchi of Siberia built their way of life around their herds, following them between summer and winter pastures and using them for meat, milk, hides, antlers and transport. Reindeer can dig through the snow for lichen, a food few other animals can live on, which makes herding one of the few ways to live off the tundra. In 1892 reindeer were brought from Siberia to Alaska to give the Inupiat a new source of food, and some two to three million domestic reindeer are herded in Eurasia today.
+<c:245,240,225><h:0,0,0>Bronze-Age Aegean smiths prized tin as fiercely as gold, since Copper alone remained too soft for battle spears and shield rims. Merchant hulls hauled cassiterite ingots from distant Anatolian highland veins and Atlantic Cassiterides islets across perilous straits. Whoever held both Copper and Tin armed the phalanx.
 [END]
 
 [TERRAIN_TUNDRA_GOOD_THREE_PREREQ]
@@ -8163,11 +8163,11 @@ Work hours have an effect on overall <L:DATABASE_CONCEPTS,CONCEPT_HAPPINESS>Happ
 [END]
 
 [TERRAIN_WATER_BEACH_GOOD_THREE_GAMEPLAY]
-<c:245,240,225><h:0,0,0>Sea Silk is spun from lustrous fibers gathered along <L:DATABASE_TERRAIN,TERRAIN_WATER_BEACH>Beach<e> tidal beds. Woven into shimmering banners and enchanted robes, it delivers rich production and trade.
+<c:245,240,225><h:0,0,0>Tyrian Purple (Murex Dye) is prized royal pigment extracted from <L:DATABASE_TERRAIN,TERRAIN_WATER_BEACH>Beach<e> sea-snail beds along Phoenician and Gaia coasts. Dyed into sovereign cloaks and ritual banners, murex dye delivers rich production and trade.
 [END]
 
 [TERRAIN_WATER_BEACH_GOOD_THREE_HISTORICAL]
-<c:245,240,225><h:0,0,0>Only calm sunlit coves nurture the giant pinna shells that spin true Sea Silk. Master weavers comb the golden threads in vinegar and dye them deep indigo or crimson for noble courts and high magi.
+<c:245,240,225><h:0,0,0>Coastal Phoenician dyeworks harvested thousands of spiny murex shells from warm shallows to distill a single drop of deep crimson-purple dye. Bound to Gaia lore and Aegean maritime prestige, Tyrian purple resists fading under salt spray and harsh sun, marking archons, priests, and high fleet admirals.
 [END]
 
 [TERRAIN_WATER_BEACH_GOOD_THREE_PREREQ]
@@ -8886,7 +8886,7 @@ Commerce: 10
 Goods:
 Crab (Beach)
 Salmon
-Dye
+Tyrian Purple (Murex Dye)
 Pearls (Beach)
 [END]
 
@@ -9275,7 +9275,7 @@ Commerce: 0
 Goods:
 Caribou (Wild)
 Oil (Tundra)
-Caribou (Herded)
+Tin
 [END]
 
 [TERRAIN_TUNDRA_STATISTICS]
@@ -9480,7 +9480,7 @@ Conservation
 [END]
 
 [TILEIMP_TRADING_POST_GAMEPLAY]
-<c:245,240,225><h:0,0,0>Trading Post is built on the map by public works rather than in a city.
+<c:245,240,225><h:0,0,0>An Agora is built on the map by public works rather than in a city, drawing caravan trade and civic exchange.
 [END]
 
 [TILEIMP_TRADING_POST_PREREQ]
@@ -10693,7 +10693,7 @@ Resource Gate: Requires Mithril in any city; grants Veteran forging. <c:245,240,
 [END]
 
 [TILEIMP_TRADING_POST_HISTORICAL]
-<c:245,240,225><h:0,0,0>A shed, a scale and an agreed price, at the point where two peoples find it easier to deal than to raid.
+<c:245,240,225><h:0,0,0>An open civic square of stone benches, bronze weights, and agreed measures where rival poleis choose trade, speech, and truce over raiding.
 [END]
 
 [CONCEPT_SPELL_BLESS_GAMEPLAY]
@@ -15833,4 +15833,33 @@ Costs:
 [WONDER_KNOSSOS_LABYRINTH_STATISTICS]
 <c:245,240,225><h:0,0,0>Gives:
 <L:DATABASE_WONDERS,WONDER_KNOSSOS_LABYRINTH>Labyrinth of Knossos<e>
+[END]
+
+[UNIT_HERO_XENOPHON_PREREQ]
+<c:245,240,225><h:0,0,0>Requires:
+<L:DATABASE_ADVANCES,ADVANCE_IRON_WORKING>Iron Working<e>
+Cannot be built in cities (event or special hero).
+[END]
+
+[UNIT_HERO_XENOPHON_STATISTICS]
+<c:245,240,225><h:0,0,0>Attack: {UnitDB(UnitRecord[0]).Attack / 100}
+Defense: {UnitDB(UnitRecord[0]).Defense / 100}
+Armor: {UnitDB(UnitRecord[0]).Armor / 100}
+Damage: {UnitDB(UnitRecord[0]).Firepower}
+Vision: {UnitDB(UnitRecord[0]).VisionRange}
+Movement: {UnitDB(UnitRecord[0]).MaxMovePoints / 10000}
+Max HP: {UnitDB(UnitRecord[0]).MaxHP}
+Costs: {UnitDB(UnitRecord[0]).ShieldCost}
+[END]
+
+[UNIT_HERO_XENOPHON_GAMEPLAY]
+<c:245,240,225><h:0,0,0>Hero Xenophon (Life/Physis, Strategist): ATK 42, DEF 46, FP 2, ARM 1, 46 HP, MOV 2, Vision 3. Anabasis: when isolated 6 or more tiles from every friendly city (or with zero cities), Xenophon heals +2 HP per turn (clamped to MaxHP and halted by Catoblepas miasma) and gains a +100 MP rally pulse every 4 turns.
+[END]
+
+[UNIT_HERO_XENOPHON_HISTORICAL]
+<c:245,240,225><h:0,0,0>Soldier-historian of Athens who inherited a leaderless column after Cunaxa, kept the hoplite square intact across mountain winter, and led ten thousand Greeks until the vanguard cried Thalatta! Thalatta! upon sighting the Black Sea.
+[END]
+
+[UNIT_HERO_XENOPHON_SUMMARY]
+<c:245,240,225><h:0,0,0>ATK 42/DEF 46/FP 2/ARM 1/HP 46/MOV 2/VIS 3. Life Strategist Hero. Anabasis rally.
 [END]

@@ -1,0 +1,236 @@
+//=============================================================================
+// mom_episodes.slc -- V12.3 Grounded Causal Episodes (AI Parity, Zero Modals)
+//=============================================================================
+// Pure ASCII SLIC, ZERO new DB records, ZERO UnitUserFlag bits, ZERO KillUnit,
+// ZERO O(W x H) map scans, depth 0 handlers, 100% AI parity.
+// Included LAST in scenario.slc so MomSupplyMask (mom_turns.slc),
+// MomPolisBlockadeNow / MomCivKleos / MomSeaPeoplesActive (mom_v11_polis.slc),
+// MomXeniaViolations (mom_hellas_laws.slc), MomDivined (mom_turns.slc), and
+// MomArete / MomSphere (mom_func.slc) are already declared.
+//
+// Episodes:
+//   1. Bronze Smithing (CreateUnit post)
+//      UNIT_HOPLITE / UNIT_SPEARMEN / UNIT_SWORDSMEN:
+//        Copper (bit0) + Tin (bit5) + unblocked + no Sea Peoples -> SetVeteran
+//        Severed by Sea Peoples or blockade -> Soft Bronze, or Emergency
+//        Ironwork (+2 Gold smith rebate) when MomPlayerHasIron[p] == 1.
+//   2. Agora Bazaar (BeginTurn post, 6t CD)
+//      agoraCount > 0 (IMPROVE_MERCHANTS_GUILD) + Dye/Gold/Silver/Exotic:
+//        Unstained & unblocked -> +20g, +1 MomDivined (cap 2), +1 mana.
+//        Blockaded or Xenia-stained -> +8g only (Closed Bazaar).
+//   3. Tyrian Purple & Sea Peoples (BeginTurn post, 6t CD while active)
+//      Dye (bit4) + MomSphere[p] == 2 -> +1 MomCivKleos (cap 3), +15g, and
+//        1 free coastal UNIT_WARSHIP (or UNIT_HOPLITE fallback) on 12t CD.
+//      Non-Gaia with Dye + MomArete[p] >= 2 -> +10g trade-truce rebate.
+//=============================================================================
+
+int_t MomEpInit;
+int_t MomEpLastRound[8];
+int_t MomBronzeState[8];   // 0=baseline, 1=Full Bronze, 2=Severed/Emergency Ironwork
+int_t MomBronzeMsgCD[8];
+int_t MomAgoraCD[8];
+int_t MomTyrianCD[8];
+int_t MomTyrianMercCD[8];
+
+// ---------------------------------------------------------------------------
+// Episode 1: Bronze Smithing (CreateUnit post)
+// ---------------------------------------------------------------------------
+HandleEvent(CreateUnit) 'MomEpisodesBronze' post {
+    unit_t cu;
+    int_t p;
+    int_t uType;
+    int_t mask;
+    int_t hasCopper;
+    int_t hasTin;
+    int_t severed;
+    int_t curRound;
+
+    if (!unit[0].valid) { return CONTINUE; }
+    cu = unit[0];
+    if (!cu.valid) { return CONTINUE; }
+    p = cu.owner;
+    if (p < 1 || p >= 8) { return CONTINUE; }
+    if (IsPlayerAlive(p) != 1) { return CONTINUE; }
+
+    uType = cu.type;
+    if (uType != UnitDB(UNIT_HOPLITE)
+        && uType != UnitDB(UNIT_SPEARMEN)
+        && uType != UnitDB(UNIT_SWORDSMEN)) {
+        return CONTINUE;
+    }
+
+    curRound = GetCurrentRound();
+    mask = MomSupplyMask[p];
+    hasCopper = mask % 2;
+    hasTin = (mask / 32) % 2;
+    severed = 0;
+    if (MomSeaPeoplesActive == 1 || MomPolisBlockadeNow[p] != 0) {
+        severed = 1;
+    }
+
+    if (hasCopper == 1 && hasTin == 1 && severed == 0) {
+        SetVeteran(cu);
+        MomBronzeState[p] = 1;
+        if (IsHumanPlayer(p) && curRound >= MomBronzeMsgCD[p]) {
+            MomBronzeMsgCD[p] = curRound + 12;
+            Message(p, 'MomMsgBronzeFull');
+        }
+    } elseif (severed == 1) {
+        if (MomPlayerHasIron[p] == 1) {
+            AddGold(p, 2);
+            MomBronzeState[p] = 2;
+            if (IsHumanPlayer(p) && curRound >= MomBronzeMsgCD[p]) {
+                MomBronzeMsgCD[p] = curRound + 12;
+                Message(p, 'MomMsgBronzeIron');
+            }
+        } elseif (hasCopper == 1 || hasTin == 1 || MomBronzeState[p] == 1) {
+            // Soft Bronze degradation: alloy disrupted without iron fallback.
+            MomBronzeState[p] = 2;
+        }
+    }
+
+    return CONTINUE;
+}
+
+// ---------------------------------------------------------------------------
+// Episodes 2 & 3: Agora Bazaar + Tyrian Purple & Sea Peoples (BeginTurn post)
+// ---------------------------------------------------------------------------
+HandleEvent(BeginTurn) 'MomEpisodesTurnTick' post {
+    int_t p;
+    int_t i;
+    int_t curRound;
+    int_t nCities;
+    int_t ci;
+    int_t d;
+    int_t agoraCount;
+    int_t mask;
+    int_t bSilver;
+    int_t bGold;
+    int_t bDye;
+    int_t bExotic;
+    int_t hasTrade;
+    int_t coastFound;
+    int_t hasCoastWater;
+    int_t cityIsCoast;
+    city_t sc;
+    city_t coastCity;
+    location_t nLoc;
+    location_t coastWaterLoc;
+
+    if (MomEpInit == 0) {
+        MomEpInit = 1;
+        for (i = 0; i < 8; i = i + 1) {
+            MomEpLastRound[i] = -1;
+            MomBronzeState[i] = 0;
+            MomBronzeMsgCD[i] = 0;
+            MomAgoraCD[i] = 0;
+            MomTyrianCD[i] = 0;
+            MomTyrianMercCD[i] = 0;
+        }
+    }
+
+    p = player[0];
+    if (p < 1 || p >= 8) { return CONTINUE; }
+    if (IsPlayerAlive(p) != 1) { return CONTINUE; }
+
+    curRound = GetCurrentRound();
+    if (curRound == MomEpLastRound[p]) { return CONTINUE; }
+    MomEpLastRound[p] = curRound;
+
+    mask = MomSupplyMask[p];
+    bSilver = (mask / 4) % 2;
+    bGold = (mask / 8) % 2;
+    bDye = (mask / 16) % 2;
+    bExotic = (mask / 128) % 2;
+    hasTrade = 0;
+    if (bDye == 1 || bGold == 1 || bSilver == 1 || bExotic == 1) {
+        hasTrade = 1;
+    }
+
+    // Single O(cities) pass for Agora count and a coastal city anchor.
+    agoraCount = 0;
+    coastFound = 0;
+    hasCoastWater = 0;
+    nCities = player[0].cities;
+    for (ci = 0; ci < nCities; ci = ci + 1) {
+        GetCityByIndex(p, ci, sc);
+        if (CityIsValid(sc)) {
+            if (CityHasBuilding(sc, "IMPROVE_MERCHANTS_GUILD")) {
+                agoraCount = agoraCount + 1;
+            }
+            if (hasCoastWater == 0) {
+                cityIsCoast = 0;
+                for (d = 0; d < 8; d = d + 1) {
+                    if (GetNeighbor(sc.location, d, nLoc)) {
+                        if (IsWater(nLoc)) {
+                            cityIsCoast = 1;
+                            if (hasCoastWater == 0 && GetUnitsAtLocation(nLoc) == 0) {
+                                coastCity = sc;
+                                coastWaterLoc = nLoc;
+                                coastFound = 1;
+                                hasCoastWater = 1;
+                            }
+                        }
+                    }
+                }
+                if (coastFound == 0 && cityIsCoast == 1) {
+                    coastCity = sc;
+                    coastFound = 1;
+                }
+            }
+        }
+    }
+
+    // Episode 2: Agora Bazaar (6t CD)
+    if (agoraCount > 0 && hasTrade == 1 && curRound >= MomAgoraCD[p]) {
+        MomAgoraCD[p] = curRound + 6;
+        if (MomXeniaViolations[p] == 0 && MomPolisBlockadeNow[p] == 0) {
+            AddGold(p, 20);
+            if (MomDivined[p] < 2) {
+                MomDivined[p] = MomDivined[p] + 1;
+            }
+            MomMagicCur[p] = MomMagicCur[p] + 1;
+            if (MomMagicMax[p] > 0 && MomMagicCur[p] > MomMagicMax[p]) {
+                MomMagicCur[p] = MomMagicMax[p];
+            }
+            if (IsHumanPlayer(p)) {
+                Message(p, 'MomMsgAgoraBoon');
+            }
+        } else {
+            // Closed Bazaar: blockaded or stained by broken Xenia.
+            AddGold(p, 8);
+        }
+    }
+
+    // Episode 3: Tyrian Purple & Sea Peoples (6t CD while active; 12t merc spawn CD)
+    if (MomSeaPeoplesActive == 1 && bDye == 1 && curRound >= MomTyrianCD[p]) {
+        if (MomSphere[p] == 2) {
+            MomTyrianCD[p] = curRound + 6;
+            if (MomCivKleos[p] < 3) {
+                MomCivKleos[p] = MomCivKleos[p] + 1;
+            }
+            AddGold(p, 15);
+            if (coastFound == 1 && curRound >= MomTyrianMercCD[p]) {
+                MomTyrianMercCD[p] = curRound + 12;
+                if (hasCoastWater == 1) {
+                    CreateUnitFull(p, UnitDB(UNIT_WARSHIP), coastWaterLoc, 100);
+                } else {
+                    CreateUnitFull(p, UnitDB(UNIT_HOPLITE), coastCity.location, 100);
+                }
+                if (IsHumanPlayer(p)) {
+                    Message(p, 'MomMsgTyrianMerc');
+                }
+            }
+        } elseif (MomArete[p] >= 2) {
+            MomTyrianCD[p] = curRound + 6;
+            AddGold(p, 10);
+        }
+    }
+
+    return CONTINUE;
+}
+
+messagebox 'MomMsgBronzeFull' { Show(); Text(ID_MOM_MSG_BRONZE_FULL); }
+messagebox 'MomMsgBronzeIron' { Show(); Text(ID_MOM_MSG_BRONZE_IRON); }
+messagebox 'MomMsgAgoraBoon' { Show(); Text(ID_MOM_MSG_AGORA_BOON); }
+messagebox 'MomMsgTyrianMerc' { Show(); Text(ID_MOM_MSG_TYRIAN_MERC); }

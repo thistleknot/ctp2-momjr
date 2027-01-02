@@ -31,6 +31,8 @@
 //                             12t hold backfires and tosses onward
 //  13. WONDER_KNOSSOS_LABYRINTH Containment trap: locks war attackers at 0 MP
 //                               for 1t; 1 pop / 7t upkeep or feral Minotaur
+//  14. UNIT_HERO_XENOPHON    Anabasis: isolated (>= 6 tiles or 0 cities)
+//                            heals +2 HP/t (miasma-blocked) & +100 MP / 4t
 //=============================================================================
 
 int_t MomV121Init;
@@ -124,6 +126,9 @@ int_t MomKnossosNextUpkeep;
 int_t MomKnossosTrapCD[8];
 int_t MomKnossosTrapCount;
 int_t MomKnossosMinotaurs;
+
+// 14. UNIT_HERO_XENOPHON
+int_t MomXenoRallyCD[8];
 
 // ---------------------------------------------------------------------------
 // Depth-0 Helpers (builtins only; never call another user function)
@@ -277,6 +282,7 @@ void_f MomV121EnsureInit()
             MomHelmOverstayCount[i] = 0;
             MomKibisisLastAge[i] = 0;
             MomKnossosTrapCD[i] = -1;
+            MomXenoRallyCD[i] = 0;
         }
     }
 }
@@ -486,6 +492,10 @@ HandleEvent(BeginTurn) 'MomMythosV121Tick' post {
     int_t foundApple;
     int_t foundPerseus;
     int_t foundHeroNearBoar;
+    int_t foundXenophon;
+    int_t xenoIsolated;
+    int_t xenoMinDist;
+    int_t xenoDist;
     int_t hasCoastalCity;
     int_t spartoiLive;
     int_t catobLive;
@@ -526,6 +536,7 @@ HandleEvent(BeginTurn) 'MomMythosV121Tick' post {
     unit_t maresVictimU;
     unit_t helmHeroU;
     unit_t appleU;
+    unit_t xenoU;
     unit_t eu;
     unit_t pendingKillU;
     city_t capC;
@@ -547,6 +558,7 @@ HandleEvent(BeginTurn) 'MomMythosV121Tick' post {
     location_t spartoiLoc;
     location_t nbrLoc;
     location_t coastLoc;
+    location_t xenoLoc;
 
     MomV121EnsureInit();
 
@@ -619,6 +631,7 @@ HandleEvent(BeginTurn) 'MomMythosV121Tick' post {
     foundApple = 0;
     foundPerseus = 0;
     foundHeroNearBoar = 0;
+    foundXenophon = 0;
     doTransferPal = 0;
     doTossApple = 0;
     appleTarget = 0;
@@ -711,6 +724,12 @@ HandleEvent(BeginTurn) 'MomMythosV121Tick' post {
                     MomAppleOwner = p;
                 } elseif (uType == UnitDB(UNIT_HERO_PERSEUS)) {
                     foundPerseus = 1;
+                } elseif (uType == UnitDB(UNIT_HERO_XENOPHON)) {
+                    if (foundXenophon == 0) {
+                        foundXenophon = 1;
+                        xenoU = u;
+                        xenoLoc = uLoc;
+                    }
                 }
 
                 // Track hero presence / rogue thief proximity to Palladium.
@@ -1351,6 +1370,42 @@ HandleEvent(BeginTurn) 'MomMythosV121Tick' post {
                             MomKnossosMinotaurs = MomKnossosMinotaurs + 1;
                         }
                     }
+                }
+            }
+        }
+    }
+
+    // -----------------------------------------------------------------------
+    // 14. UNIT_HERO_XENOPHON: Anabasis heal & rally pulse when isolated
+    // -----------------------------------------------------------------------
+    if (foundXenophon == 1) {
+        if (xenoU.valid) {
+            xenoIsolated = 0;
+            if (cCnt == 0) {
+                xenoIsolated = 1;
+            } else {
+                xenoMinDist = 9999;
+                for (ci = 0; ci < cCnt; ci = ci + 1) {
+                    GetCityByIndex(p, ci, sc);
+                    if (CityIsValid(sc)) {
+                        cLoc = sc.location;
+                        xenoDist = Distance(xenoLoc, cLoc);
+                        if (xenoDist < xenoMinDist) {
+                            xenoMinDist = xenoDist;
+                        }
+                    }
+                }
+                if (xenoMinDist >= 6) {
+                    xenoIsolated = 1;
+                }
+            }
+            if (xenoIsolated == 1) {
+                if (MomCatobMiasmaHit[p] != curRound) {
+                    MomMythosClampHeal(xenoU, 2);
+                }
+                if (curRound >= MomXenoRallyCD[p]) {
+                    AddMovement(xenoU, 100);
+                    MomXenoRallyCD[p] = curRound + 4;
                 }
             }
         }

@@ -34,6 +34,18 @@ int_t MomBlightX[32];
 int_t MomBlightY[32];
 int_t MomBlightOrig[32];
 int_t MomBlightCount;
+// v12.4.0 hoisted cross-module state (read early by mom_gating.slc / mom_campaign_v116.slc).
+int_t MomPolisPrestige[8];
+int_t MomLandGeoCredit[8];
+int_t MomCraftReadyMask[8];
+int_t MomGeoQuestDone[8];
+// v12.5.0 hoisted cross-module state (Planar, Faith & Amulet-Fragment Boss Dials).
+int_t MomLordDormantUntil[8];   // round gate per Abyssal lord slot; > GetCurrentRound() = dormant on Silver Cord
+int_t MomLordFinalMask;         // bitmask of permanently slain Abyssal lords (DEAD 17 / caldera)
+int_t MomCityGodDesecrated[256];// 1 while shrine at MomCityGodId[slot] is tainted
+int_t MomGodPenanceStep[8];     // graduated transgression -> penance -> excommunication step
+int_t MomAbyssStayRounds[64];   // Hades "Grey Gloom" stay counter per hero slot (resets outside DEAD 17)
+int_t MomSealKeyMask[8];        // 8-bit Amulet-Fragment boss dial mask per player
 
 // ---------------------------------------------------------------------------
 // SPHERE IDENTITY COMES FROM THE CIVILISATION, NOT THE SEAT (2026-08-04).

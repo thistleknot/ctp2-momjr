@@ -41,9 +41,11 @@ HandleEvent(BeginTurn) 'MomAbyssStageTick' post {
     int_t dayChip;
     int_t fSlot;
     int_t fateWarded;
+    int_t staySlot;
     city_t capC;
     location_t spLoc;
     location_t tryLoc;
+    location_t stayLoc;
     unit_t ou;
     unit_t fRingU;
 
@@ -74,6 +76,9 @@ HandleEvent(BeginTurn) 'MomAbyssStageTick' post {
         if (MomAbyssStage == 2) { step = 1; }
         if (MomAbyssStage == 3) { step = 2; }
         if (MomAbyssStage >= 4) { step = 3; }
+        if (step > 0 && (MomLordDormantUntil[0] > curRound || MomLordDormantUntil[1] > curRound)) {
+            step = step - 1;
+        }
         MomAbyssPressure = MomAbyssPressure + step;
         // Persephone (Day/Spring, 0) <-> Hades (Full Moon/Night, 1) single mana rule:
         // No +6/t night surge here; mom_v11_polis.slc owns the sole -2/t Full Moon
@@ -288,6 +293,43 @@ HandleEvent(BeginTurn) 'MomAbyssStageTick' post {
         }
         player[0] = savedP;
     }
+
+    // V12.5-S4: Hades "Grey Gloom" stay-duration fade for non-Death heroes lingering
+    // on TERRAIN_DEAD (17). Resets to 0 outside TERRAIN_DEAD; caps counter at 20.
+    // Applies gentle 2 HP fade once stay reaches 8 rounds only when HP > 4 (>= 3 HP floor).
+    savedP = player[0];
+    for (p = 1; p <= 7; p = p + 1) {
+        if (IsPlayerAlive(p) && MomSphere[p] != 4) {
+            player[0] = p;
+            uCnt = player[0].units;
+            if (uCnt > 256) { uCnt = 256; }
+            for (ui = 0; ui < uCnt; ui = ui + 1) {
+                GetUnitByIndex(p, ui, ou);
+                if (ou.valid) {
+                    staySlot = MomHeroSlotOf(ou);
+                    if (staySlot >= 0 && staySlot < 64) {
+                        stayLoc = ou.location;
+                        if (TerrainType(stayLoc) == 17) {
+                            if (MomAbyssStayRounds[staySlot] < 20) {
+                                MomAbyssStayRounds[staySlot] = MomAbyssStayRounds[staySlot] + 1;
+                            }
+                            if (MomAbyssStayRounds[staySlot] >= 8) {
+                                if (ou.type != UnitDB(UNIT_LICH) && ou.type != UnitDB(UNIT_VAMPIRE)) {
+                                    hp = GetUnitHP(ou);
+                                    if (hp > 4) {
+                                        DamageUnit(ou, 2);
+                                    }
+                                }
+                            }
+                        } else {
+                            MomAbyssStayRounds[staySlot] = 0;
+                        }
+                    }
+                }
+            }
+        }
+    }
+    player[0] = savedP;
 }
 
 messagebox 'MomOverlordWandering' {

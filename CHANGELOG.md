@@ -9,6 +9,31 @@ noise is not a change.
 
 ---
 
+## [12.5.0] — 2027-01-01 — Fantasy Leader Pantheon, `GU304..GU316` Mythic `.SPR`s, Xenophon, Sea Peoples, Causal Trade Episodes, Diplomacy & Planar Faith Slice
+
+**Minor release.** Delivers the full `v12.2–v12.5` Hellas expansion wave atop `v12.1.1`:
+
+- **Leader Pantheon & Picker Art (`mom_*-diploflag.tga`, `packicon.tga`, `scenicon.tga`, `civ_str.txt`):** Replaced all 5 sphere leader diplomacy portraits (+ 5 mirror diploflags, `75,018` B RGB555) with fantasy-enhanced Caselli oil portraits matching **Tribes of Physis** (*Sophia*), **Tribes of Gaia** (*Europa*), **Tribes of Theourgia** (*Proclus*), **Tribes of Erebus** (*Minos*), and **Tribes of Chaos** (*Hephaestus*). Re-composited scenario picker art across the trimmed Hypatia backdrop (`10:30–1:30` arc).
+- **14/14 Mythic Portraits + `GU304..GU316.SPR` (`Units.txt`, `uniticon.txt`, `wondericon.txt`, `newsprite.txt`):** Generated and installed all 14 dark-fantasy mythic portraits (`apple_of_discord` & `catoblepas` re-rolled cleanly), `13/13` `_A`/`_B` tray icon pairs, and **`13/13` strict `FRPS` `84`-slot `.SPR`s** (`GU304..GU316.SPR`, `edge=0, ij=0, bmin=1.0`, retiring every `# TEMP_PROXY_V121`/`V122` slot).
+- **Tileset (`gtset555.til` → `gtset565.til`):** Added painterly Klein `imp 5` (`TILEIMP_FARMS`) and 8 harmonized `ConstructionTiles` (`3,4,6,7,12,13,15,16`), preserving custom imported towers `imp 79` & `imp 82` byte-exact.
+- **Heroes & World Events (`mom_mythos_v121.slc`, `mom_v11_polis.slc`):** Added **`UNIT_HERO_XENOPHON`** (`ATK 42/DEF 46/HP 46`, *Anabasis* isolated rally/heal hook, 100% AI parity) and the **Sea Peoples** *White Walkers* domino + Homeguard levy (`MomSphere != 2` spares *Tribes of Gaia*).
+- **Trade Drift & Causal Episodes (`mom_turns.slc`, `mom_items.slc`, `mom_episodes.slc`, `mom_campaign_v116.slc`):** Added **Tin** (`TERRAIN_TUNDRA_GOOD_THREE`), **Tyrian Purple / Murex Dye** (`TERRAIN_WATER_BEACH_GOOD_THREE`), and **Agora** (`TILEIMP_TRADING_POST` display text). Added flat 8-bit `MomSupplyMask[8]`, Strange-Mood `MomRingWonderForge` wiring, *Bronze Smithing*, *Agora Bazaar*, *Tyrian Purple & Sea Peoples*, and `k/3` Age mini geo-quests (`MomGeoQuestStepsLeft[8]`, `MomGeoQuestDone[8]`).
+- **SLIC Event Expansion (`diplomacy.slc`, `mom_land_events.slc`, `mom_unit_upgrade.slc`, `mom_prestige.slc`, `mom_gating.slc`, `mom_heroic_momentum.slc`):** Sphere-driven diplomacy shadowing base `diplomacy.slc`, `CreateImprovement` / `CutImprovements` tile events, modal-free Bronze→Iron auto-upgrades (`GrantAdvance`), event-edge `MomPolisPrestige[8]` gating `WONDER_OIKOUMENE` (mirrored in `tools/ctp2_generator.py`), and `VictoryMoveOrder` heroic momentum (*Achilles*, *Xenophon*, *Sea Peoples*).
+- **Planar & Faith Slice (`mom_func.slc`, `mom_abyss_*.slc`, `mom_prism.slc`, `mom_spellbook_cast.slc`, `mom_ai_magic.slc`, `mom_city_gods.slc`, `mom_hellas_laws.slc`, `mom_campaign_v116.slc`):**
+  - *Silver-Cord Recall & Home-Plane Finality:* `MomLordDormantUntil[8]` + `MomLordFinalMask` (Arcanus kills trigger dormancy & quiet Death high-tier spells/summons; `DEAD 17` / caldera kills are permanent).
+  - *Planar Field Magic Asymmetry:* depth-0 `MomIsDeepAbyss(loc)`, `MomHasPortalFortAnchor(p)`, `MomAbyssEgressBlocked(p, loc)`, deterministic `Primal` drift (`MomDeriveSeed`), and home-court abjuration drop on `TERRAIN_DEAD (17)`.
+  - *Graduated Shrine Desecration & Hubris Omens:* `MomCityGodDesecrated[256]` + `MomGodPenanceStep[8]` across 8 `MomCityGodId` archetypes with Delphi & Red-Box reconsecration.
+  - *Hades "Grey Gloom" Stay-Duration Fade:* `MomAbyssStayRounds[64]` (`>= 8r` on `DEAD 17` chips `2 HP` when `HP > 4`).
+  - *`MomSealKeyMask[8]` Amulet-Fragment Boss Dials:* cleared Age chokepoints / geo-quests extend Queen wave cooldowns and reduce Abyss pressure.
+
+### Verification
+- `tools/ctpedit.py sync-check`: `ALL PASS` (Gates 1–34 + `test_mom_slic.py`)
+- `tools/ctpedit.py excel-sync`: `sheets=62`
+- `tools/dimension_sheets.py`: `9/9` dimensions `100%` custom mod art (`units: 245/245`, `wonders: 25/25`, `tile_improvements: 23/23`, `0` stock, `0` missing)
+- `v12_5_0_final_1x100x1` (`--ai-p1`, `100t`, `ctp2-log.exe`): `1/1 PASS` (`844.0s`, `slic_err=0`, `crashes=0`, `unexp_asserts=0`, `plane_ok=1/1`; `P1:11, Gaia:11, Theourgia:11, Erebus:10 (peak 15), Chaos:2`; `mana:1->69, mithril:3->14, adamant:1->20`)
+
+---
+
 ## [12.1.1] — 2027-01-01 — Restore Custom Towers (`imp 79`, `imp 82`), Refined `10:30–1:30` Hypatia Picker Art & README Cleanup
 
 **Patch release.**

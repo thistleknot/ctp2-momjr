@@ -470,6 +470,20 @@ int_f mod_CanCityBuildWonder(city_t theCity, int_t theWonder)
         || theWonder == WonderDB(WONDER_FORGE_OF_CHAOS)
         ) { return 0; }
     }
+    // v12.4.0 Soft Prestige Wonder Unlock (AI-safe round 250 fallback)
+    if (theWonder == WonderDB(WONDER_OIKOUMENE)) {
+        if (cOwner >= 1) {
+            if (cOwner <= 7) {
+                if (GetCurrentRound() < 250) {
+                    if (MomPolisPrestige[cOwner] < 3) {
+                        if (MomGeoQuestDone[cOwner] == 0) {
+                            return 0;
+                        }
+                    }
+                }
+            }
+        }
+    }
     return 1;
 }
 

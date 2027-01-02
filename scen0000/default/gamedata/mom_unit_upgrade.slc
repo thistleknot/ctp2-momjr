@@ -1,0 +1,134 @@
+//=============================================================================
+// mom_unit_upgrade.slc -- v12.4.0 GrantAdvance Bronze->Iron Auto-Upgrade Ladder
+//=============================================================================
+// Pure ASCII SLIC, LF line endings, ZERO new DB records, ZERO UnitUserFlag
+// bits, ZERO modals/Message(), 100% AI parity, flat int_t / int_t[8] only,
+// depth-0 (no nested user helpers), no continue/break/bare return, no eager
+// && on bounds. Uses GetCurrentRound().
+//
+// Include order precondition (to be wired in scenario.slc later):
+//   Load AFTER mom_func.slc (MomIsHero), mom_turns.slc (MomSupplyMask), and
+//   mom_episodes.slc (MomBronzeState).
+//
+// Rules (HandleEvent(GrantAdvance) 'MomBronzeIronUpgrade' post):
+//   - ADVANCE_BRONZE_WORKING (once per player via MomBronzeUpDone[p]):
+//       UNIT_SPEARMEN -> UNIT_HOPLITE
+//       Cost: 15 gold (10 gold if Copper bit0 + Tin bit5 set in MomSupplyMask[p])
+//   - ADVANCE_IRON_WORKING (once per player via MomIronUpDone[p], only when
+//     MomBronzeState[p] == 2 or Iron bit1 set in MomSupplyMask[p]):
+//       UNIT_HOPLITE -> UNIT_LEGION
+//       Cost: 20 gold (15 gold if MomBronzeState[p] == 2)
+//   - Deferred replacement loop: cap 4 upgrades/trigger, uCnt capped <= 64,
+//     skips heroes (MomIsHero == 0), never calls KillUnit inside inner scan.
+//   - Wraps KillUnit(pendU) with MomUnitUpgrading = 1 / 0 so KillUnit pre
+//     handlers can ignore self-inflicted upgrade replacements once wired.
+//=============================================================================
+
+int_t MomUnitUpgrading;
+int_t MomBronzeUpDone[8];
+int_t MomIronUpDone[8];
+
+HandleEvent(GrantAdvance) 'MomBronzeIronUpgrade' post {
+    int_t p;
+    int_t adv;
+    int_t curRound;
+    int_t mask;
+    int_t hasCopper;
+    int_t hasIron;
+    int_t hasTin;
+    int_t doUpgrade;
+    int_t oldType;
+    int_t newType;
+    int_t cost;
+    int_t step;
+    int_t ui;
+    int_t uCnt;
+    int_t found;
+    unit_t scanU;
+    unit_t pendU;
+    location_t pendLoc;
+
+    p = player[0];
+    if (p < 1) { return CONTINUE; }
+    if (p >= 8) { return CONTINUE; }
+    if (IsPlayerAlive(p) != 1) { return CONTINUE; }
+
+    curRound = GetCurrentRound();
+    if (curRound < 0) { return CONTINUE; }
+
+    adv = value[0];
+    if (adv == 0) { return CONTINUE; }
+
+    mask = MomSupplyMask[p];
+    hasCopper = mask % 2;
+    hasIron = (mask / 2) % 2;
+    hasTin = (mask / 32) % 2;
+
+    doUpgrade = 0;
+    oldType = 0;
+    newType = 0;
+    cost = 0;
+
+    if (adv == AdvanceDB(ADVANCE_BRONZE_WORKING)) {
+        if (MomBronzeUpDone[p] == 0) {
+            MomBronzeUpDone[p] = 1;
+            doUpgrade = 1;
+            oldType = UnitDB(UNIT_SPEARMEN);
+            newType = UnitDB(UNIT_HOPLITE);
+            cost = 15;
+            if (hasCopper == 1 && hasTin == 1) {
+                cost = 10;
+            }
+        }
+    } elseif (adv == AdvanceDB(ADVANCE_IRON_WORKING)) {
+        if (MomIronUpDone[p] == 0) {
+            if (MomBronzeState[p] == 2 || hasIron == 1) {
+                MomIronUpDone[p] = 1;
+                doUpgrade = 1;
+                oldType = UnitDB(UNIT_HOPLITE);
+                newType = UnitDB(UNIT_LEGION);
+                cost = 20;
+                if (MomBronzeState[p] == 2) {
+                    cost = 15;
+                }
+            }
+        }
+    }
+
+    if (doUpgrade == 1) {
+        for (step = 0; step < 4; step = step + 1) {
+            if (PlayerGold(p) >= cost) {
+                found = 0;
+                uCnt = player[0].units;
+                if (uCnt > 64) {
+                    uCnt = 64;
+                }
+                for (ui = 0; ui < uCnt; ui = ui + 1) {
+                    if (found == 0) {
+                        GetUnitByIndex(p, ui, scanU);
+                        if (scanU.valid) {
+                            if (scanU.owner == p) {
+                                if (scanU.type == oldType) {
+                                    if (MomIsHero(scanU) == 0) {
+                                        pendU = scanU;
+                                        pendLoc = scanU.location;
+                                        found = 1;
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+                if (found == 1) {
+                    AddGold(p, 0 - cost);
+                    MomUnitUpgrading = 1;
+                    KillUnit(pendU);
+                    MomUnitUpgrading = 0;
+                    CreateUnitFull(p, newType, pendLoc, 100);
+                }
+            }
+        }
+    }
+
+    return CONTINUE;
+}
